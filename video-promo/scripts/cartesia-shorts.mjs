@@ -197,7 +197,7 @@ const FR = [
   {
     id: 'c03', slug: 'pas-un-robot', music: 160,
     scenes: [
-      { visual: { kind: 'x', scene: 'quote', opts: { by: 'Ce qu’on entend souvent.' } }, say: { text: 'Je ne veux pas qu’une machine réponde à mes clientes. On l’entend souvent. Et on est d’accord.', emotion: 'calm', title: '« Pas une machine à ma place. » D’accord.', titleSerif: [5] } },
+      { visual: { kind: 'x', scene: 'quote', opts: { text: 'Je ne veux pas qu’une machine réponde à mes clientes.', by: 'Ce qu’on entend souvent.' } }, say: { text: 'Je ne veux pas qu’une machine réponde à mes clientes. On l’entend souvent. Et on est d’accord.', emotion: 'calm', title: '« Pas une machine à ma place. » D’accord.', titleSerif: [5] } },
       { visual: { kind: 'ring', name: 'Isabelle Renard', initials: 'IR', time: '10:42' },
         say: { text: 'Quand le téléphone sonne au salon, c’est vous qui décrochez. Comme avant.', emotion: 'content', title: 'Le téléphone sonne. Vous décrochez. Comme avant.', titleSerif: [6] } },
       { visual: { kind: 'x', scene: 'settings', min: 4, opts: { back: 'Téléphone', title: 'Renvoi', section: 'Qwillio décroche quand', rows: [['Vous êtes déjà en ligne', true], ['Pas de réponse en 30 s', true], ['Tous les appels', false]], foot: 'Votre téléphone sonne toujours en premier. Vous changez ce réglage quand vous voulez.' } },
@@ -207,7 +207,7 @@ const FR = [
           agent(`Bonjour${NB}! Samedi à quatorze heures, c’est libre. C’est à quel nom${NB}?`, 'happy'),
           caller(LEONIE, 'Renard. Isabelle Renard.'),
           agent(`C’est noté, Madame Renard. À samedi${NB}!`, 'happy')] },
-      { visual: { kind: 'x', scene: 'quote', opts: {} }, say: { text: 'Vos clientes vous parlent à vous. Celles que vous ratiez, elle les rattrape.', emotion: 'affectionate', title: 'Celles que vous ratiez, elle les rattrape.', titleSerif: [5] } },
+      { visual: { kind: 'x', scene: 'quote', opts: { text: 'Vos clientes vous parlent à vous.' } }, say: { text: 'Vos clientes vous parlent à vous. Celles que vous ratiez, elle les rattrape.', emotion: 'affectionate', title: 'Celles que vous ratiez, elle les rattrape.', titleSerif: [5] } },
     ],
   },
   {

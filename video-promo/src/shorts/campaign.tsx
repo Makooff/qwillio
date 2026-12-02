@@ -187,6 +187,8 @@ function Quote({ t, s, o }: { t: number; s: TScene; o: any }) {
     <>
       <div style={{ position: 'absolute', left: 70, top: 560, fontSize: 420, lineHeight: 1, color: INDIGO, opacity: 0.16 * k, transform: `translateY(${(1 - k) * 40}px)`, ...serif }}>«</div>
       <div style={{ position: 'absolute', right: 70, top: 1080, fontSize: 420, lineHeight: 1, color: INDIGO, opacity: 0.16 * k, transform: `translateY(${(1 - k) * -40}px)`, ...serif }}>»</div>
+      {/* la phrase vit ENTRE les guillemets: sans elle, ils encadraient un vide */}
+      {o.text && <div style={{ position: 'absolute', left: 150, right: 150, top: 800, textAlign: 'center', fontSize: 68, lineHeight: 1.25, color: INK, ...serif, ...appear(t, s.at + 0.5) }}>{o.text}</div>}
       {o.by && <div style={{ position: 'absolute', left: 0, right: 0, top: 1300, textAlign: 'center', fontSize: 32, color: BODY, ...ff, ...appear(t, s.at + 1.2) }}>{o.by}</div>}
     </>
   );

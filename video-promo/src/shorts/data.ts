@@ -9618,6 +9618,7 @@ const data = {
       "kind": "x",
       "scene": "quote",
       "opts": {
+       "text": "Je ne veux pas qu’une machine réponde à mes clientes.",
        "by": "Ce qu’on entend souvent."
       }
      },
@@ -10092,7 +10093,9 @@ const data = {
      "visual": {
       "kind": "x",
       "scene": "quote",
-      "opts": {}
+      "opts": {
+       "text": "Vos clientes vous parlent à vous."
+      }
      },
      "say": {
       "file": "voices/shorts/c03-n4.mp3",
