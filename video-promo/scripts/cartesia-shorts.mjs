@@ -207,7 +207,7 @@ const FR = [
           agent(`Bonjour${NB}! Samedi à quatorze heures, c’est libre. C’est à quel nom${NB}?`, 'happy'),
           caller(LEONIE, 'Renard. Isabelle Renard.'),
           agent(`C’est noté, Madame Renard. À samedi${NB}!`, 'happy')] },
-      { visual: { kind: 'x', scene: 'quote', opts: { text: 'Vos clientes vous parlent à vous.' } }, say: { text: 'Vos clientes vous parlent à vous. Celles que vous ratiez, elle les rattrape.', emotion: 'affectionate', title: 'Celles que vous ratiez, elle les rattrape.', titleSerif: [5] } },
+      { visual: { kind: 'x', scene: 'quote', opts: {} }, say: { text: 'Vos clientes vous parlent à vous. Celles que vous ratiez, elle les rattrape.', emotion: 'affectionate', title: 'Celles que vous ratiez, elle les rattrape.', titleSerif: [5] } },
     ],
   },
   {

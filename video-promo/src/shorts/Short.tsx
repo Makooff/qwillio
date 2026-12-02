@@ -513,13 +513,17 @@ function Scene({ t, s, prev, levels, fps, lang, F, index = 0 }: { t: number; s: 
     const dark = ['APRÈS', 'AFTER', 'NA'].includes(v.tag);
     over = <div style={{ position: 'absolute', left: 0, right: 0, top: F.tagY, textAlign: 'center', ...ff }}><span style={{ display: 'inline-block', padding: '10px 28px', borderRadius: 999, fontSize: 30, fontWeight: 600, letterSpacing: '0.18em', color: dark ? '#fff' : INK, background: dark ? INK : '#fff', boxShadow: `0 0 0 1px ${PLATE}`, ...tk }}>{v.tag}</span></div>;
   }
+  /* Une scène de citation porte sa phrase dans la carte : le titre au-dessus
+     ferait deux citations à l'écran. */
+  const quoteOnly = v.kind === 'x' && (v as any).scene === 'quote' && !!(v as any).opts?.text;
+  const tsay = quoteOnly ? undefined : s.tsay;
   if (F.land) {
     // 16:9 : la colonne de gauche porte le titre (ou la conversation quand
     // personne ne raconte), la scène tourne à droite. Un plan sans scène (« type »)
     // prend toute la largeur.
     const L2 = F.land;
     if (!over && !s.tsay && s.tlines.length && v.kind !== 'langs') over = <ChatThread t={t} s={s} y={260} bottom={F.h / L2.col.k - 60} size={F.spokenSize} lang={lang} />;
-    const title = s.tsay && <Said line={s.tsay} t={t} size={v.kind === 'type' ? F.typeSize : F.saySize} y={v.kind === 'type' ? F.typeY : F.sayY} />;
+    const title = tsay && <Said line={tsay} t={t} size={v.kind === 'type' ? F.typeSize : F.saySize} y={v.kind === 'type' ? F.typeY : F.sayY} />;
     const stage = <AbsoluteFill style={{ transformStyle: 'preserve-3d' }}>{body}</AbsoluteFill>;
     if (v.kind === 'type' && !body) return <AbsoluteFill><div style={{ position: 'absolute', left: 420, width: 1080, top: 0, height: 1240, transformOrigin: '0 0', transform: `scale(${F.h / 1240})` }}>{over}{title}</div></AbsoluteFill>;
     return (
@@ -542,7 +546,7 @@ function Scene({ t, s, prev, levels, fps, lang, F, index = 0 }: { t: number; s: 
           <AbsoluteFill style={{ transformStyle: 'preserve-3d', transformOrigin: '540px 1000px', transform: `translateY(${F.body.dy}px) scale(${F.body.k})` }}>{body}</AbsoluteFill>
         </CameraRig>
         {over}
-        {s.tsay && <Said line={s.tsay} t={t} size={v.kind === 'type' ? F.typeSize : F.saySize} y={v.kind === 'type' ? F.typeY : F.sayY} />}
+        {tsay && <Said line={tsay} t={t} size={v.kind === 'type' ? F.typeSize : F.saySize} y={v.kind === 'type' ? F.typeY : F.sayY} />}
       </AbsoluteFill>
     );
   }
@@ -550,7 +554,7 @@ function Scene({ t, s, prev, levels, fps, lang, F, index = 0 }: { t: number; s: 
     <AbsoluteFill style={{ opacity: k, transform: `scale(${pop})` }}>
       <AbsoluteFill style={{ transformOrigin: '540px 1000px', transform: `translateY(${F.body.dy}px) scale(${F.body.k})` }}>{body}</AbsoluteFill>
       {over}
-      {s.tsay && <Said line={s.tsay} t={t} size={v.kind === 'type' ? F.typeSize : F.saySize} y={v.kind === 'type' ? F.typeY : F.sayY} />}
+      {tsay && <Said line={tsay} t={t} size={v.kind === 'type' ? F.typeSize : F.saySize} y={v.kind === 'type' ? F.typeY : F.sayY} />}
     </AbsoluteFill>
   );
 }
