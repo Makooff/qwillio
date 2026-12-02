@@ -21,12 +21,15 @@ const PRIMARY_NAV: NavItem[] = [
   { path: '/admin/settings', icon: Settings,        label: 'Paramètres' },
 ];
 
+/* Au téléphone, l'admin sert surtout en tournée : chercher, puis appeler.
+   « À appeler » est donc dans la barre, à côté de Leads ; Paramètres reste
+   dans le menu latéral, qu'on n'ouvre pas entre deux visites. */
 const MOBILE_NAV: NavItem[] = [
-  { icon: LayoutDashboard, label: 'Home',       path: '/admin',          exact: true },
+  { icon: LayoutDashboard, label: 'Home',       path: '/admin',           exact: true },
   { icon: Zap,             label: 'Leads',      path: '/admin/leads' },
+  { icon: ListChecks,      label: 'À appeler',  path: '/admin/call-list' },
   { icon: Phone,           label: 'Appels',     path: '/admin/calls' },
   { icon: Users,           label: 'Clients',    path: '/admin/clients' },
-  { icon: Settings,        label: 'Paramètres', path: '/admin/settings' },
 ];
 
 const PAGE_TITLES: Record<string, string> = {

@@ -15,6 +15,7 @@ import Pagination from '../../components/ui/Pagination';
 import SlideSheet from '../../components/ui/SlideSheet';
 import Modal from '../../components/ui/Modal';
 import OutreachSheet, { type OutreachChannel } from '../../components/admin/OutreachSheet';
+import { SCRAPE_CITY_GROUPS, MAX_SCRAPE_CITIES } from './scrape-cities';
 
 /**
  * Prospection, built for calling by hand.
@@ -104,10 +105,8 @@ const NICHES = [
   { value: 'veterinary', label: 'Vétérinaire' },
 ];
 
-const SCRAPE_CITIES: Record<string, string[]> = {
-  BE: ['Bruxelles', 'Anvers', 'Gand', 'Liège', 'Namur', 'Charleroi', 'Bruges'],
-  FR: ['Paris', 'Lyon', 'Marseille', 'Lille', 'Toulouse', 'Bordeaux', 'Nantes'],
-};
+/* Boutons d'action d'une ligne : 40 px au doigt, 36 px à la souris. */
+const rowBtn = 'h-10 w-10 sm:h-9 sm:w-9 grid place-items-center rounded-xl transition-colors';
 
 const SORTS = [
   { value: 'priorityScore:desc', label: 'Score le plus élevé' },
@@ -210,9 +209,11 @@ export default function AdminLeads() {
   // Scraping
   const [scrapeOpen, setScrapeOpen] = useState(false);
   const [scrapeSector, setScrapeSector] = useState('financial');
-  const [scrapeCountry, setScrapeCountry] = useState('BE');
+  const [scrapeCountry, setScrapeCountry] = useState<'BE' | 'FR'>('BE');
+  const [scrapeCities, setScrapeCities] = useState<string[]>([]);
   const [scrapeKeyword, setScrapeKeyword] = useState('');
   const [scraping, setScraping] = useState(false);
+  const [bulkAdding, setBulkAdding] = useState(false);
 
   // Panels
   const [brief, setBrief] = useState<Brief | null>(null);
@@ -317,6 +318,35 @@ export default function AdminLeads() {
     }
   };
 
+  /**
+   * Met dans « À appeler » toutes les fiches affichées qui ont un numéro et n'y
+   * sont pas encore. Préparer une séance, c'est quarante fiches d'une même
+   * commune : quarante pressions sur « + », une par une, au téléphone, c'est
+   * là que la préparation s'arrêtait.
+   */
+  const addAllToCallList = async () => {
+    const todo = leads.filter(l => !l.callListAt && l.phone);
+    if (!todo.length || bulkAdding) return;
+    setBulkAdding(true);
+    const stamp = new Date().toISOString();
+    let failed = 0;
+    for (let i = 0; i < todo.length; i += 5) {
+      const batch = todo.slice(i, i + 5);
+      const results = await Promise.allSettled(
+        batch.map(l => api.post(`/prospects/${l.id}/call-list`, { inList: true })),
+      );
+      const ok = new Set(batch.filter((_, j) => results[j].status === 'fulfilled').map(l => l.id));
+      failed += batch.length - ok.size;
+      setLeads(ls => ls.map(l => (ok.has(l.id) ? { ...l, callListAt: stamp } : l)));
+    }
+    setBulkAdding(false);
+    const added = todo.length - failed;
+    toast(failed
+      ? `${added} ajoutée${added > 1 ? 's' : ''}, ${failed} en échec. Réessayez pour les autres.`
+      : `${added} fiche${added > 1 ? 's' : ''} ajoutée${added > 1 ? 's' : ''} à « À appeler ».`, failed ? 'error' : undefined);
+  };
+  const addableCount = leads.filter(l => !l.callListAt && l.phone).length;
+
   /** Un message parti est un contact : la ligne le montre sans attendre le rechargement. */
   const onOutreachSent = ({ prospectId, channel, to }: { prospectId: string | null; channel: OutreachChannel; to: string }) => {
     toast(`${channel === 'email' ? 'Mail envoyé' : 'SMS envoyé'} à ${to}`);
@@ -413,16 +443,29 @@ export default function AdminLeads() {
     }
   };
 
+  const toggleScrapeCity = (city: string) => {
+    setScrapeCities(cs => (cs.includes(city)
+      ? cs.filter(c => c !== city)
+      : cs.length >= MAX_SCRAPE_CITIES ? cs : [...cs, city]));
+  };
+
   const runScrape = async () => {
+    if (scrapeCities.length === 0) return;
     setScraping(true);
     try {
       await api.post('/prospecting/trigger/custom-scrape', {
         niches: [scrapeSector],
-        cities: SCRAPE_CITIES[scrapeCountry],
+        cities: scrapeCities,
         extraQueries: scrapeKeyword.trim() ? [scrapeKeyword.trim()] : [],
       });
-      toast('Recherche lancée. Les nouveaux business apparaîtront ici dans une minute.');
+      toast('Recherche lancée. Les fiches arrivent ici dans une à deux minutes.');
       setScrapeOpen(false);
+      /* La liste se règle d'avance sur ce qui vient d'être demandé : sinon les
+         nouvelles fiches se noient dans tout le stock, et il faut retrouver
+         à la main le métier et la commune qu'on vient de choisir. */
+      setNiche(scrapeSector);
+      setSearch(scrapeCities.length === 1 ? scrapeCities[0] : '');
+      setSort('createdAt:desc');
     } catch {
       toast('Le scraping a échoué', 'error');
     } finally {
@@ -471,11 +514,13 @@ export default function AdminLeads() {
         subtitle="Cherchez, appelez, convertissez."
         right={
           <div className="flex items-center gap-2">
+            {/* « À appeler » est dans la barre du bas sur téléphone : ici, il
+                ne garde que son icône pour laisser le titre respirer. */}
             <GhostBtn size="sm" onClick={() => navigate('/admin/call-list')}>
-              <ListChecks size={12} /> À appeler
+              <ListChecks size={12} /> <span className="hidden sm:inline">À appeler</span>
             </GhostBtn>
             <GhostBtn size="sm" onClick={() => setOutreach({ lead: null, channel: 'email' })}>
-              <Send size={12} /> Envoi libre
+              <Send size={12} /> <span className="hidden sm:inline">Envoi libre</span>
             </GhostBtn>
             <IconBtn onClick={load} title="Actualiser"><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /></IconBtn>
           </div>
@@ -530,13 +575,17 @@ export default function AdminLeads() {
           {SORTS.map(s => <option key={s.value} value={s.value} style={{ background: pro.bg }}>{s.label}</option>)}
         </select>
 
-        <div className="ml-auto flex items-center gap-2">
+        {/* En étroit, les actions prennent leur ligne : à côté du compteur et du
+            tri, le bouton principal passait sous le bord de l'écran. */}
+        <div className="w-full sm:w-auto sm:ml-auto flex items-center gap-2">
           <GhostBtn onClick={saveCurrentSearch} disabled={savingSearch}>
-            <Bookmark size={13} /> Sauvegarder
+            <Bookmark size={13} /> <span className="hidden sm:inline">Sauvegarder</span>
           </GhostBtn>
-          <PrimaryBtn onClick={() => setScrapeOpen(true)}>
-            <Zap size={13} /> Chercher de nouveaux business
-          </PrimaryBtn>
+          <div className="flex-1 sm:flex-none [&>button]:w-full [&>button]:justify-center">
+            <PrimaryBtn onClick={() => setScrapeOpen(true)}>
+              <Zap size={13} /> Chercher de nouveaux business
+            </PrimaryBtn>
+          </div>
         </div>
       </div>
 
@@ -580,6 +629,25 @@ export default function AdminLeads() {
         </Card>
       )}
 
+      {!loading && addableCount > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 px-4 py-3 rounded-2xl"
+             style={{ background: pro.panel, border: `1px solid ${pro.border}` }}>
+          <p className="text-[12.5px] leading-snug flex-1" style={{ color: pro.textSec }}>
+            {addableCount} fiche{addableCount > 1 ? 's' : ''} avec numéro sur cette page, pas encore dans la liste.
+          </p>
+          <button
+            type="button"
+            onClick={addAllToCallList}
+            disabled={bulkAdding}
+            className="inline-flex items-center justify-center gap-2 h-10 sm:h-9 px-4 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-50"
+            style={{ background: pro.accentDim, border: `1px solid ${pro.accentBrd}`, color: pro.accentHi }}
+          >
+            {bulkAdding ? <Loader2 size={13} className="animate-spin" /> : <ListChecks size={13} />}
+            Tout ajouter à « À appeler »
+          </button>
+        </div>
+      )}
+
       {/* Results */}
       <Card>
         {loading ? (
@@ -596,19 +664,22 @@ export default function AdminLeads() {
             {leads.map(lead => {
               const href = telHref(lead.phone);
               return (
+                /* En étroit, le nom prend sa ligne et les six boutons passent
+                   dessous : côte à côte, ils laissaient au nom une dizaine de
+                   lettres, et on ne sait plus qui on appelle. */
                 <li key={lead.id}
-                    className="flex items-center gap-3 px-4 py-3 border-b last:border-0"
+                    className="flex flex-wrap sm:flex-nowrap items-center gap-x-3 gap-y-2.5 px-4 py-3 border-b last:border-0"
                     style={{ borderColor: pro.border }}>
                   <button
                     onClick={() => toggleFavorite(lead)}
                     disabled={favBusy === lead.id}
                     aria-label={lead.isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'}
-                    className="flex-shrink-0"
+                    className="flex-shrink-0 -m-2 p-2"
                   >
                     <Star size={15} fill={lead.isFavorite ? '#FCD34D' : 'none'} style={{ color: lead.isFavorite ? '#FCD34D' : pro.textTer }} />
                   </button>
 
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 basis-[calc(100%-40px)] sm:basis-0">
                     <p className="text-[13.5px] font-medium truncate" style={{ color: pro.text }}>{lead.businessName}</p>
                     <p className="text-[11.5px] truncate" style={{ color: pro.textTer }}>
                       {[lead.city, lead.googleRating ? `★ ${Number(lead.googleRating).toFixed(1)}` : null,
@@ -620,13 +691,13 @@ export default function AdminLeads() {
 
                   <span className="hidden sm:inline-flex"><Pill color={statusColor(lead.status)}>{statusLabel(lead.status)}</Pill></span>
 
-                  <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <div className="flex items-center gap-1.5 flex-shrink-0 pl-[27px] sm:pl-0">
                     <button
                       onClick={() => toggleCallList(lead)}
                       aria-pressed={!!lead.callListAt}
                       title={lead.callListAt ? 'Dans « À appeler ». Cliquer pour retirer' : 'Ajouter à « À appeler »'}
                       aria-label={lead.callListAt ? `Retirer ${lead.businessName} de la liste d'appels` : `Ajouter ${lead.businessName} à la liste d'appels`}
-                      className="h-9 w-9 grid place-items-center rounded-xl transition-colors"
+                      className={rowBtn}
                       style={lead.callListAt
                         ? { background: pro.accentDim, border: `1px solid ${pro.accentBrd}`, color: pro.accentHi }
                         : { background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text }}
@@ -640,13 +711,13 @@ export default function AdminLeads() {
                         onClick={() => markCalled(lead)}
                         title={`Appeler ${lead.phone}`}
                         aria-label={`Appeler ${lead.businessName}`}
-                        className="h-9 w-9 grid place-items-center rounded-xl transition-colors"
+                        className={rowBtn}
                         style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text }}
                       >
                         <Phone size={14} />
                       </a>
                     ) : (
-                      <span className="h-9 w-9 grid place-items-center rounded-xl opacity-30"
+                      <span className={`${rowBtn} opacity-30`}
                             title="Pas de numéro"
                             style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.textTer }}>
                         <Phone size={14} />
@@ -657,7 +728,7 @@ export default function AdminLeads() {
                       onClick={() => setOutreach({ lead, channel: 'email' })}
                       title={lead.email ? `Écrire à ${lead.email}` : 'Écrire un mail'}
                       aria-label={`Écrire un mail à ${lead.businessName}`}
-                      className="h-9 w-9 grid place-items-center rounded-xl transition-colors"
+                      className={rowBtn}
                       style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text, opacity: lead.email ? 1 : 0.45 }}
                     >
                       <Mail size={14} />
@@ -666,7 +737,7 @@ export default function AdminLeads() {
                       onClick={() => setOutreach({ lead, channel: 'sms' })}
                       title="Envoyer un SMS"
                       aria-label={`Envoyer un SMS à ${lead.businessName}`}
-                      className="h-9 w-9 grid place-items-center rounded-xl transition-colors"
+                      className={rowBtn}
                       style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text, opacity: lead.phone ? 1 : 0.45 }}
                     >
                       <MessageSquare size={14} />
@@ -675,7 +746,7 @@ export default function AdminLeads() {
                       onClick={() => openBrief(lead)}
                       title="Fiche de prospection"
                       aria-label={`Fiche de ${lead.businessName}`}
-                      className="h-9 w-9 grid place-items-center rounded-xl transition-colors"
+                      className={rowBtn}
                       style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text }}
                     >
                       <ClipboardList size={14} />
@@ -684,7 +755,7 @@ export default function AdminLeads() {
                       onClick={() => openScript(lead)}
                       title="Script de vente"
                       aria-label={`Script pour ${lead.businessName}`}
-                      className="h-9 w-9 grid place-items-center rounded-xl transition-colors"
+                      className={rowBtn}
                       style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text }}
                     >
                       <Palette size={14} />
@@ -843,8 +914,8 @@ export default function AdminLeads() {
         footer={
           <div className="flex items-center justify-end gap-2">
             <GhostBtn onClick={() => setScrapeOpen(false)}>Annuler</GhostBtn>
-            <PrimaryBtn onClick={runScrape} disabled={scraping}>
-              {scraping ? <Loader2 size={13} /> : <Zap size={13} />} Lancer
+            <PrimaryBtn onClick={runScrape} disabled={scraping || scrapeCities.length === 0}>
+              {scraping ? <Loader2 size={13} /> : <Zap size={13} />} {scrapeCities.length ? 'Lancer' : 'Choisissez une commune'}
             </PrimaryBtn>
           </div>
         }
@@ -858,7 +929,7 @@ export default function AdminLeads() {
           </label>
           <label className="block">
             <span className="text-[12px]" style={{ color: pro.textSec }}>Pays</span>
-            <select value={scrapeCountry} onChange={e => setScrapeCountry(e.target.value)} className={`${selectCls} w-full mt-1`} style={selectStyle}>
+            <select value={scrapeCountry} onChange={e => { setScrapeCountry(e.target.value as 'BE' | 'FR'); setScrapeCities([]); }} className={`${selectCls} w-full mt-1`} style={selectStyle}>
               <option value="BE">Belgique</option>
               <option value="FR">France</option>
             </select>
@@ -873,9 +944,46 @@ export default function AdminLeads() {
               style={selectStyle}
             />
           </label>
-          <p className="text-[12px]" style={{ color: pro.textTer }}>
-            Villes couvertes : {SCRAPE_CITIES[scrapeCountry].join(', ')}.
-          </p>
+          <div>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[12px]" style={{ color: pro.textSec }}>Communes</span>
+              <span className="text-[11.5px] tabular-nums" style={{ color: pro.textTer }}>
+                {scrapeCities.length} / {MAX_SCRAPE_CITIES}
+              </span>
+            </div>
+            {/* Une séance d'appels, c'est une commune : on choisit où l'on ira
+                frapper, et chaque commune est un lot de requêtes facturées. */}
+            <div className="mt-2 space-y-3">
+              {SCRAPE_CITY_GROUPS[scrapeCountry].map(group => (
+                <div key={group.label}>
+                  <p className="text-[11px] mb-1.5" style={{ color: pro.textTer }}>{group.label}</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {group.cities.map(city => {
+                      const selected = scrapeCities.includes(city);
+                      const full = !selected && scrapeCities.length >= MAX_SCRAPE_CITIES;
+                      return (
+                        <button
+                          key={city}
+                          type="button"
+                          aria-pressed={selected}
+                          disabled={full}
+                          onClick={() => toggleScrapeCity(city)}
+                          className="h-9 px-3 rounded-lg text-[12.5px] transition-colors disabled:opacity-35"
+                          style={{
+                            background: selected ? pro.accentDim : 'rgba(255,255,255,0.04)',
+                            color: selected ? pro.accentHi : pro.textSec,
+                            border: `1px solid ${selected ? pro.accentBrd : pro.border}`,
+                          }}
+                        >
+                          {city}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </Modal>
 

@@ -49,6 +49,21 @@ const OUTCOMES: Array<{ key: Outcome; label: string; color: PillColor }> = [
   { key: 'wrong_number', label: 'Mauvais numéro', color: 'neutral' },
   { key: 'do_not_call', label: 'Ne plus appeler', color: 'bad' },
 ];
+/* Les deux issues les plus fréquentes, et les seules qui n'ont rien à
+   raconter : elles se notent d'un geste, sans passer par « Consigner ». Sur
+   vingt appels, quinze finissent ainsi, et deux pressions par appel au lieu
+   d'une, c'est ce qui fait sauter la saisie en fin de séance. */
+const QUICK_OUTCOMES = new Set<Outcome>(['no_answer', 'voicemail']);
+
+/** Ordre de travail : les rappels dus d'abord, puis les jamais appelés, puis le reste, les rappels futurs en dernier. */
+function workRank(row: { nextActionDate?: string | null; logCount: number }, now: number): number {
+  const due = row.nextActionDate ? new Date(row.nextActionDate).getTime() : null;
+  if (due !== null && due <= now) return 0;
+  if (row.logCount === 0) return 1;
+  if (due !== null) return 3;
+  return 2;
+}
+
 const OUTCOME_LABEL = Object.fromEntries(OUTCOMES.map(o => [o.key, o.label])) as Record<string, string>;
 const OUTCOME_COLOR = Object.fromEntries(OUTCOMES.map(o => [o.key, o.color])) as Record<string, PillColor>;
 
@@ -98,7 +113,8 @@ function Bar({ label, value, max, right }: { label: string; value: number; max: 
   );
 }
 
-const iconBtn = 'h-9 w-9 grid place-items-center rounded-xl transition-colors hover:bg-white/[0.06]';
+/* 40 px au doigt, 36 px à la souris : cette page sert surtout au téléphone, entre deux visites. */
+const iconBtn = 'h-10 w-10 sm:h-9 sm:w-9 grid place-items-center rounded-xl transition-colors hover:bg-white/[0.06]';
 const iconBtnStyle = { background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text } as const;
 const fieldStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text } as const;
 
@@ -112,7 +128,8 @@ export default function AdminCallList() {
 
   // La fiche ouverte, et ce qu'on est en train d'y consigner.
   const [openId, setOpenId] = useState<string | null>(null);
-  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [chosenOutcome, setOutcome] = useState<Outcome | null>(null);
+  const outcome = chosenOutcome;
   const [objection, setObjection] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [callbackAt, setCallbackAt] = useState('');
@@ -167,7 +184,8 @@ export default function AdminCallList() {
     }
   };
 
-  const save = async (row: Row) => {
+  const save = async (row: Row, forced?: Outcome) => {
+    const outcome = forced ?? chosenOutcome;
     if (!outcome || saving) return;
     setSaving(true);
     try {
@@ -209,6 +227,15 @@ export default function AdminCallList() {
     city: outreach.row.city ?? undefined,
   } : null), [outreach]);
 
+  const orderedRows = useMemo(() => {
+    const now = Date.now();
+    return rows
+      .map((row, i) => ({ row, i, rank: workRank(row, now) }))
+      .sort((a, b) => a.rank - b.rank || a.i - b.i)
+      .map(x => x.row);
+  }, [rows]);
+  const dueCount = useMemo(() => rows.filter(r => workRank(r, Date.now()) === 0).length, [rows]);
+
   const maxWindow = Math.max(0, ...(stats?.byWindow ?? []).map(w => w.calls));
   const maxObjection = Math.max(0, ...(stats?.byObjection ?? []).map(o => o.count));
   const maxNiche = Math.max(0, ...(stats?.byNiche ?? []).map(n => n.calls));
@@ -222,7 +249,7 @@ export default function AdminCallList() {
         subtitle="Vos prospects choisis, et ce que chaque appel a donné."
         right={
           <div className="flex items-center gap-2">
-            <GhostBtn size="sm" onClick={() => navigate('/admin/leads')}><Search size={12} /> Chercher des prospects</GhostBtn>
+            <GhostBtn size="sm" onClick={() => navigate('/admin/leads')}><Search size={12} /> <span className="hidden sm:inline">Chercher des prospects</span></GhostBtn>
             <IconBtn onClick={load} title="Actualiser"><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /></IconBtn>
           </div>
         }
@@ -230,7 +257,9 @@ export default function AdminCallList() {
 
       {/* ── La file ── */}
       <section>
-        <SectionHead title={rows.length ? `${rows.length} à appeler` : 'La liste'} />
+        <SectionHead title={rows.length
+          ? `${rows.length} à appeler${dueCount ? `, dont ${dueCount} rappel${dueCount > 1 ? 's' : ''} dû${dueCount > 1 ? 's' : ''}` : ''}`
+          : 'La liste'} />
         <Card>
           {loading ? (
             <div className="py-16 grid place-items-center"><Loader2 size={18} className="animate-spin" style={{ color: pro.textTer }} /></div>
@@ -249,7 +278,7 @@ export default function AdminCallList() {
             </div>
           ) : (
             <ul>
-              {rows.map(row => {
+              {orderedRows.map(row => {
                 const href = telHref(row.phone);
                 const isOpen = openId === row.id;
                 const due = row.nextActionDate ? new Date(row.nextActionDate) : null;
@@ -314,7 +343,9 @@ export default function AdminCallList() {
                     {isOpen && (
                       <div className="px-4 pb-5 pt-1 sm:pl-11 space-y-4">
                         <div>
-                          <p className="text-[11.5px] mb-2" style={{ color: pro.textSec }}>Qu’a donné l’appel ?</p>
+                          <p className="text-[11.5px] mb-2" style={{ color: pro.textSec }}>
+                            Qu’a donné l’appel ? <span style={{ color: pro.textTer }}>« Pas de réponse » et « Répondeur » se notent d’un geste.</span>
+                          </p>
                           <div className="flex flex-wrap gap-1.5">
                             {OUTCOMES.map(o => {
                               const selected = outcome === o.key;
@@ -323,8 +354,11 @@ export default function AdminCallList() {
                                   key={o.key}
                                   type="button"
                                   aria-pressed={selected}
-                                  onClick={() => setOutcome(selected ? null : o.key)}
-                                  className="h-8 px-3 rounded-lg text-[12.5px] transition-colors"
+                                  disabled={saving}
+                                  onClick={() => (QUICK_OUTCOMES.has(o.key) && !note.trim()
+                                    ? save(row, o.key)
+                                    : setOutcome(selected ? null : o.key))}
+                                  className="h-10 sm:h-8 px-3 rounded-lg text-[12.5px] transition-colors disabled:opacity-50"
                                   style={{
                                     background: selected ? pro.accentDim : 'rgba(255,255,255,0.04)',
                                     color: selected ? pro.accentHi : pro.textSec,
@@ -350,7 +384,7 @@ export default function AdminCallList() {
                                     type="button"
                                     aria-pressed={selected}
                                     onClick={() => setObjection(selected ? null : o.key)}
-                                    className="h-8 px-3 rounded-lg text-[12.5px] transition-colors"
+                                    className="h-10 sm:h-8 px-3 rounded-lg text-[12.5px] transition-colors"
                                     style={{
                                       background: selected ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.04)',
                                       color: selected ? pro.text : pro.textSec,
@@ -403,7 +437,7 @@ export default function AdminCallList() {
                           type="button"
                           onClick={() => save(row)}
                           disabled={!outcome || saving}
-                          className="inline-flex items-center gap-2 h-9 px-4 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100"
+                          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 h-11 sm:h-9 px-4 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100"
                           style={{ background: pro.accent, color: '#fff' }}
                         >
                           {saving && <Loader2 size={13} className="animate-spin" />}
