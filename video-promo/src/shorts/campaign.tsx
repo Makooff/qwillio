@@ -182,13 +182,17 @@ function SettingsScreen({ t, s, o }: { t: number; s: TScene; o: any }) {
 /* ------------------------------------------------------------------ c03 : la citation */
 
 function Quote({ t, s, o }: { t: number; s: TScene; o: any }) {
-  const k = spring(p(t, s.at + 0.1, 1.2, (x) => x));
+  /* Une carte de citation, avec les VRAIS guillemets autour de la phrase.
+     L'ancienne version posait deux chevrons géants et pâles autour d'un vide. */
+  const k = spring(p(t, s.at + 0.1, 1.0, (x) => x));
+  if (!o.text) return null;
   return (
-    <>
-      <div style={{ position: 'absolute', left: 70, top: 560, fontSize: 420, lineHeight: 1, color: INDIGO, opacity: 0.16 * k, transform: `translateY(${(1 - k) * 40}px)`, ...serif }}>«</div>
-      <div style={{ position: 'absolute', right: 70, top: 1080, fontSize: 420, lineHeight: 1, color: INDIGO, opacity: 0.16 * k, transform: `translateY(${(1 - k) * -40}px)`, ...serif }}>»</div>
-      {o.by && <div style={{ position: 'absolute', left: 0, right: 0, top: 1300, textAlign: 'center', fontSize: 32, color: BODY, ...ff, ...appear(t, s.at + 1.2) }}>{o.by}</div>}
-    </>
+    <div style={{ ...card, left: 90, right: 90, top: 780, padding: '72px 72px 60px', opacity: k, transform: `translateY(${(1 - k) * 60}px)` }}>
+      <div style={{ fontSize: 64, lineHeight: 1.25, fontWeight: 600, letterSpacing: '-0.01em', color: INK, textAlign: 'center', ...ff }}>«&nbsp;{o.text}&nbsp;»</div>
+      {o.by && (
+        <div style={{ marginTop: 44, paddingTop: 32, borderTop: `2px solid ${PLATE}`, textAlign: 'center', fontSize: 30, color: BODY, ...ff, ...appear(t, s.at + 0.9) }}>{o.by}</div>
+      )}
+    </div>
   );
 }
 

@@ -9618,15 +9618,14 @@ const data = {
       "kind": "x",
       "scene": "quote",
       "opts": {
+       "text": "Je ne veux pas qu’une machine réponde à mes clientes.",
        "by": "Ce qu’on entend souvent."
       }
      },
      "say": {
       "file": "voices/shorts/c03-n0.mp3",
       "duration": 4.48,
-      "serif": [
-       16
-      ],
+      "serif": [],
       "words": [
        {
         "w": "Je",
@@ -9698,9 +9697,7 @@ const data = {
        }
       ],
       "title": "« Pas une machine à ma place. » D’accord.",
-      "titleSerif": [
-       5
-      ]
+      "titleSerif": []
      }
     },
     {
@@ -9713,9 +9710,7 @@ const data = {
      "say": {
       "file": "voices/shorts/c03-n1.mp3",
       "duration": 3.76,
-      "serif": [
-       11
-      ],
+      "serif": [],
       "words": [
        {
         "w": "Quand",
@@ -9767,9 +9762,7 @@ const data = {
        }
       ],
       "title": "Le téléphone sonne. Vous décrochez. Comme avant.",
-      "titleSerif": [
-       6
-      ]
+      "titleSerif": []
      }
     },
     {
@@ -9801,9 +9794,7 @@ const data = {
      "say": {
       "file": "voices/shorts/c03-n2.mp3",
       "duration": 5.2,
-      "serif": [
-       25
-      ],
+      "serif": [],
       "words": [
        {
         "w": "Elle",
@@ -9911,10 +9902,7 @@ const data = {
        }
       ],
       "title": "Seulement quand vous ne pouvez pas.",
-      "titleSerif": [
-       4,
-       5
-      ]
+      "titleSerif": []
      }
     },
     {
@@ -10097,9 +10085,7 @@ const data = {
      "say": {
       "file": "voices/shorts/c03-n4.mp3",
       "duration": 3.84,
-      "serif": [
-       12
-      ],
+      "serif": [],
       "words": [
        {
         "w": "Vos",
@@ -10155,9 +10141,7 @@ const data = {
        }
       ],
       "title": "Celles que vous ratiez, elle les rattrape.",
-      "titleSerif": [
-       5
-      ]
+      "titleSerif": []
      }
     }
    ]
