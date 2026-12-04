@@ -1024,6 +1024,9 @@ export const env = {
     }
     return raw;
   })() as 'core' | 'vapi',
+  /** Clé partagée du pont /api/voice-core/*. Lue ici pour la validation de
+   *  démarrage ; le portier la relit à chaque requête (voice-core.middleware). */
+  VOICE_CORE_API_KEY: (process.env.VOICE_CORE_API_KEY || '').trim(),
 
   // ─── Apify (Google Maps scraping) ────────────────────────
   APIFY_API_KEY: process.env.APIFY_API_KEY || '',
