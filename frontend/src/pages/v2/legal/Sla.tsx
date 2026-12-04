@@ -65,7 +65,7 @@ export default function Sla() {
         { label: 'Information en cas d\'incident majeur', starter: 'Email', pro: 'Email', enterprise: 'Email + post-mortem écrit' },
         { label: 'Crédits de service', starter: '–', pro: '–', enterprise: 'Prévus au contrat' },
         { label: 'Rétention des transcriptions', starter: 'Réglable 30 j à 5 ans', pro: 'Réglable 30 j à 5 ans', enterprise: 'Réglable 30 j à 5 ans' },
-        { label: 'Chiffrement des données', starter: 'TLS 1.3 en transit, AES-256 au repos', pro: 'TLS 1.3 + AES-256', enterprise: 'TLS 1.3 + AES-256' },
+        { label: 'Chiffrement des données', starter: 'En transit (HTTPS, TLS)', pro: 'En transit (HTTPS, TLS)', enterprise: 'En transit (HTTPS, TLS)' },
       ]
     : [
         { label: 'Availability', starter: 'Best effort', pro: 'Best effort', enterprise: '99.5 % contractual' },
@@ -74,7 +74,7 @@ export default function Sla() {
         { label: 'Notification on major incident', starter: 'Email', pro: 'Email', enterprise: 'Email + written post-mortem' },
         { label: 'Service credits', starter: '–', pro: '–', enterprise: 'Set out in the contract' },
         { label: 'Transcript retention', starter: 'Adjustable, 30 days to 5 years', pro: 'Adjustable, 30 days to 5 years', enterprise: 'Adjustable, 30 days to 5 years' },
-        { label: 'Data encryption', starter: 'TLS 1.3 in transit, AES-256 at rest', pro: 'TLS 1.3 + AES-256', enterprise: 'TLS 1.3 + AES-256' },
+        { label: 'Data encryption', starter: 'In transit (HTTPS, TLS)', pro: 'In transit (HTTPS, TLS)', enterprise: 'In transit (HTTPS, TLS)' },
       ];
 
   return (
