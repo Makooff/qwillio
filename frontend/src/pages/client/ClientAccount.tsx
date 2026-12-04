@@ -658,7 +658,9 @@ export default function ClientAccount() {
       a.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setExportError('Export impossible pour le moment. Réessayez dans une minute.');
+      const msg = 'Export impossible pour le moment. Réessayez dans une minute.';
+      setExportError(msg);
+      addToast(msg, 'error');
     } finally {
       setExporting(false);
     }
@@ -1619,8 +1621,8 @@ export default function ClientAccount() {
         <SectionHead title="Préférences" />
         <Card>
           <Row icon={Shield} label="Confidentialité"
-               hint="Exporter mes données, consentements"
-               onClick={() => addToast('Bientôt disponible', 'info')} />
+               hint={exporting ? 'Préparation de votre fichier…' : 'Télécharger toutes mes données (JSON)'}
+               onClick={() => { if (!exporting) void handleExport(); }} />
           <div style={{ borderTop: `1px solid ${C.border}` }} />
           <Row icon={HelpCircle} label="Support & aide"
                hint="Centre d'aide, contact"
