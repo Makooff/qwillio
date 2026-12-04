@@ -280,7 +280,7 @@ function Intake({ isFr }: { isFr: boolean }) {
 function Setup({ isFr }: { isFr: boolean }) {
   return <span className="pi-setup pi-configuration">
     <span className="pi__card pi__rise" style={rise(0)}><span className="pi__chip"><MessageSquare />{isFr ? 'Votre consigne' : 'Your instruction'}</span><span className="pi__text">{isFr ? '« Le samedi, nous ouvrons de 9 h à 13 h. »' : '“On Saturdays, we open from 9 am to 1 pm.”'}</span></span>
-    <span className="pi__card pi__rise" style={rise(1)}><span className="pi__chip"><Clock />{isFr ? 'Horaires du samedi' : 'Saturday hours'}</span><span className="pi__title">09:00 — 13:00</span><span className="pi__ok"><Check />{isFr ? 'Consigne appliquée et relue' : 'Instruction applied and read back'}</span></span>
+    <span className="pi__card pi__rise" style={rise(1)}><span className="pi__chip"><Clock />{isFr ? 'Horaires du samedi' : 'Saturday hours'}</span><span className="pi__title">09:00 – 13:00</span><span className="pi__ok"><Check />{isFr ? 'Consigne appliquée et relue' : 'Instruction applied and read back'}</span></span>
   </span>;
 }
 
