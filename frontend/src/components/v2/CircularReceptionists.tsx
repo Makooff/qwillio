@@ -96,7 +96,7 @@ function VoicePreviewButton({
       }
       /* Pastille de 32px visuels, mais une zone tactile de 44px étendue par
          un pseudo-élément: le doigt n'a pas à viser le glyphe. */
-      className={`relative w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-q2-ink text-q2-canvas ring-2 ring-q2-canvas hover:bg-q2-indigo transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo after:absolute after:-inset-1.5 after:content-[''] ${className}`}
+      className={`relative w-10 h-10 sm:w-8 sm:h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-q2-ink text-q2-canvas ring-2 ring-q2-canvas hover:bg-q2-indigo transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo after:absolute after:-inset-1.5 after:content-[''] ${className}`}
     >
       {speaking ? (
         <Square size={10} fill="currentColor" aria-hidden="true" />

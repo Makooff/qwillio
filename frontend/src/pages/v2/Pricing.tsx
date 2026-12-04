@@ -637,7 +637,7 @@ export default function Pricing() {
                     />
                   </summary>
 
-                  <div className="overflow-x-auto pb-6">
+                  <div className="overflow-x-auto pb-6" tabIndex={0} role="region" aria-label={group.label}>
                     <table className="w-full min-w-[640px] text-sm border-collapse">
                       <caption className="sr-only">{group.label}</caption>
                       <thead>
@@ -717,7 +717,7 @@ export default function Pricing() {
           </RevealV2>
 
           <RevealV2 index={1}>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tableau (défile horizontalement)">
               <table className="w-full min-w-[680px] text-[13.5px] border-collapse">
                 <thead>
                   <tr className="border-b border-q2-plate">

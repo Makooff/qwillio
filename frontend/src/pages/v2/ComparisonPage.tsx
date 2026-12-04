@@ -133,7 +133,7 @@ export default function ComparisonPage() {
                 return (
                   <RevealV2 key={i} y={16}>
                     <figure className="my-10">
-                      <div className="overflow-x-auto">
+                      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tableau (défile horizontalement)">
                         <table className="w-full border-collapse text-[14px] q2-body-text">
                           <thead>
                             <tr>

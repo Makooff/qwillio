@@ -157,7 +157,7 @@ export default function Contact() {
                   {m.href ? (
                     <a
                       href={m.href}
-                      className="text-lg font-light tracking-tight text-q2-ink hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+                      className="inline-block py-2 -my-2 text-lg font-light tracking-tight text-q2-ink hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
                     >
                       {m.value}
                     </a>
