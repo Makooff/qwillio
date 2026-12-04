@@ -13,6 +13,7 @@ import { logger } from './config/logger';
 import { prisma, basePrisma } from './config/database';
 import { errorMiddleware } from './middleware/error.middleware';
 import { resendRawBody } from './middleware/resend.middleware';
+import { createApiLimiter, createVoiceCoreLimiter } from './middleware/rate-limits';
 import { botLoop } from './jobs/bot-loop';
 import { initSocket } from './config/socket';
 
@@ -91,14 +92,10 @@ app.use(cors({
   credentials: true,
 }));
 
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 500,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use('/api/', limiter);
+// Rate limiting. Le pont voix et les webhooks sortent du limiteur par IP:
+// voir middleware/rate-limits.ts (un seul worker parle pour tous les appels).
+app.use('/api/voice-core', createVoiceCoreLimiter());
+app.use('/api/', createApiLimiter());
 
 const authLimiter = rateLimit({
   windowMs: 60 * 1000,
