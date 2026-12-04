@@ -228,7 +228,7 @@ export default function CrmContactDetail() {
           dans une carte peinte pour un fond CLAIR (`bg-white`, `#f5f5f7`)
           posée sur la coque sombre: un rectangle blanc au milieu du noir. */}
       <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-5">
-        <Link to="/dashboard/leads" className="inline-flex items-center gap-1.5 text-sm text-[#A1A1A8] hover:text-[#7349fe] transition-colors">
+        <Link to="/dashboard/leads" className="inline-flex items-center gap-1.5 text-sm text-[#A1A1A8] hover:text-[#8a6fff] transition-colors">
           <ArrowLeft size={14} aria-hidden="true" /> Retour aux leads
         </Link>
       </motion.div>
@@ -251,14 +251,14 @@ export default function CrmContactDetail() {
         stats={
           <div className="space-y-3">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${sc.bg} ${sc.text}`}>
+              <span className={`text-[12px] font-medium px-2 py-0.5 rounded-full ${sc.bg} ${sc.text}`}>
                 {STATUS_LABELS[contact.status] ?? contact.status}
               </span>
               <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${scoreColor(contact.leadScore)}`}>
                 <Star size={10} className="inline mr-0.5" aria-hidden="true" />{contact.leadScore}/10
               </span>
               {contact.tags.map((tag: string) => (
-                <span key={tag} className="text-[10px] px-2 py-0.5 rounded-md bg-white/[0.06] text-[#A1A1A8] font-medium">{tag}</span>
+                <span key={tag} className="text-[12px] px-2 py-0.5 rounded-md bg-white/[0.06] text-[#A1A1A8] font-medium">{tag}</span>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -300,8 +300,8 @@ export default function CrmContactDetail() {
             {/* Suggested next action */}
             <div className="rounded-2xl border border-[#7349fe]/20 bg-[#7349fe]/5 p-5">
               <div className="flex items-center gap-2 mb-2">
-                <Zap size={16} className="text-[#7349fe]" />
-                <span className="text-sm font-semibold text-[#7349fe]">Prochaine action suggérée</span>
+                <Zap size={16} className="text-[#8a6fff]" />
+                <span className="text-sm font-semibold text-[#8a6fff]">Prochaine action suggérée</span>
               </div>
               <p className="text-sm text-[#F5F5F7] leading-relaxed">{contact.suggestedAction}</p>
             </div>
@@ -351,7 +351,7 @@ export default function CrmContactDetail() {
           <div className="space-y-2">
             {timeline.filter(a => a.type === 'call').length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
-                <PhoneIcon size={32} className="mx-auto text-white/20 mb-3" />
+                <PhoneIcon size={32} className="mx-auto text-white/55 mb-3" />
                 <p className="text-sm text-[#A1A1A8]">Aucun appel enregistré pour ce contact</p>
               </div>
             ) : timeline.filter(a => a.type === 'call').map((a: TimelineEntry) => (
@@ -373,13 +373,13 @@ export default function CrmContactDetail() {
           <div className="space-y-2">
             {timeline.filter(a => a.type === 'email').length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
-                <MailIcon size={32} className="mx-auto text-white/20 mb-3" />
+                <MailIcon size={32} className="mx-auto text-white/55 mb-3" />
                 <p className="text-sm text-[#A1A1A8]">Aucun email enregistré pour ce contact</p>
               </div>
             ) : timeline.filter(a => a.type === 'email').map((a: TimelineEntry) => (
               <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4 flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center flex-shrink-0">
-                  <MailIcon size={14} className="text-[#7349fe]" />
+                  <MailIcon size={14} className="text-[#8a6fff]" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-[#F5F5F7]">{a.description}</p>
@@ -395,7 +395,7 @@ export default function CrmContactDetail() {
           <div className="space-y-2">
             {deals.length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
-                <TrendingUp size={32} className="mx-auto text-white/20 mb-3" />
+                <TrendingUp size={32} className="mx-auto text-white/55 mb-3" />
                 <p className="text-sm text-[#A1A1A8]">Aucune affaire liée à ce contact</p>
               </div>
             ) : deals.map((d: Deal) => (
@@ -405,7 +405,7 @@ export default function CrmContactDetail() {
                   <span className="text-sm font-semibold text-emerald-300">{d.value.toLocaleString('fr-FR')} €</span>
                 </div>
                 <div className="flex items-center gap-4">
-                  <span className="text-[11px] font-medium px-2 py-0.5 rounded-full"
+                  <span className="text-[12px] font-medium px-2 py-0.5 rounded-full"
                     style={{ background: `${STAGE_COLORS[d.stage]}20`, color: STAGE_COLORS[d.stage] }}>
                     {STAGE_LABELS[d.stage] ?? d.stage}
                   </span>
@@ -457,7 +457,7 @@ export default function CrmContactDetail() {
             <div className="absolute left-3 top-0 bottom-0 w-px bg-white/[0.08]" />
             {timeline.length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
-                <AlertCircle size={32} className="mx-auto text-white/20 mb-3" />
+                <AlertCircle size={32} className="mx-auto text-white/55 mb-3" />
                 <p className="text-sm text-[#A1A1A8]">Aucune activité enregistrée</p>
               </div>
             ) : (
@@ -473,8 +473,8 @@ export default function CrmContactDetail() {
                       </div>
                       <div className="flex-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3">
                         <div className="flex items-center justify-between mb-1">
-                          <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.iconColor}`}>{cfg.label}</span>
-                          <span className="text-[11px] text-[#A1A1A8]">{a.date} · {a.timestamp}</span>
+                          <span className={`text-[12px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.iconColor}`}>{cfg.label}</span>
+                          <span className="text-[12px] text-[#A1A1A8]">{a.date} · {a.timestamp}</span>
                         </div>
                         <p className="text-[12px] text-[#A1A1A8] leading-relaxed">{a.description}</p>
                       </div>

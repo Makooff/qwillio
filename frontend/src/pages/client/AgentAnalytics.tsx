@@ -97,7 +97,7 @@ export default function AgentAnalytics() {
             <SectionHead title={`Dernier digest · ${new Date(latest.createdAt).toLocaleDateString('fr-FR')}`} />
             {latest.content.insights && latest.content.insights.length > 0 && (
               <div className="mb-3">
-                <p className="text-[11.5px] font-semibold mb-1" style={{ color: pro.textSec }}>Insights</p>
+                <p className="text-[12px] font-semibold mb-1" style={{ color: pro.textSec }}>Insights</p>
                 <ul className="space-y-1">
                   {latest.content.insights.map((s, i) => (
                     <li key={i} className="text-[12px]" style={{ color: pro.text }}>• {s}</li>
@@ -107,7 +107,7 @@ export default function AgentAnalytics() {
             )}
             {latest.content.recommendations && latest.content.recommendations.length > 0 && (
               <div>
-                <p className="text-[11.5px] font-semibold mb-1" style={{ color: pro.textSec }}>Recommandations</p>
+                <p className="text-[12px] font-semibold mb-1" style={{ color: pro.textSec }}>Recommandations</p>
                 <ul className="space-y-1">
                   {latest.content.recommendations.map((s, i) => (
                     <li key={i} className="text-[12px]" style={{ color: pro.text }}>↳ {s}</li>

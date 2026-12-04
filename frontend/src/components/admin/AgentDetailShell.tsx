@@ -136,11 +136,11 @@ export function AgentDetailShell({ agentType, displayName, icon: Icon, descripti
             className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
             style={{ background: pro.panelHi, border: `1px solid ${pro.border}` }}
           >
-            <Icon size={18} style={{ color: pro.accent }} />
+            <Icon size={18} style={{ color: pro.accentHi }} />
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-[12.5px] font-semibold" style={{ color: pro.text }}>{displayName}</p>
-            <p className="text-[11px]" style={{ color: pro.textTer }}>Type: {agentType}</p>
+            <p className="text-[12px]" style={{ color: pro.textTer }}>Type: {agentType}</p>
           </div>
         </div>
       </Card>
@@ -203,7 +203,7 @@ export function AgentDetailShell({ agentType, displayName, icon: Icon, descripti
                 <div className="p-4 space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <SectionHead title={`Prompts ${language.toUpperCase()}`} />
-                    <div className="flex items-center gap-2 text-[11px]" style={{ color: pro.textTer }}>
+                    <div className="flex items-center gap-2 text-[12px]" style={{ color: pro.textTer }}>
                       {row && <span>v{row.version} · {new Date(row.updatedAt).toLocaleString('fr-FR')}</span>}
                       {!row && <span>Aucune version DB, le fallback inline sera utilisé</span>}
                     </div>
@@ -266,11 +266,11 @@ export function AgentDetailShell({ agentType, displayName, icon: Icon, descripti
         <Card>
           <div className="p-4 space-y-3">
             <SectionHead title="Lancer une exécution manuelle" />
-            <p className="text-[11.5px]" style={{ color: pro.textSec }}>
+            <p className="text-[12px]" style={{ color: pro.textSec }}>
               Exécute l'agent pour un client précis avec des paramètres custom. Le résultat est enregistré dans l'audit log.
             </p>
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Client ID</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Client ID</span>
               <input
                 type="text"
                 value={runClientId}
@@ -282,13 +282,13 @@ export function AgentDetailShell({ agentType, displayName, icon: Icon, descripti
             </label>
             {runForm === 'json' && (
               <label className="block">
-                <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Params JSON</span>
+                <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Params JSON</span>
                 <textarea
                   rows={6}
                   value={runParams}
                   onChange={e => setRunParams(e.target.value)}
                   placeholder={defaultParamsPlaceholder(agentType)}
-                  className="mt-1 w-full px-3 py-2 rounded-lg text-[11.5px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
+                  className="mt-1 w-full px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
                   style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
                 />
               </label>
@@ -302,7 +302,7 @@ export function AgentDetailShell({ agentType, displayName, icon: Icon, descripti
             </div>
             {runResult !== null && (
               <div
-                className="mt-2 p-3 rounded-lg text-[11px] font-mono overflow-x-auto"
+                className="mt-2 p-3 rounded-lg text-[12px] font-mono overflow-x-auto"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <div className="flex items-center gap-2 mb-2">
@@ -360,22 +360,22 @@ function PromptEditor({
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <label className="block">
-        <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>System prompt</span>
+        <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>System prompt</span>
         <textarea
           rows={10}
           defaultValue={initial?.systemPrompt ?? ''}
           onChange={e => onChange({ systemPrompt: e.target.value })}
-          className="mt-1 w-full px-3 py-2 rounded-lg text-[11.5px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
+          className="mt-1 w-full px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
           style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
         />
       </label>
       <label className="block">
-        <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>User prompt template</span>
+        <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>User prompt template</span>
         <textarea
           rows={10}
           defaultValue={initial?.userPromptTemplate ?? ''}
           onChange={e => onChange({ userPromptTemplate: e.target.value })}
-          className="mt-1 w-full px-3 py-2 rounded-lg text-[11.5px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
+          className="mt-1 w-full px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
           style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
         />
       </label>

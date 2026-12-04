@@ -49,8 +49,8 @@ describe('À appeler', () => {
     fireEvent.click(await screen.findByText('Chauffage Lambert'));
     fireEvent.click(screen.getByRole('button', { name: 'Refus' }));
     fireEvent.click(screen.getByRole('button', { name: 'Trop cher' }));
+    // « Pas de réponse » se note d'un geste : pas de second bouton à presser.
     fireEvent.click(screen.getByRole('button', { name: 'Pas de réponse' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Consigner l’appel' }));
     await waitFor(() => expect(apiMock.post.mock.calls[0][1]).toMatchObject({ outcome: 'no_answer', objection: null }));
     // La fiche reste, et la ligne dit qu'elle a été appelée.
     expect(await screen.findByText(/1 appel/)).toBeInTheDocument();
@@ -64,5 +64,38 @@ describe('À appeler', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Retirer Plomberie Dubois de la liste' }));
     await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith('/prospects/b/call-list', { inList: false }));
     expect(screen.queryByText('Plomberie Dubois')).not.toBeInTheDocument();
+  });
+
+  it('garde la sélection quand une note est en cours : le geste rapide ne l’efface pas', async () => {
+    apiMock.post.mockResolvedValue({ data: { ok: true, removedFromList: false, log: { id: 'l3', outcome: 'voicemail', objection: null, note: 'Rappeler après 17 h', callbackAt: null, createdAt: new Date().toISOString() } } });
+    page();
+    fireEvent.click(await screen.findByText('Chauffage Lambert'));
+    fireEvent.change(screen.getByLabelText(/Note/), { target: { value: 'Rappeler après 17 h' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Répondeur' }));
+    expect(apiMock.post).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Consigner l’appel' }));
+    await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith('/prospects/a/call-logs', {
+      outcome: 'voicemail', objection: null, note: 'Rappeler après 17 h', callbackAt: null,
+    }));
+  });
+
+  it('met les rappels dus en tête, puis les jamais appelés', async () => {
+    const past = new Date(Date.now() - 3600_000).toISOString();
+    const future = new Date(Date.now() + 86400_000).toISOString();
+    apiMock.get.mockImplementation((url: string) => {
+      if (url.includes('/call-list/stats')) return Promise.resolve({ data: emptyStats });
+      if (url.endsWith('/call-list')) return Promise.resolve({ data: { data: [
+        { ...rows[0], id: 'x', businessName: 'Rappel demain', nextActionDate: future, logCount: 1 },
+        { ...rows[0], id: 'y', businessName: 'Déjà appelé', logCount: 2 },
+        { ...rows[0], id: 'z', businessName: 'Jamais appelé', logCount: 0 },
+        { ...rows[0], id: 'w', businessName: 'Rappel dû', nextActionDate: past, logCount: 1 },
+      ] } });
+      return Promise.resolve({ data: { data: [] } });
+    });
+    page();
+    await screen.findByText('Rappel dû');
+    const names = screen.getAllByText(/^(Rappel demain|Déjà appelé|Jamais appelé|Rappel dû)$/).map(n => n.textContent);
+    expect(names).toEqual(['Rappel dû', 'Jamais appelé', 'Déjà appelé', 'Rappel demain']);
+    expect(screen.getByText(/dont 1 rappel dû/)).toBeInTheDocument();
   });
 });

@@ -38,7 +38,7 @@ const RECEPTIONIST_KEYS = {
 
 const inputCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder:text-white/35 focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 const selectCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder-[#6B6B75] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 
 interface KbItem { id: string; category: string; name: string; price: string; }
 interface FaqEntry { q: string; a: string; }
@@ -132,8 +132,8 @@ function Section({ title, hint, icon, children, id, openId, setOpenId, right, ch
 function Row({ l, v, c }: { l: string; v: string; c?: string }) {
   return (
     <div className="flex justify-between py-2 border-b border-white/[0.03] last:border-0">
-      <span className="text-[11px] text-[#8B8BA7]">{l}</span>
-      <span className="text-[11px] font-semibold" style={{ color: c ?? '#F8F8FF' }}>{v}</span>
+      <span className="text-[12px] text-[#8B8BA7]">{l}</span>
+      <span className="text-[12px] font-semibold" style={{ color: c ?? '#F8F8FF' }}>{v}</span>
     </div>
   );
 }
@@ -195,12 +195,12 @@ function WebhookIntegration({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-[#F8F8FF]">{name}</p>
-          <p className="text-[11px] text-[#8B8BA7] leading-snug">{desc}</p>
+          <p className="text-[12px] text-[#8B8BA7] leading-snug">{desc}</p>
         </div>
         {existing ? (
           <button
             type="button" onClick={disconnect} disabled={busy}
-            className="flex-shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-medium text-[#8B8BA7] transition-colors hover:bg-white/[0.06] hover:text-[#F8F8FF] disabled:opacity-40"
+            className="flex-shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-medium text-[#8B8BA7] transition-colors hover:bg-white/[0.06] hover:text-[#F8F8FF] disabled:opacity-40"
           >
             Déconnecter
           </button>
@@ -208,7 +208,7 @@ function WebhookIntegration({
           <button
             type="button" onClick={() => setOpen(o => !o)}
             aria-pressed={open}
-            className="flex-shrink-0 rounded-full border border-[#7a5fff]/50 px-3 py-1.5 text-[11px] font-semibold text-[#b9a8ff] transition-colors hover:bg-white/[0.06]"
+            className="flex-shrink-0 rounded-full border border-[#7a5fff]/50 px-3 py-1.5 text-[12px] font-semibold text-[#b9a8ff] transition-colors hover:bg-white/[0.06]"
           >
             {open ? 'Annuler' : 'Connecter'}
           </button>
@@ -218,7 +218,7 @@ function WebhookIntegration({
       {existing && (
         /* La dernière synchro, parce qu'une intégration « connectée » qui
            n'a rien envoyé depuis trois jours n'est pas connectée. */
-        <p className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400">
+        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-emerald-400">
           <CheckCircle2 size={12} aria-hidden="true" />
           Connecté
           <span className="text-[#8B8BA7]">
@@ -235,11 +235,11 @@ function WebhookIntegration({
             type="password" value={url} onChange={e => setUrl(e.target.value)}
             placeholder="https://…" autoComplete="off" className={compactInputCls + ' w-full'}
           />
-          <p className="text-[11px] leading-snug text-[#8B8BA7]">{help}</p>
-          {err && <p className="text-[11px] text-red-400">{err}</p>}
+          <p className="text-[12px] leading-snug text-[#8B8BA7]">{help}</p>
+          {err && <p className="text-[12px] text-red-400">{err}</p>}
           <button
             type="button" onClick={connect} disabled={busy || !url.trim()}
-            className="rounded-lg px-3 py-1.5 text-[11px] font-semibold disabled:opacity-40"
+            className="rounded-lg px-3 py-1.5 text-[12px] font-semibold disabled:opacity-40"
             style={{ background: '#7A5FFF', color: '#fff' }}
           >
             {busy ? 'Connexion…' : 'Enregistrer'}
@@ -619,6 +619,10 @@ export default function ClientReceptionist() {
        mobile, où la grille retombe à une colonne. `order` ne déplace que le
        rendu, à partir de `lg`. */
     <div className="max-w-[1600px] pb-2">
+      {/* Le titre visible vit dans le chat (identité de la réceptionniste) ;
+          celui-ci donne à la page son titre de niveau 1 pour les lecteurs
+          d'écran et la navigation par titres, sans rien changer à l'écran. */}
+      <h1 className="sr-only">Réceptionniste IA</h1>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
       {/* LE CHAT À GAUCHE, les réglages à droite (demande utilisateur: c'était
           l'inverse). Il est aussi COLLANT: à pleine hauteur, il resterait
@@ -639,15 +643,15 @@ export default function ClientReceptionist() {
            numéro, le mot suffit. */
         numberBadge={
           fwdVerified && transferNumber ? (
-            <span className="flex items-center gap-1 text-[11px] text-emerald-400 flex-shrink-0">
+            <span className="flex items-center gap-1 text-[12px] text-emerald-400 flex-shrink-0">
               <CheckCircle2 size={12} aria-hidden="true" /> Transfert
             </span>
           ) : fwdStatus === 'pending' ? (
-            <span className="flex items-center gap-1 text-[11px] text-amber-400 flex-shrink-0">
+            <span className="flex items-center gap-1 text-[12px] text-amber-400 flex-shrink-0">
               <Clock size={12} aria-hidden="true" /> Transfert
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-[11px] text-[#6B6B75] flex-shrink-0">
+            <span className="flex items-center gap-1 text-[12px] text-[#8E8E99] flex-shrink-0">
               <XCircle size={12} aria-hidden="true" /> Transfert
             </span>
           )
@@ -777,16 +781,16 @@ export default function ClientReceptionist() {
         {/* —— Services / Menu / Tarifs —— */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
+            <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5]">
               <Tag size={12} /> Services, menu, tarifs
             </label>
-            <span className="text-[11px] text-[#6B6B75]">{items.length} élément{items.length > 1 ? 's' : ''}</span>
+            <span className="text-[12px] text-[#8E8E99]">{items.length} élément{items.length > 1 ? 's' : ''}</span>
           </div>
 
           <div className="space-y-2">
             {items.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">Aucun élément — ajoutez votre premier service.</p>
+                <p className="text-[12px] text-[#8E8E99]">Aucun élément — ajoutez votre premier service.</p>
               </div>
             )}
             {items.map(it => (
@@ -813,7 +817,7 @@ export default function ClientReceptionist() {
                 <button
                   type="button"
                   onClick={() => setItems(arr => arr.filter(x => x.id !== it.id))}
-                  className="col-span-1 h-9 rounded-lg flex items-center justify-center hover:bg-red-500/[0.08] hover:text-red-400 transition-colors text-[#6B6B75]"
+                  className="col-span-1 h-9 rounded-lg flex items-center justify-center hover:bg-red-500/[0.08] hover:text-red-400 transition-colors text-[#8E8E99]"
                   title="Supprimer"
                 >
                   <X size={14} />
@@ -833,7 +837,7 @@ export default function ClientReceptionist() {
 
         {/* —— Horaires hebdomadaires —— */}
         <div className="mb-6">
-          <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5] mb-3">
+          <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5] mb-3">
             <Clock3 size={12} /> Horaires d'ouverture
           </label>
           <div className="rounded-xl border border-white/[0.06] overflow-hidden divide-y divide-white/[0.04]">
@@ -845,7 +849,7 @@ export default function ClientReceptionist() {
                   <button
                     type="button"
                     onClick={() => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
-                    className="col-span-3 h-8 px-3 rounded-lg text-[11.5px] font-medium transition-colors"
+                    className="col-span-3 h-8 px-3 rounded-lg text-[12px] font-medium transition-colors"
                     style={{
                       background: h.open ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.08)',
                       color:      h.open ? '#22C55E' : '#EF4444',
@@ -882,10 +886,10 @@ export default function ClientReceptionist() {
             niches, et ne peut donc pas diverger de celle du backend. */}
         {presets?.fields?.length ? (
           <div className="mb-6">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5] mb-1">
+            <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5] mb-1">
               <BookOpen size={12} /> Précisions {businessType ? `« ${BUSINESS_TYPE_LABELS[businessType] ?? businessType} »` : 'métier'}
             </label>
-            <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
+            <p className="text-[12px] text-[#8E8E99] mb-3 leading-relaxed">
               Ce que vos appelants demandent le plus souvent. Laissez vide ce qui ne vous concerne pas.
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -917,19 +921,19 @@ export default function ClientReceptionist() {
         {/* —— FAQ —— */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
+            <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5]">
               <HelpCircle size={12} /> FAQ
             </label>
-            <span className="text-[11px] text-[#6B6B75]">{faqEntries.length} question{faqEntries.length > 1 ? 's' : ''}</span>
+            <span className="text-[12px] text-[#8E8E99]">{faqEntries.length} question{faqEntries.length > 1 ? 's' : ''}</span>
           </div>
-          <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
+          <p className="text-[12px] text-[#8E8E99] mb-3 leading-relaxed">
             Une question, sa réponse. C'est mot pour mot ce que l'IA répondra.
           </p>
 
           <div className="space-y-2">
             {faqEntries.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">Aucune question. Ajoutez-en une, ou piochez ci-dessous.</p>
+                <p className="text-[12px] text-[#8E8E99]">Aucune question. Ajoutez-en une, ou piochez ci-dessous.</p>
               </div>
             )}
             {faqEntries.map((entry, i) => (
@@ -946,7 +950,7 @@ export default function ClientReceptionist() {
                     type="button"
                     onClick={() => setFaqEntries(list => list.filter((_, j) => j !== i))}
                     aria-label={`Supprimer la question « ${entry.q || 'sans titre'} »`}
-                    className="mt-1.5 flex-shrink-0 text-[#6B6B75] hover:text-[#EF4444] transition-colors"
+                    className="mt-1.5 flex-shrink-0 text-[#8E8E99] hover:text-[#EF4444] transition-colors"
                   >
                     <X size={14} />
                   </button>
@@ -975,14 +979,14 @@ export default function ClientReceptionist() {
               rectifier demande moins que partir d'un champ vide. */}
           {suggestedFaq.length > 0 && (
             <div className="mt-4">
-              <p className="text-[11px] text-[#6B6B75] mb-2">Suggestions pour votre métier</p>
+              <p className="text-[12px] text-[#8E8E99] mb-2">Suggestions pour votre métier</p>
               <div className="flex flex-wrap gap-1.5">
                 {suggestedFaq.map(s => (
                   <button
                     key={s.q}
                     type="button"
                     onClick={() => setFaqEntries(list => [...list, { q: s.q, a: s.a }])}
-                    className="flex items-center gap-1 px-2.5 py-1.5 text-[11.5px] rounded-lg text-[#9A9AA5] bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.07] hover:text-[#F8F8FF] transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1.5 text-[12px] rounded-lg text-[#9A9AA5] bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.07] hover:text-[#F8F8FF] transition-colors"
                   >
                     <Plus size={11} /> {s.q}
                   </button>
@@ -1016,8 +1020,8 @@ export default function ClientReceptionist() {
                 Pas d'animation au changement: du texte d'aide qui fond se lit
                 plus mal, et ce changement n'a ni continuité spatiale ni
                 rétroaction à porter. */}
-            <p className="text-[10px] text-[#8B8BA7] mt-1">{advice.effect}</p>
-            <p className="text-[10px] text-[#8B8BA7]/80 mt-1">{advice.constraint}</p>
+            <p className="text-[12px] text-[#8B8BA7] mt-1">{advice.effect}</p>
+            <p className="text-[12px] text-[#8B8BA7]/80 mt-1">{advice.constraint}</p>
           </div>
           <div>
             <label className="text-xs text-[#8B8BA7] mb-1.5 block">Type de renvoi</label>
@@ -1028,7 +1032,7 @@ export default function ClientReceptionist() {
               <option value="no_answer">Si pas de réponse</option>
               <option value="scheduled">Programmé (hors heures)</option>
             </select>
-            <p className="text-[10px] text-[#8B8BA7] mt-1">Comment votre opérateur renvoie vos appels vers l'IA</p>
+            <p className="text-[12px] text-[#8B8BA7] mt-1">Comment votre opérateur renvoie vos appels vers l'IA</p>
           </div>
         </div>
 
@@ -1058,7 +1062,7 @@ export default function ClientReceptionist() {
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-[#8B8BA7] mt-2">
+          <p className="text-[12px] text-[#8B8BA7] mt-2">
             {transferMode === 'always' && "L'IA transfère dès qu'un appelant demande à parler à quelqu'un."}
             {transferMode === 'hours' && "L'IA ne transfère que pendant vos heures d'ouverture. En dehors, elle prend un message et vous prévient."}
             {transferMode === 'never' && "L'IA ne transfère jamais. Elle prend le message et vous prévient."}
@@ -1072,7 +1076,7 @@ export default function ClientReceptionist() {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs text-[#F5F5F7] font-medium">Mon téléphone d'abord, sur une plage horaire</p>
-              <p className="text-[10px] text-[#8B8BA7] mt-1 leading-relaxed">
+              <p className="text-[12px] text-[#8B8BA7] mt-1 leading-relaxed">
                 Pendant cette plage, l'appel est passé directement à votre numéro de transfert, sans conversation. En dehors, la réceptionniste décroche.
               </p>
             </div>
@@ -1138,15 +1142,15 @@ export default function ClientReceptionist() {
               {/* Ce qui empêche la plage de s'appliquer, dit avant le premier appel
                   plutôt que découvert quand le téléphone ne sonne pas. */}
               {humanFirst.days.length === 0 || humanFirst.from === humanFirst.to || !humanFirst.from || !humanFirst.to ? (
-                <p className="text-[11px] text-amber-300/90 leading-relaxed">
+                <p className="text-[12px] text-amber-300/90 leading-relaxed">
                   Choisissez au moins un jour, et une heure de fin différente de l'heure de début. Tant que ce n'est pas le cas, la réceptionniste décroche tout le temps.
                 </p>
               ) : !transferNumber.trim() ? (
-                <p className="text-[11px] text-amber-300/90 leading-relaxed">
+                <p className="text-[12px] text-amber-300/90 leading-relaxed">
                   Indiquez un numéro de transfert ci-dessus. Sans lui, il n'y a personne à qui passer l'appel et la réceptionniste décroche.
                 </p>
               ) : (
-                <p className="text-[10px] text-[#8B8BA7] leading-relaxed">
+                <p className="text-[12px] text-[#8B8BA7] leading-relaxed">
                   Le numéro de transfert doit être une autre ligne que celle renvoyée vers Qwillio, sinon la réceptionniste décroche pour éviter une boucle. Si vous ne répondez pas, l'appelant tombe sur la messagerie de ce numéro.
                 </p>
               )}
@@ -1179,19 +1183,19 @@ export default function ClientReceptionist() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[#F8F8FF]">Google Calendar</p>
-                <p className="text-[11px] text-[#8B8BA7] leading-snug">
+                <p className="text-[12px] text-[#8B8BA7] leading-snug">
                   L'IA note les rendez-vous dans votre agenda et lit vos disponibilités
                 </p>
               </div>
               {gcal?.connected ? (
                 <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1 text-[11px] font-medium text-[#22C55E]">
+                  <span className="flex items-center gap-1 text-[12px] font-medium text-[#22C55E]">
                     <CheckCircle2 size={13} /> Connecté
                   </span>
                   <button
                     onClick={disconnectGcal}
                     disabled={gcalBusy}
-                    className="px-3 py-1.5 text-[11px] font-medium rounded-lg text-white/60 bg-white/[0.06] hover:bg-white/[0.10] transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 text-[12px] font-medium rounded-lg text-white/60 bg-white/[0.06] hover:bg-white/[0.10] transition-colors disabled:opacity-50"
                   >
                     Déconnecter
                   </button>
@@ -1208,7 +1212,7 @@ export default function ClientReceptionist() {
             </div>
 
             {gcal?.revoked && (
-              <p className="mt-2 text-[11px] text-[#F59E0B]">
+              <p className="mt-2 text-[12px] text-[#F59E0B]">
                 Accès révoqué côté Google : reconnectez votre calendrier.
               </p>
             )}
@@ -1221,7 +1225,7 @@ export default function ClientReceptionist() {
                 permet de la coller telle quelle dans la console Google au lieu
                 de deviner ce que le serveur a en mémoire. */}
             {!gcal?.connected && gcalRedirectUri && (
-              <p className="mt-2 text-[10.5px] leading-snug text-[#6B6B75] break-all">
+              <p className="mt-2 text-[12px] leading-snug text-[#8E8E99] break-all">
                 Adresse de retour envoyée à Google :{' '}
                 <span className="font-mono text-[#8B8BA7]">{gcalRedirectUri}</span>
                 <br />
@@ -1232,11 +1236,11 @@ export default function ClientReceptionist() {
             {/* Read proof: next events from the connected calendar */}
             {gcal?.connected && (gcal.upcoming?.length ?? 0) > 0 && (
               <div className="mt-3 pt-3 border-t border-white/[0.04] space-y-1.5">
-                <p className="text-[11px] text-[#8B8BA7]">Prochains rendez-vous</p>
+                <p className="text-[12px] text-[#8B8BA7]">Prochains rendez-vous</p>
                 {gcal.upcoming!.map(ev => (
                   <div key={ev.id} className="flex items-center justify-between gap-3 text-[12px]">
                     <span className="truncate text-white/80">{ev.summary}</span>
-                    <span className="flex-shrink-0 tabular-nums text-white/40">
+                    <span className="flex-shrink-0 tabular-nums text-white/55">
                       {ev.start ? new Date(ev.start).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
                     </span>
                   </div>
@@ -1281,9 +1285,9 @@ export default function ClientReceptionist() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[#F8F8FF]">{intg.name}</p>
-                <p className="text-[11px] text-[#8B8BA7] leading-snug">{intg.desc}</p>
+                <p className="text-[12px] text-[#8B8BA7] leading-snug">{intg.desc}</p>
               </div>
-              <span className="flex-shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] font-medium text-white/50">
+              <span className="flex-shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[12px] font-medium text-white/50">
                 Bientôt
               </span>
             </div>

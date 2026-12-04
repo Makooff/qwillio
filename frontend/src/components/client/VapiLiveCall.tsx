@@ -1079,7 +1079,7 @@ export default function VapiLiveCall({
             Voir `payload`: les deux vivaient dans ce paragraphe, et le JSON y
             poussait la raison de Vapi hors de l'écran sur un téléphone. */}
         <p
-          className={`text-[11px] ${onSite && !error ? 'text-q2-body' : ''}`}
+          className={`text-[12px] ${onSite && !error ? 'text-q2-body' : ''}`}
           style={error ? { color: '#dc2626' } : onSite ? undefined : { color: '#8B8BA7' }}
         >
           {error
@@ -1093,13 +1093,13 @@ export default function VapiLiveCall({
         {error && payload && (
           <details className="mt-1">
             <summary
-              className={`text-[11px] cursor-pointer ${onSite ? 'text-q2-faint' : ''}`}
+              className={`text-[12px] cursor-pointer ${onSite ? 'text-q2-faint' : ''}`}
               style={onSite ? undefined : { color: '#8B8BA7' }}
             >
               {isFr ? 'Détails techniques' : 'Technical details'}
             </summary>
             <p
-              className={`mt-1 text-[10px] break-all ${onSite ? 'text-q2-faint' : ''}`}
+              className={`mt-1 text-[12px] break-all ${onSite ? 'text-q2-faint' : ''}`}
               style={onSite ? undefined : { color: '#6E6E85' }}
             >
               {payload}
@@ -1113,7 +1113,7 @@ export default function VapiLiveCall({
           de le supposer: préparation (SDK et config, normalement nulle grâce au
           préchauffage), création chez Vapi, puis ouverture de la liaison. */}
       {active && timing && !onSite && (
-        <p className="text-[10px] tabular-nums shrink-0 hidden sm:block" style={{ color: '#6B6B84' }}>
+        <p className="text-[12px] tabular-nums shrink-0 hidden sm:block" style={{ color: '#6B6B84' }}>
           {timing}
         </p>
       )}

@@ -196,7 +196,7 @@ export function Stat({
         </p>
 
         {hint && (
-          <p className="text-[11.5px] mt-1.5" style={{ color: pro.textTer }}>{hint}</p>
+          <p className="text-[12px] mt-1.5" style={{ color: pro.textTer }}>{hint}</p>
         )}
       </div>
     </Card>
@@ -238,7 +238,7 @@ export function Row({
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-[13px] font-medium truncate" style={{ color: danger ? pro.bad : pro.text }}>{label}</p>
-        {hint && <p className="text-[11.5px] truncate" style={{ color: pro.textTer }}>{hint}</p>}
+        {hint && <p className="text-[12px] truncate" style={{ color: pro.textTer }}>{hint}</p>}
       </div>
       {badge}
       {(onClick || to) && <ChevronRight size={14} style={{ color: pro.textTer }} />}
@@ -337,7 +337,7 @@ export function Pill({ color = 'neutral', children }: {
   const m = map[color];
   return (
     <span
-      className="text-[10.5px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full"
+      className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full"
       style={{ background: m.bg, color: m.fg }}
     >
       {children}

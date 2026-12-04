@@ -245,7 +245,7 @@ export default function AgentDashboard() {
   };
 
   return (
-    <main aria-label="AI Agent Hub">
+    <div aria-label="AI Agent Hub">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -333,7 +333,7 @@ export default function AgentDashboard() {
                           piège pour qui relira. */}
                       {(
                         <span
-                          className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium"
+                          className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full text-[12px] font-medium"
                           style={{ background: statusCfg.bgColor, color: statusCfg.labelColor }}
                           aria-label={`Status: ${statusCfg.label}`}
                         >
@@ -407,6 +407,6 @@ export default function AgentDashboard() {
           +1 (555) 234-5678 »), sous une pastille « Live ». Elles décrivaient
           l'activité de modules qui, par construction, ne tournent pas. */}
 
-    </main>
+    </div>
   );
 }

@@ -98,7 +98,7 @@ export function ChannelDonut({
               <span className="text-[22px] font-bold leading-none" style={{ color: pro.text, fontVariantNumeric: 'tabular-nums' }}>
                 {total}%
               </span>
-              <span className="text-[10px] uppercase tracking-[0.08em] mt-1" style={{ color: pro.textTer }}>Total</span>
+              <span className="text-[11px] uppercase tracking-[0.08em] mt-1" style={{ color: pro.textTer }}>Total</span>
             </div>
           </div>
 

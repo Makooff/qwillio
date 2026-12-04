@@ -91,7 +91,7 @@ function Row({
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-[13px] font-medium truncate" style={{ color: pro.text }}>{label}</span>
-        {hint && <span className="block text-[11.5px] truncate" style={{ color: pro.textTer }}>{hint}</span>}
+        {hint && <span className="block text-[12px] truncate" style={{ color: pro.textTer }}>{hint}</span>}
       </span>
       <ChevronRight
         size={15}

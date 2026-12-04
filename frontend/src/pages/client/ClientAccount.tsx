@@ -21,14 +21,14 @@ const C = {
   borderHi: 'rgba(255,255,255,0.12)',
   text:     '#F5F5F7',
   textSec:  '#A1A1A8',
-  textTer:  '#6B6B75',
+  textTer:  '#8E8E99',
   accent:   '#7349fe',
   ok:       '#22C55E',
   bad:      '#EF4444',
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#6B6B75] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 
 // ── Building blocks ─────────────────────────────────────────────────────────
 
@@ -75,7 +75,7 @@ function Row({ icon: Icon, label, hint, badge, onClick, to, danger }: RowProps) 
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-[13px] font-medium truncate" style={{ color: danger ? C.bad : C.text }}>{label}</p>
-        {hint && <p className="text-[11.5px] truncate" style={{ color: C.textTer }}>{hint}</p>}
+        {hint && <p className="text-[12px] truncate" style={{ color: C.textTer }}>{hint}</p>}
       </div>
       {badge}
       {(onClick || to) && <ChevronRight size={14} style={{ color: C.textTer }} className="opacity-60 group-hover:opacity-100 transition-opacity" />}
@@ -711,7 +711,7 @@ export default function ClientAccount() {
             <p className="text-[16px] font-semibold truncate" style={{ color: C.text }}>{user?.name ?? 'Utilisateur'}</p>
             <p className="text-[12.5px] truncate" style={{ color: C.textSec }}>{user?.email}</p>
           </div>
-          <span className="text-[11px] font-medium px-2.5 py-1 rounded-full"
+          <span className="text-[12px] font-medium px-2.5 py-1 rounded-full"
                 style={{ background: 'rgba(255,255,255,0.06)', color: C.text }}>
             {planLabel}
           </span>
@@ -730,7 +730,7 @@ export default function ClientAccount() {
                 transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
                 <div className="p-5 space-y-3">
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nom complet</label>
+                    <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Nom complet</label>
                     <input type="text" value={name} onChange={e => setName(e.target.value)}
                       className={inputCls + ' mt-1.5'}
                       style={{ borderColor: C.border }}
@@ -738,7 +738,7 @@ export default function ClientAccount() {
                       onBlur={e => e.currentTarget.style.borderColor = C.border} />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Email de connexion</label>
+                    <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Email de connexion</label>
                     <input type="email" value={user?.email ?? ''} disabled
                       className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                   </div>
@@ -769,13 +769,13 @@ export default function ClientAccount() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nouvelle adresse</label>
+                        <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Nouvelle adresse</label>
                         <input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)}
                           autoComplete="email" placeholder="vous@exemple.be"
                           className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                       </div>
                       <div>
-                        <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Mot de passe actuel</label>
+                        <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Mot de passe actuel</label>
                         <input type="password" value={emailPw} onChange={e => setEmailPw(e.target.value)}
                           autoComplete="current-password"
                           className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
@@ -812,7 +812,7 @@ export default function ClientAccount() {
                 transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
                 <div className="p-5 space-y-3">
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Mot de passe actuel</label>
+                    <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Mot de passe actuel</label>
                     <div className="relative mt-1.5">
                       <input type={showPw ? 'text' : 'password'} value={currentPw} onChange={e => setCurrentPw(e.target.value)}
                         className={inputCls + ' pr-10'} style={{ borderColor: C.border }} />
@@ -829,12 +829,12 @@ export default function ClientAccount() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nouveau</label>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Nouveau</label>
                       <input type={showPw ? 'text' : 'password'} value={newPw} onChange={e => setNewPw(e.target.value)}
                         className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Confirmer</label>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Confirmer</label>
                       <input type={showPw ? 'text' : 'password'} value={confirmPw} onChange={e => setConfirmPw(e.target.value)}
                         className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
@@ -902,7 +902,7 @@ export default function ClientAccount() {
                       <div className="space-y-3">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="text-[11px] font-medium" style={{ color: C.textTer }}>
+                            <label className="text-[12px] font-medium" style={{ color: C.textTer }}>
                               Nom de l'entreprise
                             </label>
                             <input type="text" value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)}
@@ -910,7 +910,7 @@ export default function ClientAccount() {
                               className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                           </div>
                           <div>
-                            <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Mot de passe</label>
+                            <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Mot de passe</label>
                             <input type="password" value={deletePw} onChange={e => setDeletePw(e.target.value)}
                               autoComplete="current-password"
                               className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
@@ -963,7 +963,7 @@ export default function ClientAccount() {
                       savoir où elles arrivent. */}
                   <div className="pb-4 mb-3" style={{ borderBottom: `1px solid ${C.border}` }}>
                     <p className="text-[13px] font-medium mb-1" style={{ color: C.text }}>Canal des messages</p>
-                    <p className="text-[11.5px] mb-3" style={{ color: C.textTer }}>
+                    <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
                       Confirmations de rendez-vous aux appelants, et vos propres alertes.
                     </p>
                     <div className="flex gap-2">
@@ -996,13 +996,13 @@ export default function ClientAccount() {
                       })}
                     </div>
                     {!whatsappAvailable && (
-                      <p className="text-[11px] mt-2.5" style={{ color: C.textTer }}>
+                      <p className="text-[12px] mt-2.5" style={{ color: C.textTer }}>
                         WhatsApp n'est pas encore actif sur votre compte : il demande un expéditeur
                         WhatsApp Business et des modèles de messages approuvés par Meta.
                       </p>
                     )}
                     {whatsappAvailable && notificationChannel === 'whatsapp' && (
-                      <p className="text-[11px] mt-2.5" style={{ color: C.textTer }}>
+                      <p className="text-[12px] mt-2.5" style={{ color: C.textTer }}>
                         Un message dont le modèle n'a pas encore été approuvé part par SMS,
                         pour qu'il ne se perde jamais.
                       </p>
@@ -1015,7 +1015,7 @@ export default function ClientAccount() {
                       <p className="text-[13px] font-medium mb-1" style={{ color: C.text }}>
                         Vous prévenir après un appel
                       </p>
-                      <p className="text-[11.5px] mb-3" style={{ color: C.textTer }}>
+                      <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
                         Quand un appel laisse un contact à rappeler.
                       </p>
                       <div className="flex flex-wrap gap-2">
@@ -1046,7 +1046,7 @@ export default function ClientAccount() {
                           );
                         })}
                       </div>
-                      <p className="text-[11px] mt-2.5" style={{ color: C.textTer }}>
+                      <p className="text-[12px] mt-2.5" style={{ color: C.textTer }}>
                         {leadAlert === 'urgent' && "Seuls les appels marqués urgents vous sont signalés tout de suite. Les autres restent dans vos contacts."}
                         {leadAlert === 'all' && "Chaque appel qui laisse un contact vous est signalé. À éviter si vous recevez beaucoup d'appels."}
                         {leadAlert === 'none' && "Aucune alerte. Vous consultez vos contacts quand vous le souhaitez."}
@@ -1064,7 +1064,7 @@ export default function ClientAccount() {
                          style={{ borderBottom: i < arr.length - 1 ? `1px solid ${C.border}` : undefined }}>
                       <div className="min-w-0">
                         <p className="text-[13px] font-medium" style={{ color: C.text }}>{n.label}</p>
-                        <p className="text-[11.5px]" style={{ color: C.textTer }}>{n.desc}</p>
+                        <p className="text-[12px]" style={{ color: C.textTer }}>{n.desc}</p>
                       </div>
                       <Toggle label={n.label} checked={settingsLoaded ? n.checked : null} onChange={n.set}
                         disabled={!settingsLoaded} busy={notifSaving}
@@ -1091,30 +1091,30 @@ export default function ClientAccount() {
                 transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
                 <div className="p-5 space-y-3">
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nom de l'entreprise</label>
+                    <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Nom de l'entreprise</label>
                     <input type="text" value={businessName} onChange={e => setBusinessName(e.target.value)}
                       placeholder="Ex: Plomberie Dupont"
                       className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
-                    <p className="text-[11px] mt-1" style={{ color: C.textTer }}>C'est sous ce nom que l'IA se présente au téléphone.</p>
+                    <p className="text-[12px] mt-1" style={{ color: C.textTer }}>C'est sous ce nom que l'IA se présente au téléphone.</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Métier</label>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Métier</label>
                       <select value={businessType} onChange={e => setBusinessType(e.target.value)}
                         className={selectCls + ' mt-1.5'} style={{ borderColor: C.border }}>
                         {BUSINESS_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
                       </select>
-                      <p className="text-[11px] mt-1" style={{ color: C.textTer }}>Il décide des questions que l'IA sait poser.</p>
+                      <p className="text-[12px] mt-1" style={{ color: C.textTer }}>Il décide des questions que l'IA sait poser.</p>
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Langue de l'agent</label>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Langue de l'agent</label>
                       <select value={agentLanguage} onChange={e => setAgentLanguage(e.target.value)}
                         className={selectCls + ' mt-1.5'} style={{ borderColor: C.border }}>
                         <option value="fr">Français</option>
                         <option value="en">Anglais</option>
                         <option value="nl">Néerlandais</option>
                       </select>
-                      <p className="text-[11px] mt-1" style={{ color: C.textTer }}>Réglée à l'inscription d'après la langue du site. Elle décide des voix proposées.</p>
+                      <p className="text-[12px] mt-1" style={{ color: C.textTer }}>Réglée à l'inscription d'après la langue du site. Elle décide des voix proposées.</p>
                     </div>
                   </div>
                   {/* Le numéro de TVA, avec le nom et le métier: c'est
@@ -1125,7 +1125,7 @@ export default function ClientAccount() {
                       un client d'un autre État membre perd l'autoliquidation.
                       C'est la première chose que son comptable réclame. */}
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Numéro de TVA</label>
+                    <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Numéro de TVA</label>
                     <input
                       type="text"
                       value={vatNumber}
@@ -1141,7 +1141,7 @@ export default function ClientAccount() {
                       className={inputCls + ' mt-1.5 font-mono'}
                       style={{ borderColor: C.border }}
                     />
-                    <p className="text-[11px] mt-1" style={{ color: C.textTer }}>
+                    <p className="text-[12px] mt-1" style={{ color: C.textTer }}>
                       Il apparaît sur vos factures. Laissez vide si vous n'êtes pas assujetti.
                     </p>
                   </div>
@@ -1169,22 +1169,22 @@ export default function ClientAccount() {
                 <div className="p-5 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Téléphone de contact</label>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Téléphone de contact</label>
                       <input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)}
                         placeholder="+32 470 00 00 00" className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Adresse</label>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Adresse</label>
                       <input type="text" value={address} onChange={e => setAddress(e.target.value)}
                         placeholder="123 Rue Principale" className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Ville</label>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Ville</label>
                       <input type="text" value={city} onChange={e => setCity(e.target.value)}
                         placeholder="Bruxelles" className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Code postal</label>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Code postal</label>
                       <input type="text" value={postalCode} onChange={e => setPostalCode(e.target.value)}
                         placeholder="1000" className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
@@ -1293,7 +1293,7 @@ export default function ClientAccount() {
                         style={{ borderColor: C.borderHi, background: 'rgba(255,255,255,0.02)' }}
                       >
                         <div>
-                          <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nature</label>
+                          <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Nature</label>
                           <select
                             value={draft.kind}
                             onChange={e => setDraft(d => ({ ...d, kind: e.target.value as KnowledgeKind }))}
@@ -1303,10 +1303,10 @@ export default function ClientAccount() {
                               <option key={k} value={k} style={{ background: C.bg }}>{KIND_META[k].label}</option>
                             ))}
                           </select>
-                          <p className="text-[11.5px] mt-1.5" style={{ color: C.textTer }}>{KIND_META[draft.kind].hint}</p>
+                          <p className="text-[12px] mt-1.5" style={{ color: C.textTer }}>{KIND_META[draft.kind].hint}</p>
                         </div>
                         <div>
-                          <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Intitulé</label>
+                          <label className="text-[12px] font-medium" style={{ color: C.textTer }}>Intitulé</label>
                           <input
                             type="text" value={draft.title} maxLength={KNOWLEDGE_MAX_TITLE}
                             placeholder={KIND_META[draft.kind].placeholder}
@@ -1317,7 +1317,7 @@ export default function ClientAccount() {
                           />
                         </div>
                         <div>
-                          <label className="text-[11px] font-medium" style={{ color: C.textTer }}>
+                          <label className="text-[12px] font-medium" style={{ color: C.textTer }}>
                             {draft.kind === 'faq' ? 'Réponse' : 'Détail'}
                           </label>
                           <textarea
@@ -1327,12 +1327,12 @@ export default function ClientAccount() {
                             onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
                             onBlur={e => e.currentTarget.style.borderColor = C.border}
                           />
-                          <p className="text-[11px] mt-1 text-right" style={{ color: C.textTer }}>
+                          <p className="text-[12px] mt-1 text-right" style={{ color: C.textTer }}>
                             {draft.content.length} / {KNOWLEDGE_MAX_CONTENT}
                           </p>
                         </div>
                         <div>
-                          <label className="text-[11px] font-medium" style={{ color: C.textTer }}>
+                          <label className="text-[12px] font-medium" style={{ color: C.textTer }}>
                             Mots-clés <span className="normal-case tracking-normal">(séparés par des virgules, facultatif)</span>
                           </label>
                           <input
@@ -1343,7 +1343,7 @@ export default function ClientAccount() {
                             onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
                             onBlur={e => e.currentTarget.style.borderColor = C.border}
                           />
-                          <p className="text-[11.5px] mt-1.5" style={{ color: C.textTer }}>
+                          <p className="text-[12px] mt-1.5" style={{ color: C.textTer }}>
                             Les mots que l'appelant risque d'employer, s'ils ne figurent pas déjà dans l'intitulé.
                           </p>
                         </div>
@@ -1389,19 +1389,19 @@ export default function ClientAccount() {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span
-                                  className="text-[11px] font-medium px-1.5 py-0.5 rounded"
+                                  className="text-[12px] font-medium px-1.5 py-0.5 rounded"
                                   style={{ background: 'rgba(115,73,254,0.14)', color: '#B9A2FF' }}
                                 >
                                   {KIND_META[entry.kind]?.label ?? entry.kind}
                                 </span>
                                 {!entry.isActive && (
-                                  <span className="text-[11px] " style={{ color: C.textTer }}>inactive</span>
+                                  <span className="text-[12px] " style={{ color: C.textTer }}>inactive</span>
                                 )}
                               </div>
                               <p className="text-[13px] font-medium mt-1.5 break-words" style={{ color: C.text }}>{entry.title}</p>
                               <p className="text-[12px] mt-1 leading-relaxed break-words" style={{ color: C.textSec }}>{entry.content}</p>
                               {entry.keywords?.length > 0 && (
-                                <p className="text-[11.5px] mt-1.5" style={{ color: C.textTer }}>
+                                <p className="text-[12px] mt-1.5" style={{ color: C.textTer }}>
                                   {entry.keywords.join(' · ')}
                                 </p>
                               )}
@@ -1539,7 +1539,7 @@ export default function ClientAccount() {
 
                   <div className="flex flex-wrap items-end gap-3">
                     <div className="flex-1 min-w-[160px]">
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>
+                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>
                         Durée précise (jours)
                       </label>
                       <input
@@ -1565,7 +1565,7 @@ export default function ClientAccount() {
                     )}
                   </div>
 
-                  <p className="text-[11.5px]" style={{ color: C.textTer }}>
+                  <p className="text-[12px]" style={{ color: C.textTer }}>
                     Entre {RETENTION_MIN} et {RETENTION_MAX} jours.
                     {!retentionIsDefault && (
                       <>
@@ -1601,7 +1601,7 @@ export default function ClientAccount() {
           <div style={{ borderTop: `1px solid ${C.border}` }} />
           <Row icon={Sparkles} label="Plan & usage"
                hint={`Plan ${planLabel}`}
-               badge={<span className="text-[11px]" style={{ color: C.textSec }}>Gérer</span>}
+               badge={<span className="text-[12px]" style={{ color: C.textSec }}>Gérer</span>}
                to="/dashboard/billing" />
           <div style={{ borderTop: `1px solid ${C.border}` }} />
           <Row icon={CreditCard} label="Moyens de paiement"
@@ -1635,7 +1635,7 @@ export default function ClientAccount() {
         </Card>
       </section>
 
-      <p className="text-center text-[10.5px] pt-2" style={{ color: C.textTer }}>
+      <p className="text-center text-[12px] pt-2" style={{ color: C.textTer }}>
         Qwillio · {user?.email}
       </p>
     </div>

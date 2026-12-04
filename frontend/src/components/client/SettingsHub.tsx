@@ -30,7 +30,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export function HubGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section className="mt-6 first:mt-0">
-      <p className="px-1 mb-2 text-[11px] font-medium text-[#6B6B75]">
+      <p className="px-1 mb-2 text-[12px] font-medium text-[#8E8E99]">
         {label}
       </p>
       {/* Une seule carte, des filets entre les rangées: c'est ce qui distingue
@@ -69,10 +69,10 @@ export function HubRow({ title, hint, icon: Icon, right, onOpen }: HubRowProps) 
       </span>
       <span className="flex-1 min-w-0">
         <span className="block text-[14px] font-medium text-[#F5F5F7] truncate">{title}</span>
-        {hint && <span className="block text-[12px] text-[#6B6B75] truncate">{hint}</span>}
+        {hint && <span className="block text-[12px] text-[#8E8E99] truncate">{hint}</span>}
       </span>
       {right}
-      <ChevronRight size={15} className="text-[#6B6B75] flex-shrink-0" aria-hidden="true" />
+      <ChevronRight size={15} className="text-[#8E8E99] flex-shrink-0" aria-hidden="true" />
     </button>
   );
 }
@@ -185,7 +185,7 @@ export function HubPanel({
                   </button>
                   <div className="min-w-0">
                     <h2 className="text-[16px] font-semibold tracking-tight text-[#F5F5F7] truncate">{title}</h2>
-                    {hint && <p className="text-[12px] text-[#6B6B75] truncate">{hint}</p>}
+                    {hint && <p className="text-[12px] text-[#8E8E99] truncate">{hint}</p>}
                   </div>
                 </header>
 

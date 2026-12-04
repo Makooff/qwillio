@@ -132,7 +132,7 @@ export default function CrmActivities() {
       {/* Loading */}
       {loading ? (
         <div className="py-16 text-center">
-          <Loader2 size={24} className="mx-auto text-[#7349fe] mb-3" />
+          <Loader2 size={24} className="mx-auto text-[#8a6fff] mb-3" />
           <p className="text-sm text-[#A1A1A8]">Chargement de l’activité…</p>
         </div>
       ) : Object.keys(grouped).length === 0 ? (
@@ -181,12 +181,12 @@ export default function CrmActivities() {
                         <div className="flex-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 hover:bg-white/[0.05] hover:border-white/[0.12] transition-colors">
                           <div className="flex items-start justify-between gap-2 mb-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
+                              <span className={`text-[12px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
                                 {cfg.label}
                               </span>
                               <span className="text-sm font-semibold text-[#F5F5F7]">{activity.contactName}</span>
                             </div>
-                            <span className="text-[11px] text-[#A1A1A8] flex-shrink-0">{activity.timestamp}</span>
+                            <span className="text-[12px] text-[#A1A1A8] flex-shrink-0">{activity.timestamp}</span>
                           </div>
                           <p className="text-[12px] text-[#A1A1A8] leading-relaxed">{activity.description}</p>
                         </div>

@@ -98,7 +98,7 @@ export default function TabSysteme({ active }: { active: boolean }) {
                   : <XCircle      className="w-4 h-4 flex-shrink-0" style={{ color }} />}
                 <div>
                   <p className="text-xs font-semibold" style={{ color: pro.text }}>{s.label}</p>
-                  <p className="text-[10px]" style={{ color: pro.textSec }}>{s.hint}{isOpt ? ' (opt.)' : ''}</p>
+                  <p className="text-[12px]" style={{ color: pro.textSec }}>{s.hint}{isOpt ? ' (opt.)' : ''}</p>
                 </div>
               </div>
             </ProCard>
@@ -120,8 +120,8 @@ export default function TabSysteme({ active }: { active: boolean }) {
                 { l: 'Appels',      v: String(sys.calls ?? '—') },
               ].map(({ l, v, c }) => (
                 <div key={l} className="flex justify-between py-2 border-b last:border-0" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
-                  <span className="text-[11px]" style={{ color: pro.textSec }}>{l}</span>
-                  <span className="text-[11px] font-semibold tabular-nums" style={{ color: c ?? pro.text }}>{v}</span>
+                  <span className="text-[12px]" style={{ color: pro.textSec }}>{l}</span>
+                  <span className="text-[12px] font-semibold tabular-nums" style={{ color: c ?? pro.text }}>{v}</span>
                 </div>
               ))}
             </div>
@@ -140,7 +140,7 @@ export default function TabSysteme({ active }: { active: boolean }) {
           {CRON_ROWS.map(r => (
             <div key={r.label} className="flex items-center justify-between px-4 py-2.5">
               <span className="text-[12px]" style={{ color: pro.textSec }}>{r.label}</span>
-              <span className="text-[11px] font-mono" style={{ color: pro.text }}>{r.schedule}</span>
+              <span className="text-[12px] font-mono" style={{ color: pro.text }}>{r.schedule}</span>
             </div>
           ))}
         </div>

@@ -61,7 +61,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
     {
       // ── The important one — expose the forwarding setup explicitly ──
       label: 'Rediriger vos appels vers Qwillio',
-      hint:  'iPhone ou Android — guide pas à pas, activation en 1 clic',
+      hint:  'iPhone ou Android : guide pas à pas, activation en 1 clic',
       done:  forwardingDone,
       to:    '/dashboard/setup/call-forwarding',
       icon:  PhoneForwarded,
@@ -157,7 +157,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
         </div>
         <div className="flex-1 min-w-0">
           <p className={`text-[13px] font-medium truncate ${s.done ? 'line-through' : ''}`} style={{ color: s.done ? pro.textTer : pro.text }}>{s.label}</p>
-          {highlighted && <p className="text-[11px] truncate" style={{ color: pro.textTer }}>{s.hint}</p>}
+          {highlighted && <p className="text-[12px] truncate" style={{ color: pro.textTer }}>{s.hint}</p>}
         </div>
         {!s.done && <ChevronRight size={14} style={{ color: pro.textTer }} />}
       </>
@@ -183,11 +183,11 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
               ? <PartyPopper size={15} style={{ color: pro.ok }} />
               : <span className="w-1.5 h-1.5 rounded-full" style={{ background: pro.accent }} />
             }
-            <h3 className="text-[13px] font-semibold" style={{ color: pro.text }}>
+            <h2 className="text-[13px] font-semibold" style={{ color: pro.text }}>
               {allDone ? 'Vous êtes prêt' : 'Démarrer avec Qwillio'}
-            </h3>
+            </h2>
           </div>
-          <p className="text-[11.5px] mt-0.5" style={{ color: pro.textSec }}>
+          <p className="text-[12px] mt-0.5" style={{ color: pro.textSec }}>
             {doneCount} / {steps.length} étape{doneCount > 1 ? 's' : ''} complétée{doneCount > 1 ? 's' : ''}
           </p>
         </div>

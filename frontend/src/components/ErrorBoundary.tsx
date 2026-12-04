@@ -4,7 +4,16 @@ import { Sentry } from '../lib/sentry';
 
 interface Props {
   children: ReactNode;
-  fallback?: ReactNode;
+  /** Un nœud fixe, ou une fonction qui reçoit l'erreur et de quoi réessayer. */
+  fallback?: ReactNode | ((ctx: { error: Error | null; retry: () => void }) => ReactNode);
+  /**
+   * Quand cette valeur change, l'erreur est oubliée. Le filet d'une PAGE la
+   * reçoit du chemin courant : changer de page depuis le menu doit afficher la
+   * nouvelle page, pas l'erreur de la précédente.
+   */
+  resetKey?: unknown;
+  /** L'étiquette Sentry, pour distinguer une page tombée de l'application entière. */
+  scope?: string;
 }
 
 interface State {
@@ -53,13 +62,19 @@ export default class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, error };
   }
 
+  componentDidUpdate(prev: Props) {
+    if (this.state.hasError && prev.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, error: null });
+    }
+  }
+
   componentDidCatch(error: Error, errorInfo: any) {
     console.error('ErrorBoundary caught:', error, errorInfo);
     // Report to Sentry when configured; chunk-load errors are known noise from
     // stale deploys and should not clutter the issue tracker.
     if (!isChunkLoadError(error)) {
       Sentry.withScope((scope) => {
-        scope.setTag('boundary', 'root');
+        scope.setTag('boundary', this.props.scope ?? 'root');
         if (errorInfo?.componentStack) {
           scope.setExtra('componentStack', errorInfo.componentStack);
         }
@@ -88,7 +103,13 @@ export default class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      if (this.props.fallback) return this.props.fallback;
+      const { fallback } = this.props;
+      // Un morceau de build périmé se recharge en entier : le filet d'une page
+      // le laisse remonter à la racine, qui sait faire.
+      if (typeof fallback === 'function' && !isChunkLoadError(this.state.error)) {
+        return fallback({ error: this.state.error, retry: this.handleRetry });
+      }
+      if (fallback && typeof fallback !== 'function') return fallback;
       const chunkError = isChunkLoadError(this.state.error);
       return (
         <div className="min-h-screen flex items-center justify-center bg-white px-6">
@@ -97,12 +118,12 @@ export default class ErrorBoundary extends Component<Props, State> {
               {chunkError ? <RefreshCw size={28} className="text-[#7a5fff] animate-spin" /> : <AlertTriangle size={28} className="text-red-500" />}
             </div>
             <h2 className="text-xl font-semibold mb-2">
-              {chunkError ? 'Nouvelle version disponible' : 'Something went wrong'}
+              {chunkError ? 'Nouvelle version disponible' : 'Une erreur est survenue'}
             </h2>
             <p className="text-sm text-[#86868b] mb-4">
               {chunkError
                 ? 'Mise à jour de l\'application, rechargement en cours…'
-                : (this.state.error?.message || 'An unexpected error occurred')}
+                : 'L’application n’a pas pu s’afficher. Réessayez ; si ça se reproduit, écrivez à support@qwillio.com.'}
             </p>
             <div className="flex items-center justify-center gap-3">
               <button
@@ -110,13 +131,13 @@ export default class ErrorBoundary extends Component<Props, State> {
                 className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#7a5fff] rounded-xl hover:bg-[#7349fe] transition-colors"
               >
                 <RefreshCw size={14} />
-                Try again
+                Réessayer
               </button>
               <button
                 onClick={() => window.location.href = '/'}
                 className="px-4 py-2.5 text-sm font-medium text-[#86868b] rounded-xl hover:bg-[#f5f5f7] transition-colors"
               >
-                Go home
+                Retour à l’accueil
               </button>
             </div>
           </div>

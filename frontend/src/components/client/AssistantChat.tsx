@@ -233,7 +233,7 @@ function TranscribingCard({ isFr, reduceMotion }: { isFr: boolean; reduceMotion:
       >
         <div className="flex items-center gap-1.5 mb-2">
           <Mic size={12} style={{ color: '#8B8BA7' }} aria-hidden="true" />
-          <span className="text-[11px]" style={{ color: '#8B8BA7' }}>
+          <span className="text-[12px]" style={{ color: '#8B8BA7' }}>
             {isFr ? 'Transcription…' : 'Transcribing…'}
           </span>
         </div>
@@ -315,7 +315,7 @@ function VoiceViz({ isFr, analyser, preview }: { isFr: boolean; analyser: Analys
       <div className="flex items-center gap-2 mb-2">
         <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
         <span className="font-mono text-xs text-white/70">{mm}:{ss}</span>
-        <span className="text-[11px] text-white/50">{isFr ? '· parlez…' : '· speak…'}</span>
+        <span className="text-[12px] text-white/50">{isFr ? '· parlez…' : '· speak…'}</span>
       </div>
 
       {/* Les mots pendant qu'ils sont dits.
@@ -971,7 +971,7 @@ export default function AssistantChat({
               <h2 className="text-[15px] font-semibold text-[#F2F2F2] tracking-tight truncate">
                 {isFr ? 'Réceptionniste IA' : 'AI Receptionist'}
               </h2>
-              <p className="text-[11.5px] text-[#9A9AA5] truncate">
+              <p className="text-[12px] text-[#9A9AA5] truncate">
                 {businessName || (isFr ? 'Votre entreprise' : 'Your business')}
                 {planLabel && <> · Plan {planLabel}</>}
                 {isTrial && <span className="ml-1 text-amber-400">({isFr ? 'essai' : 'trial'})</span>}
@@ -1031,13 +1031,13 @@ export default function AssistantChat({
             voir `applyEndedReason`. */}
         {callError && (
           <div role="alert">
-            <p className="text-[11.5px] leading-snug" style={{ color: '#F5A5A5' }}>{callError.message}</p>
+            <p className="text-[12px] leading-snug" style={{ color: '#F5A5A5' }}>{callError.message}</p>
             {callError.detail && (
               <details className="mt-1">
-                <summary className="text-[11px] cursor-pointer text-[#8B8BA7]">
+                <summary className="text-[12px] cursor-pointer text-[#8B8BA7]">
                   {isFr ? 'Détails techniques' : 'Technical details'}
                 </summary>
-                <p className="mt-1 text-[10px] break-all text-[#6E6E85]">{callError.detail}</p>
+                <p className="mt-1 text-[12px] break-all text-[#6E6E85]">{callError.detail}</p>
               </details>
             )}
           </div>
@@ -1052,7 +1052,7 @@ export default function AssistantChat({
         {quota && quota.total > 0 && (() => {
           const pct = Math.round((quota.used / quota.total) * 100);
           return (
-            <div className="flex justify-between text-[10.5px] text-[#9A9AA5]">
+            <div className="flex justify-between text-[12px] text-[#9A9AA5]">
               <span>{isFr ? 'Minutes ce mois' : 'Minutes this month'}</span>
               <span
                 className="tabular-nums"
@@ -1284,7 +1284,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={dismissIntro}
                 aria-label={isFr ? 'Masquer cette explication' : 'Dismiss this note'}
-                className="flex-shrink-0 rounded-lg p-1 text-[#6B6B75] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                className="flex-shrink-0 rounded-lg p-2.5 -m-1.5 text-[#8E8E99] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
               >
                 <X size={13} />
               </button>

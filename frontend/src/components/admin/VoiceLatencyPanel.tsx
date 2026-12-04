@@ -54,7 +54,7 @@ export default function VoiceLatencyPanel({ data }: { data: VoiceLatency | null 
           </p>
         ) : (
           <div className="px-4 py-3">
-            <p className="text-[11px] mb-3" style={{ color: pro.textSec }}>
+            <p className="text-[12px] mb-3" style={{ color: pro.textSec }}>
               {data!.calls} appels depuis le {new Date(data!.windowStartedAt).toLocaleString('fr-FR')}.
               {data!.meetsObjective === false
                 && ` Objectif voix à voix de ${data!.voiceToVoiceObjectiveMs} ms non tenu au p95.`}
@@ -62,7 +62,7 @@ export default function VoiceLatencyPanel({ data }: { data: VoiceLatency | null 
             <div className="overflow-x-auto">
               <table className="w-full text-[12px]">
                 <thead>
-                  <tr className="text-[10px] uppercase tracking-wider" style={{ color: pro.textSec }}>
+                  <tr className="text-[11px] uppercase tracking-wider" style={{ color: pro.textSec }}>
                     <th className="text-left font-medium pb-2">Étage</th>
                     <th className="text-right font-medium pb-2">p50</th>
                     {/* Celui qui décide, donc celui qu'on souligne. */}

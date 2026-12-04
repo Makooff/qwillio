@@ -74,14 +74,14 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-2">
-        <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
+        <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5]">
           <HelpCircle size={12} /> Ce que l'IA n'a pas su répondre
         </label>
-        <span className="text-[11px] text-[#6B6B75]">
+        <span className="text-[12px] text-[#8E8E99]">
           {gaps.length} question{gaps.length > 1 ? 's' : ''}
         </span>
       </div>
-      <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
+      <p className="text-[12px] text-[#8E8E99] mb-3 leading-relaxed">
         De vrais appelants ont posé ces questions, et l'IA n'avait pas la réponse.
         Répondez une fois : elle la donnera dès le prochain appel.
       </p>
@@ -91,7 +91,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
           <div key={gap.id} className="rounded-xl border border-[#7349fe]/20 bg-[#7349fe]/[0.04] p-3">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[13px] font-medium text-[#F8F8FF] leading-snug">{gap.question}</p>
-              <span className="shrink-0 rounded-lg bg-white/[0.06] px-2 py-0.5 text-[11px] text-[#9A9AA5]">
+              <span className="shrink-0 rounded-lg bg-white/[0.06] px-2 py-0.5 text-[12px] text-[#9A9AA5]">
                 {gap.askedCount}×
               </span>
             </div>
@@ -100,7 +100,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
               onChange={e => setDrafts(d => ({ ...d, [gap.id]: e.target.value }))}
               rows={2}
               placeholder="Votre réponse, telle que l'IA doit la dire"
-              className="mt-2.5 w-full resize-y rounded-xl border border-white/[0.08] bg-q2-carbon px-4 py-2.5 text-sm leading-relaxed text-[#F8F8FF] placeholder-[#6B6B75] focus:border-q2-smoke-d focus:outline-none transition-colors"
+              className="mt-2.5 w-full resize-y rounded-xl border border-white/[0.08] bg-q2-carbon px-4 py-2.5 text-sm leading-relaxed text-[#F8F8FF] placeholder-[#8E8E99] focus:border-q2-smoke-d focus:outline-none transition-colors"
             />
             <div className="mt-2 flex items-center gap-3">
               <button
@@ -115,7 +115,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
               <button
                 type="button"
                 onClick={() => dismiss(gap)}
-                className="inline-flex items-center gap-1.5 text-[12.5px] text-[#6B6B75] hover:text-[#F8F8FF] transition-colors"
+                className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8E8E99] hover:text-[#F8F8FF] transition-colors"
               >
                 <X size={13} />
                 Sans objet

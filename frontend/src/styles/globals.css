@@ -416,6 +416,26 @@ textarea:focus-visible,
   color: var(--q-text);
 }
 
+/* ============================================================
+   LA CIBLE AU DOIGT, sur téléphone, dans tout le portail.
+
+   Relevé du 04/12/2026 : de 4 à 12 commandes par page sous 40 px de haut
+   (filtres de 32 px, champs de date de 32 px, réglages de 36 px). Un pouce
+   en rate une sur trois, et le geste devient « zoomer puis viser ».
+
+   Écrit ici plutôt que page par page, pour la même raison que l'arrondi
+   ci-dessus : une règle, une valeur. Elle ne vaut qu'en dessous de `md`, où
+   l'on touche ; à la souris, la densité reste celle qui a été dessinée.
+   Les cases à cocher et les boutons radio gardent leur taille : leur cible
+   est le libellé qui les entoure. `data-radius="keep"` et `data-compact`
+   sont les portes de sortie pour une commande volontairement dense.
+   ============================================================ */
+@media (max-width: 767px) {
+  [data-dashboard] :is(button, select, input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden'])):not([data-compact]) {
+    min-height: 40px;
+  }
+}
+
 /* ─── Prefers-reduced-motion ─── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
