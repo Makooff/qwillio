@@ -83,18 +83,18 @@ export default function ClientSetupForwarding() {
   };
 
   const iosSteps = [
-    { icon: SettingsIcon, title: 'Ouvre Réglages',        body: 'Sur ton iPhone, ouvre l\'app Réglages.' },
-    { icon: Phone,        title: 'Téléphone → Renvoi d\'appel', body: 'Dans Réglages, sélectionne Téléphone, puis Renvoi d\'appel.' },
-    { icon: Check,        title: 'Active le renvoi',      body: 'Active l\'interrupteur Renvoi d\'appel.' },
-    { icon: Bot,          title: `Saisis le numéro Qwillio`, body: `Dans Transférer vers, entre ${numberClean || 'ton numéro Qwillio'}.` },
+    { icon: SettingsIcon, title: 'Ouvrez Réglages',       body: 'Sur votre iPhone, ouvrez l\'app Réglages.' },
+    { icon: Phone,        title: 'Téléphone → Renvoi d\'appel', body: 'Dans Réglages, sélectionnez Téléphone, puis Renvoi d\'appel.' },
+    { icon: Check,        title: 'Activez le renvoi',     body: 'Activez l\'interrupteur Renvoi d\'appel.' },
+    { icon: Bot,          title: `Saisissez le numéro Qwillio`, body: `Dans Transférer vers, entrez ${numberClean || 'votre numéro Qwillio'}.` },
   ];
 
   const androidSteps = [
-    { icon: Phone,        title: 'Ouvre l\'app Téléphone',    body: 'Lance l\'app Téléphone (ou Dialer).' },
-    { icon: SettingsIcon, title: 'Menu → Paramètres',         body: 'Appuie sur ⋮ ou ☰ puis Paramètres.' },
-    { icon: Phone,        title: 'Comptes d\'appel → Renvoi', body: 'Ouvre Comptes d\'appel (ou Appels) → Renvoi d\'appel.' },
-    { icon: Check,        title: 'Activer "Toujours renvoyer"', body: 'Sélectionne Toujours renvoyer puis Activer.' },
-    { icon: Bot,          title: `Saisis le numéro Qwillio`, body: `Entre ${numberClean || 'ton numéro Qwillio'}, puis Activer.` },
+    { icon: Phone,        title: 'Ouvrez l\'app Téléphone',  body: 'Lancez l\'app Téléphone (ou Dialer).' },
+    { icon: SettingsIcon, title: 'Menu → Paramètres',         body: 'Appuyez sur ⋮ ou ☰ puis Paramètres.' },
+    { icon: Phone,        title: 'Comptes d\'appel → Renvoi', body: 'Ouvrez Comptes d\'appel (ou Appels) → Renvoi d\'appel.' },
+    { icon: Check,        title: 'Activer "Toujours renvoyer"', body: 'Sélectionnez Toujours renvoyer puis Activer.' },
+    { icon: Bot,          title: `Saisissez le numéro Qwillio`, body: `Entrez ${numberClean || 'votre numéro Qwillio'}, puis Activer.` },
   ];
 
   const steps = platform === 'android' ? androidSteps : iosSteps;
@@ -110,7 +110,7 @@ export default function ClientSetupForwarding() {
       </div>
 
       <p className="text-[13px] text-[#9A9AA5] mb-6 leading-relaxed">
-        Configure ton téléphone pour que chaque appel entrant soit pris en charge automatiquement par ton réceptionniste Qwillio.
+        Configurez votre téléphone pour que chaque appel entrant soit pris en charge automatiquement par votre réceptionniste Qwillio.
       </p>
 
       {/* Platform selector */}
@@ -187,7 +187,7 @@ export default function ClientSetupForwarding() {
           <p className="text-[11px] text-[#9A9AA5] mt-1.5 leading-relaxed">{renvoi.caveat}</p>
         )}
         <p className="text-[11px] text-[#6B6B75] mt-2 leading-relaxed">
-          Le code ouvre directement le clavier. Appuie sur Appeler pour activer le renvoi. Fonctionne sur iPhone comme Android, jamais sur une ligne fixe.
+          Le code ouvre directement le clavier. Appuyez sur Appeler pour activer le renvoi. Fonctionne sur iPhone comme Android, jamais sur une ligne fixe.
         </p>
       </div>
 
@@ -218,7 +218,7 @@ export default function ClientSetupForwarding() {
       {/* Cancel forwarding */}
       <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 mb-6">
         <p className="text-[13px] font-semibold text-[#F2F2F2] mb-1">Désactiver plus tard</p>
-        <p className="text-[12px] text-[#9A9AA5] mb-3">Compose <code className="font-mono">{renvoi.cancel}</code> depuis ton téléphone pour couper CE renvoi.</p>
+        <p className="text-[12px] text-[#9A9AA5] mb-3">Composez <code className="font-mono">{renvoi.cancel}</code> depuis votre téléphone pour couper CE renvoi.</p>
         <a href={cancelHref}
           className="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.06] text-[12px] font-medium text-[#E5E5EA] transition-colors">
           <Phone size={12} /> Composer {renvoi.cancel}
