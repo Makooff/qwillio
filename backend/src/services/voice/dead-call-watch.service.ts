@@ -58,7 +58,7 @@ const COOLDOWN_MS = 30 * 60 * 1000;
 export interface DeadCallWatchSummary {
   /** Appels sans une parole, consécutifs, à cet instant. */
   streak: number;
-  /** La dernière raison vue, telle que Vapi l'a dite. */
+  /** La dernière raison vue, telle que le moteur l'a dite (Vapi seul en donne une). */
   lastReason: string | null;
   /** Vrai depuis l'alerte et jusqu'au premier appel qui aboutit. */
   alerting: boolean;
@@ -77,6 +77,26 @@ export interface DeadCallWatchSummary {
  */
 export function isSilentCall(transcript: string | null | undefined): boolean {
   return !String(transcript ?? '').trim();
+}
+
+/**
+ * L'ordre de vérification dépend du moteur qui décroche (CLAUDE.md, « READ
+ * THIS FIRST (2) »). Sur le core, il n'y a plus de solde Vapi: un appel muet
+ * vient d'un worker désinscrit de LiveKit, d'un trunk SIP qui n'atteint plus
+ * LiveKit, d'une clé de pont qui ne correspond plus (le worker décroche alors
+ * sans profil), ou d'un fournisseur de modèle, de transcription ou de
+ * synthèse dont le solde est épuisé.
+ */
+export function verificationsDuMoteur(runtime: string = env.VOICE_RUNTIME): string {
+  if (runtime === 'vapi') {
+    return 'À vérifier dans l\'ordre: le solde du compte Vapi, puis `npm run voice:audit`.';
+  }
+  return (
+    'À vérifier dans l\'ordre: le worker qwillio-voice-core est-il enregistré sur LiveKit ' +
+    `(agent \`${env.LIVEKIT_AGENT_NAME}\`), le trunk SIP Twilio vers LiveKit, la clé du pont ` +
+    '(VOICE_CORE_API_KEY identique des deux côtés), puis le solde des fournisseurs ' +
+    '(modèle, transcription, synthèse). `npm run voice:core-doctor` résume les derniers appels.'
+  );
 }
 
 export class DeadCallWatchService {
@@ -127,11 +147,12 @@ export class DeadCallWatchService {
         `Les appelants n'entendent PAS la réceptionniste, et un renvoi actif leur fait perdre l'appel. ` +
         /* La raison brute, jamais interprétée: c'est elle qui dit si on
            recharge un solde, si on resynchronise un assistant refusé, ou si
-           c'est la première phrase qui ne part pas. */
+           c'est la première phrase qui ne part pas. Le moteur ne la donne pas
+           toujours (le core n'en envoie aucune aujourd'hui). */
         (this.lastReason
-          ? `Raison rendue par Vapi: « ${this.lastReason} ».`
-          : `Vapi n'a donné aucune raison.`) +
-        ` À vérifier dans l'ordre: le solde du compte Vapi, puis \`npm run voice:audit\`.`,
+          ? `Raison rendue par le moteur vocal: « ${this.lastReason} ».`
+          : `Le moteur vocal n'a donné aucune raison.`) +
+        ` ${verificationsDuMoteur()}`,
       'error',
     );
   }

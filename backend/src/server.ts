@@ -420,6 +420,10 @@ async function runBootstrap() {
   // Bring the schema up to date before anything reads or writes through it.
   await applyPendingMigrations();
   assurerRepriseInbox();
+  /* La veille du pouls du worker voice-core (crie si le worker se tait 5 min). */
+  void import('./jobs/voice-core-heartbeat-watch')
+    .then(({ startVoiceCoreHeartbeatWatch }) => startVoiceCoreHeartbeatWatch())
+    .catch((e: Error) => logger.warn(`[bootstrap] veille du worker non démarrée: ${e.message}`));
 
   /* Reprendre la fenêtre de latence là où le déploiement précédent l'a laissée.
      La mesure de chaque appel est en base; seul l'agrégat vivait en mémoire, et

@@ -27,6 +27,8 @@ import {
   voiceCompletionInbox,
   type VoiceCompletionPayload,
 } from '../services/voice/voice-completion-inbox.service';
+import { deadCallWatchService, isSilentCall } from '../services/voice/dead-call-watch.service';
+import { workerHeartbeatService } from '../services/voice/worker-heartbeat.service';
 
 /**
  * Le pont vers `qwillio-voice-core` — /api/voice-core/*
@@ -329,6 +331,20 @@ router.post('/calls/transcript', (req, res) => {
   const { room, role, text } = req.body || {};
   if (!room || !text) return res.status(400).json({ error: 'missing_room_or_text' });
   liveTranscripts.ajouter(String(room), role === 'user' ? 'user' : 'assistant', String(text));
+  return res.status(204).end();
+});
+
+/**
+ * POST /api/voice-core/heartbeat — le pouls du worker, toutes les 60 s.
+ *
+ * Le seul signal qui ne dépend d'aucun appel : sans lui, un worker tombé ne
+ * produit aucune fin d'appel, donc aucun canari ne bouge (voir
+ * `worker-heartbeat.service`). Répond 204 sans attendre la base : un pouls
+ * qui traîne ne doit jamais bloquer la boucle du worker.
+ * Corps optionnel : `{ workerId, agentName, version, region, activeCalls }`.
+ */
+router.post('/heartbeat', (req, res) => {
+  workerHeartbeatService.record(req.body && typeof req.body === 'object' ? req.body : {});
   return res.status(204).end();
 });
 
@@ -643,6 +659,23 @@ router.post('/calls', async (req, res) => {
     logger.error('[voice-core] remontée refusée:', error);
     return res.status(500).json({ error: 'record_failed' });
   }
+
+  /* LE CANARI DE LA LIGNE MUETTE, branché sur le core (6octosexagesies).
+     Il n'était nourri que par le webhook Vapi : sur le core, qui décroche
+     depuis novembre, une flotte entière d'appels sans une parole ne
+     faisait sonner aucune alerte. Posé ICI, une fois par fin d'appel
+     NOUVELLE (`job.already` a déjà répondu plus haut, et `enCours` écarte
+     la remontée doublée qui se croise), et AVANT l'analyse, qui coûte un
+     appel de modèle et peut lever : une panne de flotte doit être criée
+     même si tout le reste échoue. Pas dans `traiterAppelTermine`, qui est
+     REJOUÉ par la reprise et compterait deux fois le même appel muet. La
+     forme est la même que chez Vapi : le transcript seul juge, aucun code
+     d'erreur (le core n'en envoie pas). */
+  deadCallWatchService.record({
+    silent: isSilentCall(typeof transcript === 'string' ? transcript : ''),
+    reason: null,
+    clientLabel: String(clientId),
+  });
 
   /* À partir d'ici la réponse est partie. Plus rien ne doit remonter à
      l'appelant, et rien ne doit sortir de ce bloc : une exception non
