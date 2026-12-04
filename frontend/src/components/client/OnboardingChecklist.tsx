@@ -61,7 +61,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
     {
       // ── The important one — expose the forwarding setup explicitly ──
       label: 'Rediriger vos appels vers Qwillio',
-      hint:  'iPhone ou Android — guide pas à pas, activation en 1 clic',
+      hint:  'iPhone ou Android : guide pas à pas, activation en un geste',
       done:  forwardingDone,
       to:    '/dashboard/setup/call-forwarding',
       icon:  PhoneForwarded,
@@ -85,7 +85,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
     {
       label: 'Tester un appel de démonstration',
       hint:  qwillioNumber
-        ? `Touchez pour appeler ${qwillioNumber} et parler à Ashley`
+        ? `Touchez pour appeler ${qwillioNumber} et parler à votre réceptionniste`
         : 'Votre numéro Qwillio sera disponible après la configuration',
       done:  !!client.hasTestCall,
       // tel: launches the phone dialer directly when a number is set,
