@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { PhoneCall, Send, Bell, Check, Clock, Link2, Loader2, X } from '../../components/icons';
+import { PhoneCall, Send, Bell, Loader2, X } from '../../components/icons';
 import api from '../../services/api';
+import {
+  INTEGRATIONS_CATALOG_URL, integrationBadge,
+  type IntegrationEntry, type IntegrationVerb,
+} from '../../components/client/integration-status';
 
 /**
  * Les intégrations, rangées par ce qu'elles FONT.
@@ -21,23 +25,8 @@ import api from '../../services/api';
  * chez lui, ce qui coûte plus cher que l'aveu.
  */
 
-type Verb = 'read_live' | 'write_after' | 'notify';
-type Transport = 'native' | 'relay' | 'planned';
-
-interface Entry {
-  id: string;
-  name: string;
-  verbs: Verb[];
-  transport: Transport;
-  setup: 'url' | 'oauth' | 'apiKey' | 'none';
-  benefit: string;
-  connected: boolean;
-  /* L'adresse du compte branché (Google/Outlook), rendue par le catalogue pour
-     qu'on sache QUEL agenda est connecté — sinon on vérifie « Test Qwillio »
-     dans le mauvais compte. Absente pour les intégrations qui n'ont pas de
-     compte d'agenda (Slack, webhooks…). */
-  accountEmail?: string | null;
-}
+type Verb = IntegrationVerb;
+type Entry = IntegrationEntry;
 
 const SECTIONS: { verb: Verb; icon: typeof PhoneCall; title: string; blurb: string }[] = [
   {
@@ -70,19 +59,7 @@ const SECTIONS: { verb: Verb; icon: typeof PhoneCall; title: string; blurb: stri
 const GCAL = 'google-calendar';
 const OUTLOOK = 'outlook-calendar';
 
-/** L'état réel, dit en un mot. Aucun n'est décoratif. */
-function badge(entry: Entry): { label: string; cls: string; icon: typeof Check } {
-  if (entry.connected) {
-    return { label: 'Connecté', cls: 'text-[#4ade80] bg-[#4ade80]/10', icon: Check };
-  }
-  if (entry.transport === 'native') {
-    return { label: 'Disponible', cls: 'text-[#7349fe] bg-[#7349fe]/10', icon: Link2 };
-  }
-  if (entry.transport === 'relay') {
-    return { label: 'Via Make ou Zapier', cls: 'text-[#8B8BA7] bg-white/[0.04]', icon: Link2 };
-  }
-  return { label: 'Bientôt', cls: 'text-[#8B8BA7] bg-white/[0.04]', icon: Clock };
-}
+const badge = integrationBadge;
 
 export default function ClientIntegrations() {
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -106,7 +83,7 @@ export default function ClientIntegrations() {
   const [testOutcome, setTestOutcome] = useState<{ id: string; ok: boolean; text: string } | null>(null);
 
   const load = () => {
-    api.get('/crm/integrations/catalog')
+    api.get(INTEGRATIONS_CATALOG_URL)
       .then(r => setEntries(r.data.integrations ?? []))
       .catch(() => setFailed(true))
       .finally(() => setLoading(false));
