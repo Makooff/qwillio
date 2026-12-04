@@ -597,7 +597,9 @@ export default function ClientAccount() {
       setProfileSaved(true);
       checkAuth();
       setTimeout(() => setProfileSaved(false), 2000);
-    } catch { /* silent */ }
+    } catch (e: any) {
+      addToast(e?.response?.data?.error || "Votre nom n'a pas pu être enregistré. Réessayez.", 'error');
+    }
     finally { setProfileSaving(false); }
   };
 

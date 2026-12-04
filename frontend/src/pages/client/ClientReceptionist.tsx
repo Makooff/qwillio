@@ -189,9 +189,12 @@ function WebhookIntegration({
     setBusy(true);
     try {
       await api.post(`/crm/integrations/${provider}/disconnect`);
+      setErr(null);
       onChanged();
-    } catch { /* l'état reste, le client peut réessayer */ }
-    finally { setBusy(false); }
+    } catch (e: any) {
+      // L'état reste, et le client sait que rien n'a été déconnecté.
+      setErr(e?.response?.data?.error || 'Déconnexion impossible pour le moment. Réessayez.');
+    } finally { setBusy(false); }
   };
 
   return (
@@ -222,6 +225,7 @@ function WebhookIntegration({
         )}
       </div>
 
+      {existing && err && <p className="mt-2 text-[11px] text-red-400">{err}</p>}
       {existing && (
         /* La dernière synchro, parce qu'une intégration « connectée » qui
            n'a rien envoyé depuis trois jours n'est pas connectée. */
@@ -266,6 +270,9 @@ export default function ClientReceptionist() {
   const hydrated = useRef(false);
   const skipAutosave = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  /* L'échec de l'enregistrement automatique. Il était avalé: le client
+     modifiait un réglage, rien ne partait, et rien ne le lui disait. */
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Editable fields
   /* Lus, jamais écrits ici: ils se règlent dans Paramètres. Cette page en a
@@ -565,7 +572,11 @@ export default function ClientReceptionist() {
       // The dashboard is holding a copy of these settings, and it is wrong from
       // the instant this call returns.
       invalidateLive('/my-dashboard/');
-    } catch { /* silent — the next edit retries */ }
+      setSaveError(null);
+    } catch (e: any) {
+      // La prochaine modification retente; d'ici là, le client le sait.
+      setSaveError(e?.response?.data?.error || "Vos dernières modifications n'ont pas été enregistrées. Vérifiez votre connexion, puis modifiez à nouveau un champ pour réessayer.");
+    }
   }, [transferNumber, agentName, transferMode, humanFirst, forwardingType, googleCalendarId,
       items, weekHours, faqEntries, knowledge, personalityPreset, characterId, customVoice]);
 
@@ -634,6 +645,12 @@ export default function ClientReceptionist() {
        mobile, où la grille retombe à une colonne. `order` ne déplace que le
        rendu, à partir de `lg`. */
     <div className="max-w-[1600px] pb-2">
+      {saveError && (
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-[12.5px] text-red-300">
+          <AlertCircle size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
+          <span>{saveError}</span>
+        </div>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
       {/* LE CHAT À GAUCHE, les réglages à droite (demande utilisateur: c'était
           l'inverse). Il est aussi COLLANT: à pleine hauteur, il resterait

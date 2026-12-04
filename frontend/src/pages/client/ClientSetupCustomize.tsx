@@ -120,10 +120,12 @@ export default function ClientSetupCustomize() {
           }
           setFaq(s.faq || '');
         }
-      } catch { /* silent */ }
+      } catch {
+        addToast('Vos réglages n\'ont pas pu être chargés. Rechargez la page avant de modifier quoi que ce soit.', 'error');
+      }
       finally { setLoading(false); }
     })();
-  }, []);
+  }, [addToast]);
 
   const STEPS = [
     {
