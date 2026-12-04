@@ -249,7 +249,7 @@ export default function AdminCallList() {
         subtitle="Vos prospects choisis, et ce que chaque appel a donné."
         right={
           <div className="flex items-center gap-2">
-            <GhostBtn size="sm" onClick={() => navigate('/admin/leads')}><Search size={12} /> <span className="hidden sm:inline">Chercher des prospects</span></GhostBtn>
+            <GhostBtn size="sm" onClick={() => navigate('/admin/leads')}><Search size={12} /> <span className="sr-only sm:not-sr-only">Chercher des prospects</span></GhostBtn>
             <IconBtn onClick={load} title="Actualiser"><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /></IconBtn>
           </div>
         }
@@ -299,7 +299,7 @@ export default function AdminCallList() {
                         />
                         <span className="min-w-0">
                           <span className="block text-[13.5px] font-medium truncate" style={{ color: pro.text }}>{row.businessName}</span>
-                          <span className="block text-[11.5px] truncate" style={{ color: pro.textTer }}>
+                          <span className="block text-[12px] truncate" style={{ color: pro.textTer }}>
                             {[
                               row.city,
                               row.phone,
@@ -343,7 +343,7 @@ export default function AdminCallList() {
                     {isOpen && (
                       <div className="px-4 pb-5 pt-1 sm:pl-11 space-y-4">
                         <div>
-                          <p className="text-[11.5px] mb-2" style={{ color: pro.textSec }}>
+                          <p className="text-[12px] mb-2" style={{ color: pro.textSec }}>
                             Qu’a donné l’appel ? <span style={{ color: pro.textTer }}>« Pas de réponse » et « Répondeur » se notent d’un geste.</span>
                           </p>
                           <div className="flex flex-wrap gap-1.5">
@@ -374,7 +374,7 @@ export default function AdminCallList() {
 
                         {outcome === 'refused' && (
                           <div>
-                            <p className="text-[11.5px] mb-2" style={{ color: pro.textSec }}>Pour quelle raison ?</p>
+                            <p className="text-[12px] mb-2" style={{ color: pro.textSec }}>Pour quelle raison ?</p>
                             <div className="flex flex-wrap gap-1.5">
                               {OBJECTIONS.map(o => {
                                 const selected = objection === o.key;
@@ -401,7 +401,7 @@ export default function AdminCallList() {
 
                         {outcome === 'callback' && (
                           <div>
-                            <label htmlFor={`callback-${row.id}`} className="block text-[11.5px] mb-1.5" style={{ color: pro.textSec }}>Quand rappeler</label>
+                            <label htmlFor={`callback-${row.id}`} className="block text-[12px] mb-1.5" style={{ color: pro.textSec }}>Quand rappeler</label>
                             <input
                               id={`callback-${row.id}`}
                               type="datetime-local"
@@ -420,7 +420,7 @@ export default function AdminCallList() {
                         )}
 
                         <div>
-                          <label htmlFor={`note-${row.id}`} className="block text-[11.5px] mb-1.5" style={{ color: pro.textSec }}>
+                          <label htmlFor={`note-${row.id}`} className="block text-[12px] mb-1.5" style={{ color: pro.textSec }}>
                             Note <span style={{ color: pro.textTer }}>(ses mots, ce qui a accroché, ce qui a bloqué)</span>
                           </label>
                           <textarea

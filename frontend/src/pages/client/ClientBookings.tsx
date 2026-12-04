@@ -269,7 +269,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
               {[b.serviceType, b.customerPhone ? formatPhone(b.customerPhone) : null].filter(Boolean).join(' · ') || 'Sans précision'}
             </span>
           </span>
-          <ChevronRight size={14} className={`mt-1 shrink-0 text-white/40 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
+          <ChevronRight size={14} className={`mt-1 shrink-0 text-white/55 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
         </button>
 
         <AnimatePresence initial={false}>
@@ -284,13 +284,13 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
             >
               <div className="space-y-4 border-t border-white/[0.06] px-4 pb-4 pt-3">
                 {ctx === 'loading' || !ctx ? (
-                  <p className="text-[12px] text-white/45">Lecture de la fiche…</p>
+                  <p className="text-[12px] text-white/55">Lecture de la fiche…</p>
                 ) : ctx === 'error' ? (
                   <p className="text-[12px] text-red-400" role="alert">La fiche n’a pas pu être lue.</p>
                 ) : (
                   <>
                     <section aria-label="Cet appelant">
-                      <h4 className="mb-1 flex items-center gap-1.5 text-[11px] text-white/45"><Users size={12} aria-hidden="true" /> Cet appelant</h4>
+                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Users size={12} aria-hidden="true" /> Cet appelant</h4>
                       {ctx.caller ? (
                         <p className="text-[12.5px] text-white/75">
                           {ctx.caller.knownName ? <span className="text-[#F5F5F7]">{ctx.caller.knownName}</span> : 'Connu'}
@@ -304,7 +304,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                     </section>
 
                     <section aria-label="Lead">
-                      <h4 className="mb-1 flex items-center gap-1.5 text-[11px] text-white/45"><Clock size={12} aria-hidden="true" /> Lead</h4>
+                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Clock size={12} aria-hidden="true" /> Lead</h4>
                       {ctx.lead ? (
                         <p className="text-[12.5px] text-white/75">
                           {ctx.lead.summary || 'Lead qualifié'}{typeof ctx.lead.leadScore === 'number' ? ` · score ${ctx.lead.leadScore}` : ''}
@@ -315,14 +315,14 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                     </section>
 
                     <section aria-label="Appels">
-                      <h4 className="mb-1 flex items-center gap-1.5 text-[11px] text-white/45"><Phone size={12} aria-hidden="true" /> Appels ({ctx.calls.length})</h4>
+                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Phone size={12} aria-hidden="true" /> Appels ({ctx.calls.length})</h4>
                       {ctx.calls.length === 0 ? (
                         <p className="text-[12.5px] text-white/55">Aucun appel enregistré sur ce numéro.</p>
                       ) : (
                         <ul className="space-y-1">
                           {ctx.calls.slice(0, 3).map(c => (
                             <li key={c.id} className="text-[12.5px] text-white/70">
-                              <span className="tabular-nums text-white/45">{formatDateTime(c.createdAt)}</span>
+                              <span className="tabular-nums text-white/55">{formatDateTime(c.createdAt)}</span>
                               {c.summary ? <span className="ml-2">{c.summary}</span> : null}
                             </li>
                           ))}
@@ -332,7 +332,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
 
                     {ctx.otherBookings.length > 0 && (
                       <section aria-label="Autres rendez-vous">
-                        <h4 className="mb-1 flex items-center gap-1.5 text-[11px] text-white/45"><Calendar size={12} aria-hidden="true" /> Autres rendez-vous</h4>
+                        <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Calendar size={12} aria-hidden="true" /> Autres rendez-vous</h4>
                         <ul className="space-y-0.5">
                           {ctx.otherBookings.slice(0, 3).map(o => (
                             <li key={o.id} className="text-[12.5px] text-white/70">
@@ -380,8 +380,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     <section key={iso} aria-label={dayLabel(iso)} className="space-y-2">
       <h3 className="flex items-baseline gap-2 text-[13px] font-medium text-[#F5F5F7]">
         {dayLabel(iso)}
-        {withYear && <span className="text-[12px] text-white/45 tabular-nums">{iso.slice(0, 4)}</span>}
-        {iso === todayIso && <span className="text-[11px] text-[#7349fe]">Aujourd’hui</span>}
+        {withYear && <span className="text-[12px] text-white/55 tabular-nums">{iso.slice(0, 4)}</span>}
+        {iso === todayIso && <span className="text-[12px] text-[#8a6fff]">Aujourd’hui</span>}
       </h3>
       <ul className="space-y-2">
         <AnimatePresence initial={false}>
@@ -401,7 +401,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
   const railed = !searchMode && view === 'grid';
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <motion.header
         initial={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
@@ -424,7 +424,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       >
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <div className="relative min-w-[240px] flex-1">
-            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/40" aria-hidden="true" />
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/55" aria-hidden="true" />
             <input
               type="search"
               value={query}
@@ -449,7 +449,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Effacer la recherche"
-                className="absolute right-2.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-white/45 hover:bg-white/[0.08] hover:text-white active:scale-[0.97] transition-colors"
+                className="absolute right-2.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-white/55 hover:bg-white/[0.08] hover:text-white active:scale-[0.97] transition-colors"
               >
                 <X size={12} aria-hidden="true" />
               </button>
@@ -506,7 +506,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
               {/* Le compte est déjà dit sous le titre: cette carte explique
                   seulement CE QUI a été cherché, elle ne le redit pas. */}
               <p className="text-[13.5px] text-white/70">Rien trouvé.</p>
-              <p className="mt-1 text-[12.5px] text-white/45">La recherche lit tous les mois, sur le nom du client, le sujet et le numéro.</p>
+              <p className="mt-1 text-[12.5px] text-white/55">La recherche lit tous les mois, sur le nom du client, le sujet et le numéro.</p>
             </section>
           )}
           <div className="grid gap-x-6 gap-y-6 lg:grid-cols-2">
@@ -521,10 +521,15 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
           <section aria-label={`Calendrier, ${monthLabel(month)}`} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 sm:p-4">
             <div className="mb-2 grid grid-cols-7 gap-1.5 sm:gap-2">
               {WEEKDAYS_FR.map(d => (
-                <div key={d} className="rounded-lg bg-white/[0.04] py-1 text-center text-[11px] text-white/50">{d}</div>
+                <div key={d} className="rounded-lg bg-white/[0.04] py-1 text-center text-[12px] text-white/50">{d}</div>
               ))}
             </div>
-            <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="grid">
+            {/* De simples boutons, pas `role="grid"` : une grille ARIA exige des
+                lignes (`row`) et une navigation aux flèches que ce calendrier
+                n'a pas, et un lecteur d'écran annonçait une structure cassée
+                sur chacune des 42 cases. Le jour, son compte et l'état
+                « choisi » passent par le nom et `aria-pressed`. */}
+            <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
               {cells.map((cell) => {
                 const dayBookings = byDay.get(cell.iso) ?? [];
                 const count = dayBookings.length;
@@ -533,8 +538,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                   <motion.button
                     key={cell.iso}
                     type="button"
-                    role="gridcell"
-                    aria-selected={selected}
+                    aria-pressed={selected}
                     aria-label={`${dayLabel(cell.iso)}${count ? `, ${count} rendez-vous` : ''}`}
                     onClick={() => { setSelectedDay(selected ? null : cell.iso); setExpanded(null); }}
                     /* Le mois entre d'un seul fondu. Chaque case arrivait en
@@ -551,12 +555,12 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                        porter, d'où 80/96 px au lieu de 96/112: une case vide
                        deux fois plus haute que large ne se lit pas mieux. */
                     className={`relative flex h-14 flex-col overflow-hidden rounded-2xl p-1.5 text-left transition-colors sm:h-20 sm:p-2 xl:h-24
-                      ${cell.inMonth ? 'bg-white/[0.04] hover:bg-white/[0.07]' : 'bg-white/[0.015] text-white/30'}
+                      ${cell.inMonth ? 'bg-white/[0.04] hover:bg-white/[0.07]' : 'bg-white/[0.015] text-white/55'}
                       ${selected ? 'ring-1 ring-[#7349fe]/60 bg-[#7349fe]/[0.12]' : ''}
                       active:scale-[0.98]`}
                     style={{ borderRadius: 16 }}
                   >
-                    <span className={`px-0.5 text-[12.5px] leading-none tabular-nums ${cell.isToday ? 'font-semibold text-[#b9a8ff]' : cell.inMonth ? 'text-white/85' : 'text-white/30'}`}>
+                    <span className={`px-0.5 text-[12.5px] leading-none tabular-nums ${cell.isToday ? 'font-semibold text-[#b9a8ff]' : cell.inMonth ? 'text-white/85' : 'text-white/55'}`}>
                       {cell.day}
                     </span>
                     {/* Le NOMBRE, dans un rond centré sur la case (demande
@@ -569,7 +573,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                         personne. */}
                     {count > 0 && (
                       <span className="flex flex-1 items-center justify-center" aria-hidden="true">
-                        <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white/[0.10] text-[11.5px] font-medium tabular-nums leading-none text-white/90 sm:h-8 sm:w-8 sm:text-[12.5px]">
+                        <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white/[0.10] text-[12px] font-medium tabular-nums leading-none text-white/90 sm:h-8 sm:w-8 sm:text-[12.5px]">
                           {count}
                         </span>
                       </span>
@@ -621,7 +625,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
         onConfirm={cancel}
         onCancel={() => setToCancel(null)}
       />
-    </main>
+    </div>
   );
 }
 
@@ -632,7 +636,7 @@ function EmptyMonth() {
         <Calendar size={16} className="text-white/60" aria-hidden="true" />
       </span>
       <p className="text-[13.5px] text-white/70">Rien de prévu pour l’instant.</p>
-      <p className="mt-1 text-[12.5px] text-white/45">Les rendez-vous que votre réceptionniste prend au téléphone apparaîtront ici.</p>
+      <p className="mt-1 text-[12.5px] text-white/55">Les rendez-vous que votre réceptionniste prend au téléphone apparaîtront ici.</p>
     </section>
   );
 }

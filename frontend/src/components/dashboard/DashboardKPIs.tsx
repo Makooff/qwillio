@@ -36,7 +36,7 @@ export function DashboardKPIs({ stats }: Props) {
               {it.value}
             </p>
             {it.hint && (
-              <p className="text-[11.5px] mt-2" style={{ color: pro.textTer }}>{it.hint}</p>
+              <p className="text-[12px] mt-2" style={{ color: pro.textTer }}>{it.hint}</p>
             )}
           </div>
         ))}

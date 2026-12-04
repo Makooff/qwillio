@@ -55,7 +55,7 @@ export default function AbandonByTurn() {
     <section className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 mb-6">
       <div className="flex items-baseline justify-between gap-3 mb-1">
         <h2 className="text-[14px] font-semibold text-[#F2F2F2]">Où les appelants s'arrêtent</h2>
-        <span className="text-[11px] text-[#6B6B75]">{data.days} derniers jours</span>
+        <span className="text-[11px] text-[#8E8E99]">{data.days} derniers jours</span>
       </div>
       <p className="text-[12px] text-[#9A9AA5] mb-4 leading-relaxed">
         {tooFew

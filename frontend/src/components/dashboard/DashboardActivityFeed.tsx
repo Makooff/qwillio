@@ -59,7 +59,7 @@ export function DashboardActivityFeed({ activity, className }: Props) {
                       {a.message ?? a.description ?? a.type}
                     </p>
                     {ts && (
-                      <p className="text-[10.5px] mt-0.5" style={{ color: pro.textTer }}>
+                      <p className="text-[12px] mt-0.5" style={{ color: pro.textTer }}>
                         {fmtRelative(ts)}
                       </p>
                     )}

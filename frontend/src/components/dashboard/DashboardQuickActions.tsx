@@ -10,7 +10,7 @@ interface Props {
 export function DashboardQuickActions({ busy, onAction }: Props) {
   const actions = [
     { label: 'Lancer scraping prospects', endpoint: 'admin/trigger-scraping', icon: Target, color: pro.info },
-    { label: 'Déclencher un appel', endpoint: 'admin/trigger-call', icon: PhoneCall, color: pro.accent },
+    { label: 'Déclencher un appel', endpoint: 'admin/trigger-call', icon: PhoneCall, color: pro.accentHi },
     { label: 'Traiter les suivis', endpoint: 'admin/trigger-followups', icon: Megaphone, color: pro.ok },
   ];
 

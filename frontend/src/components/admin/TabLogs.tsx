@@ -70,7 +70,7 @@ export default function TabLogs({ active }: { active: boolean }) {
               key={l}
               type="button"
               onClick={() => setLevel(l)}
-              className="px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors"
+              className="px-2.5 py-1 rounded-lg text-[12px] font-medium transition-colors"
               style={levelFilter === l
                 ? { background: 'rgba(255,255,255,0.08)', color: l === 'all' ? pro.text : LOG_LEVEL_COLOR[l] }
                 : { color: pro.textSec }}
@@ -88,7 +88,7 @@ export default function TabLogs({ active }: { active: boolean }) {
           {filtered.length === 0 ? (
             <div className="p-8 text-center text-[12px]" style={{ color: pro.textSec }}>Aucun log</div>
           ) : (
-            <div className="divide-y font-mono text-[11px]" style={{ '--tw-divide-opacity': 1 } as CSSProperties}>
+            <div className="divide-y font-mono text-[12px]" style={{ '--tw-divide-opacity': 1 } as CSSProperties}>
               {filtered.map((log, i) => (
                 <div key={log.id ?? i} className="flex items-start gap-3 px-4 py-2.5">
                   <Pill color={LOG_PILL[log.level] ?? 'neutral'}>{log.level.toUpperCase()}</Pill>
@@ -96,7 +96,7 @@ export default function TabLogs({ active }: { active: boolean }) {
                     {new Date(log.timestamp).toLocaleTimeString('fr-FR')}
                   </span>
                   {log.service && (
-                    <span className="flex-shrink-0 px-1.5 py-0.5 rounded text-[10px]" style={{ background: 'rgba(255,255,255,0.04)', color: pro.textSec }}>
+                    <span className="flex-shrink-0 px-1.5 py-0.5 rounded text-[12px]" style={{ background: 'rgba(255,255,255,0.04)', color: pro.textSec }}>
                       {log.service}
                     </span>
                   )}

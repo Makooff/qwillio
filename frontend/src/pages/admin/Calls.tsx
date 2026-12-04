@@ -288,7 +288,7 @@ export default function AdminCalls() {
               {pieData.map((s, i) => (
                 <div key={i} className="flex items-center gap-1.5">
                   <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: s.color }} />
-                  <span className="text-[10.5px]" style={{ color: pro.textTer }}>{s.name}</span>
+                  <span className="text-[12px]" style={{ color: pro.textTer }}>{s.name}</span>
                 </div>
               ))}
             </div>
@@ -325,17 +325,19 @@ export default function AdminCalls() {
             <input
               type="date"
               value={dateFrom}
+              aria-label="Du"
               onChange={e => setDateFrom(e.target.value)}
               className="h-8 px-2.5 text-[12px] rounded-xl outline-none"
-              style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text }}
+              style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text, colorScheme: 'dark' }}
             />
-            <span className="text-[11px]" style={{ color: pro.textTer }}>→</span>
+            <span aria-hidden="true" className="text-[12px]" style={{ color: pro.textTer }}>→</span>
             <input
               type="date"
               value={dateTo}
+              aria-label="Au"
               onChange={e => setDateTo(e.target.value)}
               className="h-8 px-2.5 text-[12px] rounded-xl outline-none"
-              style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text }}
+              style={{ background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text, colorScheme: 'dark' }}
             />
           </div>
 
@@ -400,7 +402,7 @@ export default function AdminCalls() {
                       <p className="text-[13px] font-medium truncate" style={{ color: pro.text }}>{name}</p>
                       {niche && <Pill color="accent">{niche}</Pill>}
                     </div>
-                    <p className="text-[11px] mt-0.5" style={{ color: pro.textTer }}>
+                    <p className="text-[12px] mt-0.5" style={{ color: pro.textTer }}>
                       {format(new Date(call.createdAt), 'd MMM · HH:mm', { locale: fr })}
                     </p>
                   </div>
@@ -458,19 +460,19 @@ export default function AdminCalls() {
                 <p className="text-[17px] font-semibold tabular-nums" style={{ color: pro.text }}>
                   {selected.interestScore != null ? `${selected.interestScore}/10` : '—'}
                 </p>
-                <p className="text-[10px] mt-0.5 uppercase tracking-wider" style={{ color: pro.textTer }}>Score intérêt</p>
+                <p className="text-[11px] mt-0.5 uppercase tracking-wider" style={{ color: pro.textTer }}>Score intérêt</p>
               </div>
               <div className="rounded-xl p-3 text-center" style={{ background: pro.panel, border: `1px solid ${pro.border}` }}>
                 <p className="text-[17px] font-semibold tabular-nums" style={{ color: pro.text }}>
                   {fmtDuration(selected.durationSeconds)}
                 </p>
-                <p className="text-[10px] mt-0.5 uppercase tracking-wider" style={{ color: pro.textTer }}>Durée</p>
+                <p className="text-[11px] mt-0.5 uppercase tracking-wider" style={{ color: pro.textTer }}>Durée</p>
               </div>
               <div className="rounded-xl p-3 text-center" style={{ background: pro.panel, border: `1px solid ${pro.border}` }}>
                 <div className="flex items-center justify-center" style={{ minHeight: 24 }}>
                   <Pill color={statusColor(selected.status)}>{selected.status}</Pill>
                 </div>
-                <p className="text-[10px] mt-1 uppercase tracking-wider" style={{ color: pro.textTer }}>Résultat</p>
+                <p className="text-[11px] mt-1 uppercase tracking-wider" style={{ color: pro.textTer }}>Résultat</p>
               </div>
             </div>
 
@@ -486,7 +488,7 @@ export default function AdminCalls() {
             <div className="rounded-xl px-3 py-2.5 flex items-center gap-2" style={{ background: pro.panel, border: `1px solid ${pro.border}` }}>
               <Phone className="w-3.5 h-3.5 flex-shrink-0" style={{ color: pro.textSec }} />
               <span className="text-[13px] font-mono flex-1" style={{ color: pro.text }}>{selected.phoneNumber}</span>
-              <span className="text-[11px]" style={{ color: pro.textTer }}>
+              <span className="text-[12px]" style={{ color: pro.textTer }}>
                 {format(new Date(selected.createdAt), "d MMM yyyy 'à' HH:mm", { locale: fr })}
               </span>
             </div>
@@ -509,7 +511,7 @@ export default function AdminCalls() {
               <div>
                 <p className="text-[11px] mb-2 font-semibold uppercase tracking-wider" style={{ color: pro.textSec }}>Transcription</p>
                 <pre
-                  className="text-[11.5px] leading-relaxed max-h-64 overflow-y-auto whitespace-pre-wrap rounded-xl p-3 font-mono"
+                  className="text-[12px] leading-relaxed max-h-64 overflow-y-auto whitespace-pre-wrap rounded-xl p-3 font-mono"
                   style={{ color: pro.text, background: pro.panel, border: `1px solid ${pro.border}` }}
                 >
                   {selected.transcript}

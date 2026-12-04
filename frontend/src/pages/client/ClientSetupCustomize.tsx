@@ -66,8 +66,8 @@ const BUSINESS_TYPES = [
   { v: 'other',         l: 'Autre' },
 ];
 
-const inputCls = 'w-full px-4 py-3 text-[15px] rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F5F5F7] placeholder-[#6B6B75] focus:outline-none focus:border-q2-smoke-d transition-colors';
-const compactInputCls = 'h-10 px-3 text-[14px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F5F5F7] placeholder-[#6B6B75] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-30';
+const inputCls = 'w-full px-4 py-3 text-[15px] rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors';
+const compactInputCls = 'h-10 px-3 text-[14px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-30';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -164,7 +164,7 @@ export default function ClientSetupCustomize() {
                             color: sel ? pro.accent : pro.text,
                           }}>
                     <p className="text-[14px] font-semibold">{opt.l}</p>
-                    <p className="text-[11.5px] mt-0.5" style={{ color: sel ? `${pro.accent}CC` : pro.textTer }}>{opt.d}</p>
+                    <p className="text-[12px] mt-0.5" style={{ color: sel ? `${pro.accent}CC` : pro.textTer }}>{opt.d}</p>
                   </button>
                 );
               })}
@@ -352,7 +352,7 @@ export default function ClientSetupCustomize() {
                 <span className="col-span-3 text-[13.5px] font-medium" style={{ color: pro.text }}>{d.l}</span>
                 <button type="button"
                         onClick={() => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
-                        className="col-span-3 h-9 px-3 rounded-lg text-[11.5px] font-medium transition-colors"
+                        className="col-span-3 h-9 px-3 rounded-lg text-[12px] font-medium transition-colors"
                         style={{
                           background: h.open ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.08)',
                           color:      h.open ? pro.ok : pro.bad,
@@ -444,7 +444,7 @@ export default function ClientSetupCustomize() {
                 style={{ color: pro.textSec }}>
           <ArrowLeft size={13} /> {step === 0 ? 'Quitter' : 'Précédent'}
         </button>
-        <span className="text-[11.5px] font-medium " style={{ color: pro.textTer }}>
+        <span className="text-[12px] font-medium " style={{ color: pro.textTer }}>
           Étape {step + 1} / {totalSteps}
         </span>
       </div>
@@ -473,7 +473,7 @@ export default function ClientSetupCustomize() {
             <div className="p-5 md:p-6">
               <div className="flex items-center gap-3 mb-1">
                 <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                     style={{ background: `${pro.accent}1F`, color: pro.accent }}>
+                     style={{ background: `${pro.accent}1F`, color: pro.accentHi }}>
                   <Icon size={18} />
                 </div>
                 <div>

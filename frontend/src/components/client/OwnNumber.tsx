@@ -126,10 +126,10 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
           {lines.map(l => (
             <div key={l.id}>
               <div className="flex items-center gap-2 px-3 py-2.5">
-                <Phone size={13} className="flex-shrink-0 text-[#7349fe]" aria-hidden />
+                <Phone size={13} className="flex-shrink-0 text-[#8a6fff]" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-semibold text-[#F2F2F2] truncate">{l.number}</span>
-                  <span className="block text-[11px] text-[#8B8BA7] truncate">
+                  <span className="block text-[12px] text-[#8B8BA7] truncate">
                     {l.label || 'Sans nom'}
                     {l.agentName ? ` · ${l.agentName}` : ''}
                   </span>
@@ -139,7 +139,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                   onClick={() => setEditing(editing === l.id ? null : l.id)}
                   aria-label={`Régler l'agent de ${l.number}`}
                   aria-expanded={editing === l.id}
-                  className="flex-shrink-0 h-8 px-2.5 rounded-full grid place-items-center text-[11.5px] transition-colors"
+                  className="flex-shrink-0 h-8 px-2.5 rounded-full grid place-items-center text-[12px] transition-colors"
                   style={{ background: 'rgba(255,255,255,0.05)', color: '#8B8BA7' }}
                 >
                   <span className="flex items-center gap-1">
@@ -166,7 +166,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                    ce qui permet de revenir en arrière, et pas seulement de
                    changer de valeur. */
                 <div className="px-3 pb-3 space-y-2">
-                  <p className="text-[11px] text-[#8B8BA7] leading-snug">
+                  <p className="text-[12px] text-[#8B8BA7] leading-snug">
                     Laissez vide pour garder la réceptionniste de votre entreprise sur cette ligne.
                   </p>
                   {([

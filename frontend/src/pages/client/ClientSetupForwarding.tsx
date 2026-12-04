@@ -140,7 +140,7 @@ export default function ClientSetupForwarding() {
           cause de « le renvoi ne marche pas ». */}
       {renvoi.voicemailRisk && (
         <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-4 mb-4">
-          <p className="text-[11px] text-amber-300/80 mb-2">À faire en premier</p>
+          <p className="text-[12px] text-amber-300/80 mb-2">À faire en premier</p>
           <p className="text-[13px] font-semibold text-[#F2F2F2] mb-1">Coupez la messagerie de votre opérateur</p>
           <p className="text-[12px] text-[#C8C8D0] mb-3 leading-relaxed">
             Votre messagerie est un renvoi posé sur votre ligne, avec un délai plus court que le vôtre.
@@ -152,7 +152,7 @@ export default function ClientSetupForwarding() {
             className="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-amber-400/20 bg-amber-400/[0.06] hover:bg-amber-400/[0.12] text-[12px] font-medium text-amber-100 transition-colors">
             <Phone size={12} /> Composer {CLEAR_ALL_FORWARDS}
           </a>
-          <p className="text-[11px] text-[#6B6B75] mt-2.5 leading-relaxed">
+          <p className="text-[12px] text-[#8E8E99] mt-2.5 leading-relaxed">
             Dans cet ordre uniquement: composé après, ce code effacerait aussi le renvoi que vous venez de poser.
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function ClientSetupForwarding() {
 
       {/* Quick action — one-tap GSM code */}
       <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 mb-6">
-        <p className="text-[11px] text-[#9A9AA5] mb-2">Activation en 1 clic</p>
+        <p className="text-[12px] text-[#9A9AA5] mb-2">Activation en 1 clic</p>
         <div className="flex items-center gap-2">
           <a
             href={forwardLink}
@@ -168,7 +168,7 @@ export default function ClientSetupForwarding() {
             className={`flex-1 flex items-center justify-center gap-2 h-11 rounded-xl text-[13px] font-semibold transition-colors ${
               forwardLink
                 ? 'bg-[#F2F2F2] text-[#0B0B0D] hover:bg-white'
-                : 'bg-white/[0.04] text-[#6B6B75] cursor-not-allowed'
+                : 'bg-white/[0.04] text-[#8E8E99] cursor-not-allowed'
             }`}
           >
             <Phone size={14} /> Composer {forwardMmi}
@@ -184,16 +184,16 @@ export default function ClientSetupForwarding() {
             en second, mais il vient. */}
         <p className="text-[12px] text-[#C8C8D0] mt-3 leading-relaxed">{renvoi.effect}</p>
         {renvoi.caveat && (
-          <p className="text-[11px] text-[#9A9AA5] mt-1.5 leading-relaxed">{renvoi.caveat}</p>
+          <p className="text-[12px] text-[#9A9AA5] mt-1.5 leading-relaxed">{renvoi.caveat}</p>
         )}
-        <p className="text-[11px] text-[#6B6B75] mt-2 leading-relaxed">
+        <p className="text-[12px] text-[#8E8E99] mt-2 leading-relaxed">
           Le code ouvre directement le clavier. Appuie sur Appeler pour activer le renvoi. Fonctionne sur iPhone comme Android, jamais sur une ligne fixe.
         </p>
       </div>
 
       {/* Step-by-step */}
       <div className="mb-6">
-        <p className="text-[11px] text-[#9A9AA5] mb-3">Étape par étape : {platform === 'android' ? 'Android' : 'iPhone'}</p>
+        <p className="text-[12px] text-[#9A9AA5] mb-3">Étape par étape : {platform === 'android' ? 'Android' : 'iPhone'}</p>
         <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] overflow-hidden">
           {steps.map((s, i) => (
             <motion.div key={i}

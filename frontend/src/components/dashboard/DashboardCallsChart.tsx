@@ -18,10 +18,10 @@ function ChartTooltip({ active, payload, label }: {
       className="px-3 py-2 rounded-xl"
       style={{ background: pro.panelHi, border: `1px solid ${pro.borderHi}`, boxShadow: proShadow.float }}
     >
-      <p className="text-[11px] mb-1" style={{ color: pro.textTer }}>{label}</p>
+      <p className="text-[12px] mb-1" style={{ color: pro.textTer }}>{label}</p>
       <p className="text-[15px] font-semibold tabular-nums" style={{ color: pro.text }}>
         {payload[0].value}
-        <span className="text-[11px] font-normal ml-1" style={{ color: pro.textSec }}>appels</span>
+        <span className="text-[12px] font-normal ml-1" style={{ color: pro.textSec }}>appels</span>
       </p>
     </div>
   );

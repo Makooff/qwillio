@@ -41,7 +41,7 @@ export function DashboardAnomalies({ anomalies }: Props) {
                     <Pill color={severityColor(a.severity)}>{a.severity}</Pill>
                   </div>
                   {a.diagnosis && (
-                    <p className="text-[11px] mt-0.5 truncate" style={{ color: pro.textSec }}>{a.diagnosis}</p>
+                    <p className="text-[12px] mt-0.5 truncate" style={{ color: pro.textSec }}>{a.diagnosis}</p>
                   )}
                 </div>
               </li>

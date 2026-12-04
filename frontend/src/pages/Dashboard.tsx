@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/ui/Toast';
 import {
-  AlertCircle, Calendar, ChevronDown, SlidersHorizontal,
-  Sparkles,
+  AlertCircle, Sparkles,
 } from '../components/icons';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -103,10 +102,10 @@ export default function Dashboard() {
     : undefined;
 
   // ── Derived figures for the Efferd-style layout ──────────────────────────────
-  const mrr = stats?.revenue.mrr ?? 0;
-  const activeClients = stats?.clients.totalActive ?? 0;
-  const prospectsTotal = stats?.prospects.total ?? 0;
-  const newProspects = stats?.prospects.newThisMonth ?? 0;
+  const mrr = stats?.revenue?.mrr ?? 0;
+  const activeClients = stats?.clients?.totalActive ?? 0;
+  const prospectsTotal = stats?.prospects?.total ?? 0;
+  const newProspects = stats?.prospects?.newThisMonth ?? 0;
   const hotLeads = stats?.hotLeads ?? 0;
   const callsToday = botStatus?.callsToday ?? 0;
   const callsQuota = botStatus?.callsQuota ?? 0;
@@ -158,32 +157,18 @@ export default function Dashboard() {
           <h1 className="text-[26px] font-semibold tracking-tight" style={{ color: pro.text }}>Bon retour</h1>
           {subtitle && <p className="text-[12.5px] mt-0.5" style={{ color: pro.textSec }}>{subtitle}</p>}
         </div>
-        <div className="flex items-center gap-2 flex-wrap">
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-[13px] font-medium transition-colors"
-            style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
-          >
-            30 derniers jours <ChevronDown size={14} style={{ color: pro.textSec }} />
-          </button>
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-[13px] font-medium transition-colors"
-            style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.textSec }}
-          >
-            <Calendar size={14} />
-            {new Date(Date.now() - 29 * 864e5).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
-            {' – '}
-            {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
-          </button>
-          <button
-            type="button"
-            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl text-[13px] font-medium transition-colors"
-            style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.textSec }}
-          >
-            <SlidersHorizontal size={14} /> Personnaliser
-          </button>
-        </div>
+        {/* Trois boutons vivaient ici (« 30 derniers jours », une plage de
+            dates, « Personnaliser ») et aucun n'avait d'action : on cliquait,
+            rien ne se passait, et au téléphone ils prenaient deux lignes avant
+            le moindre chiffre. Même défaut que celui retiré de l'accueil
+            client. La période est fixe, alors elle est écrite. */}
+        <p className="text-[12.5px] tabular-nums" style={{ color: pro.textSec }}>
+          {new Date(Date.now() - 29 * 864e5).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+          {' – '}
+          {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
+          <span className="mx-1.5" aria-hidden="true">·</span>
+          30 derniers jours
+        </p>
       </header>
 
       <DashboardHero status={botStatus} busy={busy} onToggle={toggleBot} />

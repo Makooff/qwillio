@@ -64,7 +64,7 @@ type NewDealTextField = 'title' | 'value' | 'closeDate';
    deja pour ses etats. */
 const STAGES: { key: DealStage; label: string; color: string; bgLight: string; border: string }[] = [
   { key: 'new',         label: 'Nouveau',     color: '#3b82f6', bgLight: 'bg-[#3b82f6]/10', border: 'border-[#3b82f6]/20' },
-  { key: 'qualified',   label: 'Qualifié',    color: '#7349fe', bgLight: 'bg-[#7349fe]/10', border: 'border-[#7349fe]/20' },
+  { key: 'qualified',   label: 'Qualifié',    color: '#8a6fff', bgLight: 'bg-[#7349fe]/10', border: 'border-[#7349fe]/20' },
   { key: 'appointment', label: 'Rendez-vous', color: '#f59e0b', bgLight: 'bg-[#f59e0b]/10', border: 'border-[#f59e0b]/20' },
   { key: 'client',      label: 'Client',      color: '#10b981', bgLight: 'bg-[#10b981]/10', border: 'border-[#10b981]/20' },
   { key: 'inactive',    label: 'Inactif',     color: '#9ca3af', bgLight: 'bg-white/[0.06]', border: 'border-white/[0.10]' },
@@ -101,24 +101,24 @@ function DealCard({ deal, stage, overlay = false }: { deal: Deal; stage: typeof 
           type="button"
           {...(overlay ? {} : listeners)}
           {...(overlay ? {} : attributes)}
-          className="mt-0.5 cursor-grab active:cursor-grabbing text-white/25 hover:text-[#A1A1A8] transition-colors flex-shrink-0"
+          className="mt-0.5 cursor-grab active:cursor-grabbing text-white/55 hover:text-[#A1A1A8] transition-colors flex-shrink-0"
           tabIndex={-1}
         >
           <GripVertical size={14} />
         </button>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-semibold text-[#F5F5F7] mb-0.5 truncate">{deal.title}</p>
+          <p className="text-[12px] font-semibold text-[#F5F5F7] mb-0.5 truncate">{deal.title}</p>
           <div className="flex items-center gap-1 mb-2">
             <User size={10} className="text-[#A1A1A8]" />
-            <p className="text-[10px] text-[#A1A1A8] truncate">{deal.contactName}</p>
+            <p className="text-[12px] text-[#A1A1A8] truncate">{deal.contactName}</p>
           </div>
           <div className="flex items-center justify-between mb-2">
             {/* Pas d'icone dollar devant un montant en euros: `fmt` porte deja
                 le symbole, et ce n'etait pas le bon. */}
-            <span className="text-xs font-semibold text-[#7349fe]">{fmt(deal.value)}</span>
+            <span className="text-xs font-semibold text-[#8a6fff]">{fmt(deal.value)}</span>
             <div className="flex items-center gap-1">
               <TrendingUp size={11} className="text-[#cd6afb]" />
-              <span className="text-[10px] font-semibold text-[#cd6afb]">{deal.probability}%</span>
+              <span className="text-[12px] font-semibold text-[#cd6afb]">{deal.probability}%</span>
             </div>
           </div>
           <div className="h-1 bg-white/[0.08] rounded-full overflow-hidden mb-2">
@@ -126,7 +126,7 @@ function DealCard({ deal, stage, overlay = false }: { deal: Deal; stage: typeof 
           </div>
           <div className="flex items-center gap-1">
             <Calendar size={10} className="text-[#A1A1A8]" />
-            <span className="text-[10px] text-[#A1A1A8]">{deal.closeDate}</span>
+            <span className="text-[12px] text-[#A1A1A8]">{deal.closeDate}</span>
           </div>
         </div>
       </div>
@@ -222,11 +222,11 @@ function StageAccordion({
             >
               <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: stage.color }} aria-hidden="true" />
               <span className="text-[13px] font-medium text-[#F5F5F7] flex-1 min-w-0 truncate">{stage.label}</span>
-              <span className="text-[11px] tabular-nums text-white/40">{rows.length}</span>
+              <span className="text-[12px] tabular-nums text-white/55">{rows.length}</span>
               <span className="text-[13px] font-semibold tabular-nums text-white/80 w-[72px] text-right">{fmt(total)}</span>
               <ChevronDown
                 size={15}
-                className={`text-white/30 flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                className={`text-white/55 flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
                 aria-hidden="true"
               />
             </button>
@@ -234,14 +234,14 @@ function StageAccordion({
             {open && (
               <div className="pb-3 space-y-2">
                 {rows.length === 0 ? (
-                  <p className="text-[12px] text-white/35 py-2">Aucune affaire à cette étape.</p>
+                  <p className="text-[12px] text-white/55 py-2">Aucune affaire à cette étape.</p>
                 ) : rows.map(deal => (
                   <div key={deal.id} className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3">
                     <p className="text-[13px] font-medium text-[#F5F5F7] truncate">{deal.title}</p>
-                    <p className="text-[11px] text-[#A1A1A8] mt-0.5 truncate">{deal.contactName}</p>
+                    <p className="text-[12px] text-[#A1A1A8] mt-0.5 truncate">{deal.contactName}</p>
                     <div className="flex items-center justify-between mt-2.5 gap-3">
-                      <span className="text-[13px] font-semibold tabular-nums text-[#7349fe]">{fmt(deal.value)}</span>
-                      <span className="text-[11px] text-white/35 tabular-nums">{deal.closeDate}</span>
+                      <span className="text-[13px] font-semibold tabular-nums text-[#8a6fff]">{fmt(deal.value)}</span>
+                      <span className="text-[12px] text-white/55 tabular-nums">{deal.closeDate}</span>
                     </div>
                     <label className="sr-only" htmlFor={`stage-${deal.id}`}>Étape de {deal.title}</label>
                     <select
@@ -283,7 +283,7 @@ function StageColumn({
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full" style={{ background: stage.color }} />
           <span className="text-xs font-semibold" style={{ color: stage.color }}>{stage.label}</span>
-          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-white/[0.08] text-[#A1A1A8]">{deals.length}</span>
+          <span className="text-[12px] font-medium px-1.5 py-0.5 rounded-full bg-white/[0.08] text-[#A1A1A8]">{deals.length}</span>
         </div>
         <span className="text-xs font-semibold text-[#F5F5F7]">{fmt(total)}</span>
       </div>
@@ -298,7 +298,7 @@ function StageColumn({
             <DealCard key={deal.id} deal={deal} stage={stage} />
           ))}
           {deals.length === 0 && (
-            <p className="text-[11px] text-[#A1A1A8] text-center py-6">
+            <p className="text-[12px] text-[#A1A1A8] text-center py-6">
               {isOver ? 'Déposer ici' : 'Aucune affaire'}
             </p>
           )}
@@ -441,7 +441,7 @@ export default function CrmDeals() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className=" text-[#7349fe]" size={32} />
+        <Loader2 className=" text-[#8a6fff]" size={32} />
       </div>
     );
   }
@@ -471,7 +471,7 @@ export default function CrmDeals() {
            sur la pastille du libellé. Trois cellules, donc `grid-cols-3` côté
            composant, sans rien à régler ici. */
         kpis={[
-          { label: 'Pipeline total', value: `${totalPipeline.toLocaleString('fr-FR')} €`, icon: TrendingUp,  color: '#7349fe' },
+          { label: 'Pipeline total', value: `${totalPipeline.toLocaleString('fr-FR')} €`, icon: TrendingUp,  color: '#8a6fff' },
           { label: 'Gagné',          value: `${wonValue.toLocaleString('fr-FR')} €`,      icon: CheckCircle2, color: '#10b981' },
           { label: 'Perdu',          value: `${stageTotal('lost').toLocaleString('fr-FR')} €`, icon: XCircle,  color: '#ef4444' },
         ]}
@@ -551,13 +551,13 @@ export default function CrmDeals() {
                   <select
                     value={newDeal.contactId}
                     onChange={e => setNewDeal(p => ({ ...p, contactId: e.target.value }))}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#6B6B75] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 transition-colors"
+                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#8E8E99] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 transition-colors"
                   >
                     <option value="">Choisir un contact…</option>
                     {contacts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                   {contacts.length === 0 && (
-                    <p className="text-[11px] text-[#A1A1A8] mt-1">
+                    <p className="text-[12px] text-[#A1A1A8] mt-1">
                       Aucun contact pour l’instant. Ils apparaissent tout seuls après vos premiers appels.
                     </p>
                   )}
@@ -570,7 +570,7 @@ export default function CrmDeals() {
                       placeholder={f.placeholder}
                       value={newDeal[f.key]}
                       onChange={e => setNewDeal(p => ({ ...p, [f.key]: e.target.value }))}
-                      className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#6B6B75] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 transition-colors"
+                      className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#8E8E99] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 transition-colors"
                     />
                   </div>
                 ))}

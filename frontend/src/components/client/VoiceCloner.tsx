@@ -166,7 +166,7 @@ export default function VoiceCloner({
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-[#e7bafd]">Votre voix est clonée</p>
-            <p className="text-[11px] text-[#8B8BA7] mt-0.5">
+            <p className="text-[12px] text-[#8B8BA7] mt-0.5">
               Elle est sélectionnée pour vos appels. Le personnage, lui, ne change pas.
             </p>
           </div>
@@ -180,7 +180,7 @@ export default function VoiceCloner({
             Supprimer
           </button>
         </div>
-        {error && <p role="status" className="mt-2 text-[11px] text-[#f0a0a0]">{error}</p>}
+        {error && <p role="status" className="mt-2 text-[12px] text-[#f0a0a0]">{error}</p>}
       </div>
     );
   }
@@ -188,12 +188,12 @@ export default function VoiceCloner({
   return (
     <div className="mt-3 rounded-xl border border-[rgba(255,255,255,0.08)] px-3 py-3">
       <p className="text-[13px] font-semibold text-[#E8E8F0]">Ou clonez votre propre voix</p>
-      <p className="text-[11px] text-[#8B8BA7] mt-0.5 leading-relaxed">
+      <p className="text-[12px] text-[#8B8BA7] mt-0.5 leading-relaxed">
         Lisez un texte à voix haute pendant {MIN_SECONDS} à {MAX_SECONDS} secondes, dans un endroit calme.
         La réceptionniste répondra avec votre voix.
       </p>
 
-      <label className="mt-3 flex items-start gap-2 text-[11px] leading-snug text-[#9A9AA5]">
+      <label className="mt-3 flex items-start gap-2 text-[12px] leading-snug text-[#9A9AA5]">
         <input
           type="checkbox"
           checked={consent}
@@ -254,11 +254,11 @@ export default function VoiceCloner({
       </div>
 
       {recording && seconds < MIN_SECONDS && (
-        <p className="mt-2 text-[11px] text-[#8B8BA7]">
+        <p className="mt-2 text-[12px] text-[#8B8BA7]">
           Encore {MIN_SECONDS - seconds}s avant que l'enregistrement soit utilisable.
         </p>
       )}
-      {error && <p role="status" className="mt-2 text-[11px] text-[#f0a0a0]">{error}</p>}
+      {error && <p role="status" className="mt-2 text-[12px] text-[#f0a0a0]">{error}</p>}
     </div>
   );
 }

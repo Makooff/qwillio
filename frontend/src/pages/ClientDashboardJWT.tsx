@@ -115,7 +115,7 @@ export default function ClientDashboardJWT() {
             </div>
             <button
               onClick={fetchData}
-              className="inline-flex items-center gap-1.5 text-sm text-[#7a5fff] hover:text-[#7349fe] transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm text-[#7a5fff] hover:text-[#8a6fff] transition-colors"
             >
               <RefreshCw size={16} /> {t('portal.refresh')}
             </button>

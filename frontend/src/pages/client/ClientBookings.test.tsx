@@ -51,7 +51,7 @@ describe('ClientBookings, le calendrier', () => {
   it('signale une suppression externe en attente au lieu de prétendre que tout est synchronisé', async () => {
     post.mockResolvedValue({ data: { ok: true, calendarSync: 'retained', retryable: true, warning: 'calendar_sync_pending' } });
     mount();
-    fireEvent.click(await screen.findByRole('gridcell', { name: /Mardi 15 septembre/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Mardi 15 septembre/ }));
     fireEvent.click(screen.getByRole('button', { name: /Paul Matthieu/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Annuler le rendez-vous de Paul Matthieu' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Annuler le rendez-vous' }));
@@ -61,16 +61,16 @@ describe('ClientBookings, le calendrier', () => {
   it('charge le mois affiché et porte le compte sur chaque jour', async () => {
     mount();
     await waitFor(() => expect(get).toHaveBeenCalledWith('/my-dashboard/bookings?from=2026-09-01&to=2026-09-30&limit=500'));
-    const day15 = await screen.findByRole('gridcell', { name: /Mardi 15 septembre, 2 rendez-vous/ });
+    const day15 = await screen.findByRole('button', { name: /Mardi 15 septembre, 2 rendez-vous/ });
     expect(day15).toBeInTheDocument();
-    expect(screen.getByRole('gridcell', { name: /Mardi 22 septembre, 1 rendez-vous/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Mardi 22 septembre, 1 rendez-vous/ })).toBeInTheDocument();
     expect(screen.getByText('Septembre 2026')).toBeInTheDocument();
     expect(screen.getByText(/3 rendez-vous en septembre 2026/)).toBeInTheDocument();
   });
 
   it('un jour choisi ouvre ses rendez-vous, triés par heure', async () => {
     mount();
-    fireEvent.click(await screen.findByRole('gridcell', { name: /Mardi 15 septembre/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Mardi 15 septembre/ }));
     const panel = screen.getByRole('complementary', { name: 'Détail' });
     expect(within(panel).getByRole('heading', { name: 'Mardi 15 septembre' })).toBeInTheDocument();
     const names = within(panel).getAllByRole('button', { expanded: false }).map(b => b.textContent);
@@ -81,7 +81,7 @@ describe('ClientBookings, le calendrier', () => {
 
   it('un rendez-vous déplié lit la fiche et mène aux appels et au lead de ce numéro', async () => {
     mount();
-    fireEvent.click(await screen.findByRole('gridcell', { name: /Mardi 15 septembre/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Mardi 15 septembre/ }));
     fireEvent.click(screen.getByRole('button', { name: /Jean-Luc de la Forge/ }));
     await waitFor(() => expect(get).toHaveBeenCalledWith('/my-dashboard/bookings/b2/context'));
     expect(await screen.findByText(/3 appels, dernier le 13 sept/)).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe('ClientBookings, le calendrier', () => {
 
   it('annule après confirmation, par la route serveur, et retire la carte', async () => {
     mount();
-    fireEvent.click(await screen.findByRole('gridcell', { name: /Mardi 15 septembre/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Mardi 15 septembre/ }));
     fireEvent.click(screen.getByRole('button', { name: /Paul Matthieu/ }));
     fireEvent.click(await screen.findByRole('button', { name: 'Annuler le rendez-vous de Paul Matthieu' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Annuler le rendez-vous' }));
@@ -134,7 +134,7 @@ describe('ClientBookings, le calendrier', () => {
      jour reste à un clic, dans la colonne « À venir ». */
   it('une case du mois montre le NOMBRE de rendez-vous dans un rond', async () => {
     mount();
-    const cell = await screen.findByRole('gridcell', { name: /Mardi 15 septembre, 2 rendez-vous/ });
+    const cell = await screen.findByRole('button', { name: /Mardi 15 septembre, 2 rendez-vous/ });
     const badge = within(cell).getByText('2');
     expect(badge.className).toContain('rounded-full');
     expect(badge.className).toContain('justify-center');
@@ -150,7 +150,7 @@ describe('ClientBookings, le calendrier', () => {
       { id: 'b5', customerName: 'Luc Berger', customerPhone: null, bookingDate: '2026-09-15T10:00:00.000Z', bookingTime: '19:00', serviceType: null, status: 'confirmed' },
     ] } }));
     mount();
-    const cell = await screen.findByRole('gridcell', { name: /Mardi 15 septembre, 4 rendez-vous/ });
+    const cell = await screen.findByRole('button', { name: /Mardi 15 septembre, 4 rendez-vous/ });
     expect(within(cell).getByText('4')).toBeInTheDocument();
   });
 
@@ -188,13 +188,13 @@ describe('ClientBookings, le calendrier', () => {
     await screen.findByText(/Aucun rendez-vous pour « Zzz »/);
     fireEvent.click(screen.getByRole('button', { name: 'Effacer la recherche' }));
     expect(await screen.findByRole('button', { name: 'Mois suivant' })).toBeInTheDocument();
-    expect(screen.getByRole('gridcell', { name: /Mardi 15 septembre, 2 rendez-vous/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Mardi 15 septembre, 2 rendez-vous/ })).toBeInTheDocument();
   });
 
   it('la barre d\'outils est AU-DESSUS du calendrier, et le champ ne porte aucun anneau mauve', async () => {
     mount();
     const box = await screen.findByRole('searchbox', { name: /Rechercher un rendez-vous/ });
-    const grid = screen.getByRole('grid');
+    const grid = screen.getByRole('region', { name: /^Calendrier,/ });
     /* DOCUMENT_POSITION_FOLLOWING: la grille vient APRÈS le champ. */
     expect(box.compareDocumentPosition(grid) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     /* Assertion de classe, à dessein: la couleur au focus ne se lit pas
@@ -235,7 +235,7 @@ describe('ClientBookings, le calendrier', () => {
     mount();
     const box = screen.getByRole('searchbox', { name: /Rechercher un rendez-vous/ });
     const toolbarRail = box.closest('[class*="lg:grid-cols-"]');
-    const agendaRail = screen.getByRole('grid').closest('[class*="lg:grid-cols-"]');
+    const agendaRail = screen.getByRole('region', { name: /^Calendrier,/ }).closest('[class*="lg:grid-cols-"]');
     expect(toolbarRail).not.toBeNull();
     expect(agendaRail).not.toBeNull();
     expect(toolbarRail!.className).toBe(agendaRail!.className);

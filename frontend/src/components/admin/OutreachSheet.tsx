@@ -104,7 +104,7 @@ function explain(code: string | null | undefined, field?: string, detail?: strin
 
 const inputStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text } as const;
 const inputCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none transition-colors focus:border-white/30';
-const labelCls = 'block text-[11.5px] mb-1.5';
+const labelCls = 'block text-[12px] mb-1.5';
 
 function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
   return <label htmlFor={htmlFor} className={labelCls} style={{ color: pro.textSec }}>{children}</label>;
@@ -291,7 +291,7 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
             className={inputCls}
             style={inputStyle}
           />
-          <p className="text-[11.5px] mt-1.5 leading-relaxed" style={{ color: pro.textTer }}>
+          <p className="text-[12px] mt-1.5 leading-relaxed" style={{ color: pro.textTer }}>
             {channel === 'sms'
               ? 'Un SMS ne part que vers quelqu’un qui a accepté de le recevoir.'
               : recipient?.kind === 'generic'
@@ -320,7 +320,7 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
                 <option key={a.key} value={a.key}>{a.address} · {a.hint}</option>
               ))}
             </select>
-            <p className="text-[11.5px] mt-1.5 leading-relaxed" style={{ color: pro.textTer }}>
+            <p className="text-[12px] mt-1.5 leading-relaxed" style={{ color: pro.textTer }}>
               Les réponses arrivent à cette adresse, donc dans votre boîte principale.
             </p>
           </div>
@@ -350,7 +350,7 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
               );
             })}
           </div>
-          {template && <p className="text-[11.5px] mt-2" style={{ color: pro.textTer }}>{template.when}</p>}
+          {template && <p className="text-[12px] mt-2" style={{ color: pro.textTer }}>{template.when}</p>}
         </div>
 
         {/* Ce qui varie d'un envoi à l'autre */}
@@ -392,7 +392,7 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
             className="w-full flex items-center justify-between px-4 h-11 text-left"
           >
             <span className="text-[12.5px] font-medium" style={{ color: pro.text }}>Vous</span>
-            <span className="text-[11.5px] truncate ml-3" style={{ color: pro.textTer }}>
+            <span className="text-[12px] truncate ml-3" style={{ color: pro.textTer }}>
               {sender.prenom ? [sender.prenom, sender.nom].filter(Boolean).join(' ') : 'À compléter'} · {senderOpen ? 'Replier' : 'Modifier'}
             </span>
           </button>
@@ -423,7 +423,7 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
           <div className="flex items-center justify-between mb-2">
             <p className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: pro.textTer }}>Aperçu</p>
             {rendered?.channel === 'sms' && (
-              <p className="text-[11.5px] tabular-nums" style={{ color: rendered.segments > 1 ? pro.warn : pro.textTer }}>
+              <p className="text-[12px] tabular-nums" style={{ color: rendered.segments > 1 ? pro.warn : pro.textTer }}>
                 {rendered.body.length} caractères · {rendered.segments} SMS
               </p>
             )}

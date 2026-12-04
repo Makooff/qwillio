@@ -105,7 +105,7 @@ function TabApercu({ data, evolving, onEvolve }: {
                 <thead>
                   <tr style={{ borderBottom: `1px solid ${pro.border}` }}>
                     {['Métrique', 'Actuel', 'Moy 7j', 'Déviation', 'Sévérité', 'Diagnostic'].map(h => (
-                      <th key={h} className="px-4 py-3 text-left font-semibold uppercase tracking-wider text-[10.5px]" style={{ color: pro.textSec }}>
+                      <th key={h} className="px-4 py-3 text-left font-semibold uppercase tracking-wider text-[11px]" style={{ color: pro.textSec }}>
                         {h}
                       </th>
                     ))}
@@ -137,13 +137,13 @@ function TabApercu({ data, evolving, onEvolve }: {
             <div className="p-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(122,95,255,0.12)' }}>
-                  <AlertTriangle size={14} style={{ color: pro.accent }} />
+                  <AlertTriangle size={14} style={{ color: pro.accentHi }} />
                 </div>
                 <div>
                   <p className="text-[13px] font-medium" style={{ color: pro.text }}>
                     {data.evolution.lastEvolvedAgent ?? 'Aucune évolution récente'}
                   </p>
-                  <p className="text-[11.5px]" style={{ color: pro.textSec }}>{fmtDate(data.evolution.lastEvolved)}</p>
+                  <p className="text-[12px]" style={{ color: pro.textSec }}>{fmtDate(data.evolution.lastEvolved)}</p>
                 </div>
               </div>
               <PrimaryBtn onClick={onEvolve} disabled={evolving} size="sm">
@@ -201,7 +201,7 @@ function TabWorkPlanner() {
               <thead>
                 <tr style={{ borderBottom: `1px solid ${pro.border}` }}>
                   {['Date', 'Tâches', 'Statut'].map(h => (
-                    <th key={h} className="px-4 py-3 text-left font-semibold uppercase tracking-wider text-[10.5px]" style={{ color: pro.textSec }}>{h}</th>
+                    <th key={h} className="px-4 py-3 text-left font-semibold uppercase tracking-wider text-[11px]" style={{ color: pro.textSec }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -379,7 +379,7 @@ function TabIaLearning() {
               <thead>
                 <tr style={{ borderBottom: `1px solid ${pro.border}` }}>
                   {['Type', 'Champ', 'Confiance', 'Statut', 'Date'].map(h => (
-                    <th key={h} className="px-4 py-2 text-left font-semibold uppercase tracking-wider text-[10.5px]" style={{ color: pro.textSec }}>{h}</th>
+                    <th key={h} className="px-4 py-2 text-left font-semibold uppercase tracking-wider text-[11px]" style={{ color: pro.textSec }}>{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -440,11 +440,11 @@ function TabEvolution() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <p className="text-[13px] font-semibold" style={{ color: pro.text }}>{s.name}</p>
                     <Pill color={s.active ? 'ok' : 'neutral'}>{s.active ? 'Actif' : 'Inactif'}</Pill>
-                    <span className="text-[11px] tabular-nums" style={{ color: pro.textTer }}>{fmtDate(s.createdAt)}</span>
+                    <span className="text-[12px] tabular-nums" style={{ color: pro.textTer }}>{fmtDate(s.createdAt)}</span>
                   </div>
                   <p className="text-[12px] mt-1" style={{ color: pro.textSec }}>{s.description}</p>
                 </div>
-                <span className="text-[11px] font-mono" style={{ color: pro.textTer }}>#{i + 1}</span>
+                <span className="text-[12px] font-mono" style={{ color: pro.textTer }}>#{i + 1}</span>
               </div>
             </Card>
           ))}
@@ -541,7 +541,7 @@ function TabMoniteur() {
           <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: pro.textSec }}>🧪 Test Call — appel direct</p>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label className="text-[10px] mb-1 block" style={{ color: pro.textTer }}>Téléphone (+33…)</label>
+              <label className="text-[12px] mb-1 block" style={{ color: pro.textTer }}>Téléphone (+33…)</label>
               <input
                 type="text"
                 value={testPhone}
@@ -552,7 +552,7 @@ function TabMoniteur() {
               />
             </div>
             <div>
-              <label className="text-[10px] mb-1 block" style={{ color: pro.textTer }}>Nom entreprise</label>
+              <label className="text-[12px] mb-1 block" style={{ color: pro.textTer }}>Nom entreprise</label>
               <input
                 type="text"
                 value={testBusiness}
@@ -563,7 +563,7 @@ function TabMoniteur() {
               />
             </div>
             <div>
-              <label className="text-[10px] mb-1 block" style={{ color: pro.textTer }}>Niche</label>
+              <label className="text-[12px] mb-1 block" style={{ color: pro.textTer }}>Niche</label>
               <select
                 value={testType}
                 onChange={e => setTestType(e.target.value)}
@@ -574,7 +574,7 @@ function TabMoniteur() {
               </select>
             </div>
             <div>
-              <label className="text-[10px] mb-1 block" style={{ color: pro.textTer }}>Ville</label>
+              <label className="text-[12px] mb-1 block" style={{ color: pro.textTer }}>Ville</label>
               <input
                 type="text"
                 value={testCity}
@@ -609,7 +609,7 @@ function TabMoniteur() {
                 <div className="flex-1 min-w-0">
                   <p className="text-[12.5px]" style={{ color: pro.text }}>{a.message ?? a.description ?? a.type}</p>
                   {(a.createdAt ?? a.timestamp) && (
-                    <p className="text-[10.5px]" style={{ color: pro.textTer }}>
+                    <p className="text-[12px]" style={{ color: pro.textTer }}>
                       {new Date(a.createdAt ?? a.timestamp ?? '').toLocaleTimeString('fr-FR')}
                     </p>
                   )}
@@ -676,7 +676,7 @@ function TabDecisions() {
                     <p className="text-[12px]" style={{ color: pro.textSec }}>{d.field}</p>
                     <Pill color="info">{d.confidence}% confiance</Pill>
                   </div>
-                  <p className="text-[11px] tabular-nums" style={{ color: pro.textTer }}>{fmtDate(d.createdAt)}</p>
+                  <p className="text-[12px] tabular-nums" style={{ color: pro.textTer }}>{fmtDate(d.createdAt)}</p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">
                   <button

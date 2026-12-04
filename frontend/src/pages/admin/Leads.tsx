@@ -517,10 +517,10 @@ export default function AdminLeads() {
             {/* « À appeler » est dans la barre du bas sur téléphone : ici, il
                 ne garde que son icône pour laisser le titre respirer. */}
             <GhostBtn size="sm" onClick={() => navigate('/admin/call-list')}>
-              <ListChecks size={12} /> <span className="hidden sm:inline">À appeler</span>
+              <ListChecks size={12} /> <span className="sr-only sm:not-sr-only">À appeler</span>
             </GhostBtn>
             <GhostBtn size="sm" onClick={() => setOutreach({ lead: null, channel: 'email' })}>
-              <Send size={12} /> <span className="hidden sm:inline">Envoi libre</span>
+              <Send size={12} /> <span className="sr-only sm:not-sr-only">Envoi libre</span>
             </GhostBtn>
             <IconBtn onClick={load} title="Actualiser"><RefreshCw size={15} className={loading ? 'animate-spin' : ''} /></IconBtn>
           </div>
@@ -579,7 +579,7 @@ export default function AdminLeads() {
             tri, le bouton principal passait sous le bord de l'écran. */}
         <div className="w-full sm:w-auto sm:ml-auto flex items-center gap-2">
           <GhostBtn onClick={saveCurrentSearch} disabled={savingSearch}>
-            <Bookmark size={13} /> <span className="hidden sm:inline">Sauvegarder</span>
+            <Bookmark size={13} /> <span className="sr-only sm:not-sr-only">Sauvegarder</span>
           </GhostBtn>
           <div className="flex-1 sm:flex-none [&>button]:w-full [&>button]:justify-center">
             <PrimaryBtn onClick={() => setScrapeOpen(true)}>
@@ -655,7 +655,7 @@ export default function AdminLeads() {
         ) : leads.length === 0 ? (
           <div className="py-20 text-center">
             <p className="text-[14px]" style={{ color: pro.textSec }}>Aucun business ne correspond.</p>
-            <button onClick={() => setScrapeOpen(true)} className="mt-3 text-[13px]" style={{ color: pro.accent }}>
+            <button onClick={() => setScrapeOpen(true)} className="mt-3 text-[13px]" style={{ color: pro.accentHi }}>
               Chercher de nouveaux business
             </button>
           </div>
@@ -681,7 +681,7 @@ export default function AdminLeads() {
 
                   <div className="flex-1 min-w-0 basis-[calc(100%-40px)] sm:basis-0">
                     <p className="text-[13.5px] font-medium truncate" style={{ color: pro.text }}>{lead.businessName}</p>
-                    <p className="text-[11.5px] truncate" style={{ color: pro.textTer }}>
+                    <p className="text-[12px] truncate" style={{ color: pro.textTer }}>
                       {[lead.city, lead.googleRating ? `★ ${Number(lead.googleRating).toFixed(1)}` : null,
                         lead.googleReviewsCount ? `${lead.googleReviewsCount} avis` : null,
                         lead.lastContactDate ? `appelé ${formatDistanceToNow(new Date(lead.lastContactDate), { addSuffix: true, locale: fr })}` : null,
@@ -792,7 +792,7 @@ export default function AdminLeads() {
 
             {brief.website && (
               <a href={brief.website} target="_blank" rel="noreferrer noopener"
-                 className="block text-[13px] truncate" style={{ color: pro.accent }}>
+                 className="block text-[13px] truncate" style={{ color: pro.accentHi }}>
                 {brief.website}
               </a>
             )}
@@ -947,7 +947,7 @@ export default function AdminLeads() {
           <div>
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[12px]" style={{ color: pro.textSec }}>Communes</span>
-              <span className="text-[11.5px] tabular-nums" style={{ color: pro.textTer }}>
+              <span className="text-[12px] tabular-nums" style={{ color: pro.textTer }}>
                 {scrapeCities.length} / {MAX_SCRAPE_CITIES}
               </span>
             </div>
@@ -956,7 +956,7 @@ export default function AdminLeads() {
             <div className="mt-2 space-y-3">
               {SCRAPE_CITY_GROUPS[scrapeCountry].map(group => (
                 <div key={group.label}>
-                  <p className="text-[11px] mb-1.5" style={{ color: pro.textTer }}>{group.label}</p>
+                  <p className="text-[12px] mb-1.5" style={{ color: pro.textTer }}>{group.label}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {group.cities.map(city => {
                       const selected = scrapeCities.includes(city);

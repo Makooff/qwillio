@@ -84,7 +84,7 @@ export default function AgentLeadGen() {
           <SectionHead title="Découvrir de nouveaux leads" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Nombre</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Nombre</span>
               <input
                 type="number"
                 min={1}
@@ -96,7 +96,7 @@ export default function AgentLeadGen() {
               />
             </label>
           </div>
-          <p className="text-[11px]" style={{ color: pro.textTer }}>
+          <p className="text-[12px]" style={{ color: pro.textTer }}>
             La cible (niches, villes) se règle dans la config. Modules respect des quotas journaliers.
           </p>
           <div className="flex justify-end">
@@ -127,10 +127,10 @@ export default function AgentLeadGen() {
                       <Pill color={a.status === 'completed' || a.status === 'handed_off' ? 'ok' : a.status === 'in_progress' ? 'warn' : 'info'}>
                         {a.status}
                       </Pill>
-                      {a.channel && <span className="text-[10.5px]" style={{ color: pro.textTer }}>{a.channel}</span>}
+                      {a.channel && <span className="text-[12px]" style={{ color: pro.textTer }}>{a.channel}</span>}
                     </div>
                     {a.content.touches && (
-                      <p className="text-[11px]" style={{ color: pro.textSec }}>
+                      <p className="text-[12px]" style={{ color: pro.textSec }}>
                         {a.content.touches.length} touches · step {a.step}
                       </p>
                     )}

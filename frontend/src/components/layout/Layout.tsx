@@ -108,9 +108,10 @@ export default function Layout() {
           href="/"
           target="_blank"
           rel="noopener noreferrer"
-          className="p-2 rounded-xl hover:bg-white/[0.06] transition-colors"
+          className="w-10 h-10 md:w-8 md:h-8 grid place-items-center rounded-xl hover:bg-white/[0.06] transition-colors"
           style={{ color: t.textSec }}
           title="Voir le site"
+          aria-label="Voir le site (nouvel onglet)"
         >
           <ExternalLink className="w-4 h-4" />
         </a>

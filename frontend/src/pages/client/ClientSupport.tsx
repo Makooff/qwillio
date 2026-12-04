@@ -138,7 +138,7 @@ export default function ClientSupport() {
         <div className="lg:col-span-3">
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6">
             <h2 className="text-sm font-semibold text-[#F5F5F7] mb-4 flex items-center gap-2">
-              <BookOpen size={16} className="text-[#7349fe]" />
+              <BookOpen size={16} className="text-[#8a6fff]" />
               Questions fréquentes
             </h2>
 
@@ -218,7 +218,7 @@ export default function ClientSupport() {
         <div className="lg:col-span-2">
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6 sticky top-20">
             <h2 className="text-sm font-semibold text-[#F5F5F7] mb-4 flex items-center gap-2">
-              <MessageCircle size={16} className="text-[#7349fe]" />
+              <MessageCircle size={16} className="text-[#8a6fff]" />
               Contacter le support
             </h2>
 
@@ -229,7 +229,7 @@ export default function ClientSupport() {
                 </div>
                 <p className="text-base font-semibold text-[#F5F5F7] mb-1">Message envoyé !</p>
                 <p className="text-sm text-[#A1A1A8] mb-4">Nous vous répondrons dans les 24h</p>
-                <button type="button" onClick={() => setSent(false)} className="text-sm text-[#7349fe] hover:underline">
+                <button type="button" onClick={() => setSent(false)} className="text-sm text-[#8a6fff] hover:underline">
                   Envoyer un autre message
                 </button>
               </motion.div>
