@@ -40,6 +40,19 @@ async function postAuthWithWakeRetry(url: string, body: unknown) {
   throw lastErr;
 }
 
+/* Un changement de mot de passe coupe TOUTES les sessions, celle-ci
+   comprise, et le serveur rend alors un jeton neuf (`sessionToken`) pour la
+   session qui a fait le geste. Repris ici, pour toute page qui change le mot
+   de passe, sans que chacune ait à le savoir. */
+api.interceptors.response.use((response) => {
+  const fresh = (response?.data as { sessionToken?: unknown } | undefined)?.sessionToken;
+  if (typeof fresh === 'string' && fresh.length > 20) {
+    localStorage.setItem('token', fresh);
+    useAuthStore.setState({ token: fresh });
+  }
+  return response;
+});
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: localStorage.getItem('token'),

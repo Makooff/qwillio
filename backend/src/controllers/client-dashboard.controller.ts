@@ -4,6 +4,9 @@ import { clientLocale } from '../utils/client-locale';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { newPasswordSchema, NEW_PASSWORD_RULE_FR } from '../utils/validators';
+import { signAccessToken } from '../utils/auth-tokens';
+import { forgetTokenVersion } from '../services/session-version';
 import { clientDashboardService, phoneForms } from '../services/client-dashboard.service';
 import { LEAD_STATUSES } from '../services/lead-identity';
 import { googleCalendarService } from '../services/google-calendar.service';
@@ -2297,8 +2300,8 @@ export class ClientDashboardController {
       if (!currentPassword || !newPassword) {
         return res.status(400).json({ error: 'Both passwords required' });
       }
-      if (newPassword.length < 6) {
-        return res.status(400).json({ error: 'Password must be at least 6 characters' });
+      if (!newPasswordSchema.safeParse(newPassword).success) {
+        return res.status(400).json({ error: NEW_PASSWORD_RULE_FR });
       }
 
       const user = await prisma.user.findUnique({ where: { id: req.userId } });
@@ -2309,12 +2312,18 @@ export class ClientDashboardController {
       if (!isValid) return res.status(401).json({ error: 'Current password is incorrect' });
 
       const passwordHash = await bcrypt.hash(newPassword, env.BCRYPT_ROUNDS);
-      await prisma.user.update({
+      /* Toutes les autres sessions tombent avec l'ancien mot de passe. Celle-ci
+         reçoit un jeton neuf (`sessionToken`, repris par le store du front)
+         pour que le client qui vient de changer son mot de passe reste
+         connecté là où il est. */
+      const updated = await prisma.user.update({
         where: { id: req.userId },
-        data: { passwordHash },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
+        select: { id: true, role: true, tokenVersion: true },
       });
+      forgetTokenVersion(req.userId);
 
-      res.json({ success: true });
+      res.json({ success: true, sessionToken: signAccessToken(updated) });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

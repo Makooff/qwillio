@@ -1,11 +1,12 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import { signAccessToken, signRefreshToken, decodeRefreshToken } from '../utils/auth-tokens';
+import { bumpTokenVersion, currentTokenVersion, forgetTokenVersion } from '../services/session-version';
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { prisma } from '../config/database';
 import { env } from '../config/env';
-import { loginSchema, registerSchema, forgotPasswordSchema, resetPasswordSchema } from '../utils/validators';
+import { loginSchema, registerSchema, forgotPasswordSchema, resetPasswordSchema, NEW_PASSWORD_RULE_FR } from '../utils/validators';
 import { emailService } from '../services/email.service';
 import { logger } from '../config/logger';
 import { getPlan, PLANS } from '../config/plans';
@@ -37,13 +38,9 @@ export class AuthController {
         return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
       }
 
-      const token = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
-        expiresIn: env.JWT_EXPIRES_IN,
-      });
+      const token = signAccessToken(user);
 
-      const refreshToken = jwt.sign({ id: user.id }, env.JWT_SECRET, {
-        expiresIn: env.JWT_REFRESH_EXPIRES_IN,
-      });
+      const refreshToken = signRefreshToken(user);
 
       // Look up linked Client for client-role users
       const client = user.role === 'client'
@@ -100,9 +97,7 @@ export class AuthController {
         },
       });
 
-      const token = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
-        expiresIn: env.JWT_EXPIRES_IN,
-      });
+      const token = signAccessToken(user);
 
       /* L'échec d'envoi était journalisé puis avalé: l'inscrit recevait un 201,
          arrivait sur /verify-email, et attendait un message qui ne partirait
@@ -143,7 +138,10 @@ export class AuthController {
         },
       });
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      // Une erreur de schéma se dit par son premier message, lisible, et non
+      // par le JSON brut de zod.
+      const issue = error?.name === 'ZodError' ? error.issues?.[0]?.message : null;
+      res.status(400).json({ error: issue || error.message });
     }
   }
 
@@ -161,9 +159,7 @@ export class AuthController {
 
       if (user.emailConfirmed) {
         // Already confirmed — just return a JWT so they can proceed
-        const jwtToken = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
-          expiresIn: env.JWT_EXPIRES_IN,
-        });
+        const jwtToken = signAccessToken(user);
         return res.json({
           message: 'Email already confirmed',
           token: jwtToken,
@@ -185,9 +181,7 @@ export class AuthController {
         },
       });
 
-      const jwtToken = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
-        expiresIn: env.JWT_EXPIRES_IN,
-      });
+      const jwtToken = signAccessToken(user);
 
       logger.info(`Email confirmed for user ${user.email}`);
 
@@ -316,13 +310,16 @@ export class AuthController {
       await prisma.user.update({
         where: { id: user.id },
         // One-time use: clear the token so the link cannot be replayed.
-        data: { passwordHash, resetToken: null, resetTokenExpiry: null },
+        // Et toutes les sessions tombent: une réinitialisation suit souvent un
+        // mot de passe compromis, dont les sessions ouvertes le sont aussi.
+        data: { passwordHash, resetToken: null, resetTokenExpiry: null, tokenVersion: { increment: 1 } },
       });
+      forgetTokenVersion(user.id);
       logger.info(`Password reset completed for ${user.email}`);
       return res.json({ message: 'Mot de passe mis à jour. Vous pouvez maintenant vous connecter.' });
     } catch (error: any) {
       if (error?.name === 'ZodError') {
-        return res.status(400).json({ error: 'Le mot de passe doit contenir au moins 8 caractères.' });
+        return res.status(400).json({ error: NEW_PASSWORD_RULE_FR });
       }
       logger.error('resetPassword error:', error?.message);
       return res.status(500).json({ error: 'Impossible de réinitialiser le mot de passe.' });
@@ -536,9 +533,7 @@ export class AuthController {
       logger.info(`Onboarding completed for user ${user.email} — plan: ${planType}`);
 
       // Issue a fresh JWT with the correct role from DB
-      const freshToken = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
-        expiresIn: env.JWT_EXPIRES_IN,
-      });
+      const freshToken = signAccessToken(user);
 
       res.json({
         message: 'Onboarding completed',
@@ -674,9 +669,7 @@ export class AuthController {
         logger.info(`New Google user registered: ${payload.email}`);
       }
 
-      const token = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
-        expiresIn: env.JWT_EXPIRES_IN,
-      });
+      const token = signAccessToken(user);
 
       const client = user.role === 'client'
         ? await prisma.client.findUnique({ where: { userId: user.id }, select: { id: true } })
@@ -701,8 +694,49 @@ export class AuthController {
   }
 
   async logout(_req: Request, res: Response) {
-    // Stateless JWT — client clears token on its side
+    // Déconnexion de CE navigateur: le front efface son jeton. Pour couper
+    // toutes les sessions, c'est `POST /auth/logout-all`.
     res.json({ message: 'Logged out' });
+  }
+
+  /**
+   * POST /auth/logout-all — coupe toutes les sessions, celle-ci comprise.
+   *
+   * Un jeton volé (poste partagé, téléphone perdu) restait valable jusqu'à son
+   * expiration: la déconnexion ne faisait rien côté serveur. L'incrément de
+   * `tokenVersion` rend caduc tout jeton signé avant.
+   */
+  async logoutAll(req: any, res: Response) {
+    try {
+      await bumpTokenVersion(req.userId);
+      res.json({ success: true });
+    } catch (error: any) {
+      logger.error('logoutAll failed', error);
+      res.status(500).json({ error: 'Déconnexion impossible pour le moment.' });
+    }
+  }
+
+  /**
+   * POST /auth/refresh — un jeton d'accès neuf contre un jeton de
+   * rafraîchissement encore valable ET d'une session non révoquée.
+   */
+  async refresh(req: Request, res: Response) {
+    const raw = typeof req.body?.refreshToken === 'string' ? req.body.refreshToken : '';
+    const decoded = raw ? decodeRefreshToken(raw) : null;
+    if (!decoded) return res.status(401).json({ error: 'Token invalide' });
+    try {
+      const version = await currentTokenVersion(decoded.id);
+      if (version === null || version !== decoded.tv) return res.status(401).json({ error: 'Token invalide' });
+      const user = await prisma.user.findUnique({
+        where: { id: decoded.id },
+        select: { id: true, role: true, tokenVersion: true },
+      });
+      if (!user) return res.status(401).json({ error: 'Token invalide' });
+      res.json({ token: signAccessToken(user) });
+    } catch (error: any) {
+      logger.error('refresh failed', error);
+      res.status(500).json({ error: 'Session indisponible pour le moment.' });
+    }
   }
 
   async me(req: any, res: Response) {
@@ -717,16 +751,15 @@ export class AuthController {
           createdAt: true,
           emailConfirmed: true,
           onboardingCompleted: true,
+          tokenVersion: true,
           client: { select: { id: true, stripeSubscriptionId: true, planType: true } },
         },
       });
 
       if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
       // Return a fresh JWT so stale tokens (wrong role) get auto-corrected
-      const freshToken = jwt.sign({ id: user.id, role: user.role }, env.JWT_SECRET, {
-        expiresIn: env.JWT_EXPIRES_IN,
-      });
-      const { client, ...rest } = user;
+      const freshToken = signAccessToken(user);
+      const { client, tokenVersion: _tv, ...rest } = user;
       res.json({
         ...rest,
         clientId: client?.id || null,

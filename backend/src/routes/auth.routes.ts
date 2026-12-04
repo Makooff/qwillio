@@ -21,5 +21,8 @@ router.post('/resend-confirmation', authMiddleware, (req, res) => authController
 router.post('/checkout', authMiddleware, requireConfirmedEmail, (req, res) => authController.startSubscription(req, res));
 router.post('/onboard', authMiddleware, requireConfirmedEmail, (req, res) => authController.onboard(req, res));
 router.post('/logout', authMiddleware, (req, res) => authController.logout(req, res));
+// Coupe toutes les sessions de l'utilisateur, celle-ci comprise.
+router.post('/logout-all', authMiddleware, (req, res) => authController.logoutAll(req, res));
+router.post('/refresh', (req, res) => authController.refresh(req, res));
 
 export default router;
