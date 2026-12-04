@@ -7,6 +7,7 @@ import { PLANS } from '../config/plans';
 /* La duree d'essai vient de `PLANS`, jamais d'un nombre ecrit ici. */
 const ESSAI_JOURS = PLANS.solo.trialDays;
 import { formatDate } from '../utils/helpers';
+import { formatEur } from '../utils/money';
 import { brandWrap, brandTitle, brandText, brandButton, brandList, brandSmall, brandLink } from './email-template';
 import {
   brandHighlight,
@@ -492,7 +493,10 @@ export class EmailService {
     lang?: Lang;
   }) {
     const lang = L(data.lang);
-    const total = data.monthlyPrice + data.setupPrice;
+    /* Aucun frais d'installation n'existe dans la grille (`config/plans.ts`):
+       `setupPrice` reste accepté pour ne pas casser les appelants, mais il
+       n'est plus ni affiché ni ajouté au premier paiement. */
+    const total = data.monthlyPrice;
     const html = lang === 'fr'
       ? brandWrap({
           lang,
@@ -500,7 +504,7 @@ export class EmailService {
           preheader: `Bilan de fin d'essai pour ${data.businessName} + premier paiement.`,
           body: [
             brandTitle('Vos résultats d\'essai'),
-            brandText(`Bonjour ${data.contactName}, votre essai de 7 jours pour <strong>${data.businessName}</strong> est terminé. Voici ce que votre IA a accompli :`),
+            brandText(`Bonjour ${data.contactName}, votre essai de ${ESSAI_JOURS} jours pour <strong>${data.businessName}</strong> est terminé. Voici ce que votre IA a accompli :`),
             brandList([
               `<strong>${data.trialStats.totalCalls}</strong> appels traités`,
               `<strong>${data.trialStats.totalBookings}</strong> rendez-vous créés`,
@@ -508,10 +512,9 @@ export class EmailService {
             ]),
             brandText(`Facture pour le forfait <strong>${data.packageName}</strong> :`),
             brandList([
-              `Abonnement mensuel — <strong>${data.monthlyPrice} $/mois</strong>`,
-              `Frais d'installation unique — <strong>${data.setupPrice} $</strong>`,
+              `Abonnement mensuel : <strong>${formatEur(data.monthlyPrice)}/mois</strong>`,
             ]),
-            brandHighlight('Premier paiement', `${total} $`, 28),
+            brandHighlight('Premier paiement', formatEur(total), 28),
             brandButton('M\'abonner et garder mon IA', data.paymentLink),
             brandSmall('Sans paiement sous 7 jours, votre réceptionniste IA et l\'accès au tableau de bord seront désactivés. Marie, Qwillio'),
           ].join(''),
@@ -530,10 +533,9 @@ export class EmailService {
             ]),
             brandText(`Invoice for the <strong>${data.packageName}</strong> plan:`),
             brandList([
-              `Monthly subscription — <strong>$${data.monthlyPrice}/mo</strong>`,
-              `One-time setup fee — <strong>$${data.setupPrice}</strong>`,
+              `Monthly subscription: <strong>${formatEur(data.monthlyPrice)}/mo</strong>`,
             ]),
-            brandHighlight('First payment', `$${total}`, 28),
+            brandHighlight('First payment', formatEur(total), 28),
             brandButton('Subscribe & keep my AI', data.paymentLink),
             brandSmall('Without payment within 7 days, your AI receptionist and dashboard access will be deactivated. Ashley, Qwillio'),
           ].join(''),
@@ -613,7 +615,9 @@ export class EmailService {
     lang?: Lang;
   }) {
     const lang = L(data.lang);
-    const total = data.setupFee + data.monthlyFee;
+    /* Même raison que la facture de fin d'essai: aucun frais d'installation
+       dans la grille, `setupFee` est ignoré. */
+    const total = data.monthlyFee;
     const html = lang === 'fr'
       ? brandWrap({
           lang,
@@ -625,10 +629,9 @@ export class EmailService {
             brandText('Votre forfait :'),
             brandList([
               `Forfait <strong>${data.packageType.toUpperCase()}</strong>`,
-              `Frais d'installation — <strong>${data.setupFee.toLocaleString()} $</strong>`,
-              `Mensuel — <strong>${data.monthlyFee} $/mois</strong>`,
+              `Mensuel : <strong>${formatEur(data.monthlyFee)}/mois</strong>`,
             ]),
-            brandHighlight('Premier paiement', `${total.toLocaleString()} $`, 28),
+            brandHighlight('Premier paiement', formatEur(total), 28),
             brandButton('Compléter le paiement', data.paymentLink),
             brandSmall("Dès réception du paiement, nous configurons votre réceptionniste IA et vous envoyons vos détails d'intégration en quelques minutes. L'équipe Qwillio"),
           ].join(''),
@@ -643,10 +646,9 @@ export class EmailService {
             brandText('Your plan:'),
             brandList([
               `<strong>${data.packageType.toUpperCase()}</strong> package`,
-              `Setup fee — <strong>$${data.setupFee.toLocaleString()}</strong>`,
-              `Monthly — <strong>$${data.monthlyFee}/mo</strong>`,
+              `Monthly: <strong>${formatEur(data.monthlyFee)}/mo</strong>`,
             ]),
-            brandHighlight('First payment', `$${total.toLocaleString()}`, 28),
+            brandHighlight('First payment', formatEur(total), 28),
             brandButton('Complete payment', data.paymentLink),
             brandSmall("Once payment clears, we'll set up your AI receptionist and email your onboarding details within minutes. The Qwillio Team"),
           ].join(''),
@@ -674,7 +676,7 @@ export class EmailService {
           preheader: `Mettez à jour votre moyen de paiement pour garder ${data.businessName} actif.`,
           body: [
             brandTitle('Problème de paiement'),
-            brandText(`Bonjour ${data.contactName}, nous n'avons pas pu traiter votre paiement de <strong>${data.amount} $</strong> pour ${data.businessName}.`),
+            brandText(`Bonjour ${data.contactName}, nous n'avons pas pu traiter votre paiement de <strong>${formatEur(data.amount)}</strong> pour ${data.businessName}.`),
             data.paymentLink ? brandButton('Mettre à jour le paiement', data.paymentLink) : '',
             brandText('Votre réceptionniste IA est encore active, mais nous avons besoin que vous mettiez à jour votre moyen de paiement pour éviter toute interruption de service.'),
             !data.paymentLink
@@ -691,7 +693,7 @@ export class EmailService {
           preheader: `Update your payment method to keep ${data.businessName} active.`,
           body: [
             brandTitle('Payment issue'),
-            brandText(`Hi ${data.contactName}, we were unable to process your payment of <strong>$${data.amount}</strong> for ${data.businessName}.`),
+            brandText(`Hi ${data.contactName}, we were unable to process your payment of <strong>${formatEur(data.amount)}</strong> for ${data.businessName}.`),
             data.paymentLink
               ? brandButton('Update payment method', data.paymentLink)
               : '',
@@ -997,12 +999,12 @@ export class EmailService {
         ? brandWrap({
             lang,
             title: 'Votre réceptionniste IA est prête',
-            preheader: `7 jours gratuits pour ${data.businessName}.`,
+            preheader: `${ESSAI_JOURS} jours gratuits pour ${data.businessName}.`,
             body: [
               brandTitle('Votre IA est prête'),
               brandText(`Bonjour ${data.contactName}, ravie de notre échange. Qwillio gère vos appels entrants 24 h/24 : répond aux questions, prend les rendez-vous et qualifie les leads pendant que vous vous concentrez sur votre entreprise.`),
               brandText(`Nous recommandons le forfait <strong>${planName}</strong> pour <strong>${data.businessName}</strong>. Vos ${ESSAI_JOURS} premiers jours sont gratuits. Carte requise à l'inscription, annulable à tout moment.`),
-              brandHighlight('Essai gratuit', '7 jours', 28),
+              brandHighlight('Essai gratuit', `${ESSAI_JOURS} jours`, 28),
               brandButton('Démarrer mon essai gratuit', data.registrationUrl),
               brandSmall('La configuration prend moins de 5 minutes. Marie, Qwillio IA'),
             ].join(''),
@@ -1010,14 +1012,14 @@ export class EmailService {
         : brandWrap({
             lang,
             title: 'Your AI receptionist is ready',
-            preheader: `7 days free for ${data.businessName}.`,
+            preheader: `${ESSAI_JOURS} days free for ${data.businessName}.`,
             body: [
               brandTitle('Your AI is ready'),
               brandText(`Hi ${data.contactName}, great speaking with you. Qwillio handles your incoming calls 24/7: answering questions, booking appointments and qualifying leads while you focus on your business.`),
               brandText(`We recommend the <strong>${planName}</strong> plan for <strong>${data.businessName}</strong>. Your first ${ESSAI_JOURS} days are completely free. Cancel anytime before they end.`),
-              brandHighlight('Free trial', '7 days', 28),
+              brandHighlight('Free trial', `${ESSAI_JOURS} days`, 28),
               brandButton('Start your free trial', data.registrationUrl),
-              brandSmall('Setup takes less than 5 minutes. No credit card required. Ashley, Qwillio AI'),
+              brandSmall('Setup takes less than 5 minutes. Card required at sign-up, nothing is charged during the trial. Ashley, Qwillio AI'),
             ].join(''),
           });
       const html = this.injectUnsubscribeLink(rawHtml, data.to);
@@ -1027,8 +1029,8 @@ export class EmailService {
         to: data.to,
         replyTo: env.RESEND_REPLY_TO,
         subject: lang === 'fr'
-          ? `${data.contactName}, votre réceptionniste IA est prête — 7 jours gratuits`
-          : `${data.contactName}, your AI receptionist is ready — 7 days free`,
+          ? `${data.contactName}, votre réceptionniste IA est prête : ${ESSAI_JOURS} jours gratuits`
+          : `${data.contactName}, your AI receptionist is ready: ${ESSAI_JOURS} days free`,
         html,
         headers: { 'List-Unsubscribe': `<${this.getUnsubscribeUrl(data.to)}>` },
         tags: [{ name: 'campaign', value: 'registration_invite' }],

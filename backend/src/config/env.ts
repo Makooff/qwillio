@@ -875,6 +875,12 @@ export const env = {
      sache. ⚠️ L'identifiant appartient à un MODE: un `bpc_` de test avec une
      clé live échoue. */
   STRIPE_PORTAL_CONFIGURATION_ID: process.env.STRIPE_PORTAL_CONFIGURATION_ID || '',
+  /* Calcul automatique de la TVA par Stripe Tax, à la caisse et sur les
+     abonnements créés par le code. ÉTEINT par défaut: l'allumer avant d'avoir
+     enregistré Qwillio dans Stripe (Tax > Registrations, Belgique) fait
+     refuser chaque caisse. La collecte du numéro de TVA et de l'adresse de
+     facturation, elle, est toujours active (`services/stripe-tax.ts`). */
+  STRIPE_TAX_ENABLED: process.env.STRIPE_TAX_ENABLED === 'true',
   STRIPE_LINK_BASIC: process.env.STRIPE_LINK_BASIC || '',
   STRIPE_LINK_PRO: process.env.STRIPE_LINK_PRO || '',
   STRIPE_LINK_ENTERPRISE: process.env.STRIPE_LINK_ENTERPRISE || '',
