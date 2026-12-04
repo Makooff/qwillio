@@ -1201,7 +1201,7 @@ export default function ClientAccount() {
                     ] as const).map(([label, value]) => (
                       <div key={label} className="flex items-center justify-between text-[12.5px]">
                         <span style={{ color: C.textTer }}>{label}</span>
-                        <span style={{ color: C.textSec }}>{value || '—'}</span>
+                        <span style={{ color: C.textSec }}>{value || 'Non renseigné'}</span>
                       </div>
                     ))}
                   </div>

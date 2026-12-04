@@ -20,7 +20,7 @@ export default function ComingSoon({ module }: { module: string }) {
           <Clock size={22} style={{ color: 'oklch(70.5% 0.213 316)' }} aria-hidden="true" />
         </div>
         <h1 className="text-lg font-semibold mb-2" style={{ color: 'oklch(95% 0 0)' }}>
-          {module} — bientôt disponible
+          {module} : bientôt disponible
         </h1>
         <p className="text-[13px] leading-relaxed mb-6" style={{ color: 'oklch(65% 0 0)' }}>
           Ce module de la suite agent arrive prochainement. Votre réceptionniste IA, elle, est déjà

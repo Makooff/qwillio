@@ -262,7 +262,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
           aria-expanded={open}
           className="flex w-full items-start gap-4 px-4 py-3.5 text-left active:scale-[0.99]"
         >
-          <span className="w-12 shrink-0 pt-0.5 text-[15px] font-semibold tabular-nums text-[#F5F5F7]">{b.bookingTime ?? '—'}</span>
+          <span className="w-12 shrink-0 pt-0.5 text-[15px] font-semibold tabular-nums text-[#F5F5F7]">{b.bookingTime ?? <span className="text-[11px] font-normal text-[#A1A1A8]">Sans heure</span>}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-medium text-[#F5F5F7]">{b.customerName}</span>
             <span className="block truncate text-[12px] text-[#A1A1A8]">

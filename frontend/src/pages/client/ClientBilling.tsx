@@ -394,7 +394,7 @@ export default function ClientBilling() {
             </p>
             {overview.trialEndsAt && (
               <p className="text-xs mt-0.5" style={{ color: t.textSec }}>
-                Expire le {formatDate(overview.trialEndsAt)} — passez à un plan payant pour continuer.
+                Expire le {formatDate(overview.trialEndsAt)}. Passez à un plan payant pour continuer.
               </p>
             )}
           </div>
@@ -466,7 +466,7 @@ export default function ClientBilling() {
           </div>
           {minutesPct > 80 && (
             <p className="text-[11px] mt-1.5" style={{ color: t.warning }}>
-              ⚠ {minutesPct}% du quota mensuel utilisé — envisagez un upgrade
+              ⚠ {minutesPct}% du quota mensuel utilisé. Pensez à passer au forfait supérieur.
             </p>
           )}
         </div>
@@ -691,7 +691,7 @@ export default function ClientBilling() {
                       {Number(p.amount).toFixed(2)}{p.currency === 'EUR' ? '€' : '$'}
                     </td>
                     <td className="py-3 pr-4 text-xs max-w-[160px] truncate" style={{ color: t.textSec }}>
-                      {p.description || '—'}
+                      {p.description || 'Non renseigné'}
                     </td>
                     <td className="py-3 pr-4">
                       <StatusPill status={p.status} />

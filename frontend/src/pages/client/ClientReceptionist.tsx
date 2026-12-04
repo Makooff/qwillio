@@ -818,7 +818,7 @@ export default function ClientReceptionist() {
           <div className="space-y-2">
             {items.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">Aucun élément — ajoutez votre premier service.</p>
+                <p className="text-[12px] text-[#6B6B75]">Aucun élément. Ajoutez votre premier service.</p>
               </div>
             )}
             {items.map(it => (
@@ -1269,7 +1269,7 @@ export default function ClientReceptionist() {
                   <div key={ev.id} className="flex items-center justify-between gap-3 text-[12px]">
                     <span className="truncate text-white/80">{ev.summary}</span>
                     <span className="flex-shrink-0 tabular-nums text-white/40">
-                      {ev.start ? new Date(ev.start).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                      {ev.start ? new Date(ev.start).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Date non renseignée'}
                     </span>
                   </div>
                 ))}

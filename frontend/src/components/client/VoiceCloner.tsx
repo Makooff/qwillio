@@ -223,7 +223,7 @@ export default function VoiceCloner({
             className="inline-flex items-center gap-2 rounded-lg bg-[rgba(255,90,90,0.14)] px-3 py-2 text-[12px] font-semibold text-[#ffb0b0] transition-colors active:scale-[0.97]"
           >
             <Square size={13} />
-            Arrêter — {seconds}s
+            Arrêter ({seconds} s)
             <span
               aria-hidden
               className="ml-1 inline-block h-2 w-2 rounded-full bg-[#ff6b6b] motion-safe:animate-pulse"

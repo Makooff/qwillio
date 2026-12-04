@@ -195,7 +195,7 @@ export default function ClientOverview() {
 
   const planLabel = c.planType
     ? `${(c.planType as string).charAt(0).toUpperCase()}${(c.planType as string).slice(1)}`
-    : '—';
+    : 'Non renseigné';
 
   // KPI row — three borderless figures
   const kpis: KpiCell[] = [
@@ -211,7 +211,7 @@ export default function ClientOverview() {
     },
     {
       label: 'Score sentiment',
-      value: sentTotal > 0 ? `${positiveRate}%` : '—',
+      value: sentTotal > 0 ? `${positiveRate}%` : 'Non mesuré',
     },
   ];
 
@@ -433,7 +433,7 @@ export default function ClientOverview() {
                               ? new Date((call.startedAt || call.createdAt) as string).toLocaleString('fr-FR', {
                                   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
                                 })
-                              : '—'}
+                              : 'Date non renseignée'}
                             {call.durationSeconds ? ` · ${formatDuration(call.durationSeconds as number)}` : ''}
                           </p>
                         </div>
@@ -506,7 +506,7 @@ export default function ClientOverview() {
             rows={[
               { k: 'Plan', v: planLabel },
               { k: 'Statut', v: isActive ? (c.isTrial ? 'Essai' : 'Actif') : isPaused ? 'En pause' : 'Inactif', status: isActive ? 'ok' : isPaused ? 'warn' : 'bad' },
-              { k: 'Numéro IA', v: (c.vapiPhoneNumber as string) || '—' },
+              { k: 'Numéro IA', v: (c.vapiPhoneNumber as string) || 'Non attribué' },
               /* Le compte à rebours d'essai, qui vivait dans « À traiter ».
                  C'est un état, pas une tâche: il appartient à la fiche qui
                  porte déjà le plan et le statut, et il s'y lit sans avoir à
@@ -516,7 +516,7 @@ export default function ClientOverview() {
                 v: c.trialEndDate
                   ? `${new Date(c.trialEndDate as string).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`
                     + (c.isTrial ? ` (${daysUntil(c.trialEndDate as string)} j)` : '')
-                  : '—',
+                  : 'Non renseigné',
               },
             ]}
             action={{ label: 'Gérer la facturation', to: '/dashboard/billing' }}

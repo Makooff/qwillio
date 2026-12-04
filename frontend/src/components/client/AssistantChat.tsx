@@ -766,7 +766,7 @@ export default function AssistantChat({
       }
       // Shown, not written. A customer's configuration is not something to
       // modify on the strength of an OCR pass nobody has looked at.
-      const preview = items.slice(0, 30).map(i => `· ${i.name}${i.price ? ` — ${i.price}` : ''}`).join('\n');
+      const preview = items.slice(0, 30).map(i => `· ${i.name}${i.price ? ` : ${i.price}` : ''}`).join('\n');
       setPendingItems(items);
       setMessages(m => [...m, { role: 'assistant', content: isFr
         ? `J'ai lu ${items.length} ligne${items.length > 1 ? 's' : ''} :\n\n${preview}${items.length > 30 ? `\n\n…et ${items.length - 30} de plus.` : ''}\n\nJe les ajoute à votre base de connaissances ?`

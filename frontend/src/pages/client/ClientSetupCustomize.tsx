@@ -299,7 +299,7 @@ export default function ClientSetupCustomize() {
             {items.length === 0 && (
               <div className="rounded-xl border border-dashed p-4 text-center"
                    style={{ borderColor: pro.border, color: pro.textTer }}>
-                <p className="text-[13px]">Aucun élément — ajoutez un service ou un tarif.</p>
+                <p className="text-[13px]">Aucun élément. Ajoutez un service ou un tarif.</p>
               </div>
             )}
             {items.map(it => (

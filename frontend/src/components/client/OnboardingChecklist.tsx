@@ -125,7 +125,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
     } satisfies Step] : []),
     {
       label: 'Activer en production',
-      hint:  'Abonnement actif — appels comptabilisés dans votre quota',
+      hint:  'Abonnement actif : appels comptabilisés dans votre quota',
       done:  !!(client.isActive || client.subscriptionStatus === 'active'),
       to:    '/dashboard/billing',
       icon:  Rocket,
