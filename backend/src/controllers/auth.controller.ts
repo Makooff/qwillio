@@ -9,10 +9,14 @@ import { env } from '../config/env';
 import { loginSchema, registerSchema, forgotPasswordSchema, resetPasswordSchema, NEW_PASSWORD_RULE_FR } from '../utils/validators';
 import { emailService } from '../services/email.service';
 import { logger } from '../config/logger';
+import { GENERIC_LOGIN_ERROR, isLocked, recordFailedLogin, clearFailedLogins } from '../services/login-lockout';
 import { getPlan, PLANS } from '../config/plans';
 import { affiliateService } from '../services/affiliate.service';
 
 const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
+
+/** Un hachage bcrypt valide d'une chaîne que personne ne tapera, coût 12. */
+const DUMMY_HASH = '$2a$12$Em7ruEOx.KqH2HYt6JOGh.cUiW3U/efYUOBhj0e.NSueE0yjUnFVu';
 
 /** La langue du site telle que le front l'envoie, ou rien: jamais une chaîne libre en base. */
 function siteLanguage(raw: unknown): 'fr' | 'en' | null {
@@ -26,7 +30,16 @@ export class AuthController {
 
       const user = await prisma.user.findUnique({ where: { email } });
       if (!user) {
-        return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
+        // Le même coût qu'une vraie comparaison: le délai de réponse ne doit
+        // pas dire si l'adresse a un compte.
+        await bcrypt.compare(password, DUMMY_HASH).catch(() => false);
+        return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
+      }
+
+      // Verrouillé: on ne compare même pas. Un essai juste pendant le verrou
+      // ne doit rien révéler, et le refus est le même qu'un mauvais mot de passe.
+      if (isLocked(user)) {
+        return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
       }
 
       if (!user.passwordHash) {
@@ -35,8 +48,10 @@ export class AuthController {
 
       const isValid = await bcrypt.compare(password, user.passwordHash);
       if (!isValid) {
-        return res.status(401).json({ error: 'Email ou mot de passe incorrect' });
+        await recordFailedLogin(user.id);
+        return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
       }
+      await clearFailedLogins(user);
 
       const token = signAccessToken(user);
 
@@ -312,7 +327,7 @@ export class AuthController {
         // One-time use: clear the token so the link cannot be replayed.
         // Et toutes les sessions tombent: une réinitialisation suit souvent un
         // mot de passe compromis, dont les sessions ouvertes le sont aussi.
-        data: { passwordHash, resetToken: null, resetTokenExpiry: null, tokenVersion: { increment: 1 } },
+        data: { passwordHash, resetToken: null, resetTokenExpiry: null, tokenVersion: { increment: 1 }, failedLoginCount: 0, lockedUntil: null },
       });
       forgetTokenVersion(user.id);
       logger.info(`Password reset completed for ${user.email}`);

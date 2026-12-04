@@ -60,6 +60,10 @@ model User {
   /// avant. Un jeton sans la revendication vaut 0, donc ceux d'avant cette
   /// colonne restent valides jusqu'au premier incrément.
   tokenVersion        Int                  @default(0) @map("token_version")
+  /// Échecs de connexion consécutifs. Au cinquième, `lockedUntil` ferme la
+  /// connexion par mot de passe quinze minutes; un succès remet à zéro.
+  failedLoginCount    Int                  @default(0) @map("failed_login_count")
+  lockedUntil         DateTime?            @map("locked_until")
   campaigns           Campaign[]
   client              Client?
   contractAcceptances ContractAcceptance[]
