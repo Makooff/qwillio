@@ -42,7 +42,7 @@ export default function Sla() {
       { id: 'credits', label: isFr ? 'Crédits de service' : 'Service credits' },
       { id: 'support', label: isFr ? 'Temps de réponse support' : 'Support response times' },
       { id: 'incidents', label: isFr ? 'Gestion des incidents' : 'Incident management' },
-      { id: 'contact', label: isFr ? 'Contact' : 'Contact' },
+      { id: 'contact', label: 'Contact' },
     ],
     [isFr],
   );
@@ -149,7 +149,7 @@ export default function Sla() {
         </LegalP>
       </LegalSection>
 
-      <LegalSection id="contact" title={isFr ? 'Contact' : 'Contact'} last>
+      <LegalSection id="contact" title='Contact' last>
         <LegalP>
           {isFr
             ? "Pour signaler un incident ou discuter d'un engagement de service Enterprise : "

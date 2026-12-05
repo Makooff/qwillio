@@ -73,6 +73,10 @@ const About = lazy(() => import('./pages/v2/About'));
 const Contact = lazy(() => import('./pages/v2/Contact'));
 const Gdpr = lazy(() => import('./pages/v2/legal/Gdpr'));
 const Sla = lazy(() => import('./pages/v2/legal/Sla'));
+const Securite = lazy(() => import('./pages/v2/legal/Securite'));
+const Dpa = lazy(() => import('./pages/v2/legal/Dpa'));
+const MentionsLegales = lazy(() => import('./pages/v2/legal/MentionsLegales'));
+const NotFound = lazy(() => import('./pages/v2/NotFound'));
 // Public pages (lazy loaded)
 const AgentPage = lazy(() => import('./pages/v2/Agent'));
 const PricingPage = lazy(() => import('./pages/v2/Pricing'));
@@ -374,6 +378,10 @@ export default function App() {
         <Route path="/contact" element={<Suspense fallback={<PublicSpinner />}><Contact /></Suspense>} />
         <Route path="/gdpr" element={<Suspense fallback={<PublicSpinner />}><Gdpr /></Suspense>} />
         <Route path="/sla" element={<Suspense fallback={<PublicSpinner />}><Sla /></Suspense>} />
+        <Route path="/securite" element={<Suspense fallback={<PublicSpinner />}><Securite /></Suspense>} />
+        <Route path="/security" element={<Navigate to="/securite" replace />} />
+        <Route path="/dpa" element={<Suspense fallback={<PublicSpinner />}><Dpa /></Suspense>} />
+        <Route path="/mentions-legales" element={<Suspense fallback={<PublicSpinner />}><MentionsLegales /></Suspense>} />
         {/* French route aliases for legal pages */}
         <Route path="/fr/privacy" element={<Suspense fallback={<PublicSpinner />}><Privacy /></Suspense>} />
         <Route path="/fr/terms" element={<Suspense fallback={<PublicSpinner />}><Terms /></Suspense>} />
@@ -577,8 +585,8 @@ export default function App() {
           <Route path="account"   element={<Suspense fallback={<Spinner />}><CloserAccount /></Suspense>} />
         </Route>
 
-        {/* Catch-all redirect */}
-        <Route path="*" element={<Navigate to="/" />} />
+        {/* Une adresse inconnue répond une vraie 404, plus une redirection muette vers l'accueil. */}
+        <Route path="*" element={<Suspense fallback={<PublicSpinner />}><NotFound /></Suspense>} />
       </Routes>
       </BrowserRouter>
       </GoogleOAuthProvider>

@@ -13,6 +13,9 @@ import LegalShell, {
   LegalTable,
   type LegalSectionRef,
 } from '../../../components/v2/LegalShell';
+import { COMPANY, DATABASE_REGION } from '../../../config/company';
+import { REFERRAL_WINDOW_DAYS } from '../../../lib/referral';
+import { openConsentPreferences } from '../../../lib/consent';
 
 /* Politique de confidentialité V2 « Papier & Signal ».
    Seule politique de confidentialité du site: la copie V1 a été supprimée le
@@ -24,27 +27,19 @@ export default function Privacy() {
   const isFr = lang === 'fr';
 
   useSEO({
-    /* Volontairement hors des resultats Google, pour ne pas prendre la place des
-       pages produit dans les sitelinks. La decision est prise dans
-       `public/robots.txt` (« Block legal pages from indexing »); ce `noindex`
-       la repete ici pour les robots qui executent le JS, car `robots.txt` seul
-       n'empeche pas l'indexation d'une URL deja connue, il empeche seulement
-       son exploration. Les deux disent maintenant la meme chose.
-
-       Ce que Google exige pour valider l'app n'est pas l'indexation mais
-       l'accessibilite: la page repond 200, elle est liee depuis le portail et
-       depuis le pied de page public, et son `canonical` est pose. */
+    /* Indexable depuis le 05/12/2026: un prospect qui cherche « Qwillio RGPD »
+       doit trouver la politique, pas un résultat vide. robots.txt et les
+       en-têtes de vercel.json ne la bloquent plus non plus. */
     title: isFr ? 'Politique de confidentialité' : 'Privacy Policy',
     description: isFr
       ? 'Comment Qwillio collecte, utilise et protège vos données. Conforme au RGPD et au CCPA, sans détour.'
       : 'How Qwillio collects, uses and protects your data. GDPR and CCPA compliant, without the runaround.',
     canonical: 'https://qwillio.com/privacy',
-    noindex: true,
   });
 
   const sections: LegalSectionRef[] = useMemo(
     () => [
-      { id: 'introduction', label: isFr ? 'Introduction' : 'Introduction' },
+      { id: 'introduction', label: 'Introduction' },
       { id: 'data-collected', label: isFr ? '1. Données collectées' : '1. Data we collect' },
       {
         id: 'data-use',
@@ -68,44 +63,52 @@ export default function Privacy() {
         label: isFr ? '7. Démarchage téléphonique' : '7. Outbound calling',
       },
       { id: 'rights', label: isFr ? '8. Vos droits' : '8. Your rights' },
-      { id: 'cookies', label: isFr ? '9. Cookies' : '9. Cookies' },
+      { id: 'cookies', label: isFr ? '9. Cookies et stockage local' : '9. Cookies and local storage' },
       { id: 'changes', label: isFr ? '10. Modifications' : '10. Changes' },
-      { id: 'contact', label: isFr ? '11. Contact' : '11. Contact' },
+      { id: 'contact', label: '11. Contact' },
     ],
     [isFr],
   );
 
   /* Cette table est la liste des destinataires, pas une vitrine: un
      sous-traitant qui traite des données et qui n'y figure pas rend la
-     politique fausse. Deepgram entend chaque appel, Sentry reçoit les
-     rapports d'erreur, Google reçoit les créneaux, Anthropic sert le module
-     Comptabilité: aucun des quatre n'était listé. */
+     politique fausse. Revue le 05/12/2026 contre le moteur qui décroche
+     réellement (qwillio-voice-core: LiveKit, STT Deepgram, synthèse Cartesia
+     avec ElevenLabs en secours, modèles OpenAI). Vapi n'est plus listé: il ne
+     traite plus d'appel. La région de la base reste à confirmer
+     (`DATABASE_REGION`), et elle est écrite comme telle. */
+  const dbRegion = DATABASE_REGION ?? (isFr ? 'région à confirmer' : 'region to be confirmed');
   const subProcessors = [
-    { name: 'LiveKit', purpose: isFr ? 'Orchestration vocale temps réel et média des appels' : 'Realtime voice orchestration and call media', region: 'USA / EU' },
-    { name: 'Vapi', purpose: isFr ? 'Orchestration vocale IA (repli explicite uniquement, VOICE_RUNTIME=vapi)' : 'AI voice orchestration (explicit rollback only, VOICE_RUNTIME=vapi)', region: 'USA' },
-    { name: 'Twilio', purpose: isFr ? 'Téléphonie et SMS' : 'Telephony and SMS', region: 'USA' },
-    { name: 'Deepgram', purpose: isFr ? "Transcription de la parole (contenu des appels)" : 'Speech transcription (call audio)', region: 'USA' },
-    { name: 'ElevenLabs', purpose: isFr ? 'Synthèse vocale' : 'Voice synthesis', region: 'USA / EU' },
-    { name: 'OpenAI', purpose: isFr ? 'Modèles de langage' : 'Language models', region: 'USA' },
+    { name: 'Render', purpose: isFr ? 'Hébergement de l’API et des traitements' : 'API and processing hosting', region: isFr ? 'Francfort (Allemagne)' : 'Frankfurt (Germany)' },
+    { name: 'Neon', purpose: isFr ? 'Base de données' : 'Database', region: dbRegion },
+    { name: 'LiveKit', purpose: isFr ? 'Transport temps réel de l’audio des appels' : 'Realtime transport of call audio', region: isFr ? 'Allemagne' : 'Germany' },
+    { name: 'Twilio', purpose: isFr ? 'Numéros de téléphone, acheminement des appels et SMS' : 'Phone numbers, call routing and SMS', region: isFr ? 'Irlande (appels), États-Unis (SMS)' : 'Ireland (calls), USA (SMS)' },
+    { name: 'Deepgram', purpose: isFr ? 'Transcription de la parole (audio des appels)' : 'Speech transcription (call audio)', region: isFr ? 'États-Unis' : 'USA' },
+    { name: 'Cartesia', purpose: isFr ? 'Synthèse de la voix de l’agent' : 'Agent voice synthesis', region: isFr ? 'États-Unis' : 'USA' },
+    { name: 'ElevenLabs', purpose: isFr ? 'Synthèse vocale de secours et voix au choix' : 'Fallback voice synthesis and selectable voices', region: isFr ? 'États-Unis' : 'USA' },
+    { name: 'OpenAI', purpose: isFr ? 'Modèles de langage (compréhension et réponse pendant l’appel, résumés)' : 'Language models (understanding and replying during the call, summaries)', region: isFr ? 'États-Unis' : 'USA' },
     {
       name: 'Anthropic',
       purpose: isFr ? 'Modèles de langage (module Comptabilité IA)' : 'Language models (Accounting AI module)',
-      region: 'USA',
+      region: isFr ? 'États-Unis' : 'USA',
     },
     {
       name: 'Google',
       purpose: isFr ? 'Agenda, si vous le connectez' : 'Calendar, if you connect it',
-      region: 'USA / EU',
+      region: isFr ? 'États-Unis / UE' : 'USA / EU',
     },
-    { name: 'Stripe', purpose: isFr ? 'Paiements' : 'Payments', region: 'USA / EU' },
-    { name: 'Resend', purpose: isFr ? 'E-mails transactionnels' : 'Transactional emails', region: 'USA' },
-    { name: 'Neon', purpose: isFr ? 'Base de données' : 'Database', region: 'USA / EU' },
-    { name: 'Vercel', purpose: isFr ? 'Hébergement frontend' : 'Frontend hosting', region: 'USA / EU' },
-    { name: 'Render', purpose: isFr ? 'Hébergement backend' : 'Backend hosting', region: 'USA' },
+    {
+      name: 'Microsoft',
+      purpose: isFr ? 'Agenda Outlook, si vous le connectez' : 'Outlook calendar, if you connect it',
+      region: isFr ? 'États-Unis / UE' : 'USA / EU',
+    },
+    { name: 'Stripe', purpose: isFr ? 'Paiements' : 'Payments', region: isFr ? 'États-Unis / UE' : 'USA / EU' },
+    { name: 'Resend', purpose: isFr ? 'E-mails transactionnels' : 'Transactional emails', region: isFr ? 'États-Unis' : 'USA' },
+    { name: 'Vercel', purpose: isFr ? 'Hébergement du site web' : 'Website hosting', region: isFr ? 'Réseau mondial' : 'Global network' },
     {
       name: 'Sentry',
-      purpose: isFr ? "Rapports d'erreur technique" : 'Technical error reporting',
-      region: 'USA / EU',
+      purpose: isFr ? "Rapports d'erreur technique (rejeu de session seulement avec votre accord)" : 'Technical error reporting (session replay only with your consent)',
+      region: isFr ? 'États-Unis' : 'USA',
     },
   ];
 
@@ -172,17 +175,17 @@ export default function Privacy() {
           ? "Comment nous collectons, utilisons et protégeons vos données. Sans détour."
           : 'How we collect, use, and protect your data. Plainly stated.'
       }
-      updatedISO="2026-08-16"
-      updatedLabel={isFr ? '16 août 2026' : 'August 16, 2026'}
+      updatedISO="2026-12-05"
+      updatedLabel={isFr ? '5 décembre 2026' : 'December 5, 2026'}
       meta={isFr ? 'Conforme RGPD et CCPA' : 'GDPR and CCPA compliant'}
       sections={sections}
       asideExtra={asideExtra}
     >
-      <LegalSection id="introduction" title={isFr ? 'Introduction' : 'Introduction'}>
+      <LegalSection id="introduction" title="Introduction">
         <LegalP>
           {isFr
-            ? "Qwillio LLC (« Qwillio », « nous ») s'engage à protéger votre vie privée. Cette politique explique comment nous collectons, utilisons et protégeons vos données personnelles conformément au RGPD (UE) et au CCPA (Californie)."
-            : 'Qwillio LLC ("Qwillio", "we", "us") is committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal data in compliance with the GDPR (EU) and CCPA (California).'}
+            ? `${COMPANY.legalName} (« Qwillio », « nous ») s'engage à protéger votre vie privée. Cette politique explique comment nous collectons, utilisons et protégeons vos données personnelles conformément au RGPD (UE) et au CCPA (Californie).`
+            : `${COMPANY.legalName} ("Qwillio", "we", "us") is committed to protecting your privacy. This policy explains how we collect, use, and safeguard your personal data in compliance with the GDPR (EU) and CCPA (California).`}
         </LegalP>
         <LegalP>
           {isFr ? 'Contact : ' : 'Contact: '}
@@ -353,8 +356,8 @@ export default function Privacy() {
       >
         <LegalP>
           {isFr
-            ? "Les données personnelles de l'UE et de l'EEE transférées vers les États-Unis sont protégées par les Clauses Contractuelles Types (CCT) approuvées par la Commission européenne. Nous mettons également en œuvre des mesures techniques supplémentaires, y compris le chiffrement au repos et en transit."
-            : 'Personal data from the EU and EEA transferred to the United States is protected by Standard Contractual Clauses (SCCs) approved by the European Commission. We also implement supplementary technical measures, including encryption at rest and in transit.'}
+            ? "L'API et l'audio des appels sont traités en Allemagne, et la ligne téléphonique passe par l'Irlande. Certains sous-traitants listés plus haut (transcription, synthèse vocale, modèles de langage, e-mails) sont établis aux États-Unis : les données qui leur sont transmises le sont sur la base des Clauses Contractuelles Types de la Commission européenne ou du Data Privacy Framework UE-États-Unis, selon le fournisseur. Les échanges avec ces services sont chiffrés en transit (TLS)."
+            : 'The API and call audio are processed in Germany, and the phone line runs through Ireland. Some sub-processors listed above (transcription, voice synthesis, language models, email) are based in the United States: data sent to them is transferred under the European Commission’s Standard Contractual Clauses or the EU-US Data Privacy Framework, depending on the provider. Traffic with these services is encrypted in transit (TLS).'}
         </LegalP>
       </LegalSection>
 
@@ -421,11 +424,64 @@ export default function Privacy() {
         </LegalP>
       </LegalSection>
 
-      <LegalSection id="cookies" title={isFr ? 'Cookies' : 'Cookies'}>
-        <LegalP>
+      <LegalSection id="cookies" title={isFr ? 'Cookies et stockage local' : 'Cookies and local storage'}>
+        {/* Écrit contre ce que le code fait réellement: lib/consent.ts,
+            lib/referral.ts, lib/sentry.ts, stores/langStore.ts,
+            stores/themeStore.ts, stores/authStore.ts. Le site ne pose aucun
+            cookie publicitaire ni de mesure d'audience. */}
+        <LegalP className="mb-6">
           {isFr
-            ? "Nous utilisons uniquement des cookies essentiels nécessaires au fonctionnement du service (session, préférence de langue). Nous n'utilisons pas de cookies de suivi ni d'analyse tiers."
-            : 'We use only essential cookies necessary for the service to function (session, language preference). We do not use tracking cookies or third party analytics.'}
+            ? "Le site n'utilise ni publicité ni mesure d'audience. Il garde quelques informations dans le stockage local de votre navigateur ; deux d'entre elles seulement demandent votre accord."
+            : 'The site uses no advertising and no audience measurement. It keeps a few items in your browser’s local storage; only two of them require your consent.'}
+        </LegalP>
+        <LegalTable
+          caption={isFr ? 'Traceurs et stockage local' : 'Trackers and local storage'}
+          head={[isFr ? 'Élément' : 'Item', isFr ? 'Usage' : 'Purpose', isFr ? 'Durée' : 'Duration', isFr ? 'Base' : 'Basis']}
+          rows={[
+            [
+              'Session',
+              isFr ? 'Vous garder connecté à votre espace client' : 'Keep you signed in to your client area',
+              isFr ? 'Jusqu’à la déconnexion' : 'Until you sign out',
+              isFr ? 'Essentiel' : 'Essential',
+            ],
+            [
+              isFr ? 'Langue et thème' : 'Language and theme',
+              isFr ? 'Retenir la langue et le thème choisis' : 'Remember the language and theme you chose',
+              isFr ? 'Jusqu’à effacement' : 'Until cleared',
+              isFr ? 'Essentiel' : 'Essential',
+            ],
+            [
+              isFr ? 'Choix de consentement' : 'Consent choice',
+              isFr ? 'Retenir votre réponse à ce bandeau' : 'Remember your answer to the banner',
+              isFr ? '13 mois' : '13 months',
+              isFr ? 'Essentiel' : 'Essential',
+            ],
+            [
+              isFr ? 'Code de parrainage' : 'Referral code',
+              isFr
+                ? 'Attribuer votre inscription au partenaire dont vous avez suivi le lien (?ref=)'
+                : 'Credit your sign-up to the partner whose link (?ref=) you followed',
+              isFr ? `${REFERRAL_WINDOW_DAYS} jours` : `${REFERRAL_WINDOW_DAYS} days`,
+              isFr ? 'Votre accord' : 'Your consent',
+            ],
+            [
+              isFr ? 'Rejeu de session (Sentry)' : 'Session replay (Sentry)',
+              isFr
+                ? 'En cas d’erreur, un enregistrement de la page, textes, saisies et médias masqués, pour corriger le défaut'
+                : 'When an error occurs, a recording of the page with text, inputs and media masked, to fix the bug',
+              isFr ? 'Conservé par Sentry selon sa durée de rétention' : 'Kept by Sentry per its retention period',
+              isFr ? 'Votre accord' : 'Your consent',
+            ],
+          ]}
+        />
+        <LegalP className="mt-6">
+          {isFr
+            ? "Sans accord, le code de parrainage n'est gardé que le temps de votre visite et le rejeu ne démarre pas. Le rapport d'erreur technique, sans enregistrement de la page, reste actif : il relève de notre intérêt légitime à faire fonctionner le site. "
+            : 'Without consent, the referral code is kept only for your visit and replay does not start. Technical error reports, without any page recording, stay on: they fall under our legitimate interest in keeping the site working. '}
+          <button type="button" onClick={openConsentPreferences} className={LEGAL_LINK}>
+            {isFr ? 'Modifier mes préférences' : 'Change my preferences'}
+          </button>
+          .
         </LegalP>
       </LegalSection>
 
@@ -437,9 +493,9 @@ export default function Privacy() {
         </LegalP>
       </LegalSection>
 
-      <LegalSection id="contact" title={isFr ? 'Contact' : 'Contact'} last>
+      <LegalSection id="contact" title='Contact' last>
         <address className="not-italic">
-          <p className="font-medium text-q2-ink">Qwillio LLC</p>
+          <p className="font-medium text-q2-ink">{COMPANY.legalName}</p>
           <p className="text-q2-body">
             {isFr ? 'E-mail : ' : 'Email: '}
             <a href="mailto:hello@qwillio.com" className={LEGAL_LINK}>
