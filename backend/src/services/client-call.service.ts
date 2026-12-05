@@ -458,6 +458,7 @@ export class ClientCallService {
                expéditeur, sa préférence WhatsApp et le rattachement dans
                `sms_log`. La confirmation partait sans rien de tout cela. */
             clientId,
+            lang: clientLocale(client),
           }).then(sent => {
             if (sent) {
               prisma.clientBooking.update({

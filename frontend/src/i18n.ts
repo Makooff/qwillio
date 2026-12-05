@@ -1,4 +1,4 @@
-export type Lang = 'fr' | 'en';
+export type Lang = 'fr' | 'nl' | 'en';
 
 const translations = {
 
@@ -94,7 +94,8 @@ const translations = {
 export type TranslationKey = keyof typeof translations;
 
 export function t(key: TranslationKey, lang: Lang): string {
-  return translations[key]?.[lang] || key;
+  const entry = translations[key] as Partial<Record<Lang, string>> | undefined;
+  return entry?.[lang] || entry?.fr || key;
 }
 
 export default translations;

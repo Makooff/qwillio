@@ -61,7 +61,30 @@ export interface DashboardShellProps {
    * (outside main/nav). Useful for modals like the Command Palette.
    */
   overlay?: React.ReactNode;
+  /** Les libellés de la coque, pour un portail traduit. Français par défaut
+   *  (admin et closer ne sont servis qu'en français). */
+  shellLabels?: Partial<ShellLabels>;
 }
+
+export interface ShellLabels {
+  help: string;
+  docs: string;
+  privacy: string;
+  logout: string;
+  openMenu: string;
+  closeMenu: string;
+  accountAndSettings: string;
+}
+
+const DEFAULT_SHELL_LABELS: ShellLabels = {
+  help: 'Aide',
+  docs: 'Documentation',
+  privacy: 'Confidentialité',
+  logout: 'Déconnexion',
+  openMenu: 'Ouvrir le menu',
+  closeMenu: 'Fermer le menu',
+  accountAndSettings: 'Compte et réglages',
+};
 
 export default function DashboardShell(props: DashboardShellProps) {
   const {
@@ -71,6 +94,7 @@ export default function DashboardShell(props: DashboardShellProps) {
     userFallbackName, userFallbackInitials,
     topBarExtras, overlay, showHelp = true,
   } = props;
+  const L: ShellLabels = { ...DEFAULT_SHELL_LABELS, ...props.shellLabels };
 
   const { user, logout } = useAuthStore();
   const location = useLocation();
@@ -294,7 +318,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             style={{ color: t.textSec }}
           >
             <HelpCircle className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">Aide</span>
+            <span className="text-[13px] font-medium">{L.help}</span>
           </a>
           <a
             href="https://qwillio.com"
@@ -304,7 +328,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             style={{ color: t.textSec }}
           >
             <BookOpen className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">Documentation</span>
+            <span className="text-[13px] font-medium">{L.docs}</span>
           </a>
           {/* Google exige que la politique de confidentialite soit atteignable
               DEPUIS l'interface qui demande l'acces aux donnees, pas seulement
@@ -320,7 +344,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             style={{ color: t.textSec }}
           >
             <ShieldCheck className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">Confidentialité</span>
+            <span className="text-[13px] font-medium">{L.privacy}</span>
           </Link>
         </div>
       )}
@@ -344,13 +368,13 @@ export default function DashboardShell(props: DashboardShellProps) {
 
         <button
           onClick={logout}
-          title={collapsed ? 'Déconnexion' : undefined}
+          title={collapsed ? L.logout : undefined}
           className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:text-red-400 hover:bg-red-500/[0.08] transition-colors text-sm
             ${collapsed ? 'justify-center' : ''}`}
           style={{ color: t.textSec }}
         >
           <LogOut className="w-[18px] h-[18px] flex-shrink-0" />
-          {!collapsed && 'Déconnexion'}
+          {!collapsed && L.logout}
         </button>
       </div>
     </div>
@@ -500,7 +524,7 @@ export default function DashboardShell(props: DashboardShellProps) {
           <button
             onClick={() => setMobileOpen(open => !open)}
                         type="button"
-                        aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                        aria-label={mobileOpen ? L.closeMenu : L.openMenu}
                         aria-expanded={mobileOpen}
                         aria-controls="dashboard-mobile-sidebar"
                         className="md:hidden relative"
@@ -532,7 +556,7 @@ export default function DashboardShell(props: DashboardShellProps) {
                 laisserait le client enfermé. */}
             <Link
               to={settingsPath}
-              aria-label="Compte et réglages"
+              aria-label={L.accountAndSettings}
               className="w-8 h-8 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               style={{ background: t.accentGrad }}
             >

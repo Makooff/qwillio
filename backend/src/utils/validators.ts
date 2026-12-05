@@ -21,12 +21,12 @@ export const registerSchema = z.object({
   password: newPasswordSchema,
   name: z.string().min(2),
   // La langue du site au moment de l'inscription: devient celle de l'agent.
-  language: z.enum(['fr', 'en']).optional(),
+  language: z.enum(['fr', 'nl', 'en']).optional(),
 });
 
 export const forgotPasswordSchema = z.object({
   email: z.string().email(),
-  language: z.enum(['fr', 'en']).optional(),
+  language: z.enum(['fr', 'nl', 'en']).optional(),
 });
 
 export const resetPasswordSchema = z.object({

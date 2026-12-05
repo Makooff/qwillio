@@ -25,6 +25,7 @@ import { logger } from '../config/logger';
 import { GENERIC_LOGIN_ERROR, isLocked, recordFailedLogin, clearFailedLogins } from '../services/login-lockout';
 import { getPlan, PLANS } from '../config/plans';
 import { affiliateService } from '../services/affiliate.service';
+import { asEmailLang } from '../utils/client-locale';
 
 const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
 
@@ -32,8 +33,8 @@ const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
 const DUMMY_HASH = '$2a$12$Em7ruEOx.KqH2HYt6JOGh.cUiW3U/efYUOBhj0e.NSueE0yjUnFVu';
 
 /** La langue du site telle que le front l'envoie, ou rien: jamais une chaîne libre en base. */
-function siteLanguage(raw: unknown): 'fr' | 'en' | null {
-  return raw === 'fr' || raw === 'en' ? raw : null;
+function siteLanguage(raw: unknown): 'fr' | 'nl' | 'en' | null {
+  return raw === 'fr' || raw === 'nl' || raw === 'en' ? raw : null;
 }
 
 const GENERIC_MFA_ERROR = 'Code incorrect. Après 5 essais manqués, la connexion est suspendue 15 minutes.';
@@ -321,7 +322,7 @@ export class AuthController {
             to: email,
             name,
             confirmUrl,
-            lang: req.body?.language === 'en' ? 'en' : 'fr',
+            lang: asEmailLang(req.body?.language ?? user.language),
           });
           confirmationEmailSent = true;
           logger.info(`Confirmation email sent to ${email}`);
@@ -475,8 +476,9 @@ export class AuthController {
     const genericMessage = 'Si un compte existe pour cette adresse, un lien de réinitialisation a été envoyé.';
     try {
       const { email, language } = forgotPasswordSchema.parse(req.body);
-      const lang: 'fr' | 'en' = language === 'en' ? 'en' : 'fr';
       const user = await prisma.user.findUnique({ where: { email } });
+      /* La langue de la page d'où part la demande, sinon celle du compte. */
+      const lang = asEmailLang(language ?? user?.language);
 
       if (user) {
         const rawToken = crypto.randomBytes(32).toString('hex');
@@ -563,7 +565,7 @@ export class AuthController {
         to: user.email,
         name: user.name,
         confirmUrl,
-        lang: req.body?.language === 'en' ? 'en' : 'fr',
+        lang: asEmailLang(req.body?.language ?? user.language),
       });
 
       logger.info(`Confirmation email resent to ${user.email}`);

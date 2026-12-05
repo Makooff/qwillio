@@ -3,9 +3,9 @@
  * Production senders AND the admin test panel pull from this module so
  * the preview always matches what real prospects/customers receive.
  *
- * Bilingual (FR + EN). Every template takes a `lang` field; callers derive it
- * from the recipient (detectLanguage(phone) / client.language). Default is FR
- * to match the Quebec-first launch when no language is known.
+ * Trilingual (FR + NL + EN). Every template takes a `lang` field; callers
+ * derive it from the client with `emailLocale(client)` (the shared rule), or
+ * from the recipient when that is all they know.
  *
  * Style rules (mirror the Qwillio email brand):
  *   - Plain text only. No emojis. No "Powered by Qwillio".
@@ -14,7 +14,7 @@
  *   - Transactional booking SMS skip the opt-out line (not marketing).
  */
 
-export type Lang = 'fr' | 'en';
+export type Lang = 'fr' | 'nl' | 'en';
 
 import { PLANS } from '../config/plans';
 
@@ -30,11 +30,14 @@ const ESSAI_JOURS = PLANS.solo.trialDays;
 const STOP: Record<Lang, string> = {
   en: 'Reply STOP to opt out.',
   fr: 'Répondez STOP pour vous désinscrire.',
+  nl: 'Antwoord STOP om u uit te schrijven.',
 };
+
+const DATE_LOCALE: Record<Lang, string> = { fr: 'fr-BE', nl: 'nl-BE', en: 'en-US' };
 
 function bookingDate(date: string | Date, lang: Lang): string {
   const d = typeof date === 'string' ? new Date(date) : date;
-  return d.toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-US', {
+  return d.toLocaleDateString(DATE_LOCALE[lang] ?? 'en-US', {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -44,49 +47,65 @@ function bookingDate(date: string | Date, lang: Lang): string {
 export const smsTemplates = {
   /** Standard follow-up after a qualified call (admin test "welcome"). */
   welcome: (d: { firstName: string; agentName: string; registrationLink: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Dag ${d.firstName}, ${d.agentName} van Qwillio hier. Start uw gratis proefperiode van ${ESSAI_JOURS} dagen: ${d.registrationLink}. Zonder verbintenis. ${STOP.nl}`
+      : d.lang === 'fr'
       ? `Bonjour ${d.firstName}, ${d.agentName} de Qwillio. Démarrez votre essai gratuit de ${ESSAI_JOURS} jours : ${d.registrationLink}. Sans engagement. ${STOP.fr}`
       : `Hi ${d.firstName}, it's ${d.agentName} from Qwillio. Start your free ${ESSAI_JOURS}-day trial: ${d.registrationLink}. No commitment. ${STOP.en}`,
 
   /** Bot dropped to voicemail — leave a written follow-up. */
   voicemail: (d: { niche: string; registrationLink: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Dag, ik liet u een bericht na over Qwillio, de AI-receptionist voor zaken in ${d.niche}. Gratis proefperiode van ${ESSAI_JOURS} dagen: ${d.registrationLink}. ${STOP.nl}`
+      : d.lang === 'fr'
       ? `Bonjour, je vous ai laissé un message au sujet de Qwillio — réceptionniste IA pour les entreprises ${d.niche}. Essai gratuit de ${ESSAI_JOURS} jours : ${d.registrationLink}. ${STOP.fr}`
       : `Hi, I left you a voicemail about Qwillio — AI receptionist for ${d.niche} businesses. Start your free ${ESSAI_JOURS}-day trial: ${d.registrationLink}. ${STOP.en}`,
 
   /** Outcome "interested" / "qualified" on a live call. */
   interested: (d: { firstName: string; agentName: string; registrationLink: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Dag ${d.firstName}, bedankt voor het gesprek met ${d.agentName} van Qwillio. Start uw gratis proefperiode van ${ESSAI_JOURS} dagen: ${d.registrationLink}. Zonder verbintenis, op elk moment opzegbaar. ${STOP.nl}`
+      : d.lang === 'fr'
       ? `Bonjour ${d.firstName}, merci d'avoir discuté avec ${d.agentName} de Qwillio. Démarrez votre essai gratuit de ${ESSAI_JOURS} jours : ${d.registrationLink}. Sans engagement, annulable à tout moment. ${STOP.fr}`
       : `Hi ${d.firstName}, thanks for chatting with ${d.agentName} from Qwillio. Start your free ${ESSAI_JOURS}-day trial: ${d.registrationLink}. No commitment, cancel anytime. ${STOP.en}`,
 
   /** Outcome "callback_later". */
   callback: (d: { firstName: string; agentName: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Dag ${d.firstName}, ${d.agentName} van Qwillio hier. Jammer dat we elkaar vandaag niet konden spreken, we nemen binnenkort opnieuw contact op. Meer info: qwillio.com. ${STOP.nl}`
+      : d.lang === 'fr'
       ? `Bonjour ${d.firstName}, ${d.agentName} de Qwillio. Désolée de ne pas avoir pu vous joindre aujourd'hui — on se reparle bientôt. En savoir plus : qwillio.com. ${STOP.fr}`
       : `Hi ${d.firstName}, ${d.agentName} from Qwillio here. Sorry we couldn't connect today — we'll follow up soon. Learn more: qwillio.com. ${STOP.en}`,
 
   /** Outcome "voicemail" or "no-answer". */
   noanswer: (d: { firstName: string; agentName: string; businessName: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Dag ${d.firstName}, ${d.agentName} van Qwillio probeerde u te bereiken over ${d.businessName}. Wij helpen zaken om geen oproep meer te missen. Meer info: qwillio.com. ${STOP.nl}`
+      : d.lang === 'fr'
       ? `Bonjour ${d.firstName}, ${d.agentName} de Qwillio a tenté de vous joindre au sujet de ${d.businessName}. On aide les entreprises à ne jamais manquer un appel. En savoir plus : qwillio.com. ${STOP.fr}`
       : `Hi ${d.firstName}, ${d.agentName} from Qwillio tried to reach you about ${d.businessName}. We help businesses never miss a call. Learn more: qwillio.com. ${STOP.en}`,
 
   /** Email bounced — fallback to SMS asking for a correct address. */
   emailBounce: (d: { firstName: string; agentName: string; businessName: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Dag ${d.firstName}, ${d.agentName} van Qwillio hier. Ik probeerde de demo voor ${d.businessName} te mailen, maar de e-mail kwam terug. Kunt u antwoorden met het juiste adres? Bedankt.`
+      : d.lang === 'fr'
       ? `Bonjour ${d.firstName}, ${d.agentName} de Qwillio. J'ai essayé d'envoyer la démo pour ${d.businessName} mais le courriel a rebondi. Pourriez-vous me répondre avec la bonne adresse ? Merci.`
       : `Hi ${d.firstName}, ${d.agentName} from Qwillio. I tried sending the demo for ${d.businessName} but the email bounced. Could you reply with your correct email? Thanks.`,
 
   /** Email sent but never opened — fallback nudge. */
   emailNoOpen: (d: { firstName: string; agentName: string; businessName: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Dag ${d.firstName}, ${d.agentName} van Qwillio hier. Gisteren stuurde ik een demo voor ${d.businessName}, misschien zit ze in uw spam. Antwoord met uw e-mailadres en ik stuur ze opnieuw. Bedankt.`
+      : d.lang === 'fr'
       ? `Bonjour ${d.firstName}, ${d.agentName} de Qwillio. J'ai envoyé une démo pour ${d.businessName} hier — elle est peut-être tombée dans les indésirables. Répondez avec votre courriel et je la renvoie. Merci.`
       : `Hi ${d.firstName}, ${d.agentName} from Qwillio. I sent a demo for ${d.businessName} yesterday — looks like it may have hit spam. Reply with your email and I'll resend. Thanks.`,
 
   /** callAttempts >= 3 with no contact — final outreach. */
   exhausted: (d: { firstName: string; agentName: string; businessName: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Dag ${d.firstName}, ${d.agentName} van Qwillio hier. Ik probeerde u een paar keer te bereiken over ${d.businessName}. Geen probleem: wilt u zien hoe de AI ervoor zorgt dat u geen oproep mist, hier is een video van 2 minuten: qwillio.com/demo.`
+      : d.lang === 'fr'
       ? `Bonjour ${d.firstName}, ${d.agentName} de Qwillio. J'ai tenté de vous joindre quelques fois au sujet de ${d.businessName}. Sans souci — si vous voulez voir comment l'IA évite de manquer des appels, voici une vidéo de 2 min : qwillio.com/demo.`
       : `Hi ${d.firstName}, ${d.agentName} from Qwillio. Tried reaching you about ${d.businessName} a couple times. No worries — if you're curious how AI helps you never miss a call, here's a 2-min video: qwillio.com/demo.`,
 
@@ -102,6 +121,12 @@ export const smsTemplates = {
     calendarUrl?: string;
   }) => {
     const dateStr = bookingDate(d.date, d.lang);
+    if (d.lang === 'nl') {
+      const when = d.time ? ` om ${d.time}` : '';
+      const svc = d.service ? ` (${d.service})` : '';
+      const link = d.calendarUrl ? ` Zet ze in uw agenda: ${d.calendarUrl}` : '';
+      return `Dag ${d.firstName}, uw afspraak bij ${d.businessName} is bevestigd op ${dateStr}${when}${svc}.${link} Wilt u verzetten of annuleren? Neem rechtstreeks contact op met ${d.businessName}.`;
+    }
     if (d.lang === 'fr') {
       const when = d.time ? ` à ${d.time}` : '';
       const svc = d.service ? ` (${d.service})` : '';
@@ -120,7 +145,9 @@ export const smsTemplates = {
    * is something to read without opening their inbox first.
    */
   weeklyInsights: (d: { businessName: string; count: number; link: string; lang: Lang }) =>
-    d.lang === 'fr'
+    d.lang === 'nl'
+      ? `Qwillio: het overzicht van de week voor ${d.businessName}. ${d.count} punt${d.count > 1 ? 'en' : ''} om bij te sturen, de details staan in uw mailbox. Regel het in de chat: ${d.link}. ${STOP.nl}`
+      : d.lang === 'fr'
       ? `Qwillio : le point de la semaine sur ${d.businessName}. ${d.count} point${d.count > 1 ? 's' : ''} à corriger, le détail est dans votre courriel. Réglez-le dans le chat : ${d.link}. ${STOP.fr}`
       : `Qwillio: this week's check on ${d.businessName}. ${d.count} thing${d.count > 1 ? 's' : ''} to fix, details are in your inbox. Sort it in the chat: ${d.link}. ${STOP.en}`,
 
@@ -132,6 +159,11 @@ export const smsTemplates = {
     service: string | null;
     lang: Lang;
   }) => {
+    if (d.lang === 'nl') {
+      const when = d.time ? ` om ${d.time}` : ' morgen';
+      const svc = d.service ? ` voor uw ${d.service}` : '';
+      return `Herinnering: dag ${d.firstName}, uw afspraak bij ${d.businessName} is${when}${svc}. Tot dan.`;
+    }
     if (d.lang === 'fr') {
       const when = d.time ? ` à ${d.time}` : ' demain';
       const svc = d.service ? ` pour votre ${d.service}` : '';
@@ -159,6 +191,12 @@ export const smsTemplates = {
     businessPhone: string | null;
   }) => {
     const dateStr = bookingDate(d.date, d.lang);
+    if (d.lang === 'nl') {
+      const when = d.time ? ` om ${d.time}` : '';
+      const svc = d.service ? ` voor uw ${d.service}` : '';
+      const rebook = d.businessPhone ? ` Voor een nieuwe afspraak belt u naar ${d.businessPhone}.` : '';
+      return `Dag ${d.firstName}, we hebben u gemist op uw afspraak bij ${d.businessName} (${dateStr}${when}${svc}).${rebook}`;
+    }
     if (d.lang === 'fr') {
       const when = d.time ? ` à ${d.time}` : '';
       const svc = d.service ? ` pour votre ${d.service}` : '';

@@ -147,8 +147,7 @@ function escapeHtml(text: string): string {
 export function renderInvitationEmail(v: { locale: ClientLocale; business: string; inviter: string; role: InvitableRole; url: string }) {
   const copy = INVITE_COPY[v.locale]({ business: escapeHtml(v.business), inviter: escapeHtml(v.inviter), role: v.role, url: v.url });
   const html = brandWrap({
-    // Le gabarit n'a que deux pieds de page; le néerlandais prend l'anglais.
-    lang: v.locale === 'fr' ? 'fr' : 'en',
+    lang: v.locale,
     title: copy.title,
     preheader: copy.title,
     body: [brandTitle(copy.title), brandText(copy.body), brandButton(copy.button, v.url), brandSmall(copy.small)].join(''),

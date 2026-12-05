@@ -5,13 +5,14 @@ import { emailService } from './email.service';
 import { discordService } from './discord.service';
 import { frontendBaseUrl } from '../utils/urls';
 import { formatEur } from '../utils/money';
+import { emailLocale, type EmailLang } from '../utils/client-locale';
 
 // Notify at these usage thresholds. Values are exclusive lower bounds:
 // a client at 80.5 % triggers the 80 % notice once, then 95 % once, then
 // 100 % once. State is stored on the client record so a run can not
 // double-fire on retry or restart.
 const THRESHOLDS = [80, 95, 100] as const;
-type Threshold = typeof THRESHOLDS[number];
+export type Threshold = typeof THRESHOLDS[number];
 
 interface QuotaAlertState {
   month: string;                 // YYYY-MM key
@@ -111,7 +112,7 @@ export class QuotaAlertService {
         businessName: client.businessName,
         contactEmail: client.contactEmail,
         contactName: client.contactName || '',
-        language: this.clientLanguage(client),
+        language: emailLocale(client),
         plan: plan.name,
         quota,
         used,
@@ -125,21 +126,12 @@ export class QuotaAlertService {
     return { scanned: clients.length, notified };
   }
 
-  // A client's notification language: prefer their agent language, then
-  // country default (BE/FR/LU/MC/CH → fr, else en).
-  private clientLanguage(client: { agentLanguage?: string | null; country?: string | null }): 'fr' | 'en' {
-    if (client.agentLanguage === 'fr') return 'fr';
-    if (client.agentLanguage === 'en') return 'en';
-    const country = (client.country || '').toUpperCase();
-    return ['FR', 'BE', 'LU', 'MC', 'CH'].includes(country) ? 'fr' : 'en';
-  }
-
   private async notifyThreshold(params: {
     clientId: string;
     businessName: string;
     contactEmail: string;
     contactName: string;
-    language: 'fr' | 'en';
+    language: EmailLang;
     plan: string;
     quota: number;
     used: number;
@@ -156,24 +148,16 @@ export class QuotaAlertService {
     const dashboardUrl = billingUrl;
     const rate = formatEur(overageRateEur);
 
-    const isFr = language === 'fr';
-    const subject = isFr
-      ? threshold === 100
-        ? `Quota de minutes atteint pour ${businessName}`
-        : `${threshold}% de votre quota de minutes utilisé`
-      : threshold === 100
-        ? `Minute quota reached for ${businessName}`
-        : `${threshold}% of your minute quota used`;
-
-    const body = isFr
-      ? this.emailBodyFr({ contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate })
-      : this.emailBodyEn({ contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate });
+    const { subject, html: body } = renderQuotaAlert({
+      lang: language, businessName, contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate,
+    });
 
     try {
       await emailService.send({
         to: contactEmail,
         subject,
         html: body,
+        lang: language,
       });
     } catch (err) {
       logger.error(`quota-alert: failed to email ${contactEmail}`, err);
@@ -187,66 +171,83 @@ export class QuotaAlertService {
       logger.warn(`quota-alert: discord notify failed for ${businessName}`, err);
     }
   }
-
-  private emailBodyFr(p: {
-    contactName: string;
-    plan: string;
-    quota: number;
-    used: number;
-    threshold: Threshold;
-    upgradeUrl: string;
-    dashboardUrl: string;
-    rate: string;
-  }): string {
-    const { contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate } = p;
-    const intro = threshold === 100
-      ? `Vous avez atteint votre quota mensuel de minutes sur le plan <strong>${plan}</strong>.`
-      : `Vous êtes à <strong>${threshold}%</strong> de votre quota mensuel de minutes sur le plan <strong>${plan}</strong>.`;
-    const overage = threshold === 100
-      ? `Les minutes supplémentaires de ce mois sont facturées ${rate} la minute, sur votre prochaine facture.`
-      : `Il vous reste ${Math.max(0, quota - used)} minutes incluses ce mois. Au-delà, chaque minute est facturée ${rate}.`;
-    return `
-      <p>Bonjour${contactName ? ` ${contactName}` : ''},</p>
-      <p>${intro}</p>
-      <p>Consommation ce mois : ${used} minutes sur ${quota}.</p>
-      <p>${overage}</p>
-      <p>
-        <a href="${dashboardUrl}">Voir votre consommation</a> ·
-        <a href="${upgradeUrl}">Changer de forfait</a>
-      </p>
-      <p>L'équipe Qwillio</p>
-    `.trim();
-  }
-
-  private emailBodyEn(p: {
-    contactName: string;
-    plan: string;
-    quota: number;
-    used: number;
-    threshold: Threshold;
-    upgradeUrl: string;
-    dashboardUrl: string;
-    rate: string;
-  }): string {
-    const { contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate } = p;
-    const intro = threshold === 100
-      ? `You have reached your monthly minute quota on the <strong>${plan}</strong> plan.`
-      : `You are at <strong>${threshold}%</strong> of your monthly minute quota on the <strong>${plan}</strong> plan.`;
-    const overage = threshold === 100
-      ? `Additional minutes this month are billed at ${rate} per minute, on your next invoice.`
-      : `You have ${Math.max(0, quota - used)} included minutes left this month. Beyond that, each minute is billed at ${rate}.`;
-    return `
-      <p>Hi${contactName ? ` ${contactName}` : ''},</p>
-      <p>${intro}</p>
-      <p>Usage this month: ${used} of ${quota} minutes.</p>
-      <p>${overage}</p>
-      <p>
-        <a href="${dashboardUrl}">View your dashboard</a> ·
-        <a href="${upgradeUrl}">Upgrade your plan</a>
-      </p>
-      <p>The Qwillio team</p>
-    `.trim();
-  }
 }
 
 export const quotaAlertService = new QuotaAlertService();
+
+/**
+ * Le courriel d'un seuil de quota, dans la langue du client. Pur, pour que
+ * chaque langue se teste sans base ni envoi.
+ */
+export function renderQuotaAlert(p: {
+  lang: EmailLang;
+  businessName: string;
+  contactName: string;
+  plan: string;
+  quota: number;
+  used: number;
+  threshold: Threshold;
+  upgradeUrl: string;
+  dashboardUrl: string;
+  rate: string;
+}): { subject: string; html: string } {
+  const { lang, businessName, contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate } = p;
+  const left = Math.max(0, quota - used);
+  const full = threshold === 100;
+  const copy = {
+    fr: {
+      subject: full ? `Quota de minutes atteint pour ${businessName}` : `${threshold}% de votre quota de minutes utilisé`,
+      hello: `Bonjour${contactName ? ` ${contactName}` : ''},`,
+      intro: full
+        ? `Vous avez atteint votre quota mensuel de minutes sur le forfait <strong>${plan}</strong>.`
+        : `Vous êtes à <strong>${threshold}%</strong> de votre quota mensuel de minutes sur le forfait <strong>${plan}</strong>.`,
+      usage: `Consommation ce mois : ${used} minutes sur ${quota}.`,
+      overage: full
+        ? `Les minutes supplémentaires de ce mois sont facturées ${rate} la minute, sur votre prochaine facture.`
+        : `Il vous reste ${left} minutes incluses ce mois. Au-delà, chaque minute est facturée ${rate}.`,
+      view: 'Voir votre consommation',
+      upgrade: 'Changer de forfait',
+      sign: "L'équipe Qwillio",
+    },
+    nl: {
+      subject: full ? `Belminuten op voor ${businessName}` : `${threshold}% van uw belminuten gebruikt`,
+      hello: `Dag${contactName ? ` ${contactName}` : ''},`,
+      intro: full
+        ? `U hebt uw maandelijkse belminuten in de formule <strong>${plan}</strong> opgebruikt.`
+        : `U hebt <strong>${threshold}%</strong> van uw maandelijkse belminuten in de formule <strong>${plan}</strong> gebruikt.`,
+      usage: `Verbruik deze maand: ${used} van de ${quota} minuten.`,
+      overage: full
+        ? `Extra minuten deze maand kosten ${rate} per minuut en komen op uw volgende factuur.`
+        : `U hebt deze maand nog ${left} inbegrepen minuten. Daarna kost elke minuut ${rate}.`,
+      view: 'Uw verbruik bekijken',
+      upgrade: 'Van formule veranderen',
+      sign: 'Het Qwillio-team',
+    },
+    en: {
+      subject: full ? `Minute quota reached for ${businessName}` : `${threshold}% of your minute quota used`,
+      hello: `Hi${contactName ? ` ${contactName}` : ''},`,
+      intro: full
+        ? `You have reached your monthly minute quota on the <strong>${plan}</strong> plan.`
+        : `You are at <strong>${threshold}%</strong> of your monthly minute quota on the <strong>${plan}</strong> plan.`,
+      usage: `Usage this month: ${used} of ${quota} minutes.`,
+      overage: full
+        ? `Additional minutes this month are billed at ${rate} per minute, on your next invoice.`
+        : `You have ${left} included minutes left this month. Beyond that, each minute is billed at ${rate}.`,
+      view: 'View your usage',
+      upgrade: 'Change your plan',
+      sign: 'The Qwillio team',
+    },
+  }[lang];
+  const html = `
+      <p>${copy.hello}</p>
+      <p>${copy.intro}</p>
+      <p>${copy.usage}</p>
+      <p>${copy.overage}</p>
+      <p>
+        <a href="${dashboardUrl}">${copy.view}</a> ·
+        <a href="${upgradeUrl}">${copy.upgrade}</a>
+      </p>
+      <p>${copy.sign}</p>
+    `.trim();
+  return { subject: copy.subject, html };
+}

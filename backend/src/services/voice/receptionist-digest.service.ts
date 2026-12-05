@@ -1,3 +1,4 @@
+import { emailLocale, type EmailLang } from '../../utils/client-locale';
 import { prisma } from '../../config/database';
 import { logger } from '../../config/logger';
 import { env } from '../../config/env';
@@ -22,11 +23,12 @@ import type { Finding, LearningReport } from './receptionist-learning.service';
  * that is not the calendar) stay where they belong, in the logs and Discord.
  */
 
-type Lang = 'fr' | 'en';
+type Lang = EmailLang;
 
 /** A finding rewritten for the person who owns the business. */
 interface ClientLine {
   fr: string;
+  nl: string;
   en: string;
 }
 
@@ -67,16 +69,19 @@ function clientLine(finding: Finding): ClientLine | null {
     case 'verbose_agent':
       return {
         fr: 'Ses réponses sont trop longues : les appelants la coupent en pleine phrase.',
+        nl: 'Haar antwoorden zijn te lang: bellers onderbreken haar midden in een zin.',
         en: 'Her answers run too long: callers cut in mid-sentence.',
       };
     case 'knowledge_gaps':
       return {
         fr: 'Des questions reviennent sans réponse dans sa base de connaissances.',
+        nl: 'Er komen vragen terug waarop haar kennisbank geen antwoord heeft.',
         en: 'Questions keep coming back that her knowledge base cannot answer.',
       };
     case 'upset_callers':
       return {
         fr: 'Des appelants arrivent déjà agacés : ce qui coince se passe avant l\'appel (attente, ligne non répondue, relance restée sans suite).',
+        nl: 'Sommige bellers zijn al geïrriteerd als ze bellen: het probleem zit vóór de oproep (wachttijd, een lijn die niet opneemt, een opvolging die niet kwam).',
         en: 'Callers arrive already annoyed: what goes wrong happens before the call (hold times, an unanswered line, a follow-up that never landed).',
       };
     case 'tool_failures':
@@ -86,6 +91,7 @@ function clientLine(finding: Finding): ClientLine | null {
       if (!finding.subject || !CALENDAR_TOOLS.includes(finding.subject)) return null;
       return {
         fr: 'Votre agenda ne répond plus : sur certains appels, elle n\'a pas pu proposer de créneau. Reconnectez Google Agenda.',
+        nl: 'Uw agenda reageert niet meer: bij sommige oproepen kon ze geen tijdstip voorstellen. Koppel Google Agenda opnieuw.',
         en: 'Your calendar stopped responding: on some calls she could not offer a slot. Reconnect Google Calendar.',
       };
     default:
@@ -111,7 +117,7 @@ class ReceptionistDigestService {
    * them the SMS, and vice versa.
    */
   async send(client: DigestClient, report: LearningReport, now: Date = new Date()): Promise<DigestResult> {
-    const lang = this.clientLanguage(client);
+    const lang = emailLocale(client);
     const lines = report.findings
       .map(clientLine)
       .filter((l): l is ClientLine => l !== null)
@@ -143,38 +149,57 @@ class ReceptionistDigestService {
   private async sendEmail(client: DigestClient, lines: string[], lang: Lang, link: string): Promise<boolean> {
     if (!client.contactEmail) return false;
 
-    const name = client.contactName?.split(' ')[0] || (lang === 'fr' ? 'bonjour' : 'there');
-    const isFr = lang === 'fr';
+    const first = client.contactName?.split(' ')[0] || '';
+    const t = {
+      fr: {
+        title: 'Le point de la semaine',
+        pre: `Ce qui a coincé chez ${client.businessName} cette semaine.`,
+        h: 'Ce qui coince cette semaine',
+        intro: `Bonjour ${first || 'à vous'}, nous avons écouté les appels de <strong>${client.businessName}</strong> des sept derniers jours. Voici ce qui mérite une correction :`,
+        outro: 'Chaque point se règle dans le chat de configuration, en une phrase. Elle ne se réécrit pas toute seule : vous décidez.',
+        cta: 'Corriger dans le chat',
+        sign: "L'équipe Qwillio",
+        subject: `${client.businessName} : le point de la semaine sur votre réceptionniste`,
+      },
+      nl: {
+        title: 'Het overzicht van de week',
+        pre: `Wat er deze week misliep bij ${client.businessName}.`,
+        h: 'Wat deze week beter kan',
+        intro: `Dag${first ? ` ${first}` : ''}, we hebben de oproepen van <strong>${client.businessName}</strong> van de voorbije zeven dagen beluisterd. Dit verdient een aanpassing:`,
+        outro: 'Elk punt regelt u in de instellingenchat, in één zin. Ze past zichzelf niet aan: u beslist.',
+        cta: 'Aanpassen in de chat',
+        sign: 'Het Qwillio-team',
+        subject: `${client.businessName}: het overzicht van de week van uw receptionist`,
+      },
+      en: {
+        title: 'This week on your receptionist',
+        pre: `What went wrong at ${client.businessName} this week.`,
+        h: 'What is off this week',
+        intro: `Hi ${first || 'there'}, we went through the calls at <strong>${client.businessName}</strong> over the last seven days. Here is what deserves a fix:`,
+        outro: 'Each one is fixed in the setup chat, in one sentence. She does not rewrite herself: you decide.',
+        cta: 'Fix it in the chat',
+        sign: 'The Qwillio team',
+        subject: `${client.businessName}: this week on your receptionist`,
+      },
+    }[lang];
     const html = brandWrap({
       lang,
-      title: isFr ? 'Le point de la semaine' : 'This week on your receptionist',
-      preheader: isFr
-        ? `Ce qui a coincé chez ${client.businessName} cette semaine.`
-        : `What went wrong at ${client.businessName} this week.`,
+      title: t.title,
+      preheader: t.pre,
       body: [
-        brandTitle(isFr ? 'Ce qui coince cette semaine' : 'What is off this week'),
-        brandText(
-          isFr
-            ? `Bonjour ${name}, nous avons écouté les appels de <strong>${client.businessName}</strong> des sept derniers jours. Voici ce qui mérite une correction :`
-            : `Hi ${name}, we went through the calls at <strong>${client.businessName}</strong> over the last seven days. Here is what deserves a fix:`
-        ),
+        brandTitle(t.h),
+        brandText(t.intro),
         brandList(lines),
-        brandText(
-          isFr
-            ? 'Chaque point se règle dans le chat de configuration, en une phrase. Elle ne se réécrit pas toute seule : vous décidez.'
-            : 'Each one is fixed in the setup chat, in one sentence. She does not rewrite herself: you decide.'
-        ),
-        brandButton(isFr ? 'Corriger dans le chat' : 'Fix it in the chat', link),
-        brandSmall(isFr ? 'L\'équipe Qwillio' : 'The Qwillio team'),
+        brandText(t.outro),
+        brandButton(t.cta, link),
+        brandSmall(t.sign),
       ].join(''),
     });
 
     try {
       await emailService.send({
         to: client.contactEmail,
-        subject: isFr
-          ? `${client.businessName} : le point de la semaine sur votre réceptionniste`
-          : `${client.businessName}: this week on your receptionist`,
+        subject: t.subject,
         html,
         tags: [{ name: 'campaign', value: 'receptionist_digest' }],
       });
@@ -224,13 +249,6 @@ class ReceptionistDigestService {
     } catch (error) {
       logger.warn(`[ReceptionistDigest] could not record the digest week for ${clientId}:`, error);
     }
-  }
-
-  /** Their agent language first, then the country default, same rule as quota-alert. */
-  private clientLanguage(client: DigestClient): Lang {
-    if (client.agentLanguage === 'fr') return 'fr';
-    if (client.agentLanguage === 'en') return 'en';
-    return ['FR', 'BE', 'LU', 'MC', 'CH'].includes((client.country || '').toUpperCase()) ? 'fr' : 'en';
   }
 }
 

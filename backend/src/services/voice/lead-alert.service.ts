@@ -128,18 +128,18 @@ export function thresholdOf(config: unknown): LeadAlertThreshold {
  * qu'il doit pouvoir faire sans déverrouiller c'est décider si ça attend.
  */
 export function buildSms(lead: LeadForAlert, callerNumber: string | null, lang: VoiceLanguage): string {
-  const fr = lang === 'fr';
+  const pick = (fr: string, nl: string, en: string) => (lang === 'fr' ? fr : lang === 'nl' ? nl : en);
   // Pas de traduction: « URGENT » se lit dans les trois langues, et un ternaire
   // qui rendrait la même chaîne des deux côtés se lirait comme un oubli.
   const urgent = lead.urgency === 'high' ? 'URGENT - ' : '';
-  const who = lead.name || (fr ? 'Appelant' : 'Caller');
-  const why = lead.reason ? ` : ${lead.reason}` : '';
+  const who = lead.name || pick('Appelant', 'Beller', 'Caller');
+  const why = lead.reason ? `${lang === 'fr' ? ' :' : ':'} ${lead.reason}` : '';
   /* Le numéro DICTÉ d'abord, l'identifiant d'appelant ensuite. Quand l'appelant
      en donne un autre, c'est là qu'il veut être rappelé: le rappeler sur la
      ligne d'où il téléphonait est précisément ce qu'il vient de corriger. */
   const rappel = lead.phone || callerNumber;
-  const back = rappel ? (fr ? `\nRappeler : ${rappel}` : `\nCall back: ${rappel}`) : '';
-  const head = fr ? 'Nouveau contact' : 'New lead';
+  const back = rappel ? pick(`\nRappeler : ${rappel}`, `\nTerugbellen: ${rappel}`, `\nCall back: ${rappel}`) : '';
+  const head = pick('Nouveau contact', 'Nieuw contact', 'New lead');
   /* Borné à 320 caractères, soit deux segments SMS, et c'est le MOTIF qui se
      coupe, jamais le numéro.
      Le commentaire d'origine le promettait déjà; le code faisait l'inverse. Il
@@ -152,9 +152,9 @@ export function buildSms(lead: LeadForAlert, callerNumber: string | null, lang: 
   /* POUR QUI, et QUAND rappeler: deux faits courts qui changent ce que le
      gerant peut faire du message, donc places avec le numero dans la partie
      RESERVEE, jamais dans le motif qui se fait couper. */
-  const pour = lead.forPerson ? (fr ? `\nPour : ${lead.forPerson}` : `\nFor: ${lead.forPerson}`) : '';
-  const quand = lead.callbackWhen ? (fr ? `\nQuand : ${lead.callbackWhen}` : `\nWhen: ${lead.callbackWhen}`) : '';
-  const fixe = `${urgent}${head} — ${who}`;
+  const pour = lead.forPerson ? pick(`\nPour : ${lead.forPerson}`, `\nVoor: ${lead.forPerson}`, `\nFor: ${lead.forPerson}`) : '';
+  const quand = lead.callbackWhen ? pick(`\nQuand : ${lead.callbackWhen}`, `\nWanneer: ${lead.callbackWhen}`, `\nWhen: ${lead.callbackWhen}`) : '';
+  const fixe = `${urgent}${head} - ${who}`;
   const place = 320 - fixe.length - back.length - pour.length - quand.length;
   const motif = why.length > place ? `${why.slice(0, Math.max(0, place - 1))}…` : why;
   return `${fixe}${place > 0 ? motif : ''}${pour}${quand}${back}`.slice(0, 320);

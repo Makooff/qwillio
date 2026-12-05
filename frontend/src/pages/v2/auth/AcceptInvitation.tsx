@@ -4,6 +4,8 @@ import { ArrowRight } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useSEO } from '../../../hooks/useSEO';
 import api from '../../../services/api';
+import { usePortalT } from '../../../locales/portal';
+import { NEW_PASSWORD_MIN } from '../../../lib/passwordRule';
 import AuthShell, { AUTH_ALERT, AUTH_FIELD, AUTH_LABEL, AUTH_LINK, AUTH_SUBMIT } from './AuthShell';
 
 /* Acceptation d'une invitation d'équipe (/invitation/:token).
@@ -18,10 +20,9 @@ interface InvitationInfo {
   expiresAt: string;
 }
 
-const ROLE_FR: Record<InvitationInfo['role'], string> = { admin: 'administrateur', member: 'membre' };
-
 export default function AcceptInvitation() {
-  useSEO({ title: 'Invitation', description: 'Rejoindre une équipe sur Qwillio.', noindex: true });
+  const { t } = usePortalT();
+  useSEO({ title: t('inv.seoTitle'), description: t('inv.seoDesc'), noindex: true });
   const { token = '' } = useParams();
   const navigate = useNavigate();
   const { user, token: session, setSession, checkAuth } = useAuthStore();
@@ -35,8 +36,8 @@ export default function AcceptInvitation() {
   useEffect(() => {
     api.get(`/team/invitations/${encodeURIComponent(token)}`)
       .then(({ data }) => setInfo(data))
-      .catch((err) => setLoadError(err?.response?.data?.error || 'Cette invitation est introuvable ou n’est plus valable.'));
-  }, [token]);
+      .catch((err) => setLoadError(err?.response?.data?.error || t('inv.notFound')));
+  }, [token, t]);
 
   const loggedInAs = session && user ? user.email : null;
   const sameAccount = !!(info && loggedInAs && loggedInAs.toLowerCase() === info.email.toLowerCase());
@@ -52,7 +53,7 @@ export default function AcceptInvitation() {
       else await checkAuth();
       navigate('/dashboard');
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Acceptation impossible pour le moment.');
+      setError(err?.response?.data?.error || t('inv.acceptError'));
     } finally {
       setLoading(false);
     }
@@ -62,68 +63,67 @@ export default function AcceptInvitation() {
 
   if (loadError) {
     return (
-      <AuthShell title="Invitation indisponible" subtitle={loadError}>
-        <Link to="/login" className={AUTH_LINK}>Aller à la connexion</Link>
+      <AuthShell title={t('inv.unavailable')} subtitle={loadError}>
+        <Link to="/login" className={AUTH_LINK}>{t('inv.goLogin')}</Link>
       </AuthShell>
     );
   }
 
   if (!info) {
-    return <AuthShell title="Invitation" subtitle="Chargement…"><div /></AuthShell>;
+    return <AuthShell title={t('inv.seoTitle')} subtitle={t('inv.loading')}><div /></AuthShell>;
   }
 
-  const subtitle = `Vous êtes invité à rejoindre ${info.businessName || 'une équipe'} en tant que ${ROLE_FR[info.role]}.`;
+  const subtitle = t('inv.subtitle', { business: info.businessName || t('inv.aTeam'), role: t(info.role === 'admin' ? 'inv.role.admin' : 'inv.role.member') });
 
   return (
-    <AuthShell title="Rejoindre l’équipe" subtitle={subtitle}>
+    <AuthShell title={t('inv.title')} subtitle={subtitle}>
       <div className="flex flex-col gap-6">
         {error && <div className={AUTH_ALERT} role="alert">{error}</div>}
 
         {sameAccount ? (
           <button type="button" onClick={() => accept()} disabled={loading} className={AUTH_SUBMIT}>
-            {loading ? 'Un instant…' : 'Accepter l’invitation'}
+            {loading ? t('inv.wait') : t('inv.accept')}
             {!loading && <ArrowRight size={16} aria-hidden="true" />}
           </button>
         ) : loggedInAs ? (
           <p className="text-[14px] leading-relaxed text-q2-body">
-            Cette invitation est adressée à <strong className="text-q2-ink">{info.email}</strong>, et vous êtes connecté
-            en tant que {loggedInAs}. Déconnectez-vous puis rouvrez ce lien.
+            {t('inv.otherAccount.a')} <strong className="text-q2-ink">{info.email}</strong>{t('inv.otherAccount.b', { email: loggedInAs })}
           </p>
         ) : info.accountExists ? (
           <div className="space-y-4">
             <p className="text-[14px] leading-relaxed text-q2-body">
-              Un compte existe déjà pour <strong className="text-q2-ink">{info.email}</strong>. Connectez-vous pour accepter.
+              {t('inv.exists.a')} <strong className="text-q2-ink">{info.email}</strong>{t('inv.exists.b')}
             </p>
             <Link to={loginLink} className={AUTH_SUBMIT}>
-              Se connecter <ArrowRight size={16} aria-hidden="true" />
+              {t('inv.login')} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           </div>
         ) : (
           <form onSubmit={accept} className="space-y-5">
             <div>
-              <label htmlFor="invite-email" className={AUTH_LABEL}>Email</label>
+              <label htmlFor="invite-email" className={AUTH_LABEL}>{t('inv.email')}</label>
               <input id="invite-email" value={info.email} readOnly className={`${AUTH_FIELD} opacity-70`} />
             </div>
             <div>
-              <label htmlFor="invite-name" className={AUTH_LABEL}>Votre nom</label>
+              <label htmlFor="invite-name" className={AUTH_LABEL}>{t('inv.name')}</label>
               <input id="invite-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required className={AUTH_FIELD} />
             </div>
             <div>
-              <label htmlFor="invite-password" className={AUTH_LABEL}>Mot de passe</label>
+              <label htmlFor="invite-password" className={AUTH_LABEL}>{t('inv.password')}</label>
               <input
                 id="invite-password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="new-password"
-                minLength={10}
+                minLength={NEW_PASSWORD_MIN}
                 required
                 className={AUTH_FIELD}
               />
-              <p className="mt-1.5 text-[12px] text-q2-faint">10 caractères minimum.</p>
+              <p className="mt-1.5 text-[12px] text-q2-faint">{t('inv.pwHint', { n: NEW_PASSWORD_MIN })}</p>
             </div>
-            <button type="submit" disabled={loading || !name.trim() || password.length < 10} className={AUTH_SUBMIT}>
-              {loading ? 'Création…' : 'Créer mon accès'}
+            <button type="submit" disabled={loading || !name.trim() || password.length < NEW_PASSWORD_MIN} className={AUTH_SUBMIT}>
+              {loading ? t('inv.creating') : t('inv.create')}
               {!loading && <ArrowRight size={16} aria-hidden="true" />}
             </button>
           </form>
