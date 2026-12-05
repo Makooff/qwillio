@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { prisma } from '../config/database';
 import { isAdminSecretAuthorized } from '../utils/admin-secret';
+import { narrowToTenant } from '../config/tenant-rls';
 
 export interface AuthRequest extends Request {
   userId?: string;
@@ -172,6 +173,9 @@ export async function clientMiddleware(req: AuthRequest, res: Response, next: Ne
     }
 
     (req as any).clientId = client.id;
+    /* RLS (docs/RLS-RUNBOOK.md): resserre la suite de la requête à ce client.
+       Sans effet tant que TENANT_RLS n'est pas `enforce`. */
+    narrowToTenant(client.id);
     next();
   } catch (error: any) {
     res.status(500).json({ error: error.message });

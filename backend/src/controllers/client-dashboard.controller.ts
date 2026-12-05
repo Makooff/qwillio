@@ -9,6 +9,7 @@ import { LEAD_STATUSES } from '../services/lead-identity';
 import { googleCalendarService } from '../services/google-calendar.service';
 import { outlookCalendarService } from '../services/outlook-calendar.service';
 import { prisma } from '../config/database';
+import { runAsSystem } from '../config/tenant-rls';
 import { cancelBooking } from '../services/booking-cancel';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
@@ -1650,10 +1651,13 @@ export class ClientDashboardController {
          de routage refuse alors de deviner). Autant le refuser ici, où l'on
          peut encore l'expliquer. */
       const digits = number.replace(/\D/g, '');
-      const [taken, others] = await Promise.all([
+      /* Lecture EN TRAVERS des clients, voulue: `runAsSystem` la garde entière
+         quand la RLS est appliquée (docs/RLS-RUNBOOK.md), sinon la détection ne
+         verrait que les numéros de ce client et laisserait passer le doublon. */
+      const [taken, others] = await runAsSystem(() => Promise.all([
         prisma.client.findMany({ select: { id: true, vapiPhoneNumber: true } }),
         prisma.clientPhoneNumber.findMany({ select: { clientId: true, number: true } }),
-      ]);
+      ]));
       const clash =
         taken.some(c => c.id !== req.clientId && (c.vapiPhoneNumber || '').replace(/\D/g, '') === digits) ||
         others.some(p => p.clientId !== req.clientId && p.number.replace(/\D/g, '') === digits);
