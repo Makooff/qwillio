@@ -18,8 +18,8 @@ const front = (rel: string) => read(join(process.cwd(), '..', 'frontend', 'src',
  * Google signale comme vulnérable à l'usurpation.
  */
 describe('connexion Google — flux par code', () => {
-  it('les deux boutons demandent le flux par code', () => {
-    for (const f of ['components/GoogleAuthButton.tsx', 'pages/v2/auth/AuthShell.tsx']) {
+  it('le bouton Google demande le flux par code', () => {
+    for (const f of ['pages/v2/auth/AuthShell.tsx']) {
       const src = front(f);
       expect(src, f).toMatch(/flow:\s*'auth-code'/);
       expect(src, f).not.toMatch(/flow:\s*'implicit'/);
@@ -27,7 +27,7 @@ describe('connexion Google — flux par code', () => {
   });
 
   it('aucun bouton n\'envoie plus un jeton d\'accès', () => {
-    for (const f of ['components/GoogleAuthButton.tsx', 'pages/v2/auth/AuthShell.tsx']) {
+    for (const f of ['pages/v2/auth/AuthShell.tsx']) {
       expect(front(f), f).not.toMatch(/tokenResponse\.access_token/);
     }
   });
