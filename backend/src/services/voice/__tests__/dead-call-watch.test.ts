@@ -166,3 +166,40 @@ describe('le canari ATTEINT la fin d\'appel réelle', () => {
     expect(analyse).toBeGreaterThan(canari);
   });
 });
+
+describe('le canari ATTEINT aussi la fin d\'appel du core', () => {
+  /* Le core décroche par défaut depuis novembre 2026. Un canari branché sur le
+     seul webhook Vapi est le canari non branché décrit plus haut. */
+  const stripComments = (src: string) =>
+    src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const PONT = stripComments(
+    readFileSync(join(__dirname, '..', '..', '..', 'routes', 'voice-core.routes.ts'), 'utf8'),
+  );
+
+  it('est appelé par POST /calls du pont, avant le traitement', () => {
+    const route = PONT.indexOf("router.post('/calls',");
+    const canari = PONT.indexOf('deadCallWatchService.record(', route);
+    const traitement = PONT.indexOf('voiceCompletionInbox.runOne(', route);
+    expect(route).toBeGreaterThanOrEqual(0);
+    expect(canari).toBeGreaterThan(route);
+    expect(traitement).toBeGreaterThan(canari);
+    expect(PONT).toMatch(/isSilentCall\(/);
+  });
+
+  it("n'est PAS dans le traitement rejoué par la reprise (compterait deux fois)", () => {
+    const debut = PONT.indexOf('async function traiterAppelTermine');
+    const fin = PONT.indexOf('export function assurerRepriseInbox');
+    expect(PONT.slice(debut, fin)).not.toMatch(/deadCallWatchService/);
+  });
+
+  it("le message dit quoi vérifier sur le moteur qui décroche, sans parler de Vapi sur le core", async () => {
+    const { verificationsDuMoteur } = await import('../dead-call-watch.service');
+    const core = verificationsDuMoteur('core');
+    expect(core).toMatch(/LiveKit/);
+    expect(core).toMatch(/trunk SIP/);
+    expect(core).toMatch(/VOICE_CORE_API_KEY/);
+    expect(core).toMatch(/solde/);
+    expect(core).not.toMatch(/Vapi/);
+    expect(verificationsDuMoteur('vapi')).toMatch(/solde du compte Vapi/);
+  });
+});

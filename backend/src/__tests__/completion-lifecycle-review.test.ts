@@ -56,7 +56,7 @@ afterEach(() => vi.unstubAllGlobals());
 const service = async () => (await import('../services/client-call.service')).clientCallService;
 const handler = async (path: string) => {
   const router = (await import('../routes/voice-core.routes')).default;
-  return (router as any).stack.find((l:any) => l.route?.path === path && l.route.methods.post).route.stack[0].handle;
+  return (router as any).stack.find((l:any) => l.route?.path === path && l.route.methods.post).route.stack.at(-1).handle; // le dernier: la route porte aussi la garde d'idempotence
 };
 const resMock = () => ({ status: vi.fn().mockReturnThis(), json: vi.fn().mockReturnThis() });
 

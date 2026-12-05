@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute } from './pricing-plans';
+import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, PLAN_TRIAL_MINUTES, effectivePerMinute, formatMinutes } from './pricing-plans';
+import pricingSrc from './Pricing.tsx?raw';
+import subscribeSrc from './auth/Subscribe.tsx?raw';
+import backendPlans from '../../../../backend/src/config/plans.ts?raw';
 
 /**
  * Le prix effectif à la minute.
@@ -13,10 +16,10 @@ import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute } 
 
 describe('le prix effectif à la minute', () => {
   it('rend ce que le client paie vraiment, palier par palier', () => {
-    expect(effectivePerMinute(99, 250)).toBe(0.4);
-    expect(effectivePerMinute(249, 750)).toBe(0.33);
-    expect(effectivePerMinute(599, 2000)).toBe(0.3);
-    expect(effectivePerMinute(1290, 5000)).toBe(0.26);
+    expect(effectivePerMinute(99, 500)).toBe(0.2);
+    expect(effectivePerMinute(249, 1400)).toBe(0.18);
+    expect(effectivePerMinute(599, 3500)).toBe(0.17);
+    expect(effectivePerMinute(1290, 8000)).toBe(0.16);
   });
 
   it('baisse à chaque palier, sinon la grille ne récompense pas le volume', () => {
@@ -52,5 +55,38 @@ describe('le prix effectif à la minute', () => {
        aurait fait citer à l'affiliation un tarif que la page tarifs
        n'affichait pas. */
     expect(Object.keys(PLAN_MONTHLY_EUR)).toEqual(Object.keys(PLAN_MINUTES));
+  });
+});
+
+describe('une seule source pour les minutes', () => {
+  /* Le 24/11/2026 la grille est passée à 500 / 1 400 / 3 500 / 8 000 minutes,
+     et la page tarifs (tableau comparatif, texte anglais) comme la page
+     d'inscription ont continué d'afficher l'ancienne: 250 / 750 / 2 000 /
+     5 000. Un prospect lisait deux volumes différents pour le même prix. */
+  const STALE = [/'250'/, /'750'/, /'2 000'/, /'5 000'/, /'2,000'/, /'5,000'/,
+    /minutes: 250\b/, /minutes: 750\b/, /minutes: 2000\b/, /minutes: 5000\b/,
+    /\b750 (included )?minutes/, /\b1 400 minutes/, /\b3 500 minutes/, /\b8 000 minutes/];
+
+  it("n'écrit aucun volume de minutes à la main dans la page tarifs ni l'inscription", () => {
+    for (const [name, src] of [['Pricing.tsx', pricingSrc], ['Subscribe.tsx', subscribeSrc]] as const) {
+      for (const re of STALE) expect(src, `${name} contient ${re}`).not.toMatch(re);
+    }
+  });
+
+  it("suit la grille du backend, minutes incluses et minutes d'essai", () => {
+    for (const id of ['solo', 'starter', 'pro', 'enterprise'] as const) {
+      const block = backendPlans.split(`${id}: {`)[1]?.split('},')[0] ?? '';
+      expect(block, `bloc ${id} introuvable dans plans.ts`).not.toBe('');
+      expect(block).toContain(`includedMinutes: ${PLAN_MINUTES[id]},`);
+      expect(block).toContain(`trialMinutes: ${PLAN_TRIAL_MINUTES[id]},`);
+      expect(block).toContain(`monthlyPriceEur: ${PLAN_MONTHLY_EUR[id]},`);
+    }
+  });
+
+  it('écrit les milliers à la manière de chaque langue', () => {
+    expect(formatMinutes(1400, 'fr')).toBe('1\u00a0400');
+    expect(formatMinutes(8000, 'nl')).toBe('8\u00a0000');
+    expect(formatMinutes(3500, 'en')).toBe('3,500');
+    expect(formatMinutes(500, 'fr')).toBe('500');
   });
 });

@@ -32,6 +32,7 @@
     "voice:validate": "tsx src/scripts/validate-assistant.ts",
     "voice:doctor": "tsx src/scripts/diagnose-inbound.ts",
     "voice:audit": "tsx src/scripts/audit-call.ts",
+    "voice:core-doctor": "tsx src/scripts/core-doctor.ts",
     "voice:cartesia": "tsx src/scripts/list-cartesia-voices.ts",
     "stripe:promo": "tsx src/scripts/create-promo-code.ts",
     "stripe:prices": "tsx src/scripts/audit-prices.ts",

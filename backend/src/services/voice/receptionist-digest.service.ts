@@ -165,7 +165,7 @@ class ReceptionistDigestService {
             : 'Each one is fixed in the setup chat, in one sentence. She does not rewrite herself: you decide.'
         ),
         brandButton(isFr ? 'Corriger dans le chat' : 'Fix it in the chat', link),
-        brandSmall(isFr ? '— L\'équipe Qwillio' : '— The Qwillio team'),
+        brandSmall(isFr ? 'L\'équipe Qwillio' : 'The Qwillio team'),
       ].join(''),
     });
 

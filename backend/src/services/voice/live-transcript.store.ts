@@ -98,6 +98,11 @@ class LiveTranscriptStore {
     return true;
   }
 
+  /** Le client à qui la salle a été ouverte par `/calls/start`, ou null. */
+  proprietaire(room: string): string | null {
+    return this.appels.get((room || '').trim())?.clientId ?? null;
+  }
+
   /** Les lignes d'un appel, vides si on n'en a aucune. */
   lignes(room: string, clientId: string): LigneDirecte[] {
     const appel = this.appels.get((room || '').trim());

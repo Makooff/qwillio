@@ -13,6 +13,8 @@ import { logger } from './config/logger';
 import { prisma, basePrisma } from './config/database';
 import { errorMiddleware } from './middleware/error.middleware';
 import { resendRawBody } from './middleware/resend.middleware';
+import { createApiLimiter, createVoiceCoreLimiter } from './middleware/rate-limits';
+import { voiceCoreJson } from './middleware/voice-core.middleware';
 import { botLoop } from './jobs/bot-loop';
 import { initSocket } from './config/socket';
 
@@ -91,14 +93,10 @@ app.use(cors({
   credentials: true,
 }));
 
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 500,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use('/api/', limiter);
+// Rate limiting. Le pont voix et les webhooks sortent du limiteur par IP:
+// voir middleware/rate-limits.ts (un seul worker parle pour tous les appels).
+app.use('/api/voice-core', createVoiceCoreLimiter());
+app.use('/api/', createApiLimiter());
 
 const authLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -126,6 +124,8 @@ const contactLimiter = rateLimit({
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }));
 // Resend must verify the original bytes before JSON parsing (same as Stripe).
 app.use('/api/webhooks/resend/events', resendRawBody);
+// Le pont voice-core garde les octets reçus (signature HMAC du worker).
+app.use('/api/voice-core', voiceCoreJson);
 // Everything else uses JSON
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -423,6 +423,10 @@ async function runBootstrap() {
   // Bring the schema up to date before anything reads or writes through it.
   await applyPendingMigrations();
   assurerRepriseInbox();
+  /* La veille du pouls du worker voice-core (crie si le worker se tait 5 min). */
+  void import('./jobs/voice-core-heartbeat-watch')
+    .then(({ startVoiceCoreHeartbeatWatch }) => startVoiceCoreHeartbeatWatch())
+    .catch((e: Error) => logger.warn(`[bootstrap] veille du worker non démarrée: ${e.message}`));
 
   /* Reprendre la fenêtre de latence là où le déploiement précédent l'a laissée.
      La mesure de chaque appel est en base; seul l'agrégat vivait en mémoire, et

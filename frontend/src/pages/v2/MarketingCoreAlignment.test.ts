@@ -107,8 +107,10 @@ describe('Legal pages describe the actual runtime', () => {
 
   it('lists the LiveKit-based runtime and qualifies Vapi as a legacy-only subprocessor', () => {
     expect(privacy).toContain('LiveKit');
-    expect(privacy).toContain('repli explicite');
-    expect(privacy).toContain('explicit rollback only, VOICE_RUNTIME=vapi');
+    expect(privacy).toContain('Orchestration vocale de secours');
+    expect(privacy).toContain('Fallback voice orchestration');
+    // Un nom de variable d'environnement n'a rien à faire dans une politique publique.
+    expect(privacy).not.toContain('VOICE_RUNTIME=vapi');
   });
 
   it('never turns self-hosting into an EU-residency guarantee', () => {

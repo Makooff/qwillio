@@ -13,6 +13,7 @@ import LegalShell, {
   LegalTable,
   type LegalSectionRef,
 } from '../../../components/v2/LegalShell';
+import { COMPANY } from '../../../config/company';
 
 /* Conditions générales V2 « Papier & Signal ».
    Seules conditions du site (la copie V1 a été supprimée le 16/08/2026),
@@ -31,7 +32,6 @@ export default function Terms() {
       ? "Les conditions d'utilisation de Qwillio: ce que le service fait, ce qu'il ne fait pas, et comment le contrat s'arrête."
       : 'The Qwillio terms of service: what the service does, what it does not do, and how the agreement ends.',
     canonical: 'https://qwillio.com/terms',
-    noindex: true,
   });
 
   const sections: LegalSectionRef[] = useMemo(
@@ -52,7 +52,7 @@ export default function Terms() {
       },
       { id: 'governing-law', label: isFr ? '9. Droit applicable' : '9. Governing Law' },
       { id: 'changes', label: isFr ? '10. Modifications' : '10. Changes' },
-      { id: 'contact', label: isFr ? '11. Contact' : '11. Contact' },
+      { id: 'contact', label: '11. Contact' },
     ],
     [isFr],
   );
@@ -95,7 +95,7 @@ export default function Terms() {
       sections={sections}
     >
       <LegalNote
-        label={isFr ? 'Important' : 'Important'}
+        label='Important'
         ariaLabel={isFr ? 'Renouvellement automatique' : 'Automatic renewal notice'}
       >
         <p>
@@ -111,8 +111,8 @@ export default function Terms() {
       <LegalSection id="acceptance" title={isFr ? 'Acceptation' : 'Acceptance'}>
         <LegalP>
           {isFr
-            ? "En accédant ou en utilisant les services de Qwillio LLC (« Qwillio »), vous acceptez d'être lié par les présentes conditions. Si vous n'êtes pas d'accord, veuillez ne pas utiliser nos services."
-            : 'By accessing or using the services of Qwillio LLC ("Qwillio"), you agree to be bound by these terms. If you do not agree, please do not use our services.'}
+            ? `En accédant ou en utilisant les services de ${COMPANY.legalName} (« Qwillio »), vous acceptez d'être lié par les présentes conditions. Si vous n'êtes pas d'accord, veuillez ne pas utiliser nos services.`
+            : `By accessing or using the services of ${COMPANY.legalName} ("Qwillio"), you agree to be bound by these terms. If you do not agree, please do not use our services.`}
         </LegalP>
       </LegalSection>
 
@@ -266,9 +266,9 @@ export default function Terms() {
         </LegalP>
       </LegalSection>
 
-      <LegalSection id="contact" title={isFr ? 'Contact' : 'Contact'} last>
+      <LegalSection id="contact" title='Contact' last>
         <address className="not-italic">
-          <p className="font-medium text-q2-ink">Qwillio LLC</p>
+          <p className="font-medium text-q2-ink">{COMPANY.legalName}</p>
           <p className="text-q2-body">
             {isFr ? 'E-mail : ' : 'Email: '}
             <a href="mailto:hello@qwillio.com" className={LEGAL_LINK}>

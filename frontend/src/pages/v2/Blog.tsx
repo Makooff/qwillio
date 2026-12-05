@@ -84,7 +84,7 @@ export default function Blog() {
       <Section variant="band" hairline aria-labelledby="featured-heading">
         <Container>
           <RevealV2 className="mb-12">
-            <H2 id="featured-heading">{isFr ? 'Articles' : 'Articles'}</H2>
+            <H2 id="featured-heading">Articles</H2>
           </RevealV2>
 
           <ol className="border-t border-q2-plate" role="list">

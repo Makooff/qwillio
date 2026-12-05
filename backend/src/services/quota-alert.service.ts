@@ -3,6 +3,8 @@ import { logger } from '../config/logger';
 import { getPlan } from '../config/plans';
 import { emailService } from './email.service';
 import { discordService } from './discord.service';
+import { frontendBaseUrl } from '../utils/urls';
+import { formatEur } from '../utils/money';
 
 // Notify at these usage thresholds. Values are exclusive lower bounds:
 // a client at 80.5 % triggers the 80 % notice once, then 95 % once, then
@@ -78,46 +80,45 @@ export class QuotaAlertService {
       const pct = Math.floor((used / quota) * 100);
       const state = loadState(client, key);
 
-      for (const t of THRESHOLDS) {
-        if (pct < t) continue;
-        if (state.firedAt[t]) continue;
+      /* Les seuils franchis depuis le dernier passage. Un client qui saute de
+         70 % à 105 % entre deux passages reçoit UN mail (« quota atteint »),
+         pas trois d'affilée: les seuils inférieurs sont marqués sans envoi. */
+      const crossed = THRESHOLDS.filter((t) => pct >= t && !state.firedAt[t]);
+      if (!crossed.length) continue;
 
-        await this.notifyThreshold({
-          clientId: client.id,
-          businessName: client.businessName,
-          contactEmail: client.contactEmail,
-          contactName: client.contactName || 'there',
-          language: this.clientLanguage(client),
-          plan: plan.name,
-          quota,
-          used,
-          threshold: t,
-        });
+      const stamp = now.toISOString();
+      for (const t of crossed) state.firedAt[t] = stamp;
 
-        state.firedAt[t] = new Date().toISOString();
-        notified += 1;
-      }
+      /* L'état est écrit AVANT l'envoi. Dans l'autre ordre, un plantage ou un
+         redémarrage entre l'envoi et l'écriture renvoyait le même mail au
+         passage suivant. Un mail perdu sur incident se rattrape par le
+         tableau de bord; un mail de facturation reçu deux fois fait croire à
+         une double facturation.
+         Re-lu juste avant l'écriture: d'autres services écrivent la même
+         colonne JSON entre la lecture initiale et ici. */
+      const fresh = await prisma.client.findUnique({
+        where: { id: client.id },
+        select: { vapiConfig: true },
+      });
+      const freshCfg = (fresh?.vapiConfig as any) || {};
+      await prisma.client.update({
+        where: { id: client.id },
+        data: { vapiConfig: { ...freshCfg, quotaAlert: state } },
+      });
 
-      // Persist state only if something changed to avoid useless writes.
-      // Re-read the latest vapiConfig immediately before writing so we do
-      // not clobber concurrent updates from other services touching the
-      // same JSON column between the initial select and this write.
-      const prevState = ((client.vapiConfig as any)?.quotaAlert) as QuotaAlertState | undefined;
-      const changed =
-        !prevState ||
-        prevState.month !== state.month ||
-        JSON.stringify(prevState.firedAt) !== JSON.stringify(state.firedAt);
-      if (changed) {
-        const fresh = await prisma.client.findUnique({
-          where: { id: client.id },
-          select: { vapiConfig: true },
-        });
-        const freshCfg = (fresh?.vapiConfig as any) || {};
-        await prisma.client.update({
-          where: { id: client.id },
-          data: { vapiConfig: { ...freshCfg, quotaAlert: state } },
-        });
-      }
+      await this.notifyThreshold({
+        clientId: client.id,
+        businessName: client.businessName,
+        contactEmail: client.contactEmail,
+        contactName: client.contactName || '',
+        language: this.clientLanguage(client),
+        plan: plan.name,
+        quota,
+        used,
+        threshold: crossed[crossed.length - 1],
+        overageRateEur: plan.overagePerMinuteEur,
+      });
+      notified += 1;
     }
 
     logger.info(`quota-alert: scanned ${clients.length} clients, notified ${notified}`);
@@ -143,11 +144,17 @@ export class QuotaAlertService {
     quota: number;
     used: number;
     threshold: Threshold;
+    overageRateEur: number;
   }): Promise<void> {
-    const { businessName, contactEmail, contactName, language, plan, quota, used, threshold } = params;
+    const { businessName, contactEmail, contactName, language, plan, quota, used, threshold, overageRateEur } = params;
 
-    const upgradeUrl = 'https://qwillio.com/pricing';
-    const dashboardUrl = 'https://qwillio.com/client-dashboard';
+    /* `/client-dashboard` n'existe pas (voir utils/urls.ts). Le changement de
+       forfait se fait depuis la page Facturation, qui affiche aussi la
+       consommation: un seul lien utile. */
+    const billingUrl = `${frontendBaseUrl()}/dashboard/billing`;
+    const upgradeUrl = billingUrl;
+    const dashboardUrl = billingUrl;
+    const rate = formatEur(overageRateEur);
 
     const isFr = language === 'fr';
     const subject = isFr
@@ -159,8 +166,8 @@ export class QuotaAlertService {
         : `${threshold}% of your minute quota used`;
 
     const body = isFr
-      ? this.emailBodyFr({ contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl })
-      : this.emailBodyEn({ contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl });
+      ? this.emailBodyFr({ contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate })
+      : this.emailBodyEn({ contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate });
 
     try {
       await emailService.send({
@@ -189,24 +196,25 @@ export class QuotaAlertService {
     threshold: Threshold;
     upgradeUrl: string;
     dashboardUrl: string;
+    rate: string;
   }): string {
-    const { contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl } = p;
+    const { contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate } = p;
     const intro = threshold === 100
       ? `Vous avez atteint votre quota mensuel de minutes sur le plan <strong>${plan}</strong>.`
       : `Vous êtes à <strong>${threshold}%</strong> de votre quota mensuel de minutes sur le plan <strong>${plan}</strong>.`;
     const overage = threshold === 100
-      ? `Les minutes supplémentaires sont désormais facturées au tarif de dépassement indiqué dans votre pricing.`
-      : `Il vous reste ${quota - used} minutes avant d'atteindre la limite.`;
+      ? `Les minutes supplémentaires de ce mois sont facturées ${rate} la minute, sur votre prochaine facture.`
+      : `Il vous reste ${Math.max(0, quota - used)} minutes incluses ce mois. Au-delà, chaque minute est facturée ${rate}.`;
     return `
-      <p>Bonjour ${contactName},</p>
+      <p>Bonjour${contactName ? ` ${contactName}` : ''},</p>
       <p>${intro}</p>
       <p>Consommation ce mois : ${used} minutes sur ${quota}.</p>
       <p>${overage}</p>
       <p>
-        <a href="${dashboardUrl}">Voir votre tableau de bord</a> ·
-        <a href="${upgradeUrl}">Passer au plan supérieur</a>
+        <a href="${dashboardUrl}">Voir votre consommation</a> ·
+        <a href="${upgradeUrl}">Changer de forfait</a>
       </p>
-      <p>— L'équipe Qwillio</p>
+      <p>L'équipe Qwillio</p>
     `.trim();
   }
 
@@ -218,16 +226,17 @@ export class QuotaAlertService {
     threshold: Threshold;
     upgradeUrl: string;
     dashboardUrl: string;
+    rate: string;
   }): string {
-    const { contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl } = p;
+    const { contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate } = p;
     const intro = threshold === 100
       ? `You have reached your monthly minute quota on the <strong>${plan}</strong> plan.`
       : `You are at <strong>${threshold}%</strong> of your monthly minute quota on the <strong>${plan}</strong> plan.`;
     const overage = threshold === 100
-      ? `Additional minutes will now be billed at the overage rate shown on your pricing page.`
-      : `You have ${quota - used} minutes left before hitting the limit.`;
+      ? `Additional minutes this month are billed at ${rate} per minute, on your next invoice.`
+      : `You have ${Math.max(0, quota - used)} included minutes left this month. Beyond that, each minute is billed at ${rate}.`;
     return `
-      <p>Hi ${contactName},</p>
+      <p>Hi${contactName ? ` ${contactName}` : ''},</p>
       <p>${intro}</p>
       <p>Usage this month: ${used} of ${quota} minutes.</p>
       <p>${overage}</p>
@@ -235,7 +244,7 @@ export class QuotaAlertService {
         <a href="${dashboardUrl}">View your dashboard</a> ·
         <a href="${upgradeUrl}">Upgrade your plan</a>
       </p>
-      <p>— The Qwillio team</p>
+      <p>The Qwillio team</p>
     `.trim();
   }
 }

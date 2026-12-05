@@ -2309,3 +2309,20 @@ model LearningPattern {
   @@index([status])
   @@map("learning_pattern")
 }
+
+/// Le pouls du worker qwillio-voice-core (POST /api/voice-core/heartbeat,
+/// toutes les 60 s). En base et pas seulement en mémoire: `voice:core-doctor`
+/// tourne dans un autre processus, et la veille doit savoir au démarrage si
+/// le worker a déjà battu un jour (sinon elle crierait sur un worker qui
+/// n'envoie pas encore de pouls). Une ligne par worker, réécrite à chaque pouls.
+model VoiceCoreHeartbeat {
+  workerId    String   @id @map("worker_id") @db.VarChar(128)
+  agentName   String?  @map("agent_name") @db.VarChar(128)
+  version     String?  @db.VarChar(64)
+  region      String?  @db.VarChar(64)
+  activeCalls Int?     @map("active_calls")
+  lastSeenAt  DateTime @map("last_seen_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("voice_core_heartbeats")
+}
