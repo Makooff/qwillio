@@ -50,6 +50,7 @@ const ClientBookings = lazy(() => import('./pages/client/ClientBookings'));
 const ClientSetupCustomize  = lazy(() => import('./pages/client/ClientSetupCustomize'));
 const ClientSupport = lazy(() => import('./pages/client/ClientSupport'));
 const ClientIntegrations = lazy(() => import('./pages/client/ClientIntegrations'));
+const ClientDeveloperDocs = lazy(() => import('./pages/client/ClientDeveloperDocs'));
 const ClientAnalytics = lazy(() => import('./pages/client/ClientAnalytics'));
 const ClientBilling = lazy(() => import('./pages/client/ClientBilling'));
 // Agent IA pages (lazy loaded)
@@ -488,6 +489,7 @@ export default function App() {
           <Route path="setup/guide"           element={<Suspense fallback={<Spinner />}><ClientSetupGuide /></Suspense>} />
           <Route path="support" element={<Suspense fallback={<Spinner />}><ClientSupport /></Suspense>} />
           <Route path="integrations" element={<Suspense fallback={<Spinner />}><ClientIntegrations /></Suspense>} />
+          <Route path="developers" element={<Suspense fallback={<Spinner />}><ClientDeveloperDocs /></Suspense>} />
           {/* Agent IA — OUVERT module par module, jamais en bloc.
               Le catch-all renvoyait tout vers le tableau de bord: la carte
               « CRM AI » existait, sa page existait, ses neuf routes serveur
