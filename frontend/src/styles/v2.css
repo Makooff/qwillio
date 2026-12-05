@@ -24,8 +24,13 @@
   --q2-plate: 198 198 198;
   --q2-ink: 29 29 31;
   --q2-graphite: 68 64 59;
-  --q2-body: 119 113 105;
-  --q2-faint: 165 159 151;
+  /* body et faint assombris le 04/12/2026 (audit axe, WCAG AA) : faint
+     #A59F97 tombait à 2,6:1 sur le canvas et portait pourtant des libellés de
+     12 à 13 px ; body #777169 tombait à 3,4:1 sur la bande grise (#D0D0D0).
+     Body passe à 5,6:1 et faint à 4,9:1 sur la bande, 8,4 et 7,4 sur le
+     canvas. L'ordre graphite > body > faint reste. */
+  --q2-body: 80 75 69;
+  --q2-faint: 88 83 76;
 
   /* Marque (DA/couleurs.md) */
   --q2-indigo: #7a5fff;
@@ -36,7 +41,9 @@
      le crème, l'indigo 4,2:1: lisibles en aplat, pas en lettres de 13 px. Ces
      deux encres sont la même teinte assombrie juste au-dessus de 4,5:1, et
      reprennent la valeur de marque sur le canvas sombre, où elle passe. */
-  --q2-indigo-ink: #7349fe;
+  /* #5A2FE8 et pas #7349fe : l'eyebrow mauve tombait à 3,3:1 sur la bande
+     grise. Même teinte, plus dense ; le mauve de marque (`q2-indigo`) ne change pas. */
+  --q2-indigo-ink: #5a2fe8;
   --q2-violet-ink: #9b3fd0;
   /* Registre drenched */
   /* DEUX NOIRS, ET RIEN ENTRE LES DEUX (demande utilisateur: « les couleurs de
@@ -112,7 +119,7 @@
   --q2-ink: 245 244 242;
   --q2-graphite: 201 198 193;
   --q2-body: 152 148 142;
-  --q2-faint: 107 104 98;
+  --q2-faint: 138 134 127; /* 6B6862 → 8A867F : 3,45:1 → 5,3:1 */
 
   /* Sur fond sombre l'élévation vient des bordures, pas des ombres (Linear).
      L'ombre « whisper », calibrée pour du noir sur crème, ne se voit plus et
@@ -155,7 +162,7 @@
     --q2-ink: 245 244 242;
     --q2-graphite: 201 198 193;
     --q2-body: 152 148 142;
-    --q2-faint: 107 104 98;
+    --q2-faint: 138 134 127; /* 6B6862 → 8A867F : 3,45:1 → 5,3:1 */
     --q2-shadow-whisper: 0 0 0 1px rgb(var(--q2-plate));
     --q2-shadow-hover: 0 30px 80px rgba(0, 0, 0, 0.45);
     --q2-bad-ink: #ffb4ab;
@@ -330,6 +337,12 @@ html {
   .q2-pill:hover {
     transform: translateY(-1px);
   }
+}
+
+/* 40 px au doigt sur téléphone (audit du 04/12/2026) : les pilules « sm »
+   faisaient 36. Seulement sur ce qui se touche, et seulement sous `md`. */
+@media (max-width: 767px) {
+  a.q2-pill, button.q2-pill { min-height: 40px; }
 }
 
 .q2-pill:active {

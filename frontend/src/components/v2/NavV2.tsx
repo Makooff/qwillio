@@ -673,7 +673,7 @@ export default function NavV2() {
           )}
           <Link
             to="/"
-            className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+            className="flex items-center gap-2 min-h-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
           >
             <QwillioLogo size={26} />
             <span className={`text-[15px] font-semibold tracking-tight transition-colors duration-200 ${chromeDark ? 'text-white' : 'text-q2-ink'}`}>Qwillio</span>

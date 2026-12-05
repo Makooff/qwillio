@@ -226,7 +226,7 @@ export function LegalTable({
   caption: string;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tableau (défile horizontalement)">
       <table className="w-full text-sm border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead>

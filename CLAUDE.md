@@ -32,8 +32,10 @@ The **seven surface/text tokens are CSS variables written as RGB channels**, so 
 | `q2-plate` | `#EBE8E4` | `#232529` |
 | `q2-ink` | `#1D1D1F` | `#F5F4F2` |
 | `q2-graphite` | `#44403B` | `#C9C6C1` |
-| `q2-body` | `#777169` | `#98948E` |
-| `q2-faint` | `#A59F97` | `#6B6862` |
+| `q2-body` | `#504B45` | `#98948E` |
+| `q2-faint` | `#58534C` | `#8A867F` |
+
+`q2-body` et `q2-faint` ont été assombris le 04/12/2026 pour passer WCAG AA (4,5:1) sur la crème ET sur la bande grise réelle (`--q2-band: 208 208 208`, et non `#F5F3F1`) ; `--q2-indigo-ink` clair vaut `#5A2FE8` pour la même raison. Les remonter refait tomber l'audit axe.
 
 **Do NOT flip with the theme** (same value in both): the brand mauve (`q2-indigo`, `q2-violet`, `q2-deep`, `q2-lift`) and the drenched register (`q2-void #08090A`, `q2-carbon`, `q2-obsidian`). Drenched sections are dark in *both* themes: that is their job in the narrative.
 
