@@ -27,6 +27,7 @@ export async function verifySession(token: string): Promise<AccessClaims | null 
     return 'unavailable';
   }
 }
+import { narrowToTenant } from '../config/tenant-rls';
 
 export interface AuthRequest extends Request {
   userId?: string;
@@ -207,6 +208,9 @@ export async function clientMiddleware(req: AuthRequest, res: Response, next: Ne
 
     (req as any).clientId = client.id;
     (req as any).memberRole = memberRole;
+    /* RLS (docs/RLS-RUNBOOK.md): resserre la suite de la requête à ce client.
+       Sans effet tant que TENANT_RLS n'est pas `enforce`. */
+    narrowToTenant(client.id);
     next();
   } catch (error: any) {
     res.status(500).json({ error: error.message });

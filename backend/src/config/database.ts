@@ -1,5 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { logger } from './logger';
+import { tenantRlsMode } from './tenant-rls';
+import { withTenantRls, reportRlsPosture } from './tenant-rls-extension';
 
 // Neon serverless drops idle connections after ~5 min and its pooler
 // behaves like PgBouncer in transaction mode. We:
@@ -98,7 +100,7 @@ export function dbRetrySnapshot(): { count: number; waitedMs: number; coldStarts
   return { ...dbRetryTally };
 }
 
-const prisma = basePrisma.$extends({
+const retryPrisma = basePrisma.$extends({
   query: {
     async $allOperations({ args, query }: { args: any; query: (args: any) => Promise<any> }) {
       for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
@@ -149,5 +151,13 @@ const prisma = basePrisma.$extends({
     },
   },
 }) as unknown as PrismaClient;
+
+/* RLS Postgres (docs/RLS-RUNBOOK.md): l'extension n'est installée QU'EN
+   `TENANT_RLS=enforce`. Absent ou autre valeur, `prisma` est strictement le
+   client d'avant, sans transaction ajoutée. */
+const prisma: PrismaClient = tenantRlsMode() === 'enforce' ? withTenantRls(retryPrisma) : retryPrisma;
+if (tenantRlsMode() === 'enforce') {
+  setImmediate(() => { void reportRlsPosture(prisma); });
+}
 
 export { prisma, basePrisma };

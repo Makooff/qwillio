@@ -15,6 +15,7 @@ import { errorMiddleware } from './middleware/error.middleware';
 import { resendRawBody } from './middleware/resend.middleware';
 import { createApiLimiter, createVoiceCoreLimiter } from './middleware/rate-limits';
 import { voiceCoreJson } from './middleware/voice-core.middleware';
+import { tenantContextMiddleware } from './config/tenant-rls';
 import { botLoop } from './jobs/bot-loop';
 import { initSocket } from './config/socket';
 
@@ -143,6 +144,10 @@ app.use((req, _res, next) => {
   }
   next();
 });
+
+// ─── Contexte de locataire (RLS, docs/RLS-RUNBOOK.md) ────
+// Simple `next()` tant que TENANT_RLS n'est pas `enforce`.
+app.use(tenantContextMiddleware());
 
 // ─── Routes ──────────────────────────────────────────────
 /* API publique, authentifiée par clé et non par JWT. Montée avant les
