@@ -9,7 +9,7 @@ import {
    qui sert la page depuis la mémoire pendant que l'animation joue. Les deux
    changements sont orthogonaux, on garde les deux. */
 } from '../../components/icons';
-import { fetchLive, peekLive, subscribeLive, subscribeLiveFast } from '../../services/liveData';
+import { fetchLive, peekLive, subscribeLive, subscribeLiveFast, invalidateLive } from '../../services/liveData';
 import SentimentBadge from '../../components/client-dashboard/SentimentBadge';
 import SlideOver from '../../components/client-dashboard/SlideOver';
 import Pagination from '../../components/client-dashboard/Pagination';
@@ -19,6 +19,7 @@ import TransferFunnel from '../../components/client-dashboard/TransferFunnel';
 import RecordingPlayer from '../../components/client-dashboard/RecordingPlayer';
 import { formatDuration, formatDateTime } from '../../utils/format';
 import { downloadServerCsv } from '../../utils/download-csv';
+import CallerErasure from '../../components/client/CallerErasure';
 import PageHeader from '../../components/dashboard/PageHeader';
 import { parseTranscript } from '../../utils/transcript';
 
@@ -771,6 +772,14 @@ export default function ClientCalls() {
                       ))}
                     </div>
                   </div>
+                )}
+
+                {selectedCall.callerNumber && !selectedCall.callerNumber.includes('*') && (
+                  <CallerErasure
+                    key={selectedCall.callerNumber}
+                    number={selectedCall.callerNumber}
+                    onErased={() => { invalidateLive('/my-dashboard/calls'); void fetchCalls(page); }}
+                  />
                 )}
             </div>
           </SlideOver>

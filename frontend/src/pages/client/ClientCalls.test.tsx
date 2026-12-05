@@ -40,6 +40,7 @@ function release(key: string, data: unknown) {
 }
 
 vi.mock('../../services/liveData', () => ({
+  invalidateLive: vi.fn(),
   fetchLive: vi.fn((key: string, opts?: { force?: boolean }) => {
     if (!opts?.force && cache.has(key)) return Promise.resolve(cache.get(key));
     if (cache.has(key)) return Promise.resolve(cache.get(key));
