@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff } from '../../../components/icons';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, ShieldCheck } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useSEO } from '../../../hooks/useSEO';
 import AuthShell, {
@@ -26,17 +26,58 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuthStore();
+  /* Étape 2 de la double authentification: le jeton d'étape rendu par le
+     serveur après le mot de passe (ou Google), puis le code. */
+  const [mfaToken, setMfaToken] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [useRecovery, setUseRecovery] = useState(false);
+
+  const { login, completeMfa } = useAuthStore();
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // Retour après connexion (une invitation à accepter, par exemple). Un
+  // chemin interne seulement: jamais une adresse d'un autre site.
+  const next = params.get('next');
+  const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : null;
+
+  function goHome() {
+    const { user } = useAuthStore.getState();
+    if (safeNext) { navigate(safeNext); return; }
+    navigate(user?.role === 'admin' ? '/admin' : (user?.onboardingCompleted ? '/dashboard' : '/onboard'));
+  }
+
+  async function handleMfa(e: React.FormEvent) {
+    e.preventDefault();
+    if (!mfaToken) return;
+    setError('');
+    setLoading(true);
+    try {
+      await completeMfa(mfaToken, code.trim());
+      goHome();
+    } catch (err: any) {
+      const reason = err?.response?.data?.reason;
+      if (reason === 'mfa_token_invalid') {
+        setMfaToken(null);
+        setCode('');
+      }
+      setError(err?.response?.data?.error || 'Code incorrect.');
+    } finally {
+      setLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      await login(email.trim(), password);
-      const { user } = useAuthStore.getState();
-      navigate(user?.role === 'admin' ? '/admin' : (user?.onboardingCompleted ? '/dashboard' : '/onboard'));
+      const outcome = await login(email.trim(), password);
+      if (outcome.mfaRequired) {
+        setMfaToken(outcome.mfaToken);
+        setPassword('');
+        return;
+      }
+      goHome();
     } catch (err: any) {
       if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
         setError('Le serveur met du temps à répondre. Veuillez réessayer dans quelques secondes.');
@@ -47,6 +88,56 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
+  }
+
+  if (mfaToken) {
+    return (
+      <AuthShell
+        title="Vérification en deux étapes"
+        subtitle={useRecovery
+          ? 'Saisissez un de vos codes de secours. Chaque code ne sert qu’une fois.'
+          : 'Saisissez le code à six chiffres affiché par votre application d’authentification.'}
+      >
+        <div className="flex flex-col gap-6">
+          {error && (
+            <div className={AUTH_ALERT} role="alert">
+              {error}
+            </div>
+          )}
+          <form onSubmit={handleMfa} className="space-y-5">
+            <div>
+              <label htmlFor="login-mfa-code" className={AUTH_LABEL}>
+                {useRecovery ? 'Code de secours' : 'Code de vérification'}
+              </label>
+              <input
+                id="login-mfa-code"
+                name="code"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder={useRecovery ? 'XXXXX-XXXXX' : '123456'}
+                inputMode={useRecovery ? 'text' : 'numeric'}
+                autoComplete="one-time-code"
+                autoFocus
+                required
+                className={`${AUTH_FIELD} tracking-[0.2em]`}
+              />
+            </div>
+            <button type="submit" disabled={loading || !code.trim()} className={AUTH_SUBMIT}>
+              {loading ? 'Vérification…' : 'Valider'}
+              {!loading && <ShieldCheck size={16} aria-hidden="true" />}
+            </button>
+          </form>
+          <div className="flex items-center justify-between gap-4 text-[13px]">
+            <button type="button" className={AUTH_LINK} onClick={() => { setUseRecovery(!useRecovery); setCode(''); setError(''); }}>
+              {useRecovery ? 'Utiliser l’application' : 'Utiliser un code de secours'}
+            </button>
+            <button type="button" className={AUTH_LINK} onClick={() => { setMfaToken(null); setCode(''); setError(''); }}>
+              Retour
+            </button>
+          </div>
+        </div>
+      </AuthShell>
+    );
   }
 
   return (
@@ -133,7 +224,7 @@ export default function Login() {
 
         <AuthDivider label="ou" />
 
-        <GoogleAuthV2 mode="login" onError={setError} disabled={loading} />
+        <GoogleAuthV2 mode="login" onError={setError} disabled={loading} onMfaRequired={setMfaToken} />
       </div>
     </AuthShell>
   );
