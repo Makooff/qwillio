@@ -6,6 +6,7 @@ import { BLOG_ARTICLES } from '../../content/blogArticles';
 import PublicShell from '../../components/v2/PublicShell';
 import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
 import RevealV2 from '../../components/v2/RevealV2';
+import { pick } from '../../lib/locale';
 
 /* Blog V2 « Papier & Signal », voir DA/v2-direction.md.
    Liste éditoriale hairline au lieu de la grille de cards sombres de la V1.
@@ -28,6 +29,7 @@ const SEO_ARTICLES = BLOG_ARTICLES.map((a) => ({
 export default function Blog() {
   const { lang } = useLang();
   const isFr = lang !== 'en';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
 
   /* Seule page publique qui n'avait pas de SEO: pas de titre propre, pas de
      description, pas de canonique, donc invisible là où le blog sert. */
@@ -35,14 +37,12 @@ export default function Blog() {
     // `useSEO` ajoute lui-même « – Qwillio »: le porter ici donnerait
     // « Blog · Qwillio – Qwillio » dans l'onglet.
     title: 'Blog',
-    description: isFr
-      ? "Articles et guides sur la réceptionniste IA: appels manqués, prise de rendez-vous, RGPD, coûts réels."
-      : 'Articles and guides on AI receptionists: missed calls, appointment booking, GDPR, real costs.',
+    description: tr("Articles et guides sur la réceptionniste IA: appels manqués, prise de rendez-vous, RGPD, coûts réels.", 'Articles and guides on AI receptionists: missed calls, appointment booking, GDPR, real costs.', "Artikels en gidsen over AI-receptionisten: gemiste oproepen, afspraken, AVG, echte kosten. Onze artikels zijn voorlopig in het Frans en het Engels geschreven."),
     canonical: 'https://qwillio.com/blog',
   });
 
   const formatDate = (iso: string) => {
-    return new Date(iso).toLocaleDateString(isFr ? 'fr-FR' : 'en-US', {
+    return new Date(iso).toLocaleDateString(tr('fr-FR', 'en-US', 'nl-BE'), {
       month: 'short', day: 'numeric', year: 'numeric',
     });
   };
@@ -50,29 +50,31 @@ export default function Blog() {
   return (
     <PublicShell>
       {/* Hero éditorial asymétrique */}
-      <Section aria-label={isFr ? 'Blog Qwillio' : 'Qwillio Blog'} className="relative !pt-16 md:!pt-24">
+      <Section aria-label={tr('Blog Qwillio', 'Qwillio Blog', 'Blog Qwillio')} className="relative !pt-16 md:!pt-24">
         <Container className="grid lg:grid-cols-[1.3fr_1fr] gap-10 lg:gap-20 items-end">
           <RevealV2>
             <Eyebrow tone="indigo" className="mb-6">
               Blog
             </Eyebrow>
             <Display>
-              {isFr ? (
+              {tr(
                 <>
                   Actualités &amp; <SerifWord>ressources</SerifWord>
                 </>
-              ) : (
+              ,
                 <>
                   News &amp; <SerifWord>resources</SerifWord>
                 </>
-              )}
+              ,
+<>
+                  Nieuws en <SerifWord>bronnen</SerifWord>
+                </>,
+)}
             </Display>
           </RevealV2>
           <RevealV2 index={1}>
             <Lead className="max-w-[420px] q2-body-text lg:pb-3">
-              {isFr
-                ? 'Articles, guides et mises à jour produit sur la réceptionniste IA.'
-                : 'Articles, guides, and product updates about AI receptionists.'}
+              {tr('Articles, guides et mises à jour produit sur la réceptionniste IA.', 'Articles, guides, and product updates about AI receptionists.', 'Artikels, gidsen en productnieuws over AI-receptionisten. De artikels zelf zijn voorlopig in het Frans.')}
             </Lead>
           </RevealV2>
         </Container>
