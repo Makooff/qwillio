@@ -2361,7 +2361,16 @@ export class ClientDashboardController {
   // PUT /my-dashboard/profile
   async updateProfile(req: any, res: Response) {
     try {
-      const { name, timezone } = req.body;
+      const { name, timezone, language } = req.body;
+      /* La langue de l'interface est celle de la PERSONNE (User.language),
+         pas celle de l'agent: un membre flamand d'une équipe francophone lit
+         le portail et ses e-mails de compte en néerlandais sans changer la
+         langue dans laquelle la réceptionniste décroche. */
+      if (language !== undefined) {
+        if (language !== 'fr' && language !== 'nl' && language !== 'en') return res.status(400).json({ error: 'Langue inconnue' });
+        await prisma.user.update({ where: { id: req.userId }, data: { language } });
+        if (name === undefined && timezone === undefined) return res.json({ success: true, language });
+      }
       /* `timezone` seul est permis: c'est ce que la page Sécurité envoie. */
       if (timezone !== undefined) {
         if (req.memberRole === 'member') return res.status(403).json({ error: 'Réservé au propriétaire du compte ou à un administrateur.' });
