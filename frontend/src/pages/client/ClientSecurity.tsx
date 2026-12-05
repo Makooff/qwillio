@@ -7,6 +7,7 @@ import {
 } from '../../components/icons';
 import { useAuthStore } from '../../stores/authStore';
 import api from '../../services/api';
+import { pt, portalStrings, usePortalT, type PortalKey, type PortalLang } from '../../locales/portal';
 
 /* Sécurité du compte: double authentification, sessions, fuseau horaire et
    journal d'activité. Même langage visuel que Compte (ClientAccount.tsx). */
@@ -51,8 +52,9 @@ export const AUDIT_LABELS: Record<string, string> = {
   'team.member_role_changed': 'Rôle modifié',
 };
 
-export function auditLabel(action: string): string {
-  return AUDIT_LABELS[action] ?? action;
+export function auditLabel(action: string, lang: PortalLang = 'fr'): string {
+  const key = `audit.${action}`;
+  return key in portalStrings ? pt(key as PortalKey, lang) : AUDIT_LABELS[action] ?? action;
 }
 
 /** Fuseaux proposés. Celui déjà enregistré est ajouté s'il n'y figure pas. */
@@ -85,11 +87,11 @@ function errMsg(err: any, fallback: string): string {
 }
 
 function RecoveryCodes({ codes, onDone, onCopy }: { codes: string[]; onDone: () => void; onCopy: () => void }) {
+  const { t } = usePortalT();
   return (
     <div className="space-y-3">
       <p className="text-[12.5px] leading-relaxed" style={{ color: C.textSec }}>
-        Conservez ces codes en lieu sûr. Chacun permet une connexion si vous n’avez plus votre téléphone.
-        Ils ne seront plus affichés.
+        {t('sec.recovery.intro')}
       </p>
       <ul className="grid grid-cols-2 gap-2 font-mono text-[13px]" style={{ color: C.text }}>
         {codes.map((c) => (
@@ -98,10 +100,10 @@ function RecoveryCodes({ codes, onDone, onCopy }: { codes: string[]; onDone: () 
       </ul>
       <div className="flex gap-2">
         <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.text }} onClick={onCopy}>
-          <span className="inline-flex items-center gap-1.5"><Copy size={13} aria-hidden="true" /> Copier</span>
+          <span className="inline-flex items-center gap-1.5"><Copy size={13} aria-hidden="true" /> {t('sec.copy')}</span>
         </button>
         <button type="button" className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }} onClick={onDone}>
-          J’ai noté mes codes
+          {t('sec.recovery.done')}
         </button>
       </div>
     </div>
@@ -109,6 +111,7 @@ function RecoveryCodes({ codes, onDone, onCopy }: { codes: string[]; onDone: () 
 }
 
 export default function ClientSecurity() {
+  const { t, lang, locale } = usePortalT();
   const { toasts, add: addToast, remove: removeToast } = useToast();
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
@@ -129,9 +132,9 @@ export default function ClientSecurity() {
       const { data } = await api.get('/auth/mfa');
       setMfa(data);
     } catch {
-      addToast('Impossible de lire l’état de la double authentification', 'error');
+      addToast(t('sec.err.mfaState'), 'error');
     }
-  }, [addToast]);
+  }, [addToast, t]);
 
   // ── Fuseau ──
   const [timezone, setTimezone] = useState<string>('');
@@ -173,7 +176,7 @@ export default function ClientSecurity() {
       setSetup(data);
       setCode('');
     } catch (err) {
-      addToast(errMsg(err, 'Réglage impossible pour le moment'), 'error');
+      addToast(errMsg(err, t('sec.err.setup')), 'error');
     } finally { setBusy(false); }
   }
 
@@ -185,10 +188,10 @@ export default function ClientSecurity() {
       setSetup(null);
       setCode('');
       setCodes(data.recoveryCodes ?? []);
-      addToast('Double authentification activée', 'success');
+      addToast(t('sec.toast.enabled'), 'success');
       void loadMfa();
     } catch (err) {
-      addToast(errMsg(err, 'Code incorrect'), 'error');
+      addToast(errMsg(err, t('sec.err.badCode')), 'error');
     } finally { setBusy(false); }
   }
 
@@ -198,10 +201,10 @@ export default function ClientSecurity() {
     try {
       await api.post('/auth/mfa/disable', { password, code: code.trim() });
       setMode('idle'); setCode(''); setPassword('');
-      addToast('Double authentification désactivée', 'success');
+      addToast(t('sec.toast.disabled'), 'success');
       void loadMfa();
     } catch (err) {
-      addToast(errMsg(err, 'Désactivation impossible'), 'error');
+      addToast(errMsg(err, t('sec.err.disable')), 'error');
     } finally { setBusy(false); }
   }
 
@@ -214,7 +217,7 @@ export default function ClientSecurity() {
       setCodes(data.recoveryCodes ?? []);
       void loadMfa();
     } catch (err) {
-      addToast(errMsg(err, 'Génération impossible'), 'error');
+      addToast(errMsg(err, t('sec.err.generate')), 'error');
     } finally { setBusy(false); }
   }
 
@@ -222,20 +225,20 @@ export default function ClientSecurity() {
     if (!codes) return;
     try {
       await navigator.clipboard.writeText(codes.join('\n'));
-      addToast('Codes copiés', 'success');
+      addToast(t('sec.toast.codesCopied'), 'success');
     } catch {
-      addToast('Copie impossible: notez les codes à la main', 'error');
+      addToast(t('sec.err.copy'), 'error');
     }
   }
 
   async function logoutAll() {
-    if (!window.confirm('Déconnecter toutes vos sessions, y compris celle-ci ?')) return;
+    if (!window.confirm(t('sec.confirm.logoutAll'))) return;
     try {
       await api.post('/auth/logout-all');
       logout();
       navigate('/login');
     } catch (err) {
-      addToast(errMsg(err, 'Déconnexion impossible pour le moment'), 'error');
+      addToast(errMsg(err, t('sec.err.logoutAll')), 'error');
     }
   }
 
@@ -243,9 +246,9 @@ export default function ClientSecurity() {
     try {
       await api.put('/my-dashboard/profile', { timezone });
       setSavedTimezone(timezone);
-      addToast('Fuseau horaire enregistré', 'success');
+      addToast(t('sec.toast.tzSaved'), 'success');
     } catch (err) {
-      addToast(errMsg(err, 'Enregistrement impossible'), 'error');
+      addToast(errMsg(err, t('sec.err.save')), 'error');
     }
   }
 
@@ -254,45 +257,45 @@ export default function ClientSecurity() {
   return (
     <div className="max-w-[720px] space-y-6">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>Sécurité</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('sec.title')}</h1>
         <p className="text-[13px] mt-1" style={{ color: C.textSec }}>
-          Protégez l’accès à votre compte et suivez ce qui s’y passe.
+          {t('sec.subtitle')}
         </p>
       </div>
 
       {/* Mot de passe: le formulaire vit dans Compte, on n'en garde pas deux. */}
       <section>
-        <SectionHead title="Mot de passe" />
+        <SectionHead title={t('sec.password')} />
         <Card>
           <Link to="/dashboard/account" className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.02]">
             <Lock size={16} style={{ color: C.textSec }} aria-hidden="true" />
-            <span className="flex-1 text-[13px]" style={{ color: C.text }}>Modifier votre mot de passe dans Compte</span>
+            <span className="flex-1 text-[13px]" style={{ color: C.text }}>{t('sec.passwordLink')}</span>
             <ChevronRight size={14} style={{ color: C.textTer }} aria-hidden="true" />
           </Link>
         </Card>
       </section>
 
       <section>
-        <SectionHead title="Double authentification" />
+        <SectionHead title={t('sec.mfa')} />
         <Card>
           <div className="px-5 py-5 space-y-4">
             {codes ? (
               <RecoveryCodes codes={codes} onCopy={copyCodes} onDone={() => setCodes(null)} />
             ) : !mfa ? (
-              <p className="text-[13px]" style={{ color: C.textTer }}>Chargement…</p>
+              <p className="text-[13px]" style={{ color: C.textTer }}>{t('sec.loading')}</p>
             ) : mfa.enabled ? (
               <>
                 <div className="flex items-start gap-3">
                   <ShieldCheck size={18} style={{ color: C.ok }} aria-hidden="true" />
                   <div className="flex-1">
-                    <p className="text-[13.5px] font-medium" style={{ color: C.text }}>Activée</p>
+                    <p className="text-[13.5px] font-medium" style={{ color: C.text }}>{t('sec.on')}</p>
                     <p className="text-[12.5px] mt-0.5" style={{ color: C.textSec }}>
-                      Un code de votre application est demandé à chaque connexion.
-                      {' '}{mfa.recoveryCodesLeft} code{mfa.recoveryCodesLeft > 1 ? 's' : ''} de secours restant{mfa.recoveryCodesLeft > 1 ? 's' : ''}.
+                      {t('sec.onHint')}
+                      {' '}{t(mfa.recoveryCodesLeft === 1 ? 'sec.codesLeft.one' : 'sec.codesLeft.many', { n: mfa.recoveryCodesLeft })}
                     </p>
                     {mfa.recoveryCodesLeft <= 2 && (
                       <p className="text-[12.5px] mt-2 inline-flex items-center gap-1.5" style={{ color: C.bad }}>
-                        <AlertTriangle size={13} aria-hidden="true" /> Régénérez vos codes de secours.
+                        <AlertTriangle size={13} aria-hidden="true" /> {t('sec.regenWarn')}
                       </p>
                     )}
                   </div>
@@ -300,32 +303,32 @@ export default function ClientSecurity() {
                 {mode === 'idle' ? (
                   <div className="flex flex-wrap gap-2">
                     <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.text }} onClick={() => { setMode('regenerate'); setCode(''); }}>
-                      Nouveaux codes de secours
+                      {t('sec.newCodes')}
                     </button>
                     <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.bad }} onClick={() => { setMode('disable'); setCode(''); setPassword(''); }}>
-                      Désactiver
+                      {t('sec.disable')}
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={mode === 'disable' ? disable : regenerate} className="space-y-3">
                     {mode === 'disable' && mfa.hasPassword && (
                       <div>
-                        <label htmlFor="mfa-disable-password" className="block text-[12px] mb-1.5" style={{ color: C.textSec }}>Mot de passe</label>
+                        <label htmlFor="mfa-disable-password" className="block text-[12px] mb-1.5" style={{ color: C.textSec }}>{t('sec.password')}</label>
                         <input id="mfa-disable-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} style={{ borderColor: C.border }} required />
                       </div>
                     )}
                     <div>
                       <label htmlFor="mfa-action-code" className="block text-[12px] mb-1.5" style={{ color: C.textSec }}>
-                        {mode === 'disable' ? 'Code de l’application ou code de secours' : 'Code de l’application'}
+                        {mode === 'disable' ? t('sec.appOrRecovery') : t('sec.appCode')}
                       </label>
                       <input id="mfa-action-code" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" className={inputCls} style={{ borderColor: C.border }} required />
                     </div>
                     <div className="flex gap-2">
                       <button type="submit" disabled={busy || !code.trim()} className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }}>
-                        {mode === 'disable' ? 'Désactiver' : 'Générer'}
+                        {mode === 'disable' ? t('sec.disable') : t('sec.generate')}
                       </button>
                       <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => setMode('idle')}>
-                        Annuler
+                        {t('sec.cancel')}
                       </button>
                     </div>
                   </form>
@@ -335,10 +338,9 @@ export default function ClientSecurity() {
               <form onSubmit={enable} className="space-y-4">
                 <ol className="space-y-2 text-[12.5px] leading-relaxed list-decimal pl-4" style={{ color: C.textSec }}>
                   <li>
-                    Ouvrez votre application d’authentification (Google Authenticator, 1Password, Authy…) et ajoutez un compte
-                    avec cette clé, ou <a href={setup.otpauthUri} className="underline" style={{ color: C.text }}>ouvrez ce lien</a> depuis votre téléphone.
+                    {t('sec.setup.step1a')} <a href={setup.otpauthUri} className="underline" style={{ color: C.text }}>{t('sec.setup.step1link')}</a> {t('sec.setup.step1b')}
                   </li>
-                  <li>Saisissez le code à six chiffres qu’elle affiche.</li>
+                  <li>{t('sec.setup.step2')}</li>
                 </ol>
                 <div className="flex items-center gap-2">
                   <code className="flex-1 px-3 py-2 rounded-lg border font-mono text-[13px] break-all" style={{ borderColor: C.border, color: C.text }}>
@@ -346,33 +348,33 @@ export default function ClientSecurity() {
                   </code>
                   <button
                     type="button"
-                    aria-label="Copier la clé"
+                    aria-label={t('sec.copyKey')}
                     className="h-9 w-9 inline-flex items-center justify-center rounded-full border transition-colors hover:bg-white/[0.04]"
                     style={{ borderColor: C.border, color: C.textSec }}
-                    onClick={() => navigator.clipboard?.writeText(setup.secret).then(() => addToast('Clé copiée', 'success')).catch(() => undefined)}
+                    onClick={() => navigator.clipboard?.writeText(setup.secret).then(() => addToast(t('sec.toast.keyCopied'), 'success')).catch(() => undefined)}
                   >
                     <Copy size={14} aria-hidden="true" />
                   </button>
                 </div>
                 <div>
-                  <label htmlFor="mfa-enable-code" className="block text-[12px] mb-1.5" style={{ color: C.textSec }}>Code de vérification</label>
+                  <label htmlFor="mfa-enable-code" className="block text-[12px] mb-1.5" style={{ color: C.textSec }}>{t('sec.verifyCode')}</label>
                   <input id="mfa-enable-code" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" className={inputCls} style={{ borderColor: C.border }} required />
                 </div>
                 <div className="flex gap-2">
-                  <button type="submit" disabled={busy || !code.trim()} className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }}>Activer</button>
-                  <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => setSetup(null)}>Annuler</button>
+                  <button type="submit" disabled={busy || !code.trim()} className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }}>{t('sec.enable')}</button>
+                  <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => setSetup(null)}>{t('sec.cancel')}</button>
                 </div>
               </form>
             ) : (
               <div className="flex items-start gap-3">
                 <KeyRound size={18} style={{ color: C.textSec }} aria-hidden="true" />
                 <div className="flex-1">
-                  <p className="text-[13.5px] font-medium" style={{ color: C.text }}>Désactivée</p>
+                  <p className="text-[13.5px] font-medium" style={{ color: C.text }}>{t('sec.off')}</p>
                   <p className="text-[12.5px] mt-0.5 mb-3" style={{ color: C.textSec }}>
-                    Ajoutez un code à six chiffres, généré par votre téléphone, en plus du mot de passe.
+                    {t('sec.offHint')}
                   </p>
                   <button type="button" disabled={busy} className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }} onClick={startSetup}>
-                    Activer la double authentification
+                    {t('sec.enableMfa')}
                   </button>
                 </div>
               </div>
@@ -382,15 +384,15 @@ export default function ClientSecurity() {
       </section>
 
       <section>
-        <SectionHead title="Sessions" />
+        <SectionHead title={t('sec.sessions')} />
         <Card>
           <div className="px-5 py-4 flex items-center gap-3">
             <LogOut size={16} style={{ color: C.textSec }} aria-hidden="true" />
             <p className="flex-1 text-[12.5px]" style={{ color: C.textSec }}>
-              Un appareil perdu ou partagé ? Déconnectez toutes les sessions ouvertes, celle-ci comprise.
+              {t('sec.sessionsHint')}
             </p>
             <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.text }} onClick={logoutAll}>
-              Tout déconnecter
+              {t('sec.logoutAll')}
             </button>
           </div>
         </Card>
@@ -398,20 +400,20 @@ export default function ClientSecurity() {
 
       {canManage && (
         <section>
-          <SectionHead title="Fuseau horaire" />
+          <SectionHead title={t('sec.timezone')} />
           <Card>
             <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
               <Clock size={16} style={{ color: C.textSec }} aria-hidden="true" className="hidden sm:block" />
-              <label htmlFor="client-timezone" className="sr-only">Fuseau horaire</label>
+              <label htmlFor="client-timezone" className="sr-only">{t('sec.timezone')}</label>
               <select id="client-timezone" value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputCls} style={{ borderColor: C.border }}>
                 {tzOptions.map((tz) => <option key={tz} value={tz}>{tz.replace('_', ' ')}</option>)}
               </select>
               <button type="button" disabled={!timezone || timezone === savedTimezone} className={`${primaryBtn} shrink-0`} style={{ background: C.text, color: '#0B0B0D' }} onClick={saveTimezone}>
-                Enregistrer
+                {t('sec.save')}
               </button>
             </div>
             <p className="px-5 pb-4 text-[12px]" style={{ color: C.textTer }}>
-              Utilisé pour les horaires d’ouverture et les rendez-vous pris par votre réceptionniste.
+              {t('sec.tzHint')}
             </p>
           </Card>
         </section>
@@ -419,20 +421,20 @@ export default function ClientSecurity() {
 
       {canManage && (
         <section>
-          <SectionHead title="Journal d’activité" />
+          <SectionHead title={t('sec.log')} />
           <Card>
             {logError ? (
-              <p className="px-5 py-4 text-[12.5px]" style={{ color: C.textTer }}>Le journal n’a pas pu être chargé.</p>
+              <p className="px-5 py-4 text-[12.5px]" style={{ color: C.textTer }}>{t('sec.logError')}</p>
             ) : entries.length === 0 ? (
-              <p className="px-5 py-4 text-[12.5px]" style={{ color: C.textTer }}>Aucune activité enregistrée pour le moment.</p>
+              <p className="px-5 py-4 text-[12.5px]" style={{ color: C.textTer }}>{t('sec.logEmpty')}</p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-[12.5px]">
                   <thead>
                     <tr style={{ color: C.textTer }}>
-                      <th className="text-left font-medium px-5 py-2.5">Action</th>
-                      <th className="text-left font-medium px-3 py-2.5">Par</th>
-                      <th className="text-left font-medium px-3 py-2.5">Date</th>
+                      <th className="text-left font-medium px-5 py-2.5">{t('sec.col.action')}</th>
+                      <th className="text-left font-medium px-3 py-2.5">{t('sec.col.by')}</th>
+                      <th className="text-left font-medium px-3 py-2.5">{t('sec.col.date')}</th>
                       <th className="text-left font-medium px-5 py-2.5">IP</th>
                     </tr>
                   </thead>
@@ -440,12 +442,12 @@ export default function ClientSecurity() {
                     {entries.map((e) => (
                       <tr key={e.id} className="border-t" style={{ borderColor: C.border }}>
                         <td className="px-5 py-2.5" style={{ color: C.text }}>
-                          {auditLabel(e.action)}
+                          {auditLabel(e.action, lang)}
                           {e.target && <span style={{ color: C.textTer }}> · {e.target}</span>}
                         </td>
-                        <td className="px-3 py-2.5" style={{ color: C.textSec }}>{e.actor?.name || e.actor?.email || 'Inconnu'}</td>
+                        <td className="px-3 py-2.5" style={{ color: C.textSec }}>{e.actor?.name || e.actor?.email || t('sec.unknown')}</td>
                         <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: C.textSec }}>
-                          {new Date(e.createdAt).toLocaleString('fr-BE', { dateStyle: 'short', timeStyle: 'short' })}
+                          {new Date(e.createdAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })}
                         </td>
                         <td className="px-5 py-2.5 font-mono" style={{ color: C.textTer }}>{e.ip || ''}</td>
                       </tr>
@@ -456,9 +458,9 @@ export default function ClientSecurity() {
             )}
             {pages > 1 && (
               <div className="flex items-center justify-between px-5 py-3 border-t text-[12px]" style={{ borderColor: C.border, color: C.textSec }}>
-                <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="disabled:opacity-40">Précédent</button>
-                <span>Page {page} sur {pages}</span>
-                <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)} className="disabled:opacity-40">Suivant</button>
+                <button type="button" disabled={page <= 1} onClick={() => setPage(page - 1)} className="disabled:opacity-40">{t('sec.prev')}</button>
+                <span>{t('sec.pageOf', { page, pages })}</span>
+                <button type="button" disabled={page >= pages} onClick={() => setPage(page + 1)} className="disabled:opacity-40">{t('sec.next')}</button>
               </div>
             )}
           </Card>
