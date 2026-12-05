@@ -6,7 +6,22 @@
     {
       "source": "/(.*)",
       "destination": "https://qwillio.com/$1",
-      "has": [{ "type": "host", "value": "www.qwillio.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.qwillio.com"
+        }
+      ],
+      "permanent": true
+    },
+    {
+      "source": "/demo.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/demo-marie.html",
+      "destination": "/",
       "permanent": true
     }
   ],
@@ -14,38 +29,45 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" }
-      ]
-    },
-    {
-      "source": "/privacy",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
-      ]
-    },
-    {
-      "source": "/gdpr",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
-      ]
-    },
-    {
-      "source": "/terms",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://qwillio-eu.onrender.com/api/$1" },
-    { "source": "/demo.html", "destination": "/demo.html" },
-    { "source": "/demo-marie.html", "destination": "/demo-marie.html" },
-    { "source": "/onboarding.html", "destination": "/onboarding.html" },
-    { "source": "/client-portal.html", "destination": "/client-portal.html" },
-    { "source": "/assets/(.*)", "destination": "/assets/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "https://qwillio-eu.onrender.com/api/$1"
+    },
+    {
+      "source": "/onboarding.html",
+      "destination": "/onboarding.html"
+    },
+    {
+      "source": "/client-portal.html",
+      "destination": "/client-portal.html"
+    },
+    {
+      "source": "/assets/(.*)",
+      "destination": "/assets/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }

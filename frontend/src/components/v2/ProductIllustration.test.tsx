@@ -44,7 +44,7 @@ describe('ProductIllustration', () => {
   it('shows an instruction and changed setting, not a generic launch checklist', () => {
     const { container } = render(<ProductIllustration kind="setup" isFr />);
     expect(screen.getByText('Votre consigne')).toBeInTheDocument();
-    expect(screen.getByText('09:00 — 13:00')).toBeInTheDocument();
+    expect(screen.getByText('09:00 – 13:00')).toBeInTheDocument();
     expect(container.querySelector('.pi-setup__item')).toBeNull();
   });
   it('couvre les dix genres attendus', () => {

@@ -6,6 +6,7 @@ import { ArrowLeft } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useLang } from '../../../stores/langStore';
 import NavV2 from '../../../components/v2/NavV2';
+import CookieConsent from '../../../components/v2/CookieConsent';
 import RevealV2 from '../../../components/v2/RevealV2';
 
 /* Accès clients V2 « Papier & Signal », registre CLAIR (DA/v2-direction.md).
@@ -158,6 +159,7 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
        cinq colonnes de liens invite à partir ailleurs. */
     <div className="min-h-dvh bg-q2-canvas font-outfit text-q2-ink flex flex-col">
       <NavV2 />
+      <CookieConsent />
 
       <main className="flex-1 flex flex-col items-center justify-start sm:justify-center px-6 pb-16 pt-20 sm:pt-24">
         <div className={`w-full ${wide ? 'max-w-[560px]' : 'max-w-[400px]'}`}>

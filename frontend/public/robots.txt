@@ -1,14 +1,12 @@
-# Qwillio — robots.txt
+# Qwillio robots.txt
 # Canonical host: https://qwillio.com
 
-# Default policy — all crawlers welcome to index public pages
+# Default policy: all crawlers welcome to index public pages
 User-agent: *
 Allow: /
 
-# Block legal pages from indexing (prioritize product pages in sitelinks)
-Disallow: /privacy
-Disallow: /gdpr
-Disallow: /terms
+# Legal and trust pages are indexable on purpose: a prospect searching
+# "Qwillio RGPD" must find the policy.
 
 # Block authenticated / private routes
 Disallow: /dashboard
@@ -27,7 +25,7 @@ Disallow: /client/
 Disallow: /api/
 
 # ────────────────────────────────────────────────────────────────
-# AI / LLM crawlers — explicitly allowed so Qwillio surfaces in
+# AI / LLM crawlers: explicitly allowed so Qwillio surfaces in
 # generative search, chat assistants, and AI answer engines.
 # ────────────────────────────────────────────────────────────────
 
