@@ -148,7 +148,10 @@ export default function VoiceCloner({
     recorderRef.current = null;
   };
 
+  /* Le clone ne se refait pas sans réenregistrer: la suppression se confirme. */
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const remove = async () => {
+    setConfirmRemove(false);
     setBusy(true);
     try {
       await api.delete('/my-dashboard/voice-clone');
@@ -172,14 +175,29 @@ export default function VoiceCloner({
           </div>
           <button
             type="button"
-            onClick={remove}
-            disabled={busy}
+            onClick={() => setConfirmRemove(true)}
+            disabled={busy || confirmRemove}
             className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-1.5 text-[12px] text-[#9A9AA5] transition-colors hover:text-[#e7bafd] disabled:opacity-50 active:scale-[0.97]"
           >
             {busy ? <Loader2 size={13} /> : <Trash2 size={13} />}
             Supprimer
           </button>
         </div>
+        {confirmRemove && (
+          <div role="alertdialog" aria-label="Supprimer la voix clonée" className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-red-500/[0.06] px-3 py-2.5">
+            <p className="flex-1 text-[12px] text-[#E8E8F0]">
+              Supprimer votre voix clonée ? Vos appels reprendront la voix du personnage, et il faudra réenregistrer pour la retrouver.
+            </p>
+            <button type="button" onClick={() => { void remove(); }}
+              className="rounded-lg bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white active:scale-[0.97] transition-colors">
+              Supprimer
+            </button>
+            <button type="button" onClick={() => setConfirmRemove(false)}
+              className="rounded-lg px-2.5 py-1.5 text-[12px] text-[#9A9AA5] hover:text-[#E8E8F0] transition-colors">
+              Annuler
+            </button>
+          </div>
+        )}
         {error && <p role="status" className="mt-2 text-[11px] text-[#f0a0a0]">{error}</p>}
       </div>
     );
