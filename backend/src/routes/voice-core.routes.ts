@@ -29,6 +29,7 @@ import {
 } from '../services/voice/voice-completion-inbox.service';
 import { deadCallWatchService, isSilentCall } from '../services/voice/dead-call-watch.service';
 import { workerHeartbeatService } from '../services/voice/worker-heartbeat.service';
+import { coreCallCost } from '../config/core-economics';
 
 /**
  * Le pont vers `qwillio-voice-core` — /api/voice-core/*
@@ -532,7 +533,16 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
   await persistCompletedVoiceMetadata(
     prisma, salle, clientId,
     debutReel && !Number.isNaN(debutReel.getTime()) ? debutReel : null,
-    { brain: brain ?? null, trunkNumber: trunkNumber ?? null, latency: latency ?? null },
+    {
+      brain: brain ?? null, trunkNumber: trunkNumber ?? null, latency: latency ?? null,
+      /* L'USAGE RÉEL et son coût, à côté des latences. Le coût est calculé
+         ICI, au moment de l'écriture, avec les tarifs sourcés de
+         `core-economics.ts` ; un tarif inconnu laisse `totalUsd` à null et
+         nomme le poste, il n'est jamais estimé. Absent : la clé n'est pas
+         écrite, un ancien worker ne laisse pas un « usage vide » qui se lirait
+         comme un appel gratuit. */
+      ...(payload.usage ? { usage: { ...payload.usage, cost: coreCallCost(payload.usage) } } : {}),
+    },
   );
 
   /* LA MÉMOIRE DE L'APPELANT, écrite à la fin de CHAQUE appel. Jamais
@@ -591,7 +601,7 @@ export function assurerRepriseInbox(): void {
  */
 router.post('/calls', voiceCoreIdempotency, async (req, res) => {
   const { room, caller, trunkNumber, clientId, brain, startedAt, durationSeconds, latency, transcript,
-          twilioCallSid } = req.body || {};
+          twilioCallSid, usage } = req.body || {};
 
   if (typeof room !== 'string' || !room.trim() || typeof clientId !== 'string' || !clientId.trim()) {
     return res.status(400).json({ error: 'missing_room_or_client' });
@@ -607,6 +617,7 @@ router.post('/calls', voiceCoreIdempotency, async (req, res) => {
       room: salle,
       clientId: String(clientId),
       caller, trunkNumber, brain, startedAt, durationSeconds, latency, transcript, twilioCallSid,
+      ...(usage !== undefined ? { usage } : {}),
     } as VoiceCompletionPayload);
     assurerRepriseInbox();
   } catch (error) {

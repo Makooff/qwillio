@@ -228,3 +228,31 @@ describe('POST /api/voice-core/calls/transcript : la salle doit venir de /calls/
     expect(store.ajouter).toHaveBeenCalledWith('r1', 'user', 'allo');
   });
 });
+
+describe("l'usage de fin d'appel", () => {
+  it('est persisté dans metadata.usage avec son coût, tarif inconnu laissé à null', async () => {
+    const { persistCompletedVoiceMetadata } = await import('../../services/voice/voice-core-metadata');
+    const app = await buildApp();
+    const res = await request(app).post('/api/voice-core/calls').set('x-api-key', 'test-key')
+      .send({ room: 'room-usage', clientId: 'c1', transcript: 'APPELANT: allo', durationSeconds: 60,
+        usage: { llmInputTokens: 1000, llmOutputTokens: 50, ttsChars: 300, bidon: 1,
+          models: { llm: 'gpt-4.1-mini-2025-04-14', tts: 'sonic-2' } } });
+    expect(res.status).toBe(202);
+    await vi.waitFor(() => expect(persistCompletedVoiceMetadata).toHaveBeenCalled());
+    const facts = (persistCompletedVoiceMetadata as any).mock.calls.at(-1)[4];
+    expect(facts.usage).toMatchObject({ llmInputTokens: 1000, ttsChars: 300 });
+    expect(facts.usage.bidon).toBeUndefined();
+    expect(facts.usage.cost.totalUsd).toBeNull();
+    expect(facts.usage.cost.unknown).toEqual(['tts:sonic-2']);
+    expect(facts.usage.cost.llmUsd).toBeGreaterThan(0);
+  });
+
+  it("sans usage, aucune clé n'est écrite", async () => {
+    const { persistCompletedVoiceMetadata } = await import('../../services/voice/voice-core-metadata');
+    const app = await buildApp();
+    await request(app).post('/api/voice-core/calls').set('x-api-key', 'test-key')
+      .send({ room: 'room-sans-usage', clientId: 'c1', transcript: 'APPELANT: allo', durationSeconds: 5 });
+    await vi.waitFor(() => expect(persistCompletedVoiceMetadata).toHaveBeenCalled());
+    expect('usage' in (persistCompletedVoiceMetadata as any).mock.calls.at(-1)[4]).toBe(false);
+  });
+});

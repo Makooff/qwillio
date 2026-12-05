@@ -52,6 +52,45 @@ export interface VoiceCompletionPayload {
   latency?: VoiceCompletionLatency;
   transcript?: string;
   twilioCallSid?: string;
+  /** Usage réel de l'appel (contrat : docs/VOICE-CORE-CONTRACT.md). */
+  usage?: VoiceCompletionUsage;
+}
+
+export interface VoiceCompletionUsage {
+  llmInputTokens?: number;
+  llmOutputTokens?: number;
+  llmCachedTokens?: number;
+  sttSeconds?: number;
+  ttsChars?: number;
+  models?: { llm?: string; stt?: string; tts?: string };
+}
+
+const USAGE_NUMBERS = ['llmInputTokens', 'llmOutputTokens', 'llmCachedTokens', 'sttSeconds', 'ttsChars'] as const;
+
+/**
+ * L'usage est OPTIONNEL et ne fait jamais refuser un appel terminé : un champ
+ * mal formé est écarté, pas l'appel. Seules les clés connues passent, bornées.
+ */
+export function normaliserUsage(raw: unknown): VoiceCompletionUsage | undefined {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return undefined;
+  const u = raw as Record<string, unknown>;
+  const out: VoiceCompletionUsage = {};
+  for (const key of USAGE_NUMBERS) {
+    const v = u[key];
+    if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v < 1e10) out[key] = v;
+  }
+  if (typeof u.models === 'object' && u.models !== null && !Array.isArray(u.models)) {
+    const m = u.models as Record<string, unknown>;
+    const models: NonNullable<VoiceCompletionUsage['models']> = {};
+    for (const key of ['llm', 'stt', 'tts'] as const) {
+      const v = m[key];
+      if (typeof v === 'string' && v.trim() && v.length <= 128 && !/[\u0000-\u001f\u007f]/.test(v)) {
+        models[key] = v.trim();
+      }
+    }
+    if (Object.keys(models).length) out.models = models;
+  }
+  return Object.keys(out).length ? out : undefined;
 }
 
 type JobContent = { payload?: VoiceCompletionPayload; attempts?: number } & Record<string, unknown>;
@@ -100,7 +139,13 @@ export function validateVoiceCompletionPayload(raw: unknown): VoiceCompletionPay
       Object.defineProperty(latency, key, { value, enumerable: true, writable: true, configurable: true });
     }
   }
-  return { ...p, ...(latency === undefined ? {} : { latency }) } as unknown as VoiceCompletionPayload;
+  const usage = normaliserUsage(p.usage);
+  const { usage: _usageBrut, ...reste } = p;
+  return {
+    ...reste,
+    ...(latency === undefined ? {} : { latency }),
+    ...(usage === undefined ? {} : { usage }),
+  } as unknown as VoiceCompletionPayload;
 }
 
 function sansPayload(content: JobContent): JobContent {
