@@ -936,10 +936,27 @@ export class AuthController {
       if (!user) return res.status(404).json({ error: 'Utilisateur non trouvé' });
       // Return a fresh JWT so stale tokens (wrong role) get auto-corrected
       const freshToken = signAccessToken(user);
-      const { client, tokenVersion: _tv, ...rest } = user;
+      const { client: owned, tokenVersion: _tv, ...rest } = user;
+      /* Membre d'une équipe: le client du propriétaire. Sans ça, le routeur
+         du front voyait `clientId: null` et renvoyait le membre vers
+         l'inscription. */
+      let client = owned;
+      let memberRole: 'owner' | 'admin' | 'member' | null = owned ? 'owner' : null;
+      if (!owned && user.role === 'client') {
+        const membership = await prisma.clientMember.findFirst({
+          where: { userId: user.id },
+          select: { role: true, client: { select: { id: true, stripeSubscriptionId: true, planType: true } } },
+        });
+        if (membership) {
+          client = membership.client;
+          memberRole = membership.role === 'admin' ? 'admin' : 'member';
+        }
+      }
       res.json({
         ...rest,
+        onboardingCompleted: rest.onboardingCompleted || (memberRole !== null && memberRole !== 'owner'),
         clientId: client?.id || null,
+        memberRole,
         /* Le forfait REEL du client. Sans lui, la page Compte lisait
            `user.planType`, absent de cette reponse, et affichait « Non défini »
            a tout le monde. C'est la fiche client qui fait foi. */

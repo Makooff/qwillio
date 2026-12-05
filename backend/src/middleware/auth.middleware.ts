@@ -161,6 +161,20 @@ export async function clientMiddleware(req: AuthRequest, res: Response, next: Ne
       select: { id: true },
     });
 
+    let memberRole: 'owner' | 'admin' | 'member' = 'owner';
+
+    // Membre d'une équipe: le client du propriétaire, avec son rôle.
+    if (!client) {
+      const membership = await prisma.clientMember.findFirst({
+        where: { userId: req.userId },
+        select: { clientId: true, role: true },
+      });
+      if (membership) {
+        client = { id: membership.clientId };
+        memberRole = membership.role === 'admin' ? 'admin' : 'member';
+      }
+    }
+
     // Fallback: match by contactEmail (for admin-created clients without userId set)
     if (!client) {
       const user = await prisma.user.findUnique({
@@ -192,8 +206,23 @@ export async function clientMiddleware(req: AuthRequest, res: Response, next: Ne
     }
 
     (req as any).clientId = client.id;
+    (req as any).memberRole = memberRole;
     next();
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
+}
+
+/**
+ * Réserve une route à certains rôles de l'équipe. À poser APRÈS
+ * `clientMiddleware`, qui pose `memberRole` (`owner` pour le propriétaire,
+ * chemin historique). Un rôle absent vaut refus: une route montée sans
+ * `clientMiddleware` ne doit pas s'ouvrir par oubli.
+ */
+export function requireMemberRole(...roles: Array<'owner' | 'admin' | 'member'>) {
+  return (req: AuthRequest, res: Response, next: NextFunction) => {
+    const role = (req as any).memberRole as string | undefined;
+    if (role && (roles as string[]).includes(role)) return next();
+    return res.status(403).json({ error: 'Réservé au propriétaire du compte ou à un administrateur.', reason: 'role_forbidden' });
+  };
 }

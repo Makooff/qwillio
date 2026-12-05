@@ -85,6 +85,7 @@ model User {
   apiKeys             ApiKey[]
   affiliate           Affiliate?
   savedSearches       SavedSearch[]
+  memberships         ClientMember[]
 
   @@map("users")
 }
@@ -465,6 +466,8 @@ model Client {
   forwardingType             String?                   @map("forwarding_type") @db.VarChar(50)
   forwardingVerifiedAt       DateTime?                 @map("forwarding_verified_at")
   activities                 Activity[]
+  members                    ClientMember[]
+  invitations                ClientInvitation[]
   phoneNumbers               ClientPhoneNumber[]
   stockNumbers               PhoneNumberStock[]
   agentAccounting            AgentAccounting?
@@ -2330,4 +2333,60 @@ model LearningPattern {
 
   @@index([status])
   @@map("learning_pattern")
+}
+
+/// Un compte de l'équipe d'un client, en plus du propriétaire. Le propriétaire
+/// reste `Client.userId`, chemin historique inchangé: il n'a PAS de ligne ici.
+/// `role`: `admin` (gère l'équipe et la facturation) ou `member` (le reste du
+/// portail). Un compte n'appartient qu'à une équipe.
+model ClientMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  role      String   @default("member") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@map("client_members")
+}
+
+/// Une invitation envoyée par courriel. Seul le SHA-256 du jeton est gardé:
+/// une copie de la base ne permet pas de rejoindre une équipe.
+model ClientInvitation {
+  id          String    @id @default(uuid()) @db.Uuid
+  clientId    String    @map("client_id") @db.Uuid
+  email       String    @db.VarChar(255)
+  role        String    @default("member") @db.VarChar(20)
+  tokenHash   String    @unique @map("token_hash") @db.VarChar(64)
+  invitedById String?   @map("invited_by_id") @db.Uuid
+  expiresAt   DateTime  @map("expires_at")
+  acceptedAt  DateTime? @map("accepted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([email])
+  @@map("client_invitations")
+}
+
+/// Journal d'activité du compte (connexions, 2FA, mot de passe, équipe, clés
+/// d'API, export, suppression, réglages). Sans clé étrangère, à dessein: le
+/// journal d'une suppression doit survivre à ce qu'il décrit. Jamais de secret
+/// dans `metadata`.
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String?  @map("client_id") @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  action    String   @db.VarChar(64)
+  target    String?  @db.VarChar(255)
+  ip        String?  @db.VarChar(64)
+  userAgent String?  @map("user_agent") @db.VarChar(500)
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([clientId, createdAt])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
 }

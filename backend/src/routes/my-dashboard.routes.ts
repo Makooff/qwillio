@@ -2,7 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { authMiddleware } from '../middleware/auth.middleware';
 import { requireCapability } from '../middleware/plan.middleware';
-import { clientMiddleware } from '../middleware/auth.middleware';
+import { clientMiddleware, requireMemberRole } from '../middleware/auth.middleware';
 import { clientDashboardController } from '../controllers/client-dashboard.controller';
 
 const billingLimiter = rateLimit({
@@ -36,6 +36,12 @@ const extractLimiter = rateLimit({
 });
 
 const router = Router();
+
+/* Facturation, clés d'API et export: propriétaire et administrateurs.
+   Suppression du compte: propriétaire seul. Un simple membre de l'équipe
+   utilise le portail sans engager d'argent ni emporter les données. */
+const billingRoles = requireMemberRole('owner', 'admin');
+const ownerOnly = requireMemberRole('owner');
 
 // All routes require JWT auth + client role
 router.use(authMiddleware);
@@ -103,8 +109,8 @@ router.delete('/voices/:voiceId', (req, res) => clientDashboardController.delete
 /* Clés d'API, réservées au forfait qui les annonce. La clé complète n'est
    renvoyée qu'à la création: la liste ne montre que le nom et l'usage. */
 router.get('/api-keys', (req, res) => clientDashboardController.listApiKeys(req, res));
-router.post('/api-keys', (req, res) => clientDashboardController.createApiKey(req, res));
-router.delete('/api-keys/:id', (req, res) => clientDashboardController.revokeApiKey(req, res));
+router.post('/api-keys', billingRoles, (req, res) => clientDashboardController.createApiKey(req, res));
+router.delete('/api-keys/:id', billingRoles, (req, res) => clientDashboardController.revokeApiKey(req, res));
 
 /* Lignes supplémentaires (multi-sites), reserve au forfait qui les annonce. */
 router.get('/phone-numbers', (req, res) => clientDashboardController.listPhoneNumbers(req, res));
@@ -143,22 +149,22 @@ router.put('/password', (req, res) => clientDashboardController.changePassword(r
    l'abonnement Stripe et envoient un courriel, deux choses qu'on ne veut pas
    voir marteler. */
 router.put('/email', billingLimiter, (req, res) => clientDashboardController.requestEmailChange(req, res));
-router.delete('/account', billingLimiter, (req, res) => clientDashboardController.deleteMyAccount(req, res));
+router.delete('/account', ownerOnly, billingLimiter, (req, res) => clientDashboardController.deleteMyAccount(req, res));
 /* Export des données personnelles (RGPD art. 20). Sous le limiteur de
    facturation: la requête lit plusieurs tables en entier, et n'a aucune raison
    d'être appelée plus d'une poignée de fois par heure. */
-router.get('/export', billingLimiter, (req, res) => clientDashboardController.exportMyData(req, res));
-router.get('/billing', (req, res) => clientDashboardController.getBilling(req, res));
-router.get('/payments', (req, res) => clientDashboardController.getPayments(req, res));
+router.get('/export', billingRoles, billingLimiter, (req, res) => clientDashboardController.exportMyData(req, res));
+router.get('/billing', billingRoles, (req, res) => clientDashboardController.getBilling(req, res));
+router.get('/payments', billingRoles, (req, res) => clientDashboardController.getPayments(req, res));
 /* Adresse de la facture chez Stripe. Sous le limiteur de facturation: chaque
    appel interroge Stripe. */
-router.get('/payments/:id/invoice', billingLimiter, (req, res) => clientDashboardController.getInvoiceUrl(req, res));
-router.post('/cancel', (req, res) => clientDashboardController.cancelSubscription(req, res));
-router.post('/upgrade', billingLimiter, (req, res) => clientDashboardController.upgradeSubscription(req, res));
+router.get('/payments/:id/invoice', billingRoles, billingLimiter, (req, res) => clientDashboardController.getInvoiceUrl(req, res));
+router.post('/cancel', billingRoles, (req, res) => clientDashboardController.cancelSubscription(req, res));
+router.post('/upgrade', billingRoles, billingLimiter, (req, res) => clientDashboardController.upgradeSubscription(req, res));
 /* Sous le MEME limiteur que l'upgrade: la route crée une session chez Stripe à
    chaque appel, donc elle coûte un aller-retour externe et mérite le même
    garde-fou que les autres routes de facturation. */
-router.post('/billing-portal', billingLimiter, (req, res) => clientDashboardController.createBillingPortal(req, res));
+router.post('/billing-portal', billingRoles, billingLimiter, (req, res) => clientDashboardController.createBillingPortal(req, res));
 /* Même limiteur, même raison: la route modifie un abonnement chez Stripe, donc
    un aller-retour externe par appel. C'est aussi une route qui ENGAGE de
    l'argent, ce qui vaut bien le garde-fou des autres routes de facturation. */

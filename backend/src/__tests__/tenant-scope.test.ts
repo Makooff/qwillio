@@ -66,6 +66,7 @@ describe('les écritures du portail client portent leur portée', () => {
   const WRITERS = [
     join(__dirname, '..', 'controllers', 'client-dashboard.controller.ts'),
     join(__dirname, '..', 'services', 'booking-cancel.ts'),
+    join(__dirname, '..', 'services', 'team.service.ts'),
   ];
   const source = WRITERS.map(f => readFileSync(f, 'utf8')).join('\n');
 
