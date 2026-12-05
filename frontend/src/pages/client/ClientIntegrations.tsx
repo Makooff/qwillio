@@ -8,6 +8,7 @@ import {
   INTEGRATIONS_CATALOG_URL, integrationBadge,
   type IntegrationEntry, type IntegrationVerb,
 } from '../../components/client/integration-status';
+import { usePortalT, type PortalKey } from '../../locales/portal';
 
 /**
  * Les intégrations, rangées par ce qu'elles FONT.
@@ -30,24 +31,24 @@ import {
 type Verb = IntegrationVerb;
 type Entry = IntegrationEntry;
 
-const SECTIONS: { verb: Verb; icon: typeof PhoneCall; title: string; blurb: string }[] = [
+const SECTIONS: { verb: Verb; icon: typeof PhoneCall; title: PortalKey; blurb: PortalKey }[] = [
   {
     verb: 'read_live',
     icon: PhoneCall,
-    title: "Pendant l'appel",
-    blurb: "L'agent les consulte en parlant. C'est ce qui lui permet d'annoncer un vrai créneau au lieu de promettre un rappel.",
+    title: 'int.sec.live',
+    blurb: 'int.sec.live.d',
   },
   {
     verb: 'write_after',
     icon: Send,
-    title: "Après l'appel",
-    blurb: 'Le résultat part là où vous travaillez déjà, sans que personne le recopie.',
+    title: 'int.sec.after',
+    blurb: 'int.sec.after.d',
   },
   {
     verb: 'notify',
     icon: Bell,
-    title: 'Prévenir quelqu’un',
-    blurb: 'Un message part vers votre équipe quand un appel mérite une réaction humaine.',
+    title: 'int.sec.notify',
+    blurb: 'int.sec.notify.d',
   },
 ];
 
@@ -64,6 +65,7 @@ const OUTLOOK = 'outlook-calendar';
 const badge = integrationBadge;
 
 export default function ClientIntegrations() {
+  const { t, lang, locale } = usePortalT();
   const [entries, setEntries] = useState<Entry[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -100,7 +102,7 @@ export default function ClientIntegrations() {
        n'est pas une phrase, et l'afficher tel quel serait un cul-de-sac. */
     if (data?.error === 'plan_required') {
       const plan = data.requiredPlan ? data.requiredPlan.charAt(0).toUpperCase() + data.requiredPlan.slice(1) : 'Pro';
-      return `Cette intégration est incluse à partir du forfait ${plan}.`;
+      return t('int.planRequired', { plan });
     }
     return data?.error || fallback;
   };
@@ -127,7 +129,7 @@ export default function ClientIntegrations() {
       if (data.redirectUri) sessionStorage.setItem('gcalRedirectUri', data.redirectUri);
       window.location.href = data.url;
     } catch (e: unknown) {
-      setProblem({ id: GCAL, text: serverSaid(e, "La connexion à Google n'a pas abouti.") });
+      setProblem({ id: GCAL, text: serverSaid(e, t('int.googleFailed')) });
       setSaving(false);
     }
   };
@@ -147,7 +149,7 @@ export default function ClientIntegrations() {
       if (data.redirectUri) sessionStorage.setItem('gcalRedirectUri', data.redirectUri);
       window.location.href = data.url;
     } catch (e: unknown) {
-      setProblem({ id: OUTLOOK, text: serverSaid(e, "La connexion à Microsoft n'a pas abouti.") });
+      setProblem({ id: OUTLOOK, text: serverSaid(e, t('int.microsoftFailed')) });
       setSaving(false);
     }
   };
@@ -174,7 +176,7 @@ export default function ClientIntegrations() {
       /* Le message du serveur tel quel: c'est lui qui sait pourquoi une URL est
          refusée (adresse interne, absence de HTTPS), et le réécrire ici ferait
          diverger les deux au premier changement de règle. */
-      setProblem({ id: entry.id, text: serverSaid(e, "La connexion n'a pas abouti.") });
+      setProblem({ id: entry.id, text: serverSaid(e, t('int.connectFailed')) });
     } finally {
       setSaving(false);
     }
@@ -203,14 +205,14 @@ export default function ClientIntegrations() {
       const { data } = await api.post(endpoint);
       const start = data?.start ? new Date(data.start) : null;
       const when = start && !Number.isNaN(start.getTime())
-        ? start.toLocaleString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+        ? start.toLocaleString(locale, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
         : '';
       setTestOutcome({
         id: entry.id, ok: true,
-        text: `Rendez-vous de test créé${when ? ` (${when})` : ''}. Regardez dans votre agenda, puis supprimez-le.`,
+        text: t('int.testOk', { when: when ? ` (${when})` : '' }),
       });
     } catch (e: unknown) {
-      setTestOutcome({ id: entry.id, ok: false, text: serverSaid(e, 'Le test a échoué : rien n’a été écrit.') });
+      setTestOutcome({ id: entry.id, ok: false, text: serverSaid(e, t('int.testFailed')) });
     } finally {
       setTesting(null);
     }
@@ -220,7 +222,7 @@ export default function ClientIntegrations() {
     return (
       <div className="flex items-center gap-2.5 py-16 text-sm text-[#8B8BA7]" aria-busy="true">
         <Loader2 className="w-4 h-4 animate-spin" />
-        Chargement des intégrations
+        {t('int.loading')}
       </div>
     );
   }
@@ -228,7 +230,7 @@ export default function ClientIntegrations() {
   if (failed) {
     return (
       <p className="py-16 text-sm text-[#8B8BA7]">
-        La liste n'a pas pu être chargée. Rechargez la page.
+        {t('int.loadFailed')}
       </p>
     );
   }
@@ -236,8 +238,7 @@ export default function ClientIntegrations() {
   return (
     <div className="max-w-3xl space-y-12 pb-16">
       <p className="text-sm leading-relaxed text-[#8B8BA7]">
-        Seuls les outils de votre métier sont listés. Ce qui porte « Via Make ou Zapier »
-        fonctionne dès aujourd'hui : vous collez l'URL de votre scénario, et vos appels y partent.
+        {t('int.intro')}
       </p>
 
       {SECTIONS.map(section => {
@@ -253,15 +254,15 @@ export default function ClientIntegrations() {
           <section key={section.verb}>
             <div className="flex items-baseline gap-2.5">
               <Icon className="w-4 h-4 shrink-0 translate-y-0.5 text-[#7349fe]" />
-              <h2 className="text-[15px] font-semibold text-[#F5F5F7]">{section.title}</h2>
+              <h2 className="text-[15px] font-semibold text-[#F5F5F7]">{t(section.title)}</h2>
             </div>
             <p className="mt-1.5 mb-5 pl-[26px] text-[13px] leading-relaxed text-[#8B8BA7]">
-              {section.blurb}
+              {t(section.blurb)}
             </p>
 
             <ul className="space-y-2">
               {mine.map((entry, i) => {
-                const b = badge(entry);
+                const b = badge(entry, lang);
                 const BadgeIcon = b.icon;
                 /* Ce qui décide du bouton, c'est d'avoir un chemin de
                    branchement, pas la forme du secret. `setup === 'url'` seul
@@ -292,7 +293,7 @@ export default function ClientIntegrations() {
                         <p className="text-sm font-medium text-[#F5F5F7]">{entry.name}</p>
                         {entry.connected && entry.accountEmail && (
                           <p className="mt-0.5 truncate text-[12px] text-[#8B8BA7]" title={entry.accountEmail}>
-                            Compte connecté : <span className="text-[#c9c9d6]">{entry.accountEmail}</span>
+                            {t('int.account')} <span className="text-[#c9c9d6]">{entry.accountEmail}</span>
                           </p>
                         )}
                         <p className="mt-1 text-[13px] leading-relaxed text-[#8B8BA7]">{entry.benefit}</p>
@@ -319,7 +320,7 @@ export default function ClientIntegrations() {
                             disabled={saving && oauth}
                             className="text-[13px] font-medium text-[#7349fe] hover:text-[#8f6dff] disabled:opacity-40 transition-colors"
                           >
-                            {oauth ? (saving ? 'Ouverture de Google' : `Connecter ${entry.name}`) : 'Brancher'}
+                            {oauth ? (saving ? t('int.openingGoogle') : t('int.connectName', { name: entry.name })) : t('int.plug')}
                           </button>
                         )}
                         {entry.connected && (entry.id === GCAL || entry.id === OUTLOOK) && (
@@ -328,7 +329,7 @@ export default function ClientIntegrations() {
                             disabled={testing !== null}
                             className="text-[13px] font-medium text-[#7349fe] hover:text-[#8f6dff] disabled:opacity-40 transition-colors"
                           >
-                            {testing === entry.id ? 'Test en cours…' : 'Tester'}
+                            {testing === entry.id ? t('int.testing') : t('int.test')}
                           </button>
                         )}
                         {entry.connected && (
@@ -336,7 +337,7 @@ export default function ClientIntegrations() {
                             onClick={() => disconnect(entry)}
                             className="text-[13px] text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors"
                           >
-                            Débrancher
+                            {t('int.unplug')}
                           </button>
                         )}
                       </div>
@@ -346,10 +347,10 @@ export default function ClientIntegrations() {
                       <div className="mt-3 space-y-2">
                         <label htmlFor={`secret-${entry.id}`} className="block text-[12px] text-[#8B8BA7]">
                           {entry.setup === 'apiKey'
-                            ? `La clé d'API ${entry.name}, prise dans votre compte ${entry.name}`
+                            ? t('int.apiKeyLabel', { name: entry.name })
                             : entry.transport === 'relay'
-                              ? `L'URL du scénario Make, Zapier ou n8n qui reçoit vos appels pour ${entry.name}`
-                              : "L'URL qui recevra vos appels"}
+                              ? t('int.relayLabel', { name: entry.name })
+                              : t('int.urlLabel')}
                         </label>
                         <div className="flex gap-2">
                           <input
@@ -368,11 +369,11 @@ export default function ClientIntegrations() {
                             disabled={saving || !secret.trim()}
                             className="shrink-0 rounded-lg border border-[#8a6fff] bg-transparent px-3.5 py-2 text-[13px] font-medium text-[#8a6fff] disabled:opacity-40 hover:bg-white/[0.06] transition-colors"
                           >
-                            {saving ? 'Connexion' : 'Connecter'}
+                            {saving ? t('int.connecting') : t('int.connect')}
                           </button>
                           <button
                             onClick={() => { setOpening(null); setProblem(null); }}
-                            aria-label="Annuler"
+                            aria-label={t('common.cancel')}
                             className="shrink-0 rounded-lg border border-white/[0.07] px-2 text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors"
                           >
                             <X className="w-3.5 h-3.5" />

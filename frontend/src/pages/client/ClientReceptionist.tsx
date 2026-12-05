@@ -1293,7 +1293,7 @@ export default function ClientReceptionist() {
           {(catalog ?? [])
             .filter(e => OTHER_INTEGRATIONS.includes(e.id))
             .map(entry => {
-              const b = integrationBadge(entry);
+              const b = integrationBadge(entry, lang);
               return (
                 <div key={entry.id} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
                   <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">

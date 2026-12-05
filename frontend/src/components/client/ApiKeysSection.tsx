@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Copy, Loader2, Plus, X } from '../icons';
 import api from '../../services/api';
+import { usePortalT, type PortalI18n } from '../../locales/portal';
 
 /**
  * Les clés d'API du client, section « Développeurs » de la page Intégrations.
@@ -31,10 +32,10 @@ type State =
 /** Le préfixe de toutes les clés (`qw_…`), suivi de points: la clé elle-même n'est jamais relue. */
 export const MASKED_KEY = 'qw_••••••••••••••••';
 
-function fmtDate(v?: string | null): string {
-  if (!v) return 'Jamais';
+function fmtDate(v: string | null | undefined, { t, locale }: Pick<PortalI18n, 't' | 'locale'>): string {
+  if (!v) return t('api.never');
   const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? 'Jamais' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+  return Number.isNaN(d.getTime()) ? t('api.never') : d.toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 function serverMessage(e: unknown, fallback: string): string {
@@ -43,6 +44,8 @@ function serverMessage(e: unknown, fallback: string): string {
 }
 
 export default function ApiKeysSection() {
+  const i18n = usePortalT();
+  const { t, lang } = i18n;
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [name, setName] = useState('');
   const [creating, setCreating] = useState(false);
@@ -59,12 +62,12 @@ export default function ApiKeysSection() {
     } catch (e: unknown) {
       const res = (e as { response?: { status?: number; data?: { message?: string } } })?.response;
       if (res?.status === 403) {
-        setState({ kind: 'locked', message: res.data?.message || "L'API est incluse au forfait Enterprise." });
+        setState({ kind: 'locked', message: (lang === 'fr' && res.data?.message) || t('api.locked') });
       } else {
         setState({ kind: 'error' });
       }
     }
-  }, []);
+  }, [t, lang]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -78,7 +81,7 @@ export default function ApiKeysSection() {
       setName('');
       await load();
     } catch (e) {
-      setProblem(serverMessage(e, "La clé n'a pas pu être créée. Réessayez."));
+      setProblem(serverMessage(e, t('api.createFailed')));
     } finally {
       setCreating(false);
     }
@@ -90,7 +93,7 @@ export default function ApiKeysSection() {
       await navigator.clipboard.writeText(created.key);
       setCopied(true);
     } catch {
-      setProblem('La copie automatique a échoué: sélectionnez la clé et copiez-la à la main.');
+      setProblem(t('api.copyFailed'));
     }
   };
 
@@ -103,7 +106,7 @@ export default function ApiKeysSection() {
       if (created?.id === id) setCreated(null);
       await load();
     } catch (e) {
-      setProblem(serverMessage(e, "La clé n'a pas pu être révoquée. Elle reste active, réessayez."));
+      setProblem(serverMessage(e, t('api.revokeFailed')));
     } finally {
       setRevoking(null);
     }
@@ -111,22 +114,21 @@ export default function ApiKeysSection() {
 
   return (
     <section aria-labelledby="dev-title">
-      <h2 id="dev-title" className="text-[15px] font-semibold text-[#F5F5F7]">Développeurs</h2>
+      <h2 id="dev-title" className="text-[15px] font-semibold text-[#F5F5F7]">{t('api.title')}</h2>
       <p className="mt-1 text-[13px] leading-relaxed text-[#8B8BA7]">
-        Des clés d'API pour lire vos appels, leads et rendez-vous depuis vos propres outils. Une clé
-        donne accès aux données de votre compte: gardez-la comme un mot de passe.
+        {t('api.intro')}
       </p>
 
       {state.kind === 'loading' && (
         <p className="mt-4 flex items-center gap-2 text-[13px] text-[#8B8BA7]" aria-busy="true">
-          <Loader2 className="w-4 h-4 animate-spin" /> Chargement des clés
+          <Loader2 className="w-4 h-4 animate-spin" /> {t('api.loading')}
         </p>
       )}
       {state.kind === 'locked' && <p className="mt-4 text-[13px] text-[#8B8BA7]">{state.message}</p>}
       {state.kind === 'error' && (
         <p className="mt-4 text-[13px] text-[#f87171]" role="alert">
-          Les clés n'ont pas pu être chargées.{' '}
-          <button type="button" onClick={() => { void load(); }} className="underline">Réessayer</button>
+          {t('api.loadFailed')}{' '}
+          <button type="button" onClick={() => { void load(); }} className="underline">{t('common.retry')}</button>
         </p>
       )}
 
@@ -134,9 +136,9 @@ export default function ApiKeysSection() {
         <div className="mt-4 space-y-4">
           {created && (
             <div className="rounded-xl border border-[#4ade80]/25 bg-[#4ade80]/[0.05] p-4" role="status">
-              <p className="text-[13px] font-medium text-[#F5F5F7]">Clé « {created.name} » créée</p>
+              <p className="text-[13px] font-medium text-[#F5F5F7]">{t('api.created', { name: created.name })}</p>
               <p className="mt-1 text-[12px] text-[#8B8BA7]">
-                Copiez-la maintenant: elle ne sera plus jamais affichée. Si vous la perdez, révoquez-la et créez-en une autre.
+                {t('api.copyNow')}
               </p>
               <div className="mt-3 flex items-center gap-2">
                 <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-black/30 px-3 py-2 font-mono text-[12px] text-[#F5F5F7]" data-testid="api-key-secret">
@@ -148,11 +150,11 @@ export default function ApiKeysSection() {
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-[12px] text-[#F5F5F7] hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copied ? 'Copiée' : 'Copier'}
+                  {copied ? t('api.copied') : t('api.copy')}
                 </button>
               </div>
               <button type="button" onClick={() => setCreated(null)} className="mt-3 text-[12px] text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors">
-                J'ai copié la clé
+                {t('api.didCopy')}
               </button>
             </div>
           )}
@@ -161,8 +163,8 @@ export default function ApiKeysSection() {
             <input
               value={name}
               onChange={e => setName(e.target.value)}
-              placeholder="Nom de la clé (ex. : tableau de bord interne)"
-              aria-label="Nom de la nouvelle clé"
+              placeholder={t('api.namePh')}
+              aria-label={t('api.nameAria')}
               maxLength={120}
               className="min-w-0 flex-1 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-[#F5F5F7] placeholder:text-[#6B6B75] focus:outline-none focus:border-white/[0.2] transition-colors"
             />
@@ -172,14 +174,14 @@ export default function ApiKeysSection() {
               disabled={creating}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#8a6fff] px-3.5 py-2 text-[13px] font-medium text-[#8a6fff] hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
             >
-              <Plus className="w-3.5 h-3.5" /> {creating ? 'Création…' : 'Créer une clé'}
+              <Plus className="w-3.5 h-3.5" /> {creating ? t('api.creating') : t('api.create')}
             </button>
           </div>
 
           {problem && <p className="text-[12px] text-[#f87171]" role="alert">{problem}</p>}
 
           {state.keys.length === 0 ? (
-            <p className="text-[13px] text-[#8B8BA7]">Aucune clé pour le moment.</p>
+            <p className="text-[13px] text-[#8B8BA7]">{t('api.none')}</p>
           ) : (
             <ul className="divide-y divide-white/[0.05] rounded-xl border border-white/[0.07]">
               {state.keys.map(k => (
@@ -189,8 +191,8 @@ export default function ApiKeysSection() {
                       <p className="truncate text-[13px] font-medium text-[#F5F5F7]">{k.name}</p>
                       <p className="mt-0.5 text-[11.5px] text-[#8B8BA7]">
                         <span className="font-mono">{MASKED_KEY}</span>
-                        {' · '}créée le {fmtDate(k.createdAt)}
-                        {' · '}dernière utilisation : {fmtDate(k.lastUsedAt)}
+                        {' · '}{t('api.createdOn', { date: fmtDate(k.createdAt, i18n) })}
+                        {' · '}{t('api.lastUsed', { date: fmtDate(k.lastUsedAt, i18n) })}
                       </p>
                     </div>
                     {confirming !== k.id && (
@@ -199,14 +201,14 @@ export default function ApiKeysSection() {
                         onClick={() => setConfirming(k.id)}
                         className="shrink-0 rounded-lg px-3 py-1.5 text-[12px] text-[#f87171] hover:bg-red-500/[0.08] transition-colors"
                       >
-                        Révoquer
+                        {t('api.revoke')}
                       </button>
                     )}
                   </div>
                   {confirming === k.id && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-red-500/[0.06] px-3 py-2.5" role="alertdialog" aria-label={`Révoquer la clé ${k.name}`}>
+                    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-red-500/[0.06] px-3 py-2.5" role="alertdialog" aria-label={t('api.revokeAria', { name: k.name })}>
                       <p className="flex-1 text-[12px] text-[#F5F5F7]">
-                        Révoquer « {k.name} » ? Tout outil qui l'utilise cessera de fonctionner immédiatement.
+                        {t('api.revokeConfirm', { name: k.name })}
                       </p>
                       <button
                         type="button"
@@ -214,12 +216,12 @@ export default function ApiKeysSection() {
                         disabled={revoking === k.id}
                         className="rounded-lg bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
                       >
-                        {revoking === k.id ? 'Révocation…' : 'Révoquer définitivement'}
+                        {revoking === k.id ? t('api.revoking') : t('api.revokeGo')}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirming(null)}
-                        aria-label="Annuler la révocation"
+                        aria-label={t('api.revokeCancel')}
                         className="rounded-lg px-2 py-1.5 text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors"
                       >
                         <X className="w-3.5 h-3.5" />
