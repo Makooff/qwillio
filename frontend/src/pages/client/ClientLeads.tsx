@@ -3,8 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Users, Phone, Mail, X, ChevronRight, StickyNote, Star, List, Columns3,
-  UserPlus, PhoneCall, CheckCircle2, XCircle, ArrowUpDown, ArrowUp, ArrowDown,
+  UserPlus, PhoneCall, CheckCircle2, XCircle, ArrowUpDown, ArrowUp, ArrowDown, Download,
 } from '../../components/icons';
+import { downloadServerCsv } from '../../utils/download-csv';
 import { fetchLive } from '../../services/liveData';
 import { loadLeadDirectory } from '../../services/leadDirectory';
 import { useToast } from '../../hooks/useToast';
@@ -88,6 +89,19 @@ export default function ClientLeads() {
   const [contactsUnavailable, setContactsUnavailable] = useState(false);
   const requestId = useRef(0);
   const toast = useToast();
+  const [exporting, setExporting] = useState(false);
+  /* L'export part du serveur: les leads GROUPÉS par numéro comme la liste,
+     filtre `?phone=` compris, sur toutes les pages. */
+  const handleExport = async () => {
+    setExporting(true);
+    try {
+      await downloadServerCsv('/my-dashboard/leads/export.csv', { phone: phoneParam || undefined }, 'qwillio-leads.csv');
+    } catch {
+      toast.add("L'export n'a pas pu être préparé. Réessayez dans un instant.", 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
 
   /* `?phone=`: le lead d'UN numéro, filtré par le serveur (lien posé par le
      calendrier des rendez-vous, 15/09/2026). */
@@ -244,6 +258,17 @@ export default function ClientLeads() {
           </span>
         ) : `${rows.length} personne${rows.length > 1 ? 's' : ''}, appels qualifiés et fiches`}
         action={
+          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => { void handleExport(); }}
+            disabled={exporting}
+            aria-label="Exporter les leads en CSV"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#7349fe] bg-[#7349fe]/10 hover:bg-[#7349fe]/20 rounded-xl transition-colors disabled:opacity-40"
+          >
+            <Download size={15} aria-hidden="true" />
+            {exporting ? 'Préparation…' : 'Exporter CSV'}
+          </button>
           <div className="flex items-center gap-1 bg-white/[0.04] rounded-xl p-1">
             <button onClick={() => setView('table')} aria-label="Vue liste"
               className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'table' ? 'bg-[#7349fe] text-white' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
@@ -255,6 +280,7 @@ export default function ClientLeads() {
             >
               <Columns3 size={14} />
             </button>
+          </div>
           </div>
         }
         /* Le pipeline passe par la MEME rangee que les autres pages: ses

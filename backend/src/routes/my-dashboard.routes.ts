@@ -52,6 +52,11 @@ router.get('/calls/abandonment', (req, res) => clientDashboardController.getCall
 /* AVANT toute route `/calls/:id` : « live » est un segment, et Express prend
    la première qui correspond. */
 router.get('/calls/live', (req, res) => clientDashboardController.getMyLiveCalls(req, res));
+/* Exports CSV (point-virgule, BOM UTF-8, en-têtes en français), filtrés comme
+   la page et lus sous le `clientId` du jeton. AVANT les routes `/:id`. */
+router.get('/calls/export.csv', (req, res) => clientDashboardController.exportMyCallsCsv(req, res));
+router.get('/leads/export.csv', (req, res) => clientDashboardController.exportMyLeadsCsv(req, res));
+router.get('/bookings/export.csv', (req, res) => clientDashboardController.exportMyBookingsCsv(req, res));
 /* L'enregistrement d'un appel, servi par nous avec le jeton du portail: une URL
    Vapi posée telle quelle dans un lecteur donnait 0:00 / 0:00 (12/09/2026). */
 router.get('/calls/:id/recording', (req, res) => clientDashboardController.getMyCallRecording(req, res));

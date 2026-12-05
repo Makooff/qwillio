@@ -21,6 +21,10 @@ import { type CustomVoice } from '../../components/client/VoiceCloner';
 import OwnNumber from '../../components/client/OwnNumber';
 import { HubGroup, HubRow, HubPanel } from '../../components/client/SettingsHub';
 import { transferAdvice, type ForwardingType } from '../../lib/forwarding-codes';
+import { Link } from 'react-router-dom';
+import {
+  INTEGRATIONS_CATALOG_URL, integrationBadge, type IntegrationEntry,
+} from '../../components/client/integration-status';
 
 /**
  * The endpoints this tab reads, as the cache knows them.
@@ -35,6 +39,9 @@ const RECEPTIONIST_KEYS = {
   gcal: '/my-dashboard/integrations/google-calendar/status',
   characters: '/my-dashboard/characters',
 };
+
+/** Les intégrations qui n'ont pas déjà leur propre carte sur cette page. */
+const OTHER_INTEGRATIONS = ['outlook-calendar', 'hubspot'];
 
 const inputCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder:text-white/35 focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 const selectCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
@@ -182,9 +189,12 @@ function WebhookIntegration({
     setBusy(true);
     try {
       await api.post(`/crm/integrations/${provider}/disconnect`);
+      setErr(null);
       onChanged();
-    } catch { /* l'état reste, le client peut réessayer */ }
-    finally { setBusy(false); }
+    } catch (e: any) {
+      // L'état reste, et le client sait que rien n'a été déconnecté.
+      setErr(e?.response?.data?.error || 'Déconnexion impossible pour le moment. Réessayez.');
+    } finally { setBusy(false); }
   };
 
   return (
@@ -215,6 +225,7 @@ function WebhookIntegration({
         )}
       </div>
 
+      {existing && err && <p className="mt-2 text-[11px] text-red-400">{err}</p>}
       {existing && (
         /* La dernière synchro, parce qu'une intégration « connectée » qui
            n'a rien envoyé depuis trois jours n'est pas connectée. */
@@ -259,6 +270,9 @@ export default function ClientReceptionist() {
   const hydrated = useRef(false);
   const skipAutosave = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  /* L'échec de l'enregistrement automatique. Il était avalé: le client
+     modifiait un réglage, rien ne partait, et rien ne le lui disait. */
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Editable fields
   /* Lus, jamais écrits ici: ils se règlent dans Paramètres. Cette page en a
@@ -284,6 +298,9 @@ export default function ClientReceptionist() {
   const [googleCalendarId, setGoogleCalendarId] = useState('');
   // Google Calendar OAuth integration
   const [integrations, setIntegrations] = useState<{ provider: string; syncStatus?: string; lastSync?: string | null }[]>([]);
+  /* Le catalogue, même source que la page Intégrations: c'est lui qui dit si
+     Outlook ou HubSpot sont branchés, disponibles ou réellement à venir. */
+  const [catalog, setCatalog] = useState<IntegrationEntry[] | null>(null);
   const [gcal, setGcal] = useState<{ connected: boolean; revoked?: boolean; upcoming?: { id: string; summary: string; start: string | null }[] } | null>(null);
   const [gcalBusy, setGcalBusy] = useState(false);
   /* Lue une fois au montage: elle n'est écrite qu'avant un départ vers Google,
@@ -409,6 +426,11 @@ export default function ClientReceptionist() {
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => { loadIntegrations(); }, [loadIntegrations]);
+  useEffect(() => {
+    api.get(INTEGRATIONS_CATALOG_URL)
+      .then(({ data }) => setCatalog(Array.isArray(data?.integrations) ? data.integrations : []))
+      .catch(() => setCatalog([]));
+  }, []);
 
   /* Le fragment de l'URL ouvre un panneau, pour qui en vise un explicitement
    * (`/dashboard/receptionist#integrations` depuis un email, par exemple). La
@@ -550,7 +572,11 @@ export default function ClientReceptionist() {
       // The dashboard is holding a copy of these settings, and it is wrong from
       // the instant this call returns.
       invalidateLive('/my-dashboard/');
-    } catch { /* silent — the next edit retries */ }
+      setSaveError(null);
+    } catch (e: any) {
+      // La prochaine modification retente; d'ici là, le client le sait.
+      setSaveError(e?.response?.data?.error || "Vos dernières modifications n'ont pas été enregistrées. Vérifiez votre connexion, puis modifiez à nouveau un champ pour réessayer.");
+    }
   }, [transferNumber, agentName, transferMode, humanFirst, forwardingType, googleCalendarId,
       items, weekHours, faqEntries, knowledge, personalityPreset, characterId, customVoice]);
 
@@ -619,6 +645,12 @@ export default function ClientReceptionist() {
        mobile, où la grille retombe à une colonne. `order` ne déplace que le
        rendu, à partir de `lg`. */
     <div className="max-w-[1600px] pb-2">
+      {saveError && (
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-[12.5px] text-red-300">
+          <AlertCircle size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
+          <span>{saveError}</span>
+        </div>
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
       {/* LE CHAT À GAUCHE, les réglages à droite (demande utilisateur: c'était
           l'inverse). Il est aussi COLLANT: à pleine hauteur, il resterait
@@ -786,7 +818,7 @@ export default function ClientReceptionist() {
           <div className="space-y-2">
             {items.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">Aucun élément — ajoutez votre premier service.</p>
+                <p className="text-[12px] text-[#6B6B75]">Aucun élément. Ajoutez votre premier service.</p>
               </div>
             )}
             {items.map(it => (
@@ -1237,7 +1269,7 @@ export default function ClientReceptionist() {
                   <div key={ev.id} className="flex items-center justify-between gap-3 text-[12px]">
                     <span className="truncate text-white/80">{ev.summary}</span>
                     <span className="flex-shrink-0 tabular-nums text-white/40">
-                      {ev.start ? new Date(ev.start).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+                      {ev.start ? new Date(ev.start).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Date non renseignée'}
                     </span>
                   </div>
                 ))}
@@ -1268,29 +1300,37 @@ export default function ClientReceptionist() {
             onChanged={loadIntegrations}
           />
 
-          {/* Ce qui reste réellement à faire. Ces trois-là demandent un
-              parcours OAuth complet chez le fournisseur, pas une URL. */}
-          {([
-            { icon: Clock3,     name: 'Calendly',            desc: 'Synchronisez vos liens de réservation' },
-            { icon: Globe,      name: 'Outlook / Microsoft 365', desc: 'Agenda et contacts Microsoft' },
-            { icon: Tag,        name: 'Stripe',              desc: 'Encaissements et factures liés aux appels' },
-          ] as { icon: typeof Calendar; name: string; desc: string }[]).map(intg => (
-            <div key={intg.name} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 opacity-70">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                <intg.icon size={16} className="text-white/60" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[#F8F8FF]">{intg.name}</p>
-                <p className="text-[11px] text-[#8B8BA7] leading-snug">{intg.desc}</p>
-              </div>
-              <span className="flex-shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] font-medium text-white/50">
-                Bientôt
-              </span>
-            </div>
-          ))}
+          {/* Les autres intégrations, lues sur le catalogue (même source que
+              la page Intégrations). Une liste écrite ici à la main disait
+              « Bientôt » sur Outlook alors qu'il se branchait déjà. */}
+          {(catalog ?? [])
+            .filter(e => OTHER_INTEGRATIONS.includes(e.id))
+            .map(entry => {
+              const b = integrationBadge(entry);
+              return (
+                <div key={entry.id} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
+                    <Globe size={16} className="text-white/60" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-[#F8F8FF]">{entry.name}</p>
+                    <p className="text-[11px] text-[#8B8BA7] leading-snug">{entry.benefit}</p>
+                  </div>
+                  <span className={`flex-shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium ${b.cls}`}>
+                    {b.label}
+                  </span>
+                </div>
+              );
+            })}
+          <Link to="/dashboard/integrations" className="block text-[12px] text-[#8B8BA7] hover:text-[#F8F8FF] transition-colors">
+            Toutes les intégrations
+          </Link>
 
+          {/* La ligne téléphonique du client, et non plus l'identifiant d'un
+              assistant chez un fournisseur que le client n'a pas à connaître:
+              c'est le numéro attribué qui dit si l'agent peut décrocher. */}
           <div className="pt-3 border-t border-white/[0.04]">
-            <Row l="VAPI Assistant" v={settings?.vapiAssistantId ? 'Configuré' : 'En attente'} c={settings?.vapiAssistantId ? '#22C55E' : '#F59E0B'} />
+            <Row l="Ligne de votre réceptionniste" v={phone ? `Active, ${phone}` : 'En attente d\'attribution'} c={phone ? '#22C55E' : '#F59E0B'} />
           </div>
         </div>
       </Section>

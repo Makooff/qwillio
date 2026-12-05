@@ -30,12 +30,12 @@ const FAQ_ITEMS = [
   {
     category: 'billing',
     q: 'Comment fonctionne la facturation ?',
-    a: "Vous payez un abonnement mensuel, sans frais de setup. Chaque plan inclut un nombre de minutes par mois ; au-delà, les minutes supplémentaires sont facturées à l'usage. Vous pouvez upgrader ou downgrader depuis la page Facturation.",
+    a: "Vous payez un abonnement mensuel, sans frais d'installation. Chaque forfait inclut un nombre de minutes par mois ; au-delà, les minutes supplémentaires sont facturées à l'usage. Vous pouvez changer de forfait, vers le haut ou vers le bas, depuis la page Facturation.",
   },
   {
     category: 'billing',
     q: 'Que se passe-t-il si je dépasse mon quota ?',
-    a: "Quand vous atteignez votre limite mensuelle, les appels supplémentaires ne seront pas pris en charge par l'IA. Vous recevrez une alerte avant d'atteindre la limite. Pensez à upgrader votre plan.",
+    a: "Votre réceptionniste continue de répondre. Les minutes au-delà de celles incluses sont facturées au tarif de dépassement de votre forfait, affiché sur la page Facturation. Si cela arrive souvent, un forfait supérieur revient moins cher à la minute.",
   },
   {
     category: 'technical',

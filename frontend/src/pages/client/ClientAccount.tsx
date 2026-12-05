@@ -597,7 +597,9 @@ export default function ClientAccount() {
       setProfileSaved(true);
       checkAuth();
       setTimeout(() => setProfileSaved(false), 2000);
-    } catch { /* silent */ }
+    } catch (e: any) {
+      addToast(e?.response?.data?.error || "Votre nom n'a pas pu être enregistré. Réessayez.", 'error');
+    }
     finally { setProfileSaving(false); }
   };
 
@@ -658,7 +660,9 @@ export default function ClientAccount() {
       a.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setExportError('Export impossible pour le moment. Réessayez dans une minute.');
+      const msg = 'Export impossible pour le moment. Réessayez dans une minute.';
+      setExportError(msg);
+      addToast(msg, 'error');
     } finally {
       setExporting(false);
     }
@@ -1197,7 +1201,7 @@ export default function ClientAccount() {
                     ] as const).map(([label, value]) => (
                       <div key={label} className="flex items-center justify-between text-[12.5px]">
                         <span style={{ color: C.textTer }}>{label}</span>
-                        <span style={{ color: C.textSec }}>{value || '—'}</span>
+                        <span style={{ color: C.textSec }}>{value || 'Non renseigné'}</span>
                       </div>
                     ))}
                   </div>
@@ -1619,8 +1623,8 @@ export default function ClientAccount() {
         <SectionHead title="Préférences" />
         <Card>
           <Row icon={Shield} label="Confidentialité"
-               hint="Exporter mes données, consentements"
-               onClick={() => addToast('Bientôt disponible', 'info')} />
+               hint={exporting ? 'Préparation de votre fichier…' : 'Télécharger toutes mes données (JSON)'}
+               onClick={() => { if (!exporting) void handleExport(); }} />
           <div style={{ borderTop: `1px solid ${C.border}` }} />
           <Row icon={HelpCircle} label="Support & aide"
                hint="Centre d'aide, contact"

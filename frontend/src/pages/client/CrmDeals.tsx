@@ -19,6 +19,8 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import api from '../../services/api';
+import { useToast } from '../../hooks/useToast';
+import ToastContainer from '../../components/ui/Toast';
 import PageHeader from '../../components/dashboard/PageHeader';
 
 type DealStage = 'new' | 'qualified' | 'appointment' | 'client' | 'inactive' | 'lost';
@@ -309,7 +311,14 @@ function StageColumn({
 }
 
 // --- Main component ---
+/** Le message du serveur quand il en donne un, sinon un repli qui dit quoi faire. */
+function serverError(e: unknown, fallback: string): string {
+  const msg = (e as { response?: { data?: { error?: unknown } } })?.response?.data?.error;
+  return typeof msg === 'string' && msg.trim() ? msg : fallback;
+}
+
 export default function CrmDeals() {
+  const { toasts, add: addToast, remove: removeToast } = useToast();
   const [deals, setDeals] = useState<Deal[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -413,8 +422,9 @@ export default function CrmDeals() {
     setDeals(prev => prev.map(d => d.id === dealId ? { ...d, stage: targetStage } : d));
     try {
       await api.put(`/crm/deals/${dealId}`, { stage: targetStage });
-    } catch {
+    } catch (e) {
       setDeals(prev => prev.map(d => d.id === dealId ? { ...d, stage: current.stage } : d));
+      addToast(serverError(e, "L'affaire n'a pas pu changer d'étape. Réessayez."), 'error');
     }
   };
 
@@ -435,7 +445,12 @@ export default function CrmDeals() {
       setNewDeal({ contactId: '', title: '', value: '', probability: '50', closeDate: '', stage: 'new' });
       setShowAddModal(false);
       fetchDeals();
-    } catch { /* silent */ }
+      addToast('Affaire créée', 'success');
+    } catch (e) {
+      // Le modal reste ouvert avec la saisie: rien n'est perdu, et le client
+      // sait enfin pourquoi le bouton « ne faisait rien ».
+      addToast(serverError(e, "L'affaire n'a pas pu être créée. Vérifiez le contact et le titre, puis réessayez."), 'error');
+    }
   };
 
   if (loading) {
@@ -450,6 +465,7 @@ export default function CrmDeals() {
 
   return (
     <div>
+      <ToastContainer toasts={toasts} remove={removeToast} />
       {/* La MÊME entête que les autres pages du portail, et non plus la sienne.
           Elle portait un titre en `text-2xl font-semibold` là où le reste du
           dashboard est en `22px semibold`, et trois cartes encadrées là où les

@@ -334,28 +334,8 @@ export class ClientDashboardService {
   // ═══════════════════════════════════════════════════════════
   // CALL HISTORY - Paginated list of client calls
   // ═══════════════════════════════════════════════════════════
-  async getClientCalls(clientId: string, page = 1, limit = 20, filters?: {
-    status?: string;
-    sentiment?: string;
-    isLead?: boolean;
-    isSpam?: boolean;
-    startDate?: Date;
-    endDate?: Date;
-    /** Les appels d'UN numéro, sous ses deux écritures (chiffres seuls, ou avec +). */
-    phone?: string;
-  }) {
-    const where: any = { clientId };
-    if (filters?.status) where.status = filters.status;
-    if (filters?.sentiment) where.sentiment = filters.sentiment;
-    if (filters?.phone) where.callerNumber = { in: phoneForms(filters.phone) };
-    if (filters?.isLead !== undefined) where.isLead = filters.isLead;
-    // Default view hides spam; pass isSpam=true to see the spam-only list.
-    where.isSpam = filters?.isSpam === true;
-    if (filters?.startDate || filters?.endDate) {
-      where.createdAt = {};
-      if (filters.startDate) where.createdAt.gte = filters.startDate;
-      if (filters.endDate) where.createdAt.lte = filters.endDate;
-    }
+  async getClientCalls(clientId: string, page = 1, limit = 20, filters?: ClientCallFilters) {
+    const where = clientCallsWhere(clientId, filters);
 
     const [calls, total] = await Promise.all([
       prisma.clientCall.findMany({
@@ -373,6 +353,24 @@ export class ClientDashboardService {
     };
   }
 
+  /**
+   * Tous les appels qui répondent aux filtres de la page, pour l'export CSV.
+   * Même WHERE que la liste (une seule fonction le construit), donc le fichier
+   * contient exactement ce que l'écran filtre, sur toutes les pages.
+   */
+  async exportClientCalls(clientId: string, filters?: ClientCallFilters) {
+    return prisma.clientCall.findMany({
+      where: clientCallsWhere(clientId, filters),
+      orderBy: { createdAt: 'desc' },
+      take: EXPORT_MAX_ROWS,
+      select: {
+        createdAt: true, callerNumber: true, callerName: true, nameCollected: true,
+        durationSeconds: true, status: true, sentiment: true, outcome: true,
+        isLead: true, leadScore: true, bookingRequested: true, summary: true,
+      },
+    });
+  }
+
   // ═══════════════════════════════════════════════════════════
   // BOOKINGS - Upcoming & past bookings for client
   // ═══════════════════════════════════════════════════════════
@@ -385,27 +383,8 @@ export class ClientDashboardService {
     /** Recherche libre: nom du client, sujet, ou numéro. */
     q?: string,
   ) {
-    const now = new Date();
-    const where: any = { clientId };
+    const where = clientBookingsWhere(clientId, upcoming, range, q);
     const search = bookingSearch(q);
-    /* Une RECHERCHE traverse les mois: chercher « Dupont » dans le seul mois
-       affiché rendrait « aucun résultat » alors que le rendez-vous existe en
-       novembre, et c'est exactement le piège que le filtre par numéro des
-       pages Appels et Leads a déjà coûté. La plage et « à venir » sont donc
-       ignorées tant qu'une recherche est posée; seuls les annulés sortent. */
-    if (search) {
-      where.OR = search;
-      where.status = { not: 'cancelled' };
-    } else if (range) {
-      /* Une PLAGE (le calendrier du portail, 15/09/2026): tous les rendez-vous
-         du mois, passés compris, sauf les annulés. « À venir » reste le défaut
-         des autres lecteurs. */
-      where.bookingDate = { gte: range.from, lte: range.to };
-      where.status = { not: 'cancelled' };
-    } else if (upcoming) {
-      where.bookingDate = { gte: now };
-      where.status = 'confirmed';
-    }
 
     const [bookings, total] = await Promise.all([
       prisma.clientBooking.findMany({
@@ -427,6 +406,19 @@ export class ClientDashboardService {
     };
   }
 
+  /** Les rendez-vous que la page affiche (mois, recherche, ou à venir), pour l'export CSV. */
+  async exportClientBookings(clientId: string, upcoming = true, range?: { from: Date; to: Date }, q?: string) {
+    return prisma.clientBooking.findMany({
+      where: clientBookingsWhere(clientId, upcoming, range, q),
+      orderBy: [{ bookingDate: 'asc' }, { bookingTime: 'asc' }],
+      take: EXPORT_MAX_ROWS,
+      select: {
+        bookingDate: true, bookingTime: true, customerName: true, customerPhone: true,
+        customerEmail: true, serviceType: true, status: true, notes: true, createdAt: true,
+      },
+    });
+  }
+
   // ═══════════════════════════════════════════════════════════
   // LEADS - People who showed interest during calls
   // ═══════════════════════════════════════════════════════════
@@ -444,6 +436,34 @@ export class ClientDashboardService {
    * d'interaction. Le total de pagination compte les groupes, pas les appels.
    */
   async getClientLeads(clientId: string, page = 1, limit = 20, phone?: string) {
+    const groups = await this.getClientLeadGroups(clientId, phone);
+    const { page: p, limit: l } = clampLeadPage(page, limit);
+    const total = groups.length;
+    return {
+      /* `leadStatus` is the explicit contract for the frontend; `status` stays
+         for older consumers. Rows are canonical groups — the frontend must
+         NOT re-group: callIds/callCount/identityKey are already correct. */
+      data: groups
+        .slice((p - 1) * l, (p - 1) * l + l)
+        .map(g => ({
+          ...g,
+          leadStatus: g.status,
+          callerName: g.name,
+          nameCollected: g.name,
+          callerNumber: g.phone,
+          emailCollected: g.email,
+          createdAt: g.lastInteractionAt,
+        })),
+      pagination: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
+  }
+
+  /**
+   * Tous les groupes de leads du client, filtrés par numéro si demandé. La
+   * liste paginée et l'export CSV lisent ici: un export qui regrouperait à sa
+   * façon rendrait un autre nombre de leads que l'écran.
+   */
+  async getClientLeadGroups(clientId: string, phone?: string) {
     const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true, country: true } });
     if (!client) throw new Error('Client not found');
     /* Le pays du TENANT donne le contexte de normalisation. 'BE' n'est plus
@@ -507,26 +527,7 @@ export class ClientDashboardService {
     if (phone && phone.trim()) {
       groups = groups.filter(g => leadPhoneFilterMatches(g.phone, phone, country));
     }
-
-    const { page: p, limit: l } = clampLeadPage(page, limit);
-    const total = groups.length;
-    return {
-      /* `leadStatus` is the explicit contract for the frontend; `status` stays
-         for older consumers. Rows are canonical groups — the frontend must
-         NOT re-group: callIds/callCount/identityKey are already correct. */
-      data: groups
-        .slice((p - 1) * l, (p - 1) * l + l)
-        .map(g => ({
-          ...g,
-          leadStatus: g.status,
-          callerName: g.name,
-          nameCollected: g.name,
-          callerNumber: g.phone,
-          emailCollected: g.email,
-          createdAt: g.lastInteractionAt,
-        })),
-      pagination: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
-    };
+    return groups;
   }
 
   /**
@@ -845,6 +846,101 @@ export function bookingSearch(q?: string | null): Array<Record<string, unknown>>
     if (digits.startsWith('0') && digits.length >= 4) or.push({ customerPhone: { contains: digits.slice(1) } });
   }
   return or;
+}
+
+/**
+ * Un export porte au plus ce nombre de lignes. Au-delà, le fichier ne
+ * s'ouvrirait plus confortablement dans un tableur et la requête tiendrait la
+ * base trop longtemps; l'export des données complètes (RGPD) reste le JSON.
+ */
+export const EXPORT_MAX_ROWS = 10_000;
+
+/** Les filtres de la page Appels, partagés par la liste et l'export. */
+export interface ClientCallFilters {
+  status?: string;
+  sentiment?: string;
+  isLead?: boolean;
+  isSpam?: boolean;
+  startDate?: Date;
+  endDate?: Date;
+  /** Les appels d'UN numéro, sous ses deux écritures (chiffres seuls, ou avec +). */
+  phone?: string;
+  /** Recherche libre: nom, numéro ou résumé, sur TOUS les appels et non sur la page chargée. */
+  q?: string;
+}
+
+/**
+ * Le WHERE de la page Appels, écrit une fois. `clientId` en tête, toujours:
+ * c'est le jeton qui le fournit, jamais la requête.
+ */
+export function clientCallsWhere(clientId: string, filters?: ClientCallFilters): Record<string, any> {
+  const where: Record<string, any> = { clientId };
+  if (filters?.status) where.status = filters.status;
+  if (filters?.sentiment) where.sentiment = filters.sentiment;
+  if (filters?.phone) where.callerNumber = { in: phoneForms(filters.phone) };
+  if (filters?.isLead !== undefined) where.isLead = filters.isLead;
+  // Default view hides spam; pass isSpam=true to see the spam-only list.
+  where.isSpam = filters?.isSpam === true;
+  if (filters?.startDate || filters?.endDate) {
+    where.createdAt = {};
+    if (filters.startDate) where.createdAt.gte = filters.startDate;
+    if (filters.endDate) where.createdAt.lte = filters.endDate;
+  }
+  const search = callSearch(filters?.q);
+  if (search) where.OR = search;
+  return where;
+}
+
+/**
+ * La recherche d'appels, côté SERVEUR. Elle filtrait la seule page chargée
+ * (vingt appels): un appel de la semaine dernière répondait « aucun
+ * résultat ». Même règle que les rendez-vous pour le numéro, cherché sur ses
+ * chiffres, avec la forme sans zéro initial.
+ */
+export function callSearch(q?: string | null): Array<Record<string, unknown>> | null {
+  const term = String(q ?? '').trim();
+  if (term.length < 2) return null;
+  const or: Array<Record<string, unknown>> = [
+    { callerName: { contains: term, mode: 'insensitive' } },
+    { nameCollected: { contains: term, mode: 'insensitive' } },
+    { summary: { contains: term, mode: 'insensitive' } },
+  ];
+  const digits = term.replace(/\D/g, '');
+  if (digits.length >= 3) {
+    or.push({ callerNumber: { contains: digits } });
+    if (digits.startsWith('0') && digits.length >= 4) or.push({ callerNumber: { contains: digits.slice(1) } });
+  }
+  return or;
+}
+
+/** Le WHERE de la page Rendez-vous, partagé par la liste et l'export. */
+export function clientBookingsWhere(
+  clientId: string,
+  upcoming = true,
+  range?: { from: Date; to: Date },
+  q?: string,
+): Record<string, any> {
+  const where: Record<string, any> = { clientId };
+  const search = bookingSearch(q);
+  /* Une RECHERCHE traverse les mois: chercher « Dupont » dans le seul mois
+     affiché rendrait « aucun résultat » alors que le rendez-vous existe en
+     novembre, et c'est exactement le piège que le filtre par numéro des
+     pages Appels et Leads a déjà coûté. La plage et « à venir » sont donc
+     ignorées tant qu'une recherche est posée; seuls les annulés sortent. */
+  if (search) {
+    where.OR = search;
+    where.status = { not: 'cancelled' };
+  } else if (range) {
+    /* Une PLAGE (le calendrier du portail, 15/09/2026): tous les rendez-vous
+       du mois, passés compris, sauf les annulés. « À venir » reste le défaut
+       des autres lecteurs. */
+    where.bookingDate = { gte: range.from, lte: range.to };
+    where.status = { not: 'cancelled' };
+  } else if (upcoming) {
+    where.bookingDate = { gte: new Date() };
+    where.status = 'confirmed';
+  }
+  return where;
 }
 
 export { phoneForms } from '../utils/phone-forms';

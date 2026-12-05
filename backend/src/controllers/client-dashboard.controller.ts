@@ -4,7 +4,9 @@ import { clientLocale } from '../utils/client-locale';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { clientDashboardService, phoneForms } from '../services/client-dashboard.service';
+import { clientDashboardService, phoneForms, type ClientCallFilters } from '../services/client-dashboard.service';
+import { callsCsv, leadsCsv, bookingsCsv } from '../services/portal-csv';
+import { csvFilename } from '../utils/csv-export';
 import { LEAD_STATUSES } from '../services/lead-identity';
 import { googleCalendarService } from '../services/google-calendar.service';
 import { outlookCalendarService } from '../services/outlook-calendar.service';
@@ -108,6 +110,60 @@ const GCAL_STATE_PREFIX = 'qwillio-gcal.';
    présenté au contrôleur Google — qui le refuserait, ou pire, l'accepterait. */
 const OUTLOOK_STATE_PREFIX = 'qwillio-outlook.';
 
+
+/**
+ * Les filtres de la page Appels, lus une fois pour la liste ET pour l'export:
+ * deux lectures écrites à la main finiraient par ne plus filtrer pareil, et
+ * le fichier ne contiendrait plus ce que l'écran montre.
+ */
+function callFiltersFrom(query: Record<string, unknown>): ClientCallFilters {
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const date = (v: unknown) => {
+    const t = str(v);
+    if (!t) return undefined;
+    const d = new Date(t);
+    return Number.isNaN(d.getTime()) ? undefined : d;
+  };
+  return {
+    status: str(query.status),
+    sentiment: str(query.sentiment),
+    isLead: query.isLead === 'true' ? true : query.isLead === 'false' ? false : undefined,
+    isSpam: query.isSpam === 'true' ? true : undefined,
+    startDate: date(query.startDate),
+    endDate: date(query.endDate),
+    phone: str(query.phone),
+    q: str(query.q),
+  };
+}
+
+/** `upcoming`, `from`/`to` (YYYY-MM-DD, le mois du calendrier) et `q`, pour la liste et l'export. */
+function bookingQueryFrom(query: Record<string, unknown>): { upcoming: boolean; range?: { from: Date; to: Date }; q?: string } {
+  const upcoming = query.upcoming !== 'false';
+  const from = typeof query.from === 'string' ? new Date(`${query.from}T00:00:00.000Z`) : null;
+  const to = typeof query.to === 'string' ? new Date(`${query.to}T23:59:59.999Z`) : null;
+  const range = from && to && !Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime()) ? { from, to } : undefined;
+  /* `q`: nom du client, sujet ou numéro, cherché sur TOUS les mois. */
+  const q = typeof query.q === 'string' ? query.q : undefined;
+  return { upcoming, range, q };
+}
+
+/** Le fuseau du commerce, pour écrire les heures de l'export comme le gérant les lit. */
+async function clientTimezone(clientId: string): Promise<string> {
+  const client = await prisma.client.findUnique({
+    where: { id: clientId },
+    select: { onboardingData: true, country: true, city: true, agentLanguage: true },
+  });
+  return client ? businessTimezone(client) : 'Europe/Brussels';
+}
+
+/** Un CSV en pièce jointe, jamais mis en cache: il porte des données personnelles. */
+function sendCsv(res: Response, body: string, filename: string): void {
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(body);
+}
+
 export class ClientDashboardController {
 
   // GET /api/client-portal/:clientId/overview
@@ -208,17 +264,54 @@ export class ClientDashboardController {
     try {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 20;
-      const filters = {
-        status: req.query.status as string | undefined,
-        sentiment: req.query.sentiment as string | undefined,
-        isLead: req.query.isLead === 'true' ? true : req.query.isLead === 'false' ? false : undefined,
-        isSpam: req.query.isSpam === 'true' ? true : undefined,
-        startDate: req.query.startDate ? new Date(req.query.startDate as string) : undefined,
-        endDate: req.query.endDate ? new Date(req.query.endDate as string) : undefined,
-        phone: typeof req.query.phone === 'string' && req.query.phone.trim() ? req.query.phone.trim() : undefined,
-      };
-      const result = await clientDashboardService.getClientCalls(req.clientId, page, limit, filters);
+      const result = await clientDashboardService.getClientCalls(req.clientId, page, limit, callFiltersFrom(req.query));
       res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  /**
+   * GET /my-dashboard/calls/export.csv — les appels FILTRÉS comme la page, sur
+   * toutes les pages. L'export d'avant était écrit par le navigateur à partir
+   * des vingt lignes chargées: un gérant croyait exporter son mois et en
+   * recevait une page.
+   */
+  async exportMyCallsCsv(req: any, res: Response) {
+    try {
+      const [rows, tz] = await Promise.all([
+        clientDashboardService.exportClientCalls(req.clientId, callFiltersFrom(req.query)),
+        clientTimezone(req.clientId),
+      ]);
+      sendCsv(res, callsCsv(rows, tz), csvFilename('appels'));
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  /** GET /my-dashboard/leads/export.csv — les leads groupés, comme la page, filtre `?phone=` compris. */
+  async exportMyLeadsCsv(req: any, res: Response) {
+    try {
+      const phone = typeof req.query.phone === 'string' && req.query.phone.trim() ? req.query.phone.trim() : undefined;
+      const [groups, tz] = await Promise.all([
+        clientDashboardService.getClientLeadGroups(req.clientId, phone),
+        clientTimezone(req.clientId),
+      ]);
+      sendCsv(res, leadsCsv(groups, tz), csvFilename('leads'));
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  /** GET /my-dashboard/bookings/export.csv — le mois affiché (`from`/`to`), la recherche `q`, ou les rendez-vous à venir. */
+  async exportMyBookingsCsv(req: any, res: Response) {
+    try {
+      const { upcoming, range, q } = bookingQueryFrom(req.query);
+      const [rows, tz] = await Promise.all([
+        clientDashboardService.exportClientBookings(req.clientId, upcoming, range, q),
+        clientTimezone(req.clientId),
+      ]);
+      sendCsv(res, bookingsCsv(rows, tz), csvFilename('rendez-vous'));
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -228,13 +321,7 @@ export class ClientDashboardController {
     try {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 20;
-      const upcoming = req.query.upcoming !== 'false';
-      /* `from` / `to` (YYYY-MM-DD): le mois du calendrier, passés compris. */
-      const from = typeof req.query.from === 'string' ? new Date(`${req.query.from}T00:00:00.000Z`) : null;
-      const to = typeof req.query.to === 'string' ? new Date(`${req.query.to}T23:59:59.999Z`) : null;
-      const range = from && to && !Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime()) ? { from, to } : undefined;
-      /* `q`: nom du client, sujet ou numéro, cherché sur TOUS les mois. */
-      const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+      const { upcoming, range, q } = bookingQueryFrom(req.query);
       const result = await clientDashboardService.getClientBookings(req.clientId, page, limit, upcoming, range, q);
       res.json(result);
     } catch (error: any) {
