@@ -1,8 +1,11 @@
 import { Link } from 'react-router-dom';
 import QwillioLogo from '../QwillioLogo';
 import { useLang } from '../../stores/langStore';
+import { pick } from '../../config/company';
+import { openConsentPreferences } from '../../lib/consent';
+import { COOKIE_PREFS_LABEL } from './CookieConsent';
 
-/* Footer V2 — crème compact, wordmark + tagline whisper, 3 colonnes hairline. */
+/* Footer V2: crème compact, wordmark + tagline whisper, 3 colonnes hairline. */
 
 interface FooterLink {
   to: string;
@@ -23,7 +26,9 @@ export default function FooterV2() {
            donc le pied de page proposait un produit qui n'ouvre rien. Un lien
            mort dans le pied de page se remarque, et il se remarque mal. */
         { to: '/pricing', label: isFr ? 'Tarifs' : 'Pricing' },
-        { to: '/vs/rosie', label: isFr ? 'Comparatifs' : 'Comparisons' },
+        /* Une seule page de comparaison est liée: le libellé dit laquelle,
+           « Comparatifs » au pluriel promettait une liste qui n'existe pas. */
+        { to: '/vs/rosie', label: isFr ? 'Qwillio ou Rosie' : 'Qwillio vs Rosie' },
       ],
     },
     {
@@ -43,6 +48,9 @@ export default function FooterV2() {
         { to: '/terms', label: isFr ? 'Conditions' : 'Terms' },
         { to: '/gdpr', label: isFr ? 'RGPD' : 'GDPR' },
         { to: '/sla', label: 'SLA' },
+        { to: '/securite', label: isFr ? 'Sécurité' : 'Security' },
+        { to: '/dpa', label: isFr ? 'Contrat de sous-traitance (DPA)' : 'Data processing (DPA)' },
+        { to: '/mentions-legales', label: isFr ? 'Mentions légales' : 'Legal notice' },
       ],
     },
   ];
@@ -117,9 +125,18 @@ export default function FooterV2() {
             &copy; {new Date().getFullYear()} Qwillio.{' '}
             {isFr ? 'Tous droits réservés.' : 'All rights reserved.'}
           </p>
-          <p className="text-xs text-q2-body">
-            {isFr ? 'Conçu et bâti à Bruxelles' : 'Designed and built in Brussels'}
-          </p>
+          <div className="flex items-center gap-4 flex-wrap">
+            <button
+              type="button"
+              onClick={openConsentPreferences}
+              className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-q2-body hover:text-q2-ink underline decoration-q2-faint underline-offset-4 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-sm"
+            >
+              {pick(COOKIE_PREFS_LABEL, lang)}
+            </button>
+            <p className="text-xs text-q2-body">
+              {isFr ? 'Conçu et bâti à Bruxelles' : 'Designed and built in Brussels'}
+            </p>
+          </div>
         </div>
       </div>
     </footer>
