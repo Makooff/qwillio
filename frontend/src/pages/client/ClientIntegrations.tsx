@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { PhoneCall, Send, Bell, Loader2, X } from '../../components/icons';
 import api from '../../services/api';
 import ApiKeysSection from '../../components/client/ApiKeysSection';
+import WebhooksSection from '../../components/client/WebhooksSection';
 import {
   INTEGRATIONS_CATALOG_URL, integrationBadge,
   type IntegrationEntry, type IntegrationVerb,
@@ -393,6 +394,8 @@ export default function ClientIntegrations() {
       })}
 
       <ApiKeysSection />
+
+      <WebhooksSection />
     </div>
   );
 }
