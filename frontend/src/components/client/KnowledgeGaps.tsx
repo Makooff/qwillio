@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { HelpCircle, Check, X } from '../icons';
 import api from '../../services/api';
+import { usePortalT } from '../../locales/portal';
 
 /**
  * Ce que l'agent n'a pas su répondre, posé au gérant.
@@ -29,6 +30,7 @@ interface Gap {
 }
 
 export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void }) {
+  const { t } = usePortalT();
   const [gaps, setGaps] = useState<Gap[]>([]);
   /* Une réponse en cours par question, et non un seul champ partagé: le gérant
      peut commencer à répondre à l'une, hésiter, et répondre à l'autre. */
@@ -52,7 +54,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
       setGaps(list => list.filter(g => g.id !== gap.id));
       onAnswered?.();
     } catch {
-      setProblem("La réponse n'a pas pu être enregistrée.");
+      setProblem(t('gap.saveFailed'));
     } finally {
       setBusy(null);
     }
@@ -75,15 +77,14 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
     <div className="mb-6">
       <div className="flex items-center justify-between mb-2">
         <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
-          <HelpCircle size={12} /> Ce que l'IA n'a pas su répondre
+          <HelpCircle size={12} /> {t('gap.title')}
         </label>
         <span className="text-[11px] text-[#6B6B75]">
-          {gaps.length} question{gaps.length > 1 ? 's' : ''}
+          {gaps.length > 1 ? t('gap.countN', { n: gaps.length }) : t('gap.count1')}
         </span>
       </div>
       <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
-        De vrais appelants ont posé ces questions, et l'IA n'avait pas la réponse.
-        Répondez une fois : elle la donnera dès le prochain appel.
+        {t('gap.intro')}
       </p>
 
       <div className="space-y-2">
@@ -99,7 +100,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
               value={drafts[gap.id] ?? ''}
               onChange={e => setDrafts(d => ({ ...d, [gap.id]: e.target.value }))}
               rows={2}
-              placeholder="Votre réponse, telle que l'IA doit la dire"
+              placeholder={t('gap.answerPh')}
               className="mt-2.5 w-full resize-y rounded-xl border border-white/[0.08] bg-q2-carbon px-4 py-2.5 text-sm leading-relaxed text-[#F8F8FF] placeholder-[#6B6B75] focus:border-q2-smoke-d focus:outline-none transition-colors"
             />
             <div className="mt-2 flex items-center gap-3">
@@ -110,7 +111,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#7349fe] px-3 py-1.5 text-[12.5px] font-medium text-white disabled:opacity-40 hover:bg-[#8f6dff] transition-colors"
               >
                 <Check size={13} />
-                {busy === gap.id ? 'Enregistrement' : 'Apprendre'}
+                {busy === gap.id ? t('gap.saving') : t('gap.learn')}
               </button>
               <button
                 type="button"
@@ -118,7 +119,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
                 className="inline-flex items-center gap-1.5 text-[12.5px] text-[#6B6B75] hover:text-[#F8F8FF] transition-colors"
               >
                 <X size={13} />
-                Sans objet
+                {t('gap.dismiss')}
               </button>
             </div>
           </div>
