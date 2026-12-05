@@ -18,6 +18,9 @@ import { useGlow } from './motion/GlowCard';
 import GlassSkin, { GlassFilter } from './ui/liquid-glass';
 import { DARK_GLASS, LIGHT_GLASS } from './ui/glassTints';
 import TryVoiceButton from './TryVoiceButton';
+import { formatEuro, pick } from '../../lib/locale';
+import { localizedPath } from '../../lib/locale-routing';
+import { PLAN_MONTHLY_EUR } from '../../pages/v2/pricing-plans';
 
 /* Nav V2 (deux états de la barre, UN voile permanent) :
    - Voile de flou progressif pleine largeur sur la bande d'entête, sur
@@ -253,7 +256,8 @@ function NavPanel({ label, links, aside, open, hovered, onDark, onOpen, onClose,
 
 export default function NavV2() {
   const { lang } = useLang();
-  const isFr = lang !== 'en';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
+  const lp = (path: string) => localizedPath(path, lang);
   /* Le thème est une dépendance de l'écouteur ci-dessous: sans lui, basculer
      clair/sombre ne repeindrait la barre qu'au premier scroll suivant. */
   const { theme } = useTheme();
@@ -415,66 +419,56 @@ export default function NavV2() {
 
   const product: PanelLink[] = [
     {
-      to: '/receptionist',
+      to: lp('/receptionist'),
       label: 'Receptionist AI',
       icon: Headphones,
-      desc: isFr
-        ? 'Elle décroche 24/7, vérifie l’agenda et inscrit le rendez-vous.'
-        : 'She answers 24/7, checks the calendar and books the appointment.',
+      desc: tr('Elle décroche 24/7, vérifie l’agenda et inscrit le rendez-vous.', 'She answers 24/7, checks the calendar and books the appointment.', 'Ze neemt 24/7 op, kijkt de agenda na en plant de afspraak in.'),
     },
     {
-      to: '/agent',
+      to: lp('/agent'),
       label: 'Qwillio Agent',
       icon: Sparkles,
       soon: true,
-      desc: isFr
-        ? 'Email, facturation, inventaire et paiements greffés à l’accueil.'
-        : 'Email, billing, inventory and payments bolted onto the front desk.',
+      desc: tr('Email, facturation, inventaire et paiements greffés à l’accueil.', 'Email, billing, inventory and payments bolted onto the front desk.', 'E-mail, facturatie, voorraad en betalingen, gekoppeld aan het onthaal.'),
     },
     {
-      to: '/pricing',
-      label: isFr ? 'Tarifs' : 'Pricing',
+      to: lp('/pricing'),
+      label: tr('Tarifs', 'Pricing', 'Prijzen'),
       icon: Tag,
-      desc: isFr ? 'À partir de 99 € par mois, 7 jours d’essai.' : 'From €99 a month, 7-day trial.',
+      desc: tr('À partir de 99 € par mois, 7 jours d’essai.', 'From €99 a month, 7-day trial.', `Vanaf ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand, 7 dagen gratis proberen.`),
     },
     {
-      to: '/faq',
+      to: lp('/faq'),
       label: 'FAQ',
       icon: HelpCircle,
-      desc: isFr
-        ? 'Les réponses aux questions qu’on nous pose vraiment.'
-        : 'Answers to the questions we actually get.',
+      desc: tr('Les réponses aux questions qu’on nous pose vraiment.', 'Answers to the questions we actually get.', 'Antwoorden op de vragen die we echt krijgen.'),
     },
   ];
 
   const company: PanelLink[] = [
     {
-      to: '/about',
-      label: isFr ? 'À propos' : 'About',
+      to: lp('/about'),
+      label: tr('À propos', 'About', 'Over ons'),
       icon: Building2,
-      desc: isFr ? 'Qui construit Qwillio, et depuis où.' : 'Who builds Qwillio, and from where.',
+      desc: tr('Qui construit Qwillio, et depuis où.', 'Who builds Qwillio, and from where.', 'Wie Qwillio bouwt, en van waaruit.'),
     },
     {
-      to: '/blog',
+      to: lp('/blog'),
       label: 'Blog',
       icon: Newspaper,
-      desc: isFr
-        ? 'Ce qu’on apprend en faisant décrocher une IA.'
-        : 'What we learn making an AI answer the phone.',
+      desc: tr('Ce qu’on apprend en faisant décrocher une IA.', 'What we learn making an AI answer the phone.', 'Wat we leren door een AI de telefoon te laten opnemen.'),
     },
     {
-      to: '/contact',
+      to: lp('/contact'),
       label: 'Contact',
       icon: Mail,
-      desc: isFr ? 'Une question, une démo, un devis.' : 'A question, a demo, a quote.',
+      desc: tr('Une question, une démo, un devis.', 'A question, a demo, a quote.', 'Een vraag, een demo, een offerte.'),
     },
     {
-      to: '/affiliate',
-      label: isFr ? 'Affiliation' : 'Affiliate',
+      to: lp('/affiliate'),
+      label: tr('Affiliation', 'Affiliate', 'Doorverwijzen'),
       icon: Handshake,
-      desc: isFr
-        ? 'Recommandez Qwillio, touchez une commission récurrente.'
-        : 'Refer Qwillio, earn a recurring commission.',
+      desc: tr('Recommandez Qwillio, touchez une commission récurrente.', 'Refer Qwillio, earn a recurring commission.', 'Beveel Qwillio aan en ontvang een terugkerende commissie.'),
     },
   ];
 
@@ -487,14 +481,12 @@ export default function NavV2() {
             suffisent ici, l'aperçu n'a pas à raconter la page entière. */}
         <ScreenShot
           name="appels"
-          alt={isFr ? 'La liste des appels dans le portail.' : 'The call list in the portal.'}
+          alt={tr('La liste des appels dans le portail.', 'The call list in the portal.', 'De lijst met oproepen in het portaal.')}
         />
       </div>
-      <p className="q2-eyebrow text-q2-graphite mt-3">{isFr ? 'Appels' : 'Calls'}</p>
+      <p className="q2-eyebrow text-q2-graphite mt-3">{tr('Appels', 'Calls', 'Oproepen')}</p>
       <p className="mt-1 text-[12px] leading-snug text-q2-body q2-body-text">
-        {isFr
-          ? 'Chaque appel arrive ici, avec son issue, sa durée et son transcript.'
-          : 'Every call lands here, with its outcome, duration and transcript.'}
+        {tr('Chaque appel arrive ici, avec son issue, sa durée et son transcript.', 'Every call lands here, with its outcome, duration and transcript.', 'Elke oproep komt hier binnen, met het resultaat, de duur en de transcriptie.')}
       </p>
     </div>
   );
@@ -504,17 +496,15 @@ export default function NavV2() {
       <div>
         <p className="q2-eyebrow text-[color:var(--q2-indigo-ink)]">Qwillio</p>
         <p className="mt-2 text-[12px] leading-snug text-q2-body q2-body-text">
-          {isFr
-            ? 'Construit à Bruxelles. Chaque premier client est accompagné personnellement.'
-            : 'Built in Brussels. Every first customer is onboarded personally.'}
+          {tr('Construit à Bruxelles. Chaque premier client est accompagné personnellement.', 'Built in Brussels. Every first customer is onboarded personally.', 'Gebouwd in Brussel. Elke eerste klant wordt persoonlijk begeleid.')}
         </p>
       </div>
       <Link
-        to="/partenaires-fiduciaires"
+        to={lp('/partenaires-fiduciaires')}
         onClick={closePanel}
         className="group mt-4 inline-flex items-center gap-1.5 text-[12px] text-q2-ink"
       >
-        {isFr ? 'Partenaires fiduciaires' : 'Accounting partners'}
+        {tr('Partenaires fiduciaires', 'Accounting partners', 'Boekhoudpartners')}
         <ArrowRight
           size={11}
           aria-hidden="true"
@@ -535,8 +525,8 @@ export default function NavV2() {
   const chromeDark = overDark && !menuOpen;
 
   const mobileGroups = [
-    { label: isFr ? 'Produit' : 'Product', links: product },
-    { label: isFr ? 'Société' : 'Company', links: company },
+    { label: tr('Produit', 'Product', 'Product'), links: product },
+    { label: tr('Société', 'Company', 'Bedrijf'), links: company },
   ];
 
   /* Le voile porte désormais UNIQUEMENT un vrai flou backdrop, la même
@@ -555,7 +545,7 @@ export default function NavV2() {
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-q2-ink focus:text-q2-canvas focus:px-4 focus:py-2 focus:rounded-full text-sm"
       >
-        {isFr ? 'Aller au contenu' : 'Skip to content'}
+        {tr('Aller au contenu', 'Skip to content', 'Naar de inhoud')}
       </a>
 
       <motion.header
@@ -623,7 +613,7 @@ export default function NavV2() {
           />
         </div>
         <motion.nav
-          aria-label={isFr ? 'Navigation principale' : 'Main navigation'}
+          aria-label={tr('Navigation principale', 'Main navigation', 'Hoofdnavigatie')}
           animate={{
             maxWidth: floating ? 880 : 1200,
             height: floating ? 52 : 64,
@@ -672,7 +662,7 @@ export default function NavV2() {
             />
           )}
           <Link
-            to="/"
+            to={lp('/')}
             className="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
           >
             <QwillioLogo size={26} />
@@ -685,7 +675,7 @@ export default function NavV2() {
             onPointerLeave={scheduleClose}
           >
             <NavPanel
-              label={isFr ? 'Produit' : 'Product'}
+              label={tr('Produit', 'Product', 'Product')}
               links={product}
               aside={productAside}
               open={openPanel === 'product'}
@@ -696,7 +686,7 @@ export default function NavV2() {
               onHover={() => setHovered('product')}
             />
             <NavPanel
-              label={isFr ? 'Société' : 'Company'}
+              label={tr('Société', 'Company', 'Bedrijf')}
               links={company}
               aside={companyAside}
               open={openPanel === 'company'}
@@ -723,12 +713,12 @@ export default function NavV2() {
                 />
               )}
               <Link
-                to="/pricing"
+                to={lp('/pricing')}
                 className={`block px-3 py-1.5 text-sm transition-colors duration-150 ${
                   overDark ? 'text-white/90 hover:text-white' : 'text-q2-ink hover:opacity-75'
                 }`}
               >
-                {isFr ? 'Tarifs' : 'Pricing'}
+                {tr('Tarifs', 'Pricing', 'Prijzen')}
               </Link>
             </div>
           </div>
@@ -742,7 +732,7 @@ export default function NavV2() {
                 overDark ? 'text-white/90 hover:text-white' : 'text-q2-ink hover:opacity-75'
               }`}
             >
-              {isFr ? 'Connexion' : 'Log in'}
+              {tr('Connexion', 'Log in', 'Inloggen')}
             </Link>
             <Link
               to="/register"
@@ -756,7 +746,7 @@ export default function NavV2() {
                 overDark ? 'bg-white text-q2-void hover:bg-white/90' : 'bg-q2-ink text-q2-canvas hover:opacity-90'
               }`}
             >
-              {isFr ? 'Essayer' : 'Try it'}
+              {tr('Essayer', 'Try it', 'Proberen')}
             </Link>
           </div>
 
@@ -794,7 +784,7 @@ export default function NavV2() {
                 /* Le fond suit la barre: rien en haut de page, blanc des que la
                    pilule se detache. */
                 showSurface={floating}
-                label={isFr ? 'Essayer la voix' : 'Try the voice'}
+                label={tr('Essayer la voix', 'Try the voice', 'Hoor de stem')}
               >
                 <Play size={15} fill="currentColor" aria-hidden="true" />
               </TryVoiceButton>
@@ -805,7 +795,7 @@ export default function NavV2() {
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-expanded={menuOpen}
-              aria-label={menuOpen ? (isFr ? 'Fermer le menu' : 'Close menu') : isFr ? 'Ouvrir le menu' : 'Open menu'}
+              aria-label={menuOpen ? (tr('Fermer le menu', 'Close menu', 'Menu sluiten')) : tr('Ouvrir le menu', 'Open menu', 'Menu openen')}
               className={`inline-flex items-center justify-center w-11 h-11 rounded-full transition-colors duration-150 ${
                 chromeDark ? 'text-white hover:bg-white/10' : 'text-q2-ink hover:bg-q2-band'
               }`}
@@ -831,7 +821,7 @@ export default function NavV2() {
                derriere les pilules. */
             className="fixed inset-0 z-40 bg-q2-canvas md:hidden pt-20 px-6 overflow-y-auto pb-[136px]"
           >
-            <nav aria-label={isFr ? 'Menu mobile' : 'Mobile menu'} className="flex flex-col pb-4">
+            <nav aria-label={tr('Menu mobile', 'Mobile menu', 'Mobiel menu')} className="flex flex-col pb-4">
               {mobileGroups.map((group, g) => (
                 <div key={group.label} className={g > 0 ? 'mt-9' : ''}>
                   <motion.p
@@ -910,14 +900,14 @@ export default function NavV2() {
                   onClick={() => setMenuOpen(false)}
                   className="q2-pill flex-1 inline-flex items-center justify-center rounded-full bg-q2-ink text-q2-canvas text-[16px] font-medium px-6 py-4"
                 >
-                  {isFr ? 'Essayer' : 'Try it'}
+                  {tr('Essayer', 'Try it', 'Proberen')}
                 </Link>
                 <Link
                   to="/login"
                   onClick={() => setMenuOpen(false)}
                   className="q2-pill flex-1 inline-flex items-center justify-center rounded-full border border-q2-plate bg-q2-canvas text-q2-ink text-[16px] font-medium px-6 py-4"
                 >
-                  {isFr ? 'Connexion' : 'Log in'}
+                  {tr('Connexion', 'Log in', 'Inloggen')}
                 </Link>
               </div>
             </motion.div>
