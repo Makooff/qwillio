@@ -95,6 +95,6 @@ describe('la section Webhooks du portail', () => {
 
   it('a un libellé pour chaque événement, et aucun tiret long', () => {
     for (const ev of WEBHOOK_EVENT_TYPES) expect(WEBHOOKS_COPY.fr.events[ev]).toBeTruthy();
-    expect(JSON.stringify(WEBHOOKS_COPY.fr)).not.toContain('—');
+    expect(JSON.stringify(WEBHOOKS_COPY.fr)).not.toContain('\u2014');
   });
 });

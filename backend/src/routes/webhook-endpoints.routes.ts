@@ -8,7 +8,7 @@ import { outboundWebhookService, WebhookInputError } from '../services/webhooks/
 import { WEBHOOK_EVENTS } from '../services/webhooks/events';
 
 /**
- * /api/my-dashboard/webhook-endpoints — les webhooks sortants du client.
+ * /api/my-dashboard/webhook-endpoints: les webhooks sortants du client.
  *
  * Monté SOUS `my-dashboard`, donc derrière `authMiddleware` et
  * `clientMiddleware`: le `clientId` vient du jeton, jamais de la requête.
