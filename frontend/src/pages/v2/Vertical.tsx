@@ -140,8 +140,8 @@ const SECTORS: Record<string, Sector> = {
       {
         titleFr: 'Fiches patients',
         titleEn: 'Patient records',
-        bodyFr: "Transmet la fiche complète à votre logiciel de gestion via webhook (Zapier, Make, n8n) — la fiche patient reste aussi disponible dans votre portail.",
-        bodyEn: 'Sends the full record to your practice software over a webhook (Zapier, Make, n8n) — the patient record also stays available in your portal.',
+        bodyFr: "Transmet la fiche complète à votre logiciel de gestion via webhook (Zapier, Make, n8n). La fiche patient reste aussi disponible dans votre portail.",
+        bodyEn: 'Sends the full record to your practice software over a webhook (Zapier, Make, n8n). The patient record also stays available in your portal.',
       },
     ],
     plan: 'starter',
@@ -168,9 +168,9 @@ const SECTORS: Record<string, Sector> = {
         bodyEn: 'File type, amount, urgency, context delivered by email before the meeting.',
       },
       {
-        titleFr: 'Filtrage smart',
-        titleEn: 'Smart filtering',
-        bodyFr: "Route commerciaux, spam, prospects, dossiers urgents vers les bonnes personnes.",
+        titleFr: 'Tri des appels',
+        titleEn: 'Call sorting',
+        bodyFr: "Envoie démarcheurs, spam, prospects et dossiers urgents vers la bonne personne.",
         bodyEn: 'Routes sales, spam, prospects and urgent files to the right people.',
       },
       {

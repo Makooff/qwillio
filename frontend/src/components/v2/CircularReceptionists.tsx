@@ -58,7 +58,7 @@ function previewUrl(id: string, isFr: boolean) {
    l'oreille, ce qui est la bonne façon de s'en apercevoir. */
 const SPOKEN: Record<string, { fr: string; en: string }> = {
   marie:   { fr: 'Bonjour, merci d’appeler ! Comment puis-je vous aider aujourd’hui ?', en: 'Hello, thanks for calling! How can I help you today?' },
-  camille: { fr: 'Bonjour et bienvenue. Je vous écoute, en quoi puis-je vous être utile ?', en: 'Good day and welcome. I’m listening — how may I assist you?' },
+  camille: { fr: 'Bonjour et bienvenue. Je vous écoute, en quoi puis-je vous être utile ?', en: 'Good day and welcome. I’m listening. How may I help you?' },
   lea:     { fr: 'Salut ! Super de vous avoir au téléphone, dites-moi tout !', en: 'Hi there! Great to have you on the line, tell me everything!' },
   sofia:   { fr: 'Bonjour, ravie de vous entendre. Comment puis-je vous aider ?', en: 'Hi, lovely to hear from you. How can I help?' },
 };

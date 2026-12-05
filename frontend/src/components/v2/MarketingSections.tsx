@@ -75,7 +75,7 @@ export function BenefitsGrid({ isFr }: Props) {
   const feature = (index: number) => <div data-benefit={items[index].scene} key={items[index].scene}><h3>{items[index].title}</h3><p>{items[index].body}</p></div>;
   return <Section aria-labelledby="benefits-heading" className="qms qms-benefits">
     <Container>
-      <div className="qms-benefits-intro"><div><H2 id="benefits-heading">{isFr ? 'Puissante là où ça compte' : 'Powerful where it matters'}</H2><p>{isFr ? 'Les appels sont pris. Le travail avance aussi. Voilà ce que Qwillio prend réellement en charge.' : 'Calls get answered. Work moves forward too. Here is what Qwillio actually takes care of.'}</p></div><PillLink to="/register" variant="primary">{isFr ? 'Essayer Qwillio' : 'Try Qwillio'}<ArrowRight size={16} /></PillLink></div>
+      <div className="qms-benefits-intro"><div><H2 id="benefits-heading">{isFr ? 'Ce qu’elle fait après avoir décroché' : 'What she does once she picks up'}</H2><p>{isFr ? 'Les appels sont pris. Le travail avance aussi. Voilà ce que Qwillio prend réellement en charge.' : 'Calls get answered. Work moves forward too. Here is what Qwillio actually takes care of.'}</p></div><PillLink to="/register" variant="primary">{isFr ? 'Essayer Qwillio' : 'Try Qwillio'}<ArrowRight size={16} /></PillLink></div>
       <div className="qms-benefit-stories">
         <article className="qms-benefit-editorial qms-benefit-mobile" data-benefit-story>
           <div className="qms-phone-stage" role="img" aria-label={isFr ? 'Mockup de téléphone : fiche d’appel Qwillio, données de démonstration' : 'Phone mockup: Qwillio call record, demonstration data'}>

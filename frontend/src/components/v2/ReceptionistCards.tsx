@@ -235,7 +235,7 @@ function BriefCard({ isFr }: { isFr: boolean }) {
         <div className="flex items-center gap-2.5 rounded-xl px-3 py-2.5" style={{ background: C.washCell, border: `1px solid ${C.border}` }}>
           <Calendar size={14} style={{ color: C.brandHi }} aria-hidden="true" />
           <span className="text-[12px]" style={{ color: C.sec }}>
-            {isFr ? 'Jeudi 15 h — Détartrage' : 'Thu 3 pm — Cleaning'}
+            {isFr ? 'Jeudi 15 h · Détartrage' : 'Thu 3 pm · Cleaning'}
           </span>
           <CheckCircle2 size={13} className="ml-auto" style={{ color: C.ok }} aria-hidden="true" />
         </div>
