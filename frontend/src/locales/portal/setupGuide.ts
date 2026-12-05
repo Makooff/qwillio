@@ -1,0 +1,30 @@
+import type { PortalDict } from './index';
+
+/** Le parcours guidé « Compléter votre réceptionniste ». Les intitulés des questions viennent du serveur. */
+export const setupGuide = {
+  'sg.loadFailed': { fr: "Le parcours n'a pas pu être chargé.", nl: 'Het stappenplan kon niet worden geladen.', en: 'The guide could not be loaded.' },
+  'sg.answerOrSkip': { fr: 'Répondez, ou passez cette question.', nl: 'Antwoord, of sla deze vraag over.', en: 'Answer, or skip this question.' },
+  'sg.saveFailed': { fr: "L'enregistrement a échoué. Réessayez.", nl: 'Opslaan is mislukt. Probeer het opnieuw.', en: 'Saving failed. Try again.' },
+  'sg.doneAll': { fr: "Votre réceptionniste sait tout ce qu'il lui faut", nl: 'Uw receptionist weet alles wat ze nodig heeft', en: 'Your receptionist knows everything she needs' },
+  'sg.donePart': { fr: 'Votre réceptionniste connaît {score} % de son métier', nl: 'Uw receptionist kent {score} % van haar vak', en: 'Your receptionist knows {score}% of her trade' },
+  'sg.doneAllHint': { fr: "Ce qu'on lui demandera et qu'elle ne saura pas remontera dans la vue d'ensemble, pour que vous répondiez une fois.", nl: 'Wat men haar vraagt en wat ze niet weet, verschijnt in het overzicht, zodat u één keer antwoordt.', en: 'Anything she is asked and does not know will show up on the overview, so you answer it once.' },
+  'sg.donePartHint': { fr: "Ce qui reste est listé sur la vue d'ensemble, avec les questions d'appelants restées sans réponse. Revenez quand vous voulez.", nl: 'Wat overblijft staat in het overzicht, samen met de vragen van bellers die nog onbeantwoord zijn. Kom terug wanneer u wilt.', en: 'What is left is listed on the overview, with the caller questions still unanswered. Come back whenever you like.' },
+  'sg.backOverview': { fr: "Retour à la vue d'ensemble", nl: 'Terug naar het overzicht', en: 'Back to the overview' },
+  'sg.services': { fr: 'Services et tarifs', nl: 'Diensten en tarieven', en: 'Services and prices' },
+  'sg.progress': { fr: 'Question {n} sur {total}', nl: 'Vraag {n} van {total}', en: 'Question {n} of {total}' },
+  'sg.title': { fr: 'Compléter votre réceptionniste', nl: 'Uw receptionist vervolledigen', en: 'Complete your receptionist' },
+  'sg.subtitle': { fr: 'Une question à la fois. Passez celles qui ne vous concernent pas.', nl: 'Eén vraag tegelijk. Sla over wat niet op u van toepassing is.', en: 'One question at a time. Skip the ones that do not apply to you.' },
+  'sg.example': { fr: 'Par exemple :', nl: 'Bijvoorbeeld:', en: 'For example:' },
+  'sg.open': { fr: 'Ouvert', nl: 'Open', en: 'Open' },
+  'sg.closed': { fr: 'Fermé', nl: 'Gesloten', en: 'Closed' },
+  'sg.opening': { fr: '{day}, ouverture', nl: '{day}, opening', en: '{day}, opening' },
+  'sg.closing': { fr: '{day}, fermeture', nl: '{day}, sluiting', en: '{day}, closing' },
+  'sg.ownQ': { fr: "Une autre question qu'on vous pose", nl: 'Een andere vraag die men u stelt', en: 'Another question you get asked' },
+  'sg.ownQAria': { fr: 'Votre question', nl: 'Uw vraag', en: 'Your question' },
+  'sg.ownA': { fr: "Et ce que l'agent doit répondre", nl: 'En wat de agent moet antwoorden', en: 'And what the agent should answer' },
+  'sg.ownAAria': { fr: 'Votre réponse', nl: 'Uw antwoord', en: 'Your answer' },
+  'sg.skip': { fr: 'Passer', nl: 'Overslaan', en: 'Skip' },
+  'sg.saving': { fr: 'Enregistrement…', nl: 'Opslaan…', en: 'Saving…' },
+  'sg.saveFinish': { fr: 'Enregistrer et terminer', nl: 'Opslaan en afronden', en: 'Save and finish' },
+  'sg.saveNext': { fr: 'Enregistrer et continuer', nl: 'Opslaan en verder', en: 'Save and continue' },
+} satisfies PortalDict;

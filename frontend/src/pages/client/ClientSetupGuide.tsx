@@ -5,6 +5,7 @@ import { Check, ChevronRight, Clock3, PhoneForwarded, BookOpen, HelpCircle } fro
 import api from '../../services/api';
 import { invalidateLive } from '../../services/liveData';
 import { DAYS, DEFAULT_HOURS, type WeekHours } from '../../utils/week-hours';
+import { usePortalT } from '../../locales/portal';
 
 /**
  * Le parcours guidé : une question à la fois, dans l'ordre de ce qui manque.
@@ -58,6 +59,11 @@ function buildSteps(missing: SetupItem[], fields: PresetField[]): Step[] {
 }
 
 export default function ClientSetupGuide() {
+  const { t, locale } = usePortalT();
+  const dayName = (i: number) => {
+    const s = new Date(2024, 0, 1 + i).toLocaleDateString(locale, { weekday: 'long' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
   const reduce = useReducedMotion();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -103,7 +109,7 @@ export default function ClientSetupGuide() {
         if (!built.length) setFinalScore(setup.score);
       } catch (err) {
         const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-        setError(msg || 'Le parcours n’a pas pu être chargé.');
+        setError(msg || t('sg.loadFailed'));
       } finally {
         if (alive) setLoading(false);
       }
@@ -153,7 +159,7 @@ export default function ClientSetupGuide() {
   const save = async () => {
     if (!step) return;
     const payload = payloadFor(step);
-    if (!payload) { setProblem('Répondez, ou passez cette question.'); return; }
+    if (!payload) { setProblem(t('sg.answerOrSkip')); return; }
     setSaving(true);
     setProblem(null);
     try {
@@ -163,7 +169,7 @@ export default function ClientSetupGuide() {
       advance();
     } catch (err) {
       const data = (err as { response?: { data?: { message?: string; error?: string } } })?.response?.data;
-      setProblem(data?.message || data?.error || 'L’enregistrement a échoué. Réessayez.');
+      setProblem(data?.message || data?.error || t('sg.saveFailed'));
     } finally {
       setSaving(false);
     }
@@ -185,7 +191,7 @@ export default function ClientSetupGuide() {
     return (
       <main className="max-w-[720px] space-y-4">
         <p className="text-sm text-white/60" role="alert">{error}</p>
-        <button type="button" onClick={() => navigate(0)} className="rounded-full bg-white/[0.06] px-4 h-9 text-sm text-white hover:bg-white/[0.1] transition-colors">Réessayer</button>
+        <button type="button" onClick={() => navigate(0)} className="rounded-full bg-white/[0.06] px-4 h-9 text-sm text-white hover:bg-white/[0.1] transition-colors">{t('common.retry')}</button>
       </main>
     );
   }
@@ -200,20 +206,20 @@ export default function ClientSetupGuide() {
               <Check size={16} className="text-emerald-400" aria-hidden="true" />
             </span>
             <h1 className="text-[18px] font-semibold text-white/90">
-              {score >= 100 ? 'Votre réceptionniste sait tout ce qu’il lui faut' : `Votre réceptionniste connaît ${score} % de son métier`}
+              {score >= 100 ? t('sg.doneAll') : t('sg.donePart', { score })}
             </h1>
           </div>
           <p className="mt-3 text-[13px] text-white/60 leading-relaxed">
             {score >= 100
-              ? 'Ce qu’on lui demandera et qu’elle ne saura pas remontera dans la vue d’ensemble, pour que vous répondiez une fois.'
-              : 'Ce qui reste est listé sur la vue d’ensemble, avec les questions d’appelants restées sans réponse. Revenez quand vous voulez.'}
+              ? t('sg.doneAllHint')
+              : t('sg.donePartHint')}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Link to="/dashboard" className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 active:scale-[0.97]">
-              Retour à la vue d’ensemble <ChevronRight size={14} aria-hidden="true" />
+              {t('sg.backOverview')} <ChevronRight size={14} aria-hidden="true" />
             </Link>
             <Link to="/dashboard/receptionist#connaissances" className="inline-flex min-h-[40px] items-center rounded-full border border-white/[0.1] px-5 text-sm text-white/80 hover:bg-white/[0.04] transition-colors">
-              Services et tarifs
+              {t('sg.services')}
             </Link>
           </div>
         </section>
@@ -227,10 +233,10 @@ export default function ClientSetupGuide() {
     <main className="max-w-[720px] space-y-6">
       <header>
         <p className="text-[12px] text-white/40">
-          Question {index + 1} sur {steps.length}
+          {t('sg.progress', { n: index + 1, total: steps.length })}
         </p>
-        <h1 className="mt-1 text-[22px] font-semibold tracking-tight text-white/90">Compléter votre réceptionniste</h1>
-        <p className="mt-1 text-[13px] text-white/50">Une question à la fois. Passez celles qui ne vous concernent pas.</p>
+        <h1 className="mt-1 text-[22px] font-semibold tracking-tight text-white/90">{t('sg.title')}</h1>
+        <p className="mt-1 text-[13px] text-white/50">{t('sg.subtitle')}</p>
       </header>
 
       <div className="h-1 rounded-full overflow-hidden bg-white/[0.05]">
@@ -254,7 +260,7 @@ export default function ClientSetupGuide() {
             <div className="min-w-0">
               <h2 id="guide-step-title" className="text-[16px] font-semibold text-white/90">{step.label}</h2>
               <p className="mt-1 text-[12.5px] text-white/50 leading-relaxed">
-                {step.kind === 'field' ? <>Par exemple : <span className="text-white/70">{step.field.placeholder}</span></> : step.hint}
+                {step.kind === 'field' ? <>{t('sg.example')} <span className="text-white/70">{step.field.placeholder}</span></> : step.hint}
               </p>
             </div>
           </div>
@@ -297,11 +303,11 @@ export default function ClientSetupGuide() {
 
             {step.kind === 'hours' && (
               <div className="rounded-xl border border-white/[0.06] overflow-hidden divide-y divide-white/[0.04]">
-                {DAYS.map(d => {
+                {DAYS.map((d, di) => {
                   const h = hours[d.k];
                   return (
                     <div key={d.k} className="grid grid-cols-12 gap-2 items-center px-3 py-2.5">
-                      <span className="col-span-3 text-[13px] font-medium text-[#F2F2F2]">{d.l}</span>
+                      <span className="col-span-3 text-[13px] font-medium text-[#F2F2F2]">{dayName(di)}</span>
                       <button
                         type="button"
                         onClick={() => setHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
@@ -309,12 +315,12 @@ export default function ClientSetupGuide() {
                         className="col-span-3 h-8 px-3 rounded-lg text-[11.5px] font-medium transition-colors"
                         style={{ background: h.open ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.08)', color: h.open ? '#22C55E' : '#EF4444' }}
                       >
-                        {h.open ? 'Ouvert' : 'Fermé'}
+                        {h.open ? t('sg.open') : t('sg.closed')}
                       </button>
-                      <input type="time" value={h.from} disabled={!h.open} aria-label={`${d.l}, ouverture`}
+                      <input type="time" value={h.from} disabled={!h.open} aria-label={t('sg.opening', { day: dayName(di) })}
                         onChange={e => setHours(w => ({ ...w, [d.k]: { ...w[d.k], from: e.target.value } }))}
                         className={`${compactInputCls} col-span-3`} />
-                      <input type="time" value={h.to} disabled={!h.open} aria-label={`${d.l}, fermeture`}
+                      <input type="time" value={h.to} disabled={!h.open} aria-label={t('sg.closing', { day: dayName(di) })}
                         onChange={e => setHours(w => ({ ...w, [d.k]: { ...w[d.k], to: e.target.value } }))}
                         className={`${compactInputCls} col-span-3`} />
                     </div>
@@ -347,9 +353,9 @@ export default function ClientSetupGuide() {
                 )}
                 <div className="grid gap-2">
                   <input type="text" value={customFaq.q} onChange={e => setCustomFaq(c => ({ ...c, q: e.target.value }))}
-                    placeholder="Une autre question qu’on vous pose" aria-label="Votre question" className={inputCls} />
+                    placeholder={t('sg.ownQ')} aria-label={t('sg.ownQAria')} className={inputCls} />
                   <textarea value={customFaq.a} onChange={e => setCustomFaq(c => ({ ...c, a: e.target.value }))}
-                    placeholder="Et ce que l’agent doit répondre" aria-label="Votre réponse" className={textareaCls} style={{ minHeight: 72 }} />
+                    placeholder={t('sg.ownA')} aria-label={t('sg.ownAAria')} className={textareaCls} style={{ minHeight: 72 }} />
                 </div>
               </div>
             )}
@@ -360,11 +366,11 @@ export default function ClientSetupGuide() {
           <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
             <button type="button" onClick={advance} disabled={saving}
               className="text-[13px] text-white/50 hover:text-white/80 transition-colors disabled:opacity-50">
-              Passer
+              {t('sg.skip')}
             </button>
             <button type="button" onClick={save} disabled={saving || !canSave}
               className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
-              {saving ? 'Enregistrement…' : index + 1 >= steps.length ? 'Enregistrer et terminer' : 'Enregistrer et continuer'}
+              {saving ? t('sg.saving') : index + 1 >= steps.length ? t('sg.saveFinish') : t('sg.saveNext')}
               <ChevronRight size={14} aria-hidden="true" />
             </button>
           </div>
