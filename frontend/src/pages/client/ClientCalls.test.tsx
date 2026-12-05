@@ -243,7 +243,7 @@ describe('ClientCalls — rafraîchissement live', () => {
     // Le panneau de filtres est replié par défaut: on le déplie d'abord.
     fireEvent.click(screen.getByRole('button', { name: 'Filtres avancés' }));
     // Filtre « positif » appliqué: la boucle rapide SUIT la nouvelle clé…
-    fireEvent.click(screen.getByRole('button', { name: 'positive' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Positif' }));
     await flush();
     expect(fastSubscribed.has(CLE_FILTRE)).toBe(true);
     expect(fastSubscribed.has(LISTE_PAGE_1)).toBe(false);
@@ -263,7 +263,7 @@ describe('ClientCalls — rafraîchissement live', () => {
     // « en vol ».
 
     fireEvent.click(screen.getByRole('button', { name: 'Filtres avancés' }));
-    fireEvent.click(screen.getByRole('button', { name: 'negative' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Négatif' }));
     await flush();
     expect(screen.getAllByText('Négatif filtré').length).toBeGreaterThan(0);
 
@@ -300,5 +300,24 @@ describe('ClientCalls, recherche serveur', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('ClientCalls, en néerlandais', () => {
+  it('rend la liste et la fiche dans la langue du portail', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    cache.set(LISTE_PAGE_1, {
+      data: [appel({ durationSeconds: 125, sentiment: 'positive', outcome: 'info_provided', summary: 'Terugbellen morgen.' })],
+      pagination: PAGINATION_1,
+    });
+
+    render(<MemoryRouter><ClientCalls /></MemoryRouter>);
+    await flush();
+
+    expect(screen.getByLabelText('Zoeken in de oproepen')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('listitem'));
+    expect(screen.getByText('Details van de oproep')).toBeInTheDocument();
+    expect(screen.queryByText("Détails de l'appel")).toBeNull();
   });
 });

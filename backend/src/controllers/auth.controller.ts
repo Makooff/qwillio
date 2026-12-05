@@ -45,7 +45,7 @@ const GENERIC_MFA_ERROR = 'Code incorrect. Après 5 essais manqués, la connexio
  * propriétaire d'abord, puis l'appartenance à une équipe).
  */
 async function sessionPayload(
-  user: { id: string; email: string; name: string; role: string; emailConfirmed: boolean; onboardingCompleted: boolean; tokenVersion?: number | null },
+  user: { id: string; email: string; name: string; role: string; emailConfirmed: boolean; onboardingCompleted: boolean; tokenVersion?: number | null; language?: string | null },
   opts: { refresh?: boolean } = {},
 ) {
   const access = user.role === 'client' ? await resolveClientAccess(user.id) : null;
@@ -61,6 +61,7 @@ async function sessionPayload(
       onboardingCompleted: user.onboardingCompleted || (!!access && access.memberRole !== 'owner'),
       clientId: access?.clientId ?? null,
       memberRole: access?.memberRole ?? null,
+      language: user.language ?? null,
     },
   };
 }
@@ -953,6 +954,7 @@ export class AuthController {
           emailConfirmed: true,
           onboardingCompleted: true,
           tokenVersion: true,
+          language: true,
           client: { select: { id: true, stripeSubscriptionId: true, planType: true, timezone: true } },
         },
       });

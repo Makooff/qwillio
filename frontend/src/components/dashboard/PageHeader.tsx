@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { Search, Filter } from '../icons';
+import { usePortalT } from '../../locales/portal';
 import StatStrip, { type StatCell } from './StatStrip';
 
 /**
@@ -74,6 +75,7 @@ export default function PageHeader({
 }: PageHeaderProps) {
   const strip = stats ?? (kpis && kpis.length ? <StatStrip items={kpis} /> : null);
   const count = filters?.count ?? 0;
+  const { t } = usePortalT();
 
   return (
     <header className="mb-4">
@@ -118,7 +120,7 @@ export default function PageHeader({
               type="button"
               onClick={filters.onToggle}
               aria-expanded={filters.open}
-              aria-label="Filtres avancés"
+              aria-label={t('ui.advancedFilters')}
               className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-xl border transition-colors ${
                 filters.open || count > 0
                   ? 'bg-[#7349fe]/10 border-[#7349fe]/30 text-[#7349fe]'
@@ -126,11 +128,11 @@ export default function PageHeader({
               }`}
             >
               <Filter size={14} aria-hidden="true" />
-              Filtres
+              {t('ui.filters')}
               {count > 0 && (
                 <span
                   className="w-5 h-5 rounded-full bg-[#7349fe] text-white text-[10px] flex items-center justify-center font-semibold"
-                  aria-label={`${count} filtre(s) actif(s)`}
+                  aria-label={t('ui.activeFilters', { n: count })}
                 >
                   {count}
                 </span>

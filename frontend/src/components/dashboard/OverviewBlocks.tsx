@@ -134,9 +134,13 @@ function HeroTooltip({ active, payload, label, unit }: {
 
 export function HeroTrendPanel({
   value, label, delta, deltaSuffix, series, unit,
+  emptyTitle = 'Aucun appel sur les 30 derniers jours.',
+  emptyHint = 'La courbe se remplit dès le premier appel reçu par votre réceptionniste.',
 }: {
   value: string;
   label: string;
+  emptyTitle?: string;
+  emptyHint?: string;
   delta?: { pct: number; dir: Dir };
   deltaSuffix?: string;
   series: SeriesPoint[];
@@ -176,10 +180,10 @@ export function HeroTrendPanel({
             style={{ border: `1px dashed ${pro.border}` }}
           >
             <p className="text-[13px]" style={{ color: pro.textSec }}>
-              Aucun appel sur les 30 derniers jours.
+              {emptyTitle}
             </p>
             <p className="text-[12px] mt-1.5 max-w-[320px]" style={{ color: pro.textTer }}>
-              La courbe se remplit dès le premier appel reçu par votre réceptionniste.
+              {emptyHint}
             </p>
           </div>
         ) : (

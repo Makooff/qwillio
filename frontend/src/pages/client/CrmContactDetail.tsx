@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import api from '../../services/api';
 import PageHeader from '../../components/dashboard/PageHeader';
+import { usePortalT, type PortalKey } from '../../locales/portal';
 import {
   ArrowLeft, Phone, Mail, MapPin, Globe, Star, Edit2,
   Phone as PhoneIcon, Mail as MailIcon, FileText, TrendingUp, MessageSquare,
@@ -56,18 +57,18 @@ interface Deal {
 }
 
 const FALLBACK_CONTACT: Contact = {
-  id: '?', name: 'Contact introuvable', email: '', phone: '',
+  id: '?', name: '', email: '', phone: '',
   status: 'prospect', leadScore: 0, company: '', tags: [],
   address: '', website: '', rating: 0, createdAt: '', lastActivity: '',
   suggestedAction: '', enrichment: {}, notes: '',
 };
 
-const TYPE_CONFIG: Record<ActivityType, { icon: React.ElementType; bg: string; iconColor: string; label: string }> = {
-  call:        { icon: PhoneIcon,    bg: 'bg-[#7a5fff]/[0.12]',    iconColor: 'text-[#7a5fff]',    label: 'Appel' },
-  email:       { icon: MailIcon,     bg: 'bg-[#cd6bfb]/[0.12]',  iconColor: 'text-[#cd6bfb]',  label: 'Email' },
-  note:        { icon: FileText,     bg: 'bg-amber-400/[0.12]', iconColor: 'text-amber-300',  label: 'Note' },
-  deal_update: { icon: TrendingUp,   bg: 'bg-emerald-400/[0.12]', iconColor: 'text-emerald-300', label: 'Mise à jour' },
-  sms:         { icon: MessageSquare,bg: 'bg-sky-400/[0.12]',  iconColor: 'text-sky-300',  label: 'SMS' },
+const TYPE_CONFIG: Record<ActivityType, { icon: React.ElementType; bg: string; iconColor: string; label: PortalKey }> = {
+  call:        { icon: PhoneIcon,    bg: 'bg-[#7a5fff]/[0.12]',    iconColor: 'text-[#7a5fff]',    label: 'crm.type.call' },
+  email:       { icon: MailIcon,     bg: 'bg-[#cd6bfb]/[0.12]',  iconColor: 'text-[#cd6bfb]',  label: 'crm.type.email' },
+  note:        { icon: FileText,     bg: 'bg-amber-400/[0.12]', iconColor: 'text-amber-300',  label: 'crm.type.note' },
+  deal_update: { icon: TrendingUp,   bg: 'bg-emerald-400/[0.12]', iconColor: 'text-emerald-300', label: 'crm.type.update' },
+  sms:         { icon: MessageSquare,bg: 'bg-sky-400/[0.12]',  iconColor: 'text-sky-300',  label: 'crm.type.sms' },
 };
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
@@ -80,25 +81,14 @@ const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
 
 /* Les clés de statut et d'étape sont celles de l'API. Elles s'affichaient
    telles quelles, en capitales: « PROSPECT », « QUALIFIED ». */
-const STATUS_LABELS: Record<string, string> = {
-  active: 'Actif', prospect: 'Prospect', client: 'Client', inactive: 'Inactif', lost: 'Perdu',
-};
-const STAGE_LABELS: Record<string, string> = {
-  new: 'Nouveau', qualified: 'Qualifié', appointment: 'Rendez-vous', client: 'Client', inactive: 'Inactif', lost: 'Perdu',
-};
+const STATUS_KEYS = new Set(['active', 'prospect', 'client', 'inactive', 'lost', 'new', 'qualified', 'appointment']);
+const STAGE_KEYS = new Set(['new', 'qualified', 'appointment', 'client', 'inactive', 'lost']);
 
 const STAGE_COLORS: Record<string, string> = {
   new: '#3b82f6', qualified: '#7349fe', appointment: '#f59e0b', client: '#10b981', inactive: '#6b7280', lost: '#ef4444',
 };
 
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'overview',  label: 'Aperçu' },
-  { key: 'calls',     label: 'Appels' },
-  { key: 'emails',    label: 'Emails' },
-  { key: 'deals',     label: 'Affaires' },
-  { key: 'notes',     label: 'Notes' },
-  { key: 'timeline',  label: 'Historique' },
-];
+const TABS: TabKey[] = ['overview', 'calls', 'emails', 'deals', 'notes', 'timeline'];
 
 /**
  * La fiche telle que la route la renvoie, traduite vers la forme que cet ecran
@@ -108,10 +98,10 @@ const TABS: { key: TabKey; label: string }[] = [
  * suggeree) restent VIDES plutot que remplis d'a-peu-pres: le rendu les cache
  * quand ils le sont, et une fiche muette vaut mieux qu'une fiche qui invente.
  */
-function toContact(row: any): Contact {
+function toContact(row: any, locale: string, noName: string): Contact {
   return {
     id: row.id,
-    name: row.name || 'Sans nom',
+    name: row.name || noName,
     email: row.email || '',
     phone: row.phone || '',
     status: row.status || 'new',
@@ -121,29 +111,32 @@ function toContact(row: any): Contact {
     address: row.address || '',
     website: '',
     rating: 0,
-    createdAt: row.createdAt ? new Date(row.createdAt).toLocaleDateString('fr-FR') : '',
-    lastActivity: row.updatedAt ? new Date(row.updatedAt).toLocaleDateString('fr-FR') : '',
+    createdAt: row.createdAt ? new Date(row.createdAt).toLocaleDateString(locale) : '',
+    lastActivity: row.updatedAt ? new Date(row.updatedAt).toLocaleDateString(locale) : '',
     suggestedAction: '',
     enrichment: (row.enrichedData && typeof row.enrichedData === 'object') ? row.enrichedData : {},
     notes: row.notes || '',
   };
 }
 
-function toTimeline(rows: any[]): TimelineEntry[] {
+function toTimeline(rows: any[], locale: string): TimelineEntry[] {
   return (rows || []).map((a: any) => {
     const at = a.createdAt ? new Date(a.createdAt) : null;
     return {
       id: a.id,
       type: (['call', 'email', 'note', 'deal_update', 'sms'].includes(a.type) ? a.type : 'note') as ActivityType,
       description: a.description || '',
-      timestamp: at ? at.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '',
-      date: at ? at.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '',
+      timestamp: at ? at.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '',
+      date: at ? at.toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : '',
     };
   });
 }
 
 export default function CrmContactDetail() {
   const { id } = useParams<{ id: string }>();
+  const { t, locale, number: num } = usePortalT();
+  const statusLabel = (s: string) => STATUS_KEYS.has(s) ? t(`crm.status.${s}` as PortalKey) : s;
+  const stageLabel = (s: string) => STAGE_KEYS.has(s) ? t(`crm.stage.${s}` as PortalKey) : s;
 
   /* Cet ecran affichait deux contacts en dur, Sarah Mitchell et James
      Kowalski, et n'importait meme pas `api`. Tant que le CRM etait vide, la
@@ -186,23 +179,23 @@ export default function CrmContactDetail() {
     api.get(`/crm/contacts/${id}`)
       .then(({ data }) => {
         if (cancelled) return;
-        const mapped = toContact(data);
+        const mapped = toContact(data, locale, t('crm.noName'));
         setContact(mapped);
         setNotes(mapped.notes);
-        setTimeline(toTimeline(data.activities));
+        setTimeline(toTimeline(data.activities, locale));
         setDeals((data.deals || []).map((d: any) => ({
           id: d.id,
           title: d.title || '',
           value: Number(d.value) || 0,
           stage: d.stage || 'new',
           probability: d.probability ?? 50,
-          closeDate: d.closeDate ? new Date(d.closeDate).toLocaleDateString('fr-FR') : '',
+          closeDate: d.closeDate ? new Date(d.closeDate).toLocaleDateString(locale) : '',
         })));
       })
       .catch(() => { /* la fiche de repli dit deja qu'on n'a rien trouve */ })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
-  }, [id]);
+  }, [id, locale, t]);
 
   const sc = STATUS_COLORS[contact.status] || STATUS_COLORS.prospect;
 
@@ -229,21 +222,21 @@ export default function CrmContactDetail() {
           posée sur la coque sombre: un rectangle blanc au milieu du noir. */}
       <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-5">
         <Link to="/dashboard/leads" className="inline-flex items-center gap-1.5 text-sm text-[#A1A1A8] hover:text-[#7349fe] transition-colors">
-          <ArrowLeft size={14} aria-hidden="true" /> Retour aux leads
+          <ArrowLeft size={14} aria-hidden="true" /> {t('crm.backLeads')}
         </Link>
       </motion.div>
 
       <PageHeader
-        title={contact.name}
+        title={contact.name || t('crm.notFound')}
         subtitle={contact.company || undefined}
         action={
           <button
             type="button"
             onClick={() => setEditing(!editing)}
-            aria-label={editing ? 'Annuler la modification' : 'Modifier le contact'}
+            aria-label={editing ? t('crm.cancelEdit') : t('crm.editContact')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-xl border border-white/[0.07] bg-white/[0.03] text-[#A1A1A8] hover:text-[#F5F5F7] transition-colors"
           >
-            <Edit2 size={13} aria-hidden="true" /> {editing ? 'Annuler' : 'Modifier'}
+            <Edit2 size={13} aria-hidden="true" /> {editing ? t('crm.cancel') : t('crm.edit')}
           </button>
         }
         /* Ce qui identifie le contact tient lieu de rangée de chiffres: statut,
@@ -252,7 +245,7 @@ export default function CrmContactDetail() {
           <div className="space-y-3">
             <div className="flex items-center gap-2 flex-wrap">
               <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${sc.bg} ${sc.text}`}>
-                {STATUS_LABELS[contact.status] ?? contact.status}
+                {statusLabel(contact.status)}
               </span>
               <span className={`text-xs font-semibold px-2 py-0.5 rounded-lg ${scoreColor(contact.leadScore)}`}>
                 <Star size={10} className="inline mr-0.5" aria-hidden="true" />{contact.leadScore}/10
@@ -282,12 +275,12 @@ export default function CrmContactDetail() {
       <div className="flex items-center gap-1 bg-white/[0.03] border border-white/[0.06] rounded-full p-1 mb-6 overflow-x-auto">
         {TABS.map(tab => (
           <button
-            key={tab.key}
+            key={tab}
             type="button"
-            onClick={() => setActiveTab(tab.key)}
+            onClick={() => setActiveTab(tab)}
             className={`px-4 py-2 text-sm font-medium rounded-full transition-colors whitespace-nowrap ${
-              activeTab === tab.key ? 'bg-white/[0.08] text-[#F5F5F7]' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'
-            }`}>{tab.label}</button>
+              activeTab === tab ? 'bg-white/[0.08] text-[#F5F5F7]' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'
+            }`}>{t(`crm.tab.${tab}` as PortalKey)}</button>
         ))}
       </div>
 
@@ -301,7 +294,7 @@ export default function CrmContactDetail() {
             <div className="rounded-2xl border border-[#7349fe]/20 bg-[#7349fe]/5 p-5">
               <div className="flex items-center gap-2 mb-2">
                 <Zap size={16} className="text-[#7349fe]" />
-                <span className="text-sm font-semibold text-[#7349fe]">Prochaine action suggérée</span>
+                <span className="text-sm font-semibold text-[#7349fe]">{t('crm.nextAction')}</span>
               </div>
               <p className="text-sm text-[#F5F5F7] leading-relaxed">{contact.suggestedAction}</p>
             </div>
@@ -310,12 +303,12 @@ export default function CrmContactDetail() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Contact info */}
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
-                <p className="text-xs font-medium text-[#A1A1A8] mb-4">Coordonnées</p>
+                <p className="text-xs font-medium text-[#A1A1A8] mb-4">{t('crm.details')}</p>
                 <div className="space-y-3">
                   {[
-                    { icon: Calendar, label: 'Ajouté le', value: contact.createdAt },
-                    { icon: Clock,    label: 'Dernière activité', value: contact.lastActivity },
-                    { icon: Star,     label: 'Note', value: contact.rating ? `${contact.rating}/5` : 'Non renseignée' },
+                    { icon: Calendar, label: t('crm.addedOn'), value: contact.createdAt },
+                    { icon: Clock,    label: t('crm.lastActivity'), value: contact.lastActivity },
+                    { icon: Star,     label: t('crm.rating'), value: contact.rating ? `${contact.rating}/5` : t('crm.ratingNone') },
                   ].map(({ icon: Icon, label, value }) => (
                     <div key={label} className="flex items-center gap-3">
                       <Icon size={14} className="text-[#A1A1A8]" />
@@ -328,7 +321,7 @@ export default function CrmContactDetail() {
 
               {/* Enrichment data */}
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
-                <p className="text-xs font-medium text-[#A1A1A8] mb-4">Données enrichies</p>
+                <p className="text-xs font-medium text-[#A1A1A8] mb-4">{t('crm.enriched')}</p>
                 <div className="space-y-3">
                   {Object.entries(contact.enrichment || {}).map(([key, val]) => (
                     <div key={key} className="flex items-center gap-3">
@@ -338,7 +331,7 @@ export default function CrmContactDetail() {
                     </div>
                   ))}
                   {Object.keys(contact.enrichment || {}).length === 0 && (
-                    <p className="text-sm text-[#A1A1A8]">Aucune donnée enrichie</p>
+                    <p className="text-sm text-[#A1A1A8]">{t('crm.enrichedNone')}</p>
                   )}
                 </div>
               </div>
@@ -352,7 +345,7 @@ export default function CrmContactDetail() {
             {timeline.filter(a => a.type === 'call').length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
                 <PhoneIcon size={32} className="mx-auto text-white/20 mb-3" />
-                <p className="text-sm text-[#A1A1A8]">Aucun appel enregistré pour ce contact</p>
+                <p className="text-sm text-[#A1A1A8]">{t('crm.noCalls')}</p>
               </div>
             ) : timeline.filter(a => a.type === 'call').map((a: TimelineEntry) => (
               <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4 flex items-start gap-3">
@@ -374,7 +367,7 @@ export default function CrmContactDetail() {
             {timeline.filter(a => a.type === 'email').length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
                 <MailIcon size={32} className="mx-auto text-white/20 mb-3" />
-                <p className="text-sm text-[#A1A1A8]">Aucun email enregistré pour ce contact</p>
+                <p className="text-sm text-[#A1A1A8]">{t('crm.noEmails')}</p>
               </div>
             ) : timeline.filter(a => a.type === 'email').map((a: TimelineEntry) => (
               <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4 flex items-start gap-3">
@@ -396,21 +389,21 @@ export default function CrmContactDetail() {
             {deals.length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
                 <TrendingUp size={32} className="mx-auto text-white/20 mb-3" />
-                <p className="text-sm text-[#A1A1A8]">Aucune affaire liée à ce contact</p>
+                <p className="text-sm text-[#A1A1A8]">{t('crm.noDeals')}</p>
               </div>
             ) : deals.map((d: Deal) => (
               <div key={d.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4">
                 <div className="flex items-center justify-between mb-2">
                   <p className="text-sm font-semibold text-[#F5F5F7]">{d.title}</p>
-                  <span className="text-sm font-semibold text-emerald-300">{d.value.toLocaleString('fr-FR')} €</span>
+                  <span className="text-sm font-semibold text-emerald-300">{num(d.value)} €</span>
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="text-[11px] font-medium px-2 py-0.5 rounded-full"
                     style={{ background: `${STAGE_COLORS[d.stage]}20`, color: STAGE_COLORS[d.stage] }}>
-                    {STAGE_LABELS[d.stage] ?? d.stage}
+                    {stageLabel(d.stage)}
                   </span>
-                  <span className="text-xs text-[#A1A1A8]">{d.probability}% de probabilité</span>
-                  <span className="text-xs text-[#A1A1A8]">Clôture : {d.closeDate}</span>
+                  <span className="text-xs text-[#A1A1A8]">{t('crm.probability', { n: d.probability })}</span>
+                  <span className="text-xs text-[#A1A1A8]">{t('crm.closing', { date: d.closeDate })}</span>
                 </div>
                 <div className="mt-3 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
                   <div className="h-full rounded-full" style={{ width: `${d.probability}%`, background: STAGE_COLORS[d.stage] }} />
@@ -423,11 +416,11 @@ export default function CrmContactDetail() {
         {/* NOTES */}
         {activeTab === 'notes' && (
           <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
-            <p className="text-xs font-medium text-[#A1A1A8] mb-3">Notes</p>
+            <p className="text-xs font-medium text-[#A1A1A8] mb-3">{t('crm.notes')}</p>
             <textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              placeholder="Ajoutez une note sur ce contact…"
+              placeholder={t('crm.notesPh')}
               rows={6}
               className="w-full px-4 py-3 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-[#F5F5F7] placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 resize-none"
             />
@@ -437,14 +430,14 @@ export default function CrmContactDetail() {
                 onClick={saveNotes}
                 disabled={savingNotes}
                 className="px-4 py-2 text-xs font-medium text-[#8a6fff] bg-transparent border border-[#8a6fff] rounded-full hover:bg-white/[0.06] disabled:opacity-60 active:scale-[0.97] transition-transform">
-                {savingNotes ? 'Enregistrement…' : 'Enregistrer'}
+                {savingNotes ? t('crm.saving') : t('crm.save')}
               </button>
               {notesState === 'saved' && (
-                <span role="status" className="text-xs text-emerald-300">Note enregistrée</span>
+                <span role="status" className="text-xs text-emerald-300">{t('crm.noteSaved')}</span>
               )}
               {notesState === 'error' && (
                 <span role="alert" className="text-xs text-red-300">
-                  L&apos;enregistrement a échoué. Réessayez.
+                  {t('crm.saveFailed')}
                 </span>
               )}
             </div>
@@ -458,7 +451,7 @@ export default function CrmContactDetail() {
             {timeline.length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
                 <AlertCircle size={32} className="mx-auto text-white/20 mb-3" />
-                <p className="text-sm text-[#A1A1A8]">Aucune activité enregistrée</p>
+                <p className="text-sm text-[#A1A1A8]">{t('crm.noActivity')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -473,7 +466,7 @@ export default function CrmContactDetail() {
                       </div>
                       <div className="flex-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3">
                         <div className="flex items-center justify-between mb-1">
-                          <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.iconColor}`}>{cfg.label}</span>
+                          <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.iconColor}`}>{t(cfg.label)}</span>
                           <span className="text-[11px] text-[#A1A1A8]">{a.date} · {a.timestamp}</span>
                         </div>
                         <p className="text-[12px] text-[#A1A1A8] leading-relaxed">{a.description}</p>

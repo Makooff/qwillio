@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BookOpen, Check, Copy, Loader2, Plus, RotateCcw, Send, X } from '../icons';
 import api from '../../services/api';
 import { WEBHOOK_EVENT_TYPES, webhooksCopy, type WebhookEventType } from './webhooks-copy';
+import { usePortalT } from '../../locales/portal';
 
 /**
  * Les webhooks sortants du client, section de la page Intégrations, sous les
@@ -47,14 +48,17 @@ type State =
 type Draft = { url: string; description: string; events: WebhookEventType[] };
 const EMPTY_DRAFT: Draft = { url: '', description: '', events: ['call.completed', 'lead.created', 'booking.created'] };
 
-const t = webhooksCopy('fr');
+/* La langue du portail est une seule valeur pour toute la page: le
+   composant racine la pose ici avant que ses enfants ne rendent. */
+let t = webhooksCopy('fr');
+let locale = 'fr-BE';
 
 function fmtDateTime(v?: string | null): string {
   if (!v) return t.never;
   const d = new Date(v);
   return Number.isNaN(d.getTime())
     ? t.never
-    : d.toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    : d.toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
 function serverMessage(e: unknown): string {
@@ -141,6 +145,9 @@ function EndpointForm({
 }
 
 export default function WebhooksSection() {
+  const portal = usePortalT();
+  t = webhooksCopy(portal.lang);
+  locale = portal.locale;
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Clock, ArrowLeft } from '../icons';
+import { usePortalT } from '../../locales/portal';
 
 /**
  * Placeholder shown for agent modules that are not functional yet. Keeps the
@@ -7,6 +8,7 @@ import { Clock, ArrowLeft } from '../icons';
  * paying client as if they were live.
  */
 export default function ComingSoon({ module }: { module: string }) {
+  const { t } = usePortalT();
   return (
     <div className="min-h-[60vh] flex items-center justify-center px-6">
       <div
@@ -20,18 +22,17 @@ export default function ComingSoon({ module }: { module: string }) {
           <Clock size={22} style={{ color: 'oklch(70.5% 0.213 316)' }} aria-hidden="true" />
         </div>
         <h1 className="text-lg font-semibold mb-2" style={{ color: 'oklch(95% 0 0)' }}>
-          {module} : bientôt disponible
+          {t('soon.title', { module })}
         </h1>
         <p className="text-[13px] leading-relaxed mb-6" style={{ color: 'oklch(65% 0 0)' }}>
-          Ce module de la suite agent arrive prochainement. Votre réceptionniste IA, elle, est déjà
-          active et répond à vos appels 24 h/24.
+          {t('soon.body')}
         </p>
         <Link
           to="/dashboard/agent"
           className="inline-flex items-center gap-1.5 text-[13px] font-medium hover:underline"
           style={{ color: 'oklch(66% 0.19 286)' }}
         >
-          <ArrowLeft size={14} aria-hidden="true" /> Retour à la suite agent
+          <ArrowLeft size={14} aria-hidden="true" /> {t('soon.back')}
         </Link>
       </div>
     </div>

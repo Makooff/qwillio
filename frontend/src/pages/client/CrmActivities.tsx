@@ -4,6 +4,7 @@ import { Phone, Mail, FileText, TrendingUp, MessageSquare, Calendar, Loader2 } f
 import api from '../../services/api';
 import PageHeader from '../../components/dashboard/PageHeader';
 import EmptyState from '../../components/client-dashboard/EmptyState';
+import { usePortalT, type PortalKey } from '../../locales/portal';
 
 type ActivityType = 'call' | 'email' | 'note' | 'deal_update' | 'sms';
 
@@ -34,15 +35,16 @@ interface RawActivity {
    Le vocabulaire suit aussi la marque: l'appel et l'email prennent les deux
    mauves Qwillio au lieu d'un bleu et d'un violet Tailwind qui
    n'appartenaient a rien. */
-const TYPE_CONFIG: Record<ActivityType, { label: string; icon: React.ElementType; bg: string; text: string; iconColor: string }> = {
-  call:        { label: 'Appel',   icon: Phone,         bg: 'bg-[#7a5fff]/[0.12]', text: 'text-[#7a5fff]', iconColor: 'text-[#7a5fff]' },
-  email:       { label: 'Email',   icon: Mail,          bg: 'bg-[#cd6bfb]/[0.12]', text: 'text-[#cd6bfb]', iconColor: 'text-[#cd6bfb]' },
-  note:        { label: 'Note',    icon: FileText,      bg: 'bg-[#f59e0b]/[0.12]', text: 'text-[#f59e0b]', iconColor: 'text-[#f59e0b]' },
-  deal_update: { label: 'Affaire', icon: TrendingUp,    bg: 'bg-[#34d399]/[0.12]', text: 'text-[#34d399]', iconColor: 'text-[#34d399]' },
-  sms:         { label: 'SMS',     icon: MessageSquare, bg: 'bg-[#38bdf8]/[0.12]', text: 'text-[#38bdf8]', iconColor: 'text-[#38bdf8]' },
+const TYPE_CONFIG: Record<ActivityType, { label: PortalKey; icon: React.ElementType; bg: string; text: string; iconColor: string }> = {
+  call:        { label: 'crm.type.call', icon: Phone,         bg: 'bg-[#7a5fff]/[0.12]', text: 'text-[#7a5fff]', iconColor: 'text-[#7a5fff]' },
+  email:       { label: 'crm.type.email', icon: Mail,          bg: 'bg-[#cd6bfb]/[0.12]', text: 'text-[#cd6bfb]', iconColor: 'text-[#cd6bfb]' },
+  note:        { label: 'crm.type.note', icon: FileText,      bg: 'bg-[#f59e0b]/[0.12]', text: 'text-[#f59e0b]', iconColor: 'text-[#f59e0b]' },
+  deal_update: { label: 'crm.type.deal_update', icon: TrendingUp,    bg: 'bg-[#34d399]/[0.12]', text: 'text-[#34d399]', iconColor: 'text-[#34d399]' },
+  sms:         { label: 'crm.type.sms', icon: MessageSquare, bg: 'bg-[#38bdf8]/[0.12]', text: 'text-[#38bdf8]', iconColor: 'text-[#38bdf8]' },
 };
 
 export default function CrmActivities() {
+  const { t, locale } = usePortalT();
   const [activities, setActivities] = useState<Activity[]>([]);
   const [loading, setLoading] = useState(true);
   const [typeFilter, setTypeFilter] = useState<ActivityType | ''>('');
@@ -59,11 +61,11 @@ export default function CrmActivities() {
           return {
             id: a.id,
             type: (a.type || 'note') as ActivityType,
-            contactName: a.contactName || a.contact?.name || 'Contact inconnu',
+            contactName: a.contactName || a.contact?.name || t('crm.unknownContact'),
             description: a.description || '',
-            timestamp: d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
-            date: d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
-            month: d.toLocaleDateString('fr-FR', { month: 'long' }),
+            timestamp: d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
+            date: d.toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
+            month: d.toLocaleDateString(locale, { month: 'long' }),
           };
         });
         setActivities(mapped);
@@ -73,7 +75,7 @@ export default function CrmActivities() {
         setLoading(false);
       }
     })();
-  }, [typeFilter]);
+  }, [typeFilter, t, locale]);
 
   // Group by date
   const grouped: Record<string, Activity[]> = {};
@@ -90,8 +92,8 @@ export default function CrmActivities() {
       {/* La MEME entete que le reste du portail: titre en 22px semibold, et
           non plus un `text-2xl font-semibold` propre a cette page. */}
       <PageHeader
-        title="Activité"
-        subtitle={`${activities.length} activité${activities.length > 1 ? 's' : ''} enregistrée${activities.length > 1 ? 's' : ''}`}
+        title={t('crm.act.title')}
+        subtitle={activities.length > 1 ? t('crm.act.countN', { n: activities.length }) : activities.length === 1 ? t('crm.act.count1') : t('crm.act.count0')}
       />
 
       {/* Les types restent des PASTILLES et ne passent pas par la rangee de
@@ -108,22 +110,22 @@ export default function CrmActivities() {
             typeFilter === '' ? 'bg-white/[0.08] text-[#F5F5F7] border-[#8a6fff]' : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
           }`}
         >
-          Tout ({activities.length})
+          {t('crm.act.all', { n: activities.length })}
         </button>
-        {(Object.keys(TYPE_CONFIG) as ActivityType[]).map(t => {
-          const cfg = TYPE_CONFIG[t];
+        {(Object.keys(TYPE_CONFIG) as ActivityType[]).map(type => {
+          const cfg = TYPE_CONFIG[type];
           const Icon = cfg.icon;
           return (
             <button
-              key={t}
+              key={type}
               type="button"
-              onClick={() => setTypeFilter(t)}
-              aria-pressed={typeFilter === t}
+              onClick={() => setTypeFilter(type)}
+              aria-pressed={typeFilter === type}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                typeFilter === t ? `${cfg.bg} ${cfg.text} border-current` : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
+                typeFilter === type ? `${cfg.bg} ${cfg.text} border-current` : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
               }`}
             >
-              <Icon size={12} /> {cfg.label} ({typeCounts[t] || 0})
+              <Icon size={12} /> {t(cfg.label)} ({typeCounts[type] || 0})
             </button>
           );
         })}
@@ -133,7 +135,7 @@ export default function CrmActivities() {
       {loading ? (
         <div className="py-16 text-center">
           <Loader2 size={24} className="mx-auto text-[#7349fe] mb-3" />
-          <p className="text-sm text-[#A1A1A8]">Chargement de l’activité…</p>
+          <p className="text-sm text-[#A1A1A8]">{t('crm.act.loading')}</p>
         </div>
       ) : Object.keys(grouped).length === 0 ? (
         /* Le meme etat vide que les autres pages: une icone, un titre, une
@@ -141,8 +143,8 @@ export default function CrmActivities() {
            grise, sans dire d'ou vient l'activite. */
         <EmptyState
           icon={Calendar}
-          title="Aucune activité pour l’instant"
-          description="Les appels, emails et notes de vos contacts s’afficheront ici, du plus récent au plus ancien."
+          title={t('crm.act.emptyTitle')}
+          description={t('crm.act.emptyDesc')}
         />
       ) : (
         <div className="space-y-8">
@@ -182,7 +184,7 @@ export default function CrmActivities() {
                           <div className="flex items-start justify-between gap-2 mb-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
-                                {cfg.label}
+                                {t(cfg.label)}
                               </span>
                               <span className="text-sm font-semibold text-[#F5F5F7]">{activity.contactName}</span>
                             </div>

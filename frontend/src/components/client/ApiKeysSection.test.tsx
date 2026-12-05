@@ -50,3 +50,14 @@ describe('les clés d’API du portail', () => {
     expect(await screen.findByText('Aucune clé pour le moment.')).toBeInTheDocument();
   });
 });
+
+describe('les clés d’API, en néerlandais', () => {
+  it('rend la section et le refus de forfait dans la langue du portail', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    get.mockRejectedValue({ response: { status: 403, data: { error: 'plan_required', message: "L'API est incluse au forfait Enterprise." } } });
+    render(<ApiKeysSection />);
+    expect(await screen.findByText('De API is inbegrepen in het Enterprise-abonnement.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Ontwikkelaars' })).toBeInTheDocument();
+  });
+});

@@ -22,6 +22,19 @@ import { security } from './security';
 import { team } from './team';
 import { invitation } from './invitation';
 import { common } from './common';
+import { misc } from './misc';
+import { crm } from './crm';
+import { accountSettings } from './accountSettings';
+import { setupGuide } from './setupGuide';
+import { support } from './support';
+import { integrations } from './integrations';
+import { receptionist } from './receptionist';
+import { billing } from './billing';
+import { bookings } from './bookings';
+import { leads } from './leads';
+import { widgets } from './widgets';
+import { calls } from './calls';
+import { overview } from './overview';
 
 export type PortalLang = 'fr' | 'nl' | 'en';
 export type PortalEntry = { fr: string; nl: string; en: string };
@@ -36,6 +49,19 @@ export const portalStrings = {
   ...security,
   ...team,
   ...invitation,
+  ...overview,
+  ...calls,
+  ...widgets,
+  ...leads,
+  ...bookings,
+  ...billing,
+  ...receptionist,
+  ...integrations,
+  ...support,
+  ...setupGuide,
+  ...accountSettings,
+  ...crm,
+  ...misc,
 } satisfies PortalDict;
 
 export type PortalKey = keyof typeof portalStrings;

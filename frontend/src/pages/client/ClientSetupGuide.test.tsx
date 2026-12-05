@@ -98,3 +98,15 @@ describe('ClientSetupGuide', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Ce numéro est votre propre ligne.');
   });
 });
+
+describe('ClientSetupGuide, en néerlandais', () => {
+  it('rend le cadre du parcours dans la langue du portail', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    mount();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Uw receptionist vervolledigen' })).toBeInTheDocument();
+    expect(screen.getByText('Vraag 1 van 3')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Overslaan' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Opslaan en verder/ })).toBeInTheDocument();
+  });
+});

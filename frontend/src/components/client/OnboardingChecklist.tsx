@@ -7,6 +7,7 @@ import {
 import { GAPS_LINK, GUIDE_LINK, knowsEnough, nichePhrase, type SetupState } from './setup-state';
 import { motion } from 'framer-motion';
 import { pro } from '../../styles/pro-theme';
+import { usePortalT } from '../../locales/portal';
 
 interface OnboardingClient {
   hasPhone?: boolean;
@@ -39,6 +40,7 @@ interface Step {
 }
 
 export default function OnboardingChecklist({ client, setup = null, onDismiss }: Props) {
+  const { t, lang } = usePortalT();
   const [dismissed, setDismissed] = useState(false);
   const [showDone, setShowDone] = useState(false);
 
@@ -52,16 +54,16 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
 
   const steps: Step[] = [
     {
-      label: 'Compte créé',
-      hint:  'Bienvenue sur Qwillio',
+      label: t('ob.created'),
+      hint:  t('ob.welcome'),
       done:  true,
       to:    '/dashboard',
       icon:  Check,
     },
     {
       // ── The important one — expose the forwarding setup explicitly ──
-      label: 'Rediriger vos appels vers Qwillio',
-      hint:  'iPhone ou Android : guide pas à pas, activation en un geste',
+      label: t('ob.forward'),
+      hint:  t('ob.forwardHint'),
       done:  forwardingDone,
       to:    '/dashboard/setup/call-forwarding',
       icon:  PhoneForwarded,
@@ -76,17 +78,17 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
          n'ayant aucun numéro vers lequel basculer.
          Les deux numéros ne sont pas le même: celui de Qwillio est celui qu'on
          COMPOSE, celui-ci est celui vers lequel on TRANSFÈRE. */
-      label: 'Indiquer vers qui transférer',
-      hint:  'Votre ligne, pour les appelants qui demandent un humain',
+      label: t('ob.transfer'),
+      hint:  t('ob.transferHint'),
       done:  !!client.transferNumber,
       to:    '/dashboard/receptionist#transfer',
       icon:  Phone,
     },
     {
-      label: 'Tester un appel de démonstration',
+      label: t('ob.test'),
       hint:  qwillioNumber
-        ? `Touchez pour appeler ${qwillioNumber} et parler à votre réceptionniste`
-        : 'Votre numéro Qwillio sera disponible après la configuration',
+        ? t('ob.testHint', { number: qwillioNumber })
+        : t('ob.testHintNoNumber'),
       done:  !!client.hasTestCall,
       // tel: launches the phone dialer directly when a number is set,
       // otherwise fall back to the receptionist page where the number
@@ -102,11 +104,15 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
        chose : elle a été fondue ici. Sans score (aperçu pas encore là),
        l'ancienne condition tient. */
     {
-      label: 'Apprendre son métier à votre réceptionniste',
+      label: t('ob.teach'),
+      /* Les libellés des manques viennent du serveur, en français: ils ne
+         s'affichent que dans le portail français. */
       hint:  setup
-        ? `${setup.score} % de ce qu’${nichePhrase(setup.niche)} doit savoir`
-          + (setup.missing.length ? ` · à compléter : ${setup.missing.slice(0, 3).map(m => m.label.replace(/^Vos? /, '')).join(', ')}` : '')
-        : 'Étapes guidées : horaires, services, questions fréquentes',
+        ? (lang === 'fr'
+            ? `${setup.score} % de ce qu’${nichePhrase(setup.niche)} doit savoir`
+              + (setup.missing.length ? ` · à compléter : ${setup.missing.slice(0, 3).map(m => m.label.replace(/^Vos? /, '')).join(', ')}` : '')
+            : t('ob.teachScore', { score: setup.score }))
+        : t('ob.teachHint'),
       done:  setup ? knowsEnough(setup) : !!client.hasCustomConfig,
       to:    GUIDE_LINK,
       icon:  BookOpen,
@@ -115,17 +121,15 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
        parce qu'elle revient. Elles vivaient sous la ligne de flottaison de
        la page Réceptionniste, là où personne ne les voyait. */
     ...(setup && setup.openGaps > 0 ? [{
-      label: setup.openGaps === 1
-        ? 'Une question d’appelant restée sans réponse'
-        : `${setup.openGaps} questions d’appelants restées sans réponse`,
-      hint:  'Répondez une fois, l’agent saura la prochaine fois.',
+      label: setup.openGaps === 1 ? t('ob.gapOne') : t('ob.gapMany', { n: setup.openGaps }),
+      hint:  t('ob.gapHint'),
       done:  false,
       to:    GAPS_LINK,
       icon:  HelpCircle,
     } satisfies Step] : []),
     {
-      label: 'Activer en production',
-      hint:  'Abonnement actif : appels comptabilisés dans votre quota',
+      label: t('ob.live'),
+      hint:  t('ob.liveHint'),
       done:  !!(client.isActive || client.subscriptionStatus === 'active'),
       to:    '/dashboard/billing',
       icon:  Rocket,
@@ -184,16 +188,17 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
               : <span className="w-1.5 h-1.5 rounded-full" style={{ background: pro.accent }} />
             }
             <h3 className="text-[13px] font-semibold" style={{ color: pro.text }}>
-              {allDone ? 'Vous êtes prêt' : 'Démarrer avec Qwillio'}
+              {allDone ? t('ob.ready') : t('ob.start')}
             </h3>
           </div>
           <p className="text-[11.5px] mt-0.5" style={{ color: pro.textSec }}>
-            {doneCount} / {steps.length} étape{doneCount > 1 ? 's' : ''} complétée{doneCount > 1 ? 's' : ''}
+            {t('ob.progress', { done: doneCount, total: steps.length })}
           </p>
         </div>
         {(allDone || onDismiss) && (
           <button
             onClick={() => { setDismissed(true); onDismiss?.(); }}
+            aria-label={t('ob.dismiss')}
             className="p-1 rounded hover:bg-white/[0.06]"
             style={{ color: pro.textTer }}
           >
@@ -229,7 +234,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
                 <Check size={12} style={{ color: pro.ok }} />
               </div>
               <span className="flex-1 text-left text-[12.5px]" style={{ color: pro.textSec }}>
-                {done.length} étape{done.length > 1 ? 's' : ''} terminée{done.length > 1 ? 's' : ''}
+                {done.length === 1 ? t('ob.doneOne') : t('ob.doneMany', { n: done.length })}
               </span>
               <ChevronDown
                 size={14}

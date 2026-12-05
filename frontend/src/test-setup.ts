@@ -1,3 +1,4 @@
+import { beforeEach, expect } from 'vitest';
 /**
  * Le socle des tests, charge avant chaque fichier.
  *
@@ -43,6 +44,18 @@ class MemoryStorage implements Storage {
     this.data.set(String(key), String(value));
   }
 }
+
+/* Les tests du portail client ont été écrits en français, et jsdom n'a ni
+   langue de navigateur ni fuseau belge: la détection y rend l'anglais. Le
+   portail démarre donc en français dans ces fichiers; un test qui vérifie le
+   néerlandais ou l'anglais pose sa langue lui-même. */
+const PORTAL_TEST = /[\\/](pages[\\/]client|components[\\/]client|components[\\/]layout|components[\\/]dashboard|components[\\/]client-dashboard|locales[\\/]portal)[\\/]/;
+
+beforeEach(async () => {
+  if (!PORTAL_TEST.test(expect.getState().testPath ?? '')) return;
+  const { useLang } = await import('./stores/langStore');
+  useLang.setState({ lang: 'fr' });
+});
 
 if (typeof globalThis.localStorage === 'undefined') {
   Object.defineProperty(globalThis, 'localStorage', {

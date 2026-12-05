@@ -9,6 +9,7 @@ import {
 import { useAuthStore } from '../../stores/authStore';
 import { fetchLive, peekLive, subscribeLive } from '../../services/liveData';
 import { daysUntil } from '../../utils/format';
+import { usePortalT, type PortalI18n, type PortalKey } from '../../locales/portal';
 import OnboardingChecklist from '../../components/client/OnboardingChecklist';
 import { knowsEnough, type SetupState } from '../../components/client/setup-state';
 import {
@@ -25,20 +26,10 @@ const RECENT_CALLS_KEY = '/my-dashboard/calls?page=1&limit=6';
    (`client-call.service.ts`). Les deux seules traduites jusqu'ici,
    `lead_captured` et `transferred`, n'en faisaient qu'une: les autres
    s'affichaient en brut, « BOOKING_MADE » dans la liste d'un client. */
-const OUTCOME_LABELS: Record<string, string> = {
-  booking_made: 'Rendez-vous',
-  info_provided: 'Renseigné',
-  message_taken: 'Message pris',
-  transferred: 'Transféré',
-  complaint: 'Réclamation',
-  missed: 'Manqué',
-  spam: 'Spam',
-  lead_captured: 'Lead',
-  other: 'Autre',
-};
+const OUTCOMES = new Set(['booking_made', 'info_provided', 'message_taken', 'transferred', 'complaint', 'missed', 'spam', 'lead_captured', 'other']);
 
-function outcomeLabel(outcome: string): string {
-  return OUTCOME_LABELS[outcome] ?? 'Autre';
+function outcomeLabel(t: PortalI18n['t'], outcome: string): string {
+  return t((OUTCOMES.has(outcome) ? `outcome.${outcome}` : 'outcome.other') as PortalKey);
 }
 
 /* Une seule issue porte l'accent: celle qui rapporte, le rendez-vous. Les
@@ -50,6 +41,7 @@ function outcomePill(outcome: string): string {
 }
 
 function formatDuration(seconds: number): string {
+  /* « min » et « s » se lisent pareil en fr, nl et en. */
   const m = Math.floor(seconds / 60);
   const s = Math.round(seconds % 60);
   return m > 0 ? `${m} min ${String(s).padStart(2, '0')}` : `${s} s`;
@@ -81,6 +73,7 @@ function Reveal({ i, className, children }: { i: number; className?: string; chi
 
 export default function ClientOverview() {
   const { checkAuth } = useAuthStore();
+  const { t, locale, number: num } = usePortalT();
   const [searchParams, setSearchParams] = useSearchParams();
   // Seeded from the live cache, which the launch animation filled: coming back
   // to this tab shows the dashboard, not a spinner over a page that already
@@ -122,11 +115,11 @@ export default function ClientOverview() {
         return;
       }
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setError(msg || 'Erreur de chargement');
+      setError(msg || t('common.loadError'));
     } finally {
       setLoading(false);
     }
-  }, [checkAuth, searchParams, setSearchParams]);
+  }, [checkAuth, searchParams, setSearchParams, t]);
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
@@ -182,7 +175,7 @@ export default function ClientOverview() {
     dailyCalls?: { date: string; count: number }[];
   })?.dailyCalls) ?? [];
   const callSeries = dailyCalls.map((d) => ({
-    label: new Date(d.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
+    label: new Date(d.date).toLocaleDateString(locale, { day: 'numeric', month: 'short' }),
     value: d.count,
   }));
 
@@ -195,23 +188,23 @@ export default function ClientOverview() {
 
   const planLabel = c.planType
     ? `${(c.planType as string).charAt(0).toUpperCase()}${(c.planType as string).slice(1)}`
-    : 'Non renseigné';
+    : t('common.notSet');
 
   // KPI row — three borderless figures
   const kpis: KpiCell[] = [
     {
-      label: 'Taux de conversion',
+      label: t('ov.kpi.conversion'),
       value: `${convRate}%`,
     },
     {
-      label: 'Appels traités',
-      value: callsMonth.toLocaleString('fr-FR'),
+      label: t('ov.kpi.calls'),
+      value: num(callsMonth),
       delta: callsTodayPct > 0 ? { pct: callsTodayPct, dir: callsTodayDir } : undefined,
-      deltaSuffix: 'vs hier',
+      deltaSuffix: t('ov.kpi.vsYesterday'),
     },
     {
-      label: 'Score sentiment',
-      value: sentTotal > 0 ? `${positiveRate}%` : 'Non mesuré',
+      label: t('ov.kpi.sentiment'),
+      value: sentTotal > 0 ? `${positiveRate}%` : t('ov.kpi.notMeasured'),
     },
   ];
 
@@ -228,8 +221,8 @@ export default function ClientOverview() {
      enfin sur le bon champ. */
 
   const insightText = sentTotal > 0
-    ? <>Sentiment positif sur <strong className="font-semibold">{positiveRate}%</strong> des appels analysés, avec un taux de conversion de <strong className="font-semibold">{convRate}%</strong> ce mois.</>
-    : <>Connectez votre ligne pour générer des analyses automatiques de vos appels et de leur sentiment.</>;
+    ? <>{t('ov.insight.a')} <strong className="font-semibold">{positiveRate}%</strong> {t('ov.insight.b')} <strong className="font-semibold">{convRate}%</strong> {t('ov.insight.c')}</>
+    : <>{t('ov.insight.empty')}</>;
 
   const onboardingClient = {
     hasPhone: !!(c.transferNumber || c.vapiPhoneNumber),
@@ -264,7 +257,7 @@ export default function ClientOverview() {
       <main className="space-y-6" aria-busy="true">
         {paymentPending && (
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-3">
-            <p className="text-sm text-white/70">Activation de votre compte en cours…</p>
+            <p className="text-sm text-white/70">{t('ov.activating')}</p>
           </div>
         )}
         <div className="space-y-2"><Bone className="h-7 w-44" /><Bone className="h-4 w-40" /></div>
@@ -293,7 +286,7 @@ export default function ClientOverview() {
           onClick={load}
           className="px-5 py-2 rounded-xl text-sm font-medium bg-white/[0.06] text-white hover:bg-white/[0.1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/25"
         >
-          Réessayer
+          {t('common.retry')}
         </button>
       </main>
     );
@@ -309,13 +302,13 @@ export default function ClientOverview() {
                 « Bonjour, Cabinet », c'est-à-dire le premier mot du nom de
                 compte, et changeait selon l'heure. */}
             <h1 className="text-[22px] font-medium tracking-tight text-white/90">
-              Vue d’ensemble
+              {t('ov.title')}
             </h1>
             <p className="text-[12.5px] mt-1 text-white/50">
-              {new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}
+              {new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
               <span className="mx-1.5 text-white/20">·</span>
               <span className={isActive ? 'text-emerald-400' : isPaused ? 'text-amber-400' : 'text-red-400'}>
-                {isActive ? 'Service actif' : isPaused ? 'En pause' : 'Inactif'}
+                {isActive ? t('ov.serviceActive') : isPaused ? t('common.paused') : t('common.inactive')}
               </span>
             </p>
           </div>
@@ -326,11 +319,11 @@ export default function ClientOverview() {
               démonstration. La période est fixe (l'aperçu serveur renvoie trente
               jours), alors elle est écrite, pas offerte au clic. */}
           <p className="hidden md:block text-[12.5px] tabular-nums text-white/45">
-            {new Date(Date.now() - 29 * 864e5).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
+            {new Date(Date.now() - 29 * 864e5).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
             {' – '}
-            {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
+            {new Date().toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
             <span className="mx-1.5 text-white/20">·</span>
-            30 derniers jours
+            {t('ov.last30')}
           </p>
         </section>
       </Reveal>
@@ -344,7 +337,7 @@ export default function ClientOverview() {
 
       {/* KPI split row — borderless figures with a hairline under */}
       <Reveal i={2}>
-        <section aria-label="Indicateurs clés" className="pb-6 border-b border-white/[0.06]">
+        <section aria-label={t('ov.keyFigures')} className="pb-6 border-b border-white/[0.06]">
           <KpiSplit items={kpis} />
         </section>
       </Reveal>
@@ -356,59 +349,61 @@ export default function ClientOverview() {
         {/* Left column */}
         <div className="min-w-0 divide-y divide-white/[0.06] xl:pr-6">
           <HeroTrendPanel
-            value={callsMonth.toLocaleString('fr-FR')}
-            label="Appels traités ce mois"
+            value={num(callsMonth)}
+            label={t('ov.callsThisMonth')}
             delta={callsTodayPct > 0 ? { pct: callsTodayPct, dir: callsTodayDir } : undefined}
-            deltaSuffix="sur 24 h"
+            deltaSuffix={t('ov.over24h')}
             series={callSeries}
-            unit="appels"
+            unit={t('ov.callsUnit')}
+            emptyTitle={t('ov.chart.emptyTitle')}
+            emptyHint={t('ov.chart.emptyHint')}
           />
 
           <div className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-white/[0.06]">
             <div className="md:pr-6">
               <InsightCard
-                kicker="Analyse du mois"
+                kicker={t('ov.monthAnalysis')}
                 icon={LineChart}
-                action={{ label: 'Voir l’analyse', to: '/dashboard/analytics' }}
+                action={{ label: t('ov.seeAnalysis'), to: '/dashboard/analytics' }}
               >
                 {insightText}
               </InsightCard>
             </div>
             <div className="md:pl-6">
               <SegmentBar
-                title="Minutes consommées"
-                value={quotaTotal > 0 ? `${quotaUsed.toLocaleString('fr-FR')}` : quotaUsed.toLocaleString('fr-FR')}
+                title={t('ov.minutesUsed')}
+                value={num(quotaUsed)}
                 hint={[
-                  quotaTotal > 0 ? `sur ${quotaTotal.toLocaleString('fr-FR')} minutes incluses` : 'Aucun quota plafonné',
-                  spamBlockedMonth > 0 ? `${spamBlockedMonth.toLocaleString('fr-FR')} appels indésirables filtrés` : '',
+                  quotaTotal > 0 ? t('ov.ofIncluded', { n: num(quotaTotal) }) : t('ov.noCap'),
+                  spamBlockedMonth > 0 ? t('ov.spamFiltered', { n: num(spamBlockedMonth) }) : '',
                 ].filter(Boolean).join(' · ')}
                 segments={quotaTotal > 0
                   ? [
-                      { label: 'Utilisé', pct: quotaPct, bright: true },
-                      { label: 'Restant', pct: 100 - quotaPct },
+                      { label: t('ov.used'), pct: quotaPct, bright: true },
+                      { label: t('ov.left'), pct: 100 - quotaPct },
                     ]
-                  : [{ label: 'Minutes', pct: 100, bright: true }]}
-                action={{ label: 'Gérer', to: '/dashboard/billing' }}
+                  : [{ label: t('ov.minutes'), pct: 100, bright: true }]}
+                action={{ label: t('common.manage'), to: '/dashboard/billing' }}
               />
             </div>
           </div>
 
           {/* Recent activity — frameless, rows split by lines */}
-          <section aria-label="Appels récents" className="py-6">
+          <section aria-label={t('ov.recentCalls')} className="py-6">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-[12px] font-medium text-white/40">Activité récente</h2>
+              <h2 className="text-[12px] font-medium text-white/40">{t('ov.recentActivity')}</h2>
               <Link
                 to="/dashboard/calls"
                 className="text-[11.5px] font-medium text-white/40 hover:text-white/70 transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded"
               >
-                Tout voir <ChevronRight size={12} />
+                {t('common.seeAll')} <ChevronRight size={12} />
               </Link>
             </div>
             <div className="-mx-2">
               {(calls as unknown[]).length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-white/30">
                   <Phone size={28} className="opacity-40 mb-3" />
-                  <p className="text-[13px]">Aucun appel pour le moment</p>
+                  <p className="text-[13px]">{t('ov.noCalls')}</p>
                 </div>
               ) : (
                 <ul>
@@ -423,23 +418,23 @@ export default function ClientOverview() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-[13px] font-medium text-white/90 truncate">
-                            {(call.callerName as string) || (call.callerNumber as string) || 'Numéro masqué'}
+                            {(call.callerName as string) || (call.callerNumber as string) || t('common.hiddenNumber')}
                           </p>
                           <p className="text-[11px] text-white/30">
                             {/* Les champs sont ceux de la ligne `ClientCall`: `phoneNumber`
                                 et `duration` n'existent pas, la date tombait donc sur « — »
                                 et la durée ne s'affichait jamais. */}
                             {(call.startedAt || call.createdAt)
-                              ? new Date((call.startedAt || call.createdAt) as string).toLocaleString('fr-FR', {
+                              ? new Date((call.startedAt || call.createdAt) as string).toLocaleString(locale, {
                                   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
                                 })
-                              : 'Date non renseignée'}
+                              : t('ov.noDate')}
                             {call.durationSeconds ? ` · ${formatDuration(call.durationSeconds as number)}` : ''}
                           </p>
                         </div>
                         {!!call.outcome && (
                           <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full flex-shrink-0 ${outcomePill(call.outcome as string)}`}>
-                            {outcomeLabel(call.outcome as string)}
+                            {outcomeLabel(t, call.outcome as string)}
                           </span>
                         )}
                         <ChevronRight size={13} className="text-white/20 group-hover:text-white/50 transition-colors flex-shrink-0" />
@@ -459,11 +454,11 @@ export default function ClientOverview() {
               chiffre deux fois sur un écran. Le spam bloqué, seul fait qu'elle
               portait en propre, est passé sous la barre des minutes. */}
           <TallyMeter
-            caption="Leads qualifiés ce mois"
-            value={leadsMonth.toLocaleString('fr-FR')}
+            caption={t('ov.leadsThisMonth')}
+            value={num(leadsMonth)}
             pct={convRate}
             legend={[
-              { label: 'des appels du mois', value: '', bright: true },
+              { label: t('ov.ofMonthCalls'), value: '', bright: true },
             ]}
           />
 
@@ -471,13 +466,13 @@ export default function ClientOverview() {
                   utilisateur): ce qui se clique s'intercale avant ce qui
                   s'informe, sans quitter la colonne de droite. Tuiles empilées et
                   non sur trois colonnes: le rail fait 320 px. */}
-              <section aria-label="Actions rapides" className="py-5">
-            <h2 className="text-[12px] font-medium text-white/40 mb-3">Actions rapides</h2>
+              <section aria-label={t('ov.quickActions')} className="py-5">
+            <h2 className="text-[12px] font-medium text-white/40 mb-3">{t('ov.quickActions')}</h2>
             <div className="grid grid-cols-1 divide-y divide-white/[0.06]">
               {[
-                { icon: PhoneForwarded, label: 'Configurer le renvoi', desc: 'iPhone et Android, guide pas à pas', to: '/dashboard/setup/call-forwarding' },
-                { icon: Bot, label: "Personnaliser l'IA", desc: 'Voix, scripts, transferts', to: '/dashboard/receptionist' },
-                { icon: Settings, label: 'Paramètres du compte', desc: 'Profil, sécurité, notifications', to: '/dashboard/account' },
+                { icon: PhoneForwarded, label: t('ov.qa.forwarding'), desc: t('ov.qa.forwardingDesc'), to: '/dashboard/setup/call-forwarding' },
+                { icon: Bot, label: t('ov.qa.ai'), desc: t('ov.qa.aiDesc'), to: '/dashboard/receptionist' },
+                { icon: Settings, label: t('ov.qa.account'), desc: t('ov.qa.accountDesc'), to: '/dashboard/account' },
               ].map(({ icon: Icon, label, desc, to }) => (
                 /* Une rangée par action: icône, texte, chevron, sur une ligne.
                    Le pas horizontal `sm:px-6 first:pl-0 last:pr-0` venait de
@@ -502,24 +497,24 @@ export default function ClientOverview() {
           </section>
 
           <DetailCard
-            title="Abonnement"
+            title={t('ov.subscription')}
             rows={[
-              { k: 'Plan', v: planLabel },
-              { k: 'Statut', v: isActive ? (c.isTrial ? 'Essai' : 'Actif') : isPaused ? 'En pause' : 'Inactif', status: isActive ? 'ok' : isPaused ? 'warn' : 'bad' },
-              { k: 'Numéro IA', v: (c.vapiPhoneNumber as string) || 'Non attribué' },
+              { k: t('ov.plan'), v: planLabel },
+              { k: t('ov.status'), v: isActive ? (c.isTrial ? t('common.trial') : t('common.active')) : isPaused ? t('common.paused') : t('common.inactive'), status: isActive ? 'ok' : isPaused ? 'warn' : 'bad' },
+              { k: t('ov.aiNumber'), v: (c.vapiPhoneNumber as string) || t('ov.notAssigned') },
               /* Le compte à rebours d'essai, qui vivait dans « À traiter ».
                  C'est un état, pas une tâche: il appartient à la fiche qui
                  porte déjà le plan et le statut, et il s'y lit sans avoir à
                  dérouler la page. */
               {
-                k: c.isTrial ? 'Fin d’essai' : 'Renouvellement',
+                k: c.isTrial ? t('ov.trialEnd') : t('ov.renewal'),
                 v: c.trialEndDate
-                  ? `${new Date(c.trialEndDate as string).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}`
-                    + (c.isTrial ? ` (${daysUntil(c.trialEndDate as string)} j)` : '')
-                  : 'Non renseigné',
+                  ? `${new Date(c.trialEndDate as string).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}`
+                    + (c.isTrial ? ` (${t('ov.daysShort', { n: daysUntil(c.trialEndDate as string) })})` : '')
+                  : t('common.notSet'),
               },
             ]}
-            action={{ label: 'Gérer la facturation', to: '/dashboard/billing' }}
+            action={{ label: t('ov.manageBilling'), to: '/dashboard/billing' }}
           />
 
           {/* « Ce que votre plan inclut » a rejoint Plan et usage: treize
@@ -538,21 +533,20 @@ export default function ClientOverview() {
           <div className="flex items-center gap-3">
             <Headphones size={15} className="text-white/40 flex-shrink-0" />
             <p className="text-[12.5px] text-white/70 flex-1">
-              Besoin d'aide ? Notre équipe répond en moins d'une heure.
+              {t('ov.helpLine')}
             </p>
             <Link
               to="/dashboard/support"
               className="text-[12px] font-medium text-white/70 hover:text-white whitespace-nowrap transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded"
             >
-              Contacter le support <ChevronRight size={12} />
+              {t('ov.contactSupport')} <ChevronRight size={12} />
             </Link>
           </div>
         </section>
       </Reveal>
 
       <p className="text-center text-[10px] text-white/20 pb-2">
-        Qwillio · Plan {planLabel}
-        {' · '}Mis à jour {new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+        {t('ov.footer', { plan: planLabel, time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}
       </p>
     </main>
   );

@@ -22,6 +22,7 @@ import { ds } from '../../styles/design-system';
 import { LEAD_STATUS_ORDER, leadStatusStyle, type LeadStatusKey } from '../../components/dashboard/leadStatus';
 import { mergeLeadsAndContacts, leadStatusOf, phoneMatches, type ContactLike, type LeadRow } from '../../components/dashboard/leadRows';
 import { invalidateLive } from '../../services/liveData';
+import { usePortalT, type PortalKey } from '../../locales/portal';
 
 type ViewMode = 'table' | 'kanban';
 type LeadStatus = '' | 'new' | 'contacted' | 'converted' | 'lost';
@@ -72,6 +73,10 @@ interface PaginationState {
 
 export default function ClientLeads() {
   const navigate = useNavigate();
+  const { t, locale } = usePortalT();
+  const stLabel = (k: LeadStatusKey) => t(`leads.st.${k}` as PortalKey);
+  /* `leadRows` rend « Inconnu » quand rien ne nomme la ligne. */
+  const shownName = (n: string) => (n === 'Inconnu' ? t('common.unknown') : n);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [pagination, setPagination] = useState<PaginationState>({ total: 0, page: 1, limit: 50, totalPages: 0 });
   const [loading, setLoading] = useState(true);
@@ -97,7 +102,7 @@ export default function ClientLeads() {
     try {
       await downloadServerCsv('/my-dashboard/leads/export.csv', { phone: phoneParam || undefined }, 'qwillio-leads.csv');
     } catch {
-      toast.add("L'export n'a pas pu être préparé. Réessayez dans un instant.", 'error');
+      toast.add(t('leads.exportError'), 'error');
     } finally {
       setExporting(false);
     }
@@ -124,7 +129,7 @@ export default function ClientLeads() {
         ? directory.leads.find(l => l.id === selected.id || l.callIds?.includes(selected.id)) ?? selected
         : null);
     } catch {
-      if (current === requestId.current) setLoadError('Impossible de charger les leads. Réessayez.');
+      if (current === requestId.current) setLoadError(t('leads.loadError'));
     } finally {
       if (current === requestId.current) setLoading(false);
     }
@@ -143,7 +148,7 @@ export default function ClientLeads() {
       invalidateLive('/my-dashboard/leads');
       await fetchLeads();
     } catch {
-      toast.add('Le changement de statut n’a pas été enregistré.', 'error');
+      toast.add(t('leads.statusError'), 'error');
     }
   };
 
@@ -156,7 +161,7 @@ export default function ClientLeads() {
       invalidateLive('/my-dashboard/leads');
       await fetchLeads();
     } catch {
-      toast.add('La note n’a pas été enregistrée.', 'error');
+      toast.add(t('leads.noteError'), 'error');
     } finally {
       setSavingNote(false);
     }
@@ -197,7 +202,7 @@ export default function ClientLeads() {
     filtered.sort((a, b) => {
       let cmp = 0;
       if (sortKey === 'name') {
-        cmp = a.name.localeCompare(b.name, 'fr');
+        cmp = a.name.localeCompare(b.name, locale);
       } else if (sortKey === 'status') {
         cmp = (statusRank[a.status] ?? 99) - (statusRank[b.status] ?? 99);
       } else if (sortKey === 'score') {
@@ -242,40 +247,40 @@ export default function ClientLeads() {
   return (
     <div>
       <PageHeader
-        title="Leads et contacts"
+        title={t('leads.title')}
         /* Le compte porte sur les LIGNES, pas sur la pagination des seuls
            appels: la liste contient aussi les fiches sans appel. */
         subtitle={phoneParam ? (
           <span className="inline-flex flex-wrap items-center gap-2">
-            <span>Lead du {phoneParam}</span>
+            <span>{t('leads.fromNumber', { phone: phoneParam })}</span>
             <button
               type="button"
               onClick={() => setSearchParams({})}
               className="inline-flex h-6 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 text-[11.5px] text-white hover:bg-white/[0.1] transition-colors"
             >
-              <X size={11} aria-hidden="true" /> Tous les leads
+              <X size={11} aria-hidden="true" /> {t('leads.all')}
             </button>
           </span>
-        ) : `${rows.length} personne${rows.length > 1 ? 's' : ''}, appels qualifiés et fiches`}
+        ) : rows.length === 1 ? t('leads.subOne') : t('leads.subMany', { n: rows.length })}
         action={
           <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => { void handleExport(); }}
             disabled={exporting}
-            aria-label="Exporter les leads en CSV"
+            aria-label={t('leads.exportAria')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#7349fe] bg-[#7349fe]/10 hover:bg-[#7349fe]/20 rounded-xl transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
-            {exporting ? 'Préparation…' : 'Exporter CSV'}
+            {exporting ? t('leads.preparing') : t('leads.exportCsv')}
           </button>
           <div className="flex items-center gap-1 bg-white/[0.04] rounded-xl p-1">
-            <button onClick={() => setView('table')} aria-label="Vue liste"
+            <button onClick={() => setView('table')} aria-label={t('leads.viewList')}
               className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'table' ? 'bg-[#7349fe] text-white' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
             >
               <List size={14} />
             </button>
-            <button onClick={() => setView('kanban')} aria-label="Vue kanban"
+            <button onClick={() => setView('kanban')} aria-label={t('leads.viewKanban')}
               className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'kanban' ? 'bg-[#7349fe] text-white' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
             >
               <Columns3 size={14} />
@@ -287,9 +292,9 @@ export default function ClientLeads() {
            cellules filtrent, ce que la rangee sait faire, au lieu d'etre une
            grammaire de plus. */
         kpis={[
-          { label: 'Total', value: statCounts.total, icon: Users, onClick: () => setStatusFilter(''), active: statusFilter === '' },
+          { label: t('leads.total'), value: statCounts.total, icon: Users, onClick: () => setStatusFilter(''), active: statusFilter === '' },
           ...LEAD_STATUS_ORDER.map(st => ({
-            label: st.label,
+            label: stLabel(st.key),
             value: statCounts[st.key],
             color: st.color,
             /* Chaque cellule porte son icône (demande utilisateur): seule
@@ -307,8 +312,8 @@ export default function ClientLeads() {
         search={{
           value: search,
           onChange: setSearch,
-          placeholder: 'Rechercher un lead par nom, téléphone…',
-          label: 'Rechercher dans les leads',
+          placeholder: t('leads.searchPh'),
+          label: t('leads.searchLabel'),
         }}
         filters={{
           open: showFilters,
@@ -317,10 +322,10 @@ export default function ClientLeads() {
           children: (
             <div className="space-y-4">
               <fieldset>
-                <legend className="text-xs text-[#A1A1A8] mb-1.5">Statut pipeline</legend>
+                <legend className="text-xs text-[#A1A1A8] mb-1.5">{t('leads.pipelineStatus')}</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {(['', 'new', 'contacted', 'converted', 'lost'] as const).map((f) => {
-                    const label = f === '' ? 'Tous' : leadStatusStyle(f).label;
+                    const label = f === '' ? t('leads.allF') : stLabel(leadStatusStyle(f).key);
                     const sc = f === '' ? null : leadStatusStyle(f);
                     const active = statusFilter === f;
                     return (
@@ -349,10 +354,10 @@ export default function ClientLeads() {
         }}
       />
 
-      {loadError && <div role="alert" className="mb-4 text-sm text-red-400">{loadError} <button onClick={() => fetchLeads()}>Réessayer</button></div>}
-      {contactsUnavailable && <div role="alert" className="mb-4 text-sm text-amber-400">Les contacts CRM sont temporairement indisponibles. Seuls les leads d’appels sont affichés.</div>}
+      {loadError && <div role="alert" className="mb-4 text-sm text-red-400">{loadError} <button onClick={() => fetchLeads()}>{t('common.retry')}</button></div>}
+      {contactsUnavailable && <div role="alert" className="mb-4 text-sm text-amber-400">{t('leads.crmDown')}</div>}
       {loading ? (
-        <div role="status" aria-label="Chargement" aria-busy="true">
+        <div role="status" aria-label={t('leads.loading')} aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3 px-5 py-3.5 border-b border-white/[0.04]">
               <div className="w-9 h-9 rounded-lg bg-white/[0.06] animate-pulse flex-shrink-0" />
@@ -365,7 +370,7 @@ export default function ClientLeads() {
           ))}
         </div>
       ) : filteredLeads.length === 0 ? (
-        <EmptyState icon={Users} title="Personne pour l'instant" description="Les leads apparaîtront une fois que votre IA qualifie les appelants, avec leur fiche." />
+        <EmptyState icon={Users} title={t('leads.emptyTitle')} description={t('leads.emptyDesc')} />
       ) : view === 'table' ? (
         <>
           {/* En-tête de tri, même grammaire que la page Appels: une colonne
@@ -387,29 +392,29 @@ export default function ClientLeads() {
               onClick={() => toggleSort('name')}
               className="flex items-center gap-1 min-w-0 hover:text-[#F5F5F7] text-left"
             >
-              Nom <SortIcon k="name" />
+              {t('leads.col.name')} <SortIcon k="name" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('status')}
               className="flex items-center gap-1 hover:text-[#F5F5F7] text-left"
             >
-              Statut <SortIcon k="status" />
+              {t('leads.col.status')} <SortIcon k="status" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('score')}
               className="flex items-center gap-1 hover:text-[#F5F5F7] text-left"
             >
-              Score <SortIcon k="score" />
+              {t('leads.col.score')} <SortIcon k="score" />
             </button>
-            <span>Tonalité</span>
+            <span>{t('leads.col.tone')}</span>
             <button
               type="button"
               onClick={() => toggleSort('createdAt')}
               className="flex items-center gap-1 hover:text-[#F5F5F7] text-left"
             >
-              Date <SortIcon k="createdAt" />
+              {t('leads.col.date')} <SortIcon k="createdAt" />
             </button>
             <span aria-hidden="true" />
           </div>
@@ -441,14 +446,14 @@ export default function ClientLeads() {
                     </div>
                     <div className="flex-1 min-w-0 md:flex md:items-center md:gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#F5F5F7] truncate">{r.name}</p>
+                        <p className="text-sm font-semibold text-[#F5F5F7] truncate">{shownName(r.name)}</p>
                         <p className="text-[11px] text-[#A1A1A8] truncate">
                           {r.phone}
                           {r.email && ` · ${r.email}`}
                           {/* D'où vient la ligne: sans ça, une fiche saisie à la
                               main se lit comme un appel qu'on n'a jamais reçu. */}
-                          {!r.lead && ' · fiche'}
-                          {(r.callCount ?? 0) > 1 && <span className="ml-2">{r.callCount} appels</span>}
+                          {!r.lead && ` · ${t('leads.record')}`}
+                          {(r.callCount ?? 0) > 1 && <span className="ml-2">{t('leads.calls', { n: r.callCount ?? 0 })}</span>}
                         </p>
                       </div>
                       {r.tags.slice(0, 2).map(t => (
@@ -456,7 +461,7 @@ export default function ClientLeads() {
                       ))}
                     </div>
                     <span className={`justify-self-start text-[11px] font-medium px-2 py-0.5 rounded-full ${sc.pill}`}>
-                      {sc.label}
+                      {stLabel(sc.key)}
                     </span>
                     {r.score != null ? (
                       <div className="hidden sm:flex items-center gap-1">
@@ -468,7 +473,7 @@ export default function ClientLeads() {
                       {r.lead && <SentimentBadge sentiment={r.lead.sentiment} />}
                     </div>
                     {r.createdAt ? (
-                      <span className="text-[10px] text-[#A1A1A8] hidden md:inline">{formatDateTime(r.createdAt)}</span>
+                      <span className="text-[10px] text-[#A1A1A8] hidden md:inline">{formatDateTime(r.createdAt, locale)}</span>
                     ) : <span aria-hidden="true" className="hidden md:block" />}
                     <ChevronRight size={14} className="text-white/20 group-hover:text-[#7349fe] transition-colors" />
                   </div>
@@ -491,7 +496,7 @@ export default function ClientLeads() {
               <div key={col.key}>
                 <div className="flex items-center gap-2 mb-3 px-1">
                   <div className="w-2.5 h-2.5 rounded-full" style={{ background: col.color }} />
-                  <span className="text-sm font-semibold text-[#F5F5F7]">{col.label}</span>
+                  <span className="text-sm font-semibold text-[#F5F5F7]">{stLabel(col.key)}</span>
                   <span className="text-xs text-[#A1A1A8] bg-white/[0.06] px-2 py-0.5 rounded-full">{items.length}</span>
                 </div>
                 <div className="space-y-2 min-h-[200px] rounded-xl bg-white/[0.02] border border-white/[0.04] p-2">
@@ -503,10 +508,10 @@ export default function ClientLeads() {
                         else if (r.contactId) navigate(`/dashboard/crm/${r.contactId}`);
                       }}
                     >
-                      <p className="text-sm font-semibold text-[#F5F5F7] truncate mb-1">{r.name}</p>
+                      <p className="text-sm font-semibold text-[#F5F5F7] truncate mb-1">{shownName(r.name)}</p>
                       <p className="text-[11px] text-[#A1A1A8] mb-2 truncate">{r.phone}</p>
                       <div className="flex items-center justify-between">
-                        {r.lead ? <SentimentBadge sentiment={r.lead.sentiment} /> : <span className="text-[10px] text-[#A1A1A8]">fiche</span>}
+                        {r.lead ? <SentimentBadge sentiment={r.lead.sentiment} /> : <span className="text-[10px] text-[#A1A1A8]">{t('leads.record')}</span>}
                         {r.score != null && (
                           <span className="text-[10px] font-medium text-white/90">{r.score}/10</span>
                         )}
@@ -514,7 +519,7 @@ export default function ClientLeads() {
                     </motion.div>
                   ))}
                   {items.length === 0 && (
-                    <p className="text-xs text-[#A1A1A8] text-center py-8">Personne ici</p>
+                    <p className="text-xs text-[#A1A1A8] text-center py-8">{t('leads.nobodyHere')}</p>
                   )}
                 </div>
               </div>
@@ -528,23 +533,23 @@ export default function ClientLeads() {
           se copie plus entre les deux écrans. */}
       <AnimatePresence>
         {selectedLead && (
-          <SlideOver title="Détails du lead" onClose={() => setSelectedLead(null)}>
+          <SlideOver title={t('leads.details')} onClose={() => setSelectedLead(null)}>
             <div className="p-6 space-y-5">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-amber-400/10 flex items-center justify-center">
                     <Users size={22} className="text-white/45" />
                   </div>
                   <div>
-                    <p className="text-base font-semibold text-[#F5F5F7]">{selectedLead.callerName || selectedLead.nameCollected || 'Inconnu'}</p>
-                    <p className="text-[12.5px] text-[#A1A1A8] mt-0.5">{formatDateTime(selectedLead.createdAt)}</p>
+                    <p className="text-base font-semibold text-[#F5F5F7]">{selectedLead.callerName || selectedLead.nameCollected || t('common.unknown')}</p>
+                    <p className="text-[12.5px] text-[#A1A1A8] mt-0.5">{formatDateTime(selectedLead.createdAt, locale)}</p>
                   </div>
                 </div>
 
                 <div className="flex gap-2">
                   {(selectedLead.callerNumber || selectedLead.phoneCollected) && <Button variant="subtle" size="sm" onClick={() => navigate(`/dashboard/calls?phone=${encodeURIComponent(selectedLead.callerNumber || selectedLead.phoneCollected)}`)}>
-                    Historique des {selectedLead.callCount ?? 1} appels
+                    {t('leads.history', { n: selectedLead.callCount ?? 1 })}
                   </Button>}
-                  {selectedLead.contactId && <Button variant="subtle" size="sm" onClick={() => navigate(`/dashboard/crm/${selectedLead.contactId}`)}>Fiche CRM</Button>}
+                  {selectedLead.contactId && <Button variant="subtle" size="sm" onClick={() => navigate(`/dashboard/crm/${selectedLead.contactId}`)}>{t('leads.crmRecord')}</Button>}
                 </div>
 
                 <div className="space-y-2">
@@ -564,7 +569,7 @@ export default function ClientLeads() {
 
                 {selectedLead.leadScore != null && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">Score lead</p>
+                    <p className="text-xs text-[#A1A1A8] mb-2">{t('leads.score')}</p>
                     <div className="flex items-center gap-3">
                       <div className="flex-1 h-2.5 bg-white/[0.06] rounded-full overflow-hidden">
                         <div className="h-full bg-[#7349fe] rounded-full"
@@ -577,13 +582,13 @@ export default function ClientLeads() {
                 )}
 
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-[#A1A1A8]">Sentiment :</span>
+                  <span className="text-xs text-[#A1A1A8]">{t('leads.sentiment')}</span>
                   <SentimentBadge sentiment={selectedLead.sentiment} />
                 </div>
 
                 {/* Pipeline status */}
                 <div>
-                  <p className="text-xs text-[#A1A1A8] mb-2">Statut pipeline</p>
+                  <p className="text-xs text-[#A1A1A8] mb-2">{t('leads.pipelineStatus')}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {KANBAN_COLS.map(col => {
                       const isActive = leadStatusOf(selectedLead) === col.key;
@@ -596,7 +601,7 @@ export default function ClientLeads() {
                               : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
                           }`}
                         >
-                          {col.label}
+                          {stLabel(col.key)}
                         </button>
                       );
                     })}
@@ -605,7 +610,7 @@ export default function ClientLeads() {
 
                 {selectedLead.summary && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">Résumé de l'appel</p>
+                    <p className="text-xs text-[#A1A1A8] mb-2">{t('leads.callSummary')}</p>
                     <p className="text-sm text-[#F5F5F7] leading-relaxed bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">{selectedLead.summary}</p>
                   </div>
                 )}
@@ -613,12 +618,12 @@ export default function ClientLeads() {
                 {/* Notes */}
                 <div>
                   <p className="text-xs text-[#A1A1A8] mb-2 flex items-center gap-1">
-                    <StickyNote size={12} /> Notes
+                    <StickyNote size={12} /> {t('leads.notes')}
                   </p>
                   <textarea
                     value={noteText}
                     onChange={e => setNoteText(e.target.value)}
-                    placeholder="Ajouter des notes sur ce lead..."
+                    placeholder={t('leads.notesPh')}
                     maxLength={5000}
                     rows={3}
                     /* `ds.inputCls`: la classe de champ canonique du portail
@@ -631,7 +636,7 @@ export default function ClientLeads() {
                     onClick={() => handleSaveNote(selectedLead.id)}
                     disabled={savingNote}
                   >
-                    {savingNote ? 'Enregistrement...' : 'Sauvegarder'}
+                    {savingNote ? t('leads.saving') : t('leads.save')}
                   </Button>
                 </div>
             </div>
