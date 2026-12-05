@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ArrowLeft, ExternalLink } from '../../components/icons';
 import { apiBaseUrl } from '../../services/api';
 import { WEBHOOK_EVENT_TYPES, webhooksCopy } from '../../components/client/webhooks-copy';
+import { usePortalT } from '../../locales/portal';
 
 /**
  * La documentation développeurs du portail: l'API par clé et les webhooks.
@@ -12,7 +13,6 @@ import { WEBHOOK_EVENT_TYPES, webhooksCopy } from '../../components/client/webho
  * la section Webhooks.
  */
 
-const t = webhooksCopy('fr').docs;
 
 export const VERIFY_EXAMPLE = `// Node 18+, Express. npm install express
 const crypto = require('crypto');
@@ -88,6 +88,7 @@ const th = 'px-3 py-2 text-left text-[11.5px] font-medium text-[#8B8BA7]';
 const td = 'px-3 py-2 align-top text-[12.5px] text-[#C9C9D3]';
 
 export default function ClientDeveloperDocs() {
+  const t = webhooksCopy(usePortalT().lang).docs;
   const specUrl = `${apiBaseUrl}/public/openapi.json`;
   const v1 = `${apiBaseUrl}/v1`;
   return (

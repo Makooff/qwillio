@@ -8,6 +8,7 @@ vi.mock('../../services/api', () => ({ default: { get, post, patch, delete: del 
 
 import WebhooksSection from './WebhooksSection';
 import { WEBHOOKS_COPY, WEBHOOK_EVENT_TYPES } from './webhooks-copy';
+import { useLang } from '../../stores/langStore';
 
 const EP = {
   id: 'w1', url: 'https://crm.example.be/hook', description: 'CRM', events: ['booking.created'],
@@ -25,7 +26,7 @@ function mockLists(endpoints: unknown[], deliveries: unknown[] = []) {
 
 const ui = () => render(<MemoryRouter><WebhooksSection /></MemoryRouter>);
 
-beforeEach(() => { get.mockReset(); post.mockReset(); patch.mockReset(); del.mockReset(); });
+beforeEach(() => { useLang.setState({ lang: 'fr' }); get.mockReset(); post.mockReset(); patch.mockReset(); del.mockReset(); });
 afterEach(cleanup);
 
 describe('la section Webhooks du portail', () => {
@@ -35,6 +36,22 @@ describe('la section Webhooks du portail', () => {
     expect(await screen.findByText(EP.url)).toBeInTheDocument();
     expect(screen.getByText('whsec_…ab12')).toBeInTheDocument();
     expect(screen.getByTestId('webhook-delivery')).toHaveTextContent('Échec');
+  });
+
+  it('parle néerlandais quand le portail est en nl', async () => {
+    useLang.setState({ lang: 'nl' });
+    mockLists([EP], [DELIVERY]);
+    ui();
+    expect(await screen.findByText(EP.url)).toBeInTheDocument();
+    expect(screen.getByTestId('webhook-delivery')).toHaveTextContent('Mislukt');
+    expect(screen.getByRole('button', { name: /Webhook toevoegen/ })).toBeInTheDocument();
+  });
+
+  it('les trois langues ont les mêmes événements, sans tiret cadratin', () => {
+    for (const l of ['fr', 'nl', 'en'] as const) {
+      for (const ev of WEBHOOK_EVENT_TYPES) expect(WEBHOOKS_COPY[l].events[ev]).toBeTruthy();
+      expect(JSON.stringify(WEBHOOKS_COPY[l])).not.toContain('—');
+    }
   });
 
   it('dit le forfait requis sur un 403', async () => {
