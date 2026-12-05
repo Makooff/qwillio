@@ -34,8 +34,12 @@ function detectLang(): Lang {
   // écrit ici, et rien de ce qui est deviné ne doit le contredire ensuite.
   try {
     const saved = localStorage.getItem('qwillio-lang');
-    if (saved === 'fr' || saved === 'en') return saved;
+    if (saved === 'fr' || saved === 'nl' || saved === 'en') return saved;
   } catch { /* navigateur restreint: on devine, c'est tout */ }
+
+  /* Bruxelles est bilingue: le fuseau ne départage pas le français du
+     néerlandais, la langue de l'appareil, si. */
+  if (navigator.language?.toLowerCase().startsWith('nl')) return 'nl';
 
   try {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;

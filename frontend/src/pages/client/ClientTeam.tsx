@@ -5,6 +5,7 @@ import ToastContainer from '../../components/ui/Toast';
 import { UserPlus, ShieldCheck, Trash2, RefreshCw, Mail, X } from '../../components/icons';
 import { useAuthStore } from '../../stores/authStore';
 import api from '../../services/api';
+import { usePortalT, type PortalI18n } from '../../locales/portal';
 
 /* Équipe: le propriétaire et les administrateurs invitent des collègues,
    changent leur rôle ou les retirent. Même langage visuel que Compte. */
@@ -74,12 +75,13 @@ function errMsg(err: any, fallback: string): string {
 }
 
 function PersonLine({ p }: { p: Person }) {
+  const { t } = usePortalT();
   return (
     <div className="min-w-0 flex-1">
       <p className="text-[13px] font-medium truncate" style={{ color: C.text }}>
         {p.name || p.email}
         {p.mfaEnabled && (
-          <ShieldCheck size={13} className="inline ml-1.5 -mt-0.5" style={{ color: C.ok }} aria-label="Double authentification activée" />
+          <ShieldCheck size={13} className="inline ml-1.5 -mt-0.5" style={{ color: C.ok }} aria-label={t('team.mfaOn')} />
         )}
       </p>
       {p.name && <p className="text-[12px] truncate" style={{ color: C.textTer }}>{p.email}</p>}
@@ -87,7 +89,13 @@ function PersonLine({ p }: { p: Person }) {
   );
 }
 
+/** Les libellés de rôle dans la langue du portail. */
+export function roleLabel(t: PortalI18n['t'], role: TeamRole): string {
+  return t(role === 'owner' ? 'team.role.owner' : role === 'admin' ? 'team.role.admin' : 'team.role.member');
+}
+
 export default function ClientTeam() {
+  const { t, date } = usePortalT();
   const { toasts, add: addToast, remove: removeToast } = useToast();
   const { logout } = useAuthStore();
   const navigate = useNavigate();
@@ -111,8 +119,8 @@ export default function ClientTeam() {
 
   async function sendInvite(targetEmail: string, targetRole: 'admin' | 'member') {
     const { data } = await api.post('/team/invitations', { email: targetEmail, role: targetRole });
-    if (data?.emailSent === false) addToast('Invitation créée, mais l’email n’est pas parti. Réessayez plus tard.', 'error');
-    else addToast(`Invitation envoyée à ${data?.email ?? targetEmail}`, 'success');
+    if (data?.emailSent === false) addToast(t('team.toast.emailNotSent'), 'error');
+    else addToast(t('team.toast.sent', { email: data?.email ?? targetEmail }), 'success');
   }
 
   async function invite(e: React.FormEvent) {
@@ -123,7 +131,7 @@ export default function ClientTeam() {
       setEmail('');
       void load();
     } catch (err) {
-      addToast(errMsg(err, 'Invitation impossible'), 'error');
+      addToast(errMsg(err, t('team.err.invite')), 'error');
     } finally { setBusy(false); }
   }
 
@@ -132,42 +140,42 @@ export default function ClientTeam() {
       await sendInvite(inv.email, inv.role);
       void load();
     } catch (err) {
-      addToast(errMsg(err, 'Envoi impossible'), 'error');
+      addToast(errMsg(err, t('team.err.send')), 'error');
     }
   }
 
   async function revoke(inv: Invitation) {
     try {
       await api.delete(`/team/invitations/${inv.id}`);
-      addToast('Invitation annulée', 'success');
+      addToast(t('team.toast.revoked'), 'success');
       void load();
     } catch (err) {
-      addToast(errMsg(err, 'Annulation impossible'), 'error');
+      addToast(errMsg(err, t('team.err.revoke')), 'error');
     }
   }
 
   async function changeRole(m: Member, next: 'admin' | 'member') {
     try {
       await api.patch(`/team/members/${m.id}`, { role: next });
-      addToast('Rôle modifié', 'success');
+      addToast(t('team.toast.roleChanged'), 'success');
       void load();
     } catch (err) {
-      addToast(errMsg(err, 'Modification impossible'), 'error');
+      addToast(errMsg(err, t('team.err.change')), 'error');
     }
   }
 
   async function removeMember(m: Member, self: boolean) {
     const question = self
-      ? 'Quitter cette équipe ? Vous perdrez l’accès au compte.'
-      : `Retirer ${m.name || m.email} de l’équipe ? Ses sessions seront fermées.`;
+      ? t('team.confirm.leave')
+      : t('team.confirm.remove', { name: m.name || m.email });
     if (!window.confirm(question)) return;
     try {
       await api.delete(`/team/members/${m.id}`);
       if (self) { logout(); navigate('/login'); return; }
-      addToast('Membre retiré', 'success');
+      addToast(t('team.toast.removed'), 'success');
       void load();
     } catch (err) {
-      addToast(errMsg(err, 'Retrait impossible'), 'error');
+      addToast(errMsg(err, t('team.err.remove')), 'error');
     }
   }
 
@@ -176,34 +184,34 @@ export default function ClientTeam() {
   return (
     <div className="max-w-[720px] space-y-6">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>Équipe</h1>
+        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('team.title')}</h1>
         <p className="text-[13px] mt-1" style={{ color: C.textSec }}>
-          Donnez accès au portail à vos collègues, chacun avec son propre identifiant.
+          {t('team.subtitle')}
         </p>
       </div>
 
       {loadError && (
-        <Card><p className="px-5 py-4 text-[12.5px]" style={{ color: C.textTer }}>L’équipe n’a pas pu être chargée.</p></Card>
+        <Card><p className="px-5 py-4 text-[12.5px]" style={{ color: C.textTer }}>{t('team.loadError')}</p></Card>
       )}
 
       {me?.canManage && (
         <section>
-          <SectionHead title="Inviter un collègue" />
+          <SectionHead title={t('team.inviteTitle')} />
           <Card>
             <form onSubmit={invite} className="px-5 py-4 space-y-3">
               <div className="flex flex-col sm:flex-row gap-2">
-                <label htmlFor="team-invite-email" className="sr-only">Adresse email</label>
+                <label htmlFor="team-invite-email" className="sr-only">{t('team.emailLabel')}</label>
                 <input
                   id="team-invite-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="prenom@entreprise.be"
+                  placeholder={t('team.emailPlaceholder')}
                   className={inputCls}
                   style={{ borderColor: C.border }}
                   required
                 />
-                <label htmlFor="team-invite-role" className="sr-only">Rôle</label>
+                <label htmlFor="team-invite-role" className="sr-only">{t('team.roleLabel')}</label>
                 <select
                   id="team-invite-role"
                   value={role}
@@ -212,14 +220,14 @@ export default function ClientTeam() {
                   style={{ borderColor: C.border }}
                   disabled={me.role !== 'owner'}
                 >
-                  <option value="member">{ROLE_LABELS.member}</option>
-                  {me.role === 'owner' && <option value="admin">{ROLE_LABELS.admin}</option>}
+                  <option value="member">{t('team.role.member')}</option>
+                  {me.role === 'owner' && <option value="admin">{t('team.role.admin')}</option>}
                 </select>
                 <button type="submit" disabled={busy || !email.trim()} className={`${primaryBtn} shrink-0 inline-flex items-center justify-center gap-1.5`} style={{ background: C.text, color: '#0B0B0D' }}>
-                  <UserPlus size={14} aria-hidden="true" /> Inviter
+                  <UserPlus size={14} aria-hidden="true" /> {t('team.inviteBtn')}
                 </button>
               </div>
-              <p className="text-[12px]" style={{ color: C.textTer }}>{ROLE_HINTS[role]} Le lien reçu par email est valable 7 jours.</p>
+              <p className="text-[12px]" style={{ color: C.textTer }}>{t(role === 'admin' ? 'team.hint.admin' : 'team.hint.member')} {t('team.linkValid')}</p>
             </form>
           </Card>
         </section>
@@ -227,13 +235,13 @@ export default function ClientTeam() {
 
       {team && (
         <section>
-          <SectionHead title="Membres" />
+          <SectionHead title={t('team.members')} />
           <Card>
             <ul>
               {team.owner && (
                 <li className="flex items-center gap-3 px-5 py-3.5">
                   <PersonLine p={team.owner} />
-                  <span className="text-[12px]" style={{ color: C.textSec }}>{ROLE_LABELS.owner}</span>
+                  <span className="text-[12px]" style={{ color: C.textSec }}>{t('team.role.owner')}</span>
                 </li>
               )}
               {team.members.map((m) => {
@@ -244,7 +252,7 @@ export default function ClientTeam() {
                     <PersonLine p={m} />
                     {manageable && me?.role === 'owner' ? (
                       <>
-                        <label htmlFor={`role-${m.id}`} className="sr-only">Rôle de {m.name || m.email}</label>
+                        <label htmlFor={`role-${m.id}`} className="sr-only">{t('team.roleOf', { name: m.name || m.email })}</label>
                         <select
                           id={`role-${m.id}`}
                           value={m.role}
@@ -252,17 +260,17 @@ export default function ClientTeam() {
                           className="px-2.5 py-1.5 text-[12px] rounded-lg border bg-q2-carbon text-[#F5F5F7] focus:outline-none transition-colors"
                           style={{ borderColor: C.border }}
                         >
-                          <option value="member">{ROLE_LABELS.member}</option>
-                          <option value="admin">{ROLE_LABELS.admin}</option>
+                          <option value="member">{t('team.role.member')}</option>
+                          <option value="admin">{t('team.role.admin')}</option>
                         </select>
                       </>
                     ) : (
-                      <span className="text-[12px]" style={{ color: C.textSec }}>{ROLE_LABELS[m.role]}{self ? ' (vous)' : ''}</span>
+                      <span className="text-[12px]" style={{ color: C.textSec }}>{roleLabel(t, m.role)}{self ? t('team.you') : ''}</span>
                     )}
                     {(manageable || self) && (
                       <button
                         type="button"
-                        aria-label={self ? 'Quitter l’équipe' : `Retirer ${m.name || m.email}`}
+                        aria-label={self ? t('team.leave') : t('team.removeName', { name: m.name || m.email })}
                         className={iconBtn}
                         style={{ borderColor: C.border, color: C.bad }}
                         onClick={() => removeMember(m, self)}
@@ -275,7 +283,7 @@ export default function ClientTeam() {
               })}
             </ul>
             {team.members.length === 0 && (
-              <p className="px-5 pb-4 text-[12.5px]" style={{ color: C.textTer }}>Personne d’autre n’a encore accès au compte.</p>
+              <p className="px-5 pb-4 text-[12.5px]" style={{ color: C.textTer }}>{t('team.empty')}</p>
             )}
           </Card>
         </section>
@@ -283,7 +291,7 @@ export default function ClientTeam() {
 
       {team && me?.canManage && team.invitations.length > 0 && (
         <section>
-          <SectionHead title="Invitations en attente" />
+          <SectionHead title={t('team.pending')} />
           <Card>
             <ul>
               {team.invitations.map((inv, i) => (
@@ -292,13 +300,13 @@ export default function ClientTeam() {
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] truncate" style={{ color: C.text }}>{inv.email}</p>
                     <p className="text-[12px]" style={{ color: C.textTer }}>
-                      {ROLE_LABELS[inv.role]}, expire le {new Date(inv.expiresAt).toLocaleDateString('fr-BE')}
+                      {t('team.expires', { role: roleLabel(t, inv.role), date: date(inv.expiresAt, { day: 'numeric', month: 'numeric', year: 'numeric' }) })}
                     </p>
                   </div>
-                  <button type="button" aria-label={`Renvoyer l’invitation à ${inv.email}`} className={iconBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => resend(inv)}>
+                  <button type="button" aria-label={t('team.resendTo', { email: inv.email })} className={iconBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => resend(inv)}>
                     <RefreshCw size={13} aria-hidden="true" />
                   </button>
-                  <button type="button" aria-label={`Annuler l’invitation de ${inv.email}`} className={iconBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => revoke(inv)}>
+                  <button type="button" aria-label={t('team.revokeFor', { email: inv.email })} className={iconBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => revoke(inv)}>
                     <X size={13} aria-hidden="true" />
                   </button>
                 </li>
