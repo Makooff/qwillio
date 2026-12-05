@@ -1,6 +1,6 @@
 import { parseHumanFirst } from '../utils/human-first';
 import { Request, Response } from 'express';
-import { clientLocale } from '../utils/client-locale';
+import { clientLocale, asEmailLang } from '../utils/client-locale';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -2493,7 +2493,7 @@ export class ClientDashboardController {
         to: newEmail,
         name: user.name,
         confirmUrl,
-        lang: 'fr',
+        lang: asEmailLang(user.language),
       });
       if (!sent.success) {
         /* La demande est effacée: laisser un jeton vivant sur une adresse qui

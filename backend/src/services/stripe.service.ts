@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { signupAgentLanguage } from '../utils/client-locale';
+import { signupAgentLanguage, emailLocale } from '../utils/client-locale';
 import { prisma } from '../config/database';
 import { stripe } from '../config/stripe';
 import { logger } from '../config/logger';
@@ -400,7 +400,7 @@ export class StripeService {
       businessName: client.businessName,
       amount: invoice.amount_due / 100,
       paymentLink: invoice.hosted_invoice_url || null,
-      lang: (client as any).language === 'en' ? 'en' : 'fr',
+      lang: emailLocale(client),
     });
 
     // Create payment failed reminder

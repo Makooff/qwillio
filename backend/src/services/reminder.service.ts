@@ -1,3 +1,4 @@
+import { emailLocale } from '../utils/client-locale';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
@@ -221,7 +222,7 @@ export class ReminderService {
       trialEndDate: client.trialEndDate!,
       paymentLink: `${paymentLink}?client_reference_id=${client.id}`,
       monthlyPrice: pkg.monthlyFee,
-      lang: (client as any).language === 'en' ? 'en' : 'fr',
+      lang: emailLocale(client),
     });
 
     await prisma.reminder.update({
@@ -359,7 +360,7 @@ export class ReminderService {
       trialEndDate: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
       paymentLink: `${paymentLink}?client_reference_id=${client.id}`,
       monthlyPrice: pkg.monthlyFee,
-      lang: (client as any).language === 'en' ? 'en' : 'fr',
+      lang: emailLocale(client),
     });
 
     await prisma.reminder.update({
