@@ -1,6 +1,8 @@
 import { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { signAccessToken, signRefreshToken, decodeRefreshToken } from '../utils/auth-tokens';
+import { signAccessToken, signRefreshToken, decodeRefreshToken, signMfaToken, decodeMfaToken } from '../utils/auth-tokens';
+import { checkSecondFactor, decryptSecret, encryptSecret, generateRecoveryCodes, generateSecret, otpauthUri, verifyTotp } from '../services/mfa.service';
+import { resolveClientAccess } from '../services/team.service';
 import { bumpTokenVersion, currentTokenVersion, forgetTokenVersion } from '../services/session-version';
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
@@ -21,6 +23,34 @@ const DUMMY_HASH = '$2a$12$Em7ruEOx.KqH2HYt6JOGh.cUiW3U/efYUOBhj0e.NSueE0yjUnFVu
 /** La langue du site telle que le front l'envoie, ou rien: jamais une chaîne libre en base. */
 function siteLanguage(raw: unknown): 'fr' | 'en' | null {
   return raw === 'fr' || raw === 'en' ? raw : null;
+}
+
+const GENERIC_MFA_ERROR = 'Code incorrect. Après 5 essais manqués, la connexion est suspendue 15 minutes.';
+
+/**
+ * Ce qu'une connexion réussie rend, en UN endroit: jeton, et la fiche que le
+ * front range dans son store. `clientId` suit la règle du middleware (le
+ * propriétaire d'abord, puis l'appartenance à une équipe).
+ */
+async function sessionPayload(
+  user: { id: string; email: string; name: string; role: string; emailConfirmed: boolean; onboardingCompleted: boolean; tokenVersion?: number | null },
+  opts: { refresh?: boolean } = {},
+) {
+  const access = user.role === 'client' ? await resolveClientAccess(user.id) : null;
+  return {
+    token: signAccessToken(user),
+    ...(opts.refresh ? { refreshToken: signRefreshToken(user) } : {}),
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      emailConfirmed: user.emailConfirmed,
+      onboardingCompleted: user.onboardingCompleted || (!!access && access.memberRole !== 'owner'),
+      clientId: access?.clientId ?? null,
+      memberRole: access?.memberRole ?? null,
+    },
+  };
 }
 
 export class AuthController {
@@ -51,32 +81,175 @@ export class AuthController {
         await recordFailedLogin(user.id);
         return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
       }
+      /* Double authentification: le mot de passe seul n'ouvre rien. Le
+         compteur d'échecs n'est PAS remis à zéro ici, sinon un attaquant qui
+         connaît le mot de passe alternerait mot de passe juste et quatre codes
+         au hasard, sans jamais atteindre le verrou. */
+      if (user.mfaEnabled) {
+        return res.json({ mfaRequired: true, mfaToken: signMfaToken(user) });
+      }
       await clearFailedLogins(user);
-
-      const token = signAccessToken(user);
-
-      const refreshToken = signRefreshToken(user);
-
-      // Look up linked Client for client-role users
-      const client = user.role === 'client'
-        ? await prisma.client.findUnique({ where: { userId: user.id }, select: { id: true } })
-        : null;
-
-      res.json({
-        token,
-        refreshToken,
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          emailConfirmed: user.emailConfirmed,
-          onboardingCompleted: user.onboardingCompleted,
-          clientId: client?.id || null,
-        },
-      });
+      res.json(await sessionPayload(user, { refresh: true }));
     } catch (error: any) {
       res.status(400).json({ error: error.message });
+    }
+  }
+
+  /**
+   * POST /auth/login/mfa — étape 2: le jeton de l'étape 1 et un code (de
+   * l'application ou de secours). Les échecs comptent dans le même verrou que
+   * les mauvais mots de passe.
+   */
+  async loginMfa(req: Request, res: Response) {
+    try {
+      const decoded = decodeMfaToken(String(req.body?.mfaToken || ''));
+      if (!decoded) return res.status(401).json({ error: 'Étape expirée. Reconnectez-vous.', reason: 'mfa_token_invalid' });
+      const user = await prisma.user.findUnique({ where: { id: decoded.id } });
+      if (!user || !user.mfaEnabled || (user.tokenVersion ?? 0) !== decoded.tv) {
+        return res.status(401).json({ error: 'Étape expirée. Reconnectez-vous.', reason: 'mfa_token_invalid' });
+      }
+      if (isLocked(user)) return res.status(401).json({ error: GENERIC_MFA_ERROR });
+
+      const outcome = checkSecondFactor(user, String(req.body?.code || ''));
+      if (!outcome) {
+        await recordFailedLogin(user.id);
+        return res.status(401).json({ error: GENERIC_MFA_ERROR });
+      }
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          failedLoginCount: 0,
+          lockedUntil: null,
+          ...(outcome.kind === 'totp' ? { mfaLastUsedStep: outcome.mfaLastUsedStep } : { mfaRecoveryCodes: outcome.mfaRecoveryCodes }),
+        },
+      });
+      const payload = await sessionPayload(user, { refresh: true });
+      res.json({
+        ...payload,
+        ...(outcome.kind === 'recovery' ? { recoveryCodesLeft: outcome.mfaRecoveryCodes.length } : {}),
+      });
+    } catch (error: any) {
+      logger.error('loginMfa failed', error);
+      res.status(500).json({ error: 'Connexion impossible pour le moment.' });
+    }
+  }
+
+  // ── Double authentification: réglage ────────────────────────────────────
+
+  /** GET /auth/mfa — l'état, sans aucun secret. */
+  async mfaStatus(req: any, res: Response) {
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId },
+      select: { mfaEnabled: true, mfaEnabledAt: true, mfaRecoveryCodes: true, passwordHash: true },
+    });
+    if (!user) return res.status(404).json({ error: 'Compte introuvable' });
+    res.json({
+      enabled: user.mfaEnabled,
+      enabledAt: user.mfaEnabledAt,
+      recoveryCodesLeft: user.mfaEnabled ? (user.mfaRecoveryCodes ?? []).length : 0,
+      hasPassword: !!user.passwordHash,
+    });
+  }
+
+  /**
+   * POST /auth/mfa/setup — un secret neuf, EN ATTENTE. Rien n'est activé tant
+   * que `enable` n'a pas vu un premier code juste: un réglage abandonné à mi-
+   * chemin ne doit pas fermer le compte à son propriétaire.
+   */
+  async mfaSetup(req: any, res: Response) {
+    try {
+      const user = await prisma.user.findUnique({ where: { id: req.userId } });
+      if (!user) return res.status(404).json({ error: 'Compte introuvable' });
+      if (user.mfaEnabled) return res.status(409).json({ error: 'La double authentification est déjà active.' });
+      const secret = generateSecret();
+      await prisma.user.update({ where: { id: user.id }, data: { mfaPendingSecret: encryptSecret(secret) } });
+      res.json({ secret, otpauthUri: otpauthUri(secret, user.email) });
+    } catch (error: any) {
+      logger.error('mfaSetup failed', error);
+      res.status(500).json({ error: 'Réglage impossible pour le moment.' });
+    }
+  }
+
+  /** POST /auth/mfa/enable { code } — active, et rend les codes de secours UNE fois. */
+  async mfaEnable(req: any, res: Response) {
+    try {
+      const user = await prisma.user.findUnique({ where: { id: req.userId } });
+      if (!user) return res.status(404).json({ error: 'Compte introuvable' });
+      if (user.mfaEnabled) return res.status(409).json({ error: 'La double authentification est déjà active.' });
+      if (!user.mfaPendingSecret) return res.status(400).json({ error: 'Commencez par générer un secret.' });
+      let secret: string;
+      try {
+        secret = decryptSecret(user.mfaPendingSecret);
+      } catch {
+        return res.status(400).json({ error: 'Secret illisible. Recommencez le réglage.' });
+      }
+      const step = verifyTotp(secret, String(req.body?.code || ''));
+      if (step === null) return res.status(400).json({ error: 'Code incorrect. Vérifiez l’heure de votre téléphone et réessayez.' });
+      const codes = generateRecoveryCodes();
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          mfaEnabled: true,
+          mfaSecret: user.mfaPendingSecret,
+          mfaPendingSecret: null,
+          mfaRecoveryCodes: codes.hashed,
+          mfaLastUsedStep: step,
+          mfaEnabledAt: new Date(),
+        },
+      });
+      res.json({ success: true, recoveryCodes: codes.plain });
+    } catch (error: any) {
+      logger.error('mfaEnable failed', error);
+      res.status(500).json({ error: 'Activation impossible pour le moment.' });
+    }
+  }
+
+  /**
+   * POST /auth/mfa/disable { password, code } — les DEUX sont exigés: une
+   * session restée ouverte sur un poste partagé ne doit pas suffire à retirer
+   * le second facteur. Un compte Google, sans mot de passe, donne le code seul.
+   */
+  async mfaDisable(req: any, res: Response) {
+    try {
+      const user = await prisma.user.findUnique({ where: { id: req.userId } });
+      if (!user) return res.status(404).json({ error: 'Compte introuvable' });
+      if (!user.mfaEnabled) return res.status(400).json({ error: 'La double authentification n’est pas active.' });
+      if (user.passwordHash) {
+        const password = String(req.body?.password || '');
+        if (!password || !(await bcrypt.compare(password, user.passwordHash))) {
+          return res.status(401).json({ error: 'Mot de passe incorrect' });
+        }
+      }
+      if (!checkSecondFactor(user, String(req.body?.code || ''))) {
+        return res.status(401).json({ error: 'Code incorrect' });
+      }
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { mfaEnabled: false, mfaSecret: null, mfaPendingSecret: null, mfaRecoveryCodes: [], mfaLastUsedStep: null, mfaEnabledAt: null },
+      });
+      res.json({ success: true });
+    } catch (error: any) {
+      logger.error('mfaDisable failed', error);
+      res.status(500).json({ error: 'Désactivation impossible pour le moment.' });
+    }
+  }
+
+  /** POST /auth/mfa/recovery-codes { code } — dix codes neufs, les anciens ne valent plus rien. */
+  async mfaRegenerateRecovery(req: any, res: Response) {
+    try {
+      const user = await prisma.user.findUnique({ where: { id: req.userId } });
+      if (!user || !user.mfaEnabled) return res.status(400).json({ error: 'La double authentification n’est pas active.' });
+      const outcome = checkSecondFactor(user, String(req.body?.code || ''));
+      if (!outcome || outcome.kind !== 'totp') return res.status(401).json({ error: 'Code de l’application incorrect' });
+      const codes = generateRecoveryCodes();
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { mfaRecoveryCodes: codes.hashed, mfaLastUsedStep: outcome.mfaLastUsedStep },
+      });
+      res.json({ recoveryCodes: codes.plain });
+    } catch (error: any) {
+      logger.error('mfaRegenerateRecovery failed', error);
+      res.status(500).json({ error: 'Génération impossible pour le moment.' });
     }
   }
 
@@ -684,24 +857,13 @@ export class AuthController {
         logger.info(`New Google user registered: ${payload.email}`);
       }
 
-      const token = signAccessToken(user);
-
-      const client = user.role === 'client'
-        ? await prisma.client.findUnique({ where: { userId: user.id }, select: { id: true } })
-        : null;
-
-      res.json({
-        token,
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          emailConfirmed: user.emailConfirmed,
-          onboardingCompleted: user.onboardingCompleted,
-          clientId: client?.id || null,
-        },
-      });
+      // Google prouve l'adresse, pas le second facteur: même étape 2 qu'un
+      // mot de passe.
+      if (isLocked(user)) return res.status(401).json({ error: GENERIC_MFA_ERROR });
+      if (user.mfaEnabled) {
+        return res.json({ mfaRequired: true, mfaToken: signMfaToken(user) });
+      }
+      res.json(await sessionPayload(user));
     } catch (error: any) {
       logger.error('Google auth error:', error);
       res.status(401).json({ error: 'Google authentication failed' });

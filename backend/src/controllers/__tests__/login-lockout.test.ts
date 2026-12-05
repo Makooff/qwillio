@@ -114,3 +114,44 @@ describe('politique de mot de passe', () => {
     expect(loginSchema.safeParse({ email: 'a@x.com', password: '123456' }).success).toBe(true);
   });
 });
+
+describe('connexion en deux étapes', () => {
+  it("le mot de passe seul rend un jeton d'étape, pas de session, et ne remet pas le compteur à zéro", async () => {
+    userFindUnique.mockResolvedValue({ ...USER, mfaEnabled: true, failedLoginCount: 2 });
+    compare.mockResolvedValue(true);
+    const res = mockRes();
+    await authController.login({ body: { email: 'a@x.com', password: 'right' }, headers: {} } as any, res);
+    expect(res.body.mfaRequired).toBe(true);
+    expect(res.body.mfaToken).toBeTruthy();
+    expect(res.body.token).toBeUndefined();
+    expect(userUpdate).not.toHaveBeenCalled();
+  });
+
+  it("l'étape 2 ouvre la session avec un code juste, et compte l'échec sinon", async () => {
+    const { encryptSecret, generateSecret, totp, base32Decode } = await import('../../services/mfa.service');
+    const { signMfaToken } = await import('../../utils/auth-tokens');
+    const secret = generateSecret();
+    const mfaUser = { ...USER, mfaEnabled: true, mfaSecret: encryptSecret(secret), mfaRecoveryCodes: [], mfaLastUsedStep: null };
+    userFindUnique.mockResolvedValue(mfaUser);
+    userUpdate.mockResolvedValue({ failedLoginCount: 1 });
+
+    const bad = mockRes();
+    await authController.loginMfa({ body: { mfaToken: signMfaToken(mfaUser), code: 'ABCDE-FGHJK' } } as any, bad);
+    expect(bad.statusCode).toBe(401);
+    expect(userUpdate).toHaveBeenCalledWith(expect.objectContaining({ data: { failedLoginCount: { increment: 1 } } }));
+
+    const ok = mockRes();
+    await authController.loginMfa({ body: { mfaToken: signMfaToken(mfaUser), code: totp(base32Decode(secret)) } } as any, ok);
+    expect(ok.body.token).toBeTruthy();
+    expect(ok.body.user.clientId).toBe('c1');
+  });
+
+  it("refuse un jeton d'étape émis avant une révocation", async () => {
+    const { signMfaToken } = await import('../../utils/auth-tokens');
+    userFindUnique.mockResolvedValue({ ...USER, mfaEnabled: true, tokenVersion: 1 });
+    const res = mockRes();
+    await authController.loginMfa({ body: { mfaToken: signMfaToken({ id: 'u1', tokenVersion: 0 }), code: '123456' } } as any, res);
+    expect(res.statusCode).toBe(401);
+    expect(res.body.reason).toBe('mfa_token_invalid');
+  });
+});

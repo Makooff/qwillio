@@ -64,6 +64,18 @@ model User {
   /// connexion par mot de passe quinze minutes; un succès remet à zéro.
   failedLoginCount    Int                  @default(0) @map("failed_login_count")
   lockedUntil         DateTime?            @map("locked_until")
+  /// Double authentification (TOTP, RFC 6238). Les secrets sont CHIFFRÉS
+  /// (AES-256-GCM, `services/mfa.service.ts`), jamais en clair. Le secret en
+  /// attente vit à part tant que le premier code n'a pas été vérifié: un
+  /// réglage abandonné à mi-chemin n'active rien.
+  mfaEnabled          Boolean              @default(false) @map("mfa_enabled")
+  mfaSecret           String?              @map("mfa_secret")
+  mfaPendingSecret    String?              @map("mfa_pending_secret")
+  /// SHA-256 des codes de secours restants. Un code utilisé est retiré.
+  mfaRecoveryCodes    String[]             @default([]) @map("mfa_recovery_codes")
+  /// Le dernier pas de 30 s accepté: un code déjà servi ne sert pas deux fois.
+  mfaLastUsedStep     Int?                 @map("mfa_last_used_step")
+  mfaEnabledAt        DateTime?            @map("mfa_enabled_at")
   campaigns           Campaign[]
   client              Client?
   contractAcceptances ContractAcceptance[]
