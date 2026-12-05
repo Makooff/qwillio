@@ -91,3 +91,17 @@ describe('leads : contrat CRM, identité et actions', () => {
     expect(screen.queryByText('Alice Martin')).toBeNull();
   });
 });
+
+describe('leads, en néerlandais', () => {
+  it('rend statuts, fiche et actions dans la langue du portail', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    mount();
+    expect(await screen.findByRole('heading', { name: 'Leads en contacten' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Gecontacteerd/ })).toBeTruthy();
+    fireEvent.click(await screen.findByText('Alice Martin'));
+    expect(await screen.findByPlaceholderText('Notities over deze lead toevoegen...')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Verloren' })).toBeTruthy();
+    expect(screen.queryByText('Détails du lead')).toBeNull();
+  });
+});
