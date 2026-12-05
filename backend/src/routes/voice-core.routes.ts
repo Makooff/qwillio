@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { humanFirstActive } from '../utils/human-first';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
-import { voiceCoreAuth } from '../middleware/voice-core.middleware';
+import { voiceCoreAuth, voiceCoreIdempotency, voiceCoreSignature } from '../middleware/voice-core.middleware';
 import webSetupRouter from './voice-core-web-setup.routes';
 import { realtimeContextService, shouldRecord } from '../services/voice/realtime-context.service';
 import { twilioRecordingService } from '../services/voice/twilio-recording.service';
@@ -52,6 +52,8 @@ const router = Router();
 import {persistCompletedVoiceMetadata} from '../services/voice/voice-core-metadata';
 import { signRuntimeScope } from '../services/voice/learning-runtime-scope';
 router.use(voiceCoreAuth);
+/* Vérifiée si présente, exigée avec VOICE_CORE_REQUIRE_SIGNATURE=true. */
+router.use(voiceCoreSignature);
 router.use('/web-setup', webSetupRouter);
 
 /**
@@ -328,8 +330,19 @@ router.post('/calls/start', async (req, res) => {
  * qui, lui, se déroule parfaitement.
  */
 router.post('/calls/transcript', (req, res) => {
-  const { room, role, text } = req.body || {};
+  const { room, role, text, clientId } = req.body || {};
   if (!room || !text) return res.status(400).json({ error: 'missing_room_or_text' });
+  /* LA SALLE DOIT AVOIR ÉTÉ OUVERTE PAR `/calls/start`. C'est là seulement
+     que le store apprend à quel client elle appartient ; une ligne pour une
+     salle inconnue n'est jamais retenue (204, voir plus haut : redémarrage
+     pendant l'appel). Et quand le worker nomme le client, il doit être
+     celui de la salle : sinon une ligne s'afficherait dans le direct d'un
+     autre commerce. */
+  const proprietaire = liveTranscripts.proprietaire(String(room));
+  if (!proprietaire) return res.status(204).end();
+  if (clientId !== undefined && String(clientId) !== proprietaire) {
+    return res.status(403).json({ error: 'room_client_mismatch' });
+  }
   liveTranscripts.ajouter(String(room), role === 'user' ? 'user' : 'assistant', String(text));
   return res.status(204).end();
 });
@@ -576,7 +589,7 @@ export function assurerRepriseInbox(): void {
  * reprise (bail de 5 minutes, 5 essais, recul borné) reprend SANS jamais
  * ré-analyser un appel déjà fichié.
  */
-router.post('/calls', async (req, res) => {
+router.post('/calls', voiceCoreIdempotency, async (req, res) => {
   const { room, caller, trunkNumber, clientId, brain, startedAt, durationSeconds, latency, transcript,
           twilioCallSid } = req.body || {};
 
@@ -839,7 +852,7 @@ router.get('/bookings/upcoming', async (req, res) => {
  * en base fait foi, et un agenda Google lent ne doit pas tenir un appelant en
  * ligne. C'est exactement l'ordre qu'applique `bookAppointment`.
  */
-router.post('/bookings', async (req, res) => {
+router.post('/bookings', voiceCoreIdempotency, async (req, res) => {
   const { clientId, day, slot, caller, name, service, email, partySize, notes } =
     req.body || {};
   const jour = jourEnDate(day);
@@ -938,7 +951,7 @@ router.post('/bookings', async (req, res) => {
 });
 
 /** PATCH /api/voice-core/bookings/:id — déplacer. */
-router.patch('/bookings/:id', async (req, res) => {
+router.patch('/bookings/:id', voiceCoreIdempotency, async (req, res) => {
   const { clientId, day, slot } = req.body || {};
   const jour = jourEnDate(day);
   const heure = typeof slot === 'string' && /^\d{2}:\d{2}$/.test(slot) ? slot : null;
@@ -992,7 +1005,7 @@ router.patch('/bookings/:id', async (req, res) => {
  * PARTIEL (restreint aux `confirmed`), donc l'annulation libère le créneau
  * d'elle-même, et la trace reste pour le gérant.
  */
-router.post('/bookings/:id/cancel', async (req, res) => {
+router.post('/bookings/:id/cancel', voiceCoreIdempotency, async (req, res) => {
   const { clientId } = req.body || {};
   if (!clientId) return res.status(400).json({ error: 'bad_client' });
 
@@ -1052,7 +1065,7 @@ router.post('/bookings/:id/cancel', async (req, res) => {
  * La mémoire d'appelant suit, en tache de fond : c'est un supplement, et un
  * supplement ne doit jamais faire echouer la fiche qu'il enrichit.
  */
-router.post('/leads', async (req, res) => {
+router.post('/leads', voiceCoreIdempotency, async (req, res) => {
   const { clientId, caller, telephone: rappelDicte, name, reason, email, adresse, pourQui, quand, urgence, room } =
     req.body || {};
   if (!clientId) return res.status(400).json({ error: 'bad_client' });
@@ -1294,7 +1307,7 @@ router.get('/knowledge', async (req, res) => {
  * `upsert` sur (clientId, fingerprint), qui est l'index unique du schema :
  * c'est la base qui compte, pas nous.
  */
-router.post('/knowledge-gaps', async (req, res) => {
+router.post('/knowledge-gaps', voiceCoreIdempotency, async (req, res) => {
   const { clientId, empreinte, question, langue } = req.body || {};
   if (!clientId || !empreinte || !question) {
     return res.status(400).json({ error: 'missing_gap_fields' });

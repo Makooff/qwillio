@@ -14,6 +14,7 @@ import { prisma, basePrisma } from './config/database';
 import { errorMiddleware } from './middleware/error.middleware';
 import { resendRawBody } from './middleware/resend.middleware';
 import { createApiLimiter, createVoiceCoreLimiter } from './middleware/rate-limits';
+import { voiceCoreJson } from './middleware/voice-core.middleware';
 import { botLoop } from './jobs/bot-loop';
 import { initSocket } from './config/socket';
 
@@ -123,6 +124,8 @@ const contactLimiter = rateLimit({
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }));
 // Resend must verify the original bytes before JSON parsing (same as Stripe).
 app.use('/api/webhooks/resend/events', resendRawBody);
+// Le pont voice-core garde les octets reçus (signature HMAC du worker).
+app.use('/api/voice-core', voiceCoreJson);
 // Everything else uses JSON
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));

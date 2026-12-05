@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
+import { liveTranscripts } from '../../services/voice/live-transcript.store';
 
 const veille = vi.hoisted(() => ({ record: vi.fn() }));
 vi.mock('../../services/voice/dead-call-watch.service', () => ({
@@ -74,7 +75,7 @@ vi.mock('../../services/voice/tool-runtime.service', () => ({
   toolRuntimeService: { syncBookingToCalendar: vi.fn(), sendBookingSms: vi.fn() },
 }));
 vi.mock('../../services/voice/live-transcript.store', () => ({
-  liveTranscripts: { ouvrir: vi.fn(), ajouter: vi.fn(), terminer: vi.fn() },
+  liveTranscripts: { ouvrir: vi.fn(), ajouter: vi.fn(), terminer: vi.fn(), proprietaire: vi.fn(() => null) },
 }));
 vi.mock('../../config/knowledge-presets', () => ({ knowledgePreset: vi.fn(() => ({})) }));
 vi.mock('../../services/voice/portal-knowledge.service', () => ({ entreesDepuisVapiConfig: vi.fn(() => []) }));
@@ -194,5 +195,36 @@ describe('POST /api/voice-core/heartbeat', () => {
     const res = await request(app).post('/api/voice-core/heartbeat').send({});
     expect(res.status).toBe(401);
     expect(pouls.record).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /api/voice-core/calls/transcript : la salle doit venir de /calls/start', () => {
+  const store = liveTranscripts as unknown as { proprietaire: ReturnType<typeof vi.fn>; ajouter: ReturnType<typeof vi.fn> };
+
+  it('une salle jamais ouverte : 204, rien retenu', async () => {
+    store.proprietaire.mockReturnValue(null);
+    const app = await buildApp();
+    const res = await request(app).post('/api/voice-core/calls/transcript').set('x-api-key', 'test-key')
+      .send({ room: 'inconnue', role: 'user', text: 'allo' });
+    expect(res.status).toBe(204);
+    expect(store.ajouter).not.toHaveBeenCalled();
+  });
+
+  it("un clientId qui n'est pas celui de la salle : 403", async () => {
+    store.proprietaire.mockReturnValue('c1');
+    const app = await buildApp();
+    const res = await request(app).post('/api/voice-core/calls/transcript').set('x-api-key', 'test-key')
+      .send({ room: 'r1', role: 'user', text: 'allo', clientId: 'c2' });
+    expect(res.status).toBe(403);
+    expect(store.ajouter).not.toHaveBeenCalled();
+  });
+
+  it('la salle ouverte retient la ligne', async () => {
+    store.proprietaire.mockReturnValue('c1');
+    const app = await buildApp();
+    const res = await request(app).post('/api/voice-core/calls/transcript').set('x-api-key', 'test-key')
+      .send({ room: 'r1', role: 'user', text: 'allo', clientId: 'c1' });
+    expect(res.status).toBe(204);
+    expect(store.ajouter).toHaveBeenCalledWith('r1', 'user', 'allo');
   });
 });
