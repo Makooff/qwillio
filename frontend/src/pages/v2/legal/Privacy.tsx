@@ -74,14 +74,21 @@ export default function Privacy() {
      sous-traitant qui traite des données et qui n'y figure pas rend la
      politique fausse. Revue le 05/12/2026 contre le moteur qui décroche
      réellement (qwillio-voice-core: LiveKit, STT Deepgram, synthèse Cartesia
-     avec ElevenLabs en secours, modèles OpenAI). Vapi n'est plus listé: il ne
-     traite plus d'appel. La région de la base reste à confirmer
+     avec ElevenLabs en secours, modèles OpenAI). Vapi reste listé comme
+     moteur de secours: il ne traite un appel que si l'on rebascule. La région de la base reste à confirmer
      (`DATABASE_REGION`), et elle est écrite comme telle. */
   const dbRegion = DATABASE_REGION ?? (isFr ? 'région à confirmer' : 'region to be confirmed');
   const subProcessors = [
     { name: 'Render', purpose: isFr ? 'Hébergement de l’API et des traitements' : 'API and processing hosting', region: isFr ? 'Francfort (Allemagne)' : 'Frankfurt (Germany)' },
     { name: 'Neon', purpose: isFr ? 'Base de données' : 'Database', region: dbRegion },
     { name: 'LiveKit', purpose: isFr ? 'Transport temps réel de l’audio des appels' : 'Realtime transport of call audio', region: isFr ? 'Allemagne' : 'Germany' },
+    {
+      name: 'Vapi',
+      purpose: isFr
+        ? 'Orchestration vocale de secours, uniquement si nous rebasculons sur l’ancien moteur (aucun appel ne passe par Vapi en temps normal)'
+        : 'Fallback voice orchestration, only if we switch back to the former engine (no call goes through Vapi in normal operation)',
+      region: isFr ? 'États-Unis' : 'USA',
+    },
     { name: 'Twilio', purpose: isFr ? 'Numéros de téléphone, acheminement des appels et SMS' : 'Phone numbers, call routing and SMS', region: isFr ? 'Irlande (appels), États-Unis (SMS)' : 'Ireland (calls), USA (SMS)' },
     { name: 'Deepgram', purpose: isFr ? 'Transcription de la parole (audio des appels)' : 'Speech transcription (call audio)', region: isFr ? 'États-Unis' : 'USA' },
     { name: 'Cartesia', purpose: isFr ? 'Synthèse de la voix de l’agent' : 'Agent voice synthesis', region: isFr ? 'États-Unis' : 'USA' },
