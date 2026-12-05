@@ -63,6 +63,10 @@ export const SITEMAP_PATHS = [
   '/immobilier',
   '/coiffeur',
   '/fiduciaire',
+  '/ville/bruxelles',
+  '/ville/namur',
+  '/ville/liege',
+  '/ville/anvers',
 ] as const;
 
 function normalise(path: string): string {

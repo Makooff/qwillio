@@ -1,351 +1,602 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Marketing pages exist under /fr and /nl (fr-BE, nl-BE). The un-prefixed
+     URL is x-default: it sends French and Dutch readers to their prefix and
+     serves the English page. Blog articles and comparisons are not translated
+     and keep a single URL. Kept in sync with SITEMAP_PATHS in
+     src/lib/locale-routing.ts (checked by sitemap.test.ts). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
 
   <url>
-    <loc>https://qwillio.com/</loc>
-    <lastmod>2026-07-11</lastmod>
+    <loc>https://qwillio.com/fr</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/"/>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/"/>
   </url>
 
   <url>
-    <loc>https://qwillio.com/receptionist</loc>
-    <lastmod>2026-07-11</lastmod>
+    <loc>https://qwillio.com/nl</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/pricing</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/pricing"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/pricing"/>
   </url>
 
   <url>
-    <loc>https://qwillio.com/agent</loc>
-    <lastmod>2026-07-11</lastmod>
+    <loc>https://qwillio.com/nl/pricing</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/pricing"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/pricing"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/pricing"/>
   </url>
 
   <url>
-    <loc>https://qwillio.com/pricing</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://qwillio.com/fr/receptionist</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/receptionist"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/receptionist"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/receptionist"/>
   </url>
 
   <url>
-    <loc>https://qwillio.com/about</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>monthly</changefreq>
+    <loc>https://qwillio.com/nl/receptionist</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/receptionist"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/receptionist"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/receptionist"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/about</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/about"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/about"/>
   </url>
 
   <url>
-    <loc>https://qwillio.com/affiliate</loc>
-    <lastmod>2026-07-11</lastmod>
+    <loc>https://qwillio.com/nl/about</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/about"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/about"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/about"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/contact</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/contact"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/contact"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/contact</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/contact"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/contact"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/contact"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/faq</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/faq"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/faq</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/faq"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/faq"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/sla</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/sla"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/sla"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/sla"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/sla</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/sla"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/sla"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/sla"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/blog</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/blog"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/blog"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/blog</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/blog"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/blog"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/blog"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/affiliate</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/affiliate"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/affiliate"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/affiliate"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/affiliate</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/affiliate"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/affiliate"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/affiliate"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/partenaires-fiduciaires</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/partenaires-fiduciaires"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/partenaires-fiduciaires"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/partenaires-fiduciaires"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/partenaires-fiduciaires</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/partenaires-fiduciaires"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/partenaires-fiduciaires"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/partenaires-fiduciaires"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/plombier</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/plombier"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/plombier"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/plombier"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/plombier</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/plombier"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/plombier"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/plombier"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/dentiste</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/dentiste"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/dentiste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/dentiste"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/dentiste</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/dentiste"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/dentiste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/dentiste"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/notaire</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/notaire"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/notaire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/notaire"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/notaire</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/notaire"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/notaire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/notaire"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/garagiste</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/garagiste"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/garagiste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/garagiste"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/garagiste</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/garagiste"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/garagiste"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/garagiste"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/kine</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/kine"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/kine"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/kine"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/kine</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/kine"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/kine"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/kine"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/avocat</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/avocat"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/avocat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/avocat"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/avocat</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/avocat"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/avocat"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/avocat"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/restaurant</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/restaurant"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/restaurant</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/restaurant"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/restaurant"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/immobilier</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/immobilier"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/immobilier"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/immobilier"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/immobilier</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/immobilier"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/immobilier"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/immobilier"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/coiffeur</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/coiffeur"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/coiffeur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/coiffeur"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/coiffeur</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/coiffeur"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/coiffeur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/coiffeur"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/fiduciaire</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/fiduciaire"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/fiduciaire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/fiduciaire"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/fiduciaire</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/fiduciaire"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/fiduciaire"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/fiduciaire"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/ville/bruxelles</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/ville/bruxelles"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/ville/bruxelles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/ville/bruxelles"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/ville/bruxelles</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/ville/bruxelles"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/ville/bruxelles"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/ville/bruxelles"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/ville/namur</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/ville/namur"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/ville/namur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/ville/namur"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/ville/namur</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/ville/namur"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/ville/namur"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/ville/namur"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/ville/liege</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/ville/liege"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/ville/liege"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/ville/liege"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/ville/liege</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/ville/liege"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/ville/liege"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/ville/liege"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/ville/anvers</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/ville/anvers"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/ville/anvers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/ville/anvers"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/ville/anvers</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/ville/anvers"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/ville/anvers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/ville/anvers"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/blog/ai-receptionist-plumber-2026</loc>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
 
   <url>
-    <loc>https://qwillio.com/contact</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/sla</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.5</priority>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/blog</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/faq</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/faq"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/faq"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/blog/ai-receptionist-plumber-2026</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.65</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/blog/ai-receptionist-plumber-2026"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/blog/ai-receptionist-plumber-2026"/>
-  </url>
-
-  <url>
     <loc>https://qwillio.com/blog/dental-offices-ai-no-shows</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.65</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/blog/dental-offices-ai-no-shows"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/blog/dental-offices-ai-no-shows"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/blog/hidden-cost-missed-calls</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.65</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/blog/hidden-cost-missed-calls"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/blog/hidden-cost-missed-calls"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/blog/ai-vs-human-receptionist-cost</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.65</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/blog/ai-vs-human-receptionist-cost"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/blog/ai-vs-human-receptionist-cost"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/blog/cout-secretaire-belgique-2026</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/blog/cout-secretaire-belgique-2026"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/blog/cout-secretaire-belgique-2026"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/blog/receptionniste-ia-vs-repondeur</loc>
-    <lastmod>2026-07-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.65</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/blog/receptionniste-ia-vs-repondeur"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/blog/receptionniste-ia-vs-repondeur"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/blog/rgpd-enregistrement-appels-belgique</loc>
-    <lastmod>2026-07-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.65</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/blog/rgpd-enregistrement-appels-belgique"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/blog/rgpd-enregistrement-appels-belgique"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/vs/smith-ai</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/vs/smith-ai"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/vs/smith-ai"/>
+    <priority>0.6</priority>
   </url>
+
   <url>
     <loc>https://qwillio.com/vs/sylen</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/vs/sylen"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/vs/sylen"/>
+    <priority>0.6</priority>
   </url>
+
   <url>
     <loc>https://qwillio.com/vs/nerolia</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/vs/nerolia"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/vs/nerolia"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/vs/yelda</loc>
-    <lastmod>2026-07-11</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/vs/yelda"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/vs/yelda"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/vs/rosie</loc>
-    <lastmod>2026-07-13</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/vs/rosie"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/vs/rosie"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/vs/ruby</loc>
-    <lastmod>2026-07-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/vs/ruby"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/vs/ruby"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/vs/answering-legal</loc>
-    <lastmod>2026-07-18</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/vs/answering-legal"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/vs/answering-legal"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/partenaires-fiduciaires</loc>
-    <lastmod>2026-07-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/partenaires-fiduciaires"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/partenaires-fiduciaires"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/plombier</loc>
-    <lastmod>2026-07-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/plombier"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/plombier"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/dentiste</loc>
-    <lastmod>2026-07-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/dentiste"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/dentiste"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/notaire</loc>
-    <lastmod>2026-07-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/notaire"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/notaire"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/garagiste</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/garagiste"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/garagiste"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/kine</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/kine"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/kine"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/avocat</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/avocat"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/avocat"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/restaurant</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/restaurant"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/restaurant"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/immobilier</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/immobilier"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/immobilier"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/coiffeur</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/coiffeur"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/coiffeur"/>
-  </url>
-  <url>
-    <loc>https://qwillio.com/fiduciaire</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/fiduciaire"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/fiduciaire"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/ville/bruxelles</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/ville/bruxelles"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/ville/bruxelles"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/ville/namur</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/ville/namur"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/ville/namur"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/ville/liege</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/ville/liege"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/ville/liege"/>
-  </url>
-
-  <url>
-    <loc>https://qwillio.com/ville/anvers</loc>
-    <lastmod>2026-07-18</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.75</priority>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://qwillio.com/ville/anvers"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://qwillio.com/ville/anvers"/>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/llms.txt</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 
   <url>
     <loc>https://qwillio.com/llms-full.txt</loc>
-    <lastmod>2026-07-11</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>
 
 </urlset>
