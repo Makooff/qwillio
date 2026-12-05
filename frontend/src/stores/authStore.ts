@@ -60,6 +60,14 @@ api.interceptors?.response.use((response) => {
   return response;
 });
 
+/* La langue choisie dans Compte est enregistrée sur la PERSONNE
+   (`User.language`): elle suit l'utilisateur d'un navigateur à l'autre. Une
+   fiche sans langue ne change rien, le choix local reste. */
+export function adoptUserLanguage(user: unknown): void {
+  const raw = (user as { language?: unknown } | null | undefined)?.language;
+  if ((raw === 'fr' || raw === 'nl' || raw === 'en') && useLang.getState().lang !== raw) useLang.getState().setLang(raw);
+}
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: localStorage.getItem('token'),
@@ -69,6 +77,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     const { data } = await postAuthWithWakeRetry('/auth/login', { email, password });
     if (data?.mfaRequired && typeof data.mfaToken === 'string') return { mfaRequired: true, mfaToken: data.mfaToken };
     localStorage.setItem('token', data.token);
+    adoptUserLanguage(data.user);
     set({ user: data.user, token: data.token, isLoading: false });
     return { mfaRequired: false };
   },
@@ -76,12 +85,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   completeMfa: async (mfaToken: string, code: string) => {
     const { data } = await api.post('/auth/login/mfa', { mfaToken, code });
     localStorage.setItem('token', data.token);
+    adoptUserLanguage(data.user);
     set({ user: data.user, token: data.token, isLoading: false });
     return { recoveryCodesLeft: typeof data.recoveryCodesLeft === 'number' ? data.recoveryCodesLeft : undefined };
   },
 
   setSession: (token: string, user: User) => {
     localStorage.setItem('token', token);
+    adoptUserLanguage(user);
     set({ user, token, isLoading: false });
   },
 
@@ -112,6 +123,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     const { data } = await postAuthWithWakeRetry('/auth/google', body);
     if (data?.mfaRequired && typeof data.mfaToken === 'string') return { mfaRequired: true, mfaToken: data.mfaToken };
     localStorage.setItem('token', data.token);
+    adoptUserLanguage(data.user);
     set({ user: data.user, token: data.token, isLoading: false });
     return { mfaRequired: false };
   },
@@ -139,6 +151,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (data.token) {
         localStorage.setItem('token', data.token);
       }
+      adoptUserLanguage(data);
       set({ user: data, token: data.token || token, isLoading: false });
     } catch (err) {
       /* SEUL UN REFUS DU SERVEUR DÉCONNECTE.
