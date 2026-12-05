@@ -7,7 +7,6 @@ import vertical from './Vertical.tsx?raw';
 import city from './City.tsx?raw';
 import sla from './legal/Sla.tsx?raw';
 import privacy from './legal/Privacy.tsx?raw';
-import receptionistCards from '../../components/v2/ReceptionistCards.tsx?raw';
 import blogArticles from '../../content/blogArticles.ts?raw';
 import { COMPARISON_PAGES } from '../../content/comparisons';
 
@@ -87,13 +86,9 @@ describe('Optional channels stay conditioned', () => {
   it('qualifies recording announcements with the client setting', () => {
     expect(vertical).toContain("lorsqu'il est activé");
     expect(vertical).toContain('when enabled');
-    expect(receptionistCards).toContain('lorsqu’il est activé');
-    expect(receptionistCards).toContain('when enabled');
   });
 
   it('keeps the verified spam quota claim intact', () => {
-    expect(receptionistCards).toContain('non décomptés');
-    expect(receptionistCards).toContain('not counted');
     expect(faq).toContain('ne les décompte pas de vos minutes incluses');
   });
 });

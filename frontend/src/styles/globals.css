@@ -269,38 +269,6 @@ a[role="button"]:active,
   transform: none !important;
 }
 
-/* ─── Auth — staggered entrance + glass inputs ─── */
-@keyframes authFadeSlideIn {
-  from { opacity: 0; filter: blur(4px); transform: translateY(14px); }
-  to   { opacity: 1; filter: blur(0);   transform: translateY(0); }
-}
-@keyframes authSlideRightIn {
-  from { opacity: 0; filter: blur(6px); transform: translateX(28px) scale(0.98); }
-  to   { opacity: 1; filter: blur(0);   transform: translateX(0) scale(1); }
-}
-.auth-in {
-  opacity: 0;
-  animation: authFadeSlideIn 0.6s var(--ease-out-expo) both;
-}
-.auth-slide-right {
-  opacity: 0;
-  animation: authSlideRightIn 0.7s var(--ease-out-expo) both;
-}
-.auth-d1 { animation-delay: 0.08s; }
-.auth-d2 { animation-delay: 0.16s; }
-.auth-d3 { animation-delay: 0.24s; }
-.auth-d4 { animation-delay: 0.32s; }
-.auth-d5 { animation-delay: 0.40s; }
-.auth-d6 { animation-delay: 0.48s; }
-.auth-d7 { animation-delay: 0.56s; }
-.auth-checkbox {
-  width: 16px;
-  height: 16px;
-  border-radius: 5px;
-  accent-color: oklch(60.4% 0.213 285.5);
-  cursor: pointer;
-}
-
 /* ─── Accessibility — visible keyboard focus everywhere ─── */
 /* Mouse clicks don't show it (:focus-visible), keyboard nav does. Overrides any
    local outline:none so inputs/buttons/links always have a clear focus ring. */
@@ -422,26 +390,6 @@ textarea:focus-visible,
     animation-duration: 0ms !important;
     transition-duration: 0ms !important;
   }
-}
-
-/* ─── ScrollReelTestimonials — per-character rise + block exit ─── */
-.scroll-reel-char {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(14px);
-  animation: scroll-reel-char-in 420ms cubic-bezier(0.23, 1, 0.32, 1) forwards;
-}
-.scroll-reel-exit .scroll-reel-char {
-  animation: none;
-}
-.scroll-reel-exit {
-  animation: scroll-reel-exit 240ms cubic-bezier(0.77, 0, 0.175, 1) forwards;
-}
-@keyframes scroll-reel-char-in {
-  to { opacity: 1; transform: none; }
-}
-@keyframes scroll-reel-exit {
-  to { opacity: 0; transform: translateY(-10px); }
 }
 
 /* ─── LoadingDots — trois points qui rebondissent l'un après l'autre ───
