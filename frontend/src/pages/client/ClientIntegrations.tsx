@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { PhoneCall, Send, Bell, Loader2, X } from '../../components/icons';
 import api from '../../services/api';
+import ApiKeysSection from '../../components/client/ApiKeysSection';
 import {
   INTEGRATIONS_CATALOG_URL, integrationBadge,
   type IntegrationEntry, type IntegrationVerb,
@@ -390,6 +391,8 @@ export default function ClientIntegrations() {
           </section>
         );
       })}
+
+      <ApiKeysSection />
     </div>
   );
 }
