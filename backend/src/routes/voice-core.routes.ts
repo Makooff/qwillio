@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { humanFirstActive } from '../utils/human-first';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
-import { voiceCoreAuth } from '../middleware/voice-core.middleware';
+import { voiceCoreAuth, voiceCoreIdempotency, voiceCoreSignature } from '../middleware/voice-core.middleware';
 import webSetupRouter from './voice-core-web-setup.routes';
 import { realtimeContextService, shouldRecord } from '../services/voice/realtime-context.service';
 import { twilioRecordingService } from '../services/voice/twilio-recording.service';
@@ -27,6 +27,9 @@ import {
   voiceCompletionInbox,
   type VoiceCompletionPayload,
 } from '../services/voice/voice-completion-inbox.service';
+import { deadCallWatchService, isSilentCall } from '../services/voice/dead-call-watch.service';
+import { workerHeartbeatService } from '../services/voice/worker-heartbeat.service';
+import { coreCallCost } from '../config/core-economics';
 
 /**
  * Le pont vers `qwillio-voice-core` — /api/voice-core/*
@@ -50,6 +53,8 @@ const router = Router();
 import {persistCompletedVoiceMetadata} from '../services/voice/voice-core-metadata';
 import { signRuntimeScope } from '../services/voice/learning-runtime-scope';
 router.use(voiceCoreAuth);
+/* Vérifiée si présente, exigée avec VOICE_CORE_REQUIRE_SIGNATURE=true. */
+router.use(voiceCoreSignature);
 router.use('/web-setup', webSetupRouter);
 
 /**
@@ -326,9 +331,34 @@ router.post('/calls/start', async (req, res) => {
  * qui, lui, se déroule parfaitement.
  */
 router.post('/calls/transcript', (req, res) => {
-  const { room, role, text } = req.body || {};
+  const { room, role, text, clientId } = req.body || {};
   if (!room || !text) return res.status(400).json({ error: 'missing_room_or_text' });
+  /* LA SALLE DOIT AVOIR ÉTÉ OUVERTE PAR `/calls/start`. C'est là seulement
+     que le store apprend à quel client elle appartient ; une ligne pour une
+     salle inconnue n'est jamais retenue (204, voir plus haut : redémarrage
+     pendant l'appel). Et quand le worker nomme le client, il doit être
+     celui de la salle : sinon une ligne s'afficherait dans le direct d'un
+     autre commerce. */
+  const proprietaire = liveTranscripts.proprietaire(String(room));
+  if (!proprietaire) return res.status(204).end();
+  if (clientId !== undefined && String(clientId) !== proprietaire) {
+    return res.status(403).json({ error: 'room_client_mismatch' });
+  }
   liveTranscripts.ajouter(String(room), role === 'user' ? 'user' : 'assistant', String(text));
+  return res.status(204).end();
+});
+
+/**
+ * POST /api/voice-core/heartbeat — le pouls du worker, toutes les 60 s.
+ *
+ * Le seul signal qui ne dépend d'aucun appel : sans lui, un worker tombé ne
+ * produit aucune fin d'appel, donc aucun canari ne bouge (voir
+ * `worker-heartbeat.service`). Répond 204 sans attendre la base : un pouls
+ * qui traîne ne doit jamais bloquer la boucle du worker.
+ * Corps optionnel : `{ workerId, agentName, version, region, activeCalls }`.
+ */
+router.post('/heartbeat', (req, res) => {
+  workerHeartbeatService.record(req.body && typeof req.body === 'object' ? req.body : {});
   return res.status(204).end();
 });
 
@@ -503,7 +533,16 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
   await persistCompletedVoiceMetadata(
     prisma, salle, clientId,
     debutReel && !Number.isNaN(debutReel.getTime()) ? debutReel : null,
-    { brain: brain ?? null, trunkNumber: trunkNumber ?? null, latency: latency ?? null },
+    {
+      brain: brain ?? null, trunkNumber: trunkNumber ?? null, latency: latency ?? null,
+      /* L'USAGE RÉEL et son coût, à côté des latences. Le coût est calculé
+         ICI, au moment de l'écriture, avec les tarifs sourcés de
+         `core-economics.ts` ; un tarif inconnu laisse `totalUsd` à null et
+         nomme le poste, il n'est jamais estimé. Absent : la clé n'est pas
+         écrite, un ancien worker ne laisse pas un « usage vide » qui se lirait
+         comme un appel gratuit. */
+      ...(payload.usage ? { usage: { ...payload.usage, cost: coreCallCost(payload.usage) } } : {}),
+    },
   );
 
   /* LA MÉMOIRE DE L'APPELANT, écrite à la fin de CHAQUE appel. Jamais
@@ -560,9 +599,9 @@ export function assurerRepriseInbox(): void {
  * reprise (bail de 5 minutes, 5 essais, recul borné) reprend SANS jamais
  * ré-analyser un appel déjà fichié.
  */
-router.post('/calls', async (req, res) => {
+router.post('/calls', voiceCoreIdempotency, async (req, res) => {
   const { room, caller, trunkNumber, clientId, brain, startedAt, durationSeconds, latency, transcript,
-          twilioCallSid } = req.body || {};
+          twilioCallSid, usage } = req.body || {};
 
   if (typeof room !== 'string' || !room.trim() || typeof clientId !== 'string' || !clientId.trim()) {
     return res.status(400).json({ error: 'missing_room_or_client' });
@@ -578,6 +617,7 @@ router.post('/calls', async (req, res) => {
       room: salle,
       clientId: String(clientId),
       caller, trunkNumber, brain, startedAt, durationSeconds, latency, transcript, twilioCallSid,
+      ...(usage !== undefined ? { usage } : {}),
     } as VoiceCompletionPayload);
     assurerRepriseInbox();
   } catch (error) {
@@ -643,6 +683,23 @@ router.post('/calls', async (req, res) => {
     logger.error('[voice-core] remontée refusée:', error);
     return res.status(500).json({ error: 'record_failed' });
   }
+
+  /* LE CANARI DE LA LIGNE MUETTE, branché sur le core (6octosexagesies).
+     Il n'était nourri que par le webhook Vapi : sur le core, qui décroche
+     depuis novembre, une flotte entière d'appels sans une parole ne
+     faisait sonner aucune alerte. Posé ICI, une fois par fin d'appel
+     NOUVELLE (`job.already` a déjà répondu plus haut, et `enCours` écarte
+     la remontée doublée qui se croise), et AVANT l'analyse, qui coûte un
+     appel de modèle et peut lever : une panne de flotte doit être criée
+     même si tout le reste échoue. Pas dans `traiterAppelTermine`, qui est
+     REJOUÉ par la reprise et compterait deux fois le même appel muet. La
+     forme est la même que chez Vapi : le transcript seul juge, aucun code
+     d'erreur (le core n'en envoie pas). */
+  deadCallWatchService.record({
+    silent: isSilentCall(typeof transcript === 'string' ? transcript : ''),
+    reason: null,
+    clientLabel: String(clientId),
+  });
 
   /* À partir d'ici la réponse est partie. Plus rien ne doit remonter à
      l'appelant, et rien ne doit sortir de ce bloc : une exception non
@@ -806,7 +863,7 @@ router.get('/bookings/upcoming', async (req, res) => {
  * en base fait foi, et un agenda Google lent ne doit pas tenir un appelant en
  * ligne. C'est exactement l'ordre qu'applique `bookAppointment`.
  */
-router.post('/bookings', async (req, res) => {
+router.post('/bookings', voiceCoreIdempotency, async (req, res) => {
   const { clientId, day, slot, caller, name, service, email, partySize, notes } =
     req.body || {};
   const jour = jourEnDate(day);
@@ -905,7 +962,7 @@ router.post('/bookings', async (req, res) => {
 });
 
 /** PATCH /api/voice-core/bookings/:id — déplacer. */
-router.patch('/bookings/:id', async (req, res) => {
+router.patch('/bookings/:id', voiceCoreIdempotency, async (req, res) => {
   const { clientId, day, slot } = req.body || {};
   const jour = jourEnDate(day);
   const heure = typeof slot === 'string' && /^\d{2}:\d{2}$/.test(slot) ? slot : null;
@@ -959,7 +1016,7 @@ router.patch('/bookings/:id', async (req, res) => {
  * PARTIEL (restreint aux `confirmed`), donc l'annulation libère le créneau
  * d'elle-même, et la trace reste pour le gérant.
  */
-router.post('/bookings/:id/cancel', async (req, res) => {
+router.post('/bookings/:id/cancel', voiceCoreIdempotency, async (req, res) => {
   const { clientId } = req.body || {};
   if (!clientId) return res.status(400).json({ error: 'bad_client' });
 
@@ -1019,7 +1076,7 @@ router.post('/bookings/:id/cancel', async (req, res) => {
  * La mémoire d'appelant suit, en tache de fond : c'est un supplement, et un
  * supplement ne doit jamais faire echouer la fiche qu'il enrichit.
  */
-router.post('/leads', async (req, res) => {
+router.post('/leads', voiceCoreIdempotency, async (req, res) => {
   const { clientId, caller, telephone: rappelDicte, name, reason, email, adresse, pourQui, quand, urgence, room } =
     req.body || {};
   if (!clientId) return res.status(400).json({ error: 'bad_client' });
@@ -1261,7 +1318,7 @@ router.get('/knowledge', async (req, res) => {
  * `upsert` sur (clientId, fingerprint), qui est l'index unique du schema :
  * c'est la base qui compte, pas nous.
  */
-router.post('/knowledge-gaps', async (req, res) => {
+router.post('/knowledge-gaps', voiceCoreIdempotency, async (req, res) => {
   const { clientId, empreinte, question, langue } = req.body || {};
   if (!clientId || !empreinte || !question) {
     return res.status(400).json({ error: 'missing_gap_fields' });

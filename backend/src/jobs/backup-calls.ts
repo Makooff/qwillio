@@ -14,9 +14,20 @@ const gzip = promisify(zlib.gzip);
 //  2. A Neon-plan downgrade that drops PITR retention.
 //  3. Ad-hoc regulatory export requests (GDPR).
 //
-// Output: one gzipped JSONL file per table, per day, under BACKUP_DIR
-// (defaults to /tmp/qwillio-backups). To ship to S3/R2, extend
-// `uploadSnapshot` — the file at `filePath` is ready to upload as-is.
+// Output: one gzipped JSONL file per table, per day, under BACKUP_DIR. To
+// ship to S3/R2, extend `uploadSnapshot`: the file at `filePath` is ready to
+// upload as-is.
+//
+// NO-OP UNLESS BACKUP_DIR IS SET (05/12/2026). The old default wrote to
+// /tmp/qwillio-backups, and on Render /tmp is the instance's ephemeral disk:
+// it disappears at every deploy and restart (several times a day), so the
+// "backup" survived exactly as long as the data it was meant to protect was
+// already safe. Worse, it left full transcripts and caller numbers in clear
+// text on a shared disk, and the nightly Discord line ("💾 Backup …") made
+// everyone believe a restore point existed. The real backup is Neon's
+// point-in-time recovery (docs/MIGRATION-UE-RUNBOOK.md); this job only makes
+// sense with a persistent disk (BACKUP_DIR on a mounted volume) or an upload
+// target. Setting BACKUP_DIR is the explicit opt-in.
 
 interface SnapshotResult {
   table: string;
@@ -96,7 +107,11 @@ async function sweepRetention(outDir: string, now: Date): Promise<void> {
 
 export async function runCallBackup(now: Date = new Date()): Promise<SnapshotResult[]> {
   const isoDay = now.toISOString().slice(0, 10);
-  const outDir = process.env.BACKUP_DIR || '/tmp/qwillio-backups';
+  const outDir = (process.env.BACKUP_DIR || '').trim();
+  if (!outDir) {
+    logger.info('backup: skipped, BACKUP_DIR is not set (Neon PITR is the backup; see backup-calls.ts header)');
+    return [];
+  }
   await ensureDir(outDir);
 
   // Backup window: last 48 hours, generous overlap so a missed run does

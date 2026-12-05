@@ -4,7 +4,7 @@ type Database=Pick<PrismaClient,'$executeRaw'>;
 /** Merge on the current stored value: final metrics must never erase learning. */
 export async function persistCompletedVoiceMetadata(
  db:Database,room:string,clientId:string,startedAt:Date|null,
- facts:{brain:unknown;trunkNumber:unknown;latency:unknown}
+ facts:{brain:unknown;trunkNumber:unknown;latency:unknown;usage?:unknown}
 ):Promise<void>{
  const payload=JSON.stringify({source:'voice-core',room,live:false,...facts});
  const changed=await db.$executeRaw`
