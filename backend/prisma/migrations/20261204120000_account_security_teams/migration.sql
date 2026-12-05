@@ -64,3 +64,6 @@ CREATE TABLE IF NOT EXISTS "audit_logs" (
 );
 CREATE INDEX IF NOT EXISTS "audit_logs_client_id_created_at_idx" ON "audit_logs"("client_id", "created_at");
 CREATE INDEX IF NOT EXISTS "audit_logs_user_id_created_at_idx" ON "audit_logs"("user_id", "created_at");
+
+-- 6. Fuseau horaire du commerce, réglable dans le portail.
+ALTER TABLE "clients" ADD COLUMN IF NOT EXISTS "timezone" VARCHAR(64) NOT NULL DEFAULT 'Europe/Brussels';

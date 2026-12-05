@@ -465,6 +465,11 @@ model Client {
   forwardingStatus           String?                   @map("forwarding_status") @db.VarChar(50)
   forwardingType             String?                   @map("forwarding_type") @db.VarChar(50)
   forwardingVerifiedAt       DateTime?                 @map("forwarding_verified_at")
+  /// Fuseau horaire du commerce (IANA). Le défaut est Bruxelles, le marché;
+  /// tant qu'il vaut ce défaut, `businessTimezone` garde sa détection par pays
+  /// (Bruxelles, Paris, Amsterdam et Luxembourg ont les mêmes règles), donc un
+  /// client hors de ce fuseau n'est pas déplacé par la colonne elle-même.
+  timezone                   String                    @default("Europe/Brussels") @db.VarChar(64)
   activities                 Activity[]
   members                    ClientMember[]
   invitations                ClientInvitation[]

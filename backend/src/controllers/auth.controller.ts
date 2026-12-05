@@ -951,7 +951,7 @@ export class AuthController {
           emailConfirmed: true,
           onboardingCompleted: true,
           tokenVersion: true,
-          client: { select: { id: true, stripeSubscriptionId: true, planType: true } },
+          client: { select: { id: true, stripeSubscriptionId: true, planType: true, timezone: true } },
         },
       });
 
@@ -967,7 +967,7 @@ export class AuthController {
       if (!owned && user.role === 'client') {
         const membership = await prisma.clientMember.findFirst({
           where: { userId: user.id },
-          select: { role: true, client: { select: { id: true, stripeSubscriptionId: true, planType: true } } },
+          select: { role: true, client: { select: { id: true, stripeSubscriptionId: true, planType: true, timezone: true } } },
         });
         if (membership) {
           client = membership.client;
@@ -979,6 +979,8 @@ export class AuthController {
         onboardingCompleted: rest.onboardingCompleted || (memberRole !== null && memberRole !== 'owner'),
         clientId: client?.id || null,
         memberRole,
+        // Le fuseau du commerce, réglable par `PUT /my-dashboard/profile`.
+        timezone: client?.timezone ?? null,
         /* Le forfait REEL du client. Sans lui, la page Compte lisait
            `user.planType`, absent de cette reponse, et affichait « Non défini »
            a tout le monde. C'est la fiche client qui fait foi. */

@@ -34,7 +34,7 @@ import { voiceModeFor } from '../services/voice/voice-tiers';
 import { lowestPlanFor, superagentAllowed } from '../config/plan-features';
 import { PLANS } from '../config/plans';
 import { readTierId } from '../services/voice/voice-tiers';
-import { businessTimezone, zonedInstant, ymdOf } from '../utils/zoned-time';
+import { businessTimezone, zonedInstant, ymdOf, isValidTimeZone } from '../utils/zoned-time';
 
 /**
  * Rebâtir l'assistant DISTANT après un changement d'intégration.
@@ -2274,7 +2274,14 @@ export class ClientDashboardController {
   // PUT /my-dashboard/profile
   async updateProfile(req: any, res: Response) {
     try {
-      const { name } = req.body;
+      const { name, timezone } = req.body;
+      /* `timezone` seul est permis: c'est ce que la page Sécurité envoie. */
+      if (timezone !== undefined) {
+        if (req.memberRole === 'member') return res.status(403).json({ error: 'Réservé au propriétaire du compte ou à un administrateur.' });
+        if (!isValidTimeZone(timezone)) return res.status(400).json({ error: 'Fuseau horaire inconnu' });
+        await prisma.client.update({ where: { id: req.clientId }, data: { timezone: timezone.trim() } });
+        if (name === undefined) return res.json({ success: true, timezone: timezone.trim() });
+      }
       if (!name?.trim()) return res.status(400).json({ error: 'Name is required' });
 
       await prisma.user.update({
@@ -2282,11 +2289,14 @@ export class ClientDashboardController {
         data: { name: name.trim() },
       });
 
-      // Also update client contact name
-      await prisma.client.update({
-        where: { id: req.clientId },
-        data: { contactName: name.trim() },
-      });
+      /* Le nom de contact du client est celui du PROPRIÉTAIRE: un membre de
+         l'équipe qui change son nom ne renomme pas l'entreprise. */
+      if (!req.memberRole || req.memberRole === 'owner') {
+        await prisma.client.update({
+          where: { id: req.clientId },
+          data: { contactName: name.trim() },
+        });
+      }
 
       res.json({ success: true });
     } catch (error: any) {
