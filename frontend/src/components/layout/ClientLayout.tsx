@@ -71,7 +71,7 @@ const MOBILE_NAV: PlanNavItem[] = [
      `match` fait suivre l'onglet actif sur TOUTES les pages de réglages, pas
      seulement sur celle vers laquelle il pointe. */
   { icon: Settings,        label: 'Paramètres', path: '/dashboard/account',
-    match: ['/dashboard/billing', '/dashboard/integrations', '/dashboard/support', '/dashboard/security', '/dashboard/team'] },
+    match: ['/dashboard/billing', '/dashboard/integrations', '/dashboard/developers', '/dashboard/support', '/dashboard/security', '/dashboard/team'] },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
@@ -89,6 +89,7 @@ const PAGE_TITLES: Record<string, string> = {
   '/dashboard/team':         'Équipe',
   '/dashboard/billing':      'Facturation',
   '/dashboard/integrations': 'Intégrations',
+  '/dashboard/developers':   'Développeurs',
   '/dashboard/support':      'Support',
 };
 

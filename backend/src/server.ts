@@ -35,6 +35,7 @@ if (env.SENTRY_DSN) {
 // Routes
 import authRoutes from './routes/auth.routes';
 import publicApiRoutes from './routes/public-api.routes';
+import { openApiSpec } from './openapi/qwillio-openapi';
 import prospectsRoutes from './routes/prospects.routes';
 import clientsRoutes from './routes/clients.routes';
 import dashboardRoutes from './routes/dashboard.routes';
@@ -159,6 +160,7 @@ app.use('/api/client-portal', clientPortalRoutes);
 app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/admin-analytics', adminAnalyticsRoutes);
 app.use('/api/my-dashboard', myDashboardRoutes);
+app.get('/api/public/openapi.json', (_req, res) => { res.setHeader('Cache-Control', 'public, max-age=300'); res.json(openApiSpec); });
 app.use('/api/public', publicCharactersRoutes);
 app.use('/api/public', publicDemoRoutes);
 app.use('/api/trial', trialRoutes);
