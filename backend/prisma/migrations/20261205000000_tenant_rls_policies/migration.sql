@@ -80,7 +80,9 @@ DECLARE
     'greeting_audio',
     'client_members',
     'client_invitations',
-    'audit_logs'
+    'audit_logs',
+    'webhook_endpoints',
+    'webhook_deliveries'
   ];
 BEGIN
   FOREACH t IN ARRAY tenant_tables LOOP
