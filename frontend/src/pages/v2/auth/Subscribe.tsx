@@ -10,6 +10,8 @@ import type { BillingPeriod } from '../../../lib/billingPeriod';
 import { captureSignupPlan, clearSignupPlan, readSignupPlan } from '../../../lib/signupSelection';
 import { annualTotalEur, annualMonthlyEquivalentEur } from '../../../lib/pricing';
 import AuthShell, { AUTH_ALERT, AUTH_FIELD, AUTH_LABEL, AUTH_SELECT, AUTH_SUBMIT } from './AuthShell';
+import { formatEuro, formatNumber, pick } from '../../../lib/locale';
+import { PLAN_MINUTES, PLAN_MONTHLY_EUR } from '../pricing-plans';
 
 /* Chevron du sélecteur pilule (AuthShell). Ne intercepte pas les clics:
    tout le contrôle reste le <select> natif, accessible clavier. */
@@ -35,16 +37,26 @@ function SelectChevron() {
  * half-made customer behind.
  */
 
+/* Prices and minutes come from the one grid (pricing-plans.ts): a copy here
+   had drifted to the previous minute allowances. */
 const PLANS = [
-  { key: 'solo', name: 'Solo', price: 99, minutes: 250 },
-  { key: 'starter', name: 'Starter', price: 249, minutes: 750 },
-  { key: 'pro', name: 'Pro', price: 599, minutes: 2000, popular: true },
-  { key: 'enterprise', name: 'Enterprise', price: 1290, minutes: 5000 },
+  { key: 'solo', name: 'Solo', price: PLAN_MONTHLY_EUR.solo, minutes: PLAN_MINUTES.solo },
+  { key: 'starter', name: 'Starter', price: PLAN_MONTHLY_EUR.starter, minutes: PLAN_MINUTES.starter },
+  { key: 'pro', name: 'Pro', price: PLAN_MONTHLY_EUR.pro, minutes: PLAN_MINUTES.pro, popular: true },
+  { key: 'enterprise', name: 'Enterprise', price: PLAN_MONTHLY_EUR.enterprise, minutes: PLAN_MINUTES.enterprise },
 ];
 
-const INDUSTRIES = [
-  'restaurant', 'medical', 'legal', 'real-estate', 'salon',
-  'automotive', 'dental', 'hvac', 'retail', 'other',
+const INDUSTRIES: { key: string; fr: string; en: string; nl: string }[] = [
+  { key: 'restaurant', fr: 'Restaurant', en: 'Restaurant', nl: 'Restaurant' },
+  { key: 'medical', fr: 'Médical', en: 'Medical', nl: 'Medisch' },
+  { key: 'legal', fr: 'Juridique', en: 'Legal', nl: 'Juridisch' },
+  { key: 'real-estate', fr: 'Immobilier', en: 'Real estate', nl: 'Vastgoed' },
+  { key: 'salon', fr: 'Salon de coiffure ou de beauté', en: 'Hair or beauty salon', nl: 'Kapsalon of schoonheidssalon' },
+  { key: 'automotive', fr: 'Garage', en: 'Automotive', nl: 'Garage' },
+  { key: 'dental', fr: 'Dentaire', en: 'Dental', nl: 'Tandarts' },
+  { key: 'hvac', fr: 'Chauffage et plomberie', en: 'Heating and plumbing', nl: 'Verwarming en sanitair' },
+  { key: 'retail', fr: 'Commerce', en: 'Retail', nl: 'Handel' },
+  { key: 'other', fr: 'Autre', en: 'Other', nl: 'Andere' },
 ];
 
 const TRIAL_DAYS = 7;
@@ -53,7 +65,7 @@ export default function Subscribe() {
   const navigate = useNavigate();
   const { logout } = useAuthStore();
   const { lang } = useLang();
-  const isFr = lang !== 'en';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const [searchParams] = useSearchParams();
 
   const [businessName, setBusinessName] = useState('');
@@ -88,11 +100,9 @@ export default function Subscribe() {
 
   useEffect(() => {
     if (searchParams.get('payment') === 'cancelled') {
-      setError(isFr
-        ? 'Paiement annulé. Vous pouvez réessayer quand vous êtes prêt.'
-        : 'Payment cancelled. You can try again whenever you are ready.');
+      setError(tr('Paiement annulé. Vous pouvez réessayer quand vous êtes prêt.', 'Payment cancelled. You can try again whenever you are ready.', 'Betaling geannuleerd. U kunt het opnieuw proberen wanneer u er klaar voor bent.'));
     }
-  }, [searchParams, isFr]);
+  }, [searchParams, lang]);
 
   const submit = async () => {
     if (!businessName.trim()) return;
@@ -125,7 +135,7 @@ export default function Subscribe() {
         window.location.href = data.checkoutUrl;
         return;
       }
-      setError(isFr ? 'Le paiement est indisponible pour le moment.' : 'Checkout is unavailable right now.');
+      setError(tr('Le paiement est indisponible pour le moment.', 'Checkout is unavailable right now.', 'Betalen is momenteel niet mogelijk.'));
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status;
       if (status === 409) {
@@ -141,14 +151,10 @@ export default function Subscribe() {
           navigate('/onboard');
           return;
         }
-        setError(isFr
-          ? "Un abonnement est déjà enregistré sur ce compte. Écrivez-nous si ce n'est pas le cas."
-          : 'A subscription is already recorded on this account. Contact us if that is wrong.');
+        setError(tr("Un abonnement est déjà enregistré sur ce compte. Écrivez-nous si ce n'est pas le cas.", 'A subscription is already recorded on this account. Contact us if that is wrong.', "Op dit account staat al een abonnement. Mail ons als dat niet klopt."));
         return;
       }
-      setError(isFr
-        ? "Impossible d'ouvrir le paiement. Réessayez."
-        : 'Could not open checkout. Please try again.');
+      setError(tr("Impossible d'ouvrir le paiement. Réessayez.", 'Could not open checkout. Please try again.', "De betaalpagina kon niet worden geopend. Probeer het opnieuw."));
     } finally {
       setLoading(false);
     }
@@ -157,20 +163,23 @@ export default function Subscribe() {
   return (
     <AuthShell
       wide
-      title={isFr ? 'Votre forfait' : 'Your plan'}
-      subtitle={isFr
-        ? `${TRIAL_DAYS} jours d'essai. Carte requise, rien n'est débité avant la fin de l'essai.`
-          + (billing === 'annual' ? ' Ensuite, douze mois prélevés en une fois.' : '')
-        : `${TRIAL_DAYS}-day trial. Card required, nothing is charged until the trial ends.`
-          + (billing === 'annual' ? ' After that, twelve months are charged at once.' : '')}
+      title={tr('Votre forfait', 'Your plan', 'Uw formule')}
+      subtitle={tr(
+        `${TRIAL_DAYS} jours d'essai. Carte requise, rien n'est débité avant la fin de l'essai.`
+          + (billing === 'annual' ? ' Ensuite, douze mois prélevés en une fois.' : ''),
+        `${TRIAL_DAYS}-day trial. Card required, nothing is charged until the trial ends.`
+          + (billing === 'annual' ? ' After that, twelve months are charged at once.' : ''),
+        `${TRIAL_DAYS} dagen gratis proberen. Een kaart is vereist, er wordt niets aangerekend voor het einde van de proefperiode.`
+          + (billing === 'annual' ? ' Daarna worden twaalf maanden in één keer aangerekend.' : ''),
+      )}
       headerRight={
         <>
-          <span className="text-sm text-q2-body">{isFr ? 'Étape 1 / 2' : 'Step 1 / 2'}</span>
+          <span className="text-sm text-q2-body">{tr('Étape 1 / 2', 'Step 1 / 2', 'Stap 1 / 2')}</span>
           <LangToggle />
           <button
             onClick={() => { logout(); navigate('/'); }}
             className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 rounded-full text-sm text-q2-body hover:text-[color:var(--q2-bad-ink)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
-            title={isFr ? 'Se déconnecter' : 'Log out'}
+            title={tr('Se déconnecter', 'Log out', 'Uitloggen')}
           >
             <LogOut size={16} />
           </button>
@@ -184,7 +193,7 @@ export default function Subscribe() {
       )}
 
       <label className="block mb-4">
-        <span className={AUTH_LABEL}>{isFr ? 'Nom de votre entreprise' : 'Business name'}</span>
+        <span className={AUTH_LABEL}>{tr('Nom de votre entreprise', 'Business name', 'Naam van uw bedrijf')}</span>
         <input
           type="text"
           required
@@ -196,16 +205,16 @@ export default function Subscribe() {
       </label>
 
       <label className="block mb-8">
-        <span className={AUTH_LABEL}>{isFr ? 'Secteur' : 'Industry'}</span>
+        <span className={AUTH_LABEL}>{tr('Secteur', 'Industry', 'Sector')}</span>
         <div className="relative">
           <select
             value={industry}
             onChange={e => setIndustry(e.target.value)}
             className={AUTH_SELECT}
           >
-            <option value="">{isFr ? 'Choisir…' : 'Select…'}</option>
-            {INDUSTRIES.map(key => (
-              <option key={key} value={key}>{key}</option>
+            <option value="">{tr('Choisir…', 'Select…', 'Kiezen…')}</option>
+            {INDUSTRIES.map(ind => (
+              <option key={ind.key} value={ind.key}>{tr(ind.fr, ind.en, ind.nl)}</option>
             ))}
           </select>
           <SelectChevron />
@@ -213,16 +222,16 @@ export default function Subscribe() {
       </label>
 
       <label className="block mb-8">
-        <span className={AUTH_LABEL}>{isFr ? 'Pays' : 'Country'}</span>
+        <span className={AUTH_LABEL}>{tr('Pays', 'Country', 'Land')}</span>
         <div className="relative">
           <select
-            aria-label={isFr ? 'Pays' : 'Country'}
+            aria-label={tr('Pays', 'Country', 'Land')}
             value={country}
             onChange={e => setCountry(e.target.value as 'BE' | 'FR')}
             className={AUTH_SELECT}
           >
-            <option value="BE">{isFr ? 'Belgique' : 'Belgium'}</option>
-            <option value="FR">France</option>
+            <option value="BE">{tr('Belgique', 'Belgium', 'België')}</option>
+            <option value="FR">{tr('France', 'France', 'Frankrijk')}</option>
           </select>
           <SelectChevron />
         </div>
@@ -233,7 +242,7 @@ export default function Subscribe() {
           l'instant, pas jouer une transition à chaque aller-retour. */}
       <div
         role="group"
-        aria-label={isFr ? 'Fréquence de facturation' : 'Billing frequency'}
+        aria-label={tr('Fréquence de facturation', 'Billing frequency', 'Facturatiefrequentie')}
         className="inline-flex items-center gap-1 p-1 mb-4 rounded-full border border-q2-plate bg-q2-band"
       >
         {(['monthly', 'annual'] as const).map(période => (
@@ -249,8 +258,8 @@ export default function Subscribe() {
             }`}
           >
             {période === 'monthly'
-              ? (isFr ? 'Mensuel' : 'Monthly')
-              : (isFr ? 'Annuel' : 'Annual')}
+              ? (tr('Mensuel', 'Monthly', 'Maandelijks'))
+              : (tr('Annuel', 'Annual', 'Jaarlijks'))}
             {période === 'annual' && (
               <span
                 className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full ${
@@ -288,30 +297,28 @@ export default function Subscribe() {
                 <span className="text-base font-medium text-q2-ink">{plan.name}</span>
                 {plan.popular && (
                   <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)] rounded-full border border-q2-indigo/30 px-2.5 py-1">
-                    {isFr ? 'Populaire' : 'Popular'}
+                    {tr('Populaire', 'Popular', 'Populair')}
                   </span>
                 )}
               </span>
               <span className="block text-sm text-q2-body mt-0.5 tabular-nums">
-                {plan.minutes.toLocaleString()} {isFr ? 'minutes incluses' : 'minutes included'}
+                {formatNumber(plan.minutes, lang)} {tr('minutes incluses', 'minutes included', 'minuten inbegrepen')}
               </span>
               <span className="block text-[11px] font-medium text-q2-graphite mt-1.5">
-                {isFr ? `${TRIAL_DAYS} jours d'essai` : `${TRIAL_DAYS}-day trial`}
+                {tr(`${TRIAL_DAYS} jours d'essai`, `${TRIAL_DAYS}-day trial`, `${TRIAL_DAYS} dagen gratis proberen`)}
               </span>
             </span>
 
             <span className="flex-shrink-0 text-right leading-tight whitespace-nowrap">
               <span className="text-lg font-light text-q2-ink tabular-nums">
-                {(billing === 'annual' ? annualMonthlyEquivalentEur(plan.price) : plan.price)}&nbsp;€
+                {formatEuro(billing === 'annual' ? annualMonthlyEquivalentEur(plan.price) : plan.price, lang).replace(' ', '\u00a0')}
               </span>
-              <span className="text-sm text-q2-body">{isFr ? '/mois' : '/mo'}</span>
+              <span className="text-sm text-q2-body">{tr('/mois', '/mo', '/maand')}</span>
               {billing === 'annual' && (
                 /* Le montant réellement prélevé, en une fois. L'équivalent
                    mensuel au-dessus aide à comparer, celui-ci engage. */
                 <span className="block text-[11px] text-q2-body mt-1 tabular-nums">
-                  {isFr
-                    ? `Facturé ${annualTotalEur(plan.price).toLocaleString('fr-FR')} €/an`
-                    : `Billed €${annualTotalEur(plan.price).toLocaleString('fr-FR')}/yr`}
+                  {tr(`Facturé ${formatEuro(annualTotalEur(plan.price), 'fr')}/an`, `Billed ${formatEuro(annualTotalEur(plan.price), 'en')}/yr`, `${formatEuro(annualTotalEur(plan.price), 'nl')} per jaar gefactureerd`)}
                 </span>
               )}
             </span>
@@ -327,15 +334,13 @@ export default function Subscribe() {
       >
         {loading && <Loader2 size={16} />}
         {loading
-          ? (isFr ? 'Redirection…' : 'Redirecting…')
-          : (isFr ? 'Enregistrer ma carte' : 'Add my card')}
+          ? (tr('Redirection…', 'Redirecting…', 'Bezig met doorsturen…'))
+          : (tr('Enregistrer ma carte', 'Add my card', 'Mijn kaart registreren'))}
       </button>
 
       <p className="mt-4 flex items-start gap-2 text-[13px] leading-relaxed text-q2-body q2-body-text">
         <ShieldCheck size={15} className="mt-0.5 flex-shrink-0 text-q2-indigo" aria-hidden="true" />
-        {isFr
-          ? `Paiement sécurisé par Stripe. Aucun débit pendant ${TRIAL_DAYS} jours, annulable à tout moment avant la fin de l'essai.`
-          : `Secured by Stripe. Nothing is charged for ${TRIAL_DAYS} days, cancel any time before the trial ends.`}
+        {tr(`Paiement sécurisé par Stripe. Aucun débit pendant ${TRIAL_DAYS} jours, annulable à tout moment avant la fin de l'essai.`, `Secured by Stripe. Nothing is charged for ${TRIAL_DAYS} days, cancel any time before the trial ends.`, `Veilig betalen via Stripe. ${TRIAL_DAYS} dagen lang wordt er niets aangerekend, en u kunt op elk moment opzeggen voor het einde van de proefperiode.`)}
       </p>
     </AuthShell>
   );

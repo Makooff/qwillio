@@ -330,14 +330,14 @@ const translations = {
   'register.errorFallback': { fr: 'Erreur lors de l\'inscription', en: 'Registration failed. Please try again.' },
 
   // ── Confirm Email ──
-  'confirm.loading': { fr: 'Confirmation en cours...', en: 'Confirming your email...' },
-  'confirm.wait': { fr: 'Veuillez patienter.', en: 'Please wait a moment.' },
-  'confirm.success': { fr: 'Email confirmé !', en: 'Email confirmed!' },
-  'confirm.redirect': { fr: 'Redirection vers la configuration de votre compte...', en: 'Redirecting you to setup your account...' },
-  'confirm.failed': { fr: 'Confirmation échouée', en: 'Confirmation failed' },
-  'confirm.missingToken': { fr: 'Jeton de confirmation manquant.', en: 'Missing confirmation token.' },
-  'confirm.errorFallback': { fr: 'Impossible de confirmer l\'email.', en: 'Failed to confirm email.' },
-  'confirm.goLogin': { fr: 'Aller à la connexion', en: 'Go to login' },
+  'confirm.loading': { fr: 'Confirmation en cours...', en: 'Confirming your email...', nl: 'Bezig met bevestigen...' },
+  'confirm.wait': { fr: 'Veuillez patienter.', en: 'Please wait a moment.', nl: 'Even geduld.' },
+  'confirm.success': { fr: 'Email confirmé !', en: 'Email confirmed!', nl: 'E-mailadres bevestigd' },
+  'confirm.redirect': { fr: 'Redirection vers la configuration de votre compte...', en: 'Redirecting you to setup your account...', nl: 'U wordt doorgestuurd om uw account in te stellen...' },
+  'confirm.failed': { fr: 'Confirmation échouée', en: 'Confirmation failed', nl: 'Bevestiging mislukt' },
+  'confirm.missingToken': { fr: 'Jeton de confirmation manquant.', en: 'Missing confirmation token.', nl: 'De bevestigingscode ontbreekt.' },
+  'confirm.errorFallback': { fr: 'Impossible de confirmer l\'email.', en: 'Failed to confirm email.', nl: 'Het e-mailadres kon niet worden bevestigd.' },
+  'confirm.goLogin': { fr: 'Aller à la connexion', en: 'Go to login', nl: 'Naar inloggen' },
 
   // ── Back link ──
   'back.site': { fr: 'Retour au site', en: 'Back to site' },

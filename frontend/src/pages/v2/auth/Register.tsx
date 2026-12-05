@@ -3,6 +3,9 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, Eye, EyeOff, Mail } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useSEO } from '../../../hooks/useSEO';
+import { useTr } from '../../../hooks/useTr';
+import { useLang } from '../../../stores/langStore';
+import { localizedPath } from '../../../lib/locale-routing';
 import api from '../../../services/api';
 import { captureBillingPeriod } from '../../../lib/billingPeriod';
 import { captureSignupPlan } from '../../../lib/signupSelection';
@@ -26,7 +29,9 @@ import AuthShell, {
 type Step = 'form' | 'activation';
 
 export default function Register() {
-  useSEO({ title: 'Créer un compte · Qwillio', noindex: true });
+  const tr = useTr();
+  const lang = useLang((s) => s.lang);
+  useSEO({ title: tr('Créer un compte · Qwillio', 'Create an account · Qwillio', 'Account aanmaken · Qwillio'), noindex: true });
 
   /* La page tarifs arrive ici avec ?billing=annual&plan=starter. On range
      tout de suite les deux: la confirmation d'adresse passe entre cet écran
@@ -58,8 +63,8 @@ export default function Register() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (password !== confirmPw) { setError('Les mots de passe ne correspondent pas.'); return; }
-    if (password.length < 8) { setError('Le mot de passe doit contenir au moins 8 caractères.'); return; }
+    if (password !== confirmPw) { setError(tr('Les mots de passe ne correspondent pas.', 'The passwords do not match.', 'De wachtwoorden komen niet overeen.')); return; }
+    if (password.length < 8) { setError(tr('Le mot de passe doit contenir au moins 8 caractères.', 'The password must be at least 8 characters long.', 'Het wachtwoord moet minstens 8 tekens bevatten.')); return; }
     setLoading(true);
     try {
       const { confirmationEmailSent } = await register(email.trim(), password, '');
@@ -71,7 +76,7 @@ export default function Register() {
       if (user?.emailConfirmed) { navigate('/subscribe'); } else { setStep('activation'); }
     } catch (err: any) {
       const errData = err?.response?.data?.error;
-      setError(typeof errData === 'string' ? errData : (errData?.message || err?.message || 'Une erreur est survenue. Réessayez.'));
+      setError(typeof errData === 'string' ? errData : (errData?.message || err?.message || tr('Une erreur est survenue. Réessayez.', 'Something went wrong. Please try again.', 'Er ging iets mis. Probeer het opnieuw.')));
     } finally {
       setLoading(false);
     }
@@ -89,22 +94,26 @@ export default function Register() {
     } catch {
       // L'échec était silencieux: on cliquait, rien ne bougeait, rien ne le
       // disait. Un renvoi qui échoue doit se voir.
-      setResendError("L'envoi a échoué. Réessayez dans un instant, ou écrivez-nous à support@qwillio.com.");
+      setResendError(tr(
+        "L'envoi a échoué. Réessayez dans un instant, ou écrivez-nous à support@qwillio.com.",
+        'Sending failed. Try again in a moment, or write to us at support@qwillio.com.',
+        'Het verzenden is mislukt. Probeer het zo meteen opnieuw, of mail ons op support@qwillio.com.',
+      ));
     } finally { setResending(false); }
   }
 
   if (step === 'activation') {
     return (
       <AuthShell
-        title="Vérifiez votre email"
+        title={tr('Vérifiez votre email', 'Check your email', 'Controleer uw mailbox')}
         subtitle={
           emailFailed
-            ? "L'email n'a pas pu partir. Utilisez le bouton ci-dessous pour réessayer."
-            : "Un lien d'activation a été envoyé à votre adresse."
+            ? tr("L'email n'a pas pu partir. Utilisez le bouton ci-dessous pour réessayer.", 'The email could not be sent. Use the button below to try again.', 'De e-mail kon niet worden verstuurd. Gebruik de knop hieronder om het opnieuw te proberen.')
+            : tr("Un lien d'activation a été envoyé à votre adresse.", 'An activation link has been sent to your address.', 'We hebben een activeringslink naar uw adres gestuurd.')
         }
         footer={
           <Link to="/login" className={AUTH_LINK}>
-            Retour à la connexion
+            {tr('Retour à la connexion', 'Back to log in', 'Terug naar inloggen')}
           </Link>
         }
       >
@@ -118,7 +127,7 @@ export default function Register() {
 
           {emailFailed && !resendOk && (
             <p className={AUTH_ALERT} role="alert">
-              Nous n'avons pas réussi à envoyer l'email d'activation. Réessayez ci-dessous.
+              {tr("Nous n'avons pas réussi à envoyer l'email d'activation. Réessayez ci-dessous.", 'We could not send the activation email. Try again below.', 'We konden de activeringsmail niet versturen. Probeer het hieronder opnieuw.')}
             </p>
           )}
 
@@ -128,12 +137,12 @@ export default function Register() {
 
           {resendOk && (
             <p className={`${AUTH_NOTICE} flex items-center gap-1.5`} role="status">
-              <Check size={14} aria-hidden="true" /> Email renvoyé avec succès
+              <Check size={14} aria-hidden="true" /> {tr('Email renvoyé avec succès', 'Email sent again', 'E-mail opnieuw verstuurd')}
             </p>
           )}
 
           <button onClick={handleResend} disabled={resending} className={`${AUTH_OUTLINE} w-full`}>
-            {resending ? 'Renvoi…' : `Renvoyer l'email`}
+            {resending ? tr('Renvoi…', 'Sending…', 'Bezig met verzenden…') : tr("Renvoyer l'email", 'Resend the email', 'E-mail opnieuw versturen')}
           </button>
         </div>
       </AuthShell>
@@ -142,21 +151,21 @@ export default function Register() {
 
   return (
     <AuthShell
-      title="Créer votre compte"
-      subtitle="Premiers appels en 10 minutes."
+      title={tr('Créer votre compte', 'Create your account', 'Maak uw account aan')}
+      subtitle={tr('Premiers appels en 10 minutes.', 'First calls in 10 minutes.', 'De eerste oproepen binnen 10 minuten.')}
       footer={
         <>
           <p>
-            Déjà un compte ?{' '}
+            {tr('Déjà un compte ?', 'Already have an account?', 'Al een account?')}{' '}
             <Link to="/login" className={AUTH_LINK}>
-              Se connecter
+              {tr('Se connecter', 'Log in', 'Inloggen')}
             </Link>
           </p>
           <p className="mt-4 text-[12px] text-q2-body">
-            En créant un compte, vous acceptez nos{' '}
-            <a href="/terms" target="_blank" rel="noopener noreferrer" className={AUTH_LINK}>CGU</a>
-            {' '}et notre{' '}
-            <a href="/privacy" target="_blank" rel="noopener noreferrer" className={AUTH_LINK}>politique de confidentialité</a>.
+            {tr('En créant un compte, vous acceptez nos', 'By creating an account, you accept our', 'Door een account aan te maken, aanvaardt u onze')}{' '}
+            <a href={localizedPath('/terms', lang)} target="_blank" rel="noopener noreferrer" className={AUTH_LINK}>{tr('CGU', 'terms of use', 'gebruiksvoorwaarden')}</a>
+            {' '}{tr('et notre', 'and our', 'en ons')}{' '}
+            <a href={localizedPath('/privacy', lang)} target="_blank" rel="noopener noreferrer" className={AUTH_LINK}>{tr('politique de confidentialité', 'privacy policy', 'privacybeleid')}</a>.
           </p>
         </>
       }
@@ -170,25 +179,27 @@ export default function Register() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label htmlFor="reg-email" className={AUTH_LABEL}>Adresse email</label>
+            <label htmlFor="reg-email" className={AUTH_LABEL}>{tr('Adresse email', 'Email address', 'E-mailadres')}</label>
             <input
               id="reg-email" name="email" type="email" value={email}
-              onChange={(e) => setEmail(e.target.value)} placeholder="vous@agence.fr"
+              onChange={(e) => setEmail(e.target.value)} placeholder={tr('vous@entreprise.be', 'you@company.com', 'u@bedrijf.be')}
               required autoComplete="email" className={AUTH_FIELD}
             />
           </div>
 
           <div>
-            <label htmlFor="reg-password" className={AUTH_LABEL}>Mot de passe</label>
+            <label htmlFor="reg-password" className={AUTH_LABEL}>{tr('Mot de passe', 'Password', 'Wachtwoord')}</label>
             <div className="relative">
               <input
                 id="reg-password" name="password" type={showPw ? 'text' : 'password'} value={password}
-                onChange={(e) => setPassword(e.target.value)} placeholder="8 caractères minimum"
+                onChange={(e) => setPassword(e.target.value)} placeholder={tr('8 caractères minimum', 'At least 8 characters', 'Minstens 8 tekens')}
                 required autoComplete="new-password" className={`${AUTH_FIELD} pr-12`}
               />
               <button
                 type="button" onClick={() => setShowPw(!showPw)}
-                aria-label={showPw ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                aria-label={showPw
+                  ? tr('Masquer le mot de passe', 'Hide password', 'Wachtwoord verbergen')
+                  : tr('Afficher le mot de passe', 'Show password', 'Wachtwoord tonen')}
                 className="absolute inset-y-0 right-3 flex items-center text-q2-body hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink"
               >
                 {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -197,7 +208,7 @@ export default function Register() {
           </div>
 
           <div>
-            <label htmlFor="reg-confirm-password" className={AUTH_LABEL}>Confirmer le mot de passe</label>
+            <label htmlFor="reg-confirm-password" className={AUTH_LABEL}>{tr('Confirmer le mot de passe', 'Confirm password', 'Bevestig het wachtwoord')}</label>
             <input
               id="reg-confirm-password" type={showPw ? 'text' : 'password'} value={confirmPw}
               onChange={(e) => setConfirmPw(e.target.value)} placeholder="••••••••"
@@ -206,12 +217,12 @@ export default function Register() {
           </div>
 
           <button type="submit" disabled={loading} className={AUTH_SUBMIT}>
-            {loading ? 'Création…' : 'Créer mon compte'}
+            {loading ? tr('Création…', 'Creating…', 'Bezig met aanmaken…') : tr('Créer mon compte', 'Create my account', 'Mijn account aanmaken')}
             {!loading && <ArrowRight size={16} aria-hidden="true" />}
           </button>
         </form>
 
-        <AuthDivider label="ou" />
+        <AuthDivider label={tr('ou', 'or', 'of')} />
 
         <GoogleAuthV2 mode="register" onError={setError} disabled={loading} />
       </div>

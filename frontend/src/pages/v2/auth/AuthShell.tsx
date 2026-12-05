@@ -5,6 +5,8 @@ import { useGoogleLogin } from '@react-oauth/google';
 import { ArrowLeft } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useLang } from '../../../stores/langStore';
+import { useTr } from '../../../hooks/useTr';
+import { localizedPath } from '../../../lib/locale-routing';
 import NavV2 from '../../../components/v2/NavV2';
 import RevealV2 from '../../../components/v2/RevealV2';
 
@@ -72,6 +74,7 @@ interface GoogleProps {
 function GoogleButton({ mode, disabled, onError }: GoogleProps) {
   const { googleLogin } = useAuthStore();
   const navigate = useNavigate();
+  const tr = useTr();
   const [loading, setLoading] = useState(false);
 
   const googleSignIn = useGoogleLogin({
@@ -85,9 +88,17 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
       } catch (err: any) {
         if (!err?.response) {
           // No response at all: backend waking up (Render/Neon cold start) or offline
-          onError('Le serveur met du temps à répondre, il redémarre. Réessaie dans quelques secondes.');
+          onError(tr(
+            'Le serveur met du temps à répondre, il redémarre. Réessayez dans quelques secondes.',
+            'The server is slow to respond, it is restarting. Please try again in a few seconds.',
+            'De server reageert traag, hij start opnieuw op. Probeer het over enkele seconden opnieuw.',
+          ));
         } else {
-          onError(err?.response?.data?.error || `Google Sign-${mode === 'login' ? 'In' : 'Up'} failed`);
+          onError(err?.response?.data?.error || tr(
+            'La connexion avec Google a échoué.',
+            `Google Sign-${mode === 'login' ? 'In' : 'Up'} failed`,
+            'Aanmelden met Google is mislukt.',
+          ));
         }
       } finally {
         setLoading(false);
@@ -96,9 +107,17 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
     onError: (err?: any) => {
       const code = err?.error || '';
       if (code === 'idpiframe_initialization_failed' || code === 'popup_blocked_by_browser') {
-        onError('Le popup Google a été bloqué. Autorise les popups pour ce site.');
+        onError(tr(
+          'La fenêtre Google a été bloquée. Autorisez les fenêtres pop-up pour ce site.',
+          'The Google pop-up was blocked. Allow pop-ups for this site.',
+          'Het Google-venster werd geblokkeerd. Sta pop-ups toe voor deze site.',
+        ));
       } else {
-        onError('Google Sign-In non configuré pour ce domaine. Utilise email/mot de passe.');
+        onError(tr(
+          'La connexion Google n’est pas configurée pour ce domaine. Utilisez votre adresse email et votre mot de passe.',
+          'Google Sign-In is not configured for this domain. Use your email and password.',
+          'Aanmelden met Google is niet ingesteld voor dit domein. Gebruik uw e-mailadres en wachtwoord.',
+        ));
       }
     },
     /* Flux par CODE, et non le flux implicite qui était ici.
@@ -110,7 +129,9 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
     flow: 'auth-code',
   });
 
-  const label = mode === 'login' ? 'Se connecter avec Google' : "S'inscrire avec Google";
+  const label = mode === 'login'
+    ? tr('Se connecter avec Google', 'Sign in with Google', 'Inloggen met Google')
+    : tr("S'inscrire avec Google", 'Sign up with Google', 'Registreren met Google');
 
   return (
     <button
@@ -146,7 +167,7 @@ interface AuthShellProps {
 
 export default function AuthShell({ title, subtitle, footer, headerRight, wide = false, children }: AuthShellProps) {
   const { lang } = useLang();
-  const isFr = lang !== 'en';
+  const tr = useTr();
 
   return (
     /* L'entête du site en entier, pas un logo isolé (demande utilisateur):
@@ -166,11 +187,11 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
                 page ouverte dans un onglet neuf, revenir en arrière ne mène
                 nulle part, alors que l'accueil existe toujours. */}
             <Link
-              to="/"
+              to={localizedPath('/', lang)}
               className="inline-flex items-center gap-2 text-[13px] text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
             >
               <ArrowLeft size={15} aria-hidden="true" />
-              {isFr ? 'Retour' : 'Back'}
+              {tr('Retour', 'Back', 'Terug')}
             </Link>
             {headerRight ? <div className="flex items-center gap-3">{headerRight}</div> : null}
           </div>

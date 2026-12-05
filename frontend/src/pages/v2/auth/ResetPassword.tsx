@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Eye, EyeOff } from '../../../components/icons';
 import api from '../../../services/api';
 import { useSEO } from '../../../hooks/useSEO';
+import { useTr } from '../../../hooks/useTr';
 import AuthShell, {
   AUTH_FIELD,
   AUTH_ICON_PLATE,
@@ -15,7 +16,8 @@ import AuthShell, {
    pages/ResetPassword.tsx: jeton lu dans l'URL, redirection après 2,2 s. */
 
 export default function ResetPassword() {
-  useSEO({ title: 'Réinitialiser le mot de passe · Qwillio', noindex: true });
+  const tr = useTr();
+  useSEO({ title: tr('Réinitialiser le mot de passe · Qwillio', 'Reset password · Qwillio', 'Wachtwoord opnieuw instellen · Qwillio'), noindex: true });
 
   const [params] = useSearchParams();
   const token = params.get('token') || '';
@@ -32,11 +34,11 @@ export default function ResetPassword() {
     e.preventDefault();
     setError('');
     if (password.length < 8) {
-      setError('Le mot de passe doit contenir au moins 8 caractères.');
+      setError(tr('Le mot de passe doit contenir au moins 8 caractères.', 'The password must be at least 8 characters long.', 'Het wachtwoord moet minstens 8 tekens bevatten.'));
       return;
     }
     if (password !== confirm) {
-      setError('Les mots de passe ne correspondent pas.');
+      setError(tr('Les mots de passe ne correspondent pas.', 'The passwords do not match.', 'De wachtwoorden komen niet overeen.'));
       return;
     }
     setLoading(true);
@@ -46,7 +48,7 @@ export default function ResetPassword() {
       setTimeout(() => navigate('/login'), 2200);
     } catch (err: any) {
       const errData = err?.response?.data?.error;
-      setError(typeof errData === 'string' ? errData : 'Lien invalide ou expiré. Veuillez en demander un nouveau.');
+      setError(typeof errData === 'string' ? errData : tr('Lien invalide ou expiré. Veuillez en demander un nouveau.', 'Invalid or expired link. Please request a new one.', 'Ongeldige of verlopen link. Vraag een nieuwe aan.'));
     } finally {
       setLoading(false);
     }
@@ -54,7 +56,10 @@ export default function ResetPassword() {
 
   if (done) {
     return (
-      <AuthShell title="Mot de passe mis à jour" subtitle="Vous allez être redirigé vers la connexion…">
+      <AuthShell
+        title={tr('Mot de passe mis à jour', 'Password updated', 'Wachtwoord bijgewerkt')}
+        subtitle={tr('Vous allez être redirigé vers la connexion…', 'Taking you to the login page…', 'U wordt doorgestuurd naar de inlogpagina…')}
+      >
         <span className={AUTH_ICON_PLATE}>
           <CheckCircle2 size={20} className="text-q2-indigo" aria-hidden="true" />
         </span>
@@ -65,11 +70,11 @@ export default function ResetPassword() {
   if (!token) {
     return (
       <AuthShell
-        title="Lien invalide"
-        subtitle="Ce lien de réinitialisation est incomplet ou expiré."
+        title={tr('Lien invalide', 'Invalid link', 'Ongeldige link')}
+        subtitle={tr('Ce lien de réinitialisation est incomplet ou expiré.', 'This reset link is incomplete or has expired.', 'Deze link is onvolledig of verlopen.')}
       >
         <Link to="/forgot-password" className={`${AUTH_LINK} inline-flex items-center gap-1.5 text-[14px] font-medium`}>
-          Demander un nouveau lien <ArrowRight size={15} aria-hidden="true" />
+          {tr('Demander un nouveau lien', 'Request a new link', 'Nieuwe link aanvragen')} <ArrowRight size={15} aria-hidden="true" />
         </Link>
       </AuthShell>
     );
@@ -77,16 +82,16 @@ export default function ResetPassword() {
 
   return (
     <AuthShell
-      title="Nouveau mot de passe"
-      subtitle="Choisissez un nouveau mot de passe (8 caractères minimum)."
+      title={tr('Nouveau mot de passe', 'New password', 'Nieuw wachtwoord')}
+      subtitle={tr('Choisissez un nouveau mot de passe (8 caractères minimum).', 'Choose a new password (at least 8 characters).', 'Kies een nieuw wachtwoord (minstens 8 tekens).')}
       footer={
         <Link to="/login" className={AUTH_LINK}>
-          Retour à la connexion
+          {tr('Retour à la connexion', 'Back to log in', 'Terug naar inloggen')}
         </Link>
       }
     >
       <form onSubmit={handleSubmit} noValidate>
-        <label htmlFor="password" className={AUTH_LABEL}>Nouveau mot de passe</label>
+        <label htmlFor="password" className={AUTH_LABEL}>{tr('Nouveau mot de passe', 'New password', 'Nieuw wachtwoord')}</label>
         <div className="relative">
           <input
             id="password"
@@ -101,14 +106,16 @@ export default function ResetPassword() {
           <button
             type="button"
             onClick={() => setShowPw(!showPw)}
-            aria-label={showPw ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+            aria-label={showPw
+              ? tr('Masquer le mot de passe', 'Hide password', 'Wachtwoord verbergen')
+              : tr('Afficher le mot de passe', 'Show password', 'Wachtwoord tonen')}
             className="absolute inset-y-0 right-3 flex items-center text-q2-faint hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink"
           >
             {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>
         </div>
 
-        <label htmlFor="confirm" className={`${AUTH_LABEL} mt-4`}>Confirmer le mot de passe</label>
+        <label htmlFor="confirm" className={`${AUTH_LABEL} mt-4`}>{tr('Confirmer le mot de passe', 'Confirm password', 'Bevestig het wachtwoord')}</label>
         <input
           id="confirm"
           type={showPw ? 'text' : 'password'}
@@ -125,7 +132,7 @@ export default function ResetPassword() {
         )}
 
         <button type="submit" disabled={loading || !password || !confirm} className={`${AUTH_SUBMIT} mt-5`}>
-          {loading ? 'Mise à jour…' : 'Réinitialiser le mot de passe'}
+          {loading ? tr('Mise à jour…', 'Updating…', 'Bezig met bijwerken…') : tr('Réinitialiser le mot de passe', 'Reset password', 'Wachtwoord opnieuw instellen')}
           {!loading && <ArrowRight size={16} aria-hidden="true" />}
         </button>
       </form>
