@@ -268,3 +268,16 @@ describe('ClientBookings, le calendrier', () => {
     expect(await screen.findByText('Rien de prévu pour l’instant.')).toBeInTheDocument();
   });
 });
+
+describe('ClientBookings, en néerlandais', () => {
+  it('rend le mois, les jours et la fiche dans la langue du portail', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    mount();
+    expect(await screen.findByRole('gridcell', { name: /dinsdag 15 september, 2 afspraken/i })).toBeInTheDocument();
+    expect(screen.getByText('Ma')).toBeInTheDocument();
+    expect(screen.getByText(/3 afspraken in september 2026/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Afspraken' })).toBeInTheDocument();
+    expect(screen.queryByText(/rendez-vous/)).toBeNull();
+  });
+});
