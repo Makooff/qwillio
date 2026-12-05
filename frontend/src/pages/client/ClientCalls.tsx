@@ -17,7 +17,8 @@ import EmptyState from '../../components/client-dashboard/EmptyState';
 import LiveCalls from '../../components/client-dashboard/LiveCalls';
 import TransferFunnel from '../../components/client-dashboard/TransferFunnel';
 import RecordingPlayer from '../../components/client-dashboard/RecordingPlayer';
-import { formatDuration, formatDateTime, exportToCSV } from '../../utils/format';
+import { formatDuration, formatDateTime } from '../../utils/format';
+import { downloadServerCsv } from '../../utils/download-csv';
 import PageHeader from '../../components/dashboard/PageHeader';
 import { parseTranscript } from '../../utils/transcript';
 
@@ -121,6 +122,16 @@ export default function ClientCalls() {
   const [overview, setOverview] = useState<Overview | null>(null);
 
   const [search, setSearch] = useState('');
+  /* La recherche part au SERVEUR (`q`), une fois la frappe posée: filtrer la
+     page chargée ne voyait que vingt appels, et un appel de la semaine
+     dernière répondait « aucun résultat ». */
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(search.trim().length >= 2 ? search.trim() : ''), 350);
+    return () => clearTimeout(t);
+  }, [search]);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   /* `?phone=`: les appels d'UN numéro, filtrés par le serveur et non par la
      recherche locale, qui ne voit qu'une page. C'est le lien que pose le
      calendrier des rendez-vous (15/09/2026). */
@@ -153,6 +164,7 @@ export default function ClientCalls() {
     if (dateFrom) params.set('startDate', dateFrom);
     if (dateTo) params.set('endDate', dateTo);
     if (phoneParam) params.set('phone', phoneParam);
+    if (query) params.set('q', query);
     return params;
   })()}`;
   const listKey = buildKey(1);
@@ -198,7 +210,7 @@ export default function ClientCalls() {
     } finally {
       setLoading(false);
     }
-  }, [sentimentFilter, dateFrom, dateTo, phoneParam, listKey]);
+  }, [sentimentFilter, dateFrom, dateTo, phoneParam, query, listKey]);
 
   /* LA LISTE SE MET À JOUR VITE, y compris pour un appel en cours.
      L'abonnement RAPIDE (~2 s) ne couvre que la clé de la page AFFICHÉE et
@@ -227,16 +239,24 @@ export default function ClientCalls() {
     return subscribeLive<Record<string, unknown>>('/my-dashboard/overview', next => setOverview(next as never));
   }, []);
 
-  const handleExport = () => {
-    exportToCSV(sortedCalls, 'qwillio-calls', [
-      { key: 'callerNumber', label: 'Phone' },
-      { key: 'callerName', label: 'Name' },
-      { key: 'durationSeconds', label: 'Duration (s)' },
-      { key: 'sentiment', label: 'Sentiment' },
-      { key: 'outcome', label: 'Outcome' },
-      { key: 'summary', label: 'Summary' },
-      { key: 'createdAt', label: 'Date' },
-    ]);
+  /* Le fichier vient du serveur, avec LES MÊMES filtres que la liste et sur
+     toutes les pages, et non plus des vingt lignes chargées. */
+  const handleExport = async () => {
+    setExporting(true);
+    setExportError(null);
+    try {
+      await downloadServerCsv('/my-dashboard/calls/export.csv', {
+        sentiment: sentimentFilter || undefined,
+        startDate: dateFrom || undefined,
+        endDate: dateTo || undefined,
+        phone: phoneParam || undefined,
+        q: query || undefined,
+      }, 'qwillio-appels.csv');
+    } catch {
+      setExportError("L'export n'a pas pu être préparé. Réessayez dans un instant.");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const clearFilters = () => {
@@ -249,12 +269,8 @@ export default function ClientCalls() {
   const hasActiveFilters = !!(sentimentFilter || dateFrom || dateTo || search);
 
   const sortedCalls = useMemo(() => {
-    const filtered = search
-      ? calls.filter((c) =>
-          (c.callerNumber || '').toLowerCase().includes(search.toLowerCase()) ||
-          (c.callerName || '').toLowerCase().includes(search.toLowerCase()) ||
-          (c.summary || '').toLowerCase().includes(search.toLowerCase()))
-      : [...calls];
+    /* Le filtre de recherche est appliqué par le serveur (`q`); ici on ne fait que trier. */
+    const filtered = [...calls];
 
     filtered.sort((a, b) => {
       /* UN APPEL EN COURS RESTE EN TÊTE, QUEL QUE SOIT LE TRI.
@@ -281,7 +297,7 @@ export default function ClientCalls() {
     });
 
     return filtered;
-  }, [calls, search, sortKey, sortDir]);
+  }, [calls, sortKey, sortDir]);
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
@@ -387,13 +403,14 @@ export default function ClientCalls() {
         action={
           <button
             type="button"
-            onClick={handleExport}
-            disabled={calls.length === 0}
+            onClick={() => { void handleExport(); }}
+            disabled={calls.length === 0 || exporting}
             aria-label="Exporter les appels en CSV"
+            title={exportError ?? undefined}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#7349fe] bg-[#7349fe]/10 hover:bg-[#7349fe]/20 rounded-xl transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
-            Exporter CSV
+            {exporting ? 'Préparation…' : exportError ? 'Réessayer l’export' : 'Exporter CSV'}
           </button>
         }
         kpis={[
