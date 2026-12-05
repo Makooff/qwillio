@@ -8,6 +8,9 @@ import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import FaqAccordion, { type FaqEntry } from '../../components/v2/FaqAccordion';
 import { PLAN_MONTHLY_EUR } from './pricing-plans';
+import { SECTORS_NL, OBJECTIONS_NL, INCLUDED_NL } from './vertical-nl';
+import { formatEuro, pick } from '../../lib/locale';
+import { localizedPath } from '../../lib/locale-routing';
 
 /* Page secteur V2. Le dictionnaire SECTORS, les prix, la prop `secteur` et la
    redirection secteur inconnu vers la home sont ceux de la V1, inchanges.
@@ -140,7 +143,7 @@ const SECTORS: Record<string, Sector> = {
       {
         titleFr: 'Fiches patients',
         titleEn: 'Patient records',
-        bodyFr: "Transmet la fiche complète à votre logiciel de gestion via webhook (Zapier, Make, n8n) — la fiche patient reste aussi disponible dans votre portail.",
+        bodyFr: "Transmet la fiche complète à votre logiciel de gestion via webhook (Zapier, Make, n8n), la fiche patient reste aussi disponible dans votre portail.",
         bodyEn: 'Sends the full record to your practice software over a webhook (Zapier, Make, n8n) — the patient record also stays available in your portal.',
       },
     ],
@@ -467,20 +470,17 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
   const params = useParams<{ secteur: string }>();
   const secteur = secteurProp ?? params.secteur;
   const { lang } = useLang();
-  const isFr = lang !== 'en';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
 
   const sector = secteur ? SECTORS[secteur] : undefined;
+  const nlSector = sector ? SECTORS_NL[sector.slug] : undefined;
 
   useSEO({
     title: sector
-      ? isFr
-        ? `Qwillio pour ${sector.metierFr} · Réceptionniste IA en français`
-        : `Qwillio for ${sector.metierEn}s · French-native AI receptionist`
+      ? tr(`Qwillio pour ${sector.metierFr} · Réceptionniste IA en français`, `Qwillio for ${sector.metierEn}s · French-native AI receptionist`, `Qwillio voor ${nlSector?.metier ?? sector.metierFr} · AI-receptionist in het Frans en het Engels`)
       : 'Qwillio',
     description: sector
-      ? isFr
-        ? sector.painFr
-        : sector.painEn
+      ? tr(sector.painFr, sector.painEn, nlSector?.pain ?? sector.painFr)
       : '',
     canonical: sector ? `https://qwillio.com/${sector.slug}` : undefined,
   });
@@ -488,48 +488,46 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
   if (!sector) return <Navigate to="/" replace />;
 
   const plan = PLAN_PRICES[sector.plan];
-  const priceLine = isFr
-    ? `${plan.eur}\u00A0€ HT / mois · plan ${plan.labelFr}`
-    : `${plan.usd ?? plan.eur} ${plan.usd ? 'USD' : 'EUR'} / month · ${plan.labelEn} plan`;
-  const included = isFr ? INCLUDED_FR : INCLUDED_EN;
-  const objections = isFr ? OBJECTIONS_FR : OBJECTIONS_EN;
+  const priceLine = tr(`${plan.eur}\u00A0€ HT / mois · plan ${plan.labelFr}`, `${plan.usd ?? plan.eur} ${plan.usd ? 'USD' : 'EUR'} / month · ${plan.labelEn} plan`, `${formatEuro(plan.eur, 'nl')} excl. btw / maand · formule ${plan.labelFr}`);
+  const included = tr(INCLUDED_FR, INCLUDED_EN, INCLUDED_NL);
+  const objections = tr(OBJECTIONS_FR, OBJECTIONS_EN, OBJECTIONS_NL);
 
   return (
     <PublicShell>
       {/* Hero asymetrique: titre whisper a gauche, plan a droite */}
       <Section
-        aria-label={isFr ? `Pour les ${sector.metierFr}s` : `For ${sector.metierEn}s`}
+        aria-label={tr(`Pour les ${sector.metierFr}s`, `For ${sector.metierEn}s`, `Voor ${nlSector?.metierPlural ?? sector.metierFr}`)}
         className="!pt-16 md:!pt-24"
       >
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-12 lg:gap-20 items-center">
           <RevealV2>
             <Eyebrow tone="indigo" className="mb-6">
-              {isFr ? `Pour les ${sector.metierFr}s` : `For ${sector.metierEn}s`}
+              {tr(`Pour les ${sector.metierFr}s`, `For ${sector.metierEn}s`, `Voor ${nlSector?.metierPlural ?? sector.metierFr}`)}
             </Eyebrow>
             <Display className="mb-7 !text-[clamp(2.4rem,5.2vw,4.4rem)]">
-              {isFr ? sector.headlineFr : sector.headlineEn}
+              {tr(sector.headlineFr, sector.headlineEn, nlSector?.headline ?? sector.headlineFr)}
             </Display>
             <Lead className="max-w-[560px] mb-10 q2-body-text">
-              {isFr ? sector.painFr : sector.painEn}
+              {tr(sector.painFr, sector.painEn, nlSector?.pain ?? sector.painFr)}
             </Lead>
             <div className="flex flex-wrap items-center gap-3">
               <PillLink to="/register" variant="primary" size="lg">
-                {isFr ? 'Créer un compte' : 'Create an account'}
+                {tr('Créer un compte', 'Create an account', 'Account aanmaken')}
                 <ArrowRight size={15} aria-hidden="true" />
               </PillLink>
-              <PillLink to="/contact" variant="outline" size="lg">
-                {isFr ? 'Voir une démo' : 'Book a demo'}
+              <PillLink to={localizedPath('/contact', lang)} variant="outline" size="lg">
+                {tr('Voir une démo', 'Book a demo', 'Een demo bekijken')}
               </PillLink>
             </div>
           </RevealV2>
 
           <RevealV2 index={2}>
             <div className="rounded-[28px] bg-q2-band p-8 md:p-10">
-              <Eyebrow tone="neutral">{isFr ? 'Tarif' : 'Pricing'}</Eyebrow>
+              <Eyebrow tone="neutral">{tr('Tarif', 'Pricing', 'Tarief')}</Eyebrow>
               <p className="q2-price text-q2-ink mt-5">{plan.eur}&nbsp;€</p>
               <p className="mt-3 text-sm leading-relaxed text-q2-body q2-body-text">{priceLine}</p>
               <p className="mt-6 pt-6 border-t border-q2-plate text-sm text-q2-graphite">
-                {isFr ? '7 jours d\u2019essai gratuit' : '7-day free trial'}
+                {tr('7 jours d\u2019essai gratuit', '7-day free trial', '7 dagen gratis proberen')}
               </p>
             </div>
           </RevealV2>
@@ -541,23 +539,27 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
         <Container className="grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-16 items-start">
           <RevealV2>
             <Eyebrow tone="neutral" className="mb-4">
-              {isFr ? 'Cas d\u2019usage' : 'Use case'}
+              {tr('Cas d\u2019usage', 'Use case', 'Praktijkvoorbeeld')}
             </Eyebrow>
             <H2>
-              {isFr ? (
+              {tr(
                 <>
                   Un cas <SerifWord>concret</SerifWord>
                 </>
-              ) : (
+              ,
                 <>
                   A concrete <SerifWord>scenario</SerifWord>
                 </>
-              )}
+              ,
+<>
+                  Een <SerifWord>concreet</SerifWord> voorbeeld
+                </>,
+)}
             </H2>
           </RevealV2>
           <RevealV2 index={1}>
             <p className="text-[20px] leading-[1.55] text-q2-graphite q2-body-text max-w-[620px]">
-              {isFr ? sector.scenarioFr : sector.scenarioEn}
+              {tr(sector.scenarioFr, sector.scenarioEn, nlSector?.scenario ?? sector.scenarioFr)}
             </p>
           </RevealV2>
         </Container>
@@ -568,9 +570,9 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
         <Container>
           <RevealV2 className="mb-12">
             <Eyebrow tone="indigo" className="mb-4">
-              {isFr ? 'Bénéfices' : 'Benefits'}
+              {tr('Bénéfices', 'Benefits', 'Voordelen')}
             </Eyebrow>
-            <H2>{isFr ? 'Ce que vous gagnez' : 'What you get'}</H2>
+            <H2>{tr('Ce que vous gagnez', 'What you get', 'Wat het u oplevert')}</H2>
           </RevealV2>
 
           <div className="border-t border-q2-plate">
@@ -581,9 +583,9 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
                 <RevealV2 key={w.titleFr} index={i} className="border-b border-q2-plate">
                   <div className="grid md:grid-cols-2 gap-6 md:gap-16 py-10 md:py-14 items-center">
                     <div className={flip ? 'md:order-2' : ''}>
-                      <h3 className="q2-h3 text-q2-ink mb-3">{isFr ? w.titleFr : w.titleEn}</h3>
+                      <h3 className="q2-h3 text-q2-ink mb-3">{tr(w.titleFr, w.titleEn, nlSector?.wins[i]?.title ?? w.titleFr)}</h3>
                       <p className="text-[15px] leading-relaxed text-q2-body max-w-[440px] q2-body-text">
-                        {isFr ? w.bodyFr : w.bodyEn}
+                        {tr(w.bodyFr, w.bodyEn, nlSector?.wins[i]?.body ?? w.bodyFr)}
                       </p>
                     </div>
                     <div
@@ -609,10 +611,10 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
         <Container className="grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16 items-start">
           <RevealV2>
             <Eyebrow tone="neutral" className="mb-4">
-              {isFr ? 'Périmètre' : 'Scope'}
+              {tr('Périmètre', 'Scope', 'Inbegrepen')}
             </Eyebrow>
             <H2 className="!text-[clamp(1.8rem,3.2vw,2.6rem)]">
-              {isFr ? 'Ce qui est inclus' : 'What is included'}
+              {tr('Ce qui est inclus', 'What is included', 'Wat erbij zit')}
             </H2>
           </RevealV2>
           <RevealV2 index={1}>
@@ -636,10 +638,10 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
         <Container className="grid lg:grid-cols-[1fr_1.7fr] gap-10 lg:gap-16 items-start">
           <RevealV2>
             <Eyebrow tone="neutral" className="mb-4">
-              {isFr ? 'Objections' : 'Objections'}
+              {tr('Objections', 'Objections', 'Bedenkingen')}
             </Eyebrow>
             <H2 className="!text-[clamp(1.8rem,3.2vw,2.6rem)] lg:sticky lg:top-24">
-              {isFr ? 'Questions fréquentes' : 'Frequently asked questions'}
+              {tr('Questions fréquentes', 'Frequently asked questions', 'Veelgestelde vragen')}
             </H2>
           </RevealV2>
           <RevealV2 index={1}>
@@ -650,33 +652,29 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
 
       <Section
         variant="drenched-indigo"
-        aria-label={isFr ? 'Essayer Qwillio' : 'Try Qwillio'}
+        aria-label={tr('Essayer Qwillio', 'Try Qwillio', 'Qwillio proberen')}
       >
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <RevealV2>
             <p className="q2-eyebrow text-q2-lift mb-7 inline-flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {isFr ? '7 jours d\u2019essai gratuit' : '7-day free trial'}
+              {tr('7 jours d\u2019essai gratuit', '7-day free trial', '7 dagen gratis proberen')}
             </p>
             <h2 className="q2-h2 text-white max-w-[680px]">
-              {isFr
-                ? `Testez Qwillio sur votre activité de ${sector.metierFr}.`
-                : `Try Qwillio on your ${sector.metierEn} practice.`}
+              {tr(`Testez Qwillio sur votre activité de ${sector.metierFr}.`, `Try Qwillio on your ${sector.metierEn} practice.`, `Probeer Qwillio uit in uw zaak.`)}
             </h2>
           </RevealV2>
           <RevealV2 index={1} className="flex flex-col items-start gap-5 lg:items-end pb-1">
             <p className="text-q2-fog text-[15px] leading-relaxed max-w-[320px] lg:text-right q2-body-text">
-              {isFr
-                ? '15 minutes de setup. Sans engagement en mensuel, annulez en un clic.'
-                : '15 minutes to set up. No commitment on monthly, cancel in one click.'}
+              {tr('15 minutes de setup. Sans engagement en mensuel, annulez en un clic.', '15 minutes to set up. No commitment on monthly, cancel in one click.', '15 minuten installatie. Zonder verbintenis bij maandelijkse betaling, opzeggen met één klik.')}
             </p>
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <PillLink to="/register" variant="chromatic" size="lg">
-                {isFr ? 'Créer un compte' : 'Create an account'}
+                {tr('Créer un compte', 'Create an account', 'Account aanmaken')}
                 <ArrowRight size={16} aria-hidden="true" />
               </PillLink>
-              <PillLink to="/pricing" variant="onDark" size="lg">
-                {isFr ? 'Voir tous les tarifs' : 'See all pricing'}
+              <PillLink to={localizedPath('/pricing', lang)} variant="onDark" size="lg">
+                {tr('Voir tous les tarifs', 'See all pricing', 'Alle tarieven bekijken')}
               </PillLink>
             </div>
           </RevealV2>
