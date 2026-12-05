@@ -43,12 +43,16 @@ const ClientCalls = lazy(() => import('./pages/client/ClientCalls'));
 const ClientLeads = lazy(() => import('./pages/client/ClientLeads'));
 const ClientReceptionist = lazy(() => import('./pages/client/ClientReceptionist'));
 const ClientAccount = lazy(() => import('./pages/client/ClientAccount'));
+const ClientSecurity = lazy(() => import('./pages/client/ClientSecurity'));
+const ClientTeam = lazy(() => import('./pages/client/ClientTeam'));
+const AcceptInvitation = lazy(() => import('./pages/v2/auth/AcceptInvitation'));
 const ClientSetupForwarding = lazy(() => import('./pages/client/ClientSetupForwarding'));
 const ClientSetupGuide = lazy(() => import('./pages/client/ClientSetupGuide'));
 const ClientBookings = lazy(() => import('./pages/client/ClientBookings'));
 const ClientSetupCustomize  = lazy(() => import('./pages/client/ClientSetupCustomize'));
 const ClientSupport = lazy(() => import('./pages/client/ClientSupport'));
 const ClientIntegrations = lazy(() => import('./pages/client/ClientIntegrations'));
+const ClientDeveloperDocs = lazy(() => import('./pages/client/ClientDeveloperDocs'));
 const ClientAnalytics = lazy(() => import('./pages/client/ClientAnalytics'));
 const ClientBilling = lazy(() => import('./pages/client/ClientBilling'));
 // Agent IA pages (lazy loaded)
@@ -75,6 +79,10 @@ const About = lazy(() => import('./pages/v2/About'));
 const Contact = lazy(() => import('./pages/v2/Contact'));
 const Gdpr = lazy(() => import('./pages/v2/legal/Gdpr'));
 const Sla = lazy(() => import('./pages/v2/legal/Sla'));
+const Securite = lazy(() => import('./pages/v2/legal/Securite'));
+const Dpa = lazy(() => import('./pages/v2/legal/Dpa'));
+const MentionsLegales = lazy(() => import('./pages/v2/legal/MentionsLegales'));
+const NotFound = lazy(() => import('./pages/v2/NotFound'));
 // Public pages (lazy loaded)
 const AgentPage = lazy(() => import('./pages/v2/Agent'));
 const PricingPage = lazy(() => import('./pages/v2/Pricing'));
@@ -108,6 +116,10 @@ function marketingRoutes() {
     <Route key="contact" path="contact" element={pub(<Contact />)} />,
     <Route key="gdpr" path="gdpr" element={pub(<Gdpr />)} />,
     <Route key="sla" path="sla" element={pub(<Sla />)} />,
+    <Route key="securite" path="securite" element={pub(<Securite />)} />,
+    <Route key="security" path="security" element={<Navigate to="../securite" relative="path" replace />} />,
+    <Route key="dpa" path="dpa" element={pub(<Dpa />)} />,
+    <Route key="mentions-legales" path="mentions-legales" element={pub(<MentionsLegales />)} />,
     <Route key="receptionist" path="receptionist" element={pub(<Landing />)} />,
     <Route key="pricing" path="pricing" element={pub(<PricingPage />)} />,
     <Route key="blog" path="blog" element={pub(<BlogPage />)} />,
@@ -395,6 +407,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/invitation/:token" element={<Suspense fallback={<Spinner />}><AcceptInvitation /></Suspense>} />
         <Route path="/auth/confirm" element={<ConfirmEmail />} />
         {/* Confirmation d'un CHANGEMENT d'adresse. Publique: le lien s'ouvre
             depuis une boîte mail, parfois sur un autre appareil que celui où la
@@ -466,12 +479,15 @@ export default function App() {
           <Route path="analytics" element={<Suspense fallback={<Spinner />}><ClientAnalytics /></Suspense>} />
           <Route path="billing" element={<Suspense fallback={<Spinner />}><ClientBilling /></Suspense>} />
           <Route path="account" element={<Suspense fallback={<Spinner />}><ClientAccount /></Suspense>} />
+          <Route path="security" element={<Suspense fallback={<Spinner />}><ClientSecurity /></Suspense>} />
+          <Route path="team" element={<Suspense fallback={<Spinner />}><ClientTeam /></Suspense>} />
           <Route path="setup/call-forwarding" element={<Suspense fallback={<Spinner />}><ClientSetupForwarding /></Suspense>} />
           <Route path="setup/customize"       element={<Suspense fallback={<Spinner />}><ClientSetupCustomize /></Suspense>} />
           {/* Le parcours guidé : ce qui manque au métier, une question à la fois (13/09/2026). */}
           <Route path="setup/guide"           element={<Suspense fallback={<Spinner />}><ClientSetupGuide /></Suspense>} />
           <Route path="support" element={<Suspense fallback={<Spinner />}><ClientSupport /></Suspense>} />
           <Route path="integrations" element={<Suspense fallback={<Spinner />}><ClientIntegrations /></Suspense>} />
+          <Route path="developers" element={<Suspense fallback={<Spinner />}><ClientDeveloperDocs /></Suspense>} />
           {/* Agent IA — OUVERT module par module, jamais en bloc.
               Le catch-all renvoyait tout vers le tableau de bord: la carte
               « CRM AI » existait, sa page existait, ses neuf routes serveur
@@ -575,8 +591,8 @@ export default function App() {
           <Route path="account"   element={<Suspense fallback={<Spinner />}><CloserAccount /></Suspense>} />
         </Route>
 
-        {/* Catch-all redirect */}
-        <Route path="*" element={<Navigate to="/" />} />
+        {/* Une adresse inconnue répond une vraie 404, plus une redirection muette vers l'accueil. */}
+        <Route path="*" element={<Suspense fallback={<PublicSpinner />}><NotFound /></Suspense>} />
       </Routes>
       </BrowserRouter>
       </GoogleOAuthProvider>

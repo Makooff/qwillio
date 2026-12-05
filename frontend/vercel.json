@@ -13,6 +13,16 @@
         }
       ],
       "permanent": true
+    },
+    {
+      "source": "/demo.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/demo-marie.html",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "headers": [
@@ -36,101 +46,12 @@
           "value": "same-origin-allow-popups"
         }
       ]
-    },
-    {
-      "source": "/privacy",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/fr/privacy",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/nl/privacy",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/gdpr",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/fr/gdpr",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/nl/gdpr",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/terms",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/fr/terms",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/nl/terms",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
     }
   ],
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "https://qwillio-eu.onrender.com/api/$1"
-    },
-    {
-      "source": "/demo.html",
-      "destination": "/demo.html"
-    },
-    {
-      "source": "/demo-marie.html",
-      "destination": "/demo-marie.html"
     },
     {
       "source": "/onboarding.html",

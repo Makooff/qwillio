@@ -315,7 +315,7 @@ export default function CrmContactDetail() {
                   {[
                     { icon: Calendar, label: 'Ajouté le', value: contact.createdAt },
                     { icon: Clock,    label: 'Dernière activité', value: contact.lastActivity },
-                    { icon: Star,     label: 'Note', value: contact.rating ? `${contact.rating}/5` : '—' },
+                    { icon: Star,     label: 'Note', value: contact.rating ? `${contact.rating}/5` : 'Non renseignée' },
                   ].map(({ icon: Icon, label, value }) => (
                     <div key={label} className="flex items-center gap-3">
                       <Icon size={14} className="text-[#A1A1A8]" />

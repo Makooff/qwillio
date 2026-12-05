@@ -27,7 +27,10 @@ export const HUMAN_PART_TIME_MONTHLY = 2300;
    rendait impossible de les vérifier sans monter la page, donc GSAP et un DOM.
    Ré-exportés parce que la page Partenaires les lit depuis ce module. */
 export { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute } from './pricing-plans';
-import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute } from './pricing-plans';
+import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute, formatMinutes } from './pricing-plans';
+
+const minFr = (n: number) => formatMinutes(n, 'fr');
+const minEn = (n: number) => formatMinutes(n, 'en');
 import { annualTotalEur, annualMonthlyEquivalentEur } from '../../lib/pricing';
 import { formatEuro, formatNumber, pick } from '../../lib/locale';
 
@@ -103,8 +106,8 @@ export default function Pricing() {
          portail l'annonce déjà ainsi. La transcription et le sentiment
          rejoignent la liste pour la même raison. */
       features: tr(
-        ['500 minutes incluses par mois', 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Conforme RGPD', 'Support email'],
-        ['500 minutes included per month', '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'GDPR compliant', 'Email support'],
+        [`${minFr(PLAN_MINUTES.solo)} minutes incluses par mois`, 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Conforme RGPD', 'Support email'],
+        [`${minEn(PLAN_MINUTES.solo)} minutes included per month`, '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'GDPR compliant', 'Email support'],
         [`${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen per maand`, 'Tweetalige AI 24/7, FR / EN', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'AVG-conform', 'Support per e-mail'],
       ),
       cta: tr('Commencer', 'Start', 'Starten'),
@@ -118,8 +121,8 @@ export default function Pricing() {
       overage: PLAN_OVERAGE_EUR.starter,
       description: tr('Pour commencer', 'To get started', 'Om te starten'),
       features: tr(
-['1 400 minutes incluses par mois', 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Capture de leads', 'Support email'],
-['1,400 minutes included per month', '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'Lead capture', 'Email support'],
+[`${minFr(PLAN_MINUTES.starter)} minutes incluses par mois`, 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Capture de leads', 'Support email'],
+[`${minEn(PLAN_MINUTES.starter)} minutes included per month`, '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'Lead capture', 'Email support'],
 [`${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen per maand`, 'Tweetalige AI 24/7, FR / EN', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'Leads vastleggen', 'Support per e-mail'],
 ),
       cta: tr('Commencer', 'Start', 'Starten'),
@@ -136,8 +139,8 @@ export default function Pricing() {
       overage: PLAN_OVERAGE_EUR.pro,
       description: tr('Pour grandir', 'To grow', 'Om te groeien'),
       features: tr(
-['3 500 minutes incluses par mois', 'Tout Starter inclus', 'Analytiques avancées', 'Score de lead + rapport hebdomadaire par email', 'Sync HubSpot + webhook vers vos outils (Zapier, Make, n8n)', 'Support prioritaire'],
-['3,500 minutes included per month', 'Everything in Starter', 'Advanced analytics', 'Lead score + weekly email report', 'HubSpot sync + outbound webhook (Zapier, Make, n8n)', 'Priority support'],
+[`${minFr(PLAN_MINUTES.pro)} minutes incluses par mois`, 'Tout Starter inclus', 'Analytiques avancées', 'Score de lead + rapport hebdomadaire par email', 'Sync HubSpot + webhook vers vos outils (Zapier, Make, n8n)', 'Support prioritaire'],
+[`${minEn(PLAN_MINUTES.pro)} minutes included per month`, 'Everything in Starter', 'Advanced analytics', 'Lead score + weekly email report', 'HubSpot sync + outbound webhook (Zapier, Make, n8n)', 'Priority support'],
 [`${formatNumber(PLAN_MINUTES.pro, 'nl')} minuten inbegrepen per maand`, 'Alles van Starter', 'Uitgebreide analyses', 'Leadscore + wekelijks rapport per e-mail', 'HubSpot-sync + webhook naar uw tools (Zapier, Make, n8n)', 'Prioritaire support'],
 ),
       cta: tr('Choisir Pro', 'Choose Pro', 'Kies Pro'),
@@ -151,8 +154,8 @@ export default function Pricing() {
       overage: PLAN_OVERAGE_EUR.enterprise,
       description: tr('Pour scale', 'To scale', 'Om op te schalen'),
       features: tr(
-['8 000 minutes incluses par mois', 'Tout Pro inclus', 'Multi-sites & numéros multiples, réglages par ligne (accueil, instructions, transfert)', 'Responsable dédié', 'SLA 99,5 % contractuel', 'API & webhooks'],
-['8,000 minutes included per month', 'Everything in Pro', 'Multi-site & multiple numbers, per-line settings (greeting, instructions, transfer)', 'Dedicated manager', '99.5% contractual SLA', 'API & webhooks'],
+[`${minFr(PLAN_MINUTES.enterprise)} minutes incluses par mois`, 'Tout Pro inclus', 'Multi-sites & numéros multiples, réglages par ligne (accueil, instructions, transfert)', 'Responsable dédié', 'SLA 99,5 % contractuel', 'API & webhooks'],
+[`${minEn(PLAN_MINUTES.enterprise)} minutes included per month`, 'Everything in Pro', 'Multi-site & multiple numbers, per-line settings (greeting, instructions, transfer)', 'Dedicated manager', '99.5% contractual SLA', 'API & webhooks'],
 [`${formatNumber(PLAN_MINUTES.enterprise, 'nl')} minuten inbegrepen per maand`, 'Alles van Pro', 'Meerdere vestigingen en nummers, instellingen per lijn (onthaal, instructies, doorverbinden)', 'Vaste contactpersoon', 'Contractuele SLA van 99,5 %', 'API en webhooks'],
 ),
       cta: tr('Contacter', 'Contact us', 'Contact opnemen'),
@@ -203,7 +206,7 @@ export default function Pricing() {
 
   const humanRow = tr(`Un mi-temps humain en Belgique : environ ${fmt(humanMonthly)} € tout compris (brut, charges, chèques repas, backup absences, turnover), pour 20 h par semaine, dans une seule langue.`, `A part-time human in Belgium: roughly ${fmt(humanMonthly)} EUR loaded per month (gross, social charges, meal vouchers, absence backup, turnover), for 20 hours a week, in a single language.`, `Een halftijdse medewerker in België: ongeveer ${formatEuro(humanMonthly, 'nl')} per maand alles inbegrepen (bruto, lasten, maaltijdcheques, vervanging bij afwezigheid, verloop), voor 20 uur per week, in één taal.`);
 
-  const qwillioRow = tr(`Qwillio Starter : ${fmt(qwillioMonthlyEur)} € par mois, 1 400 minutes incluses, facturation à la minute au-delà, français et anglais sur le même compte, 24 heures sur 24, 365 jours par an, sans turnover.`, `Qwillio Starter: ${fmt(qwillioMonthlyEur)} EUR a month, ${formatNumber(PLAN_MINUTES.starter, 'en')} included minutes, billed by the minute beyond that, French and English on the same account, 24 hours a day, 365 days a year, no turnover.`, `Qwillio Starter: ${formatEuro(qwillioMonthlyEur, 'nl')} per maand, ${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen, daarboven per minuut gefactureerd, Frans en Engels op hetzelfde account, 24 uur op 24, 365 dagen per jaar, zonder verloop.`);
+  const qwillioRow = tr(`Qwillio Starter : ${fmt(qwillioMonthlyEur)} € par mois, ${minFr(PLAN_MINUTES.starter)} minutes incluses, facturation à la minute au-delà, français et anglais sur le même compte, 24 heures sur 24, 365 jours par an, sans turnover.`, `Qwillio Starter: ${fmt(qwillioMonthlyEur)} EUR a month, ${minEn(PLAN_MINUTES.starter)} included minutes, billed by the minute beyond that, French and English on the same account, 24 hours a day, 365 days a year, no turnover.`, `Qwillio Starter: ${formatEuro(qwillioMonthlyEur, 'nl')} per maand, ${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen, daarboven per minuut gefactureerd, Frans en Engels op hetzelfde account, 24 uur op 24, 365 dagen per jaar, zonder verloop.`);
 
   /* Mêmes lignes que la V1, regroupées pour permettre le repli par groupe.
      La ligne prix reste dérivée de priceFor() pour suivre le sélecteur. */
@@ -212,7 +215,7 @@ export default function Pricing() {
         {
           label: 'Volumes et tarifs',
           rows: [
-            ['Minutes incluses', ...tiers.map((t) => formatNumber(t.minutes, 'fr'))],
+            ['Minutes incluses', ...tiers.map((t) => minFr(t.minutes))],
             [`Prix / ${perLabel}`, ...tiers.map((t) => `${priceFor(t.monthly).toLocaleString('fr-FR')} €`)],
             /* Le chiffre qui rend la grille comparable. Placé JUSTE sous le
                prix: séparés, le lecteur compare l'abonnement et s'arrête là. */
@@ -274,7 +277,7 @@ export default function Pricing() {
         {
           label: 'Volume and pricing',
           rows: [
-            ['Minutes included', ...tiers.map((t) => formatNumber(t.minutes, 'en'))],
+            ['Minutes included', ...tiers.map((t) => minEn(t.minutes))],
             [`Price / ${perLabel}`, ...tiers.map((t) => `€${priceFor(t.monthly).toLocaleString('en-US')}`)],
             ['Effective price / minute', ...tiers.map((t) => `€${effectivePerMinute(priceFor(t.monthly), t.minutes).toFixed(2)}`)],
             ['Overage per minute', ...tiers.map((tier) => `€${tier.overage.toFixed(2)}`)],
@@ -398,7 +401,7 @@ export default function Pricing() {
   const trialLine = tr('7 jours d\'essai, sans frais d\'installation', '7-day trial, no setup fee', '7 dagen proberen, zonder installatiekosten');
 
   const overageLine = (t: Tier) =>
-    tr(`Dépassement\u00a0: ${t.overage.toFixed(2).replace('.', ',')}\u00a0€/min au-delà des ${t.minutes.toLocaleString('fr-FR')} minutes incluses`, `Overage: €${t.overage.toFixed(2)}/min beyond ${t.minutes.toLocaleString('fr-FR')} included minutes`, `Meerverbruik: ${formatEuro(t.overage, 'nl', 2)}/min boven de ${formatNumber(t.minutes, 'nl')} inbegrepen minuten`);
+    tr(`Dépassement\u00a0: ${t.overage.toFixed(2).replace('.', ',')}\u00a0€/min au-delà des ${minFr(t.minutes)} minutes incluses`, `Overage: €${t.overage.toFixed(2)}/min beyond ${minEn(t.minutes)} included minutes`, `Meerverbruik: ${formatEuro(t.overage, 'nl', 2)}/min boven de ${formatNumber(t.minutes, 'nl')} inbegrepen minuten`);
 
   /* Sur la carte AUSSI, et pas seulement dans le tableau comparatif: la
      majorité des visiteurs choisit devant les cartes et ne déroule jamais le
@@ -650,7 +653,7 @@ export default function Pricing() {
 )}
               </p>
               <p className="mt-4 text-[13px] text-q2-body leading-relaxed">
-                {tr('Basé sur un mi-temps CP200 chargé (brut + ONSS 27 % + chèques repas + transport + backup + turnover) et le tier Qwillio Starter (1 400 minutes incluses), mensuel ou annuel selon le sélecteur ci-dessus. Prix de lancement.', `Based on a CP200 loaded part-time (gross + 27% ONSS + meal vouchers + transport + backup + turnover) and the Qwillio Starter tier (${formatNumber(PLAN_MINUTES.starter, 'en')} included minutes), monthly or annual depending on the toggle above. Launch pricing.`, `Gebaseerd op een halftijdse bediende in PC 200 met alle kosten (bruto + RSZ 27 % + maaltijdcheques + vervoer + vervanging + verloop) en de formule Qwillio Starter (${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen), maandelijks of jaarlijks volgens de keuze hierboven. Lanceringsprijs.`)}
+                {tr(`Basé sur un mi-temps CP200 chargé (brut + ONSS 27 % + chèques repas + transport + backup + turnover) et le tier Qwillio Starter (${minFr(PLAN_MINUTES.starter)} minutes incluses), mensuel ou annuel selon le sélecteur ci-dessus. Prix de lancement.`, `Based on a CP200 loaded part-time (gross + 27% ONSS + meal vouchers + transport + backup + turnover) and the Qwillio Starter tier (${minEn(PLAN_MINUTES.starter)} included minutes), monthly or annual depending on the toggle above. Launch pricing.`, `Gebaseerd op een halftijdse bediende in PC 200 met alle kosten (bruto + RSZ 27 % + maaltijdcheques + vervoer + vervanging + verloop) en de formule Qwillio Starter (${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen), maandelijks of jaarlijks volgens de keuze hierboven. Lanceringsprijs.`)}
               </p>
             </RevealV2>
           </div>

@@ -148,6 +148,126 @@
   </url>
 
   <url>
+    <loc>https://qwillio.com/fr/securite</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/securite"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/securite"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/securite"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/securite</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/securite"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/securite"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/securite"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/dpa</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/dpa"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/dpa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/dpa"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/dpa</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/dpa"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/dpa"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/dpa"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/mentions-legales</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/mentions-legales"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/mentions-legales</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/mentions-legales"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/mentions-legales"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/privacy</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/privacy"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/privacy"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/privacy</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/privacy"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/privacy"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/privacy"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/terms</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/terms"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/terms"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/terms</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/terms"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/terms"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/fr/gdpr</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/gdpr"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/gdpr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/gdpr"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/gdpr</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/gdpr"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/gdpr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/gdpr"/>
+  </url>
+
+  <url>
     <loc>https://qwillio.com/fr/blog</loc>
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>

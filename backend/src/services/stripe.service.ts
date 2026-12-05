@@ -1,5 +1,5 @@
 import crypto from 'crypto';
-import { signupAgentLanguage } from '../utils/client-locale';
+import { signupAgentLanguage, emailLocale } from '../utils/client-locale';
 import { prisma } from '../config/database';
 import { stripe } from '../config/stripe';
 import { logger } from '../config/logger';
@@ -10,6 +10,7 @@ import { discordService } from './discord.service';
 import { emailService } from './email.service';
 import { onboardingService } from './onboarding.service';
 import { releaseClientNumbers } from './voice/phone-stock.service';
+import { checkoutTaxParams, subscriptionTaxParams, vatNumberFromSession } from './stripe-tax';
 
 export class StripeService {
   async handleCheckoutCompleted(session: any) {
@@ -147,6 +148,10 @@ export class StripeService {
         monthlyMinutesQuota: plan.includedMinutes,
         stripeCustomerId: session.customer || null,
         stripeSubscriptionId: session.subscription || null,
+        /* Le numéro de TVA saisi à la caisse. Stripe l'a déjà rangé sur le
+           Customer (donc sur les factures); le garder ici fait qu'il s'affiche
+           dans Paramètres au lieu d'y paraître vide. */
+        vatNumber: vatNumberFromSession(session),
         vapiConfig: { billingPeriod },
       },
     });
@@ -258,6 +263,7 @@ export class StripeService {
           const subscription = await stripe.subscriptions.create({
             customer: session.customer,
             items: [{ price: priceId }],
+            ...subscriptionTaxParams(env.STRIPE_TAX_ENABLED),
             metadata: {
               client_id: client.id,
               business_name: client.businessName,
@@ -394,7 +400,7 @@ export class StripeService {
       businessName: client.businessName,
       amount: invoice.amount_due / 100,
       paymentLink: invoice.hosted_invoice_url || null,
-      lang: (client as any).language === 'en' ? 'en' : 'fr',
+      lang: emailLocale(client),
     });
 
     // Create payment failed reminder
@@ -694,6 +700,9 @@ export class StripeService {
         trialConvertedAt: new Date(),
         stripeCustomerId: session.customer || client.stripeCustomerId,
         stripeSubscriptionId: nextSubscriptionId,
+        /* Seulement s'il a été saisi: une caisse sans numéro n'efface pas
+           celui que le client a déjà donné dans Paramètres. */
+        ...(vatNumberFromSession(session) ? { vatNumber: vatNumberFromSession(session) } : {}),
       },
     });
 
@@ -763,6 +772,9 @@ export class StripeService {
       line_items: [{ price: priceId, quantity: 1 }],
       subscription_data: { trial_period_days: plan.trialDays, metadata: { billingPeriod: period } },
       payment_method_collection: 'always',
+      /* Adresse, numéro de TVA et, si activée, TVA calculée: voir
+         `stripe-tax.ts`. Aucun Customer existant ici (`customer_email`). */
+      ...checkoutTaxParams({ existingCustomer: false, taxEnabled: env.STRIPE_TAX_ENABLED }),
       /* Le champ code promo à la caisse.
          Deux usages, et le second est la raison de l'écrire aujourd'hui: une
          remise commerciale sur un prospect, et un compte de test qui suit le
@@ -847,6 +859,12 @@ export class StripeService {
       mode: 'subscription',
       ...(client.stripeCustomerId ? { customer: client.stripeCustomerId } : {}),
       line_items: [{ price: priceId, quantity: 1 }],
+      /* Les MÊMES paramètres de TVA qu'à l'inscription: le nouvel abonnement
+         remplace l'essai, ses factures doivent porter le même numéro. */
+      ...checkoutTaxParams({
+        existingCustomer: Boolean(client.stripeCustomerId),
+        taxEnabled: env.STRIPE_TAX_ENABLED,
+      }),
       // Même raison qu'à l'inscription: c'est CE passage en caisse qui
       // déclenche la conversion d'un essai en client payant.
       allow_promotion_codes: true,

@@ -1,4 +1,5 @@
 import { prisma } from '../config/database';
+import { outboundWebhookService } from './webhooks/outbound-webhook.service';
 import { logger } from '../config/logger';
 import { deleteBookingEvent } from './calendar-provider.service';
 import { realtimeContextService } from './voice/realtime-context.service';
@@ -155,6 +156,8 @@ export async function cancelBooking(clientId: string, bookingId: string): Promis
   if (booking.customerPhone) {
     await realtimeContextService.invalidateCaller(clientId, booking.customerPhone).catch(() => undefined);
   }
+
+  void outboundWebhookService.emitBooking(clientId, 'booking.cancelled', booking.id);
 
   return { ok: true, alreadyCancelled: false, ...common, calendarSync };
 }

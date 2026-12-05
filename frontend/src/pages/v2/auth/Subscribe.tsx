@@ -9,9 +9,10 @@ import { captureBillingPeriod, clearBillingPeriod, readBillingPeriod } from '../
 import type { BillingPeriod } from '../../../lib/billingPeriod';
 import { captureSignupPlan, clearSignupPlan, readSignupPlan } from '../../../lib/signupSelection';
 import { annualTotalEur, annualMonthlyEquivalentEur } from '../../../lib/pricing';
+import { PLAN_MINUTES, PLAN_MONTHLY_EUR, PLAN_TRIAL_MINUTES, TRIAL_DAYS, formatMinutes } from '../pricing-plans';
+import type { PlanId } from '../pricing-plans';
 import AuthShell, { AUTH_ALERT, AUTH_FIELD, AUTH_LABEL, AUTH_SELECT, AUTH_SUBMIT } from './AuthShell';
 import { formatEuro, formatNumber, pick } from '../../../lib/locale';
-import { PLAN_MINUTES, PLAN_MONTHLY_EUR } from '../pricing-plans';
 
 /* Chevron du sélecteur pilule (AuthShell). Ne intercepte pas les clics:
    tout le contrôle reste le <select> natif, accessible clavier. */
@@ -37,14 +38,18 @@ function SelectChevron() {
  * half-made customer behind.
  */
 
-/* Prices and minutes come from the one grid (pricing-plans.ts): a copy here
-   had drifted to the previous minute allowances. */
-const PLANS = [
-  { key: 'solo', name: 'Solo', price: PLAN_MONTHLY_EUR.solo, minutes: PLAN_MINUTES.solo },
-  { key: 'starter', name: 'Starter', price: PLAN_MONTHLY_EUR.starter, minutes: PLAN_MINUTES.starter },
-  { key: 'pro', name: 'Pro', price: PLAN_MONTHLY_EUR.pro, minutes: PLAN_MINUTES.pro, popular: true },
-  { key: 'enterprise', name: 'Enterprise', price: PLAN_MONTHLY_EUR.enterprise, minutes: PLAN_MINUTES.enterprise },
-];
+/* Prix et minutes lus dans `pricing-plans.ts`, jamais recopiés: cette liste
+   affichait encore 250 / 750 / 2 000 / 5 000 minutes après le passage à la
+   grille du 24/11/2026. */
+const PLAN_NAMES: Record<PlanId, string> = { solo: 'Solo', starter: 'Starter', pro: 'Pro', enterprise: 'Enterprise' };
+const PLANS = (['solo', 'starter', 'pro', 'enterprise'] as const).map((key) => ({
+  key,
+  name: PLAN_NAMES[key],
+  price: PLAN_MONTHLY_EUR[key],
+  minutes: PLAN_MINUTES[key],
+  trialMinutes: PLAN_TRIAL_MINUTES[key],
+  popular: key === 'pro',
+}));
 
 const INDUSTRIES: { key: string; fr: string; en: string; nl: string }[] = [
   { key: 'restaurant', fr: 'Restaurant', en: 'Restaurant', nl: 'Restaurant' },
@@ -59,7 +64,6 @@ const INDUSTRIES: { key: string; fr: string; en: string; nl: string }[] = [
   { key: 'other', fr: 'Autre', en: 'Other', nl: 'Andere' },
 ];
 
-const TRIAL_DAYS = 7;
 
 export default function Subscribe() {
   const navigate = useNavigate();
@@ -289,7 +293,7 @@ export default function Subscribe() {
             <span className={`mt-1 w-5 h-5 rounded-full border flex items-center justify-center flex-shrink-0 ${
               selectedPlan === plan.key ? 'border-q2-ink bg-q2-ink' : 'border-q2-plate'
             }`}>
-              {selectedPlan === plan.key && <Check size={12} className="text-white" />}
+              {selectedPlan === plan.key && <Check size={12} className="text-q2-canvas" />}
             </span>
 
             <span className="flex-1 min-w-0">
@@ -302,10 +306,14 @@ export default function Subscribe() {
                 )}
               </span>
               <span className="block text-sm text-q2-body mt-0.5 tabular-nums">
-                {formatNumber(plan.minutes, lang)} {tr('minutes incluses', 'minutes included', 'minuten inbegrepen')}
+                {tr(`${formatMinutes(plan.minutes, 'fr')} minutes incluses par mois`, `${formatMinutes(plan.minutes, 'en')} minutes included per month`, `${formatNumber(plan.minutes, 'nl')} minuten inbegrepen per maand`)}
               </span>
               <span className="block text-[11px] font-medium text-q2-graphite mt-1.5">
-                {tr(`${TRIAL_DAYS} jours d'essai`, `${TRIAL_DAYS}-day trial`, `${TRIAL_DAYS} dagen gratis proberen`)}
+                {tr(
+                  `${TRIAL_DAYS} jours d'essai, ${formatMinutes(plan.trialMinutes, 'fr')} minutes offertes`,
+                  `${TRIAL_DAYS}-day trial, ${formatMinutes(plan.trialMinutes, 'en')} minutes included`,
+                  `${TRIAL_DAYS} dagen proberen, ${formatNumber(plan.trialMinutes, 'nl')} minuten inbegrepen`,
+                )}
               </span>
             </span>
 

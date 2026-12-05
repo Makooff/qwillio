@@ -1,3 +1,4 @@
+import { phoneForms } from '../utils/phone-forms';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
@@ -271,8 +272,12 @@ class DataRetentionService {
     clientId: string,
     callerNumber: string,
   ): Promise<{ calls: number; memoryDeleted: boolean; optOutKept: boolean }> {
+    /* Le même numéro est stocké tantôt en chiffres, tantôt en E.164 avec
+       « + » (phone-forms). Un effacement qui n'en vise qu'une écriture
+       laisse l'autre en place, ce qui n'est pas un effacement. */
+    const forms = phoneForms(callerNumber);
     const calls = await prisma.clientCall.findMany({
-      where: { clientId, callerNumber },
+      where: { clientId, callerNumber: { in: forms } },
       select: { id: true, vapiCallId: true, recordingUrl: true },
     });
 
@@ -284,7 +289,7 @@ class DataRetentionService {
     }
 
     const updated = await prisma.clientCall.updateMany({
-      where: { clientId, callerNumber },
+      where: { clientId, callerNumber: { in: forms } },
       data: CLIENT_CALL_ERASURE,
     });
 
@@ -297,30 +302,34 @@ class DataRetentionService {
        tout le reste. Un numéro sur une liste d'opposition ne peut lui nuire:
        il ne sert qu'à ne pas l'appeler.
        Sans opposition, la ligne n'est QUE du personnel: elle disparaît. */
-    const blocked = await prisma.callerMemory.findUnique({
-      where: { clientId_callerNumber: { clientId, callerNumber } },
-      select: { isBlocked: true },
+    const memories = await prisma.callerMemory.findMany({
+      where: { clientId, callerNumber: { in: forms } },
+      select: { callerNumber: true, isBlocked: true },
     });
 
     let memoryDeleted = false;
     let optOutKept = false;
-    if (blocked?.isBlocked) {
-      await prisma.callerMemory.update({
-        where: { clientId_callerNumber: { clientId, callerNumber } },
-        data: {
-          knownName: null,
-          email: null,
-          profileSummary: null,
-          lastSummary: null,
-          lastOutcome: null,
-          facts: Prisma.DbNull,
-          preferences: [],
-        },
-      });
-      optOutKept = true;
-    } else {
-      const memory = await prisma.callerMemory.deleteMany({ where: { clientId, callerNumber } });
-      memoryDeleted = memory.count > 0;
+    for (const memory of memories) {
+      if (memory.isBlocked) {
+        await prisma.callerMemory.update({
+          where: { clientId_callerNumber: { clientId, callerNumber: memory.callerNumber } },
+          data: {
+            knownName: null,
+            email: null,
+            profileSummary: null,
+            lastSummary: null,
+            lastOutcome: null,
+            facts: Prisma.DbNull,
+            preferences: [],
+          },
+        });
+        optOutKept = true;
+      } else {
+        const deleted = await prisma.callerMemory.deleteMany({
+          where: { clientId, callerNumber: memory.callerNumber },
+        });
+        if (deleted.count > 0) memoryDeleted = true;
+      }
     }
 
     logger.info(

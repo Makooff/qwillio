@@ -1,28 +1,37 @@
 import { z } from 'zod';
 
+/**
+ * La règle d'un mot de passe NEUF (inscription, réinitialisation, changement,
+ * invitation acceptée). La connexion, elle, garde une règle lâche: les
+ * comptes créés sous l'ancienne règle (6 puis 8 caractères) doivent pouvoir
+ * continuer d'entrer. La longueur maximale borne le coût de bcrypt, qui ne lit
+ * de toute façon que les 72 premiers octets.
+ */
+export const NEW_PASSWORD_MIN = 10;
+export const NEW_PASSWORD_RULE_FR = `Le mot de passe doit contenir au moins ${NEW_PASSWORD_MIN} caractères.`;
+export const newPasswordSchema = z.string().min(NEW_PASSWORD_MIN, NEW_PASSWORD_RULE_FR).max(200);
+
 export const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z.string().min(1).max(200),
 });
 
 export const registerSchema = z.object({
   email: z.string().email(),
-  // New accounts require 8+ chars (login keeps min(6) so existing shorter
-  // passwords still authenticate).
-  password: z.string().min(8),
+  password: newPasswordSchema,
   name: z.string().min(2),
   // La langue du site au moment de l'inscription: devient celle de l'agent.
-  language: z.enum(['fr', 'en']).optional(),
+  language: z.enum(['fr', 'nl', 'en']).optional(),
 });
 
 export const forgotPasswordSchema = z.object({
   email: z.string().email(),
-  language: z.enum(['fr', 'en']).optional(),
+  language: z.enum(['fr', 'nl', 'en']).optional(),
 });
 
 export const resetPasswordSchema = z.object({
   token: z.string().min(20),
-  password: z.string().min(8),
+  password: newPasswordSchema,
 });
 
 export const prospectQuerySchema = z.object({

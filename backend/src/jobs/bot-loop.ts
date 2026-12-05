@@ -20,6 +20,7 @@ import { agentAccountingService } from '../services/agent-accounting.service';
 import { agentInventoryService } from '../services/agent-inventory.service';
 import { agentEmailService } from '../services/agent-email.service';
 import { crmSyncService } from '../services/crm-sync.service';
+import { outboundWebhookService } from '../services/webhooks/outbound-webhook.service';
 // ─── Prospecting Engine ───────────────────────────────────
 import { apifyScrapingService } from '../services/apify-scraping.service';
 import { outboundEngineService } from '../services/outbound-engine.service';
@@ -80,6 +81,7 @@ class BotLoop {
   private rescoreJob: cron.ScheduledTask | null = null;
   // ─── Additional operational cron jobs ─────────────────
   private crmSyncJob: cron.ScheduledTask | null = null;
+  private webhookDeliveryJob: cron.ScheduledTask | null = null;
   private forwardingVerificationJob: cron.ScheduledTask | null = null;
   private overageJob: cron.ScheduledTask | null = null;
   private quotaAlertJob: cron.ScheduledTask | null = null;
@@ -866,6 +868,20 @@ class BotLoop {
     // CRM SYNC — Every 15 minutes
     // Syncs active CRM integrations (placeholder per-provider logic)
     // ═══════════════════════════════════════════════════════════
+    // ═══════════════════════════════════════════════════════════
+    // WEBHOOKS SORTANTS, chaque minute
+    // Les essais échus (1 min, 10 min, 1 h, 6 h, 16 h après un échec). Le
+    // premier essai part à l'émission; ce battement ne porte que les reprises.
+    // ═══════════════════════════════════════════════════════════
+    this.webhookDeliveryJob = cron.schedule('* * * * *', () => jobGuard.run('webhook-delivery', async () => {
+      try {
+        const n = await outboundWebhookService.processDue();
+        if (n > 0) logger.debug(`[CRON] webhooks: ${n} essai(s)`);
+      } catch (error) {
+        logger.error('[CRON] webhooks error:', error);
+      }
+    }), { timezone: 'UTC' });
+
     this.crmSyncJob = cron.schedule('*/15 * * * *', () => jobGuard.run('crm-sync', async () => {
       logger.debug('[CRON] CRM sync running...');
       try {
@@ -1085,6 +1101,7 @@ class BotLoop {
     this.agentNoShowJob?.stop(); this.agentNoShowJob = null;
     // Additional operational
     this.crmSyncJob?.stop(); this.crmSyncJob = null;
+    this.webhookDeliveryJob?.stop(); this.webhookDeliveryJob = null;
     this.forwardingVerificationJob?.stop(); this.forwardingVerificationJob = null;
     this.overageJob?.stop(); this.overageJob = null;
     this.quotaAlertJob?.stop(); this.quotaAlertJob = null;
@@ -1193,6 +1210,7 @@ class BotLoop {
         rescoreProspects: cronState(this.rescoreJob),
         // Additional operational
         crmSync: cronState(this.crmSyncJob),
+        webhookDelivery: cronState(this.webhookDeliveryJob),
         forwardingVerification: cronState(this.forwardingVerificationJob),
         overageBilling: cronState(this.overageJob),
         quotaAlert: cronState(this.quotaAlertJob),

@@ -43,7 +43,6 @@ export default function Gdpr() {
       ? 'Vos droits RGPD chez Qwillio : accès, rectification, effacement, portabilité, et comment les exercer.'
       : 'Your GDPR data rights with Qwillio: access, rectification, erasure, portability and how to use them.',
     canonical: 'https://qwillio.com/gdpr',
-    noindex: true,
   });
 
   const sections: LegalSectionRef[] = useMemo(
@@ -53,7 +52,7 @@ export default function Gdpr() {
       { id: 'how-to-exercise', label: isFr ? 'Comment exercer' : 'How to exercise' },
       { id: 'response-time', label: isFr ? 'Délai de réponse' : 'Response time' },
       { id: 'data-categories', label: isFr ? 'Catégories de données' : 'Data categories' },
-      { id: 'cookies', label: isFr ? 'Cookies' : 'Cookies' },
+      { id: 'cookies', label: 'Cookies' },
       { id: 'legal-basis', label: isFr ? 'Base légale' : 'Legal basis' },
       { id: 'related', label: isFr ? 'Documents liés' : 'Related documents' },
     ],
@@ -339,11 +338,11 @@ export default function Gdpr() {
         />
       </LegalSection>
 
-      <LegalSection id="cookies" title={isFr ? 'Cookies' : 'Cookies'}>
+      <LegalSection id="cookies" title='Cookies'>
         <LegalP>
           {isFr
-            ? "Qwillio utilise uniquement des cookies essentiels nécessaires au fonctionnement du service. Nous n'utilisons aucun cookie de suivi, d'analyse ou publicitaire. Aucun bandeau de cookies n'est nécessaire car nous ne collectons que des cookies strictement nécessaires."
-            : 'Qwillio uses only essential cookies necessary for the service to function. We do not use any tracking, analytics, or advertising cookies. No cookie banner is needed because we only use strictly necessary cookies.'}
+            ? "Qwillio n'utilise aucun cookie publicitaire ni de mesure d'audience. Deux éléments demandent votre accord, recueilli par le bandeau du site : le code de parrainage d'un lien partenaire, gardé 90 jours, et le rejeu de session de Sentry en cas d'erreur. Le détail est dans la politique de confidentialité, section Cookies."
+            : 'Qwillio uses no advertising or audience-measurement cookies. Two items require your consent, collected by the site banner: the referral code from a partner link, kept for 90 days, and Sentry session replay when an error occurs. Details are in the privacy policy, Cookies section.'}
         </LegalP>
       </LegalSection>
 

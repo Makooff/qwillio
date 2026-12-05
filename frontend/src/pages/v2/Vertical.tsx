@@ -120,9 +120,9 @@ const SECTORS: Record<string, Sector> = {
     headlineFr: 'La réceptionniste IA qui reprogramme vos no-shows en direct',
     headlineEn: 'The AI receptionist that rebooks no-shows on the spot',
     painFr:
-      'Votre secrétaire est débordée à 12 h 30 pile. 30 % des appels raccrochent avant qu\'elle décroche. Chaque no-show non reprogrammé, c\'est 85 € de perte.',
+      'À 12 h 30, votre secrétaire est déjà en ligne avec un patient. Les appels suivants sonnent dans le vide, et un patient qui annule sans être reprogrammé laisse un fauteuil vide.',
     painEn:
-      "Your receptionist is overwhelmed at 12:30 sharp. 30% of callers hang up before she picks up. Every no-show that isn't rebooked costs €85.",
+      "At 12:30 your receptionist is already on the line with a patient. The next calls ring out, and a patient who cancels without being rebooked leaves a chair empty.",
     scenarioFr:
       "Un patient annule mardi à 15 h. Qwillio note l'annulation, propose deux créneaux alternatifs, reprogramme, envoie la confirmation par SMS si le canal est activé et libère le créneau pour le prochain appelant.",
     scenarioEn:
@@ -131,8 +131,8 @@ const SECTORS: Record<string, Sector> = {
       {
         titleFr: 'Anti no-show',
         titleEn: 'Anti no-show',
-        bodyFr: "Rappelle 24 h avant, reprogramme en 60 s si le patient annule.",
-        bodyEn: 'Reminds 24h before, rebooks in 60 seconds if the patient cancels.',
+        bodyFr: "Rappelle la veille du rendez-vous et propose un autre créneau quand le patient annule.",
+        bodyEn: 'Sends a reminder the day before and offers another slot when the patient cancels.',
       },
       {
         titleFr: 'Bilingue français / anglais',
@@ -143,8 +143,8 @@ const SECTORS: Record<string, Sector> = {
       {
         titleFr: 'Fiches patients',
         titleEn: 'Patient records',
-        bodyFr: "Transmet la fiche complète à votre logiciel de gestion via webhook (Zapier, Make, n8n), la fiche patient reste aussi disponible dans votre portail.",
-        bodyEn: 'Sends the full record to your practice software over a webhook (Zapier, Make, n8n) — the patient record also stays available in your portal.',
+        bodyFr: "Transmet la fiche complète à votre logiciel de gestion via webhook (Zapier, Make, n8n). La fiche patient reste aussi disponible dans votre portail.",
+        bodyEn: 'Sends the full record to your practice software over a webhook (Zapier, Make, n8n). The patient record also stays available in your portal.',
       },
     ],
     plan: 'starter',
@@ -156,9 +156,9 @@ const SECTORS: Record<string, Sector> = {
     headlineFr: 'La réceptionniste IA qui qualifie vos dossiers avant votre secrétaire',
     headlineEn: 'The AI receptionist that qualifies files before your assistant',
     painFr:
-      "30 % de vos prospects vente-achat sont mal qualifiés au premier appel. Ils passent chez le confrère. Chaque dossier perdu, c'est 3 500 € d'honoraires évaporés.",
+      "Un prospect vente-achat appelle pendant que vous êtes en signature. Personne ne prend le temps de qualifier son dossier, et il appelle l'étude d'à côté.",
     painEn:
-      "30% of your sale-purchase prospects are poorly qualified on the first call. They go to a competitor. Each lost file is €3,500 in fees evaporated.",
+      "A sale-purchase prospect calls while you are at a signing. Nobody takes the time to qualify the file, and they call the office next door.",
     scenarioFr:
       "Un prospect appelle pour vendre une maison. Qwillio qualifie : compromis signé ou non, prix, acheteur, urgence. Pose le RDV. Envoie un email récap au notaire avant qu'il n'ouvre le dossier.",
     scenarioEn:
@@ -228,9 +228,9 @@ const SECTORS: Record<string, Sector> = {
     headlineFr: 'La réceptionniste IA qui remplit votre agenda pendant vos séances',
     headlineEn: 'The AI receptionist that fills your calendar during your sessions',
     painFr:
-      "En séance, vous ne pouvez pas décrocher. Chaque patient qui tombe sur la messagerie et raccroche, c'est un créneau vide et 40 € de perdu. Sur un mois, ça chiffre vite.",
+      "En séance, vous ne pouvez pas décrocher. Chaque patient qui tombe sur la messagerie et raccroche, c'est un créneau qui reste vide et une séance qui ne sera pas facturée.",
     painEn:
-      'During a session you cannot pick up. Every patient who hits voicemail and hangs up is an empty slot and €40 gone. Over a month it adds up fast.',
+      'During a session you cannot pick up. Every patient who hits voicemail and hangs up is a slot that stays empty and a session that will not be billed.',
     scenarioFr:
       "Un patient appelle pour une séance de rééducation. Qwillio propose deux créneaux, réserve, envoie un rappel la veille (SMS si le canal est activé, sinon par email) et libère automatiquement le créneau si le patient annule.",
     scenarioEn:

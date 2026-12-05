@@ -5,6 +5,7 @@ import { resend } from '../config/resend';
 import { env } from '../config/env';
 import { stripe } from '../config/stripe';
 import { tenantWhere, type TenantScope } from './tenant-scope';
+import { formatEur } from '../utils/money';
 
 // ═══════════════════════════════════════════════════════════
 // Types
@@ -64,7 +65,9 @@ export class AgentPaymentsService {
           amount: new Prisma.Decimal(data.amount),
           taxAmount: new Prisma.Decimal(taxAmount),
           totalAmount: new Prisma.Decimal(totalAmount),
-          currency: data.currency ?? 'USD',
+          /* EUR par défaut: le marché servi est la Belgique, et une facture
+             émise en dollars par défaut serait fausse pour tous les clients. */
+          currency: data.currency ?? 'EUR',
           status: 'draft',
           dueDate: data.dueDate,
           lineItems: data.lineItems as unknown as Prisma.InputJsonValue,
@@ -398,7 +401,7 @@ export class AgentPaymentsService {
     const client = await prisma.client.findUnique({ where: { id: clientId } });
     if (!client) return;
 
-    const message = `Hi ${booking.customerName}! Thank you for booking with ${client.businessName}. ${booking.amount ? `A deposit of $${booking.amount} is required to confirm.` : 'Please confirm your appointment.'} Reply CONFIRM or call us at ${client.contactPhone || 'our office'}.`;
+    const message = `Hi ${booking.customerName}! Thank you for booking with ${client.businessName}. ${booking.amount ? `A deposit of ${formatEur(booking.amount)} is required to confirm.` : 'Please confirm your appointment.'} Reply CONFIRM or call us at ${client.contactPhone || 'our office'}.`;
 
     try {
       const { smsService } = await import('./sms.service');
@@ -413,41 +416,30 @@ export class AgentPaymentsService {
   // PROCESS NO-SHOWS
   // ═══════════════════════════════════════════
 
-  async processNoShows() {
-    // Find bookings that are past due and not completed
-    const cutoff = new Date(Date.now() - 30 * 60 * 1000); // 30 min past booking time
-    const noShows = await prisma.clientBooking.findMany({
-      where: {
-        bookingDate: { lt: cutoff },
-        status: 'confirmed',
-      },
-      include: { client: true },
-    });
-
-    for (const booking of noShows) {
-      await prisma.clientBooking.update({
-        where: { id: booking.id },
-        data: { status: 'no_show' },
-      });
-
-      // If client has Stripe, create a no-show fee
-      if (booking.client.stripeCustomerId) {
-        try {
-          const noShowFee = 50; // $50 default no-show fee
-          await stripe.invoiceItems.create({
-            customer: booking.client.stripeCustomerId,
-            amount: noShowFee * 100,
-            currency: 'usd',
-            description: `No-show fee — ${booking.customerName} on ${booking.bookingDate.toISOString().split('T')[0]}`,
-          });
-          logger.info(`No-show fee charged for ${booking.customerName} at ${booking.client.businessName}`);
-        } catch (err) {
-          logger.warn(`Failed to charge no-show fee for booking ${booking.id}:`, err);
-        }
-      }
-    }
-
-    return noShows.length;
+  /**
+   * NE FAIT PLUS RIEN, et c'est le correctif.
+   *
+   * Cette tâche (cron horaire `agent-no-show`) faisait deux choses fausses:
+   *  1. Elle passait en `no_show` tout rendez-vous `confirmed` dont
+   *     `bookingDate` avait plus de 30 min. Or `bookingDate` porte le JOUR, posé
+   *     à midi UTC, l'heure vivant à part (`bookingTime`): chaque rendez-vous de
+   *     l'après-midi était déclaré manqué vers 12 h 30, avant d'avoir eu lieu,
+   *     et la relance soignée de `bookingReminderService.processNoShowFollowUps`
+   *     (qui reconstruit l'instant réel dans le fuseau du commerce) ne trouvait
+   *     plus rien à traiter.
+   *  2. Elle créait un `invoiceItem` de 50 $ sur `client.stripeCustomerId`,
+   *     c'est-à-dire sur l'abonnement QWILLIO du commerce: Stripe l'ajoutait à
+   *     sa prochaine facture. Le commerce payait donc à Qwillio 50 $ par
+   *     patient absent, en dollars, sans l'avoir jamais demandé. Des frais
+   *     d'absence appartiennent au compte Stripe du commerce et à SON client,
+   *     jamais au nôtre.
+   *
+   * Le constat d'absence est porté par `processNoShowFollowUps`. Aucune
+   * facturation d'absence n'existe tant qu'un compte Stripe du commerce
+   * (Connect) n'est pas branché.
+   */
+  async processNoShows(): Promise<number> {
+    return 0;
   }
 
   // ═══════════════════════════════════════════
@@ -497,9 +489,11 @@ export class AgentPaymentsService {
   }
 
   private formatCurrency(amount: number, currency: string): string {
-    return new Intl.NumberFormat('en-US', {
+    /* `fr-BE`: virgule décimale et symbole après le nombre, la convention du
+       marché servi, quelle que soit la devise de la facture. */
+    return new Intl.NumberFormat('fr-BE', {
       style: 'currency',
-      currency,
+      currency: currency || 'EUR',
     }).format(amount);
   }
 

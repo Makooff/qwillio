@@ -219,8 +219,8 @@ const ENDED_REASONS: Array<[RegExp, string, string]> = [
     "Le modèle vocal a refusé l'appel.",
     'The voice model refused the call.'],
   [/assistant[-_ ]?(not[-_ ]?valid|request)/i,
-    "La configuration de l'agent a été refusée par Vapi.",
-    'The agent configuration was rejected by Vapi.'],
+    "La configuration de l'agent a été refusée par notre fournisseur vocal. C'est chez nous, pas chez vous.",
+    'The agent configuration was rejected by our voice provider. That is on our side, not yours.'],
   [/microphone/i,
     "Le micro n'a pas été autorisé.",
     'The microphone was not allowed.'],
@@ -541,8 +541,8 @@ export default function VapiLiveCall({
       ? "L'essai en direct est momentanément indisponible. Réessayez dans un moment."
       : 'The live trial is temporarily unavailable. Please try again shortly.')
     : (isFr
-      ? 'Appel impossible : le crédit Vapi est épuisé. Rechargez le solde du compte Vapi.'
-      : 'Call unavailable: the Vapi credit is exhausted. Top up the Vapi account balance.');
+      ? "Appel impossible : le crédit de notre fournisseur vocal est épuisé. C'est chez nous, pas chez vous, réessayez un peu plus tard."
+      : 'Call unavailable: our voice provider ran out of credit. That is on our side, not yours, please try again later.');
 
   /**
    * The dial config, fetched on mount rather than on press.

@@ -33,8 +33,8 @@ export default function ResetPassword() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (password.length < 8) {
-      setError(tr('Le mot de passe doit contenir au moins 8 caractères.', 'The password must be at least 8 characters long.', 'Het wachtwoord moet minstens 8 tekens bevatten.'));
+    if (password.length < 10) {
+      setError(tr('Le mot de passe doit contenir au moins 10 caractères.', 'The password must be at least 10 characters long.', 'Het wachtwoord moet minstens 10 tekens bevatten.'));
       return;
     }
     if (password !== confirm) {
@@ -83,7 +83,7 @@ export default function ResetPassword() {
   return (
     <AuthShell
       title={tr('Nouveau mot de passe', 'New password', 'Nieuw wachtwoord')}
-      subtitle={tr('Choisissez un nouveau mot de passe (8 caractères minimum).', 'Choose a new password (at least 8 characters).', 'Kies een nieuw wachtwoord (minstens 8 tekens).')}
+      subtitle={tr('Choisissez un nouveau mot de passe (10 caractères minimum).', 'Choose a new password (at least 10 characters).', 'Kies een nieuw wachtwoord (minstens 10 tekens).')}
       footer={
         <Link to="/login" className={AUTH_LINK}>
           {tr('Retour à la connexion', 'Back to log in', 'Terug naar inloggen')}

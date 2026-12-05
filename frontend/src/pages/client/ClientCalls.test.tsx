@@ -40,6 +40,7 @@ function release(key: string, data: unknown) {
 }
 
 vi.mock('../../services/liveData', () => ({
+  invalidateLive: vi.fn(),
   fetchLive: vi.fn((key: string, opts?: { force?: boolean }) => {
     if (!opts?.force && cache.has(key)) return Promise.resolve(cache.get(key));
     if (cache.has(key)) return Promise.resolve(cache.get(key));
@@ -275,5 +276,29 @@ describe('ClientCalls — rafraîchissement live', () => {
     // Rien d'écrit: le filtre affiché tient.
     expect(screen.getAllByText('Négatif filtré').length).toBeGreaterThan(0);
     expect(screen.queryAllByText('Réponse périmée')).toHaveLength(0);
+  });
+});
+
+describe('ClientCalls, recherche serveur', () => {
+  it('la recherche part au serveur (`q`) au lieu de filtrer la page chargée', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      cache.set(LISTE_PAGE_1, { data: [appel({ id: 'c-page', callerName: 'Sur la page' })], pagination: PAGINATION_1 });
+      const CLE_RECHERCHE = '/my-dashboard/calls?page=1&limit=20&q=Dupont';
+      cache.set(CLE_RECHERCHE, { data: [appel({ id: 'c-old', callerName: 'Jean Dupont' })], pagination: PAGINATION_1 });
+
+      render(<MemoryRouter><ClientCalls /></MemoryRouter>);
+      await flush();
+      expect(screen.getAllByText('Sur la page').length).toBeGreaterThan(0);
+
+      fireEvent.change(screen.getByLabelText('Rechercher dans les appels'), { target: { value: 'Dupont' } });
+      await act(async () => { vi.advanceTimersByTime(400); });
+      await flush();
+
+      expect(fastSubscribed.has(CLE_RECHERCHE)).toBe(true);
+      expect(screen.getAllByText('Jean Dupont').length).toBeGreaterThan(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

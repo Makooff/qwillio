@@ -1,3 +1,4 @@
+import { emailLocale } from '../utils/client-locale';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { emailService } from './email.service';
@@ -160,6 +161,7 @@ export class BookingReminderService {
                 serviceType: booking.serviceType || 'Appointment',
                 specialRequests: booking.specialRequests || null,
                 businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || '',
+                lang: emailLocale(booking.client),
               });
             } catch (error) {
               await prisma.clientBooking
@@ -186,6 +188,7 @@ export class BookingReminderService {
                 bookingTime: booking.bookingTime || null,
                 serviceType: booking.serviceType || null,
                 clientId: booking.client.id,
+                lang: emailLocale(booking.client),
               });
             } catch (error) {
               logger.error(`[REMINDERS] SMS refusé pour ${booking.id}: ${(error as Error).message}`);
@@ -312,6 +315,7 @@ export class BookingReminderService {
               businessName: booking.client.businessName,
               originalDate: booking.bookingDate,
               businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || '',
+              lang: emailLocale(booking.client),
             });
           } catch (error) {
             logger.error(`[NO-SHOW] ${booking.id} marqué absent, mail de relance non parti: ${(error as Error).message}`);
@@ -333,6 +337,7 @@ export class BookingReminderService {
               bookingTime: booking.bookingTime || null,
               serviceType: booking.serviceType || null,
               businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || null,
+              lang: emailLocale(booking.client),
               clientId: booking.client.id,
             });
             if (!sent) {

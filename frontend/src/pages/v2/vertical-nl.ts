@@ -46,19 +46,19 @@ export const SECTORS_NL: Record<string, SectorNl> = {
     metierPlural: 'tandartsen',
     metier: 'tandartsen',
     headline: 'De AI-receptionist die uw no-shows meteen herplant',
-    pain: 'Uw secretariaat heeft het om half een op zijn drukst. 30 % van de bellers haakt in voor er iemand opneemt. Elke no-show die niet herpland wordt, is 85 € verlies.',
+    pain: 'Om half een is uw secretariaat al in gesprek met een patiënt. De volgende oproepen gaan over zonder dat iemand opneemt, en een patiënt die annuleert zonder herplanning laat een lege stoel achter.',
     scenario: 'Een patiënt annuleert dinsdag om 15 uur. Qwillio noteert de annulering, stelt twee andere momenten voor, herplant de afspraak, stuurt de bevestiging per sms als dat kanaal is ingeschakeld en geeft het tijdslot vrij voor de volgende beller.',
     wins: [
-      { title: 'Minder no-shows', body: 'Herinnert 24 uur vooraf en herplant binnen 60 seconden als de patiënt annuleert.' },
+      { title: 'Minder no-shows', body: 'Herinnert de dag voor de afspraak en stelt een ander moment voor als de patiënt annuleert.' },
       { title: 'Tweetalig Frans / Engels', body: 'Wisselt van taal midden in het gesprek, zonder manueel door te verbinden.' },
-      { title: 'Patiëntenfiches', body: 'Stuurt de volledige fiche via een webhook (Zapier, Make, n8n) naar uw praktijksoftware; de patiëntenfiche blijft ook beschikbaar in uw portaal.' },
+      { title: 'Patiëntenfiches', body: 'Stuurt de volledige fiche via een webhook (Zapier, Make, n8n) naar uw praktijksoftware. De patiëntenfiche blijft ook beschikbaar in uw portaal.' },
     ],
   },
   notaire: {
     metierPlural: 'notarissen',
     metier: 'notarissen',
     headline: 'De AI-receptionist die uw dossiers voorbereidt voor uw secretariaat',
-    pain: '30 % van uw prospecten voor een aan- of verkoop wordt bij de eerste oproep slecht ingeschat. Ze gaan naar een confrater. Elk verloren dossier is 3 500 € erelonen die verdwijnen.',
+    pain: 'Een prospect voor een aan- of verkoop belt terwijl u een akte laat ondertekenen. Niemand neemt de tijd om het dossier in te schatten, en hij belt het kantoor ernaast.',
     scenario: 'Een prospect belt om een huis te verkopen. Qwillio peilt: compromis getekend of niet, prijs, koper, dringendheid. Zet de afspraak vast. Stuurt de notaris een samenvatting per e-mail voor hij het dossier opent.',
     wins: [
       { title: 'Voorafgaande inschatting', body: 'Soort dossier, bedrag, dringendheid en context per e-mail, nog voor de afspraak.' },
@@ -82,7 +82,7 @@ export const SECTORS_NL: Record<string, SectorNl> = {
     metierPlural: 'kinesisten',
     metier: 'kinesisten',
     headline: 'De AI-receptionist die uw agenda vult tijdens uw sessies',
-    pain: 'Tijdens een sessie kunt u niet opnemen. Elke patiënt die op de voicemail terechtkomt en inhaakt, is een leeg tijdslot en 40 € verlies. Op een maand loopt dat snel op.',
+    pain: 'Tijdens een sessie kunt u niet opnemen. Elke patiënt die op de voicemail terechtkomt en inhaakt, is een tijdslot dat leeg blijft en een sessie die niet gefactureerd wordt.',
     scenario: 'Een patiënt belt voor een revalidatiesessie. Qwillio stelt twee momenten voor, boekt, stuurt de dag voordien een herinnering (per sms als dat kanaal is ingeschakeld, anders per e-mail) en geeft het tijdslot automatisch vrij als de patiënt annuleert.',
     wins: [
       { title: 'Volle agenda', body: 'Neemt afspraken aan tijdens uw sessies, rechtstreeks gesynchroniseerd met uw agenda.' },

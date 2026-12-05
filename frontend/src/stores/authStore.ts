@@ -3,16 +3,23 @@ import api from '../services/api';
 import { User } from '../types';
 import { useLang } from './langStore';
 
+export type LoginOutcome = { mfaRequired: false } | { mfaRequired: true; mfaToken: string };
+
 interface AuthState {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  /* Avec la double authentification, le mot de passe seul ne connecte pas:
+     le serveur rend un jeton d'étape, et la page demande le code. */
+  login: (email: string, password: string) => Promise<LoginOutcome>;
+  completeMfa: (mfaToken: string, code: string) => Promise<{ recoveryCodesLeft?: number }>;
+  /** Une session obtenue ailleurs (invitation acceptée avec un compte neuf). */
+  setSession: (token: string, user: User) => void;
   /* Renvoie si l'email de confirmation est réellement parti. L'échec d'envoi
      était avalé côté serveur, et l'inscrit attendait un message qui ne
      viendrait jamais: l'écran d'activation doit pouvoir le dire. */
   register: (email: string, password: string, name: string) => Promise<{ confirmationEmailSent: boolean }>;
-  googleLogin: (token: string, type?: 'credential' | 'token' | 'code') => Promise<void>;
+  googleLogin: (token: string, type?: 'credential' | 'token' | 'code') => Promise<LoginOutcome>;
   logout: () => void;
   checkAuth: () => Promise<void>;
 }
@@ -40,6 +47,19 @@ async function postAuthWithWakeRetry(url: string, body: unknown) {
   throw lastErr;
 }
 
+/* Un changement de mot de passe coupe TOUTES les sessions, celle-ci
+   comprise, et le serveur rend alors un jeton neuf (`sessionToken`) pour la
+   session qui a fait le geste. Repris ici, pour toute page qui change le mot
+   de passe, sans que chacune ait à le savoir. */
+api.interceptors?.response.use((response) => {
+  const fresh = (response?.data as { sessionToken?: unknown } | undefined)?.sessionToken;
+  if (typeof fresh === 'string' && fresh.length > 20) {
+    localStorage.setItem('token', fresh);
+    useAuthStore.setState({ token: fresh });
+  }
+  return response;
+});
+
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: localStorage.getItem('token'),
@@ -47,8 +67,22 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   login: async (email: string, password: string) => {
     const { data } = await postAuthWithWakeRetry('/auth/login', { email, password });
+    if (data?.mfaRequired && typeof data.mfaToken === 'string') return { mfaRequired: true, mfaToken: data.mfaToken };
     localStorage.setItem('token', data.token);
     set({ user: data.user, token: data.token, isLoading: false });
+    return { mfaRequired: false };
+  },
+
+  completeMfa: async (mfaToken: string, code: string) => {
+    const { data } = await api.post('/auth/login/mfa', { mfaToken, code });
+    localStorage.setItem('token', data.token);
+    set({ user: data.user, token: data.token, isLoading: false });
+    return { recoveryCodesLeft: typeof data.recoveryCodesLeft === 'number' ? data.recoveryCodesLeft : undefined };
+  },
+
+  setSession: (token: string, user: User) => {
+    localStorage.setItem('token', token);
+    set({ user, token, isLoading: false });
   },
 
   register: async (email: string, password: string, name: string) => {
@@ -76,8 +110,10 @@ export const useAuthStore = create<AuthState>((set) => ({
         : type === 'token' ? { access_token: token } : { credential: token }),
     };
     const { data } = await postAuthWithWakeRetry('/auth/google', body);
+    if (data?.mfaRequired && typeof data.mfaToken === 'string') return { mfaRequired: true, mfaToken: data.mfaToken };
     localStorage.setItem('token', data.token);
     set({ user: data.user, token: data.token, isLoading: false });
+    return { mfaRequired: false };
   },
 
   logout: () => {

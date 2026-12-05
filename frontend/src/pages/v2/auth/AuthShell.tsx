@@ -8,6 +8,7 @@ import { useLang } from '../../../stores/langStore';
 import { useTr } from '../../../hooks/useTr';
 import { localizedPath } from '../../../lib/locale-routing';
 import NavV2 from '../../../components/v2/NavV2';
+import CookieConsent from '../../../components/v2/CookieConsent';
 import RevealV2 from '../../../components/v2/RevealV2';
 
 /* Accès clients V2 « Papier & Signal », registre CLAIR (DA/v2-direction.md).
@@ -69,9 +70,12 @@ interface GoogleProps {
   mode: 'login' | 'register';
   disabled?: boolean;
   onError: (msg: string) => void;
+  /* Compte protégé par la double authentification: Google prouve l'adresse,
+     pas le second facteur. La page de connexion demande alors le code. */
+  onMfaRequired?: (mfaToken: string) => void;
 }
 
-function GoogleButton({ mode, disabled, onError }: GoogleProps) {
+function GoogleButton({ mode, disabled, onError, onMfaRequired }: GoogleProps) {
   const { googleLogin } = useAuthStore();
   const navigate = useNavigate();
   const tr = useTr();
@@ -82,7 +86,12 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
       onError('');
       setLoading(true);
       try {
-        await googleLogin(tokenResponse.code, 'code');
+        const outcome = await googleLogin(tokenResponse.code, 'code');
+        if (outcome.mfaRequired) {
+          if (onMfaRequired) onMfaRequired(outcome.mfaToken);
+          else onError('Ce compte est protégé par la double authentification. Connectez-vous depuis la page de connexion.');
+          return;
+        }
         const { user } = useAuthStore.getState();
         navigate(user?.role === 'admin' ? '/admin' : (user?.onboardingCompleted ? '/dashboard' : '/onboard'));
       } catch (err: any) {
@@ -179,6 +188,7 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
        cinq colonnes de liens invite à partir ailleurs. */
     <div className="min-h-dvh bg-q2-canvas font-outfit text-q2-ink flex flex-col">
       <NavV2 />
+      <CookieConsent />
 
       <main className="flex-1 flex flex-col items-center justify-start sm:justify-center px-6 pb-16 pt-20 sm:pt-24">
         <div className={`w-full ${wide ? 'max-w-[560px]' : 'max-w-[400px]'}`}>

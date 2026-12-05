@@ -31,3 +31,28 @@ export const PLAN_OVERAGE_EUR = { solo: 0.29, starter: 0.25, pro: 0.22, enterpri
 export function effectivePerMinute(monthlyPrice: number, minutes: number): number {
   return Math.round((monthlyPrice / minutes) * 100) / 100;
 }
+
+/**
+ * Les minutes offertes pendant l'essai de 7 jours, par palier.
+ *
+ * Recopie de `trialMinutes` dans `backend/src/config/plans.ts` (le front ne
+ * peut pas importer le back). C'est ce que le courriel de bienvenue annonce:
+ * la page d'inscription doit dire le même chiffre. `pricing-plans.test.ts`
+ * relit le fichier du backend et tombe si les deux divergent.
+ */
+export const PLAN_TRIAL_MINUTES = { solo: 60, starter: 120, pro: 250, enterprise: 500 } as const;
+
+export const TRIAL_DAYS = 7;
+
+export type PlanId = keyof typeof PLAN_MONTHLY_EUR;
+
+/**
+ * Un nombre de minutes écrit pour un humain: « 1 400 » en français et en
+ * néerlandais (espace insécable), « 1,400 » en anglais. Une seule fonction pour
+ * que la page tarifs et l'inscription n'écrivent jamais le même nombre de deux
+ * façons.
+ */
+export function formatMinutes(n: number, lang: string): string {
+  if (lang === 'en') return n.toLocaleString('en-US');
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}

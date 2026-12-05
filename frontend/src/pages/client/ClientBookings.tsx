@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Calendar, ChevronLeft, ChevronRight, List, X, Phone, Users, ArrowUpRight, Clock, Search } from '../../components/icons';
+import { Calendar, ChevronLeft, ChevronRight, List, X, Phone, Users, ArrowUpRight, Clock, Search, Download } from '../../components/icons';
+import { downloadServerCsv } from '../../utils/download-csv';
 import api from '../../services/api';
 import { invalidateLive } from '../../services/liveData';
 import ConfirmDialog from '../../components/client-dashboard/ConfirmDialog';
@@ -86,6 +87,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
   /** `null` = pas de recherche en cours; un tableau = les résultats servis. */
   const [results, setResults] = useState<Booking[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const range = useMemo(() => monthRange(month), [month]);
   const term = query.trim();
@@ -185,6 +187,22 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     return inMonthToday ? keys.filter(k => k >= todayIso) : keys;
   }, [byDay, selectedDay, todayIso, range]);
 
+  const handleExport = async () => {
+    setExporting(true);
+    setProblem(null);
+    try {
+      await downloadServerCsv(
+        '/my-dashboard/bookings/export.csv',
+        searchMode ? { q: term } : { from: range.from, to: range.to },
+        'qwillio-rendez-vous.csv',
+      );
+    } catch {
+      setProblem("L'export n'a pas pu être préparé. Réessayez dans un instant.");
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const openContext = async (b: Booking) => {
     if (expanded === b.id) { setExpanded(null); return; }
     setExpanded(b.id);
@@ -262,7 +280,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
           aria-expanded={open}
           className="flex w-full items-start gap-4 px-4 py-3.5 text-left active:scale-[0.99]"
         >
-          <span className="w-12 shrink-0 pt-0.5 text-[15px] font-semibold tabular-nums text-[#F5F5F7]">{b.bookingTime ?? '—'}</span>
+          <span className="w-12 shrink-0 pt-0.5 text-[15px] font-semibold tabular-nums text-[#F5F5F7]">{b.bookingTime ?? <span className="text-[11px] font-normal text-[#A1A1A8]">Sans heure</span>}</span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[14px] font-medium text-[#F5F5F7]">{b.customerName}</span>
             <span className="block truncate text-[12px] text-[#A1A1A8]">
@@ -407,8 +425,24 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: EASE }}
       >
-        <h1 className="text-[22px] font-medium tracking-tight text-white/90">Rendez-vous</h1>
-        <p className="mt-1 text-[12.5px] text-white/50" aria-live="polite">{subtitle}</p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-[22px] font-medium tracking-tight text-white/90">Rendez-vous</h1>
+            <p className="mt-1 text-[12.5px] text-white/50" aria-live="polite">{subtitle}</p>
+          </div>
+          {/* L'export suit ce que la page montre: la recherche quand elle est
+              posée, sinon le mois affiché. Produit par le serveur. */}
+          <button
+            type="button"
+            onClick={() => { void handleExport(); }}
+            disabled={exporting}
+            aria-label="Exporter les rendez-vous en CSV"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/[0.06] px-4 text-[12.5px] text-white hover:bg-white/[0.1] active:scale-[0.97] transition-colors disabled:opacity-40"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exporting ? 'Préparation…' : 'Exporter CSV'}
+          </button>
+        </div>
       </motion.header>
 
       {/* Tout sur UNE ligne, et cette ligne fait la largeur de l'agenda: le

@@ -1,14 +1,21 @@
 import { parseHumanFirst } from '../utils/human-first';
 import { Request, Response } from 'express';
-import { clientLocale } from '../utils/client-locale';
+import { clientLocale, asEmailLang } from '../utils/client-locale';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { clientDashboardService, phoneForms } from '../services/client-dashboard.service';
+import { clientDashboardService, phoneForms, type ClientCallFilters } from '../services/client-dashboard.service';
+import { callsCsv, leadsCsv, bookingsCsv } from '../services/portal-csv';
+import { csvFilename } from '../utils/csv-export';
+import { newPasswordSchema, NEW_PASSWORD_RULE_FR } from '../utils/validators';
+import { signAccessToken } from '../utils/auth-tokens';
+import { forgetTokenVersion } from '../services/session-version';
+import { auditLog } from '../services/audit-log.service';
 import { LEAD_STATUSES } from '../services/lead-identity';
 import { googleCalendarService } from '../services/google-calendar.service';
 import { outlookCalendarService } from '../services/outlook-calendar.service';
 import { prisma } from '../config/database';
+import { runAsSystem } from '../config/tenant-rls';
 import { cancelBooking } from '../services/booking-cancel';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
@@ -30,7 +37,7 @@ import { voiceModeFor } from '../services/voice/voice-tiers';
 import { lowestPlanFor, superagentAllowed } from '../config/plan-features';
 import { PLANS } from '../config/plans';
 import { readTierId } from '../services/voice/voice-tiers';
-import { businessTimezone, zonedInstant, ymdOf } from '../utils/zoned-time';
+import { businessTimezone, zonedInstant, ymdOf, isValidTimeZone } from '../utils/zoned-time';
 
 /**
  * Rebâtir l'assistant DISTANT après un changement d'intégration.
@@ -107,6 +114,60 @@ const GCAL_STATE_PREFIX = 'qwillio-gcal.';
    la MÊME page du portail, et sans marqueur propre le code Outlook serait
    présenté au contrôleur Google — qui le refuserait, ou pire, l'accepterait. */
 const OUTLOOK_STATE_PREFIX = 'qwillio-outlook.';
+
+
+/**
+ * Les filtres de la page Appels, lus une fois pour la liste ET pour l'export:
+ * deux lectures écrites à la main finiraient par ne plus filtrer pareil, et
+ * le fichier ne contiendrait plus ce que l'écran montre.
+ */
+function callFiltersFrom(query: Record<string, unknown>): ClientCallFilters {
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const date = (v: unknown) => {
+    const t = str(v);
+    if (!t) return undefined;
+    const d = new Date(t);
+    return Number.isNaN(d.getTime()) ? undefined : d;
+  };
+  return {
+    status: str(query.status),
+    sentiment: str(query.sentiment),
+    isLead: query.isLead === 'true' ? true : query.isLead === 'false' ? false : undefined,
+    isSpam: query.isSpam === 'true' ? true : undefined,
+    startDate: date(query.startDate),
+    endDate: date(query.endDate),
+    phone: str(query.phone),
+    q: str(query.q),
+  };
+}
+
+/** `upcoming`, `from`/`to` (YYYY-MM-DD, le mois du calendrier) et `q`, pour la liste et l'export. */
+function bookingQueryFrom(query: Record<string, unknown>): { upcoming: boolean; range?: { from: Date; to: Date }; q?: string } {
+  const upcoming = query.upcoming !== 'false';
+  const from = typeof query.from === 'string' ? new Date(`${query.from}T00:00:00.000Z`) : null;
+  const to = typeof query.to === 'string' ? new Date(`${query.to}T23:59:59.999Z`) : null;
+  const range = from && to && !Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime()) ? { from, to } : undefined;
+  /* `q`: nom du client, sujet ou numéro, cherché sur TOUS les mois. */
+  const q = typeof query.q === 'string' ? query.q : undefined;
+  return { upcoming, range, q };
+}
+
+/** Le fuseau du commerce, pour écrire les heures de l'export comme le gérant les lit. */
+async function clientTimezone(clientId: string): Promise<string> {
+  const client = await prisma.client.findUnique({
+    where: { id: clientId },
+    select: { onboardingData: true, country: true, city: true, agentLanguage: true },
+  });
+  return client ? businessTimezone(client) : 'Europe/Brussels';
+}
+
+/** Un CSV en pièce jointe, jamais mis en cache: il porte des données personnelles. */
+function sendCsv(res: Response, body: string, filename: string): void {
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(body);
+}
 
 export class ClientDashboardController {
 
@@ -208,17 +269,54 @@ export class ClientDashboardController {
     try {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 20;
-      const filters = {
-        status: req.query.status as string | undefined,
-        sentiment: req.query.sentiment as string | undefined,
-        isLead: req.query.isLead === 'true' ? true : req.query.isLead === 'false' ? false : undefined,
-        isSpam: req.query.isSpam === 'true' ? true : undefined,
-        startDate: req.query.startDate ? new Date(req.query.startDate as string) : undefined,
-        endDate: req.query.endDate ? new Date(req.query.endDate as string) : undefined,
-        phone: typeof req.query.phone === 'string' && req.query.phone.trim() ? req.query.phone.trim() : undefined,
-      };
-      const result = await clientDashboardService.getClientCalls(req.clientId, page, limit, filters);
+      const result = await clientDashboardService.getClientCalls(req.clientId, page, limit, callFiltersFrom(req.query));
       res.json(result);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  /**
+   * GET /my-dashboard/calls/export.csv — les appels FILTRÉS comme la page, sur
+   * toutes les pages. L'export d'avant était écrit par le navigateur à partir
+   * des vingt lignes chargées: un gérant croyait exporter son mois et en
+   * recevait une page.
+   */
+  async exportMyCallsCsv(req: any, res: Response) {
+    try {
+      const [rows, tz] = await Promise.all([
+        clientDashboardService.exportClientCalls(req.clientId, callFiltersFrom(req.query)),
+        clientTimezone(req.clientId),
+      ]);
+      sendCsv(res, callsCsv(rows, tz), csvFilename('appels'));
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  /** GET /my-dashboard/leads/export.csv — les leads groupés, comme la page, filtre `?phone=` compris. */
+  async exportMyLeadsCsv(req: any, res: Response) {
+    try {
+      const phone = typeof req.query.phone === 'string' && req.query.phone.trim() ? req.query.phone.trim() : undefined;
+      const [groups, tz] = await Promise.all([
+        clientDashboardService.getClientLeadGroups(req.clientId, phone),
+        clientTimezone(req.clientId),
+      ]);
+      sendCsv(res, leadsCsv(groups, tz), csvFilename('leads'));
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  }
+
+  /** GET /my-dashboard/bookings/export.csv — le mois affiché (`from`/`to`), la recherche `q`, ou les rendez-vous à venir. */
+  async exportMyBookingsCsv(req: any, res: Response) {
+    try {
+      const { upcoming, range, q } = bookingQueryFrom(req.query);
+      const [rows, tz] = await Promise.all([
+        clientDashboardService.exportClientBookings(req.clientId, upcoming, range, q),
+        clientTimezone(req.clientId),
+      ]);
+      sendCsv(res, bookingsCsv(rows, tz), csvFilename('rendez-vous'));
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -228,13 +326,7 @@ export class ClientDashboardController {
     try {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 20;
-      const upcoming = req.query.upcoming !== 'false';
-      /* `from` / `to` (YYYY-MM-DD): le mois du calendrier, passés compris. */
-      const from = typeof req.query.from === 'string' ? new Date(`${req.query.from}T00:00:00.000Z`) : null;
-      const to = typeof req.query.to === 'string' ? new Date(`${req.query.to}T23:59:59.999Z`) : null;
-      const range = from && to && !Number.isNaN(from.getTime()) && !Number.isNaN(to.getTime()) ? { from, to } : undefined;
-      /* `q`: nom du client, sujet ou numéro, cherché sur TOUS les mois. */
-      const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+      const { upcoming, range, q } = bookingQueryFrom(req.query);
       const result = await clientDashboardService.getClientBookings(req.clientId, page, limit, upcoming, range, q);
       res.json(result);
     } catch (error: any) {
@@ -1650,10 +1742,13 @@ export class ClientDashboardController {
          de routage refuse alors de deviner). Autant le refuser ici, où l'on
          peut encore l'expliquer. */
       const digits = number.replace(/\D/g, '');
-      const [taken, others] = await Promise.all([
+      /* Lecture EN TRAVERS des clients, voulue: `runAsSystem` la garde entière
+         quand la RLS est appliquée (docs/RLS-RUNBOOK.md), sinon la détection ne
+         verrait que les numéros de ce client et laisserait passer le doublon. */
+      const [taken, others] = await runAsSystem(() => Promise.all([
         prisma.client.findMany({ select: { id: true, vapiPhoneNumber: true } }),
         prisma.clientPhoneNumber.findMany({ select: { clientId: true, number: true } }),
-      ]);
+      ]));
       const clash =
         taken.some(c => c.id !== req.clientId && (c.vapiPhoneNumber || '').replace(/\D/g, '') === digits) ||
         others.some(p => p.clientId !== req.clientId && p.number.replace(/\D/g, '') === digits);
@@ -2270,7 +2365,23 @@ export class ClientDashboardController {
   // PUT /my-dashboard/profile
   async updateProfile(req: any, res: Response) {
     try {
-      const { name } = req.body;
+      const { name, timezone, language } = req.body;
+      /* La langue de l'interface est celle de la PERSONNE (User.language),
+         pas celle de l'agent: un membre flamand d'une équipe francophone lit
+         le portail et ses e-mails de compte en néerlandais sans changer la
+         langue dans laquelle la réceptionniste décroche. */
+      if (language !== undefined) {
+        if (language !== 'fr' && language !== 'nl' && language !== 'en') return res.status(400).json({ error: 'Langue inconnue' });
+        await prisma.user.update({ where: { id: req.userId }, data: { language } });
+        if (name === undefined && timezone === undefined) return res.json({ success: true, language });
+      }
+      /* `timezone` seul est permis: c'est ce que la page Sécurité envoie. */
+      if (timezone !== undefined) {
+        if (req.memberRole === 'member') return res.status(403).json({ error: 'Réservé au propriétaire du compte ou à un administrateur.' });
+        if (!isValidTimeZone(timezone)) return res.status(400).json({ error: 'Fuseau horaire inconnu' });
+        await prisma.client.update({ where: { id: req.clientId }, data: { timezone: timezone.trim() } });
+        if (name === undefined) return res.json({ success: true, timezone: timezone.trim() });
+      }
       if (!name?.trim()) return res.status(400).json({ error: 'Name is required' });
 
       await prisma.user.update({
@@ -2278,11 +2389,14 @@ export class ClientDashboardController {
         data: { name: name.trim() },
       });
 
-      // Also update client contact name
-      await prisma.client.update({
-        where: { id: req.clientId },
-        data: { contactName: name.trim() },
-      });
+      /* Le nom de contact du client est celui du PROPRIÉTAIRE: un membre de
+         l'équipe qui change son nom ne renomme pas l'entreprise. */
+      if (!req.memberRole || req.memberRole === 'owner') {
+        await prisma.client.update({
+          where: { id: req.clientId },
+          data: { contactName: name.trim() },
+        });
+      }
 
       res.json({ success: true });
     } catch (error: any) {
@@ -2297,8 +2411,8 @@ export class ClientDashboardController {
       if (!currentPassword || !newPassword) {
         return res.status(400).json({ error: 'Both passwords required' });
       }
-      if (newPassword.length < 6) {
-        return res.status(400).json({ error: 'Password must be at least 6 characters' });
+      if (!newPasswordSchema.safeParse(newPassword).success) {
+        return res.status(400).json({ error: NEW_PASSWORD_RULE_FR });
       }
 
       const user = await prisma.user.findUnique({ where: { id: req.userId } });
@@ -2309,12 +2423,19 @@ export class ClientDashboardController {
       if (!isValid) return res.status(401).json({ error: 'Current password is incorrect' });
 
       const passwordHash = await bcrypt.hash(newPassword, env.BCRYPT_ROUNDS);
-      await prisma.user.update({
+      /* Toutes les autres sessions tombent avec l'ancien mot de passe. Celle-ci
+         reçoit un jeton neuf (`sessionToken`, repris par le store du front)
+         pour que le client qui vient de changer son mot de passe reste
+         connecté là où il est. */
+      const updated = await prisma.user.update({
         where: { id: req.userId },
-        data: { passwordHash },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
+        select: { id: true, role: true, tokenVersion: true },
       });
+      forgetTokenVersion(req.userId);
+      void auditLog.record(req, 'password.changed', { clientId: req.clientId, userId: req.userId });
 
-      res.json({ success: true });
+      res.json({ success: true, sessionToken: signAccessToken(updated) });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -2385,7 +2506,7 @@ export class ClientDashboardController {
         to: newEmail,
         name: user.name,
         confirmUrl,
-        lang: 'fr',
+        lang: asEmailLang(user.language),
       });
       if (!sent.success) {
         /* La demande est effacée: laisser un jeton vivant sur une adresse qui
@@ -2478,6 +2599,7 @@ export class ClientDashboardController {
       await prisma.client.delete({ where: { id: client.id } });
       await prisma.user.delete({ where: { id: user.id } });
 
+      void auditLog.record(req, 'account.deleted', { clientId: client.id, userId: user.id, metadata: { businessName: client.businessName } });
       logger.info(`[DELETE] Compte supprimé: client ${client.id}, utilisateur ${user.id}`);
       res.json({ success: true });
     } catch (error: any) {

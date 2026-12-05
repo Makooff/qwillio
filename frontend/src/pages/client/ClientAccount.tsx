@@ -13,6 +13,9 @@ import {
 import { useAuthStore } from '../../stores/authStore';
 import api from '../../services/api';
 import { fetchLive, invalidateLive } from '../../services/liveData';
+import { usePortalT, type PortalLang } from '../../locales/portal';
+import { useLang } from '../../stores/langStore';
+import { NEW_PASSWORD_MIN } from '../../lib/passwordRule';
 
 const C = {
   bg:       '#0A0A0C',
@@ -214,6 +217,12 @@ const emptyDraft = (): { id: string | null; kind: KnowledgeKind; title: string; 
 export default function ClientAccount() {
   const { user, checkAuth, logout } = useAuthStore();
   const { toasts, add: addToast, remove: removeToast } = useToast();
+  const { t, lang } = usePortalT();
+  const setUiLang = useLang((st) => st.setLang);
+  const changeUiLang = (next: PortalLang) => {
+    setUiLang(next);
+    api.put('/my-dashboard/profile', { language: next }).catch(() => addToast(t('acc.uiLangSaveError'), 'error'));
+  };
 
   const [name, setName] = useState(user?.name ?? '');
   const [profileSaving, setProfileSaving] = useState(false);
@@ -597,7 +606,9 @@ export default function ClientAccount() {
       setProfileSaved(true);
       checkAuth();
       setTimeout(() => setProfileSaved(false), 2000);
-    } catch { /* silent */ }
+    } catch (e: any) {
+      addToast(e?.response?.data?.error || "Votre nom n'a pas pu être enregistré. Réessayez.", 'error');
+    }
     finally { setProfileSaving(false); }
   };
 
@@ -658,7 +669,9 @@ export default function ClientAccount() {
       a.remove();
       URL.revokeObjectURL(url);
     } catch {
-      setExportError('Export impossible pour le moment. Réessayez dans une minute.');
+      const msg = t('acc.exportError');
+      setExportError(msg);
+      addToast(msg, 'error');
     } finally {
       setExporting(false);
     }
@@ -666,8 +679,8 @@ export default function ClientAccount() {
 
   const handleChangePassword = async () => {
     setPwError('');
-    if (newPw !== confirmPw) { setPwError('Les mots de passe ne correspondent pas'); return; }
-    if (newPw.length < 6)    { setPwError('Minimum 6 caractères'); return; }
+    if (newPw !== confirmPw) { setPwError(t('acc.pw.mismatch')); return; }
+    if (newPw.length < NEW_PASSWORD_MIN) { setPwError(t('acc.pw.tooShort', { n: NEW_PASSWORD_MIN })); return; }
     setPwSaving(true);
     try {
       await api.put('/my-dashboard/password', { currentPassword: currentPw, newPassword: newPw });
@@ -676,7 +689,7 @@ export default function ClientAccount() {
       setTimeout(() => setPwSaved(false), 2000);
     } catch (err: unknown) {
       const errMsg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setPwError(errMsg ?? 'Erreur lors du changement');
+      setPwError(errMsg ?? t('acc.pw.error'));
     } finally { setPwSaving(false); }
   };
 
@@ -688,7 +701,7 @@ export default function ClientAccount() {
   const rawPlan = (user as unknown as Record<string, unknown> | undefined)?.planType;
   const planType: PlanType | null =
     typeof rawPlan === 'string' && rawPlan in PLAN_LABELS ? (rawPlan as PlanType) : null;
-  const planLabel = planType ? PLAN_LABELS[planType] : 'Non défini';
+  const planLabel = planType ? PLAN_LABELS[planType] : t('acc.planUnknown');
 
   return (
     <div className="max-w-[720px] space-y-6">
@@ -696,8 +709,8 @@ export default function ClientAccount() {
 
       {/* ─── Header ─── */}
       <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>Paramètres du compte</h1>
-        <p className="text-[12.5px] mt-0.5" style={{ color: C.textSec }}>Profil, sécurité, notifications, abonnement.</p>
+        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('acc.title')}</h1>
+        <p className="text-[12.5px] mt-0.5" style={{ color: C.textSec }}>{t('acc.subtitle')}</p>
       </motion.div>
 
       {/* ─── Identity ─── */}
@@ -708,7 +721,7 @@ export default function ClientAccount() {
             <span className="text-[20px] font-semibold" style={{ color: C.text }}>{initials}</span>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-[16px] font-semibold truncate" style={{ color: C.text }}>{user?.name ?? 'Utilisateur'}</p>
+            <p className="text-[16px] font-semibold truncate" style={{ color: C.text }}>{user?.name ?? t('acc.userFallback')}</p>
             <p className="text-[12.5px] truncate" style={{ color: C.textSec }}>{user?.email}</p>
           </div>
           <span className="text-[11px] font-medium px-2.5 py-1 rounded-full"
@@ -720,9 +733,9 @@ export default function ClientAccount() {
 
       {/* ─── Compte ─── */}
       <section>
-        <SectionHead title="Compte" />
+        <SectionHead title={t('acc.section.account')} />
         <Card>
-          <Row icon={User} label="Informations personnelles" hint="Nom affiché, email"
+          <Row icon={User} label={t('acc.profile')} hint={t('acc.profileHint')}
                onClick={() => toggle('profile')} />
           <AnimatePresence initial={false}>
             {open === 'profile' && (
@@ -730,7 +743,7 @@ export default function ClientAccount() {
                 transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
                 <div className="p-5 space-y-3">
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nom complet</label>
+                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('acc.fullName')}</label>
                     <input type="text" value={name} onChange={e => setName(e.target.value)}
                       className={inputCls + ' mt-1.5'}
                       style={{ borderColor: C.border }}
@@ -738,7 +751,7 @@ export default function ClientAccount() {
                       onBlur={e => e.currentTarget.style.borderColor = C.border} />
                   </div>
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Email de connexion</label>
+                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('acc.loginEmail')}</label>
                     <input type="email" value={user?.email ?? ''} disabled
                       className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                   </div>
@@ -750,9 +763,9 @@ export default function ClientAccount() {
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
                       style={{ background: C.text, color: '#0B0B0D' }}
                     >
-                      {profileSaving ? 'Enregistrement…' : 'Sauvegarder'}
+                      {profileSaving ? t('acc.saving') : t('acc.save')}
                     </button>
-                    {profileSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> Sauvegardé</span>}
+                    {profileSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.saved')}</span>}
                   </div>
 
                   {/* CHANGER D'ADRESSE. En deux temps, volontairement: la
@@ -762,20 +775,20 @@ export default function ClientAccount() {
                       doit pas suffire à détourner un compte. */}
                   <div className="pt-4 space-y-3" style={{ borderTop: `1px solid ${C.border}` }}>
                     <div>
-                      <p className="text-[12.5px]" style={{ color: C.text }}>Changer d'adresse</p>
+                      <p className="text-[12.5px]" style={{ color: C.text }}>{t('acc.changeEmail')}</p>
                       <p className="text-[12px] mt-0.5" style={{ color: C.textTer }}>
-                        Un lien part vers la nouvelle adresse. Tant qu'il n'est pas ouvert, vous vous connectez avec l'ancienne.
+                        {t('acc.changeEmailHint')}
                       </p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nouvelle adresse</label>
+                        <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('acc.newEmail')}</label>
                         <input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)}
-                          autoComplete="email" placeholder="vous@exemple.be"
+                          autoComplete="email" placeholder={t('acc.emailPlaceholder')}
                           className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                       </div>
                       <div>
-                        <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Mot de passe actuel</label>
+                        <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('acc.currentPw')}</label>
                         <input type="password" value={emailPw} onChange={e => setEmailPw(e.target.value)}
                           autoComplete="current-password"
                           className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
@@ -785,7 +798,7 @@ export default function ClientAccount() {
                     {emailSent && (
                       <p className="text-[12px] flex items-start gap-1.5" style={{ color: C.ok }}>
                         <Check size={13} className="mt-0.5 flex-shrink-0" />
-                        <span>Lien envoyé à {emailSent}. Ouvrez-le pour confirmer.</span>
+                        <span>{t('acc.linkSent', { email: emailSent })}</span>
                       </p>
                     )}
                     <button
@@ -795,7 +808,7 @@ export default function ClientAccount() {
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
                       style={{ border: `1px solid ${C.border}`, color: C.text }}
                     >
-                      {emailSaving ? 'Envoi…' : 'Envoyer le lien de confirmation'}
+                      {emailSaving ? t('acc.sending') : t('acc.sendLink')}
                     </button>
                   </div>
                 </div>
@@ -804,7 +817,7 @@ export default function ClientAccount() {
           </AnimatePresence>
 
           <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Lock} label="Sécurité" hint="Mot de passe, authentification"
+          <Row icon={Lock} label={t('acc.security')} hint={t('acc.securityHint')}
                onClick={() => toggle('security')} />
           <AnimatePresence initial={false}>
             {open === 'security' && (
@@ -812,13 +825,13 @@ export default function ClientAccount() {
                 transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
                 <div className="p-5 space-y-3">
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Mot de passe actuel</label>
+                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('acc.currentPw')}</label>
                     <div className="relative mt-1.5">
                       <input type={showPw ? 'text' : 'password'} value={currentPw} onChange={e => setCurrentPw(e.target.value)}
                         className={inputCls + ' pr-10'} style={{ borderColor: C.border }} />
                       <button
                         type="button"
-                        aria-label={showPw ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        aria-label={showPw ? t('acc.hidePw') : t('acc.showPw')}
                         onClick={() => setShowPw(s => !s)}
                         className="absolute right-3 top-1/2 -translate-y-1/2"
                         style={{ color: C.textSec }}
@@ -829,16 +842,17 @@ export default function ClientAccount() {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nouveau</label>
+                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('acc.newPw')}</label>
                       <input type={showPw ? 'text' : 'password'} value={newPw} onChange={e => setNewPw(e.target.value)}
                         className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Confirmer</label>
+                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('acc.confirmPw')}</label>
                       <input type={showPw ? 'text' : 'password'} value={confirmPw} onChange={e => setConfirmPw(e.target.value)}
                         className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                   </div>
+                  <p className="text-[11px]" style={{ color: C.textTer }}>{t('acc.pwRule', { n: NEW_PASSWORD_MIN })}</p>
                   {pwError && <p className="text-[12px]" style={{ color: C.bad }}>{pwError}</p>}
                   <div className="flex items-center gap-3 pt-2">
                     <button
@@ -848,9 +862,9 @@ export default function ClientAccount() {
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
                       style={{ background: C.text, color: '#0B0B0D' }}
                     >
-                      {pwSaving ? 'Changement…' : 'Changer le mot de passe'}
+                      {pwSaving ? t('acc.changing') : t('acc.changePw')}
                     </button>
-                    {pwSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> Changé</span>}
+                    {pwSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.changed')}</span>}
                   </div>
 
                   {/* EXPORT DE SES DONNÉES (RGPD art. 20). La page RGPD du site
@@ -862,9 +876,9 @@ export default function ClientAccount() {
                       lien direct: la route est authentifiée par un en-tête, et
                       une navigation ordinaire ne le porterait pas. */}
                   <div className="pt-4" style={{ borderTop: `1px solid ${C.border}` }}>
-                    <p className="text-[12.5px] mb-1" style={{ color: C.text }}>Vos données</p>
+                    <p className="text-[12.5px] mb-1" style={{ color: C.text }}>{t('acc.yourData')}</p>
                     <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
-                      Appels, transcriptions, rendez-vous, contacts et paiements, dans un seul fichier.
+                      {t('acc.yourDataHint')}
                     </p>
                     <button
                       type="button"
@@ -873,7 +887,7 @@ export default function ClientAccount() {
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
                       style={{ border: `1px solid ${C.border}`, color: C.text }}
                     >
-                      {exporting ? 'Préparation…' : 'Télécharger mes données'}
+                      {exporting ? t('acc.preparing') : t('acc.download')}
                     </button>
                     {exportError && <p className="text-[12px] mt-2" style={{ color: C.bad }}>{exportError}</p>}
                   </div>
@@ -885,9 +899,9 @@ export default function ClientAccount() {
                       Elle est repliée par défaut: une action définitive ne
                       s'offre pas au clic distrait, elle se demande. */}
                   <div className="pt-4" style={{ borderTop: `1px solid ${C.border}` }}>
-                    <p className="text-[12.5px] mb-1" style={{ color: C.text }}>Supprimer mon compte</p>
+                    <p className="text-[12.5px] mb-1" style={{ color: C.text }}>{t('acc.delete')}</p>
                     <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
-                      Votre abonnement est résilié, votre réceptionniste retirée, et toutes vos données effacées. Définitif.
+                      {t('acc.deleteHint')}
                     </p>
                     {!showDelete ? (
                       <button
@@ -896,21 +910,21 @@ export default function ClientAccount() {
                         className="px-4 h-9 text-[12.5px] font-medium rounded-full transition-colors"
                         style={{ border: `1px solid ${C.bad}40`, color: C.bad }}
                       >
-                        Supprimer mon compte
+                        {t('acc.delete')}
                       </button>
                     ) : (
                       <div className="space-y-3">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
                             <label className="text-[11px] font-medium" style={{ color: C.textTer }}>
-                              Nom de l'entreprise
+                              {t('acc.businessName')}
                             </label>
                             <input type="text" value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)}
-                              placeholder={businessName || 'Nom exact'}
+                              placeholder={businessName || t('acc.exactName')}
                               className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                           </div>
                           <div>
-                            <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Mot de passe</label>
+                            <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('acc.password')}</label>
                             <input type="password" value={deletePw} onChange={e => setDeletePw(e.target.value)}
                               autoComplete="current-password"
                               className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
@@ -924,7 +938,7 @@ export default function ClientAccount() {
                             className="px-4 h-9 text-[12.5px] font-medium rounded-full transition-colors"
                             style={{ border: `1px solid ${C.border}`, color: C.textSec }}
                           >
-                            Annuler
+                            {t('acc.cancel')}
                           </button>
                           <button
                             type="button"
@@ -937,7 +951,7 @@ export default function ClientAccount() {
                             className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-40 transition-colors text-white"
                             style={{ background: C.bad }}
                           >
-                            {deleting ? 'Suppression…' : 'Supprimer définitivement'}
+                            {deleting ? t('acc.deleting') : t('acc.deleteForever')}
                           </button>
                         </div>
                       </div>
@@ -1110,9 +1124,9 @@ export default function ClientAccount() {
                       <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Langue de l'agent</label>
                       <select value={agentLanguage} onChange={e => setAgentLanguage(e.target.value)}
                         className={selectCls + ' mt-1.5'} style={{ borderColor: C.border }}>
-                        <option value="fr">Français</option>
-                        <option value="en">Anglais</option>
-                        <option value="nl">Néerlandais</option>
+                        <option value="fr">{t('lang.fr')}</option>
+                        <option value="en">{t('lang.en')}</option>
+                        <option value="nl">{t('lang.nl')}</option>
                       </select>
                       <p className="text-[11px] mt-1" style={{ color: C.textTer }}>Réglée à l'inscription d'après la langue du site. Elle décide des voix proposées.</p>
                     </div>
@@ -1152,7 +1166,7 @@ export default function ClientAccount() {
                       style={{ background: C.text, color: '#0B0B0D' }}>
                       {bizSaving ? 'Enregistrement…' : 'Sauvegarder'}
                     </button>
-                    {bizSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> Sauvegardé</span>}
+                    {bizSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.saved')}</span>}
                   </div>
                 </div>
               </motion.div>
@@ -1197,7 +1211,7 @@ export default function ClientAccount() {
                     ] as const).map(([label, value]) => (
                       <div key={label} className="flex items-center justify-between text-[12.5px]">
                         <span style={{ color: C.textTer }}>{label}</span>
-                        <span style={{ color: C.textSec }}>{value || '—'}</span>
+                        <span style={{ color: C.textSec }}>{value || 'Non renseigné'}</span>
                       </div>
                     ))}
                   </div>
@@ -1208,7 +1222,7 @@ export default function ClientAccount() {
                       style={{ background: C.text, color: '#0B0B0D' }}>
                       {bizSaving ? 'Enregistrement…' : 'Sauvegarder'}
                     </button>
-                    {bizSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> Sauvegardé</span>}
+                    {bizSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.saved')}</span>}
                   </div>
                 </div>
               </motion.div>
@@ -1595,35 +1609,48 @@ export default function ClientAccount() {
       <section>
         <SectionHead title="Qwillio" />
         <Card>
-          <Row icon={Bot} label="Réceptionniste IA"
-               hint="Voix, scripts, transferts d'appel"
+          <Row icon={Bot} label={t('acc.receptionist')}
+               hint={t('acc.receptionistHint')}
                to="/dashboard/receptionist" />
           <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Sparkles} label="Plan & usage"
-               hint={`Plan ${planLabel}`}
-               badge={<span className="text-[11px]" style={{ color: C.textSec }}>Gérer</span>}
+          <Row icon={Sparkles} label={t('acc.planUsage')}
+               hint={t('acc.planOf', { plan: planLabel })}
+               badge={<span className="text-[11px]" style={{ color: C.textSec }}>{t('acc.manage')}</span>}
                to="/dashboard/billing" />
           <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={CreditCard} label="Moyens de paiement"
-               hint="Carte, facturation, factures"
+          <Row icon={CreditCard} label={t('acc.payment')}
+               hint={t('acc.paymentHint')}
                to="/dashboard/billing" />
           <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Globe} label="Renvoi d'appel"
-               hint="iPhone ou Android : guide pas à pas"
+          <Row icon={Globe} label={t('acc.forwarding')}
+               hint={t('acc.forwardingHint')}
                to="/dashboard/setup/call-forwarding" />
         </Card>
       </section>
 
       {/* ─── Préférences ─── */}
       <section>
-        <SectionHead title="Préférences" />
+        <SectionHead title={t('acc.prefs')} />
         <Card>
-          <Row icon={Shield} label="Confidentialité"
-               hint="Exporter mes données, consentements"
-               onClick={() => addToast('Bientôt disponible', 'info')} />
+          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <label htmlFor="ui-language" className="text-[13.5px] font-medium" style={{ color: C.text }}>{t('acc.uiLang')}</label>
+              <p className="text-[12px] mt-0.5" style={{ color: C.textSec }}>{t('acc.uiLangHint')}</p>
+            </div>
+            <select id="ui-language" value={lang} onChange={e => changeUiLang(e.target.value as PortalLang)}
+              className={selectCls + ' sm:w-[180px]'} style={{ borderColor: C.border }}>
+              <option value="fr">Français</option>
+              <option value="nl">Nederlands</option>
+              <option value="en">English</option>
+            </select>
+          </div>
           <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={HelpCircle} label="Support & aide"
-               hint="Centre d'aide, contact"
+          <Row icon={Shield} label={t('acc.privacy')}
+               hint={exporting ? t('acc.privacyPreparing') : t('acc.privacyHint')}
+               onClick={() => { if (!exporting) void handleExport(); }} />
+          <div style={{ borderTop: `1px solid ${C.border}` }} />
+          <Row icon={HelpCircle} label={t('acc.support')}
+               hint={t('acc.supportHint')}
                to="/dashboard/support" />
         </Card>
       </section>
@@ -1631,7 +1658,7 @@ export default function ClientAccount() {
       {/* ─── Déconnexion ─── */}
       <section>
         <Card>
-          <Row icon={LogOut} label="Se déconnecter" danger onClick={logout} />
+          <Row icon={LogOut} label={t('acc.logout')} danger onClick={logout} />
         </Card>
       </section>
 
