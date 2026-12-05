@@ -22,6 +22,7 @@ import { security } from './security';
 import { team } from './team';
 import { invitation } from './invitation';
 import { common } from './common';
+import { crm } from './crm';
 import { accountSettings } from './accountSettings';
 import { setupGuide } from './setupGuide';
 import { support } from './support';
@@ -58,6 +59,7 @@ export const portalStrings = {
   ...support,
   ...setupGuide,
   ...accountSettings,
+  ...crm,
 } satisfies PortalDict;
 
 export type PortalKey = keyof typeof portalStrings;
