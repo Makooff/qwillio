@@ -8,6 +8,7 @@ import { PillButton } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
 import api from '../../services/api';
+import { pick } from '../../lib/locale';
 
 /* Contact V2 « Papier & Signal », voir DA/v2-direction.md.
    Le formulaire poste réellement sur `POST /api/contact` (server.ts): la note
@@ -24,7 +25,7 @@ interface Method {
 
 export default function Contact() {
   const { lang } = useLang();
-  const isFr = lang !== 'en';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
@@ -36,8 +37,8 @@ export default function Contact() {
   const [honeypot, setHoneypot] = useState('');
 
   useSEO({
-    title: isFr ? 'Contact · Qwillio' : 'Contact · Qwillio',
-    description: isFr ? 'Une question ? Une démo ? Écrivez-nous.' : 'A question? A demo? Write to us.',
+    title: tr('Contact · Qwillio', 'Contact · Qwillio', 'Contact · Qwillio'),
+    description: tr('Une question ? Une démo ? Écrivez-nous.', 'A question? A demo? Write to us.', 'Een vraag? Een demo? Schrijf ons.'),
     canonical: 'https://qwillio.com/contact',
   });
 
@@ -45,7 +46,7 @@ export default function Contact() {
     e.preventDefault();
     setError('');
     if (!name.trim() || !email.trim() || !message.trim()) {
-      setError(isFr ? 'Veuillez remplir tous les champs requis.' : 'Please fill all required fields.');
+      setError(tr('Veuillez remplir tous les champs requis.', 'Please fill all required fields.', 'Vul alle verplichte velden in.'));
       return;
     }
     setSending(true);
@@ -66,9 +67,7 @@ export default function Contact() {
       setSubmitted(true);
     } catch {
       setError(
-        isFr
-          ? "L'envoi a échoué. Réessayez, ou écrivez-nous directement à hello@qwillio.com."
-          : 'Sending failed. Try again, or email us directly at hello@qwillio.com.',
+        tr("L'envoi a échoué. Réessayez, ou écrivez-nous directement à hello@qwillio.com.", 'Sending failed. Try again, or email us directly at hello@qwillio.com.', "Het verzenden is mislukt. Probeer opnieuw, of schrijf ons rechtstreeks op hello@qwillio.com."),
       );
     } finally {
       setSending(false);
@@ -86,7 +85,7 @@ export default function Contact() {
     {
       icon: Phone,
       tone: 'violet',
-      label: isFr ? 'Téléphone' : 'Phone',
+      label: tr('Téléphone', 'Phone', 'Telefoon'),
       /* Le numéro affiché jusqu'ici (+32 2 808 80 80) n'existait nulle part
          ailleurs dans le code: ni variable d'environnement, ni ligne Vapi, ni
          Twilio. Un prospect qui appelle une société d'accueil téléphonique et
@@ -99,7 +98,7 @@ export default function Contact() {
     {
       icon: MapPin,
       tone: 'indigo',
-      label: isFr ? 'Bureau' : 'Office',
+      label: tr('Bureau', 'Office', 'Kantoor'),
       value: 'Brussels, Belgium',
       href: null,
     },
@@ -119,15 +118,19 @@ export default function Contact() {
               Contact
             </Eyebrow>
             <Display>
-              {isFr ? (
+              {tr(
                 <>
                   <SerifWord>Parlons.</SerifWord> Aux humains, pas aux bots.
                 </>
-              ) : (
+              ,
                 <>
                   <SerifWord>Let's talk.</SerifWord> Humans, not bots.
                 </>
-              )}
+              ,
+<>
+                  <SerifWord>Laten we praten.</SerifWord> Met mensen, niet met bots.
+                </>,
+)}
             </Display>
           </RevealV2>
         </Container>
@@ -135,13 +138,13 @@ export default function Contact() {
 
       {/* SPLIT: coordonnées en rangées hairline à gauche, formulaire à droite */}
       <Section
-        aria-label={isFr ? 'Méthodes de contact et formulaire' : 'Contact methods and form'}
+        aria-label={tr('Méthodes de contact et formulaire', 'Contact methods and form', 'Contactmogelijkheden en formulier')}
         className="!pt-0"
       >
         <Container className="grid lg:grid-cols-[1fr_1.3fr] gap-12 lg:gap-20 items-start">
           <RevealV2 as="div">
             <Eyebrow tone="neutral" className="mb-6">
-              {isFr ? 'Joignez-nous directement' : 'Reach us directly'}
+              {tr('Joignez-nous directement', 'Reach us directly', 'Neem rechtstreeks contact op')}
             </Eyebrow>
             <ul role="list" className="border-t border-q2-plate">
               {contactMethods.map((m) => (
@@ -176,19 +179,19 @@ export default function Contact() {
                   <span className="w-14 h-14 rounded-full bg-q2-plate flex items-center justify-center mx-auto mb-5">
                     <CheckCircle2 size={22} className="text-q2-indigo" aria-hidden="true" />
                   </span>
-                  <h2 className="q2-h3 text-q2-ink mb-2">{isFr ? 'Message envoyé.' : 'Message sent.'}</h2>
+                  <h2 className="q2-h3 text-q2-ink mb-2">{tr('Message envoyé.', 'Message sent.', 'Bericht verzonden.')}</h2>
                   <p className="text-q2-body text-[15px] q2-body-text">
-                    {isFr ? 'Réponse dans la journée.' : 'Reply within the day.'}
+                    {tr('Réponse dans la journée.', 'Reply within the day.', 'Antwoord binnen de dag.')}
                   </p>
                 </div>
               ) : (
-                <form onSubmit={onSubmit} aria-label={isFr ? 'Formulaire de contact' : 'Contact form'}>
-                  <h2 className="q2-h3 text-q2-ink mb-6">{isFr ? 'Écrivez-nous' : 'Drop us a line'}</h2>
+                <form onSubmit={onSubmit} aria-label={tr('Formulaire de contact', 'Contact form', 'Contactformulier')}>
+                  <h2 className="q2-h3 text-q2-ink mb-6">{tr('Écrivez-nous', 'Drop us a line', 'Schrijf ons')}</h2>
 
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="contact-name" className={labelCls}>
-                        {isFr ? 'Nom' : 'Name'} *
+                        {tr('Nom', 'Name', 'Naam')} *
                       </label>
                       <input
                         id="contact-name"
@@ -218,7 +221,7 @@ export default function Contact() {
                       </div>
                       <div>
                         <label htmlFor="contact-company" className={labelCls}>
-                          {isFr ? 'Entreprise' : 'Company'}
+                          {tr('Entreprise', 'Company', 'Bedrijf')}
                         </label>
                         <input
                           id="contact-company"
@@ -272,7 +275,7 @@ export default function Contact() {
 
                     <PillButton type="submit" disabled={sending} size="lg" className="disabled:opacity-60">
                       <Send size={14} aria-hidden="true" />
-                      {sending ? (isFr ? 'Envoi…' : 'Sending…') : isFr ? 'Envoyer' : 'Send'}
+                      {sending ? (tr('Envoi…', 'Sending…', 'Verzenden…')) : tr('Envoyer', 'Send', 'Verzenden')}
                     </PillButton>
                   </div>
                 </form>

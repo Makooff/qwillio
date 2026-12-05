@@ -7,6 +7,8 @@ import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../..
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import FaqAccordion from '../../components/v2/FaqAccordion';
+import { PLAN_MINUTES, PLAN_MONTHLY_EUR, PLAN_OVERAGE_EUR } from './pricing-plans';
+import { formatEuro, formatNumber, pick } from '../../lib/locale';
 
 /* FAQ V2. Le mur de texte déplié de la V1 devient un accordéon replié.
    L'injection JSON-LD FAQPage reste identique et couvre la totalité des
@@ -116,16 +118,65 @@ const FAQ_EN: QA[] = [
   },
 ];
 
+const FAQ_NL: QA[] = [
+  {
+    q: 'Neemt ze de afspraak echt tijdens het gesprek aan?',
+    a: 'Ja, met uw gekoppelde Google- of Outlook-agenda. Ze kijkt uw beschikbaarheden na, stelt een vrij moment voor en legt de bevestigde boeking vast. Een bestaande afspraak terugvinden, verplaatsen of annuleren gaat naar uw team, na controle van de identiteit. Is het tijdslot net geboekt, dan stelt ze een ander uur voor. Zonder gekoppelde agenda noteert ze de vraag en de contactgegevens, zodat u kunt terugbellen.',
+  },
+  {
+    q: 'Wat gebeurt er als ze de oproep naar mij doorverbindt?',
+    a: 'U staat niet plots voor een onbekende. Voor ze doorverbindt, vat ze mondeling samen wie aan de lijn is en waarom, en ze kan u dezelfde samenvatting per sms sturen als dat kanaal is ingeschakeld en uw nummer is ingevuld. Mislukt het doorverbinden, dan kunt u terugbellen met de gegevens die ze al genoteerd heeft.',
+  },
+  {
+    q: 'Herkent ze een klant die terugbelt?',
+    a: 'Ja. Een bekende beller wordt bij de voornaam begroet, en wat bij de vorige oproep gezegd werd, is meteen beschikbaar, net als zijn komende afspraak. Ze vraagt niet opnieuw wat ze al weet. Dat geheugen beperkt zich tot wat de volgende oproep dient, wordt niet verkocht of zonder uw toestemming gebruikt om een extern model te trainen, en kan op verzoek gewist worden, conform de AVG.',
+  },
+  {
+    q: 'Kan ik mijn tarieven importeren via een foto?',
+    a: 'Ja. Fotografeer uw kaart, uw menu of uw prijslijst en ze leest de regels eruit. Er wordt niets toegevoegd voor u de gevonden lijst hebt nagelezen en bevestigd. Er wordt geen enkele afbeelding bewaard: de foto wordt verwerkt en daarna weggegooid, alleen de regels die u goedkeurt worden opgeslagen.',
+  },
+  {
+    q: 'Kan ik het proberen voor ik mijn lijn doorschakel?',
+    a: 'Ja. Vanuit uw dashboard belt u haar rechtstreeks in de browser en spreekt u met haar zoals een klant dat zou doen. U past aan wat u stoort, doet een nieuwe testoproep, en schakelt uw echte nummer pas door als het resultaat u bevalt.',
+  },
+  {
+    q: 'Hoeveel stemmen zijn er, en kan ik de toon aanpassen?',
+    a: 'Tien personages, elk met een eigen stem, en elk spreekt Frans en Engels: de taal hangt af van uw oproepen, niet van het personage. U beluistert ze voor u kiest. De toon stelt u los van de stem in, met zes instellingen (hartelijk, professioneel, ontspannen, energiek, premium, geruststellend), en u kunt hem altijd wijzigen. U kunt ook uw eigen stem klonen.',
+  },
+  {
+    q: 'Kan ik mijn eigen stem gebruiken?',
+    a: 'Ja. Neem vanuit het dashboard uw stem op met de microfoon of importeer een audiobestand. Op de Qwillio-stemengine vraagt deze optie de cascademodus: de stemmen van de realtimemodellen kunnen niet door een kloon vervangen worden. Klonen vereist uw uitdrukkelijke toestemming; de stem moet de uwe zijn of opgenomen met de schriftelijke toestemming van de persoon. U kunt ze vervangen of laten verwijderen.',
+  },
+  {
+    q: 'Spreekt ze andere talen dan Frans en Engels?',
+    a: 'Nee, en dat is een keuze. Ze spreekt Frans en Engels, allebei in hetzelfde gesprek, zonder keuzemenu: schakelt de beller onderweg over naar het Engels, dan volgt ze. Wij houden liever twee talen goed vast dan een lange lijst half.',
+  },
+  {
+    q: 'Tellen spamoproepen mee in mijn minuten?',
+    a: 'Nee, op alle formules. Het spamfilter herkent robotoproepen, stille oproepen en nummers die de lijn overspoelen, houdt ze weg uit uw afspraken en leads, en trekt ze niet af van uw inbegrepen minuten.',
+  },
+  {
+    q: 'En als ze het antwoord niet weet?',
+    a: 'Dan verbindt ze door volgens uw regels of noteert ze de contactgegevens, zodat u kunt terugbellen. Mislukt een actie, dan kan ze dezelfde oplossing voorstellen. Dat dekt niet elke storing of onderbroken lijn. Een wekelijks overzicht kan de onbeantwoorde vragen in uw FAQ melden: daarvoor zijn een actieve planner, een ingestelde e-mail en een ingevuld contactadres nodig, en het wordt verstuurd als er bruikbare punten zijn. De sms hangt af van het ingeschakelde kanaal en het ingevulde gsm-nummer.',
+  },
+  {
+    q: 'Wat kost het?',
+    a: `De formule Solo kost ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand, met ${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen. Daarboven kost een extra minuut ${formatEuro(PLAN_OVERAGE_EUR.solo, 'nl', 2)}. De hogere formules bieden meer volume en uitgebreide functies: Starter ${formatEuro(PLAN_MONTHLY_EUR.starter, 'nl')} (${formatNumber(PLAN_MINUTES.starter, 'nl')} min), Pro ${formatEuro(PLAN_MONTHLY_EUR.pro, 'nl')} (${formatNumber(PLAN_MINUTES.pro, 'nl')} min), Enterprise ${formatEuro(PLAN_MONTHLY_EUR.enterprise, 'nl')} (${formatNumber(PLAN_MINUTES.enterprise, 'nl')} min). De automatische herinnering de dag voor de afspraak zit in alle formules (per sms als dat kanaal is ingeschakeld, anders per e-mail). 7 dagen gratis proberen, kaart vereist bij de inschrijving en er wordt niets afgeschreven voor het einde, 20 % korting bij jaarlijkse betaling.`,
+  },
+  {
+    q: 'Kan ik gemakkelijk opzeggen?',
+    a: 'Ja. Bij maandelijkse betaling is er geen verbintenis: u zegt op met één klik vanuit uw dashboard, wanneer u wilt. Bij jaarlijkse betaling verbindt u zich voor 12 maanden, in ruil voor 20 % korting. In beide gevallen zijn er geen installatiekosten.',
+  },
+];
+
 export default function Faq() {
   const { lang } = useLang();
-  const isFr = lang !== 'en';
-  const faqs = isFr ? FAQ_FR : FAQ_EN;
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
+  const faqs = tr(FAQ_FR, FAQ_EN, FAQ_NL);
 
   useSEO({
-    title: isFr ? 'Questions fréquentes · Qwillio' : 'Frequently asked questions · Qwillio',
-    description: isFr
-      ? 'Réponses aux questions sur Qwillio : prise de rendez-vous pendant l’appel, transfert avec résumé, mémoire des habitués, import des tarifs par photo, appel test, voix, RGPD, tarifs et résiliation.'
-      : 'Answers about Qwillio: booking during the call, warm transfer with a brief, memory of regulars, importing rates from a photo, test call, voices, GDPR, pricing and cancellation.',
+    title: tr('Questions fréquentes · Qwillio', 'Frequently asked questions · Qwillio', 'Veelgestelde vragen · Qwillio'),
+    description: tr('Réponses aux questions sur Qwillio : prise de rendez-vous pendant l’appel, transfert avec résumé, mémoire des habitués, import des tarifs par photo, appel test, voix, RGPD, tarifs et résiliation.', 'Answers about Qwillio: booking during the call, warm transfer with a brief, memory of regulars, importing rates from a photo, test call, voices, GDPR, pricing and cancellation.', 'Antwoorden op vragen over Qwillio: afspraken tijdens het gesprek, doorverbinden met een samenvatting, geheugen voor vaste klanten, tarieven importeren via een foto, testoproep, stemmen, AVG, tarieven en opzeggen.'),
     canonical: 'https://qwillio.com/faq',
   });
 
@@ -139,7 +190,7 @@ export default function Faq() {
     script.textContent = JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      inLanguage: isFr ? 'fr' : 'en',
+      inLanguage: tr('fr', 'en', 'nl'),
       mainEntity: faqs.map((f) => ({
         '@type': 'Question',
         name: f.q,
@@ -148,33 +199,35 @@ export default function Faq() {
     });
     document.head.appendChild(script);
     return () => script.remove();
-  }, [faqs, isFr]);
+  }, [faqs, lang]);
 
   return (
     <PublicShell>
-      <Section aria-label={isFr ? 'Questions fréquentes' : 'Frequently asked questions'} className="relative !pt-16 md:!pt-24 !pb-0">
+      <Section aria-label={tr('Questions fréquentes', 'Frequently asked questions', 'Veelgestelde vragen')} className="relative !pt-16 md:!pt-24 !pb-0">
         <Container className="grid lg:grid-cols-[1.2fr_1fr] gap-10 lg:gap-20 items-end">
           <RevealV2>
             <Eyebrow tone="indigo" className="mb-6">
               FAQ
             </Eyebrow>
             <Display>
-              {isFr ? (
+              {tr(
                 <>
                   Questions <SerifWord>fréquentes</SerifWord>
                 </>
-              ) : (
+              ,
                 <>
                   Frequently asked <SerifWord>questions</SerifWord>
                 </>
-              )}
+              ,
+<>
+                  Veelgestelde <SerifWord>vragen</SerifWord>
+                </>,
+)}
             </Display>
           </RevealV2>
           <RevealV2 index={1}>
             <Lead className="max-w-[400px] q2-body-text lg:pb-3">
-              {isFr
-                ? 'Tout ce qu\u2019on nous demande avant de démarrer. Une autre question\u00A0? Écrivez-nous.'
-                : 'Everything people ask before getting started. Another question? Get in touch.'}
+              {tr('Tout ce qu\u2019on nous demande avant de démarrer. Une autre question\u00A0? Écrivez-nous.', 'Everything people ask before getting started. Another question? Get in touch.', 'Alles wat men ons vraagt voor de start. Nog een vraag? Schrijf ons.')}
             </Lead>
           </RevealV2>
         </Container>
@@ -184,7 +237,7 @@ export default function Faq() {
         <Container className="grid lg:grid-cols-[1fr_1.9fr] gap-10 lg:gap-16 items-start">
           <RevealV2>
             <H2 className="!text-[clamp(1.6rem,2.4vw,2.2rem)] lg:sticky lg:top-24">
-              {isFr ? 'Avant de démarrer' : 'Before you start'}
+              {tr('Avant de démarrer', 'Before you start', 'Voor u begint')}
             </H2>
           </RevealV2>
           <RevealV2 index={1}>
@@ -193,26 +246,24 @@ export default function Faq() {
         </Container>
       </Section>
 
-      <Section variant="drenched-indigo" aria-label={isFr ? 'Essayer Qwillio' : 'Try Qwillio'}>
+      <Section variant="drenched-indigo" aria-label={tr('Essayer Qwillio', 'Try Qwillio', 'Qwillio proberen')}>
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <RevealV2>
             <h2 className="q2-h2 text-white max-w-[560px]">
-              {isFr ? 'Prêt à essayer\u00A0?' : 'Ready to try it?'}
+              {tr('Prêt à essayer\u00A0?', 'Ready to try it?', 'Klaar om het te proberen?')}
             </h2>
           </RevealV2>
           <RevealV2 index={1} className="flex flex-col items-start gap-5 lg:items-end pb-1">
             <p className="text-q2-fog text-[15px] leading-relaxed max-w-[320px] lg:text-right q2-body-text">
-              {isFr
-                ? '7 jours d\u2019essai gratuit, carte requise. Mise en service après configuration et test de ligne.'
-                : '7-day free trial, card required. Activation after configuration and line testing.'}
+              {tr('7 jours d\u2019essai gratuit, carte requise. Mise en service après configuration et test de ligne.', '7-day free trial, card required. Activation after configuration and line testing.', '7 dagen gratis proberen, kaart vereist. Ingebruikname na configuratie en test van de lijn.')}
             </p>
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <PillLink to="/register" variant="chromatic" size="lg">
-                {isFr ? 'Créer un compte' : 'Create an account'}
+                {tr('Créer un compte', 'Create an account', 'Account aanmaken')}
                 <ArrowRight size={16} aria-hidden="true" />
               </PillLink>
               <PillLink to="/contact" variant="onDark" size="lg">
-                {isFr ? 'Nous contacter' : 'Contact us'}
+                {tr('Nous contacter', 'Contact us', 'Contact opnemen')}
               </PillLink>
             </div>
           </RevealV2>
