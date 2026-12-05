@@ -528,6 +528,7 @@ model Client {
   agencyClients        AgencyClient[]
   referral             Referral?
   affiliateCommissions AffiliateCommission[]
+  webhookEndpoints     WebhookEndpoint[]
 
   @@index([subscriptionStatus])
   @@index([planType])
@@ -2411,4 +2412,60 @@ model AuditLog {
   @@index([clientId, createdAt])
   @@index([userId, createdAt])
   @@map("audit_logs")
+}
+
+/// Un point de terminaison de webhook sortant, configuré par le client.
+/// Le secret de signature est chiffré au repos (`mfa.service` encryptSecret):
+/// il doit rester relisible pour signer, donc un condensat ne suffit pas.
+model WebhookEndpoint {
+  id                  String            @id @default(uuid()) @db.Uuid
+  clientId            String            @map("client_id") @db.Uuid
+  url                 String            @db.VarChar(2048)
+  description         String?           @db.VarChar(200)
+  events              String[]
+  secretEncrypted     String            @map("secret_encrypted")
+  secretHint          String            @map("secret_hint") @db.VarChar(32)
+  enabled             Boolean           @default(true)
+  disabledReason      String?           @map("disabled_reason") @db.VarChar(255)
+  disabledAt          DateTime?         @map("disabled_at")
+  consecutiveFailures Int               @default(0) @map("consecutive_failures")
+  lastSuccessAt       DateTime?         @map("last_success_at")
+  lastFailureAt       DateTime?         @map("last_failure_at")
+  createdAt           DateTime          @default(now()) @map("created_at")
+  updatedAt           DateTime          @updatedAt @map("updated_at")
+  client              Client            @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  deliveries          WebhookDelivery[]
+
+  @@index([clientId])
+  @@map("webhook_endpoints")
+}
+
+/// Une livraison d'événement vers un point de terminaison, avec ses essais.
+model WebhookDelivery {
+  id             String          @id @default(uuid()) @db.Uuid
+  clientId       String          @map("client_id") @db.Uuid
+  endpointId     String          @map("endpoint_id") @db.Uuid
+  eventId        String          @map("event_id") @db.VarChar(64)
+  eventType      String          @map("event_type") @db.VarChar(64)
+  /// Empêche qu'un rejeu du même fait (fin d'appel rejouée, outil rappelé)
+  /// livre deux fois le même événement. NULL pour les renvois et les tests.
+  dedupeKey      String?         @map("dedupe_key") @db.VarChar(255)
+  payload        Json
+  /// pending | retrying | succeeded | failed | cancelled
+  status         String          @default("pending") @db.VarChar(20)
+  attempts       Int             @default(0)
+  nextAttemptAt  DateTime?       @map("next_attempt_at")
+  lastAttemptAt  DateTime?       @map("last_attempt_at")
+  responseStatus Int?            @map("response_status")
+  responseBody   String?         @map("response_body") @db.VarChar(1000)
+  error          String?         @db.VarChar(500)
+  durationMs     Int?            @map("duration_ms")
+  createdAt      DateTime        @default(now()) @map("created_at")
+  endpoint       WebhookEndpoint @relation(fields: [endpointId], references: [id], onDelete: Cascade)
+
+  @@unique([endpointId, dedupeKey])
+  @@index([clientId, createdAt])
+  @@index([endpointId, createdAt])
+  @@index([status, nextAttemptAt])
+  @@map("webhook_deliveries")
 }

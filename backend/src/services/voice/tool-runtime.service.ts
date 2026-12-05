@@ -1,4 +1,5 @@
 import { prisma } from '../../config/database';
+import { outboundWebhookService } from '../webhooks/outbound-webhook.service';
 import { spokenDate, spokenDateAloud, todayIso } from './clock';
 import { logger } from '../../config/logger';
 import { googleCalendarService } from '../google-calendar.service';
@@ -864,6 +865,7 @@ class ToolRuntimeService {
 
     callSessionStore.holdSlot(profile.clientId, date, String(args.time));
     callSessionStore.markBooked(vapiCallId, booking.id);
+    void outboundWebhookService.emitBooking(profile.clientId, 'booking.created', booking.id);
 
     // Calendar write is deliberately NOT awaited: the caller already has their
     // confirmation, and the booking row is the source of truth. A slow Google
@@ -1402,6 +1404,8 @@ class ToolRuntimeService {
 
     callSessionStore.holdSlot(profile.clientId, date, time);
     callSessionStore.markBooked(vapiCallId, booking.id);
+    void outboundWebhookService.emitBooking(profile.clientId, 'booking.rescheduled', booking.id,
+      { bookingDate: booking.bookingDate, bookingTime: booking.bookingTime });
     const calendarOk = await this.moveCalendarEvent(profile.clientId, booking.id, booking.googleEventId);
 
     const smsTo = session?.callerNumber ?? null;

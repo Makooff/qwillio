@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { outboundWebhookService } from '../services/webhooks/outbound-webhook.service';
 import { humanFirstActive } from '../utils/human-first';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
@@ -917,6 +918,7 @@ router.post('/bookings', voiceCoreIdempotency, async (req, res) => {
   }
 
   res.status(201).json({ booking: enBooking(cree) });
+  void outboundWebhookService.emitBooking(String(clientId), 'booking.created', cree.id);
 
   /* Après la réponse. Rien ici ne doit pouvoir sortir : le handler a déjà
      répondu, et une exception non rattrapée tuerait le processus. */
@@ -976,7 +978,7 @@ router.patch('/bookings/:id', voiceCoreIdempotency, async (req, res) => {
        ni lire le rendez-vous d'un autre commerce. */
     const avant = await prisma.clientBooking.findFirst({
       where: { id: String(req.params.id), clientId: String(clientId), status: 'confirmed' },
-      select: { googleEventId: true },
+      select: { googleEventId: true, bookingDate: true, bookingTime: true },
     });
     /* `updateMany` avec le clientId dans le WHERE, jamais `update` sur le
        seul id : un identifiant deviné ne doit pas déplacer le rendez-vous
@@ -986,6 +988,8 @@ router.patch('/bookings/:id', voiceCoreIdempotency, async (req, res) => {
       data: { bookingDate: jour, bookingTime: heure, calendarSyncedAt: null },
     });
     if (!touche.count) return res.status(404).json({ error: 'unknown_booking' });
+    void outboundWebhookService.emitBooking(String(clientId), 'booking.rescheduled', String(req.params.id),
+      avant ? { bookingDate: avant.bookingDate, bookingTime: avant.bookingTime } : undefined);
 
     const calendarOk = await moveBookingEvent(
       String(clientId), String(req.params.id), avant?.googleEventId ?? null,

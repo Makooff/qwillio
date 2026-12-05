@@ -1,4 +1,5 @@
 import { prisma } from '../config/database';
+import { outboundWebhookService } from './webhooks/outbound-webhook.service';
 import { callerMemoryView } from './voice/caller-memory-policy';
 import { clientLocale } from '../utils/client-locale';
 
@@ -440,6 +441,7 @@ export class ClientCallService {
           },
         });
         logger.info(`Booking created for ${client.businessName}: ${analysis.callerName} on ${bookingDay.ymd}`);
+        void outboundWebhookService.emitBooking(clientId, 'booking.created', booking.id);
 
         // Send booking confirmation SMS (fire-and-forget)
         if (callerNumber) {
@@ -514,6 +516,7 @@ export class ClientCallService {
     // Counter, promise rescue and completion marker commit together. A retry
     // resumes these internal writes without repeating analysis or external I/O.
     const { rescuedLead } = await this.resumeClientCallCompletion(clientId, vapiCallId);
+    void outboundWebhookService.emitCallCompleted(clientId, clientCall.id);
 
     // Check minute quota (per-minute billing). Spam is excluded — it never
     // counts against the quota. The quota-alert cron owns the deduped 80/95/100
