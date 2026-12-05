@@ -13,7 +13,7 @@ import {
 import { useAuthStore } from '../../stores/authStore';
 import api from '../../services/api';
 import { fetchLive, invalidateLive } from '../../services/liveData';
-import { usePortalT, type PortalLang } from '../../locales/portal';
+import { usePortalT, type PortalKey, type PortalLang } from '../../locales/portal';
 import { useLang } from '../../stores/langStore';
 import { NEW_PASSWORD_MIN } from '../../lib/passwordRule';
 
@@ -98,10 +98,11 @@ interface ToggleProps {
 }
 
 function Toggle({ checked, label, onChange, disabled, busy, status }: ToggleProps) {
+  const { t } = usePortalT();
   return (
     <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
       <span aria-live="polite" className="text-[12px] text-q2-mist">
-        {busy ? 'Enregistrement…' : status ?? (checked ? 'Activé' : 'Désactivé')}
+        {busy ? t('as.saving') : status ?? (checked ? t('as.on') : t('as.off'))}
       </span>
       <button
         type="button"
@@ -136,17 +137,17 @@ const PLAN_LABELS: Record<PlanType, string> = {
  * Les métiers proposés. La liste vit ici parce que c'est ici qu'on la choisit
  * désormais; elle était sur Réceptionniste, avec les mêmes valeurs.
  */
-const BUSINESS_TYPES: { value: string; label: string }[] = [
-  { value: '',              label: 'Sélectionner...' },
-  { value: 'dental',        label: 'Dentaire' },
-  { value: 'medical',       label: 'Médical' },
-  { value: 'law',           label: 'Juridique' },
-  { value: 'salon',         label: 'Salon' },
-  { value: 'restaurant',    label: 'Restaurant' },
-  { value: 'garage',        label: 'Garage auto' },
-  { value: 'hotel',         label: 'Hôtel' },
-  { value: 'home_services', label: 'Services maison' },
-  { value: 'other',         label: 'Autre' },
+const BUSINESS_TYPES: { value: string; label: PortalKey }[] = [
+  { value: '',              label: 'as.select' },
+  { value: 'dental',        label: 'rc.biz.dental' },
+  { value: 'medical',       label: 'rc.biz.medical' },
+  { value: 'law',           label: 'rc.biz.law' },
+  { value: 'salon',         label: 'rc.biz.salon' },
+  { value: 'restaurant',    label: 'rc.biz.restaurant' },
+  { value: 'garage',        label: 'rc.biz.garage' },
+  { value: 'hotel',         label: 'rc.biz.hotel' },
+  { value: 'home_services', label: 'rc.biz.home_services' },
+  { value: 'other',         label: 'rc.biz.other' },
 ];
 
 const selectCls =
@@ -172,22 +173,10 @@ interface KnowledgeEntry {
   isActive: boolean;
 }
 
-const KIND_META: Record<KnowledgeKind, { label: string; hint: string; placeholder: string }> = {
-  faq: {
-    label: 'Question',
-    hint: 'Une question que vos clients posent, et la réponse à donner.',
-    placeholder: 'Ex. : Faites-vous les urgences le samedi ?',
-  },
-  staff: {
-    label: 'Personne',
-    hint: "Qui fait quoi, pour que l'agent oriente vers la bonne personne.",
-    placeholder: 'Ex. : Dr Lambert, orthodontie',
-  },
-  rule: {
-    label: 'Règle',
-    hint: "Une consigne à respecter: délai d'annulation, acompte, zone desservie.",
-    placeholder: 'Ex. : Annulation gratuite jusqu’à 24 h avant',
-  },
+const KIND_META: Record<KnowledgeKind, { label: PortalKey; hint: PortalKey; placeholder: PortalKey }> = {
+  faq:   { label: 'as.kind.faq',   hint: 'as.kind.faq.hint',   placeholder: 'as.kind.faq.ph' },
+  staff: { label: 'as.kind.staff', hint: 'as.kind.staff.hint', placeholder: 'as.kind.staff.ph' },
+  rule:  { label: 'as.kind.rule',  hint: 'as.kind.rule.hint',  placeholder: 'as.kind.rule.ph' },
 };
 
 const KNOWLEDGE_MAX_ENTRIES = 500;
@@ -202,11 +191,11 @@ const RETENTION_MAX = 1825;
  * Les durées proposées. Le champ libre reste accessible: ces valeurs ne sont
  * qu'un raccourci vers les durées que les clients demandent réellement.
  */
-const RETENTION_PRESETS: { days: number; label: string }[] = [
-  { days: 30,   label: '30 jours' },
-  { days: 90,   label: '90 jours' },
-  { days: 365,  label: '1 an' },
-  { days: 1825, label: '5 ans' },
+const RETENTION_PRESETS: { days: number; label: PortalKey }[] = [
+  { days: 30,   label: 'as.ret.30' },
+  { days: 90,   label: 'as.ret.90' },
+  { days: 365,  label: 'as.ret.365' },
+  { days: 1825, label: 'as.ret.1825' },
 ];
 
 const emptyDraft = (): { id: string | null; kind: KnowledgeKind; title: string; content: string; keywords: string } =>
@@ -345,7 +334,7 @@ export default function ClientAccount() {
       const { data } = await api.get('/my-dashboard/knowledge');
       setKnowledge(Array.isArray(data?.entries) ? data.entries : []);
     } catch {
-      setKbError("La base de connaissance n'a pas pu être chargée.");
+      setKbError(t('as.kbLoadFailed'));
       setKnowledge([]);
     }
   }, [knowledge]);
@@ -357,7 +346,7 @@ export default function ClientAccount() {
       if (typeof data?.defaultDays === 'number') setRetentionDefault(data.defaultDays);
       setRetentionIsDefault(data?.isDefault !== false);
     } catch {
-      setRetentionError("Le réglage de conservation n'a pas pu être chargé.");
+      setRetentionError(t('as.retLoadFailed'));
     }
   }, []);
 
@@ -369,7 +358,7 @@ export default function ClientAccount() {
     const title = draft.title.trim();
     const content = draft.content.trim();
     if (!title || !content) {
-      setKbError('Le titre et le contenu sont obligatoires.');
+      setKbError(t('as.kbRequired'));
       return;
     }
     setKbBusy(true);
@@ -390,9 +379,9 @@ export default function ClientAccount() {
       }
       setDraft(emptyDraft());
       setDraftOpen(false);
-      addToast(draft.id ? 'Entrée mise à jour' : 'Entrée ajoutée', 'success');
+      addToast(draft.id ? t('as.entryUpdated') : t('as.entryAdded'), 'success');
     } catch (e: any) {
-      setKbError(kbMessage(e, "L'enregistrement a échoué. Réessayez dans un instant."));
+      setKbError(kbMessage(e, t('as.saveFailedSoon')));
     } finally {
       setKbBusy(false);
     }
@@ -405,9 +394,9 @@ export default function ClientAccount() {
       await api.delete(`/my-dashboard/knowledge/${id}`);
       setKnowledge(list => (list ?? []).filter(e => e.id !== id));
       setConfirmDelete(null);
-      addToast('Entrée supprimée', 'success');
+      addToast(t('as.entryDeleted'), 'success');
     } catch (e: any) {
-      setKbError(kbMessage(e, 'La suppression a échoué.'));
+      setKbError(kbMessage(e, t('as.deleteFailed')));
     } finally {
       setKbBusy(false);
     }
@@ -427,12 +416,12 @@ export default function ClientAccount() {
       if (imported > 0) {
         const { data: fresh } = await api.get('/my-dashboard/knowledge');
         setKnowledge(Array.isArray(fresh?.entries) ? fresh.entries : []);
-        addToast(`${imported} question${imported > 1 ? 's' : ''} importée${imported > 1 ? 's' : ''}`, 'success');
+        addToast(imported > 1 ? t('as.importedN', { n: imported }) : t('as.imported1'), 'success');
       } else {
-        addToast('Rien à importer : vos questions sont déjà là', 'info');
+        addToast(t('as.nothingToImport'), 'info');
       }
     } catch (e: any) {
-      setKbError(kbMessage(e, "L'import a échoué."));
+      setKbError(kbMessage(e, t('as.importFailed')));
     } finally {
       setKbBusy(false);
     }
@@ -448,7 +437,7 @@ export default function ClientAccount() {
       setRetentionSaved(true);
       setTimeout(() => setRetentionSaved(false), 2000);
     } catch (e: any) {
-      setRetentionError(kbMessage(e, "L'enregistrement a échoué."));
+      setRetentionError(kbMessage(e, t('as.saveFailed')));
     } finally {
       setRetentionSaving(false);
     }
@@ -478,8 +467,8 @@ export default function ClientAccount() {
       // A timeout or failed read-back may follow a committed write: state is unknown.
       setRecordCalls(rejected ? previous : null);
       setRecordError(kbMessage(e, rejected
-        ? "Le réglage d'enregistrement n'a pas pu être confirmé. Réessayez."
-        : "L'état d'enregistrement n'a pas pu être confirmé. Rechargez la page avant de réessayer."));
+        ? t('as.recordNotConfirmedRetry')
+        : t('as.recordNotConfirmedReload')));
     } finally {
       recordInFlight.current = false;
       setRecordSaving(false);
@@ -510,7 +499,7 @@ export default function ClientAccount() {
         setNotificationChannel(data.notificationChannel);
       }
       if (typeof data?.recordCalls === 'boolean') setRecordCalls(data.recordCalls);
-      else setRecordError("Le réglage d'enregistrement n'a pas pu être chargé. Rechargez la page.");
+      else setRecordError(t('as.recordLoadFailed'));
       setWhatsappAvailable(!!data?.whatsappAvailable);
       if (data?.agentLanguage) setAgentLanguage(data.agentLanguage);
       setBusinessName(data?.businessName || '');
@@ -523,7 +512,7 @@ export default function ClientAccount() {
       setSettingsLoaded(true);
       setReadOnly({ contactName: data?.contactName, contactEmail: data?.contactEmail, country: data?.country });
     }).catch(() => {
-      setSettingsError("Les paramètres n'ont pas pu être chargés. Rechargez la page pour réessayer.");
+      setSettingsError(t('as.settingsLoadFailed'));
     });
   }, []);
 
@@ -556,7 +545,7 @@ export default function ClientAccount() {
       setBizSaved(true);
       setTimeout(() => setBizSaved(false), 2000);
     } catch {
-      setBizError("L'enregistrement a échoué. Réessayez dans un instant.");
+      setBizError(t('as.saveFailedSoon'));
     } finally {
       setBizSaving(false);
     }
@@ -589,7 +578,7 @@ export default function ClientAccount() {
       apply(saved);
     } catch (e: unknown) {
       apply(previous);
-      setNotifError(kbMessage(e, "Les notifications n'ont pas pu être enregistrées. Réessayez."));
+      setNotifError(kbMessage(e, t('as.notifSaveFailed')));
     } finally {
       notifInFlight.current = false;
       setNotifSaving(false);
@@ -607,7 +596,7 @@ export default function ClientAccount() {
       checkAuth();
       setTimeout(() => setProfileSaved(false), 2000);
     } catch (e: any) {
-      addToast(e?.response?.data?.error || "Votre nom n'a pas pu être enregistré. Réessayez.", 'error');
+      addToast(e?.response?.data?.error || t('as.nameSaveFailed'), 'error');
     }
     finally { setProfileSaving(false); }
   };
@@ -627,7 +616,7 @@ export default function ClientAccount() {
       setNewEmail('');
       setEmailPw('');
     } catch (e: any) {
-      setEmailError(e?.response?.data?.error || "La demande n'a pas abouti. Réessayez.");
+      setEmailError(e?.response?.data?.error || t('as.requestFailed'));
     } finally {
       setEmailSaving(false);
     }
@@ -644,7 +633,7 @@ export default function ClientAccount() {
       await api.delete('/my-dashboard/account', { data: { password: deletePw, confirm: deleteConfirm } });
       logout();
     } catch (e: any) {
-      setDeleteError(e?.response?.data?.error || "La suppression n'a pas abouti. Réessayez, ou écrivez-nous.");
+      setDeleteError(e?.response?.data?.error || t('as.accountDeleteFailed'));
     } finally {
       setDeleting(false);
     }
@@ -963,7 +952,7 @@ export default function ClientAccount() {
           </AnimatePresence>
 
           <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Bell} label="Notifications" hint="Emails, rapport, alertes"
+          <Row icon={Bell} label={t('as.notif')} hint={t('as.notifHint')}
                onClick={() => toggle('notif')} />
           <AnimatePresence initial={false}>
             {open === 'notif' && (
@@ -976,9 +965,9 @@ export default function ClientAccount() {
                       poser dans l'autre ordre ferait cocher des alertes sans
                       savoir où elles arrivent. */}
                   <div className="pb-4 mb-3" style={{ borderBottom: `1px solid ${C.border}` }}>
-                    <p className="text-[13px] font-medium mb-1" style={{ color: C.text }}>Canal des messages</p>
+                    <p className="text-[13px] font-medium mb-1" style={{ color: C.text }}>{t('as.channel')}</p>
                     <p className="text-[11.5px] mb-3" style={{ color: C.textTer }}>
-                      Confirmations de rendez-vous aux appelants, et vos propres alertes.
+                      {t('as.channelHint')}
                     </p>
                     <div className="flex gap-2">
                       {([
@@ -1011,14 +1000,12 @@ export default function ClientAccount() {
                     </div>
                     {!whatsappAvailable && (
                       <p className="text-[11px] mt-2.5" style={{ color: C.textTer }}>
-                        WhatsApp n'est pas encore actif sur votre compte : il demande un expéditeur
-                        WhatsApp Business et des modèles de messages approuvés par Meta.
+                        {t('as.waOff')}
                       </p>
                     )}
                     {whatsappAvailable && notificationChannel === 'whatsapp' && (
                       <p className="text-[11px] mt-2.5" style={{ color: C.textTer }}>
-                        Un message dont le modèle n'a pas encore été approuvé part par SMS,
-                        pour qu'il ne se perde jamais.
+                        {t('as.waFallback')}
                       </p>
                     )}
 
@@ -1027,16 +1014,16 @@ export default function ClientAccount() {
                         sans savoir où elle arrive ne veut rien dire. */}
                     <div className="mt-4 pt-4" style={{ borderTop: `1px solid ${C.border}` }}>
                       <p className="text-[13px] font-medium mb-1" style={{ color: C.text }}>
-                        Vous prévenir après un appel
+                        {t('as.alertTitle')}
                       </p>
                       <p className="text-[11.5px] mb-3" style={{ color: C.textTer }}>
-                        Quand un appel laisse un contact à rappeler.
+                        {t('as.alertHint')}
                       </p>
                       <div className="flex flex-wrap gap-2">
                         {([
-                          { key: 'urgent' as const, label: 'Urgents seulement' },
-                          { key: 'all' as const,    label: 'Tous les contacts' },
-                          { key: 'none' as const,   label: 'Jamais' },
+                          { key: 'urgent' as const, label: t('as.alert.urgent') },
+                          { key: 'all' as const,    label: t('as.alert.all') },
+                          { key: 'none' as const,   label: t('as.alert.none') },
                         ]).map(opt => {
                           const active = leadAlert === opt.key;
                           return (
@@ -1061,18 +1048,18 @@ export default function ClientAccount() {
                         })}
                       </div>
                       <p className="text-[11px] mt-2.5" style={{ color: C.textTer }}>
-                        {leadAlert === 'urgent' && "Seuls les appels marqués urgents vous sont signalés tout de suite. Les autres restent dans vos contacts."}
-                        {leadAlert === 'all' && "Chaque appel qui laisse un contact vous est signalé. À éviter si vous recevez beaucoup d'appels."}
-                        {leadAlert === 'none' && "Aucune alerte. Vous consultez vos contacts quand vous le souhaitez."}
+                        {leadAlert === 'urgent' && t('as.alert.urgent.d')}
+                        {leadAlert === 'all' && t('as.alert.all.d')}
+                        {leadAlert === 'none' && t('as.alert.none.d')}
                       </p>
                     </div>
                   </div>
                   {([
-                    { label: 'Notifications email',  desc: 'Évènements importants',   checked: notifEmail,  set: (v: boolean) => { void saveNotifications({ notifEmail: v, notifWeekly, notifLeads, notifQuota, notifSms }); } },
-                    { label: 'Notifications SMS',    desc: 'Alerte sur votre mobile', checked: notifSms,    set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads, notifQuota, notifSms: v }); } },
-                    { label: 'Rapport hebdomadaire', desc: 'Résumé chaque lundi',     checked: notifWeekly, set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly: v, notifLeads, notifQuota, notifSms }); } },
-                    { label: 'Nouveaux leads',       desc: 'Alerte à chaque capture', checked: notifLeads,  set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads: v, notifQuota, notifSms }); } },
-                    { label: 'Alertes quota',        desc: 'Seuil 80% et 100%',       checked: notifQuota,  set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads, notifQuota: v, notifSms }); } },
+                    { label: t('as.n.email'),  desc: t('as.n.email.d'),   checked: notifEmail,  set: (v: boolean) => { void saveNotifications({ notifEmail: v, notifWeekly, notifLeads, notifQuota, notifSms }); } },
+                    { label: t('as.n.sms'),    desc: t('as.n.sms.d'), checked: notifSms,    set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads, notifQuota, notifSms: v }); } },
+                    { label: t('as.n.weekly'), desc: t('as.n.weekly.d'),  checked: notifWeekly, set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly: v, notifLeads, notifQuota, notifSms }); } },
+                    { label: t('as.n.leads'),  desc: t('as.n.leads.d'), checked: notifLeads,  set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads: v, notifQuota, notifSms }); } },
+                    { label: t('as.n.quota'),  desc: t('as.n.quota.d'),   checked: notifQuota,  set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads, notifQuota: v, notifSms }); } },
                   ] as const).map((n, i, arr) => (
                     <div key={i} className="flex items-center justify-between gap-3 py-2.5"
                          style={{ borderBottom: i < arr.length - 1 ? `1px solid ${C.border}` : undefined }}>
@@ -1082,7 +1069,7 @@ export default function ClientAccount() {
                       </div>
                       <Toggle label={n.label} checked={settingsLoaded ? n.checked : null} onChange={n.set}
                         disabled={!settingsLoaded} busy={notifSaving}
-                        status={!settingsLoaded ? (settingsError ? 'Indisponible' : 'Chargement…') : undefined} />
+                        status={!settingsLoaded ? (settingsError ? t('as.unavailable') : t('as.loading')) : undefined} />
                     </div>
                   ))}
                   {notifError && <p role="alert" className="pt-2 text-[12px]" style={{ color: C.bad }}>{notifError}</p>}
@@ -1095,9 +1082,9 @@ export default function ClientAccount() {
 
       {/* ─── Entreprise ─── */}
       <section>
-        <SectionHead title="Entreprise" />
+        <SectionHead title={t('as.business')} />
         <Card>
-          <Row icon={Building2} label="Identité de l'entreprise" hint={businessName || 'Nom, métier, langue de l’agent'}
+          <Row icon={Building2} label={t('as.identity')} hint={businessName || t('as.identityHint')}
                onClick={() => toggle('business')} />
           <AnimatePresence initial={false}>
             {open === 'business' && (
@@ -1105,30 +1092,30 @@ export default function ClientAccount() {
                 transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
                 <div className="p-5 space-y-3">
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nom de l'entreprise</label>
+                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.bizName')}</label>
                     <input type="text" value={businessName} onChange={e => setBusinessName(e.target.value)}
-                      placeholder="Ex: Plomberie Dupont"
+                      placeholder={t('as.bizNamePh')}
                       className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
-                    <p className="text-[11px] mt-1" style={{ color: C.textTer }}>C'est sous ce nom que l'IA se présente au téléphone.</p>
+                    <p className="text-[11px] mt-1" style={{ color: C.textTer }}>{t('as.bizNameHint')}</p>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Métier</label>
+                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.trade')}</label>
                       <select value={businessType} onChange={e => setBusinessType(e.target.value)}
                         className={selectCls + ' mt-1.5'} style={{ borderColor: C.border }}>
-                        {BUSINESS_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                        {BUSINESS_TYPES.map(b => <option key={b.value} value={b.value}>{t(b.label)}</option>)}
                       </select>
-                      <p className="text-[11px] mt-1" style={{ color: C.textTer }}>Il décide des questions que l'IA sait poser.</p>
+                      <p className="text-[11px] mt-1" style={{ color: C.textTer }}>{t('as.tradeHint')}</p>
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Langue de l'agent</label>
+                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.agentLang')}</label>
                       <select value={agentLanguage} onChange={e => setAgentLanguage(e.target.value)}
                         className={selectCls + ' mt-1.5'} style={{ borderColor: C.border }}>
                         <option value="fr">{t('lang.fr')}</option>
                         <option value="en">{t('lang.en')}</option>
                         <option value="nl">{t('lang.nl')}</option>
                       </select>
-                      <p className="text-[11px] mt-1" style={{ color: C.textTer }}>Réglée à l'inscription d'après la langue du site. Elle décide des voix proposées.</p>
+                      <p className="text-[11px] mt-1" style={{ color: C.textTer }}>{t('as.agentLangHint')}</p>
                     </div>
                   </div>
                   {/* Le numéro de TVA, avec le nom et le métier: c'est
@@ -1139,7 +1126,7 @@ export default function ClientAccount() {
                       un client d'un autre État membre perd l'autoliquidation.
                       C'est la première chose que son comptable réclame. */}
                   <div>
-                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Numéro de TVA</label>
+                    <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.vat')}</label>
                     <input
                       type="text"
                       value={vatNumber}
@@ -1156,7 +1143,7 @@ export default function ClientAccount() {
                       style={{ borderColor: C.border }}
                     />
                     <p className="text-[11px] mt-1" style={{ color: C.textTer }}>
-                      Il apparaît sur vos factures. Laissez vide si vous n'êtes pas assujetti.
+                      {t('as.vatHint')}
                     </p>
                   </div>
                   {bizError && <p className="text-[12px]" style={{ color: C.bad }}>{bizError}</p>}
@@ -1164,7 +1151,7 @@ export default function ClientAccount() {
                     <button type="button" onClick={saveBusiness} disabled={bizSaving}
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
                       style={{ background: C.text, color: '#0B0B0D' }}>
-                      {bizSaving ? 'Enregistrement…' : 'Sauvegarder'}
+                      {bizSaving ? t('as.saving') : t('as.save')}
                     </button>
                     {bizSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.saved')}</span>}
                   </div>
@@ -1174,7 +1161,7 @@ export default function ClientAccount() {
           </AnimatePresence>
 
           <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={MapPin} label="Coordonnées" hint={[city, postalCode].filter(Boolean).join(' ') || 'Adresse et téléphone de contact'}
+          <Row icon={MapPin} label={t('as.contact')} hint={[city, postalCode].filter(Boolean).join(' ') || t('as.contactHint')}
                onClick={() => toggle('contact')} />
           <AnimatePresence initial={false}>
             {open === 'contact' && (
@@ -1183,35 +1170,35 @@ export default function ClientAccount() {
                 <div className="p-5 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Téléphone de contact</label>
+                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.contactPhone')}</label>
                       <input type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)}
                         placeholder="+32 470 00 00 00" className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Adresse</label>
+                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.address')}</label>
                       <input type="text" value={address} onChange={e => setAddress(e.target.value)}
-                        placeholder="123 Rue Principale" className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
+                        placeholder={t('as.addressPh')} className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Ville</label>
+                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.city')}</label>
                       <input type="text" value={city} onChange={e => setCity(e.target.value)}
-                        placeholder="Bruxelles" className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
+                        placeholder={t('as.cityPh')} className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                     <div>
-                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Code postal</label>
+                      <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.postal')}</label>
                       <input type="text" value={postalCode} onChange={e => setPostalCode(e.target.value)}
                         placeholder="1000" className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
                     </div>
                   </div>
                   <div className="pt-1 space-y-1.5">
                     {([
-                      ['Contact principal', readOnly.contactName],
-                      ['Email', readOnly.contactEmail],
-                      ['Pays', readOnly.country],
+                      [t('as.mainContact'), readOnly.contactName],
+                      [t('as.email'), readOnly.contactEmail],
+                      [t('as.country'), readOnly.country],
                     ] as const).map(([label, value]) => (
                       <div key={label} className="flex items-center justify-between text-[12.5px]">
                         <span style={{ color: C.textTer }}>{label}</span>
-                        <span style={{ color: C.textSec }}>{value || 'Non renseigné'}</span>
+                        <span style={{ color: C.textSec }}>{value || t('common.notSet')}</span>
                       </div>
                     ))}
                   </div>
@@ -1220,7 +1207,7 @@ export default function ClientAccount() {
                     <button type="button" onClick={saveBusiness} disabled={bizSaving}
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
                       style={{ background: C.text, color: '#0B0B0D' }}>
-                      {bizSaving ? 'Enregistrement…' : 'Sauvegarder'}
+                      {bizSaving ? t('as.saving') : t('as.save')}
                     </button>
                     {bizSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.saved')}</span>}
                   </div>
@@ -1233,7 +1220,7 @@ export default function ClientAccount() {
 
       {/* ─── Données ─── */}
       <section>
-        <SectionHead title="Données" />
+        <SectionHead title={t('as.data')} />
         <Card>
           {/* BASE DE CONNAISSANCE. Les routes existaient depuis la PR #133 sans
               aucune porte d'entrée: le client restait devant la zone de texte
@@ -1242,13 +1229,13 @@ export default function ClientAccount() {
               caractères. */}
           <Row
             icon={BookOpen}
-            label="Base de connaissance"
+            label={t('as.kb')}
             hint={
               knowledge === null
-                ? "Ce que l'agent sait répondre"
+                ? t('as.kbHint')
                 : knowledge.length === 0
-                  ? 'Vide, importez les questions de votre métier'
-                  : `${knowledge.length} entrée${knowledge.length > 1 ? 's' : ''}`
+                  ? t('as.kbEmpty')
+                  : knowledge.length > 1 ? t('as.kbCountN', { n: knowledge.length }) : t('as.kbCount1')
             }
             onClick={() => { toggle('knowledge'); void loadKnowledge(); }}
           />
@@ -1258,8 +1245,7 @@ export default function ClientAccount() {
                 transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
                 <div className="p-5 space-y-4">
                   <p className="text-[12px] leading-relaxed" style={{ color: C.textTer }}>
-                    Chaque entrée est retrouvée séparément pendant l'appel. Mieux vaut dix entrées
-                    précises qu'un long paragraphe : l'agent cite ce qui répond à la question posée.
+                    {t('as.kbIntro')}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -1271,7 +1257,7 @@ export default function ClientAccount() {
                       style={{ background: C.text, color: '#0B0B0D' }}
                     >
                       <Sparkles size={13} />
-                      Importer les questions de mon métier
+                      {t('as.kbImport')}
                     </button>
                     <button
                       type="button"
@@ -1281,7 +1267,7 @@ export default function ClientAccount() {
                       style={{ borderColor: C.border, color: C.text }}
                     >
                       <Plus size={13} />
-                      Ajouter
+                      {t('as.add')}
                     </button>
                   </div>
 
@@ -1289,8 +1275,7 @@ export default function ClientAccount() {
                     <p className="text-[12px] flex items-start gap-1.5" style={{ color: C.textTer }}>
                       <AlertTriangle size={13} className="mt-0.5 flex-shrink-0" />
                       <span>
-                        Choisissez d'abord votre métier dans « Identité de l'entreprise » :
-                        c'est lui qui détermine les questions proposées.
+                        {t('as.kbNeedTrade')}
                       </span>
                     </p>
                   )}
@@ -1307,23 +1292,23 @@ export default function ClientAccount() {
                         style={{ borderColor: C.borderHi, background: 'rgba(255,255,255,0.02)' }}
                       >
                         <div>
-                          <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Nature</label>
+                          <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.kind')}</label>
                           <select
                             value={draft.kind}
                             onChange={e => setDraft(d => ({ ...d, kind: e.target.value as KnowledgeKind }))}
                             className={selectCls + ' mt-1.5'} style={{ borderColor: C.border }}
                           >
                             {(Object.keys(KIND_META) as KnowledgeKind[]).map(k => (
-                              <option key={k} value={k} style={{ background: C.bg }}>{KIND_META[k].label}</option>
+                              <option key={k} value={k} style={{ background: C.bg }}>{t(KIND_META[k].label)}</option>
                             ))}
                           </select>
-                          <p className="text-[11.5px] mt-1.5" style={{ color: C.textTer }}>{KIND_META[draft.kind].hint}</p>
+                          <p className="text-[11.5px] mt-1.5" style={{ color: C.textTer }}>{t(KIND_META[draft.kind].hint)}</p>
                         </div>
                         <div>
-                          <label className="text-[11px] font-medium" style={{ color: C.textTer }}>Intitulé</label>
+                          <label className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.entryTitle')}</label>
                           <input
                             type="text" value={draft.title} maxLength={KNOWLEDGE_MAX_TITLE}
-                            placeholder={KIND_META[draft.kind].placeholder}
+                            placeholder={t(KIND_META[draft.kind].placeholder)}
                             onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
                             className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }}
                             onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
@@ -1332,7 +1317,7 @@ export default function ClientAccount() {
                         </div>
                         <div>
                           <label className="text-[11px] font-medium" style={{ color: C.textTer }}>
-                            {draft.kind === 'faq' ? 'Réponse' : 'Détail'}
+                            {draft.kind === 'faq' ? t('as.answer') : t('as.detail')}
                           </label>
                           <textarea
                             value={draft.content} rows={3} maxLength={KNOWLEDGE_MAX_CONTENT}
@@ -1347,18 +1332,18 @@ export default function ClientAccount() {
                         </div>
                         <div>
                           <label className="text-[11px] font-medium" style={{ color: C.textTer }}>
-                            Mots-clés <span className="normal-case tracking-normal">(séparés par des virgules, facultatif)</span>
+                            {t('as.keywords')} <span className="normal-case tracking-normal">{t('as.keywordsNote')}</span>
                           </label>
                           <input
                             type="text" value={draft.keywords}
-                            placeholder="urgence, samedi, week-end"
+                            placeholder={t('as.keywordsPh')}
                             onChange={e => setDraft(d => ({ ...d, keywords: e.target.value }))}
                             className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }}
                             onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
                             onBlur={e => e.currentTarget.style.borderColor = C.border}
                           />
                           <p className="text-[11.5px] mt-1.5" style={{ color: C.textTer }}>
-                            Les mots que l'appelant risque d'employer, s'ils ne figurent pas déjà dans l'intitulé.
+                            {t('as.keywordsHint')}
                           </p>
                         </div>
                         <div className="flex items-center gap-2 pt-1">
@@ -1367,14 +1352,14 @@ export default function ClientAccount() {
                             className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors active:scale-[0.97]"
                             style={{ background: C.text, color: '#0B0B0D' }}
                           >
-                            {kbBusy ? 'Enregistrement…' : draft.id ? 'Mettre à jour' : 'Ajouter'}
+                            {kbBusy ? t('as.saving') : draft.id ? t('as.update') : t('as.add')}
                           </button>
                           <button
                             type="button" onClick={() => { setDraftOpen(false); setDraft(emptyDraft()); setKbError(''); }}
                             className="px-4 h-9 text-[12.5px] font-medium rounded-full border transition-colors active:scale-[0.97]"
                             style={{ borderColor: C.border, color: C.textSec }}
                           >
-                            Annuler
+                            {t('as.cancel')}
                           </button>
                         </div>
                       </motion.div>
@@ -1383,12 +1368,12 @@ export default function ClientAccount() {
 
                   {/* La liste. */}
                   {knowledge === null ? (
-                    <p className="text-[12.5px]" style={{ color: C.textTer }}>Chargement…</p>
+                    <p className="text-[12.5px]" style={{ color: C.textTer }}>{t('as.loading')}</p>
                   ) : knowledge.length === 0 ? (
                     <div className="rounded-xl border border-dashed p-5 text-center" style={{ borderColor: C.border }}>
-                      <p className="text-[12.5px]" style={{ color: C.textSec }}>Votre agent ne connaît encore rien de spécifique.</p>
+                      <p className="text-[12.5px]" style={{ color: C.textSec }}>{t('as.kbNone')}</p>
                       <p className="text-[12px] mt-1" style={{ color: C.textTer }}>
-                        L'import du métier est le plus rapide : vous corrigez des réponses déjà rédigées.
+                        {t('as.kbNoneHint')}
                       </p>
                     </div>
                   ) : (
@@ -1406,10 +1391,10 @@ export default function ClientAccount() {
                                   className="text-[11px] font-medium px-1.5 py-0.5 rounded"
                                   style={{ background: 'rgba(115,73,254,0.14)', color: '#B9A2FF' }}
                                 >
-                                  {KIND_META[entry.kind]?.label ?? entry.kind}
+                                  {KIND_META[entry.kind] ? t(KIND_META[entry.kind].label) : entry.kind}
                                 </span>
                                 {!entry.isActive && (
-                                  <span className="text-[11px] " style={{ color: C.textTer }}>inactive</span>
+                                  <span className="text-[11px] " style={{ color: C.textTer }}>{t('as.inactive')}</span>
                                 )}
                               </div>
                               <p className="text-[13px] font-medium mt-1.5 break-words" style={{ color: C.text }}>{entry.title}</p>
@@ -1422,7 +1407,7 @@ export default function ClientAccount() {
                             </div>
                             <div className="flex items-center gap-1 flex-shrink-0">
                               <button
-                                type="button" aria-label="Modifier"
+                                type="button" aria-label={t('as.edit')}
                                 onClick={() => {
                                   setDraft({
                                     id: entry.id, kind: entry.kind, title: entry.title,
@@ -1436,7 +1421,7 @@ export default function ClientAccount() {
                                 <Pencil size={13} style={{ color: C.textSec }} />
                               </button>
                               <button
-                                type="button" aria-label="Supprimer"
+                                type="button" aria-label={t('as.delete')}
                                 onClick={() => setConfirmDelete(entry.id)}
                                 className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-red-500/[0.10] transition-colors active:scale-[0.97]"
                               >
@@ -1456,18 +1441,18 @@ export default function ClientAccount() {
                                 className="flex items-center gap-2 mt-3 pt-3"
                                 style={{ borderTop: `1px solid ${C.border}` }}
                               >
-                                <span className="text-[12px] flex-1" style={{ color: C.textSec }}>Supprimer définitivement ?</span>
+                                <span className="text-[12px] flex-1" style={{ color: C.textSec }}>{t('as.deleteConfirm')}</span>
                                 <button
                                   type="button" onClick={() => removeEntry(entry.id)} disabled={kbBusy}
                                   className="px-3 h-8 text-[12px] font-medium rounded-lg disabled:opacity-50 transition-colors active:scale-[0.97]"
                                   style={{ background: C.bad, color: '#FFF' }}
                                 >
-                                  Supprimer
+                                  {t('as.delete')}
                                 </button>
                                 <button
                                   type="button" onClick={() => setConfirmDelete(null)}
                                   className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/[0.06] transition-colors"
-                                  aria-label="Annuler"
+                                  aria-label={t('as.cancel')}
                                 >
                                   <X size={13} style={{ color: C.textSec }} />
                                 </button>
@@ -1481,7 +1466,7 @@ export default function ClientAccount() {
 
                   {(knowledge?.length ?? 0) >= KNOWLEDGE_MAX_ENTRIES && (
                     <p className="text-[12px]" style={{ color: C.textTer }}>
-                      Base pleine ({KNOWLEDGE_MAX_ENTRIES} entrées). Supprimez-en pour en ajouter.
+                      {t('as.kbFull', { n: KNOWLEDGE_MAX_ENTRIES })}
                     </p>
                   )}
                 </div>
@@ -1496,14 +1481,14 @@ export default function ClientAccount() {
               <ShieldCheck size={14} aria-hidden="true" className="text-q2-mist" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium text-q2-mist">Enregistrement des appels</p>
+              <p className="text-[13px] font-medium text-q2-mist">{t('as.record')}</p>
               <p className="mt-1 text-[12px] leading-relaxed text-q2-fog">
-                Conserver l'audio des prochains appels. Une annonce informe l'appelant lorsque ce réglage est activé.
+                {t('as.recordHint')}
               </p>
             </div>
-            <Toggle label="Enregistrement des appels" checked={recordCalls} onChange={saveRecordCalls}
+            <Toggle label={t('as.record')} checked={recordCalls} onChange={saveRecordCalls}
               disabled={!settingsLoaded} busy={recordSaving}
-              status={recordCalls === null ? (settingsError || recordError ? 'Indisponible' : 'Chargement…') : undefined} />
+              status={recordCalls === null ? (settingsError || recordError ? t('as.unavailable') : t('as.loading')) : undefined} />
           </div>
           {(settingsError || recordError) && (
             <p role="alert" className="px-4 pb-4 text-[12px] text-red-400">{settingsError || recordError}</p>
@@ -1514,8 +1499,8 @@ export default function ClientAccount() {
               réglage est ce qui la pilote, côté client. */}
           <Row
             icon={Clock}
-            label="Conservation des données"
-            hint={retentionIsDefault ? `${retentionDefault} jours (par défaut)` : `${retentionDays} jours`}
+            label={t('as.retention')}
+            hint={retentionIsDefault ? t('as.retDaysDefault', { n: retentionDefault }) : t('as.retDays', { n: retentionDays ?? retentionDefault })}
             onClick={() => { toggle('retention'); void loadRetention(); }}
           />
           <AnimatePresence initial={false}>
@@ -1524,9 +1509,7 @@ export default function ClientAccount() {
                 transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
                 <div className="p-5 space-y-4">
                   <p className="text-[12px] leading-relaxed" style={{ color: C.textTer }}>
-                    Passé ce délai, les enregistrements, transcriptions et résumés de vos appels sont
-                    effacés automatiquement, chez nous comme chez notre fournisseur de téléphonie.
-                    Les statistiques agrégées, elles, restent : elles ne contiennent plus personne.
+                    {t('as.retIntro')}
                   </p>
 
                   <div className="flex flex-wrap gap-2">
@@ -1545,7 +1528,7 @@ export default function ClientAccount() {
                             color: active ? '#C4B2FF' : C.textSec,
                           }}
                         >
-                          {p.label}
+                          {t(p.label)}
                         </button>
                       );
                     })}
@@ -1554,7 +1537,7 @@ export default function ClientAccount() {
                   <div className="flex flex-wrap items-end gap-3">
                     <div className="flex-1 min-w-[160px]">
                       <label className="text-[11px] font-medium" style={{ color: C.textTer }}>
-                        Durée précise (jours)
+                        {t('as.retExact')}
                       </label>
                       <input
                         type="number" min={RETENTION_MIN} max={RETENTION_MAX}
@@ -1572,15 +1555,15 @@ export default function ClientAccount() {
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors active:scale-[0.97]"
                       style={{ background: C.text, color: '#0B0B0D' }}
                     >
-                      {retentionSaving ? 'Enregistrement…' : 'Appliquer'}
+                      {retentionSaving ? t('as.saving') : t('as.apply')}
                     </button>
                     {retentionSaved && (
-                      <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> Enregistré</span>
+                      <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('as.saved')}</span>
                     )}
                   </div>
 
                   <p className="text-[11.5px]" style={{ color: C.textTer }}>
-                    Entre {RETENTION_MIN} et {RETENTION_MAX} jours.
+                    {t('as.retRange', { min: RETENTION_MIN, max: RETENTION_MAX })}
                     {!retentionIsDefault && (
                       <>
                         {' '}
@@ -1591,7 +1574,7 @@ export default function ClientAccount() {
                           className="underline underline-offset-2 disabled:opacity-50 transition-colors"
                           style={{ color: C.textSec }}
                         >
-                          Revenir au réglage par défaut ({retentionDefault} jours)
+                          {t('as.retReset', { n: retentionDefault })}
                         </button>
                       </>
                     )}
