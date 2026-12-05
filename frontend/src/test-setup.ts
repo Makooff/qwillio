@@ -49,7 +49,7 @@ class MemoryStorage implements Storage {
    langue de navigateur ni fuseau belge: la détection y rend l'anglais. Le
    portail démarre donc en français dans ces fichiers; un test qui vérifie le
    néerlandais ou l'anglais pose sa langue lui-même. */
-const PORTAL_TEST = /[\\/](pages[\\/]client|components[\\/]client|components[\\/]layout|components[\\/]dashboard|locales[\\/]portal)[\\/]/;
+const PORTAL_TEST = /[\\/](pages[\\/]client|components[\\/]client|components[\\/]layout|components[\\/]dashboard|components[\\/]client-dashboard|locales[\\/]portal)[\\/]/;
 
 beforeEach(async () => {
   if (!PORTAL_TEST.test(expect.getState().testPath ?? '')) return;

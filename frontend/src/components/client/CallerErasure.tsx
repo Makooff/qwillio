@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import api from '../../services/api';
+import { usePortalT } from '../../locales/portal';
 
 /**
  * « Effacer les données de cet appelant » (droit à l'effacement de la personne
@@ -18,6 +19,7 @@ export interface ErasureResult {
 }
 
 export default function CallerErasure({ number, onErased }: { number: string; onErased?: (r: ErasureResult) => void }) {
+  const { t } = usePortalT();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<ErasureResult | null>(null);
@@ -39,8 +41,8 @@ export default function CallerErasure({ number, onErased }: { number: string; on
     } catch (e: unknown) {
       const status = (e as { response?: { status?: number } })?.response?.status;
       setError(status === 429
-        ? 'Trop de demandes en une minute. Réessayez dans un instant.'
-        : "L'effacement n'a pas abouti et rien n'a été supprimé à moitié: réessayez dans un instant.");
+        ? t('erase.tooMany')
+        : t('erase.failed'));
     } finally {
       setBusy(false);
     }
@@ -49,12 +51,10 @@ export default function CallerErasure({ number, onErased }: { number: string; on
   if (done) {
     return (
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4" role="status">
-        <p className="text-[13px] font-medium text-[#F5F5F7]">Données de l'appelant effacées</p>
+        <p className="text-[13px] font-medium text-[#F5F5F7]">{t('erase.done')}</p>
         <p className="mt-1 text-[12px] leading-relaxed text-[#A1A1A8]">
-          {done.calls} appel{done.calls > 1 ? 's' : ''} anonymisé{done.calls > 1 ? 's' : ''}.
-          {done.optOutKept
-            ? ' Son opposition aux rappels est conservée (numéro seul), pour continuer à la respecter.'
-            : ''}
+          {done.calls === 1 ? t('erase.anonOne') : t('erase.anonMany', { n: done.calls })}
+          {done.optOutKept ? ` ${t('erase.optOutKept')}` : ''}
         </p>
       </div>
     );
@@ -68,16 +68,13 @@ export default function CallerErasure({ number, onErased }: { number: string; on
           onClick={() => setConfirming(true)}
           className="text-[12.5px] text-[#f87171] hover:text-[#fca5a5] transition-colors"
         >
-          Effacer les données de cet appelant
+          {t('erase.cta')}
         </button>
       ) : (
-        <div role="alertdialog" aria-label="Effacer les données de cet appelant">
-          <p className="text-[13px] font-medium text-[#F5F5F7]">Effacer les données de {number} ?</p>
+        <div role="alertdialog" aria-label={t('erase.cta')}>
+          <p className="text-[13px] font-medium text-[#F5F5F7]">{t('erase.confirmTitle', { number })}</p>
           <p className="mt-1.5 text-[12px] leading-relaxed text-[#A1A1A8]">
-            Les transcriptions, résumés, enregistrements et ce que votre réceptionniste a retenu de cette
-            personne seront effacés pour tous ses appels. C'est définitif. Si elle a demandé à ne plus être
-            rappelée, son numéro reste sur la liste d'opposition, sans rien d'autre, pour que cette demande
-            continue d'être respectée.
+            {t('erase.confirmBody')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
@@ -86,14 +83,14 @@ export default function CallerErasure({ number, onErased }: { number: string; on
               disabled={busy}
               className="rounded-lg bg-[#ef4444] px-3.5 py-2 text-[12.5px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
             >
-              {busy ? 'Effacement…' : 'Effacer définitivement'}
+              {busy ? t('erase.erasing') : t('erase.go')}
             </button>
             <button
               type="button"
               onClick={() => { setConfirming(false); setError(null); }}
               className="rounded-lg px-3 py-2 text-[12.5px] text-[#A1A1A8] hover:text-[#F5F5F7] transition-colors"
             >
-              Annuler
+              {t('common.cancel')}
             </button>
           </div>
         </div>

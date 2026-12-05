@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { fetchLive } from '../../services/liveData';
+import { usePortalT } from '../../locales/portal';
 
 /**
  * Ce que deviennent les transferts, et pourquoi ils échouent (REL-7).
@@ -22,6 +23,7 @@ interface Funnel {
 }
 
 export default function TransferFunnel() {
+  const { t } = usePortalT();
   const [data, setData] = useState<Funnel | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -40,19 +42,18 @@ export default function TransferFunnel() {
   return (
     <section className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 mb-6">
       <div className="flex items-baseline justify-between gap-3 mb-1">
-        <h2 className="text-[14px] font-semibold text-[#F2F2F2]">Transferts vers vous</h2>
-        <span className="text-[11px] text-[#6B6B75]">{data.days} derniers jours</span>
+        <h2 className="text-[14px] font-semibold text-[#F2F2F2]">{t('funnel.title')}</h2>
+        <span className="text-[11px] text-[#6B6B75]">{t('funnel.days', { n: data.days })}</span>
       </div>
       <p className="text-[12px] text-[#9A9AA5] mb-4 leading-relaxed">
-        {data.completed} appel{data.completed > 1 ? 's' : ''} vous {data.completed > 1 ? 'ont' : 'a'} été passé
-        {data.completed > 1 ? 's' : ''} sur {data.attempted} tentative{data.attempted > 1 ? 's' : ''}, soit {reached}%.
+        {t('funnel.summary', { done: data.completed, tried: data.attempted, pct: reached })}
       </p>
 
       <div className="flex gap-3 mb-1">
         {[
-          { label: 'Aboutis', value: data.completed, color: '#34d399' },
-          { label: 'Échoués', value: data.failed, color: '#f87171' },
-          { label: 'Sans suite', value: data.pending, color: '#6B6B75' },
+          { label: t('funnel.ok'), value: data.completed, color: '#34d399' },
+          { label: t('funnel.failed'), value: data.failed, color: '#f87171' },
+          { label: t('funnel.pending'), value: data.pending, color: '#6B6B75' },
         ].map(cell => (
           <div key={cell.label} className="flex-1 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
             <p className="text-[18px] font-semibold tabular-nums" style={{ color: cell.color }}>{cell.value}</p>

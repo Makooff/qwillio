@@ -1,4 +1,5 @@
 ﻿import { ChevronLeft, ChevronRight } from '../icons';
+import { usePortalT } from '../../locales/portal';
 
 interface PaginationProps {
   page: number;
@@ -9,6 +10,7 @@ interface PaginationProps {
 }
 
 export default function Pagination({ page, totalPages, total, onPageChange, label = 'items' }: PaginationProps) {
+  const { t } = usePortalT();
   if (totalPages <= 1) return null;
 
   return (
@@ -19,6 +21,7 @@ export default function Pagination({ page, totalPages, total, onPageChange, labe
       <div className="flex items-center gap-1">
         <button
           onClick={() => onPageChange(page - 1)}
+          aria-label={t('ui.prevPage')}
           disabled={page <= 1}
           className="w-8 h-8 flex items-center justify-center rounded-lg text-[#8B8BA7] hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >
@@ -51,6 +54,7 @@ export default function Pagination({ page, totalPages, total, onPageChange, labe
         })}
         <button
           onClick={() => onPageChange(page + 1)}
+          aria-label={t('ui.nextPage')}
           disabled={page >= totalPages}
           className="w-8 h-8 flex items-center justify-center rounded-lg text-[#8B8BA7] hover:bg-white/[0.06] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >

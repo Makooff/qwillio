@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { usePortalT } from '../../locales/portal';
 import { motion } from 'framer-motion';
 import { X } from '../icons';
 
@@ -29,6 +30,7 @@ interface SlideOverProps {
  * reste dans le panneau.
  */
 export default function SlideOver({ title, onClose, children, ariaLabel }: SlideOverProps) {
+  const { t } = usePortalT();
   const panel = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const closeRef = useRef(onClose);
@@ -84,7 +86,7 @@ export default function SlideOver({ title, onClose, children, ariaLabel }: Slide
             ref={closeButton}
             type="button"
             onClick={onClose}
-            aria-label="Fermer le panneau"
+            aria-label={t('ui.closePanel')}
             className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center hover:bg-white/[0.10] transition-colors text-[#A1A1A8] hover:text-[#F5F5F7] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
           >
             <X size={16} aria-hidden="true" />

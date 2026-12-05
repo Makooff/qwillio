@@ -22,6 +22,8 @@ import { security } from './security';
 import { team } from './team';
 import { invitation } from './invitation';
 import { common } from './common';
+import { widgets } from './widgets';
+import { calls } from './calls';
 import { overview } from './overview';
 
 export type PortalLang = 'fr' | 'nl' | 'en';
@@ -38,6 +40,8 @@ export const portalStrings = {
   ...team,
   ...invitation,
   ...overview,
+  ...calls,
+  ...widgets,
 } satisfies PortalDict;
 
 export type PortalKey = keyof typeof portalStrings;
