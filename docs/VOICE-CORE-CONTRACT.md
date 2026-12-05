@@ -108,7 +108,7 @@ Corps (tout est optionnel) :
 - Elle ne s'arme qu'après un premier pouls vu (en mémoire ou en base) : un
   worker qui n'envoie pas encore de pouls ne déclenche aucune alerte.
 
-## 5. Usage de fin d'appel — champ `usage` de `POST /calls`
+## 5. Usage de fin d'appel : champ `usage` de `POST /calls`
 
 Optionnel. Un champ mal formé est écarté, il ne fait **jamais** refuser l'appel.
 
