@@ -509,7 +509,7 @@ export default function Receptionist() {
             </p>
           </RevealV2>
           <RevealV2 index={1}>
-            <CircularReceptionists isFr={isFr} />
+            <CircularReceptionists lang={lang} />
           </RevealV2>
         </Container>
       </Section>

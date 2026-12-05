@@ -16,7 +16,7 @@ const wrap = (children: ReactNode) => render(<MemoryRouter>{children}</MemoryRou
 
 describe('Separate visual marketing sections', () => {
   it('keeps each benefit in its own story, with three distinct editorial visuals rather than a six-card grid', () => {
-    const { container } = wrap(<BenefitsGrid isFr />);
+    const { container } = wrap(<BenefitsGrid lang="fr" />);
     expect(screen.getByRole('heading', { name: 'Puissante là où ça compte' })).toBeInTheDocument();
     expect(container.querySelectorAll('[data-benefit]')).toHaveLength(6);
     const stories = [...container.querySelectorAll('[data-benefit-story]')];
@@ -43,7 +43,7 @@ describe('Separate visual marketing sections', () => {
     expect(container.textContent).not.toContain('20 langues');
   });
   it('puts spam protection outside the image stories, in a separate full-width block', () => {
-    const { container } = wrap(<BenefitsGrid isFr />);
+    const { container } = wrap(<BenefitsGrid lang="fr" />);
     const spam = container.querySelector('[data-benefit="shield"]')!;
     const standalone = spam.closest('.qms-benefit-antispam');
     expect(standalone).not.toBeNull();
@@ -57,14 +57,14 @@ describe('Separate visual marketing sections', () => {
     ['system', '(prefers-color-scheme: dark)'],
   ] as const)('uses the matching MacBook backdrop in %s theme', (theme, media) => {
     useTheme.setState({ theme });
-    const { container } = wrap(<BenefitsGrid isFr />);
+    const { container } = wrap(<BenefitsGrid lang="fr" />);
     const source = container.querySelector('.qms-device-mac source');
     expect(source).toHaveAttribute('srcset', '/marketing/macbook-figma-safari-dark.webp');
     expect(source).toHaveAttribute('media', media);
     expect(container.querySelector('.qms-device-mac img')).toHaveAttribute('src', '/marketing/macbook-figma-safari.webp');
   });
   it('presents three onboarding images independently of the configuration feature list', () => {
-    const { container } = wrap(<LaunchSteps isFr />);
+    const { container } = wrap(<LaunchSteps lang="fr" />);
     expect(container.querySelectorAll('[data-launch-step]')).toHaveLength(3);
     expect(container.querySelectorAll('[data-launch-step] .qms-media')).toHaveLength(3);
     expect(screen.getByRole('button', { name: 'Tester un appel' }).closest('.qms-call-preview')).not.toBeNull();
@@ -73,7 +73,7 @@ describe('Separate visual marketing sections', () => {
     expect(container.textContent).not.toMatch(/en 24|en 48|en quelques minutes/);
   });
   it('uses an asymmetric ecosystem mosaic with real contexts and clear connection requirements', () => {
-    const { container } = wrap(<EcosystemMosaic isFr />);
+    const { container } = wrap(<EcosystemMosaic lang="fr" />);
     expect(screen.getByRole('heading', { name: 'Vos outils. Le même accueil.' })).toBeInTheDocument();
     expect(container.querySelector('.qms-ecosystem-photo img')).toHaveAttribute('src', '/marketing/restaurant.webp');
     expect(screen.getByText('Google Calendar')).toBeInTheDocument();
@@ -84,14 +84,14 @@ describe('Separate visual marketing sections', () => {
     expect(screen.queryByText('Illustration métier')).not.toBeInTheDocument();
   });
   it('does not reuse the same image or booking/SMS illustration across the three sections', () => {
-    const { container } = wrap(<><BenefitsGrid isFr /><LaunchSteps isFr /><EcosystemMosaic isFr /></>);
+    const { container } = wrap(<><BenefitsGrid lang="fr" /><LaunchSteps lang="fr" /><EcosystemMosaic lang="fr" /></>);
     const sources = [...container.querySelectorAll('.qms img')].map(img => img.getAttribute('src'));
     expect(new Set(sources).size).toBe(sources.length);
     expect(screen.queryByText('Rendez-vous confirmé')).not.toBeInTheDocument();
     expect(container.querySelectorAll('.qms-connections')).toHaveLength(1);
   });
   it.each([BenefitsGrid, LaunchSteps, EcosystemMosaic])('renders the section in English', Component => {
-    const { container } = wrap(<Component isFr={false} />);
+    const { container } = wrap(<Component lang="en" />);
     expect(container.querySelector('h2')).toBeInTheDocument();
     expect(container.querySelectorAll('.qms img').length).toBeGreaterThan(0);
     expect(container.textContent).not.toContain('Établissement');

@@ -24,6 +24,9 @@ import { BenefitsGrid, LaunchSteps, EcosystemMosaic } from '../../components/v2/
 import TextReveal from '../../components/v2/motion/TextReveal';
 import PinnedScene from '../../components/v2/motion/PinnedScene';
 import { SqueezeCarousel, type SqueezeSlide } from '../../components/ui/carousel-squeeze';
+import { formatEuro, pick } from '../../lib/locale';
+import { localizedPath } from '../../lib/locale-routing';
+import { PLAN_MONTHLY_EUR } from './pricing-plans';
 
 
 
@@ -34,10 +37,10 @@ import { SqueezeCarousel, type SqueezeSlide } from '../../components/ui/carousel
 
 /* Photos de contexte, pas les bureaux, l'équipe ou les partenaires Qwillio. */
 const EXPLORE_PHOTOS = [
-  { src: '/marketing/explore-about.webp', fr: 'Espace de travail, photographie d’illustration', en: 'Workspace, illustrative photograph' },
-  { src: '/marketing/explore-blog.webp', fr: 'Carnet et stylo, photographie d’illustration', en: 'Notebook and pen, illustrative photograph' },
-  { src: '/marketing/explore-contact.webp', fr: 'Rédaction sur ordinateur, photographie d’illustration', en: 'Writing on a laptop, illustrative photograph' },
-  { src: '/marketing/explore-affiliate.webp', fr: 'Collaboration professionnelle, photographie d’illustration', en: 'Professional collaboration, illustrative photograph' },
+  { src: '/marketing/explore-about.webp', fr: 'Espace de travail, photographie d’illustration', en: 'Workspace, illustrative photograph', nl: 'Werkplek, illustratieve foto' },
+  { src: '/marketing/explore-blog.webp', fr: 'Carnet et stylo, photographie d’illustration', en: 'Notebook and pen, illustrative photograph', nl: 'Notitieboek en pen, illustratieve foto' },
+  { src: '/marketing/explore-contact.webp', fr: 'Rédaction sur ordinateur, photographie d’illustration', en: 'Writing on a laptop, illustrative photograph', nl: 'Schrijven op een laptop, illustratieve foto' },
+  { src: '/marketing/explore-affiliate.webp', fr: 'Collaboration professionnelle, photographie d’illustration', en: 'Professional collaboration, illustrative photograph', nl: 'Professionele samenwerking, illustratieve foto' },
 ];
 
 /* Home phase 2, récit neuf sourcé du réceptionniste next-gen (PR #67).
@@ -48,53 +51,57 @@ export default function Home() {
   const { lang } = useLang();
   /* Repère du cadre qui passe d'une étape à l'autre dans « Pendant l'appel ». */
   const duringRef = useRef<HTMLDivElement>(null);
-  const isFr = lang !== 'en';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   /* Le carrousel du bas mène à quatre pages du site. `href` reste posé pour que
      le lien s'ouvre dans un onglet, se copie et se lise comme un lien; la
      navigation, elle, passe par le routeur, sinon un clic rechargerait toute
      l'application pour changer de page. */
   const navigate = useNavigate();
   const exploreSlides = useMemo<SqueezeSlide[]>(() => {
-    const rows = isFr
-      ? [
+    const rows = tr(
+[
           { to: '/about', name: 'À propos', title: 'À propos.', desc: 'Qui construit Qwillio, et depuis où.', action: 'Faire connaissance' },
           { to: '/blog', name: 'Blog', title: 'Blog.', desc: 'Ce qu’on apprend en faisant décrocher une IA.', action: 'Lire le blog' },
           { to: '/contact', name: 'Contact', title: 'Contact.', desc: 'Une question, une démo, un devis.', action: 'Nous écrire' },
           { to: '/affiliate', name: 'Affiliation', title: 'Affiliation.', desc: 'Recommandez Qwillio, touchez une commission récurrente.', action: 'Devenir affilié' },
-        ]
-      : [
+        ],
+[
           { to: '/about', name: 'About', title: 'About.', desc: 'Who builds Qwillio, and from where.', action: 'Get acquainted' },
           { to: '/blog', name: 'Blog', title: 'Blog.', desc: 'What we learn making an AI pick up the phone.', action: 'Read the blog' },
           { to: '/contact', name: 'Contact', title: 'Contact.', desc: 'A question, a demo, a quote.', action: 'Write to us' },
           { to: '/affiliate', name: 'Affiliate', title: 'Affiliate.', desc: 'Recommend Qwillio, earn a recurring commission.', action: 'Become an affiliate' },
-        ];
+        ],
+[
+          { to: '/about', name: 'Over ons', title: 'Over ons.', desc: 'Wie Qwillio bouwt, en van waaruit.', action: 'Maak kennis' },
+          { to: '/blog', name: 'Blog', title: 'Blog.', desc: 'Wat we leren door een AI de telefoon te laten opnemen.', action: 'Lees de blog' },
+          { to: '/contact', name: 'Contact', title: 'Contact.', desc: 'Een vraag, een demo, een offerte.', action: 'Stuur ons een bericht' },
+          { to: '/affiliate', name: 'Doorverwijzen', title: 'Doorverwijzen.', desc: 'Beveel Qwillio aan en ontvang een terugkerende commissie.', action: 'Word partner' },
+        ],
+);
 
     return rows.map((row, i) => ({
       id: row.to,
       title: row.title,
       description: row.desc,
       image: EXPLORE_PHOTOS[i].src,
-      imageAlt: isFr ? EXPLORE_PHOTOS[i].fr : EXPLORE_PHOTOS[i].en,
+      imageAlt: tr(EXPLORE_PHOTOS[i].fr, EXPLORE_PHOTOS[i].en, EXPLORE_PHOTOS[i].nl),
       overlay: (
         <span className="text-sm font-medium tracking-tight text-white">{row.name}</span>
       ),
       action: row.action,
-      href: row.to,
+      href: localizedPath(row.to, lang),
       onAction: (event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
         event.preventDefault();
-        navigate(row.to);
+        navigate(localizedPath(row.to, lang));
       },
     }));
-  }, [isFr, navigate]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang, navigate]);
 
   useSEO({
-    title: isFr
-      ? 'Qwillio, réceptionniste IA pour les PME belges et françaises'
-      : 'Qwillio, AI receptionist for Belgian and French businesses',
-    description: isFr
-      ? 'Qwillio répond aux appels, réserve dans votre agenda Google ou Outlook connecté et transmet le contexte à votre équipe. Français et anglais. À partir de 99 € par mois, 7 jours d’essai.'
-      : 'Qwillio answers calls, books into your connected Google or Outlook calendar and passes the context to your team. French and English. From €99 a month, 7-day trial.',
+    title: tr('Qwillio, réceptionniste IA pour les PME belges et françaises', 'Qwillio, AI receptionist for Belgian and French businesses', "Qwillio, AI-receptionist voor Belgische kmo's"),
+    description: tr('Qwillio répond aux appels, réserve dans votre agenda Google ou Outlook connecté et transmet le contexte à votre équipe. Français et anglais. À partir de 99 € par mois, 7 jours d’essai.', 'Qwillio answers calls, books into your connected Google or Outlook calendar and passes the context to your team. French and English. From €99 a month, 7-day trial.', `Qwillio neemt uw oproepen aan, plant afspraken in uw gekoppelde Google- of Outlook-agenda en geeft de context door aan uw team. In het Frans en het Engels. Vanaf ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand, 7 dagen gratis proberen.`),
     canonical: 'https://qwillio.com/',
   });
 
@@ -107,31 +114,23 @@ export default function Home() {
   const during = [
     {
       icon: MessageCircle,
-      title: isFr ? 'Elle répond' : 'She answers',
-      desc: isFr
-        ? 'Horaires, prix, accès, délais: elle répond depuis ce que vous lui avez appris. Ce qu’elle ne sait pas, elle ne l’invente pas, elle vous le remonte.'
-        : 'Hours, prices, directions, lead times: she answers from what you taught her. What she does not know, she does not make up, she flags it to you.',
+      title: tr('Elle répond', 'She answers', 'Ze antwoordt'),
+      desc: tr('Horaires, prix, accès, délais: elle répond depuis ce que vous lui avez appris. Ce qu’elle ne sait pas, elle ne l’invente pas, elle vous le remonte.', 'Hours, prices, directions, lead times: she answers from what you taught her. What she does not know, she does not make up, she flags it to you.', 'Openingsuren, prijzen, bereikbaarheid, wachttijden: ze antwoordt op basis van wat u haar hebt geleerd. Wat ze niet weet, verzint ze niet. Ze geeft het aan u door.'),
     },
     {
       icon: CalendarCheck,
-      title: isFr ? 'Elle agit' : 'She acts',
-      desc: isFr
-        ? 'Avec votre agenda Google ou Outlook connecté, elle vérifie le créneau et réserve avant de raccrocher. Pour déplacer ou annuler un rendez-vous existant, elle procède après vérification de l’identité de l’appelant.'
-        : 'With your Google or Outlook calendar connected, she checks the slot and books before hanging up. To reschedule or cancel an existing booking, she proceeds after verification of the caller’s identity.',
+      title: tr('Elle agit', 'She acts', 'Ze handelt'),
+      desc: tr('Avec votre agenda Google ou Outlook connecté, elle vérifie le créneau et réserve avant de raccrocher. Pour déplacer ou annuler un rendez-vous existant, elle procède après vérification de l’identité de l’appelant.', 'With your Google or Outlook calendar connected, she checks the slot and books before hanging up. To reschedule or cancel an existing booking, she proceeds after verification of the caller’s identity.', 'Met uw gekoppelde Google- of Outlook-agenda kijkt ze het tijdslot na en boekt ze nog voor ze inhaakt. Een bestaande afspraak verplaatsen of annuleren doet ze pas nadat ze heeft nagegaan wie er belt.'),
     },
     {
       icon: PhoneForwarded,
-      title: isFr ? 'Elle passe la main' : 'She hands over',
-      desc: isFr
-        ? 'Une urgence vous est passée avec un résumé de la situation. Sinon, elle prend le message avec son destinataire et le moment où rappeler.'
-        : 'An urgent call is put through to you with a summary. Otherwise she takes the message, who it is for and when to call back.',
+      title: tr('Elle passe la main', 'She hands over', 'Ze geeft door'),
+      desc: tr('Une urgence vous est passée avec un résumé de la situation. Sinon, elle prend le message avec son destinataire et le moment où rappeler.', 'An urgent call is put through to you with a summary. Otherwise she takes the message, who it is for and when to call back.', 'Een dringende oproep verbindt ze met u door, samen met een korte samenvatting. Anders noteert ze het bericht, voor wie het is en wanneer u best terugbelt.'),
     },
     {
       icon: Users,
-      title: isFr ? 'Elle vous rend compte' : 'She reports back',
-      desc: isFr
-        ? 'Chaque appel arrive résumé, le contact est enregistré, et vos habitués sont reconnus à l’appel suivant: elle ne redemande pas ce qu’elle sait.'
-        : 'Every call arrives summarised, the contact is saved, and your regulars are recognised next time: she never asks twice for what she knows.',
+      title: tr('Elle vous rend compte', 'She reports back', 'Ze brengt verslag uit'),
+      desc: tr('Chaque appel arrive résumé, le contact est enregistré, et vos habitués sont reconnus à l’appel suivant: elle ne redemande pas ce qu’elle sait.', 'Every call arrives summarised, the contact is saved, and your regulars are recognised next time: she never asks twice for what she knows.', 'Elke oproep komt samengevat binnen, het contact wordt bewaard en vaste klanten herkent ze bij de volgende oproep: wat ze al weet, vraagt ze niet opnieuw.'),
     },
   ];
 
@@ -145,10 +144,8 @@ export default function Home() {
   const naturally = [
     {
       icon: Mic2,
-      title: isFr ? 'Reprenez la parole, elle vous écoute' : 'Cut in, she makes room for you',
-      body: isFr
-        ? 'Vous pouvez l’interrompre pour préciser votre demande, sans reprendre toute la conversation.'
-        : 'You can interrupt to clarify your request without starting the conversation again.',
+      title: tr('Reprenez la parole, elle vous écoute', 'Cut in, she makes room for you', 'Neem het woord, ze luistert'),
+      body: tr('Vous pouvez l’interrompre pour préciser votre demande, sans reprendre toute la conversation.', 'You can interrupt to clarify your request without starting the conversation again.', 'U kunt haar onderbreken om uw vraag te verduidelijken, zonder het hele gesprek te herbeginnen.'),
       /* Gris du site, adapté au thème, sans noir bleuté hors palette. */
       pad: 'p-6 md:p-7',
       bg: 'rgb(var(--q2-plate))',
@@ -172,10 +169,8 @@ export default function Home() {
     },
     {
       icon: MessageSquare,
-      title: isFr ? 'Elle suit le fil de l’échange' : 'She follows the conversation',
-      body: isFr
-        ? 'Le motif de l’appel, vos précisions et le créneau discuté restent dans le contexte de la conversation.'
-        : 'The reason for the call, your clarifications and the time discussed stay in the conversation context.',
+      title: tr('Elle suit le fil de l’échange', 'She follows the conversation', 'Ze volgt de draad van het gesprek'),
+      body: tr('Le motif de l’appel, vos précisions et le créneau discuté restent dans le contexte de la conversation.', 'The reason for the call, your clarifications and the time discussed stay in the conversation context.', 'De reden van de oproep, uw verduidelijkingen en het besproken tijdslot blijven deel van het gesprek.'),
       pad: 'p-6 md:p-8',
       bg: '#F5F3F1',
       fg: '#1D1D1F',
@@ -186,10 +181,8 @@ export default function Home() {
     },
     {
       icon: Clock,
-      title: isFr ? 'Un blanc ne la fait pas raccrocher' : 'Silence does not make her hang up',
-      body: isFr
-        ? 'Après quelques secondes sans réponse, elle relance « vous êtes toujours là ? ».'
-        : 'After a few seconds of nothing, she asks “are you still there?”.',
+      title: tr('Un blanc ne la fait pas raccrocher', 'Silence does not make her hang up', 'Een stilte doet haar niet inhaken'),
+      body: tr('Après quelques secondes sans réponse, elle relance « vous êtes toujours là ? ».', 'After a few seconds of nothing, she asks “are you still there?”.', 'Na enkele seconden zonder antwoord vraagt ze: “Bent u er nog?”'),
       pad: 'p-6 md:p-8',
       bg: '#F5F3F1',
       fg: '#1D1D1F',
@@ -200,10 +193,8 @@ export default function Home() {
     },
     {
       icon: Headphones,
-      title: isFr ? 'Un appelant agacé change son ton' : 'An annoyed caller changes her tone',
-      body: isFr
-        ? 'Phrases courtes, zéro discours commercial, un humain proposé plus tôt.'
-        : 'Short sentences, no sales talk, a human offered sooner.',
+      title: tr('Un appelant agacé change son ton', 'An annoyed caller changes her tone', 'Een geïrriteerde beller verandert haar toon'),
+      body: tr('Phrases courtes, zéro discours commercial, un humain proposé plus tôt.', 'Short sentences, no sales talk, a human offered sooner.', 'Korte zinnen, geen verkooppraat, en sneller een mens aan de lijn.'),
       /* En bas à droite: marge généreuse, volontairement DIFFÉRENTE de celle
          du noir. C'est l'asymétrie demandée — les quatre blocs ne respirent
          pas pareil, c'est ce qui empêche la grille de ressembler à un tableau. */
@@ -229,22 +220,18 @@ export default function Home() {
   const setup = [
     {
       icon: MessageSquare,
-      label: isFr ? '« Ouvre le samedi de 9 h à 13 h »' : '“Open Saturdays from 9 to 1”',
-      desc: isFr ? 'Dites-le dans le chat, c’est réglé.' : 'Say it in the chat, it is done.',
+      label: tr('« Ouvre le samedi de 9 h à 13 h »', '“Open Saturdays from 9 to 1”', '“Open op zaterdag van 9 tot 13 uur”'),
+      desc: tr('Dites-le dans le chat, c’est réglé.', 'Say it in the chat, it is done.', 'Zeg het in de chat en het is geregeld.'),
     },
     {
       icon: Camera,
-      label: isFr ? 'Photographiez votre carte' : 'Photograph your price list',
-      desc: isFr
-        ? 'Elle en extrait vos tarifs, vous confirmez, rien n’est stocké.'
-        : 'She extracts your prices, you confirm, nothing is stored.',
+      label: tr('Photographiez votre carte', 'Photograph your price list', 'Fotografeer uw prijslijst'),
+      desc: tr('Elle en extrait vos tarifs, vous confirmez, rien n’est stocké.', 'She extracts your prices, you confirm, nothing is stored.', 'Ze haalt er uw prijzen uit, u bevestigt, en er wordt niets bewaard.'),
     },
     {
       icon: Mic2,
-      label: isFr ? 'Appelez-la pour l’essayer' : 'Call her to try her out',
-      desc: isFr
-        ? 'Essayez la voix de démonstration dans votre navigateur : un vrai appel test sur une configuration de démo publique, distincte des réglages de votre compte.'
-        : 'Try the demo voice in your browser: a real test call on a public demo configuration, separate from your account settings.',
+      label: tr('Appelez-la pour l’essayer', 'Call her to try her out', 'Bel haar om het uit te proberen'),
+      desc: tr('Essayez la voix de démonstration dans votre navigateur : un vrai appel test sur une configuration de démo publique, distincte des réglages de votre compte.', 'Try the demo voice in your browser: a real test call on a public demo configuration, separate from your account settings.', 'Probeer de demostem in uw browser: een echte testoproep op een openbare demo-instelling, los van de instellingen van uw account.'),
     },
   ];
 
@@ -330,7 +317,7 @@ export default function Home() {
                     ne saura plus quoi dire. Le surtitre porte un fait que le
                     produit tient reellement (francais et anglais, 24 heures sur
                     24) et qui reste vrai. */}
-                {isFr ? 'Accueil téléphonique IA, français et anglais' : 'AI phone answering, French and English'}
+                {tr('Accueil téléphonique IA, français et anglais', 'AI phone answering, French and English', 'Telefonisch onthaal met AI, in het Frans en het Engels')}
               </Eyebrow>
               {/* Taille BORNÉE pour ce titre, et pour lui seul (demande
                   utilisateur: « que ça tienne en deux lignes »). `q2-display`
@@ -367,21 +354,28 @@ export default function Home() {
                     d'ecran comme pour l'indexation. Un espace en fin de premier
                     bloc retablit la phrase (« messages. Elle ») sans rien
                     changer au rendu, la fin de ligne etant invisible. */}
-                {isFr ? (
+                {tr(
                   <>
                     <span className="block">Votre téléphone, tenu. </span>
                     <span className="block">
                       Même quand <SerifWord>vous ne pouvez pas.</SerifWord>
                     </span>
                   </>
-                ) : (
+                ,
                   <>
                     <span className="block">Your phone, covered. </span>
                     <span className="block">
                       Even when <SerifWord>you can’t be.</SerifWord>
                     </span>
                   </>
-                )}
+                ,
+                  <>
+                    <span className="block">Uw telefoon, opgenomen. </span>
+                    <span className="block">
+                      Ook als <SerifWord>u het niet kunt.</SerifWord>
+                    </span>
+                  </>,
+)}
               </Display>
               {/* Blanc retenu à 88 %: assez pour rester sous le titre dans la
                   hiérarchie, assez pour tenir le seuil sur le voile. Fixe lui
@@ -396,14 +390,12 @@ export default function Home() {
               <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-start lg:gap-10">
               <div>
               <Lead className="max-w-[500px] mb-7 sm:mb-10 q2-body-text !text-white/[0.88]">
-                {isFr
-                  ? 'Elle répond aux questions, réserve dans votre agenda connecté, vous passe les urgences et vous résume chaque appel. Dès 99 € par mois.'
-                  : 'She answers questions, books into your connected calendar, puts urgent calls through and sums up every call for you. From €99 a month.'}
+                {tr('Elle répond aux questions, réserve dans votre agenda connecté, vous passe les urgences et vous résume chaque appel. Dès 99 € par mois.', 'She answers questions, books into your connected calendar, puts urgent calls through and sums up every call for you. From €99 a month.', `Ze beantwoordt vragen, boekt in uw gekoppelde agenda, verbindt dringende oproepen met u door en vat elke oproep voor u samen. Vanaf ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand.`)}
               </Lead>
 
               <div className="flex flex-wrap items-center gap-3 mb-2 sm:mb-4">
                 <PillLink to="/register" variant="primary" size="lg">
-                  {isFr ? 'Essayer 7 jours' : 'Try it for 7 days'}
+                  {tr('Essayer 7 jours', 'Try it for 7 days', '7 dagen gratis proberen')}
                   <ArrowRight size={15} aria-hidden="true" />
                 </PillLink>
                 {/* Plus de page a visiter: la carte d'essai nait de ce
@@ -411,7 +403,7 @@ export default function Home() {
                     peage que personne ne franchit pour une demonstration. */}
                 <TryVoiceButton variant="outline">
                   <Play size={13} fill="currentColor" aria-hidden="true" />
-                  {isFr ? 'L’entendre décrocher' : 'Hear her answer'}
+                  {tr('L’entendre décrocher', 'Hear her answer', 'Hoor haar opnemen')}
                 </TryVoiceButton>
               </div>
 
@@ -419,11 +411,13 @@ export default function Home() {
                   « tout le téléphone », ce rang laisse chacun trouver le sien.
                   Blanc fixe pour la même raison que le titre: il se lit sur le
                   voile sombre dans les deux thèmes. */}
-              <nav aria-label={isFr ? 'Qwillio par métier' : 'Qwillio by trade'} className="mt-6 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm text-white/[0.72]">
-                <span className="mr-1">{isFr ? 'Pour les' : 'For'}</span>
-                {(isFr
-                  ? [['/plombier', 'artisans'], ['/kine', 'métiers de la santé'], ['/fiduciaire', 'fiduciaires et cabinets'], ['/restaurant', 'commerces et restaurants']]
-                  : [['/plombier', 'trades'], ['/kine', 'health practices'], ['/fiduciaire', 'accountants and firms'], ['/restaurant', 'shops and restaurants']]
+              <nav aria-label={tr('Qwillio par métier', 'Qwillio by trade', 'Qwillio per beroep')} className="mt-6 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm text-white/[0.72]">
+                <span className="mr-1">{tr('Pour les', 'For', 'Voor')}</span>
+                {(tr(
+[['/plombier', 'artisans'], ['/kine', 'métiers de la santé'], ['/fiduciaire', 'fiduciaires et cabinets'], ['/restaurant', 'commerces et restaurants']],
+[['/plombier', 'trades'], ['/kine', 'health practices'], ['/fiduciaire', 'accountants and firms'], ['/restaurant', 'shops and restaurants']],
+[['/plombier', 'vakmensen'], ['/kine', 'zorgverleners'], ['/fiduciaire', 'boekhouders en kantoren'], ['/restaurant', 'winkels en restaurants']],
+)
                 ).map(([to, label]) => (
                   <Link key={to} to={to} className="rounded-full border border-white/[0.22] px-3 py-1 text-white/[0.88] transition-colors duration-200 hover:border-white/[0.5] hover:text-white">
                     {label}
@@ -431,7 +425,7 @@ export default function Home() {
                 ))}
               </nav>
               </div>
-              <HeroPhones isFr={isFr} className="hidden lg:block lg:mt-2" />
+              <HeroPhones lang={lang} className="hidden lg:block lg:mt-2" />
               </div>
 
             </div>
@@ -441,7 +435,7 @@ export default function Home() {
               Qwillio prend le deuxième appel, la réservation tombe. Dessinés en
               DOM, donc transparents partout, iPhone compris. Sur téléphone, ils
               referment le hero; sur ordinateur, ils sont à droite, plus haut. */}
-          <HeroPhones isFr={isFr} className="mt-12 sm:mt-16 lg:hidden" />
+          <HeroPhones lang={lang} className="mt-12 sm:mt-16 lg:hidden" />
         </Container>
       </Section>
 
@@ -461,25 +455,27 @@ export default function Home() {
             aside={
               <RevealV2 className="max-w-[420px]">
                 <Eyebrow tone="indigo" className="mb-4">
-                  {isFr ? 'Ce qu’elle fait d’un appel' : 'What she does with a call'}
+                  {tr('Ce qu’elle fait d’un appel', 'What she does with a call', 'Wat ze met een oproep doet')}
                 </Eyebrow>
                 <H2 id="during-heading">
                   <TextReveal>
-                    {isFr ? (
+                    {tr(
                       <>
                         Chaque appel a <SerifWord>une suite</SerifWord>
                       </>
-                    ) : (
+                    ,
                       <>
                         Every call <SerifWord>goes somewhere</SerifWord>
                       </>
-                    )}
+                    ,
+                      <>
+                        Elke oproep krijgt <SerifWord>een vervolg</SerifWord>
+                      </>,
+)}
                   </TextReveal>
                 </H2>
                 <p className="text-q2-body text-base leading-relaxed mt-4 q2-body-text">
-                  {isFr
-                    ? 'Répondre, agir, passer la main, rendre compte. Pendant que votre client parle, elle fait le travail.'
-                    : 'Answer, act, hand over, report back. While your customer talks, she does the work.'}
+                  {tr('Répondre, agir, passer la main, rendre compte. Pendant que votre client parle, elle fait le travail.', 'Answer, act, hand over, report back. While your customer talks, she does the work.', 'Antwoorden, handelen, doorgeven, verslag uitbrengen. Terwijl uw klant praat, doet zij het werk.')}
                 </p>
               </RevealV2>
             }
@@ -529,31 +525,33 @@ export default function Home() {
         <Container className="relative z-10">
           <RevealV2 className="mb-8 sm:mb-12 max-w-[640px]">
             <Eyebrow tone="indigo" className="mb-3 sm:mb-4">
-              {isFr ? 'Vos réceptionnistes' : 'Your receptionists'}
+              {tr('Vos réceptionnistes', 'Your receptionists', 'Uw receptionisten')}
             </Eyebrow>
             <H2 id="team-heading">
               <TextReveal>
-                {isFr ? (
+                {tr(
                   <>
                     Choisissez qui <SerifWord>décroche</SerifWord>
                   </>
-                ) : (
+                ,
                   <>
                     Choose who <SerifWord>answers</SerifWord>
                   </>
-                )}
+                ,
+                  <>
+                    Kies wie <SerifWord>opneemt</SerifWord>
+                  </>,
+)}
               </TextReveal>
             </H2>
             <p className="text-q2-body text-base leading-relaxed mt-4 q2-body-text">
-              {isFr
-                ? 'Un ton chaleureux, posé ou plus direct : écoutez les voix et choisissez celle qui correspond à votre accueil.'
-                : 'Warm, composed or more direct: hear the voices and choose the one that fits your welcome.'}
+              {tr('Un ton chaleureux, posé ou plus direct : écoutez les voix et choisissez celle qui correspond à votre accueil.', 'Warm, composed or more direct: hear the voices and choose the one that fits your welcome.', 'Warm, rustig of eerder direct: beluister de stemmen en kies de stem die bij uw onthaal past.')}
             </p>
           </RevealV2>
           <RevealV2 index={1}>
             {/* Carrousel circulaire: l'arc tourne, l'actif descend au centre-bas.
                 ReceptionistGallery reste en place comme repli réutilisable. */}
-            <CircularReceptionists isFr={isFr} />
+            <CircularReceptionists lang={lang} />
           </RevealV2>
         </Container>
       </Section>
@@ -571,31 +569,33 @@ export default function Home() {
           <div className="lg:sticky lg:top-28 lg:self-start">
             <RevealV2>
               <Eyebrow tone="indigo" className="mb-3 sm:mb-4">
-                {isFr ? 'Au naturel' : 'Naturally'}
+                {tr('Au naturel', 'Naturally', 'Gewoon natuurlijk')}
               </Eyebrow>
               <H2 id="conv-heading">
                 <TextReveal>
-                  {isFr ? (
+                  {tr(
                     <>
                       Parlez-lui comme à <SerifWord>quelqu'un</SerifWord>
                     </>
-                  ) : (
+                  ,
                     <>
                       Talk to her like a <SerifWord>person</SerifWord>
                     </>
-                  )}
+                  ,
+                    <>
+                      Praat met haar zoals met <SerifWord>iemand</SerifWord>
+                    </>,
+)}
                 </TextReveal>
               </H2>
               <p className="text-q2-body text-base leading-relaxed mt-4 max-w-[380px] q2-body-text">
-                {isFr
-                  ? 'Pas de « tapez 1 ». Elle écoute, elle se fait couper, elle relance. Ce sont ces détails qui font qu’un appelant ne demande pas à parler à quelqu’un.'
-                  : 'No “press 1”. She listens, gets interrupted, picks the thread back up. Those details are why callers stop asking for a human.'}
+                {tr('Pas de « tapez 1 ». Elle écoute, elle se fait couper, elle relance. Ce sont ces détails qui font qu’un appelant ne demande pas à parler à quelqu’un.', 'No “press 1”. She listens, gets interrupted, picks the thread back up. Those details are why callers stop asking for a human.', 'Geen “druk op 1”. Ze luistert, laat zich onderbreken en vraagt door. Net die details zorgen ervoor dat een beller niet vraagt om iemand te spreken.')}
               </p>
               <Link
                 to="/receptionist"
                 className="inline-flex items-center gap-1.5 mt-7 text-sm font-semibold text-q2-indigo underline decoration-q2-indigo/30 decoration-2 underline-offset-8 hover:decoration-q2-indigo transition-colors duration-150"
               >
-                {isFr ? 'Comment elle tient un appel' : 'How she holds a call'}
+                {tr('Comment elle tient un appel', 'How she holds a call', 'Hoe ze een gesprek voert')}
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
             </RevealV2>
@@ -678,7 +678,7 @@ export default function Home() {
         </Container>
       </Section>
 
-      <BenefitsGrid isFr={isFr} />
+      <BenefitsGrid lang={lang} />
 
       {/* ── CONFIGUREZ-LA EN LUI PARLANT ── */}
       <Section aria-labelledby="setup-heading" className="relative">
@@ -697,25 +697,27 @@ export default function Home() {
             aside={
               <RevealV2 className="max-w-[420px]">
                 <Eyebrow tone="violet" className="mb-4">
-                  {isFr ? 'Mise en route' : 'Setup'}
+                  {tr('Mise en route', 'Setup', 'Aan de slag')}
                 </Eyebrow>
                 <H2 id="setup-heading">
                   <TextReveal>
-                    {isFr ? (
+                    {tr(
                       <>
                         Configurez-la en lui <SerifWord>parlant</SerifWord>
                       </>
-                    ) : (
+                    ,
                       <>
                         Set her up by <SerifWord>talking</SerifWord>
                       </>
-                    )}
+                    ,
+                      <>
+                        Stel haar in door met haar te <SerifWord>praten</SerifWord>
+                      </>,
+)}
                   </TextReveal>
                 </H2>
                 <p className="text-q2-body text-base leading-relaxed mt-4 q2-body-text">
-                  {isFr
-                    ? 'Pas de formulaire interminable. Vous discutez, elle se règle. Écoutez les voix avant de choisir. Le clonage de votre voix est aussi proposé sur les moteurs compatibles.'
-                    : 'No endless forms. You chat, she adjusts. Listen to the voices before choosing. Voice cloning is also offered on compatible engines.'}
+                  {tr('Pas de formulaire interminable. Vous discutez, elle se règle. Écoutez les voix avant de choisir. Le clonage de votre voix est aussi proposé sur les moteurs compatibles.', 'No endless forms. You chat, she adjusts. Listen to the voices before choosing. Voice cloning is also offered on compatible engines.', 'Geen eindeloos formulier. U praat met haar en ze stelt zichzelf in. Beluister de stemmen voor u kiest. Uw eigen stem klonen kan ook, op de engines die het ondersteunen.')}
                 </p>
               </RevealV2>
             }
@@ -758,10 +760,10 @@ export default function Home() {
       </Section>
 
       {/* ── QWILLIO EN CHIFFRES, bande taupe: quatre faits, rien d'autre ── */}
-      <LaunchSteps isFr={isFr} />
+      <LaunchSteps lang={lang} />
 
 
-      <EcosystemMosaic isFr={isFr} />
+      <EcosystemMosaic lang={lang} />
 
       {/* ── LE RESTE DU SITE, carrousel « squeeze » ──
           Placé AVANT l'appel à l'action final, pas après: ces quatre liens sont
@@ -772,26 +774,30 @@ export default function Home() {
         <Container className="relative z-10">
           <RevealV2 className="max-w-[520px] mb-8 sm:mb-12">
             <Eyebrow tone="violet" className="mb-3 sm:mb-4">
-              {isFr ? 'Le reste' : 'The rest'}
+              {tr('Le reste', 'The rest', 'De rest')}
             </Eyebrow>
             <H2 id="explore-heading">
               <TextReveal>
-                {isFr ? (
+                {tr(
                   <>
                     Il y a plus à voir <SerifWord>par ici</SerifWord>
                   </>
-                ) : (
+                ,
                   <>
                     There is more to see <SerifWord>over here</SerifWord>
                   </>
-                )}
+                ,
+                  <>
+                    Er valt hier <SerifWord>meer te zien</SerifWord>
+                  </>,
+)}
               </TextReveal>
             </H2>
           </RevealV2>
           <RevealV2 index={1}>
             <SqueezeCarousel
               slides={exploreSlides}
-              label={isFr ? 'Le reste du site' : 'The rest of the site'}
+              label={tr('Le reste du site', 'The rest of the site', 'De rest van de site')}
               /* Les cotes de la référence: hauteur 190, écart 10, lattes de 8
                  espacées de 5, rayon 20. La hauteur seule est reprise en
                  PROPORTION plutôt qu'en pixels: 190 px dans un cadre de 890
@@ -819,7 +825,7 @@ export default function Home() {
       {/* ── NOTE HONNÊTE + CTA FINAL, drenched violet ── */}
       <Section
         variant="drenched-violet"
-        aria-label={isFr ? 'Commencer avec Qwillio' : 'Get started with Qwillio'}
+        aria-label={tr('Commencer avec Qwillio', 'Get started with Qwillio', 'Starten met Qwillio')}
         className="relative overflow-hidden"
       >
         {/* Plus de lueur d'assise ni de filet lumineux mauve entre sections
@@ -829,38 +835,38 @@ export default function Home() {
         <Container className="relative z-10">
           <RevealV2 className="max-w-[720px] mb-10 sm:mb-16">
             <Eyebrow tone="violet" className="mb-4 sm:mb-6">
-              {isFr ? 'Sans détour' : 'Straight up'}
+              {tr('Sans détour', 'Straight up', 'Zonder omwegen')}
             </Eyebrow>
             <p className="text-q2-mist text-lg leading-relaxed q2-body-text">
-              {isFr
-                ? 'Testez la voix, vérifiez les réponses avec vos consignes et choisissez les appels à lui confier. Vous gardez votre numéro et la main sur les transferts.'
-                : 'Test the voice, check the answers against your instructions and choose which calls to delegate. Keep your number and stay in control of transfers.'}
+              {tr('Testez la voix, vérifiez les réponses avec vos consignes et choisissez les appels à lui confier. Vous gardez votre numéro et la main sur les transferts.', 'Test the voice, check the answers against your instructions and choose which calls to delegate. Keep your number and stay in control of transfers.', 'Test de stem, controleer de antwoorden met uw instructies en kies welke oproepen u haar toevertrouwt. U houdt uw nummer en beslist zelf over het doorverbinden.')}
             </p>
           </RevealV2>
           <Container className="relative z-10 !px-0 grid lg:grid-cols-[1.5fr_1fr] gap-8 sm:gap-10 items-end">
             <RevealV2 index={1}>
               <Display as="h2" onDark>
                 <TextReveal>
-                  {isFr ? (
+                  {tr(
                     <>
                       Votre prochaine cliente appelle <SerifWord>ce soir</SerifWord>
                     </>
-                  ) : (
+                  ,
                     <>
                       Your next customer calls <SerifWord>tonight</SerifWord>
                     </>
-                  )}
+                  ,
+                    <>
+                      Uw volgende klant belt <SerifWord>vanavond</SerifWord>
+                    </>,
+)}
                 </TextReveal>
               </Display>
             </RevealV2>
             <RevealV2 index={2} className="flex flex-col items-start gap-5 lg:items-end pb-2">
               <p className="text-q2-fog text-[15px] leading-relaxed max-w-[300px] lg:text-right q2-body-text">
-                {isFr
-                  ? '7 jours d’essai. En mensuel, sans engagement, résiliez en un clic.'
-                  : '7-day trial. No commitment on monthly, cancel in one click.'}
+                {tr('7 jours d’essai. En mensuel, sans engagement, résiliez en un clic.', '7-day trial. No commitment on monthly, cancel in one click.', '7 dagen gratis proberen. Maandelijks zonder verbintenis, opzeggen met één klik.')}
               </p>
               <PillLink to="/register" variant="chromatic" size="lg">
-                {isFr ? 'Mettre Qwillio en ligne' : 'Put Qwillio on the line'}
+                {tr('Mettre Qwillio en ligne', 'Put Qwillio on the line', 'Qwillio in gebruik nemen')}
                 <ArrowRight size={16} aria-hidden="true" />
               </PillLink>
             </RevealV2>

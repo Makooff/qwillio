@@ -61,7 +61,7 @@ describe('Marketing hospitality footage', () => {
 describe('Original voice carousel previews', () => {
   it('keeps all ten voices and uses their existing preview endpoint', () => {
     matchMedia(true);
-    const { container } = render(<CircularReceptionists isFr />);
+    const { container } = render(<CircularReceptionists lang="fr" />);
     const choices = screen.getAllByRole('tab');
     expect(choices).toHaveLength(10);
     expect(container.querySelectorAll('img')).toHaveLength(10);
@@ -72,7 +72,7 @@ describe('Original voice carousel previews', () => {
   });
   it('uses English previews when English is selected', () => {
     matchMedia(true);
-    render(<CircularReceptionists isFr={false} />);
+    render(<CircularReceptionists lang="en" />);
     fireEvent.click(screen.getByRole('tab', { name: /^Marie,/ }));
     expect(preview.prefetch).toHaveBeenLastCalledWith('/public/characters/marie/preview?lang=en&v=2');
     fireEvent.click(screen.getByRole('button', { name: 'Hear a voice preview for Marie' }));

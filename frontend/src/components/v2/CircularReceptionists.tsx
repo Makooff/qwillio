@@ -6,6 +6,8 @@ import { Mic, Play, Square } from '../icons';
 import { prefersReducedMotion } from './motion/reducedMotion';
 import { useVoicePreview } from '../client/useVoicePreview';
 import CircularCarousel from './ui/circular-carousel';
+import type { Lang } from '../../i18n';
+import { pick } from '../../lib/locale';
 
 /* Sélection des réceptionnistes : le carrousel est le PORT VERBATIM du
    Circular Carousel de nexus-ui (components/v2/ui/circular-carousel.tsx,
@@ -22,6 +24,8 @@ interface Preset {
   personalityEn: string;
   descFr: string;
   descEn: string;
+  personalityNl: string;
+  descNl: string;
 }
 
 /* Les dix visages du catalogue. Le carrousel les tient depuis que son pas
@@ -29,16 +33,16 @@ interface Preset {
    s'effacent complètement : le repli se fait à l'écart maximal, donc on ne voit
    plus une carte de gauche réapparaître à droite. */
 const PRESETS: Preset[] = [
-  { id: 'marie', name: 'Marie', personalityFr: 'Chaleureuse', personalityEn: 'Warm', descFr: 'Accueillante, le sourire dans la voix. Celle qui met vos clients à l’aise dès la première seconde.', descEn: 'Welcoming, a smile in her voice. She puts your customers at ease from the first second.' },
-  { id: 'camille', name: 'Camille', personalityFr: 'Premium', personalityEn: 'Premium', descFr: 'Soignée et raffinée, pour une image haut de gamme au téléphone.', descEn: 'Polished and refined, for an upscale image on the phone.' },
-  { id: 'nour', name: 'Nour', personalityFr: 'Bienveillante', personalityEn: 'Caring', descFr: 'Douce et attentive, pour les métiers où l’on appelle parfois inquiet.', descEn: 'Gentle and attentive, for trades where callers are sometimes worried.' },
-  { id: 'lucas', name: 'Lucas', personalityFr: 'Professionnel', personalityEn: 'Professional', descFr: 'Posé et direct, rassurant. Le ton d’un cabinet qui inspire confiance.', descEn: 'Calm and direct, reassuring. The tone of a practice that inspires trust.' },
-  { id: 'theo', name: 'Théo', personalityFr: 'Énergique', personalityEn: 'Energetic', descFr: 'Motivé et concret, ça s’entend au téléphone. Il aime les appels qui aboutissent.', descEn: 'Driven and concrete, you can hear it on the line. He likes calls that get somewhere.' },
-  { id: 'hugo', name: 'Hugo', personalityFr: 'Décontracté', personalityEn: 'Casual', descFr: 'Détendu et direct, comme un collègue au comptoir. Réponses nettes, rendez-vous vite calé.', descEn: 'Relaxed and direct, like a colleague at the desk. Crisp answers, a quickly booked slot.' },
-  { id: 'lea', name: 'Léa', personalityFr: 'Efficace', personalityEn: 'Efficient', descFr: 'Droit au but, sans jamais bousculer. Elle qualifie vite et note l’essentiel.', descEn: 'Straight to the point, never rushing anyone. She qualifies fast and notes what matters.' },
-  { id: 'sofia', name: 'Sofia', personalityFr: 'Posée', personalityEn: 'Composed', descFr: 'Calme et claire, à l’aise avec les appels longs et les demandes détaillées.', descEn: 'Calm and clear, at ease with long calls and detailed requests.' },
-  { id: 'adrien', name: 'Adrien', personalityFr: 'Direct', personalityEn: 'Direct', descFr: 'Franc et efficace, pour les métiers où l’on va à l’essentiel.', descEn: 'Frank and efficient, for trades that get to the point.' },
-  { id: 'julien', name: 'Julien', personalityFr: 'Cordial', personalityEn: 'Cordial', descFr: 'Aimable et méthodique, il vérifie deux fois plutôt qu’une avant de conclure.', descEn: 'Friendly and methodical, he double-checks before wrapping up.' },
+  { id: 'marie', name: 'Marie', personalityFr: 'Chaleureuse', personalityEn: 'Warm', descFr: 'Accueillante, le sourire dans la voix. Celle qui met vos clients à l’aise dès la première seconde.', descEn: 'Welcoming, a smile in her voice. She puts your customers at ease from the first second.', personalityNl: 'Hartelijk', descNl: 'Gastvrij, met een glimlach in haar stem. Ze stelt uw klanten vanaf de eerste seconde op hun gemak.' },
+  { id: 'camille', name: 'Camille', personalityFr: 'Premium', personalityEn: 'Premium', descFr: 'Soignée et raffinée, pour une image haut de gamme au téléphone.', descEn: 'Polished and refined, for an upscale image on the phone.', personalityNl: 'Premium', descNl: 'Verzorgd en verfijnd, voor een stijlvol imago aan de telefoon.' },
+  { id: 'nour', name: 'Nour', personalityFr: 'Bienveillante', personalityEn: 'Caring', descFr: 'Douce et attentive, pour les métiers où l’on appelle parfois inquiet.', descEn: 'Gentle and attentive, for trades where callers are sometimes worried.', personalityNl: 'Zorgzaam', descNl: 'Zacht en aandachtig, voor beroepen waar mensen soms ongerust bellen.' },
+  { id: 'lucas', name: 'Lucas', personalityFr: 'Professionnel', personalityEn: 'Professional', descFr: 'Posé et direct, rassurant. Le ton d’un cabinet qui inspire confiance.', descEn: 'Calm and direct, reassuring. The tone of a practice that inspires trust.', personalityNl: 'Professioneel', descNl: 'Rustig en duidelijk, geruststellend. De toon van een praktijk die vertrouwen wekt.' },
+  { id: 'theo', name: 'Théo', personalityFr: 'Énergique', personalityEn: 'Energetic', descFr: 'Motivé et concret, ça s’entend au téléphone. Il aime les appels qui aboutissent.', descEn: 'Driven and concrete, you can hear it on the line. He likes calls that get somewhere.', personalityNl: 'Energiek', descNl: 'Gemotiveerd en concreet, dat hoor je aan de telefoon. Hij houdt van gesprekken die iets opleveren.' },
+  { id: 'hugo', name: 'Hugo', personalityFr: 'Décontracté', personalityEn: 'Casual', descFr: 'Détendu et direct, comme un collègue au comptoir. Réponses nettes, rendez-vous vite calé.', descEn: 'Relaxed and direct, like a colleague at the desk. Crisp answers, a quickly booked slot.', personalityNl: 'Ontspannen', descNl: 'Relaxed en recht voor de raap, als een collega aan de balie. Heldere antwoorden, snel een afspraak.' },
+  { id: 'lea', name: 'Léa', personalityFr: 'Efficace', personalityEn: 'Efficient', descFr: 'Droit au but, sans jamais bousculer. Elle qualifie vite et note l’essentiel.', descEn: 'Straight to the point, never rushing anyone. She qualifies fast and notes what matters.', personalityNl: 'Efficiënt', descNl: 'Recht op het doel af, zonder ooit te jagen. Ze peilt snel en noteert het belangrijkste.' },
+  { id: 'sofia', name: 'Sofia', personalityFr: 'Posée', personalityEn: 'Composed', descFr: 'Calme et claire, à l’aise avec les appels longs et les demandes détaillées.', descEn: 'Calm and clear, at ease with long calls and detailed requests.', personalityNl: 'Kalm', descNl: 'Rustig en helder, op haar gemak bij lange gesprekken en gedetailleerde vragen.' },
+  { id: 'adrien', name: 'Adrien', personalityFr: 'Direct', personalityEn: 'Direct', descFr: 'Franc et efficace, pour les métiers où l’on va à l’essentiel.', descEn: 'Frank and efficient, for trades that get to the point.', personalityNl: 'Direct', descNl: 'Eerlijk en efficiënt, voor beroepen waar men meteen ter zake komt.' },
+  { id: 'julien', name: 'Julien', personalityFr: 'Cordial', personalityEn: 'Cordial', descFr: 'Aimable et méthodique, il vérifie deux fois plutôt qu’une avant de conclure.', descEn: 'Friendly and methodical, he double-checks before wrapping up.', personalityNl: 'Vriendelijk', descNl: 'Beleefd en methodisch, hij kijkt liever twee keer na voor hij afsluit.' },
 ];
 
 /* URL du clip public (mêmes voix que le dashboard, cache serveur + ETag) et
@@ -71,28 +75,25 @@ function spokenLine(id: string, isFr: boolean): string | undefined {
 function VoicePreviewButton({
   speaking,
   onToggle,
-  isFr,
+  lang,
   name,
   className = '',
 }: {
   speaking: boolean;
   onToggle: () => void;
-  isFr: boolean;
+  lang: Lang;
   name: string;
   className?: string;
 }) {
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   return (
     <button
       type="button"
       onClick={onToggle}
       aria-label={
         speaking
-          ? isFr
-            ? `Arrêter l’aperçu de la voix de ${name}`
-            : `Stop the voice preview for ${name}`
-          : isFr
-            ? `Écouter un aperçu de la voix de ${name}`
-            : `Hear a voice preview for ${name}`
+          ? tr(`Arrêter l’aperçu de la voix de ${name}`, `Stop the voice preview for ${name}`, `Stop het stemfragment van ${name}`)
+          : tr(`Écouter un aperçu de la voix de ${name}`, `Hear a voice preview for ${name}`, `Beluister een stemfragment van ${name}`)
       }
       /* Pastille de 32px visuels, mais une zone tactile de 44px étendue par
          un pseudo-élément: le doigt n'a pas à viser le glyphe. */
@@ -109,13 +110,14 @@ function VoicePreviewButton({
 
 function PersonaCard({
   preset,
-  isFr,
+  lang,
   preview,
 }: {
   preset: Preset;
-  isFr: boolean;
+  lang: Lang;
   preview?: ReactNode;
 }) {
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -139,7 +141,7 @@ function PersonaCard({
       <div className="flex items-center gap-3 mb-1.5 flex-wrap justify-center sm:justify-start">
         <p className="text-xl text-q2-ink font-normal">{preset.name}</p>
         <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)]">
-          {isFr ? preset.personalityFr : preset.personalityEn}
+          {tr(preset.personalityFr, preset.personalityEn, preset.personalityNl)}
         </span>
         {preview}
       </div>
@@ -165,64 +167,64 @@ function PersonaCard({
               p.id === preset.id ? 'opacity-100' : 'opacity-0 pointer-events-none'
             }`}
           >
-            {isFr ? p.descFr : p.descEn}
+            {tr(p.descFr, p.descEn, p.descNl)}
           </p>
         ))}
       </div>
       <p className="text-[13px] text-q2-body q2-body-text">
-        {isFr
-          ? 'Voix dédiée, avec aperçu audio dans le dashboard. Français et anglais : la langue vient de vos appels, pas du personnage.'
-          : 'A dedicated voice, with an audio preview in the dashboard. French and English: the language comes from your calls, not from the character.'}
+        {tr('Voix dédiée, avec aperçu audio dans le dashboard. Français et anglais : la langue vient de vos appels, pas du personnage.', 'A dedicated voice, with an audio preview in the dashboard. French and English: the language comes from your calls, not from the character.', 'Een eigen stem, met een audiofragment in het dashboard. Frans en Engels: de taal hangt af van uw oproepen, niet van het personage.')}
       </p>
     </div>
   );
 }
 
-function VoiceCloneNote({ isFr }: { isFr: boolean }) {
+function VoiceCloneNote({ lang }: { lang: Lang }) {
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   return (
     <div className="flex items-center gap-4 mt-5 sm:mt-6 max-w-[640px] mx-auto">
       <span className="w-12 h-12 shrink-0 rounded-full bg-q2-ink text-q2-canvas flex items-center justify-center">
         <Mic size={18} aria-hidden="true" />
       </span>
       <p className="text-[15px] text-q2-body leading-relaxed q2-body-text">
-        {isFr
-          ? 'Ou clonez votre voix, avec votre consentement explicite. Sur le moteur Qwillio, cette option est disponible en mode cascade, pas en mode temps réel.'
-          : 'Or clone your voice with your explicit consent. On the Qwillio engine, this option works in cascade mode, not realtime mode.'}
+        {tr('Ou clonez votre voix, avec votre consentement explicite. Sur le moteur Qwillio, cette option est disponible en mode cascade, pas en mode temps réel.', 'Or clone your voice with your explicit consent. On the Qwillio engine, this option works in cascade mode, not realtime mode.', 'Of kloon uw eigen stem, met uw uitdrukkelijke toestemming. Op de Qwillio-engine kan dat in cascademodus, niet in realtimemodus.')}
       </p>
     </div>
   );
 }
 
-export default function CircularReceptionists({ isFr }: { isFr: boolean }) {
+export default function CircularReceptionists({ lang }: { lang: Lang }) {
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
+  /* Audio previews exist in French and English; a Dutch reader hears French. */
+  const audioFr = lang !== 'en';
   const [active, setActive] = useState(0);
   const [reduced] = useState(prefersReducedMotion);
 
   const preset = PRESETS[active];
-  const { playing, notice, line, toggle, prefetch, stop } = useVoicePreview(isFr);
+  const { playing, notice, line, toggle, prefetch, stop } = useVoicePreview(audioFr);
   const speaking = playing === preset.id;
   const onTogglePreview = useCallback(() => {
-    toggle(preset.id, previewUrl(preset.id, isFr), spokenLine(preset.id, isFr));
-  }, [toggle, preset.id, isFr]);
+    toggle(preset.id, previewUrl(preset.id, audioFr), spokenLine(preset.id, audioFr));
+  }, [toggle, preset.id, audioFr]);
 
   /* Changer de personnage coupe l'aperçu en cours et précharge le clip du
      nouveau, pour que ▶ parte sans attente. */
   useEffect(() => {
     stop();
-    prefetch(previewUrl(preset.id, isFr));
-  }, [preset.id, isFr, stop, prefetch]);
+    prefetch(previewUrl(preset.id, audioFr));
+  }, [preset.id, audioFr, stop, prefetch]);
 
   const items = useMemo(
     () =>
       PRESETS.map((p) => ({
         id: p.id,
         title: p.name,
-        description: isFr ? p.descFr : p.descEn,
+        description: tr(p.descFr, p.descEn, p.descNl),
         avatar: `/characters/${p.id}.webp`,
       })),
-    [isFr],
+    [lang],
   );
 
-  const label = isFr ? 'Réceptionnistes' : 'Receptionists';
+  const label = tr('Réceptionnistes', 'Receptionists', 'Receptionisten');
 
   /* Repli reduced-motion: la rangée simple, sans arc ni animation. La fiche et
      l'aperçu de voix restent là, l'aperçu passe dans l'en-tête de la fiche. */
@@ -238,7 +240,7 @@ export default function CircularReceptionists({ isFr }: { isFr: boolean }) {
               role="tab"
               aria-selected={active === i}
               aria-controls="recep-panel"
-              aria-label={`${p.name}, ${isFr ? p.personalityFr : p.personalityEn}`}
+              aria-label={`${p.name}, ${tr(p.personalityFr, p.personalityEn, p.personalityNl)}`}
               onClick={() => setActive(i)}
               className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo focus-visible:ring-offset-2 ${
                 active === i ? 'ring-2 ring-q2-indigo ring-offset-2 ring-offset-q2-canvas' : ''
@@ -257,12 +259,12 @@ export default function CircularReceptionists({ isFr }: { isFr: boolean }) {
         </div>
         <PersonaCard
           preset={preset}
-          isFr={isFr}
+          lang={lang}
           preview={
             <VoicePreviewButton
               speaking={speaking}
               onToggle={onTogglePreview}
-              isFr={isFr}
+              lang={lang}
               name={preset.name}
             />
           }
@@ -279,7 +281,7 @@ export default function CircularReceptionists({ isFr }: { isFr: boolean }) {
             {notice}
           </p>
         )}
-        <VoiceCloneNote isFr={isFr} />
+        <VoiceCloneNote lang={lang} />
       </div>
     );
   }
@@ -306,17 +308,17 @@ export default function CircularReceptionists({ isFr }: { isFr: boolean }) {
       )}
       <PersonaCard
         preset={preset}
-        isFr={isFr}
+        lang={lang}
         preview={
           <VoicePreviewButton
             speaking={speaking}
             onToggle={onTogglePreview}
-            isFr={isFr}
+            lang={lang}
             name={preset.name}
           />
         }
       />
-      <VoiceCloneNote isFr={isFr} />
+      <VoiceCloneNote lang={lang} />
     </div>
   );
 }
