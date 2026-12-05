@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Phone, Users, BarChart3, CreditCard,
-  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Settings,
+  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Settings, Shield, UserPlus,
 } from '../icons';
 import AiStatusPill from '../AiStatusPill';
 import DashboardShell, { NavItem } from './DashboardShell';
@@ -38,6 +38,8 @@ const PRIMARY_NAV: PlanNavItem[] = [
 
 const SETTINGS_SUB: NavItem[] = [
   { path: '/dashboard/account',  icon: UserCircle, label: 'Compte' },
+  { path: '/dashboard/security', icon: Shield,     label: 'Sécurité' },
+  { path: '/dashboard/team',     icon: UserPlus,   label: 'Équipe' },
   { path: '/dashboard/billing',  icon: CreditCard, label: 'Facturation' },
   { path: '/dashboard/integrations', icon: Link2, label: 'Intégrations' },
   { path: '/dashboard/support',  icon: HelpCircle, label: 'Support' },
@@ -69,7 +71,7 @@ const MOBILE_NAV: PlanNavItem[] = [
      `match` fait suivre l'onglet actif sur TOUTES les pages de réglages, pas
      seulement sur celle vers laquelle il pointe. */
   { icon: Settings,        label: 'Paramètres', path: '/dashboard/account',
-    match: ['/dashboard/billing', '/dashboard/integrations', '/dashboard/support'] },
+    match: ['/dashboard/billing', '/dashboard/integrations', '/dashboard/support', '/dashboard/security', '/dashboard/team'] },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
@@ -83,6 +85,8 @@ const PAGE_TITLES: Record<string, string> = {
   '/dashboard/crm/deals':      'Pipeline',
   '/dashboard/crm/activities': 'Activité',
   '/dashboard/account':      'Compte',
+  '/dashboard/security':     'Sécurité',
+  '/dashboard/team':         'Équipe',
   '/dashboard/billing':      'Facturation',
   '/dashboard/integrations': 'Intégrations',
   '/dashboard/support':      'Support',

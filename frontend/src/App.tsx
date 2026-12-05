@@ -41,6 +41,9 @@ const ClientCalls = lazy(() => import('./pages/client/ClientCalls'));
 const ClientLeads = lazy(() => import('./pages/client/ClientLeads'));
 const ClientReceptionist = lazy(() => import('./pages/client/ClientReceptionist'));
 const ClientAccount = lazy(() => import('./pages/client/ClientAccount'));
+const ClientSecurity = lazy(() => import('./pages/client/ClientSecurity'));
+const ClientTeam = lazy(() => import('./pages/client/ClientTeam'));
+const AcceptInvitation = lazy(() => import('./pages/v2/auth/AcceptInvitation'));
 const ClientSetupForwarding = lazy(() => import('./pages/client/ClientSetupForwarding'));
 const ClientSetupGuide = lazy(() => import('./pages/client/ClientSetupGuide'));
 const ClientBookings = lazy(() => import('./pages/client/ClientBookings'));
@@ -367,6 +370,7 @@ export default function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/invitation/:token" element={<Suspense fallback={<Spinner />}><AcceptInvitation /></Suspense>} />
         <Route path="/auth/confirm" element={<ConfirmEmail />} />
         {/* Confirmation d'un CHANGEMENT d'adresse. Publique: le lien s'ouvre
             depuis une boîte mail, parfois sur un autre appareil que celui où la
@@ -476,6 +480,8 @@ export default function App() {
           <Route path="analytics" element={<Suspense fallback={<Spinner />}><ClientAnalytics /></Suspense>} />
           <Route path="billing" element={<Suspense fallback={<Spinner />}><ClientBilling /></Suspense>} />
           <Route path="account" element={<Suspense fallback={<Spinner />}><ClientAccount /></Suspense>} />
+          <Route path="security" element={<Suspense fallback={<Spinner />}><ClientSecurity /></Suspense>} />
+          <Route path="team" element={<Suspense fallback={<Spinner />}><ClientTeam /></Suspense>} />
           <Route path="setup/call-forwarding" element={<Suspense fallback={<Spinner />}><ClientSetupForwarding /></Suspense>} />
           <Route path="setup/customize"       element={<Suspense fallback={<Spinner />}><ClientSetupCustomize /></Suspense>} />
           {/* Le parcours guidé : ce qui manque au métier, une question à la fois (13/09/2026). */}

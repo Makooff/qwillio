@@ -68,9 +68,12 @@ interface GoogleProps {
   mode: 'login' | 'register';
   disabled?: boolean;
   onError: (msg: string) => void;
+  /* Compte protégé par la double authentification: Google prouve l'adresse,
+     pas le second facteur. La page de connexion demande alors le code. */
+  onMfaRequired?: (mfaToken: string) => void;
 }
 
-function GoogleButton({ mode, disabled, onError }: GoogleProps) {
+function GoogleButton({ mode, disabled, onError, onMfaRequired }: GoogleProps) {
   const { googleLogin } = useAuthStore();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -80,7 +83,12 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
       onError('');
       setLoading(true);
       try {
-        await googleLogin(tokenResponse.code, 'code');
+        const outcome = await googleLogin(tokenResponse.code, 'code');
+        if (outcome.mfaRequired) {
+          if (onMfaRequired) onMfaRequired(outcome.mfaToken);
+          else onError('Ce compte est protégé par la double authentification. Connectez-vous depuis la page de connexion.');
+          return;
+        }
         const { user } = useAuthStore.getState();
         navigate(user?.role === 'admin' ? '/admin' : (user?.onboardingCompleted ? '/dashboard' : '/onboard'));
       } catch (err: any) {

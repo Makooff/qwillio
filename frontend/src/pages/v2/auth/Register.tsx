@@ -59,7 +59,7 @@ export default function Register() {
     e.preventDefault();
     setError('');
     if (password !== confirmPw) { setError('Les mots de passe ne correspondent pas.'); return; }
-    if (password.length < 8) { setError('Le mot de passe doit contenir au moins 8 caractères.'); return; }
+    if (password.length < 10) { setError('Le mot de passe doit contenir au moins 10 caractères.'); return; }
     setLoading(true);
     try {
       const { confirmationEmailSent } = await register(email.trim(), password, '');
@@ -183,7 +183,7 @@ export default function Register() {
             <div className="relative">
               <input
                 id="reg-password" name="password" type={showPw ? 'text' : 'password'} value={password}
-                onChange={(e) => setPassword(e.target.value)} placeholder="8 caractères minimum"
+                onChange={(e) => setPassword(e.target.value)} placeholder="10 caractères minimum"
                 required autoComplete="new-password" className={`${AUTH_FIELD} pr-12`}
               />
               <button

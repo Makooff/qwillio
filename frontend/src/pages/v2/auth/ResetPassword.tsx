@@ -31,8 +31,8 @@ export default function ResetPassword() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (password.length < 8) {
-      setError('Le mot de passe doit contenir au moins 8 caractères.');
+    if (password.length < 10) {
+      setError('Le mot de passe doit contenir au moins 10 caractères.');
       return;
     }
     if (password !== confirm) {
@@ -78,7 +78,7 @@ export default function ResetPassword() {
   return (
     <AuthShell
       title="Nouveau mot de passe"
-      subtitle="Choisissez un nouveau mot de passe (8 caractères minimum)."
+      subtitle="Choisissez un nouveau mot de passe (10 caractères minimum)."
       footer={
         <Link to="/login" className={AUTH_LINK}>
           Retour à la connexion

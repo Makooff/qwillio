@@ -62,6 +62,7 @@ import closerRoutes from './routes/closer.routes';
 import aiAgentsRoutes from './routes/ai-agents.routes';
 import agencyRoutes from './routes/agency.routes';
 import affiliateRoutes from './routes/affiliate.routes';
+import teamRoutes from './routes/team.routes';
 import { clientPortalUrl } from './utils/urls';
 import { allocateInboundNumber } from './services/voice/phone-allocation.service';
 
@@ -178,6 +179,8 @@ app.use('/api/closer', closerRoutes);
 app.use('/api/ai-agents', aiAgentsRoutes);
 app.use('/api/agency', agencyRoutes);
 app.use('/api/affiliate', affiliateRoutes);
+// Équipe d'un client: membres, rôles, invitations (acceptation publique).
+app.use('/api/team', teamRoutes);
 
 // ─── Contact Form ─────────────────────────────────────
 app.post('/api/contact', contactLimiter, async (req, res) => {

@@ -2,8 +2,9 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { authMiddleware } from '../middleware/auth.middleware';
 import { requireCapability } from '../middleware/plan.middleware';
-import { clientMiddleware } from '../middleware/auth.middleware';
+import { clientMiddleware, requireMemberRole } from '../middleware/auth.middleware';
 import { clientDashboardController } from '../controllers/client-dashboard.controller';
+import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 
 const billingLimiter = rateLimit({
   windowMs: 60_000,
@@ -36,6 +37,12 @@ const extractLimiter = rateLimit({
 });
 
 const router = Router();
+
+/* Facturation, clés d'API et export: propriétaire et administrateurs.
+   Suppression du compte: propriétaire seul. Un simple membre de l'équipe
+   utilise le portail sans engager d'argent ni emporter les données. */
+const billingRoles = requireMemberRole('owner', 'admin');
+const ownerOnly = requireMemberRole('owner');
 
 // All routes require JWT auth + client role
 router.use(authMiddleware);
@@ -92,7 +99,7 @@ router.delete('/integrations/outlook-calendar', (req, res) => clientDashboardCon
 
 // ─── Receptionist settings ──────────────────────────────
 router.get('/settings', (req, res) => clientDashboardController.getMySettings(req, res));
-router.put('/settings', (req, res) => clientDashboardController.updateMySettings(req, res));
+router.put('/settings', auditOnSuccess('settings.updated', (req) => ({ metadata: { fields: Object.keys(req.body ?? {}).slice(0, 40) } })), (req, res) => clientDashboardController.updateMySettings(req, res));
 router.get('/characters', (req, res) => clientDashboardController.getCharacters(req, res));
 router.get('/characters/:id/preview', (req, res) => clientDashboardController.characterPreview(req, res));
 // Fired by the settings page on open so the clips exist before anyone presses
@@ -108,8 +115,8 @@ router.delete('/voices/:voiceId', (req, res) => clientDashboardController.delete
 /* Clés d'API, réservées au forfait qui les annonce. La clé complète n'est
    renvoyée qu'à la création: la liste ne montre que le nom et l'usage. */
 router.get('/api-keys', (req, res) => clientDashboardController.listApiKeys(req, res));
-router.post('/api-keys', (req, res) => clientDashboardController.createApiKey(req, res));
-router.delete('/api-keys/:id', (req, res) => clientDashboardController.revokeApiKey(req, res));
+router.post('/api-keys', billingRoles, auditOnSuccess('api_key.created', (req) => ({ target: String(req.body?.name ?? '').slice(0, 120) || null })), (req, res) => clientDashboardController.createApiKey(req, res));
+router.delete('/api-keys/:id', billingRoles, auditOnSuccess('api_key.revoked', (req) => ({ target: String(req.params.id) })), (req, res) => clientDashboardController.revokeApiKey(req, res));
 
 /* Lignes supplémentaires (multi-sites), reserve au forfait qui les annonce. */
 router.get('/phone-numbers', (req, res) => clientDashboardController.listPhoneNumbers(req, res));
@@ -141,29 +148,29 @@ router.post('/pause', (req, res) => clientDashboardController.pauseAgent(req, re
 router.post('/resume', (req, res) => clientDashboardController.resumeAgent(req, res));
 
 // ─── Account ────────────────────────────────────────────
-router.put('/profile', (req, res) => clientDashboardController.updateProfile(req, res));
+router.put('/profile', auditOnSuccess('profile.updated', (req) => ({ metadata: { fields: Object.keys(req.body ?? {}).slice(0, 10) } })), (req, res) => clientDashboardController.updateProfile(req, res));
 router.put('/password', (req, res) => clientDashboardController.changePassword(req, res));
 /* Changement d'adresse de connexion, et suppression du compte. Les deux sont
    sous le limiteur de facturation, le plus strict en place: ils touchent
    l'abonnement Stripe et envoient un courriel, deux choses qu'on ne veut pas
    voir marteler. */
 router.put('/email', billingLimiter, (req, res) => clientDashboardController.requestEmailChange(req, res));
-router.delete('/account', billingLimiter, (req, res) => clientDashboardController.deleteMyAccount(req, res));
+router.delete('/account', ownerOnly, billingLimiter, (req, res) => clientDashboardController.deleteMyAccount(req, res));
 /* Export des données personnelles (RGPD art. 20). Sous le limiteur de
    facturation: la requête lit plusieurs tables en entier, et n'a aucune raison
    d'être appelée plus d'une poignée de fois par heure. */
-router.get('/export', billingLimiter, (req, res) => clientDashboardController.exportMyData(req, res));
-router.get('/billing', (req, res) => clientDashboardController.getBilling(req, res));
-router.get('/payments', (req, res) => clientDashboardController.getPayments(req, res));
+router.get('/export', billingRoles, billingLimiter, auditOnSuccess('data.exported'), (req, res) => clientDashboardController.exportMyData(req, res));
+router.get('/billing', billingRoles, (req, res) => clientDashboardController.getBilling(req, res));
+router.get('/payments', billingRoles, (req, res) => clientDashboardController.getPayments(req, res));
 /* Adresse de la facture chez Stripe. Sous le limiteur de facturation: chaque
    appel interroge Stripe. */
-router.get('/payments/:id/invoice', billingLimiter, (req, res) => clientDashboardController.getInvoiceUrl(req, res));
-router.post('/cancel', (req, res) => clientDashboardController.cancelSubscription(req, res));
-router.post('/upgrade', billingLimiter, (req, res) => clientDashboardController.upgradeSubscription(req, res));
+router.get('/payments/:id/invoice', billingRoles, billingLimiter, (req, res) => clientDashboardController.getInvoiceUrl(req, res));
+router.post('/cancel', billingRoles, (req, res) => clientDashboardController.cancelSubscription(req, res));
+router.post('/upgrade', billingRoles, billingLimiter, (req, res) => clientDashboardController.upgradeSubscription(req, res));
 /* Sous le MEME limiteur que l'upgrade: la route crée une session chez Stripe à
    chaque appel, donc elle coûte un aller-retour externe et mérite le même
    garde-fou que les autres routes de facturation. */
-router.post('/billing-portal', billingLimiter, (req, res) => clientDashboardController.createBillingPortal(req, res));
+router.post('/billing-portal', billingRoles, billingLimiter, (req, res) => clientDashboardController.createBillingPortal(req, res));
 /* Même limiteur, même raison: la route modifie un abonnement chez Stripe, donc
    un aller-retour externe par appel. C'est aussi une route qui ENGAGE de
    l'argent, ce qui vaut bien le garde-fou des autres routes de facturation. */
@@ -198,6 +205,11 @@ router.put('/agent-modules', (req, res) => clientDashboardController.updateAgent
 
 // ─── Notifications ──────────────────────────────────────
 router.put('/notifications', (req, res) => clientDashboardController.updateNotifications(req, res));
+
+// ─── Journal d'activité ─────────────────────────────────
+/* Propriétaire et administrateurs: le journal nomme les gestes de chacun,
+   adresses IP comprises. Lu sous le `clientId` du jeton, jamais d'un paramètre. */
+router.get('/audit-log', billingRoles, listAuditLogHandler);
 
 // ─── Support ────────────────────────────────────────────
 router.post('/support', (req, res) => clientDashboardController.sendSupport(req, res));

@@ -54,6 +54,28 @@ model User {
    * de son agent quand le webhook Stripe le crée.
    */
   language            String?              @db.VarChar(10)
+  /// Version des sessions. Chaque jeton porte la valeur du moment où il a été
+  /// signé; l'incrémenter (déconnexion partout, changement ou
+  /// réinitialisation du mot de passe) rend caducs TOUS les jetons émis
+  /// avant. Un jeton sans la revendication vaut 0, donc ceux d'avant cette
+  /// colonne restent valides jusqu'au premier incrément.
+  tokenVersion        Int                  @default(0) @map("token_version")
+  /// Échecs de connexion consécutifs. Au cinquième, `lockedUntil` ferme la
+  /// connexion par mot de passe quinze minutes; un succès remet à zéro.
+  failedLoginCount    Int                  @default(0) @map("failed_login_count")
+  lockedUntil         DateTime?            @map("locked_until")
+  /// Double authentification (TOTP, RFC 6238). Les secrets sont CHIFFRÉS
+  /// (AES-256-GCM, `services/mfa.service.ts`), jamais en clair. Le secret en
+  /// attente vit à part tant que le premier code n'a pas été vérifié: un
+  /// réglage abandonné à mi-chemin n'active rien.
+  mfaEnabled          Boolean              @default(false) @map("mfa_enabled")
+  mfaSecret           String?              @map("mfa_secret")
+  mfaPendingSecret    String?              @map("mfa_pending_secret")
+  /// SHA-256 des codes de secours restants. Un code utilisé est retiré.
+  mfaRecoveryCodes    String[]             @default([]) @map("mfa_recovery_codes")
+  /// Le dernier pas de 30 s accepté: un code déjà servi ne sert pas deux fois.
+  mfaLastUsedStep     Int?                 @map("mfa_last_used_step")
+  mfaEnabledAt        DateTime?            @map("mfa_enabled_at")
   campaigns           Campaign[]
   client              Client?
   contractAcceptances ContractAcceptance[]
@@ -63,6 +85,7 @@ model User {
   apiKeys             ApiKey[]
   affiliate           Affiliate?
   savedSearches       SavedSearch[]
+  memberships         ClientMember[]
 
   @@map("users")
 }
@@ -442,7 +465,14 @@ model Client {
   forwardingStatus           String?                   @map("forwarding_status") @db.VarChar(50)
   forwardingType             String?                   @map("forwarding_type") @db.VarChar(50)
   forwardingVerifiedAt       DateTime?                 @map("forwarding_verified_at")
+  /// Fuseau horaire du commerce (IANA). Le défaut est Bruxelles, le marché;
+  /// tant qu'il vaut ce défaut, `businessTimezone` garde sa détection par pays
+  /// (Bruxelles, Paris, Amsterdam et Luxembourg ont les mêmes règles), donc un
+  /// client hors de ce fuseau n'est pas déplacé par la colonne elle-même.
+  timezone                   String                    @default("Europe/Brussels") @db.VarChar(64)
   activities                 Activity[]
+  members                    ClientMember[]
+  invitations                ClientInvitation[]
   phoneNumbers               ClientPhoneNumber[]
   stockNumbers               PhoneNumberStock[]
   agentAccounting            AgentAccounting?
@@ -2325,4 +2355,60 @@ model VoiceCoreHeartbeat {
   createdAt   DateTime @default(now()) @map("created_at")
 
   @@map("voice_core_heartbeats")
+}
+
+/// Un compte de l'équipe d'un client, en plus du propriétaire. Le propriétaire
+/// reste `Client.userId`, chemin historique inchangé: il n'a PAS de ligne ici.
+/// `role`: `admin` (gère l'équipe et la facturation) ou `member` (le reste du
+/// portail). Un compte n'appartient qu'à une équipe.
+model ClientMember {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  role      String   @default("member") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@map("client_members")
+}
+
+/// Une invitation envoyée par courriel. Seul le SHA-256 du jeton est gardé:
+/// une copie de la base ne permet pas de rejoindre une équipe.
+model ClientInvitation {
+  id          String    @id @default(uuid()) @db.Uuid
+  clientId    String    @map("client_id") @db.Uuid
+  email       String    @db.VarChar(255)
+  role        String    @default("member") @db.VarChar(20)
+  tokenHash   String    @unique @map("token_hash") @db.VarChar(64)
+  invitedById String?   @map("invited_by_id") @db.Uuid
+  expiresAt   DateTime  @map("expires_at")
+  acceptedAt  DateTime? @map("accepted_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([email])
+  @@map("client_invitations")
+}
+
+/// Journal d'activité du compte (connexions, 2FA, mot de passe, équipe, clés
+/// d'API, export, suppression, réglages). Sans clé étrangère, à dessein: le
+/// journal d'une suppression doit survivre à ce qu'il décrit. Jamais de secret
+/// dans `metadata`.
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String?  @map("client_id") @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  action    String   @db.VarChar(64)
+  target    String?  @db.VarChar(255)
+  ip        String?  @db.VarChar(64)
+  userAgent String?  @map("user_agent") @db.VarChar(500)
+  metadata  Json?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([clientId, createdAt])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
 }

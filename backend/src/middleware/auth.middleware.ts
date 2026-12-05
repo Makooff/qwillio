@@ -1,15 +1,39 @@
 import { Request, Response, NextFunction } from 'express';
-import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
 import { prisma } from '../config/database';
 import { isAdminSecretAuthorized } from '../utils/admin-secret';
+import { decodeAccessToken, tokenVersionOf, type AccessClaims } from '../utils/auth-tokens';
+import { currentTokenVersion } from '../services/session-version';
+import { logger } from '../config/logger';
+
+/**
+ * Le jeton est-il encore celui d'une session vivante ?
+ *
+ * La signature seule ne le dit pas: un jeton signé il y a vingt heures reste
+ * cryptographiquement valide après « déconnecter toutes les sessions » ou un
+ * changement de mot de passe. C'est `tv`, comparé à la version en base, qui
+ * répond. `null` = refusé; `'unavailable'` = la base ne répond pas.
+ */
+export async function verifySession(token: string): Promise<AccessClaims | null | 'unavailable'> {
+  const decoded = decodeAccessToken(token);
+  if (!decoded) return null;
+  try {
+    const version = await currentTokenVersion(decoded.id);
+    if (version === null) return null; // compte supprimé
+    if (version !== tokenVersionOf(decoded)) return null; // session révoquée
+    return decoded;
+  } catch (err) {
+    logger.warn(`[auth] version de session illisible pour ${decoded.id}: ${(err as Error)?.message ?? err}`);
+    return 'unavailable';
+  }
+}
 
 export interface AuthRequest extends Request {
   userId?: string;
   userRole?: string;
 }
 
-export function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
+export async function authMiddleware(req: AuthRequest, res: Response, next: NextFunction) {
   // Porte de service opérateur: comparaison à temps constant, longueur
   // minimale imposée, et chaque franchissement laisse une trace.
   if (isAdminSecretAuthorized(req, 'authMiddleware')) {
@@ -28,14 +52,12 @@ export function authMiddleware(req: AuthRequest, res: Response, next: NextFuncti
     return res.status(401).json({ error: 'Token manquant' });
   }
 
-  try {
-    const decoded = jwt.verify(token, env.JWT_SECRET) as { id: string; role: string };
-    req.userId = decoded.id;
-    req.userRole = decoded.role;
-    next();
-  } catch {
-    return res.status(401).json({ error: 'Token invalide' });
-  }
+  const session = await verifySession(token);
+  if (session === 'unavailable') return res.status(503).json({ error: 'Service momentanément indisponible' });
+  if (!session) return res.status(401).json({ error: 'Token invalide' });
+  req.userId = session.id;
+  req.userRole = session.role;
+  next();
 }
 
 /**
@@ -96,12 +118,10 @@ export async function requireAdmin(req: AuthRequest, res: Response, next: NextFu
   }
 
   const token = authHeader.split(' ')[1];
-  let decoded: { id: string; role: string };
-  try {
-    decoded = jwt.verify(token, env.JWT_SECRET) as { id: string; role: string };
-  } catch {
-    return res.status(401).json({ error: 'Token invalide' });
-  }
+  const session = await verifySession(token);
+  if (session === 'unavailable') return res.status(503).json({ error: 'Service momentanément indisponible' });
+  if (!session) return res.status(401).json({ error: 'Token invalide' });
+  const decoded = session;
 
   req.userId   = decoded.id;
   req.userRole = decoded.role;
@@ -141,6 +161,20 @@ export async function clientMiddleware(req: AuthRequest, res: Response, next: Ne
       select: { id: true },
     });
 
+    let memberRole: 'owner' | 'admin' | 'member' = 'owner';
+
+    // Membre d'une équipe: le client du propriétaire, avec son rôle.
+    if (!client) {
+      const membership = await prisma.clientMember.findFirst({
+        where: { userId: req.userId },
+        select: { clientId: true, role: true },
+      });
+      if (membership) {
+        client = { id: membership.clientId };
+        memberRole = membership.role === 'admin' ? 'admin' : 'member';
+      }
+    }
+
     // Fallback: match by contactEmail (for admin-created clients without userId set)
     if (!client) {
       const user = await prisma.user.findUnique({
@@ -172,8 +206,23 @@ export async function clientMiddleware(req: AuthRequest, res: Response, next: Ne
     }
 
     (req as any).clientId = client.id;
+    (req as any).memberRole = memberRole;
     next();
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
+}
+
+/**
+ * Réserve une route à certains rôles de l'équipe. À poser APRÈS
+ * `clientMiddleware`, qui pose `memberRole` (`owner` pour le propriétaire,
+ * chemin historique). Un rôle absent vaut refus: une route montée sans
+ * `clientMiddleware` ne doit pas s'ouvrir par oubli.
+ */
+export function requireMemberRole(...roles: Array<'owner' | 'admin' | 'member'>) {
+  return (req: AuthRequest, res: Response, next: NextFunction) => {
+    const role = (req as any).memberRole as string | undefined;
+    if (role && (roles as string[]).includes(role)) return next();
+    return res.status(403).json({ error: 'Réservé au propriétaire du compte ou à un administrateur.', reason: 'role_forbidden' });
+  };
 }

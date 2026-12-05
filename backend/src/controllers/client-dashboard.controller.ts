@@ -7,6 +7,10 @@ import jwt from 'jsonwebtoken';
 import { clientDashboardService, phoneForms, type ClientCallFilters } from '../services/client-dashboard.service';
 import { callsCsv, leadsCsv, bookingsCsv } from '../services/portal-csv';
 import { csvFilename } from '../utils/csv-export';
+import { newPasswordSchema, NEW_PASSWORD_RULE_FR } from '../utils/validators';
+import { signAccessToken } from '../utils/auth-tokens';
+import { forgetTokenVersion } from '../services/session-version';
+import { auditLog } from '../services/audit-log.service';
 import { LEAD_STATUSES } from '../services/lead-identity';
 import { googleCalendarService } from '../services/google-calendar.service';
 import { outlookCalendarService } from '../services/outlook-calendar.service';
@@ -32,7 +36,7 @@ import { voiceModeFor } from '../services/voice/voice-tiers';
 import { lowestPlanFor, superagentAllowed } from '../config/plan-features';
 import { PLANS } from '../config/plans';
 import { readTierId } from '../services/voice/voice-tiers';
-import { businessTimezone, zonedInstant, ymdOf } from '../utils/zoned-time';
+import { businessTimezone, zonedInstant, ymdOf, isValidTimeZone } from '../utils/zoned-time';
 
 /**
  * Rebâtir l'assistant DISTANT après un changement d'intégration.
@@ -2357,7 +2361,14 @@ export class ClientDashboardController {
   // PUT /my-dashboard/profile
   async updateProfile(req: any, res: Response) {
     try {
-      const { name } = req.body;
+      const { name, timezone } = req.body;
+      /* `timezone` seul est permis: c'est ce que la page Sécurité envoie. */
+      if (timezone !== undefined) {
+        if (req.memberRole === 'member') return res.status(403).json({ error: 'Réservé au propriétaire du compte ou à un administrateur.' });
+        if (!isValidTimeZone(timezone)) return res.status(400).json({ error: 'Fuseau horaire inconnu' });
+        await prisma.client.update({ where: { id: req.clientId }, data: { timezone: timezone.trim() } });
+        if (name === undefined) return res.json({ success: true, timezone: timezone.trim() });
+      }
       if (!name?.trim()) return res.status(400).json({ error: 'Name is required' });
 
       await prisma.user.update({
@@ -2365,11 +2376,14 @@ export class ClientDashboardController {
         data: { name: name.trim() },
       });
 
-      // Also update client contact name
-      await prisma.client.update({
-        where: { id: req.clientId },
-        data: { contactName: name.trim() },
-      });
+      /* Le nom de contact du client est celui du PROPRIÉTAIRE: un membre de
+         l'équipe qui change son nom ne renomme pas l'entreprise. */
+      if (!req.memberRole || req.memberRole === 'owner') {
+        await prisma.client.update({
+          where: { id: req.clientId },
+          data: { contactName: name.trim() },
+        });
+      }
 
       res.json({ success: true });
     } catch (error: any) {
@@ -2384,8 +2398,8 @@ export class ClientDashboardController {
       if (!currentPassword || !newPassword) {
         return res.status(400).json({ error: 'Both passwords required' });
       }
-      if (newPassword.length < 6) {
-        return res.status(400).json({ error: 'Password must be at least 6 characters' });
+      if (!newPasswordSchema.safeParse(newPassword).success) {
+        return res.status(400).json({ error: NEW_PASSWORD_RULE_FR });
       }
 
       const user = await prisma.user.findUnique({ where: { id: req.userId } });
@@ -2396,12 +2410,19 @@ export class ClientDashboardController {
       if (!isValid) return res.status(401).json({ error: 'Current password is incorrect' });
 
       const passwordHash = await bcrypt.hash(newPassword, env.BCRYPT_ROUNDS);
-      await prisma.user.update({
+      /* Toutes les autres sessions tombent avec l'ancien mot de passe. Celle-ci
+         reçoit un jeton neuf (`sessionToken`, repris par le store du front)
+         pour que le client qui vient de changer son mot de passe reste
+         connecté là où il est. */
+      const updated = await prisma.user.update({
         where: { id: req.userId },
-        data: { passwordHash },
+        data: { passwordHash, tokenVersion: { increment: 1 } },
+        select: { id: true, role: true, tokenVersion: true },
       });
+      forgetTokenVersion(req.userId);
+      void auditLog.record(req, 'password.changed', { clientId: req.clientId, userId: req.userId });
 
-      res.json({ success: true });
+      res.json({ success: true, sessionToken: signAccessToken(updated) });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
@@ -2565,6 +2586,7 @@ export class ClientDashboardController {
       await prisma.client.delete({ where: { id: client.id } });
       await prisma.user.delete({ where: { id: user.id } });
 
+      void auditLog.record(req, 'account.deleted', { clientId: client.id, userId: user.id, metadata: { businessName: client.businessName } });
       logger.info(`[DELETE] Compte supprimé: client ${client.id}, utilisateur ${user.id}`);
       res.json({ success: true });
     } catch (error: any) {
