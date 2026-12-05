@@ -3,6 +3,17 @@ import bcrypt from 'bcryptjs';
 import { signAccessToken, signRefreshToken, decodeRefreshToken, signMfaToken, decodeMfaToken } from '../utils/auth-tokens';
 import { checkSecondFactor, decryptSecret, encryptSecret, generateRecoveryCodes, generateSecret, otpauthUri, verifyTotp } from '../services/mfa.service';
 import { resolveClientAccess } from '../services/team.service';
+import { auditLog, type AuditAction } from '../services/audit-log.service';
+
+/** Journalise un geste d'authentification, rattaché au client du compte. */
+async function recordAuth(req: Request, action: AuditAction, userId: string, metadata?: Record<string, unknown>) {
+  try {
+    const access = await resolveClientAccess(userId);
+    await auditLog.record(req, action, { userId, clientId: access?.clientId ?? null, metadata: metadata ?? null });
+  } catch {
+    /* le journal ne fait jamais échouer la connexion */
+  }
+}
 import { bumpTokenVersion, currentTokenVersion, forgetTokenVersion } from '../services/session-version';
 import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
@@ -69,6 +80,7 @@ export class AuthController {
       // Verrouillé: on ne compare même pas. Un essai juste pendant le verrou
       // ne doit rien révéler, et le refus est le même qu'un mauvais mot de passe.
       if (isLocked(user)) {
+        void recordAuth(req, 'auth.login_failed', user.id, { method: 'password', reason: 'locked' });
         return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
       }
 
@@ -78,7 +90,8 @@ export class AuthController {
 
       const isValid = await bcrypt.compare(password, user.passwordHash);
       if (!isValid) {
-        await recordFailedLogin(user.id);
+        const locked = await recordFailedLogin(user.id);
+        void recordAuth(req, 'auth.login_failed', user.id, { method: 'password', locked });
         return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
       }
       /* Double authentification: le mot de passe seul n'ouvre rien. Le
@@ -89,6 +102,7 @@ export class AuthController {
         return res.json({ mfaRequired: true, mfaToken: signMfaToken(user) });
       }
       await clearFailedLogins(user);
+      void recordAuth(req, 'auth.login_succeeded', user.id, { method: 'password' });
       res.json(await sessionPayload(user, { refresh: true }));
     } catch (error: any) {
       res.status(400).json({ error: error.message });
@@ -112,7 +126,8 @@ export class AuthController {
 
       const outcome = checkSecondFactor(user, String(req.body?.code || ''));
       if (!outcome) {
-        await recordFailedLogin(user.id);
+        const locked = await recordFailedLogin(user.id);
+        void recordAuth(req, 'auth.login_failed', user.id, { method: 'mfa', locked });
         return res.status(401).json({ error: GENERIC_MFA_ERROR });
       }
       await prisma.user.update({
@@ -123,6 +138,7 @@ export class AuthController {
           ...(outcome.kind === 'totp' ? { mfaLastUsedStep: outcome.mfaLastUsedStep } : { mfaRecoveryCodes: outcome.mfaRecoveryCodes }),
         },
       });
+      void recordAuth(req, 'auth.login_succeeded', user.id, { method: 'password+mfa', factor: outcome.kind });
       const payload = await sessionPayload(user, { refresh: true });
       res.json({
         ...payload,
@@ -197,6 +213,7 @@ export class AuthController {
           mfaEnabledAt: new Date(),
         },
       });
+      void recordAuth(req, 'auth.mfa_enabled', user.id);
       res.json({ success: true, recoveryCodes: codes.plain });
     } catch (error: any) {
       logger.error('mfaEnable failed', error);
@@ -227,6 +244,7 @@ export class AuthController {
         where: { id: user.id },
         data: { mfaEnabled: false, mfaSecret: null, mfaPendingSecret: null, mfaRecoveryCodes: [], mfaLastUsedStep: null, mfaEnabledAt: null },
       });
+      void recordAuth(req, 'auth.mfa_disabled', user.id);
       res.json({ success: true });
     } catch (error: any) {
       logger.error('mfaDisable failed', error);
@@ -246,6 +264,7 @@ export class AuthController {
         where: { id: user.id },
         data: { mfaRecoveryCodes: codes.hashed, mfaLastUsedStep: outcome.mfaLastUsedStep },
       });
+      void recordAuth(req, 'auth.mfa_recovery_regenerated', user.id);
       res.json({ recoveryCodes: codes.plain });
     } catch (error: any) {
       logger.error('mfaRegenerateRecovery failed', error);
@@ -503,6 +522,7 @@ export class AuthController {
         data: { passwordHash, resetToken: null, resetTokenExpiry: null, tokenVersion: { increment: 1 }, failedLoginCount: 0, lockedUntil: null },
       });
       forgetTokenVersion(user.id);
+      void recordAuth(req, 'password.reset', user.id);
       logger.info(`Password reset completed for ${user.email}`);
       return res.json({ message: 'Mot de passe mis à jour. Vous pouvez maintenant vous connecter.' });
     } catch (error: any) {
@@ -863,6 +883,7 @@ export class AuthController {
       if (user.mfaEnabled) {
         return res.json({ mfaRequired: true, mfaToken: signMfaToken(user) });
       }
+      void recordAuth(req, 'auth.login_succeeded', user.id, { method: 'google' });
       res.json(await sessionPayload(user));
     } catch (error: any) {
       logger.error('Google auth error:', error);
@@ -886,6 +907,7 @@ export class AuthController {
   async logoutAll(req: any, res: Response) {
     try {
       await bumpTokenVersion(req.userId);
+      void recordAuth(req, 'auth.sessions_revoked', req.userId);
       res.json({ success: true });
     } catch (error: any) {
       logger.error('logoutAll failed', error);

@@ -7,6 +7,7 @@ import jwt from 'jsonwebtoken';
 import { newPasswordSchema, NEW_PASSWORD_RULE_FR } from '../utils/validators';
 import { signAccessToken } from '../utils/auth-tokens';
 import { forgetTokenVersion } from '../services/session-version';
+import { auditLog } from '../services/audit-log.service';
 import { clientDashboardService, phoneForms } from '../services/client-dashboard.service';
 import { LEAD_STATUSES } from '../services/lead-identity';
 import { googleCalendarService } from '../services/google-calendar.service';
@@ -2322,6 +2323,7 @@ export class ClientDashboardController {
         select: { id: true, role: true, tokenVersion: true },
       });
       forgetTokenVersion(req.userId);
+      void auditLog.record(req, 'password.changed', { clientId: req.clientId, userId: req.userId });
 
       res.json({ success: true, sessionToken: signAccessToken(updated) });
     } catch (error: any) {
@@ -2487,6 +2489,7 @@ export class ClientDashboardController {
       await prisma.client.delete({ where: { id: client.id } });
       await prisma.user.delete({ where: { id: user.id } });
 
+      void auditLog.record(req, 'account.deleted', { clientId: client.id, userId: user.id, metadata: { businessName: client.businessName } });
       logger.info(`[DELETE] Compte supprimé: client ${client.id}, utilisateur ${user.id}`);
       res.json({ success: true });
     } catch (error: any) {

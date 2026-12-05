@@ -1,4 +1,4 @@
-import type { Request } from 'express';
+import type { Request, Response, NextFunction } from 'express';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 
@@ -102,3 +102,31 @@ export const auditLog = {
     };
   },
 };
+
+/**
+ * Journalise une route APRÈS sa réponse, et seulement si elle a réussi (2xx).
+ * Évite de semer des appels dans un contrôleur partagé: le geste se lit sur
+ * la route, et un refus (403, 400) ne s'écrit pas comme un succès.
+ */
+export function auditOnSuccess(action: AuditAction, describe?: (req: Request) => AuditData) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    res.on('finish', () => {
+      if (res.statusCode >= 200 && res.statusCode < 300) {
+        void auditLog.record(req, action, describe ? describe(req) : {});
+      }
+    });
+    next();
+  };
+}
+
+/** GET /my-dashboard/audit-log — le journal de CE client, paginé. */
+export async function listAuditLogHandler(req: Request, res: Response) {
+  try {
+    const clientId = (req as Request & { clientId?: string }).clientId;
+    if (!clientId) return res.status(403).json({ error: 'Client access only' });
+    res.json(await auditLog.list(clientId, { page: req.query.page, limit: req.query.limit }));
+  } catch (err) {
+    logger.error('[audit] lecture impossible', err);
+    res.status(500).json({ error: 'Journal indisponible pour le moment.' });
+  }
+}
