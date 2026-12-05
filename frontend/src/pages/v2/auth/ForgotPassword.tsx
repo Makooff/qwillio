@@ -30,9 +30,8 @@ export default function ForgotPassword() {
     e.preventDefault();
     setLoading(true);
     try {
-      // The endpoint only accepts fr/en for now (validators.ts): a Dutch
-      // reader gets the French email until the backend sends Dutch ones.
-      const language = lang === 'en' ? 'en' : 'fr';
+      // Le serveur envoie l'email de réinitialisation en fr, nl ou en.
+      const language = lang === 'en' || lang === 'nl' ? lang : 'fr';
       await api.post('/auth/forgot-password', { email: email.trim(), language });
     } catch {
       // Intentionally ignore, the endpoint always responds generically so we
