@@ -22,6 +22,8 @@ import OwnNumber from '../../components/client/OwnNumber';
 import { HubGroup, HubRow, HubPanel } from '../../components/client/SettingsHub';
 import { transferAdvice, type ForwardingType } from '../../lib/forwarding-codes';
 import { Link } from 'react-router-dom';
+import { usePortalT, type PortalKey } from '../../locales/portal';
+import { WEEKDAYS } from '../../utils/month-grid';
 import {
   INTEGRATIONS_CATALOG_URL, integrationBadge, type IntegrationEntry,
 } from '../../components/client/integration-status';
@@ -68,37 +70,13 @@ interface KnowledgePresets {
  * Pour AFFICHER le métier, pas pour le choisir: le choix est dans Paramètres,
  * qui porte la liste. Ici on ne fait que traduire la valeur enregistrée.
  */
-const BUSINESS_TYPE_LABELS: Record<string, string> = {
-  dental: 'Dentaire',
-  medical: 'Médical',
-  law: 'Juridique',
-  salon: 'Salon',
-  restaurant: 'Restaurant',
-  garage: 'Garage auto',
-  hotel: 'Hôtel',
-  home_services: 'Services maison',
-  other: 'Autre',
-};
+const BUSINESS_TYPES = ['dental', 'medical', 'law', 'salon', 'restaurant', 'garage', 'hotel', 'home_services', 'other'];
 
-const ITEM_CATEGORIES: { v: string; l: string }[] = [
-  { v: 'service',    l: 'Service' },
-  { v: 'menu',       l: 'Menu' },
-  { v: 'tarif',      l: 'Tarif' },
-  { v: 'produit',    l: 'Produit' },
-  { v: 'prestation', l: 'Prestation' },
-  { v: 'autre',      l: 'Autre' },
-];
+const ITEM_CATEGORY_KEYS = ['service', 'menu', 'tarif', 'produit', 'prestation', 'autre'];
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
-const PERSONALITY_PRESETS: { v: string; l: string; d: string }[] = [
-  { v: 'warm',         l: 'Chaleureux',   d: 'Accueillant, empathique, sourire dans la voix' },
-  { v: 'professional', l: 'Professionnel', d: 'Direct, précis, cadre formel' },
-  { v: 'casual',       l: 'Décontracté',  d: 'Détendu, fluide, ton conversationnel' },
-  { v: 'energetic',    l: 'Énergique',    d: 'Dynamique, enthousiaste, upbeat' },
-  { v: 'luxury',       l: 'Premium',      d: 'Soigné, raffiné, langage soutenu' },
-  { v: 'caring',       l: 'Bienveillant', d: 'Doux, rassurant, idéal pour santé / médical' },
-];
+const PERSONALITY_KEYS = ['warm', 'professional', 'casual', 'energetic', 'luxury', 'caring'];
 
 /**
  * Une rangée du hub, et son panneau.
@@ -166,6 +144,7 @@ function WebhookIntegration({
   connected: { provider: string; syncStatus?: string; lastSync?: string | null }[];
   onChanged: () => void;
 }) {
+  const { t, locale } = usePortalT();
   const existing = connected.find(i => i.provider === provider);
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState('');
@@ -181,7 +160,7 @@ function WebhookIntegration({
     } catch (e: any) {
       // Le message du serveur, pas un générique: c'est lui qui dit « HTTPS
       // obligatoire » ou « réseau interne », donc ce qu'il faut corriger.
-      setErr(e?.response?.data?.error || 'Connexion impossible');
+      setErr(e?.response?.data?.error || t('rc.connectError'));
     } finally { setBusy(false); }
   };
 
@@ -193,7 +172,7 @@ function WebhookIntegration({
       onChanged();
     } catch (e: any) {
       // L'état reste, et le client sait que rien n'a été déconnecté.
-      setErr(e?.response?.data?.error || 'Déconnexion impossible pour le moment. Réessayez.');
+      setErr(e?.response?.data?.error || t('rc.disconnectError'));
     } finally { setBusy(false); }
   };
 
@@ -212,7 +191,7 @@ function WebhookIntegration({
             type="button" onClick={disconnect} disabled={busy}
             className="flex-shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-medium text-[#8B8BA7] transition-colors hover:bg-white/[0.06] hover:text-[#F8F8FF] disabled:opacity-40"
           >
-            Déconnecter
+            {t('rc.disconnect')}
           </button>
         ) : (
           <button
@@ -220,7 +199,7 @@ function WebhookIntegration({
             aria-pressed={open}
             className="flex-shrink-0 rounded-full border border-[#7a5fff]/50 px-3 py-1.5 text-[11px] font-semibold text-[#b9a8ff] transition-colors hover:bg-white/[0.06]"
           >
-            {open ? 'Annuler' : 'Connecter'}
+            {open ? t('common.cancel') : t('rc.connect')}
           </button>
         )}
       </div>
@@ -231,11 +210,11 @@ function WebhookIntegration({
            n'a rien envoyé depuis trois jours n'est pas connectée. */
         <p className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400">
           <CheckCircle2 size={12} aria-hidden="true" />
-          Connecté
+          {t('rc.connected')}
           <span className="text-[#8B8BA7]">
             {existing.lastSync
-              ? `· dernière synchro le ${new Date(existing.lastSync).toLocaleDateString('fr-FR')}`
-              : '· première synchro dans les 15 minutes'}
+              ? t('rc.lastSync', { date: new Date(existing.lastSync).toLocaleDateString(locale) })
+              : t('rc.firstSync')}
           </span>
         </p>
       )}
@@ -253,7 +232,7 @@ function WebhookIntegration({
             className="rounded-lg px-3 py-1.5 text-[11px] font-semibold disabled:opacity-40"
             style={{ background: '#7A5FFF', color: '#fff' }}
           >
-            {busy ? 'Connexion…' : 'Enregistrer'}
+            {busy ? t('rc.connecting') : t('rc.save')}
           </button>
         </div>
       )}
@@ -262,6 +241,12 @@ function WebhookIntegration({
 }
 
 export default function ClientReceptionist() {
+  const { t, lang, locale, date } = usePortalT();
+  const dayName = (i: number) => {
+    const s = date(new Date(2024, 0, 1 + i), { weekday: 'long' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  const tones = PERSONALITY_KEYS.map(v => ({ v, l: t(`rc.tone.${v}` as PortalKey), d: t(`rc.tone.${v}.d` as PortalKey) }));
   const [overview, setOverview] = useState<any>(null);
   const [settings, setSettings] = useState<any>(null);
   // Held data means no spinner, on the very first render as much as on the
@@ -339,7 +324,9 @@ export default function ClientReceptionist() {
   }, []);
 
   /* Les catégories du métier quand il y en a, la liste générique sinon. */
-  const itemCategories = presets?.itemCategories?.length ? presets.itemCategories : ITEM_CATEGORIES;
+  const itemCategories = presets?.itemCategories?.length
+    ? presets.itemCategories
+    : ITEM_CATEGORY_KEYS.map(v => ({ v, l: t(`rc.cat.${v}` as PortalKey) }));
 
   /* On ne propose que ce qui n'est pas déjà là: reproposer une question que le
      client vient d'ajouter fait douter qu'elle ait été prise. */
@@ -412,7 +399,7 @@ export default function ClientReceptionist() {
       hydrated.current = true;
       skipAutosave.current = true;
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Erreur de chargement');
+      setError(err?.response?.data?.error || t('rc.loadError'));
     } finally {
       setLoading(false);
     }
@@ -496,8 +483,8 @@ export default function ClientReceptionist() {
         return load();
       })
       .catch(() => setError(estOutlook
-        ? 'Échec de la connexion Outlook / Microsoft 365'
-        : 'Échec de la connexion Google Calendar'))
+        ? t('rc.outlookError')
+        : t('rc.gcalError')))
       .finally(() => setGcalBusy(false));
   }, [load]);
 
@@ -512,7 +499,7 @@ export default function ClientReceptionist() {
       if (data.redirectUri) sessionStorage.setItem('gcalRedirectUri', data.redirectUri);
       window.location.href = data.url;
     } catch {
-      setError('OAuth Google non configuré côté serveur');
+      setError(t('rc.oauthMissing'));
       setGcalBusy(false);
     }
   };
@@ -523,7 +510,7 @@ export default function ClientReceptionist() {
       await api.delete('/my-dashboard/integrations/google-calendar');
       setGcal({ connected: false });
     } catch {
-      setError('Échec de la déconnexion Google Calendar');
+      setError(t('rc.gcalDisconnectError'));
     } finally {
       setGcalBusy(false);
     }
@@ -575,7 +562,7 @@ export default function ClientReceptionist() {
       setSaveError(null);
     } catch (e: any) {
       // La prochaine modification retente; d'ici là, le client le sait.
-      setSaveError(e?.response?.data?.error || "Vos dernières modifications n'ont pas été enregistrées. Vérifiez votre connexion, puis modifiez à nouveau un champ pour réessayer.");
+      setSaveError(e?.response?.data?.error || t('rc.saveError'));
     }
   }, [transferNumber, agentName, transferMode, humanFirst, forwardingType, googleCalendarId,
       items, weekHours, faqEntries, knowledge, personalityPreset, characterId, customVoice]);
@@ -606,7 +593,7 @@ export default function ClientReceptionist() {
     <div className="flex flex-col items-center justify-center py-20 text-center px-6">
       <AlertCircle className="w-10 h-10 text-[#EF4444] mb-3" />
       <p className="text-sm text-[#8B8BA7]">{error}</p>
-      <button onClick={load} className="mt-4 px-4 py-2 rounded-full border border-[#8a6fff] bg-transparent text-[#8a6fff] text-sm hover:bg-white/[0.06] transition-colors">Réessayer</button>
+      <button onClick={load} className="mt-4 px-4 py-2 rounded-full border border-[#8a6fff] bg-transparent text-[#8a6fff] text-sm hover:bg-white/[0.06] transition-colors">{t('common.retry')}</button>
     </div>
   );
 
@@ -672,15 +659,15 @@ export default function ClientReceptionist() {
         numberBadge={
           fwdVerified && transferNumber ? (
             <span className="flex items-center gap-1 text-[11px] text-emerald-400 flex-shrink-0">
-              <CheckCircle2 size={12} aria-hidden="true" /> Transfert
+              <CheckCircle2 size={12} aria-hidden="true" /> {t('rc.transfer')}
             </span>
           ) : fwdStatus === 'pending' ? (
             <span className="flex items-center gap-1 text-[11px] text-amber-400 flex-shrink-0">
-              <Clock size={12} aria-hidden="true" /> Transfert
+              <Clock size={12} aria-hidden="true" /> {t('rc.transfer')}
             </span>
           ) : (
             <span className="flex items-center gap-1 text-[11px] text-[#6B6B75] flex-shrink-0">
-              <XCircle size={12} aria-hidden="true" /> Transfert
+              <XCircle size={12} aria-hidden="true" /> {t('rc.transfer')}
             </span>
           )
         }
@@ -720,7 +707,7 @@ export default function ClientReceptionist() {
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
             className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
             <AlertCircle size={13} className="text-amber-400 flex-shrink-0" />
-            <p className="text-[12px] text-[#9A9AA5]">Numéro IA en cours d'attribution</p>
+            <p className="text-[12px] text-[#9A9AA5]">{t('rc.numberPending')}</p>
           </motion.div>
         )}
 
@@ -735,20 +722,20 @@ export default function ClientReceptionist() {
           qu'il fait des appels ensuite, le compte à la fin. Trois groupes de
           deux, deux et une: on lit une intention par groupe au lieu de cinq
           titres à la file. */}
-      <HubGroup label="L'agent">
+      <HubGroup label={t('rc.grp.agent')}>
       {/* En TÊTE du groupe, avant même l'identité de l'agent: tant que ce
           numéro n'est pas déclaré, le renvoi d'appel ne peut pas être
           reconnu, et le client n'a qu'une ligne qu'il ne peut souvent même
           pas composer depuis son pays. Régler la voix d'une réceptionniste
           que personne ne peut joindre vient après. */}
-      <Section title="Votre numéro" hint="Celui que vos clients composent déjà" id="mon-numero" openId={openId} setOpenId={setOpenId} icon={Phone}>
+      <Section title={t('rc.sec.number')} hint={t('rc.sec.number.h')} id="mon-numero" openId={openId} setOpenId={setOpenId} icon={Phone}>
         <OwnNumber isFr={agentLanguage !== 'en'} />
       </Section>
       {/* Carte seule (demande utilisateur): la fiche du personnage EST le
           panneau. L'entête, le titre, la flèche et le fond autour la faisaient
           lire comme une page dans une page; il ne reste que la carte grise et
           une croix. */}
-      <Section title="Identité de l'agent" hint="Nom, voix et caractère" id="identite" openId={openId} setOpenId={setOpenId} icon={Bot} chrome="close">
+      <Section title={t('rc.sec.identity')} hint={t('rc.sec.identity.h')} id="identite" openId={openId} setOpenId={setOpenId} icon={Bot} chrome="close">
         {/* Le champ « Nom de l'agent », le rappel entreprise/métier/langue et
             le titre du personnage sont partis (demande utilisateur). Chacun
             disait deux fois la même chose: le nom se change au crayon, sur le
@@ -784,7 +771,7 @@ export default function ClientReceptionist() {
                  est décrit, et il n'a plus de section à lui. */
               toneId={personalityPreset}
               onTone={setPersonalityPreset}
-              tones={PERSONALITY_PRESETS}
+              tones={tones}
             />
 
           </div>
@@ -793,10 +780,9 @@ export default function ClientReceptionist() {
       </Section>
 
       {/* —— Connaissances IA — items list + week schedule —— */}
-      <Section title="Base de connaissances" hint="Services, tarifs, horaires et FAQ" id="connaissances" openId={openId} setOpenId={setOpenId} icon={BookOpen}>
+      <Section title={t('rc.sec.kb')} hint={t('rc.sec.kb.h')} id="connaissances" openId={openId} setOpenId={setOpenId} icon={BookOpen}>
         <p className="text-[12px] text-[#9A9AA5] mb-5 leading-relaxed">
-          Ce que l'IA doit savoir pour répondre aux appelants : services, menu,
-          tarifs, horaires, FAQ. Plus c'est précis, plus elle sera précise.
+          {t('rc.kb.intro')}
         </p>
 
         {/* En TÊTE de la section, avant les champs à remplir de tête.
@@ -810,15 +796,15 @@ export default function ClientReceptionist() {
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
             <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
-              <Tag size={12} /> Services, menu, tarifs
+              <Tag size={12} /> {t('rc.kb.items')}
             </label>
-            <span className="text-[11px] text-[#6B6B75]">{items.length} élément{items.length > 1 ? 's' : ''}</span>
+            <span className="text-[11px] text-[#6B6B75]">{items.length === 1 ? t('rc.kb.itemsOne') : t('rc.kb.itemsMany', { n: items.length })}</span>
           </div>
 
           <div className="space-y-2">
             {items.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">Aucun élément. Ajoutez votre premier service.</p>
+                <p className="text-[12px] text-[#6B6B75]">{t('rc.kb.noItems')}</p>
               </div>
             )}
             {items.map(it => (
@@ -833,20 +819,20 @@ export default function ClientReceptionist() {
                 <input
                   value={it.name}
                   onChange={e => setItems(arr => arr.map(x => x.id === it.id ? { ...x, name: e.target.value } : x))}
-                  placeholder="Nom (ex. Coupe homme)"
+                  placeholder={t('rc.kb.namePh')}
                   className={`${compactInputCls} col-span-5`}
                 />
                 <input
                   value={it.price}
                   onChange={e => setItems(arr => arr.map(x => x.id === it.id ? { ...x, price: e.target.value } : x))}
-                  placeholder="Prix (ex. 25â‚¬)"
+                  placeholder={t('rc.kb.pricePh')}
                   className={`${compactInputCls} col-span-3`}
                 />
                 <button
                   type="button"
                   onClick={() => setItems(arr => arr.filter(x => x.id !== it.id))}
                   className="col-span-1 h-9 rounded-lg flex items-center justify-center hover:bg-red-500/[0.08] hover:text-red-400 transition-colors text-[#6B6B75]"
-                  title="Supprimer"
+                  title={t('rc.kb.delete')}
                 >
                   <X size={14} />
                 </button>
@@ -859,21 +845,21 @@ export default function ClientReceptionist() {
             onClick={() => setItems(arr => [...arr, { id: newId(), category: 'service', name: '', price: '' }])}
             className="mt-3 inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-[12.5px] font-medium border border-white/[0.08] hover:bg-white/[0.04] transition-colors text-[#F2F2F2]"
           >
-            <Plus size={13} /> Ajouter un élément
+            <Plus size={13} /> {t('rc.kb.addItem')}
           </button>
         </div>
 
         {/* —— Horaires hebdomadaires —— */}
         <div className="mb-6">
           <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5] mb-3">
-            <Clock3 size={12} /> Horaires d'ouverture
+            <Clock3 size={12} /> {t('rc.kb.hours')}
           </label>
           <div className="rounded-xl border border-white/[0.06] overflow-hidden divide-y divide-white/[0.04]">
-            {DAYS.map(d => {
+            {DAYS.map((d, di) => {
               const h = weekHours[d.k];
               return (
                 <div key={d.k} className="grid grid-cols-12 gap-2 items-center px-3 py-2.5">
-                  <span className="col-span-3 text-[13px] font-medium text-[#F2F2F2]">{d.l}</span>
+                  <span className="col-span-3 text-[13px] font-medium text-[#F2F2F2]">{dayName(di)}</span>
                   <button
                     type="button"
                     onClick={() => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
@@ -883,7 +869,7 @@ export default function ClientReceptionist() {
                       color:      h.open ? '#22C55E' : '#EF4444',
                     }}
                   >
-                    {h.open ? 'Ouvert' : 'Fermé'}
+                    {h.open ? t('rc.kb.open') : t('rc.kb.closed')}
                   </button>
                   <input
                     type="time"
@@ -915,10 +901,10 @@ export default function ClientReceptionist() {
         {presets?.fields?.length ? (
           <div className="mb-6">
             <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5] mb-1">
-              <BookOpen size={12} /> Précisions {businessType ? `« ${BUSINESS_TYPE_LABELS[businessType] ?? businessType} »` : 'métier'}
+              <BookOpen size={12} /> {t('rc.kb.details', { what: businessType ? (lang === 'fr' ? `« ${BUSINESS_TYPES.includes(businessType) ? t(`rc.biz.${businessType}` as PortalKey) : businessType} »` : BUSINESS_TYPES.includes(businessType) ? t(`rc.biz.${businessType}` as PortalKey) : businessType) : t('rc.kb.trade') })}
             </label>
             <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
-              Ce que vos appelants demandent le plus souvent. Laissez vide ce qui ne vous concerne pas.
+              {t('rc.kb.detailsHint')}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {presets.fields.map(f => (
@@ -952,16 +938,16 @@ export default function ClientReceptionist() {
             <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
               <HelpCircle size={12} /> FAQ
             </label>
-            <span className="text-[11px] text-[#6B6B75]">{faqEntries.length} question{faqEntries.length > 1 ? 's' : ''}</span>
+            <span className="text-[11px] text-[#6B6B75]">{faqEntries.length === 1 ? t('rc.kb.questionsOne') : t('rc.kb.questionsMany', { n: faqEntries.length })}</span>
           </div>
           <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
-            Une question, sa réponse. C'est mot pour mot ce que l'IA répondra.
+            {t('rc.kb.faqHint')}
           </p>
 
           <div className="space-y-2">
             {faqEntries.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">Aucune question. Ajoutez-en une, ou piochez ci-dessous.</p>
+                <p className="text-[12px] text-[#6B6B75]">{t('rc.kb.noFaq')}</p>
               </div>
             )}
             {faqEntries.map((entry, i) => (
@@ -971,13 +957,13 @@ export default function ClientReceptionist() {
                     type="text"
                     value={entry.q}
                     onChange={e => setFaqEntries(list => list.map((x, j) => j === i ? { ...x, q: e.target.value } : x))}
-                    placeholder="Faut-il réserver ?"
+                    placeholder={t('rc.kb.qPh')}
                     className={`${inputCls} font-medium`}
                   />
                   <button
                     type="button"
                     onClick={() => setFaqEntries(list => list.filter((_, j) => j !== i))}
-                    aria-label={`Supprimer la question « ${entry.q || 'sans titre'} »`}
+                    aria-label={t('rc.kb.deleteQ', { q: entry.q || t('rc.kb.untitled') })}
                     className="mt-1.5 flex-shrink-0 text-[#6B6B75] hover:text-[#EF4444] transition-colors"
                   >
                     <X size={14} />
@@ -987,7 +973,7 @@ export default function ClientReceptionist() {
                   value={entry.a}
                   onChange={e => setFaqEntries(list => list.map((x, j) => j === i ? { ...x, a: e.target.value } : x))}
                   rows={2}
-                  placeholder="Oui, on privilégie le rendez-vous, mais on accepte les passages si le créneau est libre."
+                  placeholder={t('rc.kb.aPh')}
                   className={`${inputCls} mt-2 resize-y leading-relaxed`}
                 />
               </div>
@@ -999,7 +985,7 @@ export default function ClientReceptionist() {
             onClick={() => setFaqEntries(list => [...list, { q: '', a: '' }])}
             className="mt-2 flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium rounded-lg text-[#C6C6D0] bg-white/[0.04] hover:bg-white/[0.08] transition-colors"
           >
-            <Plus size={13} /> Ajouter une question
+            <Plus size={13} /> {t('rc.kb.addQ')}
           </button>
 
           {/* Les suggestions du métier. Elles arrivent avec une réponse par
@@ -1007,7 +993,7 @@ export default function ClientReceptionist() {
               rectifier demande moins que partir d'un champ vide. */}
           {suggestedFaq.length > 0 && (
             <div className="mt-4">
-              <p className="text-[11px] text-[#6B6B75] mb-2">Suggestions pour votre métier</p>
+              <p className="text-[11px] text-[#6B6B75] mb-2">{t('rc.kb.suggestions')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {suggestedFaq.map(s => (
                   <button
@@ -1029,16 +1015,16 @@ export default function ClientReceptionist() {
       </HubGroup>
 
       {/* —— Transfert d'appel —— */}
-      <HubGroup label="Les appels">
+      <HubGroup label={t('rc.grp.calls')}>
       <div id="transfer" style={{ scrollMarginTop: 80 }}>
-      <Section title="Transfert d'appel" hint="Vers qui basculer, et quand" id="transfert" openId={openId} setOpenId={setOpenId} icon={PhoneForwarded}>
+      <Section title={t('rc.sec.transfer')} hint={t('rc.sec.transfer.h')} id="transfert" openId={openId} setOpenId={setOpenId} icon={PhoneForwarded}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             {/* Le `htmlFor` n'est pas décoratif: sans lui le lecteur d'écran ne
                 sait pas nommer ce champ, et Playwright ne peut le viser que par
                 son texte d'exemple. C'est ce qui a cassé deux tests quand ce
                 texte est passé du format américain au format belge. */}
-            <label htmlFor="transferNumber" className="text-xs text-[#8B8BA7] mb-1.5 block">Numéro de transfert</label>
+            <label htmlFor="transferNumber" className="text-xs text-[#8B8BA7] mb-1.5 block">{t('rc.tr.number')}</label>
             <input id="transferNumber" type="tel" value={transferNumber} onChange={e => setTransferNumber(e.target.value)}
               placeholder="+32 470 12 34 56" className={inputCls} />
             {/* Deux lignes, et jamais une de plus: ce qui ARRIVE à l'appel, puis
@@ -1052,15 +1038,15 @@ export default function ClientReceptionist() {
             <p className="text-[10px] text-[#8B8BA7]/80 mt-1">{advice.constraint}</p>
           </div>
           <div>
-            <label className="text-xs text-[#8B8BA7] mb-1.5 block">Type de renvoi</label>
+            <label className="text-xs text-[#8B8BA7] mb-1.5 block">{t('rc.tr.type')}</label>
             <select value={forwardingType} onChange={e => setForwardingType(e.target.value)} className={selectCls}>
-              <option value="">Automatique</option>
-              <option value="unconditional">Inconditionnel (tous les appels)</option>
-              <option value="busy">Si occupé</option>
-              <option value="no_answer">Si pas de réponse</option>
-              <option value="scheduled">Programmé (hors heures)</option>
+              <option value="">{t('rc.tr.auto')}</option>
+              <option value="unconditional">{t('rc.tr.unconditional')}</option>
+              <option value="busy">{t('rc.tr.busy')}</option>
+              <option value="no_answer">{t('rc.tr.noAnswer')}</option>
+              <option value="scheduled">{t('rc.tr.scheduled')}</option>
             </select>
-            <p className="text-[10px] text-[#8B8BA7] mt-1">Comment votre opérateur renvoie vos appels vers l'IA</p>
+            <p className="text-[10px] text-[#8B8BA7] mt-1">{t('rc.tr.typeHint')}</p>
           </div>
         </div>
 
@@ -1068,12 +1054,12 @@ export default function ClientReceptionist() {
             le renvoi ci-dessus: l'un dit comment l'appel ARRIVE, l'autre ce que
             l'agent en fait. Les deux libellés disaient la seconde chose. */}
         <div className="mt-4">
-          <label className="text-xs text-[#8B8BA7] mb-1.5 block">Quand l'IA vous passe l'appel</label>
+          <label className="text-xs text-[#8B8BA7] mb-1.5 block">{t('rc.tr.when')}</label>
           <div className="flex flex-wrap gap-2">
             {([
-              { key: 'always' as const, label: 'Toujours',        hint: "Dès qu'un appelant demande un humain" },
-              { key: 'hours'  as const, label: 'Heures ouvrées',  hint: 'Sinon elle prend un message' },
-              { key: 'never'  as const, label: 'Jamais',          hint: 'Elle prend toujours un message' },
+              { key: 'always' as const, label: t('rc.tr.always'), hint: t('rc.tr.always.h') },
+              { key: 'hours' as const, label: t('rc.tr.hours'), hint: t('rc.tr.hours.h') },
+              { key: 'never' as const, label: t('rc.tr.never'), hint: t('rc.tr.never.h') },
             ]).map(opt => (
               <button
                 key={opt.key}
@@ -1091,9 +1077,9 @@ export default function ClientReceptionist() {
             ))}
           </div>
           <p className="text-[10px] text-[#8B8BA7] mt-2">
-            {transferMode === 'always' && "L'IA transfère dès qu'un appelant demande à parler à quelqu'un."}
-            {transferMode === 'hours' && "L'IA ne transfère que pendant vos heures d'ouverture. En dehors, elle prend un message et vous prévient."}
-            {transferMode === 'never' && "L'IA ne transfère jamais. Elle prend le message et vous prévient."}
+            {transferMode === 'always' && t('rc.tr.alwaysNote')}
+            {transferMode === 'hours' && t('rc.tr.hoursNote')}
+            {transferMode === 'never' && t('rc.tr.neverNote')}
           </p>
         </div>
         {/* QUI DÉCROCHE EN PREMIER, selon l'heure. Troisième question de cette
@@ -1103,16 +1089,16 @@ export default function ClientReceptionist() {
         <div className="mt-5 pt-5 border-t border-white/[0.06]">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs text-[#F5F5F7] font-medium">Mon téléphone d'abord, sur une plage horaire</p>
+              <p className="text-xs text-[#F5F5F7] font-medium">{t('rc.hf.title')}</p>
               <p className="text-[10px] text-[#8B8BA7] mt-1 leading-relaxed">
-                Pendant cette plage, l'appel est passé directement à votre numéro de transfert, sans conversation. En dehors, la réceptionniste décroche.
+                {t('rc.hf.desc')}
               </p>
             </div>
             <button
               type="button"
               role="switch"
               aria-checked={humanFirst.enabled}
-              aria-label="Mon téléphone d'abord, sur une plage horaire"
+              aria-label={t('rc.hf.title')}
               onClick={() => setHumanFirst(h => ({ ...h, enabled: !h.enabled }))}
               className={`relative flex-shrink-0 h-6 w-11 rounded-full transition-colors ${humanFirst.enabled ? 'bg-[#8a6fff]' : 'bg-white/[0.12]'}`}
             >
@@ -1126,9 +1112,10 @@ export default function ClientReceptionist() {
           {humanFirst.enabled && (
             <div className="mt-4 space-y-4">
               <div>
-                <p className="text-xs text-[#8B8BA7] mb-1.5">Jours</p>
+                <p className="text-xs text-[#8B8BA7] mb-1.5">{t('rc.hf.days')}</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {([[1, 'Lun'], [2, 'Mar'], [3, 'Mer'], [4, 'Jeu'], [5, 'Ven'], [6, 'Sam'], [0, 'Dim']] as const).map(([day, label]) => {
+                  {([1, 2, 3, 4, 5, 6, 0] as const).map((day, wi) => {
+                    const label = WEEKDAYS[lang][wi];
                     const on = humanFirst.days.includes(day);
                     return (
                       <button
@@ -1154,13 +1141,13 @@ export default function ClientReceptionist() {
 
               <div className="grid grid-cols-2 gap-4 max-w-[320px]">
                 <div>
-                  <label htmlFor="humanFirstFrom" className="text-xs text-[#8B8BA7] mb-1.5 block">De</label>
+                  <label htmlFor="humanFirstFrom" className="text-xs text-[#8B8BA7] mb-1.5 block">{t('rc.hf.from')}</label>
                   <input id="humanFirstFrom" type="time" value={humanFirst.from}
                     onChange={e => setHumanFirst(h => ({ ...h, from: e.target.value }))}
                     className={inputCls} style={{ colorScheme: 'dark' }} />
                 </div>
                 <div>
-                  <label htmlFor="humanFirstTo" className="text-xs text-[#8B8BA7] mb-1.5 block">À</label>
+                  <label htmlFor="humanFirstTo" className="text-xs text-[#8B8BA7] mb-1.5 block">{t('rc.hf.to')}</label>
                   <input id="humanFirstTo" type="time" value={humanFirst.to}
                     onChange={e => setHumanFirst(h => ({ ...h, to: e.target.value }))}
                     className={inputCls} style={{ colorScheme: 'dark' }} />
@@ -1171,15 +1158,15 @@ export default function ClientReceptionist() {
                   plutôt que découvert quand le téléphone ne sonne pas. */}
               {humanFirst.days.length === 0 || humanFirst.from === humanFirst.to || !humanFirst.from || !humanFirst.to ? (
                 <p className="text-[11px] text-amber-300/90 leading-relaxed">
-                  Choisissez au moins un jour, et une heure de fin différente de l'heure de début. Tant que ce n'est pas le cas, la réceptionniste décroche tout le temps.
+                  {t('rc.hf.incomplete')}
                 </p>
               ) : !transferNumber.trim() ? (
                 <p className="text-[11px] text-amber-300/90 leading-relaxed">
-                  Indiquez un numéro de transfert ci-dessus. Sans lui, il n'y a personne à qui passer l'appel et la réceptionniste décroche.
+                  {t('rc.hf.noNumber')}
                 </p>
               ) : (
                 <p className="text-[10px] text-[#8B8BA7] leading-relaxed">
-                  Le numéro de transfert doit être une autre ligne que celle renvoyée vers Qwillio, sinon la réceptionniste décroche pour éviter une boucle. Si vous ne répondez pas, l'appelant tombe sur la messagerie de ce numéro.
+                  {t('rc.hf.note')}
                 </p>
               )}
             </div>
@@ -1189,7 +1176,7 @@ export default function ClientReceptionist() {
         {fwdVerified && transferNumber && (
           <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-400/5 border border-emerald-400/15">
             <CheckCircle2 size={14} className="text-emerald-400" />
-            <span className="text-xs text-emerald-400">Transfert vérifié le {new Date(fwdVerified).toLocaleDateString('fr-FR')}</span>
+            <span className="text-xs text-emerald-400">{t('rc.tr.verified', { date: new Date(fwdVerified).toLocaleDateString(locale) })}</span>
           </div>
         )}
       </Section>
@@ -1201,7 +1188,7 @@ export default function ClientReceptionist() {
           de sa réceptionniste. */}
 
       {/* —— Intégrations —— */}
-      <Section title="Intégrations" hint="Agenda et outils connectés" id="integrations" openId={openId} setOpenId={setOpenId} icon={Calendar}>
+      <Section title={t('rc.sec.integrations')} hint={t('rc.sec.integrations.h')} id="integrations" openId={openId} setOpenId={setOpenId} icon={Calendar}>
         <div className="space-y-3">
           {/* Google Calendar — real OAuth connect */}
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
@@ -1212,20 +1199,20 @@ export default function ClientReceptionist() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[#F8F8FF]">Google Calendar</p>
                 <p className="text-[11px] text-[#8B8BA7] leading-snug">
-                  L'IA note les rendez-vous dans votre agenda et lit vos disponibilités
+                  {t('rc.gcal.desc')}
                 </p>
               </div>
               {gcal?.connected ? (
                 <div className="flex items-center gap-2">
                   <span className="flex items-center gap-1 text-[11px] font-medium text-[#22C55E]">
-                    <CheckCircle2 size={13} /> Connecté
+                    <CheckCircle2 size={13} /> {t('rc.connected')}
                   </span>
                   <button
                     onClick={disconnectGcal}
                     disabled={gcalBusy}
                     className="px-3 py-1.5 text-[11px] font-medium rounded-lg text-white/60 bg-white/[0.06] hover:bg-white/[0.10] transition-colors disabled:opacity-50"
                   >
-                    Déconnecter
+                    {t('rc.disconnect')}
                   </button>
                 </div>
               ) : (
@@ -1234,14 +1221,14 @@ export default function ClientReceptionist() {
                   disabled={gcalBusy}
                   className="px-3.5 py-2 text-[12px] font-medium rounded-lg text-[#8a6fff] bg-transparent border border-[#8a6fff] hover:bg-white/[0.06] transition-colors disabled:opacity-50"
                 >
-                  {gcalBusy ? 'Connexion…' : 'Connecter'}
+                  {gcalBusy ? t('rc.connecting') : t('rc.connect')}
                 </button>
               )}
             </div>
 
             {gcal?.revoked && (
               <p className="mt-2 text-[11px] text-[#F59E0B]">
-                Accès révoqué côté Google : reconnectez votre calendrier.
+                {t('rc.gcal.revoked')}
               </p>
             )}
 
@@ -1254,22 +1241,22 @@ export default function ClientReceptionist() {
                 de deviner ce que le serveur a en mémoire. */}
             {!gcal?.connected && gcalRedirectUri && (
               <p className="mt-2 text-[10.5px] leading-snug text-[#6B6B75] break-all">
-                Adresse de retour envoyée à Google :{' '}
+                {t('rc.gcal.redirect')}{' '}
                 <span className="font-mono text-[#8B8BA7]">{gcalRedirectUri}</span>
                 <br />
-                Elle doit figurer, à l'identique, dans « URI de redirection autorisés » de la console Google.
+                {t('rc.gcal.redirectHint')}
               </p>
             )}
 
             {/* Read proof: next events from the connected calendar */}
             {gcal?.connected && (gcal.upcoming?.length ?? 0) > 0 && (
               <div className="mt-3 pt-3 border-t border-white/[0.04] space-y-1.5">
-                <p className="text-[11px] text-[#8B8BA7]">Prochains rendez-vous</p>
+                <p className="text-[11px] text-[#8B8BA7]">{t('rc.gcal.upcoming')}</p>
                 {gcal.upcoming!.map(ev => (
                   <div key={ev.id} className="flex items-center justify-between gap-3 text-[12px]">
                     <span className="truncate text-white/80">{ev.summary}</span>
                     <span className="flex-shrink-0 tabular-nums text-white/40">
-                      {ev.start ? new Date(ev.start).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Date non renseignée'}
+                      {ev.start ? new Date(ev.start).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : t('rc.gcal.noDate')}
                     </span>
                   </div>
                 ))}
@@ -1285,17 +1272,17 @@ export default function ClientReceptionist() {
             icon={Activity}
             provider="slack"
             name="Slack"
-            desc="Chaque nouveau lead annoncé dans votre canal"
-            help="Slack → Applications → Incoming Webhooks → Ajouter. Copiez l'URL qui commence par https://hooks.slack.com/."
+            desc={t('rc.slack.desc')}
+            help={t('rc.slack.help')}
             connected={integrations}
             onChanged={loadIntegrations}
           />
           <WebhookIntegration
             icon={Settings}
             provider="zapier"
-            name="Zapier, Make ou n8n"
-            desc="Vos contacts, appels et affaires envoyés vers 6000+ outils"
-            help="Créez un déclencheur « Webhooks by Zapier → Catch Hook » (ou un webhook Make / n8n) et collez l'URL fournie."
+            name={t('rc.zapier.name')}
+            desc={t('rc.zapier.desc')}
+            help={t('rc.zapier.help')}
             connected={integrations}
             onChanged={loadIntegrations}
           />
@@ -1323,14 +1310,14 @@ export default function ClientReceptionist() {
               );
             })}
           <Link to="/dashboard/integrations" className="block text-[12px] text-[#8B8BA7] hover:text-[#F8F8FF] transition-colors">
-            Toutes les intégrations
+            {t('rc.allIntegrations')}
           </Link>
 
           {/* La ligne téléphonique du client, et non plus l'identifiant d'un
               assistant chez un fournisseur que le client n'a pas à connaître:
               c'est le numéro attribué qui dit si l'agent peut décrocher. */}
           <div className="pt-3 border-t border-white/[0.04]">
-            <Row l="Ligne de votre réceptionniste" v={phone ? `Active, ${phone}` : 'En attente d\'attribution'} c={phone ? '#22C55E' : '#F59E0B'} />
+            <Row l={t('rc.line')} v={phone ? t('rc.lineActive', { phone }) : t('rc.linePending')} c={phone ? '#22C55E' : '#F59E0B'} />
           </div>
         </div>
       </Section>
@@ -1338,21 +1325,21 @@ export default function ClientReceptionist() {
       {/* —— Subscription info —— */}
       </HubGroup>
 
-      <HubGroup label="Le compte">
-      <Section title="Abonnement" hint="Plan, minutes et facturation" id="abonnement" openId={openId} setOpenId={setOpenId} icon={Shield}>
-        <Row l="Plan" v={planName} c="#7349fe" />
-        <Row l="Statut" v={
-          status === 'active' ? 'Actif' : status === 'trialing' ? 'Essai' : status === 'paused' ? 'En pause' : status === 'cancelled' ? 'Annulé' : status
+      <HubGroup label={t('rc.grp.account')}>
+      <Section title={t('rc.sec.subscription')} hint={t('rc.sec.subscription.h')} id="abonnement" openId={openId} setOpenId={setOpenId} icon={Shield}>
+        <Row l={t('rc.sub.plan')} v={planName} c="#7349fe" />
+        <Row l={t('rc.sub.status')} v={
+          status === 'active' ? t('common.active') : status === 'trialing' ? t('common.trial') : status === 'paused' ? t('rc.sub.paused') : status === 'cancelled' ? t('rc.sub.cancelled') : status
         } c={isActive ? '#22C55E' : isPaused ? '#F59E0B' : '#EF4444'} />
         {client.isTrial && client.trialEndDate && (
-          <Row l="Fin de l'essai" v={new Date(client.trialEndDate).toLocaleDateString('fr-FR')} c="#F59E0B" />
+          <Row l={t('rc.sub.trialEnd')} v={new Date(client.trialEndDate).toLocaleDateString(locale)} c="#F59E0B" />
         )}
         {/* Minutes, not calls: billing is per minute, and the same two values
             feed the gauge in the chat header. */}
-        <Row l="Quota mensuel" v={`${quota} min`} />
-        <Row l="Utilisées ce mois" v={`${used} min`} />
-        {settings?.activationDate && <Row l="Activé le" v={new Date(settings.activationDate).toLocaleDateString('fr-FR')} />}
-        {settings?.lastCallDate && <Row l="Dernier appel" v={new Date(settings.lastCallDate).toLocaleDateString('fr-FR')} />}
+        <Row l={t('rc.sub.quota')} v={`${quota} min`} />
+        <Row l={t('rc.sub.used')} v={`${used} min`} />
+        {settings?.activationDate && <Row l={t('rc.sub.activated')} v={new Date(settings.activationDate).toLocaleDateString(locale)} />}
+        {settings?.lastCallDate && <Row l={t('rc.sub.lastCall')} v={new Date(settings.lastCallDate).toLocaleDateString(locale)} />}
       </Section>
       </HubGroup>
 
