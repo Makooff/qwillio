@@ -963,7 +963,7 @@ class ToolRuntimeService {
         serviceType: typeof serviceType === 'string' ? serviceType : null,
         /* `/agenda`: le gabarit Google Agenda, pour tous (un .ics tapé depuis Messages sur iPhone ouvre un abonnement, pas un rendez-vous). */
         calendarUrl: `${env.API_BASE_URL}/api/public/booking/${bookingId}/agenda`,
-        lang: profile.language === 'fr' ? 'fr' : 'en',
+        lang: profile.language,
         clientId: profile.clientId,
       });
       if (sent) {

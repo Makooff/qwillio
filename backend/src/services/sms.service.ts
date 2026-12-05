@@ -4,6 +4,7 @@ import { env } from '../config/env';
 import { smsTemplates } from './sms-templates';
 import { toE164 } from '../utils/sms-e164';
 import { detectLanguage, getAgentName } from '../config/vapi-templates';
+import type { Lang as SmsLang } from './sms-templates';
 
 export class SmsService {
   private twilioClient: any = null;
@@ -374,13 +375,13 @@ export class SmsService {
     /** Le lien « ajouter à l'agenda » (fichier .ics public de la réservation). */
     calendarUrl?: string;
     /** La langue de l'AGENT quand elle est connue: c'est celle de l'appel. */
-    lang?: 'fr' | 'en';
+    lang?: SmsLang;
     clientId?: string;
   }): Promise<boolean> {
     if (!booking.customerPhone) return false;
 
     const lang = booking.lang ?? detectLanguage(booking.customerPhone);
-    const firstName = (booking.customerName?.split(' ')[0]) || (lang === 'fr' ? 'à vous' : 'there');
+    const firstName = (booking.customerName?.split(' ')[0]) || (lang === 'fr' ? 'à vous' : lang === 'nl' ? '' : 'there');
 
     const body = smsTemplates.bookingConfirm({
       firstName,
@@ -416,11 +417,13 @@ export class SmsService {
     bookingTime: string | null;
     serviceType: string | null;
     clientId?: string;
+    /** La langue du commerce (`emailLocale(client)`), sinon devinée du numéro. */
+    lang?: SmsLang;
   }): Promise<boolean> {
     if (!booking.customerPhone) return false;
 
-    const lang = detectLanguage(booking.customerPhone);
-    const firstName = (booking.customerName?.split(' ')[0]) || (lang === 'fr' ? 'à vous' : 'there');
+    const lang = booking.lang ?? detectLanguage(booking.customerPhone);
+    const firstName = (booking.customerName?.split(' ')[0]) || (lang === 'fr' ? 'à vous' : lang === 'nl' ? '' : 'there');
 
     const body = smsTemplates.bookingReminder({
       firstName,
@@ -458,11 +461,13 @@ export class SmsService {
     serviceType: string | null;
     businessPhone: string | null;
     clientId?: string;
+    /** La langue du commerce (`emailLocale(client)`), sinon devinée du numéro. */
+    lang?: SmsLang;
   }): Promise<boolean> {
     if (!booking.customerPhone) return false;
 
-    const lang = detectLanguage(booking.customerPhone);
-    const firstName = (booking.customerName?.split(' ')[0]) || (lang === 'fr' ? 'à vous' : 'there');
+    const lang = booking.lang ?? detectLanguage(booking.customerPhone);
+    const firstName = (booking.customerName?.split(' ')[0]) || (lang === 'fr' ? 'à vous' : lang === 'nl' ? '' : 'there');
 
     const body = smsTemplates.bookingNoShow({
       firstName,

@@ -188,6 +188,7 @@ export class BookingReminderService {
                 bookingTime: booking.bookingTime || null,
                 serviceType: booking.serviceType || null,
                 clientId: booking.client.id,
+                lang: emailLocale(booking.client),
               });
             } catch (error) {
               logger.error(`[REMINDERS] SMS refusé pour ${booking.id}: ${(error as Error).message}`);
@@ -336,6 +337,7 @@ export class BookingReminderService {
               bookingTime: booking.bookingTime || null,
               serviceType: booking.serviceType || null,
               businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || null,
+              lang: emailLocale(booking.client),
               clientId: booking.client.id,
             });
             if (!sent) {

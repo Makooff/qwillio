@@ -156,6 +156,10 @@ describe('invitation', () => {
     const nl = renderInvitationEmail({ locale: 'nl', business: 'Bakkerij', inviter: 'Jan', role: 'member', url: 'https://q/x' });
     expect(nl.subject).toContain('Uitnodiging');
     expect(nl.html).toContain('nodigt u uit');
+    // Le pied de page suit la langue: plus de slogan anglais sous un courriel néerlandais.
+    expect(nl.html).toContain('<html lang="nl">');
+    expect(nl.html).toContain('dienstverlenende zaken');
+    expect(nl.html).not.toContain('the AI receptionist');
     const fr = renderInvitationEmail({ locale: 'fr', business: '<b>X</b>', inviter: 'A', role: 'admin', url: 'https://q/x' });
     expect(fr.html).toContain('vous invite');
     expect(fr.html).not.toContain('<b>X</b>');

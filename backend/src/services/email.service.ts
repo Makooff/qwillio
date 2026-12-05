@@ -50,9 +50,14 @@ export class EmailService {
    * Injects before the closing body tag when present; otherwise appends,
    * so fragment HTML (e.g. quota alert emails) still gets the footer.
    */
-  private injectUnsubscribeLink(html: string, email: string): string {
+  private injectUnsubscribeLink(html: string, email: string, lang?: Lang): string {
     const url = this.getUnsubscribeUrl(email);
-    const footer = `<div style="text-align:center;padding:12px 0 28px 0;background:#FDFCFC;"><a href="${url}" style="color:#777169;font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:11px;text-decoration:underline;">Unsubscribe</a></div>`;
+    /* Le libellé suit la langue du courriel: celle passée, sinon l'attribut
+       `lang` que pose `brandWrap`. Un courriel néerlandais ne finit plus sur
+       un mot anglais. */
+    const docLang = lang ?? (/<html lang="(fr|nl|en)"/.exec(html)?.[1] as Lang | undefined);
+    const label = docLang === 'fr' ? 'Se désabonner' : docLang === 'nl' ? 'Uitschrijven' : 'Unsubscribe';
+    const footer = `<div style="text-align:center;padding:12px 0 28px 0;background:#FDFCFC;"><a href="${url}" style="color:#777169;font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:11px;text-decoration:underline;">${label}</a></div>`;
     if (html.includes('</body>')) {
       return html.replace('</body>', `${footer}</body>`);
     }
@@ -67,8 +72,8 @@ export class EmailService {
   /* `from` est réservé aux appelants qui tiennent leur PROPRE liste fermée
      d'expéditeurs (la prospection manuelle). Sans lui, l'adresse de la
      plateforme s'applique, comme avant. */
-  async send(data: { to: string; subject: string; html: string; replyTo?: string; from?: string; tags?: { name: string; value: string }[] }) {
-    const html = this.injectUnsubscribeLink(data.html, data.to);
+  async send(data: { to: string; subject: string; html: string; replyTo?: string; from?: string; tags?: { name: string; value: string }[]; lang?: Lang }) {
+    const html = this.injectUnsubscribeLink(data.html, data.to, data.lang);
     try {
       const result = await resend.emails.send({
         from: data.from ?? env.RESEND_FROM_EMAIL,
