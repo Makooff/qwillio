@@ -29,6 +29,7 @@ export const HUMAN_PART_TIME_MONTHLY = 2300;
 export { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute } from './pricing-plans';
 import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute } from './pricing-plans';
 import { annualTotalEur, annualMonthlyEquivalentEur } from '../../lib/pricing';
+import { formatEuro, formatNumber, pick } from '../../lib/locale';
 
 interface Tier {
   id: string;
@@ -53,7 +54,7 @@ interface CompareGroup {
 
 export default function Pricing() {
   const { lang } = useLang();
-  const isFr = lang !== 'en';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
 
   /* Le mensuel ÉQUIVALENT en annuel se dérive du total réellement prélevé, il
@@ -62,7 +63,7 @@ export default function Pricing() {
      endroit, et Solo était annoncé 948 € pour un prélèvement de 950 €. */
   const priceFor = (monthlyPrice: number): number =>
     billing === 'annual' ? annualMonthlyEquivalentEur(monthlyPrice) : monthlyPrice;
-  const perLabel = isFr ? 'mois' : 'month';
+  const perLabel = tr('mois', 'month', 'maand');
 
   /**
    * Le prix RÉELLEMENT payé par minute incluse.
@@ -82,10 +83,8 @@ export default function Pricing() {
     `${effectivePerMinute(priceFor(t.monthly), t.minutes).toFixed(2).replace('.', ',')} €`;
 
   useSEO({
-    title: isFr ? 'Tarifs Qwillio' : 'Qwillio Pricing',
-    description: isFr
-      ? 'Tarifs par minute, simples et transparents. Facturation à la minute, minutes incluses par plan. 7 jours d\'essai gratuit, sans engagement en mensuel. Économisez 20 % en annuel (engagement 12 mois).'
-      : 'Simple transparent per-minute pricing. Billed by the minute, minutes included per plan. 7-day free trial, no commitment on monthly. Save 20% on annual billing (12-month commitment).',
+    title: tr('Tarifs Qwillio', 'Qwillio Pricing', 'Tarieven Qwillio'),
+    description: tr('Tarifs par minute, simples et transparents. Facturation à la minute, minutes incluses par plan. 7 jours d\'essai gratuit, sans engagement en mensuel. Économisez 20 % en annuel (engagement 12 mois).', 'Simple transparent per-minute pricing. Billed by the minute, minutes included per plan. 7-day free trial, no commitment on monthly. Save 20% on annual billing (12-month commitment).', 'Eenvoudige en transparante tarieven per minuut. Facturatie per minuut, met inbegrepen minuten per formule. 7 dagen gratis proberen, zonder verbintenis bij maandelijkse betaling. Bespaar 20 % met jaarlijkse betaling (verbintenis van 12 maanden).'),
     canonical: 'https://qwillio.com/pricing',
   });
 
@@ -93,22 +92,22 @@ export default function Pricing() {
     {
       id: 'solo',
       name: 'Solo',
-      flag: isFr ? 'Nouveau : Belgique & France' : 'New: Belgium & France',
-      note: isFr
-        ? 'PME, artisans, professions libérales (conforme RGPD).'
-        : 'Small businesses, tradespeople, liberal professions (GDPR compliant).',
+      flag: tr('Nouveau : Belgique & France', 'New: Belgium & France', 'Nieuw: België en Frankrijk'),
+      note: tr('PME, artisans, professions libérales (conforme RGPD).', 'Small businesses, tradespeople, liberal professions (GDPR compliant).', "Kmo's, vakmensen en vrije beroepen (AVG-conform)."),
       monthly: PLAN_MONTHLY_EUR.solo,
       minutes: PLAN_MINUTES.solo,
       overage: PLAN_OVERAGE_EUR.solo,
-      description: isFr ? 'Pour un indépendant' : 'For a solo operator',
-      features: isFr
-        /* Solo est bilingue comme les autres: la langue est un réglage du
-           client (`agentLanguage`), pas une capacité vendue par palier, et le
-           portail l'annonce déjà ainsi. La transcription et le sentiment
-           rejoignent la liste pour la même raison. */
-        ? ['500 minutes incluses par mois', 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Conforme RGPD', 'Support email']
-        : ['500 minutes included per month', '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'GDPR compliant', 'Email support'],
-      cta: isFr ? 'Commencer' : 'Start',
+      description: tr('Pour un indépendant', 'For a solo operator', 'Voor een zelfstandige'),
+      /* Solo est bilingue comme les autres: la langue est un réglage du
+         client (`agentLanguage`), pas une capacité vendue par palier, et le
+         portail l'annonce déjà ainsi. La transcription et le sentiment
+         rejoignent la liste pour la même raison. */
+      features: tr(
+        ['500 minutes incluses par mois', 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Conforme RGPD', 'Support email'],
+        ['500 minutes included per month', '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'GDPR compliant', 'Email support'],
+        [`${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen per maand`, 'Tweetalige AI 24/7, FR / EN', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'AVG-conform', 'Support per e-mail'],
+      ),
+      cta: tr('Commencer', 'Start', 'Starten'),
       popular: false,
     },
     {
@@ -117,11 +116,13 @@ export default function Pricing() {
       monthly: PLAN_MONTHLY_EUR.starter,
       minutes: PLAN_MINUTES.starter,
       overage: PLAN_OVERAGE_EUR.starter,
-      description: isFr ? 'Pour commencer' : 'To get started',
-      features: isFr
-        ? ['1 400 minutes incluses par mois', 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Capture de leads', 'Support email']
-        : ['1,400 minutes included per month', '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'Lead capture', 'Email support'],
-      cta: isFr ? 'Commencer' : 'Start',
+      description: tr('Pour commencer', 'To get started', 'Om te starten'),
+      features: tr(
+['1 400 minutes incluses par mois', 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Capture de leads', 'Support email'],
+['1,400 minutes included per month', '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'Lead capture', 'Email support'],
+[`${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen per maand`, 'Tweetalige AI 24/7, FR / EN', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'Leads vastleggen', 'Support per e-mail'],
+),
+      cta: tr('Commencer', 'Start', 'Starten'),
       popular: false,
     },
     {
@@ -133,11 +134,13 @@ export default function Pricing() {
       monthly: PLAN_MONTHLY_EUR.pro,
       minutes: PLAN_MINUTES.pro,
       overage: PLAN_OVERAGE_EUR.pro,
-      description: isFr ? 'Pour grandir' : 'To grow',
-      features: isFr
-        ? ['3 500 minutes incluses par mois', 'Tout Starter inclus', 'Analytiques avancées', 'Score de lead + rapport hebdomadaire par email', 'Sync HubSpot + webhook vers vos outils (Zapier, Make, n8n)', 'Support prioritaire']
-        : ['3,500 minutes included per month', 'Everything in Starter', 'Advanced analytics', 'Lead score + weekly email report', 'HubSpot sync + outbound webhook (Zapier, Make, n8n)', 'Priority support'],
-      cta: isFr ? 'Choisir Pro' : 'Choose Pro',
+      description: tr('Pour grandir', 'To grow', 'Om te groeien'),
+      features: tr(
+['3 500 minutes incluses par mois', 'Tout Starter inclus', 'Analytiques avancées', 'Score de lead + rapport hebdomadaire par email', 'Sync HubSpot + webhook vers vos outils (Zapier, Make, n8n)', 'Support prioritaire'],
+['3,500 minutes included per month', 'Everything in Starter', 'Advanced analytics', 'Lead score + weekly email report', 'HubSpot sync + outbound webhook (Zapier, Make, n8n)', 'Priority support'],
+[`${formatNumber(PLAN_MINUTES.pro, 'nl')} minuten inbegrepen per maand`, 'Alles van Starter', 'Uitgebreide analyses', 'Leadscore + wekelijks rapport per e-mail', 'HubSpot-sync + webhook naar uw tools (Zapier, Make, n8n)', 'Prioritaire support'],
+),
+      cta: tr('Choisir Pro', 'Choose Pro', 'Kies Pro'),
       popular: true,
     },
     {
@@ -146,11 +149,13 @@ export default function Pricing() {
       monthly: PLAN_MONTHLY_EUR.enterprise,
       minutes: PLAN_MINUTES.enterprise,
       overage: PLAN_OVERAGE_EUR.enterprise,
-      description: isFr ? 'Pour scale' : 'To scale',
-      features: isFr
-        ? ['8 000 minutes incluses par mois', 'Tout Pro inclus', 'Multi-sites & numéros multiples, réglages par ligne (accueil, instructions, transfert)', 'Responsable dédié', 'SLA 99,5 % contractuel', 'API & webhooks']
-        : ['8,000 minutes included per month', 'Everything in Pro', 'Multi-site & multiple numbers, per-line settings (greeting, instructions, transfer)', 'Dedicated manager', '99.5% contractual SLA', 'API & webhooks'],
-      cta: isFr ? 'Contacter' : 'Contact us',
+      description: tr('Pour scale', 'To scale', 'Om op te schalen'),
+      features: tr(
+['8 000 minutes incluses par mois', 'Tout Pro inclus', 'Multi-sites & numéros multiples, réglages par ligne (accueil, instructions, transfert)', 'Responsable dédié', 'SLA 99,5 % contractuel', 'API & webhooks'],
+['8,000 minutes included per month', 'Everything in Pro', 'Multi-site & multiple numbers, per-line settings (greeting, instructions, transfer)', 'Dedicated manager', '99.5% contractual SLA', 'API & webhooks'],
+[`${formatNumber(PLAN_MINUTES.enterprise, 'nl')} minuten inbegrepen per maand`, 'Alles van Pro', 'Meerdere vestigingen en nummers, instellingen per lijn (onthaal, instructies, doorverbinden)', 'Vaste contactpersoon', 'Contractuele SLA van 99,5 %', 'API en webhooks'],
+),
+      cta: tr('Contacter', 'Contact us', 'Contact opnemen'),
       popular: false,
     },
   ];
@@ -158,51 +163,56 @@ export default function Pricing() {
   const pro = tiers.find((t) => t.popular) as Tier;
   const secondary = tiers.filter((t) => !t.popular);
 
-  const faqs = isFr
-    ? [
+  const faqs = tr(
+[
         { q: 'Y a-t-il un engagement ?', a: 'En mensuel, non. Annulez en un clic depuis votre dashboard, à tout moment. En annuel, vous vous engagez sur 12 mois en échange d\'une remise de 20 %. Les 7 jours d’essai restent offerts dans les deux cas.' },
         { q: 'Comment fonctionne la remise de 20 % en annuel ?', a: 'Choisissez la facturation annuelle sur la page tarifs. Vous économisez 20 % sur le prix mensuel, prélevé en une fois à l\'inscription. Le calcul est simple : le montant annuel affiché correspond à 12 × (prix mensuel × 0,80).' },
         { q: 'Comment fonctionne la facturation à la minute ?', a: 'Chaque plan inclut un volume de minutes par mois. Au-delà, les minutes supplémentaires sont facturées au tarif de dépassement de votre plan (par exemple 0,25 €/min en Starter). Seuls les appels réels comptent : le spam bloqué n\'est jamais facturé. Vous recevez une alerte à 80, 95 et 100 % de votre quota.' },
         { q: 'Puis-je changer de plan ?', a: 'Oui, à tout moment. Les changements sont au prorata sur votre prochaine facture.' },
         { q: 'Combien de temps prend la mise en route ?', a: 'Après confirmation du compte et de l’abonnement, configurez vos informations et vos connexions. La mise en service dépend de la disponibilité du numéro, du renvoi opérateur et du test de ligne.' },
         { q: 'Quels moyens de paiement acceptez-vous ?', a: 'Carte bancaire (Visa, Mastercard, Amex), SEPA, virement pour les comptes Enterprise et annuels.' },
-      ]
-    : [
+      ],
+[
         { q: 'Is there a commitment?', a: 'On monthly billing, none: cancel anytime from your dashboard. On annual, you commit for 12 months in exchange for a 20% discount. The 7-day trial applies either way.' },
         { q: 'How does the 20% annual discount work?', a: 'Pick annual billing on the pricing page. You save 20% on the monthly price, charged upfront at signup. The math is simple: the annual amount shown equals 12 × (monthly price × 0.80).' },
         { q: 'How does per-minute billing work?', a: 'Each plan includes a monthly minute allowance. Beyond that, extra minutes are billed at your plan\'s overage rate (for example €0.25/min on Starter). Only real calls count: blocked spam is never billed. You get an alert at 80%, 95% and 100% of your quota.' },
         { q: 'Can I change my plan?', a: 'Yes, anytime. Changes are prorated on your next invoice.' },
         { q: 'How long does setup take?', a: 'After account and subscription confirmation, configure your information and connections. Activation depends on number availability, carrier forwarding and line testing.' },
         { q: 'What payment methods do you accept?', a: 'Credit card (Visa, Mastercard, Amex), SEPA, wire transfer for Enterprise and annual accounts.' },
-      ];
+      ],
+[
+        { q: 'Is er een verbintenis?', a: 'Bij maandelijkse betaling niet. U zegt op met één klik vanuit uw dashboard, wanneer u wilt. Bij jaarlijkse betaling verbindt u zich voor 12 maanden, in ruil voor 20 % korting. De 7 proefdagen blijven in beide gevallen gratis.' },
+        { q: 'Hoe werkt de korting van 20 % bij jaarlijkse betaling?', a: 'Kies jaarlijkse facturatie op de tarievenpagina. U bespaart 20 % op de maandprijs, in één keer afgeschreven bij de inschrijving. De berekening is eenvoudig: het getoonde jaarbedrag is 12 × (maandprijs × 0,80).' },
+        { q: 'Hoe werkt de facturatie per minuut?', a: `Elke formule bevat een aantal minuten per maand. Daarboven worden extra minuten aangerekend aan het meerverbruikstarief van uw formule (bijvoorbeeld ${formatEuro(PLAN_OVERAGE_EUR.starter, 'nl', 2)}/min bij Starter). Alleen echte oproepen tellen: geblokkeerde spam wordt nooit gefactureerd. U krijgt een melding bij 80, 95 en 100 % van uw quotum.` },
+        { q: 'Kan ik van formule veranderen?', a: 'Ja, op elk moment. Wijzigingen worden pro rata verrekend op uw volgende factuur.' },
+        { q: 'Hoelang duurt het opstarten?', a: 'Na bevestiging van uw account en abonnement stelt u uw gegevens en koppelingen in. De ingebruikname hangt af van de beschikbaarheid van het nummer, het doorschakelen bij uw operator en de test van de lijn.' },
+        { q: 'Welke betaalmiddelen aanvaardt u?', a: 'Bankkaart (Visa, Mastercard, Amex), SEPA, en overschrijving voor Enterprise- en jaaraccounts.' },
+      ],
+);
 
   /* Base de comparaison V1: un mi-temps humain chargé en Belgique face au tier
      Starter, le sélecteur annuel étant honoré par priceFor().
      UN SEUL chiffre pour toute la page: l'entête annonçait 1 200 € pendant que
      ce bloc en annonçait 2 300, et un prospect qui fait défiler voit les deux. */
   const humanMonthly = HUMAN_PART_TIME_MONTHLY;
-  const qwillioMonthlyEur = priceFor(249);
+  const qwillioMonthlyEur = priceFor(PLAN_MONTHLY_EUR.starter);
   const monthlySavings = humanMonthly - qwillioMonthlyEur;
   const yearlySavings = monthlySavings * 12;
   const savingsPct = Math.round((monthlySavings / humanMonthly) * 100);
   const fmt = (n: number) => n.toLocaleString('fr-FR');
 
-  const humanRow = isFr
-    ? `Un mi-temps humain en Belgique : environ ${fmt(humanMonthly)} € tout compris (brut, charges, chèques repas, backup absences, turnover), pour 20 h par semaine, dans une seule langue.`
-    : `A part-time human in Belgium: roughly ${fmt(humanMonthly)} EUR loaded per month (gross, social charges, meal vouchers, absence backup, turnover), for 20 hours a week, in a single language.`;
+  const humanRow = tr(`Un mi-temps humain en Belgique : environ ${fmt(humanMonthly)} € tout compris (brut, charges, chèques repas, backup absences, turnover), pour 20 h par semaine, dans une seule langue.`, `A part-time human in Belgium: roughly ${fmt(humanMonthly)} EUR loaded per month (gross, social charges, meal vouchers, absence backup, turnover), for 20 hours a week, in a single language.`, `Een halftijdse medewerker in België: ongeveer ${formatEuro(humanMonthly, 'nl')} per maand alles inbegrepen (bruto, lasten, maaltijdcheques, vervanging bij afwezigheid, verloop), voor 20 uur per week, in één taal.`);
 
-  const qwillioRow = isFr
-    ? `Qwillio Starter : ${fmt(qwillioMonthlyEur)} € par mois, 1 400 minutes incluses, facturation à la minute au-delà, français et anglais sur le même compte, 24 heures sur 24, 365 jours par an, sans turnover.`
-    : `Qwillio Starter: ${fmt(qwillioMonthlyEur)} EUR a month, 750 included minutes, billed by the minute beyond that, French and English on the same account, 24 hours a day, 365 days a year, no turnover.`;
+  const qwillioRow = tr(`Qwillio Starter : ${fmt(qwillioMonthlyEur)} € par mois, 1 400 minutes incluses, facturation à la minute au-delà, français et anglais sur le même compte, 24 heures sur 24, 365 jours par an, sans turnover.`, `Qwillio Starter: ${fmt(qwillioMonthlyEur)} EUR a month, ${formatNumber(PLAN_MINUTES.starter, 'en')} included minutes, billed by the minute beyond that, French and English on the same account, 24 hours a day, 365 days a year, no turnover.`, `Qwillio Starter: ${formatEuro(qwillioMonthlyEur, 'nl')} per maand, ${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen, daarboven per minuut gefactureerd, Frans en Engels op hetzelfde account, 24 uur op 24, 365 dagen per jaar, zonder verloop.`);
 
   /* Mêmes lignes que la V1, regroupées pour permettre le repli par groupe.
      La ligne prix reste dérivée de priceFor() pour suivre le sélecteur. */
-  const compareGroups: CompareGroup[] = isFr
-    ? [
+  const compareGroups: CompareGroup[] = tr(
+[
         {
           label: 'Volumes et tarifs',
           rows: [
-            ['Minutes incluses', '250', '750', '2 000', '5 000'],
+            ['Minutes incluses', ...tiers.map((t) => formatNumber(t.minutes, 'fr'))],
             [`Prix / ${perLabel}`, ...tiers.map((t) => `${priceFor(t.monthly).toLocaleString('fr-FR')} €`)],
             /* Le chiffre qui rend la grille comparable. Placé JUSTE sous le
                prix: séparés, le lecteur compare l'abonnement et s'arrête là. */
@@ -259,12 +269,12 @@ export default function Pricing() {
             ['Support', 'Email', 'Email', 'Prioritaire', 'Dédié'],
           ],
         },
-      ]
-    : [
+      ],
+[
         {
           label: 'Volume and pricing',
           rows: [
-            ['Minutes included', '250', '750', '2,000', '5,000'],
+            ['Minutes included', ...tiers.map((t) => formatNumber(t.minutes, 'en'))],
             [`Price / ${perLabel}`, ...tiers.map((t) => `€${priceFor(t.monthly).toLocaleString('en-US')}`)],
             ['Effective price / minute', ...tiers.map((t) => `€${effectivePerMinute(priceFor(t.monthly), t.minutes).toFixed(2)}`)],
             ['Overage per minute', ...tiers.map((tier) => `€${tier.overage.toFixed(2)}`)],
@@ -295,81 +305,112 @@ export default function Pricing() {
             ['Support', 'Email', 'Email', 'Priority', 'Dedicated'],
           ],
         },
-      ];
+      ],
+[
+        {
+          label: 'Volumes en tarieven',
+          rows: [
+            ['Inbegrepen minuten', ...tiers.map((t) => formatNumber(t.minutes, 'nl'))],
+            [`Prijs / ${perLabel}`, ...tiers.map((t) => formatEuro(priceFor(t.monthly), 'nl'))],
+            ['Effectieve prijs / minuut', ...tiers.map((t) => formatEuro(effectivePerMinute(priceFor(t.monthly), t.minutes), 'nl', 2))],
+            ['Meerverbruik / minuut', ...tiers.map((t) => formatEuro(t.overage, 'nl', 2))],
+          ],
+        },
+        {
+          label: 'Mogelijkheden',
+          rows: [
+            ['Tweetalige AI 24/7, FR + EN', '✓', '✓', '✓', '✓'],
+            ['Afspraken + agenda', '✓', '✓', '✓', '✓'],
+            ['Automatische herinnering de dag voordien', '✓', '✓', '✓', '✓'],
+            ['Opvolging na een gemiste afspraak', '✓', '✓', '✓', '✓'],
+            ['Dringende oproepen doorverbinden', '✓', '✓', '✓', '✓'],
+            ['Spamfilter', '✓', '✓', '✓', '✓'],
+            ['Transcriptie + sentiment', '✓', '✓', '✓', '✓'],
+            ['Leadscore + wekelijks rapport', '✓', '✓', '✓', '✓'],
+            ['Uitgebreide analyses', '·', '·', '✓', '✓'],
+            ['HubSpot-sync + webhook (Zapier/Make/n8n)', '·', '·', '✓', '✓'],
+            ['Instellingen per lijn (onthaal, instructies, doorverbinden)', '·', '·', '·', '✓'],
+            ['API en webhooks', '·', '·', '·', '✓'],
+          ],
+        },
+        {
+          label: 'Verbintenissen en support',
+          rows: [
+            ['Contractuele SLA van 99,5 %', '·', '·', '·', '✓'],
+            ['Vaste contactpersoon', '·', '·', '·', '✓'],
+            ['Support', 'E-mail', 'E-mail', 'Prioritair', 'Toegewijd'],
+          ],
+        },
+      ],
+);
 
   const yes = (
     <span className="inline-flex items-center gap-1.5 text-q2-ink font-medium">
       <Check size={14} className="text-q2-indigo" aria-hidden="true" />
-      {isFr ? 'Oui' : 'Yes'}
+      {tr('Oui', 'Yes', 'Ja')}
     </span>
   );
   const no = (
     <span className="inline-flex items-center gap-1.5 text-q2-body">
       <X size={14} aria-hidden="true" />
-      {isFr ? 'Non' : 'No'}
+      {tr('Non', 'No', 'Nee')}
     </span>
   );
 
   const vsRows: { label: string; qwillio: ReactNode; rosie: ReactNode; smith: ReactNode; yelda: ReactNode }[] = [
     {
-      label: isFr ? 'Frais de setup' : 'Setup fees',
-      qwillio: isFr ? 'Aucun' : 'None',
-      rosie: isFr ? 'Aucun' : 'None',
-      smith: isFr ? 'Aucun' : 'None',
-      yelda: isFr ? 'Devis selon projet' : 'Quote for project scope',
+      label: tr('Frais de setup', 'Setup fees', 'Opstartkosten'),
+      qwillio: tr('Aucun', 'None', 'Geen'),
+      rosie: tr('Aucun', 'None', 'Geen'),
+      smith: tr('Aucun', 'None', 'Geen'),
+      yelda: tr('Devis selon projet', 'Quote for project scope', 'Offerte volgens project'),
     },
     {
-      label: isFr ? 'Temps de mise en route' : 'Time to first call',
-      qwillio: isFr ? 'Après configuration et test de ligne' : 'After configuration and line testing',
-            rosie: isFr ? 'À confirmer selon offre' : 'Confirm for the selected service',
-            smith: isFr ? 'À confirmer selon offre' : 'Confirm for the selected service',
-            yelda: isFr ? 'Selon périmètre du projet' : 'According to project scope',
+      label: tr('Temps de mise en route', 'Time to first call', 'Tijd tot de eerste oproep'),
+      qwillio: tr('Après configuration et test de ligne', 'After configuration and line testing', 'Na configuratie en test van de lijn'),
+            rosie: tr('À confirmer selon offre', 'Confirm for the selected service', 'Te bevestigen volgens aanbod'),
+            smith: tr('À confirmer selon offre', 'Confirm for the selected service', 'Te bevestigen volgens aanbod'),
+            yelda: tr('Selon périmètre du projet', 'According to project scope', 'Volgens de omvang van het project'),
     },
     {
-      label: isFr ? 'Bilingue sur un même appel' : 'Bilingual on the same call',
+      label: tr('Bilingue sur un même appel', 'Bilingual on the same call', 'Tweetalig in hetzelfde gesprek'),
       qwillio: yes,
       rosie: no,
       smith: no,
       yelda: no,
     },
     {
-      label: isFr ? 'Conformité RGPD' : 'GDPR compliant',
+      label: tr('Conformité RGPD', 'GDPR compliant', 'AVG-conform'),
       qwillio: yes,
       rosie: no,
       smith: no,
       yelda: yes,
     },
     {
-      label: isFr ? '7 jours d’essai' : '7-day free trial',
+      label: tr('7 jours d’essai', '7-day free trial', '7 dagen proberen'),
       qwillio: yes,
       rosie: no,
-      smith: isFr ? 'Cas par cas' : 'Case by case',
+      smith: tr('Cas par cas', 'Case by case', 'Geval per geval'),
       yelda: no,
     },
   ];
 
-  const trialLine = isFr ? '7 jours d\'essai, sans frais d\'installation' : '7-day trial, no setup fee';
+  const trialLine = tr('7 jours d\'essai, sans frais d\'installation', '7-day trial, no setup fee', '7 dagen proberen, zonder installatiekosten');
 
   const overageLine = (t: Tier) =>
-    isFr
-      ? `Dépassement\u00a0: ${t.overage.toFixed(2).replace('.', ',')}\u00a0€/min au-delà des ${t.minutes.toLocaleString('fr-FR')} minutes incluses`
-      : `Overage: €${t.overage.toFixed(2)}/min beyond ${t.minutes.toLocaleString('fr-FR')} included minutes`;
+    tr(`Dépassement\u00a0: ${t.overage.toFixed(2).replace('.', ',')}\u00a0€/min au-delà des ${t.minutes.toLocaleString('fr-FR')} minutes incluses`, `Overage: €${t.overage.toFixed(2)}/min beyond ${t.minutes.toLocaleString('fr-FR')} included minutes`, `Meerverbruik: ${formatEuro(t.overage, 'nl', 2)}/min boven de ${formatNumber(t.minutes, 'nl')} inbegrepen minuten`);
 
   /* Sur la carte AUSSI, et pas seulement dans le tableau comparatif: la
      majorité des visiteurs choisit devant les cartes et ne déroule jamais le
      tableau. Le chiffre qui rend la grille comparable doit être là où la
      décision se prend. */
   const perMinuteLine = (t: Tier) =>
-    isFr
-      ? `Soit ${perMinute(t)}\u00a0la minute incluse`
-      : `That is €${effectivePerMinute(priceFor(t.monthly), t.minutes).toFixed(2)} per included minute`;
+    tr(`Soit ${perMinute(t)}\u00a0la minute incluse`, `That is €${effectivePerMinute(priceFor(t.monthly), t.minutes).toFixed(2)} per included minute`, `Dat is ${formatEuro(effectivePerMinute(priceFor(t.monthly), t.minutes), 'nl', 2)} per inbegrepen minuut`);
 
   /* Le montant que Stripe prélève réellement, pas douze fois l'équivalent
      mensuel affiché au-dessus. C'est la ligne qui engage. */
   const annualLine = (monthlyPrice: number) =>
-    isFr
-      ? `Facturé ${annualTotalEur(monthlyPrice).toLocaleString('fr-FR')} €/an`
-      : `Billed ${annualTotalEur(monthlyPrice).toLocaleString('fr-FR')} €/yr`;
+    tr(`Facturé ${annualTotalEur(monthlyPrice).toLocaleString('fr-FR')} €/an`, `Billed ${annualTotalEur(monthlyPrice).toLocaleString('fr-FR')} €/yr`, `${formatEuro(annualTotalEur(monthlyPrice), 'nl')} per jaar gefactureerd`);
 
   return (
     <PublicShell>
@@ -379,19 +420,23 @@ export default function Pricing() {
           <RevealV2>
             <div>
               <Eyebrow tone="indigo" className="mb-6">
-                {isFr ? 'Tarifs' : 'Pricing'}
+                {tr('Tarifs', 'Pricing', 'Tarieven')}
               </Eyebrow>
               <Display className="mb-0">
                 <span id="pricing-heading">
-                  {isFr ? (
+                  {tr(
                     <>
                       Un prix. <SerifWord>Tout compris.</SerifWord>
                     </>
-                  ) : (
+                  ,
                     <>
                       One price. <SerifWord>Everything included.</SerifWord>
                     </>
-                  )}
+                  ,
+<>
+                      Eén prijs. <SerifWord>Alles inbegrepen.</SerifWord>
+                    </>,
+)}
                 </span>
               </Display>
             </div>
@@ -399,26 +444,22 @@ export default function Pricing() {
 
           <RevealV2 index={2}>
             <Lead className="max-w-[400px] q2-body-text">
-              {isFr
-                ? `Choisissez votre forfait selon votre volume d’appels et les fonctions dont vous avez besoin. À partir de ${PLAN_MONTHLY_EUR.solo} € par mois, avec ${PLAN_MINUTES.solo} minutes incluses.`
-                : `Choose a plan based on your call volume and the features you need. From €${PLAN_MONTHLY_EUR.solo} per month, with ${PLAN_MINUTES.solo} minutes included.`}
+              {tr(`Choisissez votre forfait selon votre volume d’appels et les fonctions dont vous avez besoin. À partir de ${PLAN_MONTHLY_EUR.solo} € par mois, avec ${PLAN_MINUTES.solo} minutes incluses.`, `Choose a plan based on your call volume and the features you need. From €${PLAN_MONTHLY_EUR.solo} per month, with ${PLAN_MINUTES.solo} minutes included.`, `Kies uw formule volgens uw aantal oproepen en de functies die u nodig hebt. Vanaf ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand, met ${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen.`)}
             </Lead>
             <p className="text-q2-body text-[13px] leading-relaxed max-w-[400px] mt-4 q2-body-text">
-              {isFr
-                ? '7 jours d’essai sur tous les plans. Carte requise, rien n’est débité avant la fin. Annulez en un clic.'
-                : '7-day trial on every plan. Card required, nothing charged until it ends. Cancel anytime.'}
+              {tr('7 jours d’essai sur tous les plans. Carte requise, rien n’est débité avant la fin. Annulez en un clic.', '7-day trial on every plan. Card required, nothing charged until it ends. Cancel anytime.', '7 dagen proberen op elke formule. Kaart vereist, er wordt niets afgeschreven voor het einde. Opzeggen met één klik.')}
             </p>
           </RevealV2>
         </Container>
       </Section>
 
       {/* TARIFS: Pro en grande card, les trois autres en rangées hairline */}
-      <Section aria-label={isFr ? 'Plans tarifaires' : 'Pricing plans'} className="relative !pt-0">
+      <Section aria-label={tr('Plans tarifaires', 'Pricing plans', 'Formules')} className="relative !pt-0">
         <Container>
           {/* Le sélecteur est fréquent: il ne s'anime pas (DA motion) */}
           <div
             role="group"
-            aria-label={isFr ? 'Fréquence de facturation' : 'Billing frequency'}
+            aria-label={tr('Fréquence de facturation', 'Billing frequency', 'Facturatiefrequentie')}
             className="inline-flex items-center gap-1 p-1 rounded-full border border-q2-plate bg-q2-band mb-12"
           >
             <PillButton
@@ -429,7 +470,7 @@ export default function Pricing() {
                 billing === 'monthly' ? '!bg-q2-ink !text-q2-canvas' : '!text-q2-body hover:!bg-q2-plate'
               }`}
             >
-              {isFr ? 'Mensuel' : 'Monthly'}
+              {tr('Mensuel', 'Monthly', 'Maandelijks')}
             </PillButton>
             <PillButton
               variant="ghost"
@@ -439,7 +480,7 @@ export default function Pricing() {
                 billing === 'annual' ? '!bg-q2-ink !text-q2-canvas' : '!text-q2-body hover:!bg-q2-plate'
               }`}
             >
-              {isFr ? 'Annuel' : 'Annual'}
+              {tr('Annuel', 'Annual', 'Jaarlijks')}
               <span
                 className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full ${
                   billing === 'annual' ? 'bg-white/15 text-white' : 'bg-q2-plate text-q2-graphite'
@@ -469,7 +510,7 @@ export default function Pricing() {
                       </div>
                       <div className="text-left sm:text-right">
                         <p className="text-[clamp(1.7rem,2.4vw,2.2rem)] font-light tracking-[-0.04em] tabular-nums text-q2-ink leading-none">
-                          {priceFor(tier.monthly).toLocaleString('fr-FR')}&nbsp;€
+                          {lang === 'nl' ? formatEuro(priceFor(tier.monthly), 'nl') : <>{priceFor(tier.monthly).toLocaleString('fr-FR')}&nbsp;€</>}
                           <span className="text-sm text-q2-body font-normal tracking-normal">/{perLabel}</span>
                         </p>
                         {billing === 'annual' && (
@@ -520,7 +561,7 @@ export default function Pricing() {
                 <p className="text-[15px] text-q2-body mt-2 q2-body-text">{pro.description}</p>
 
                 <p className="q2-price text-q2-ink mt-8 leading-none">
-                  {priceFor(pro.monthly).toLocaleString('fr-FR')}&nbsp;€
+                  {lang === 'nl' ? formatEuro(priceFor(pro.monthly), 'nl') : <>{priceFor(pro.monthly).toLocaleString('fr-FR')}&nbsp;€</>}
                   <span className="text-sm text-q2-body font-normal tracking-normal">/{perLabel}</span>
                 </p>
                 {billing === 'annual' && (
@@ -559,18 +600,22 @@ export default function Pricing() {
           <div className="max-w-[820px]">
             <RevealV2>
               <Eyebrow tone="violet" className="mb-4">
-                {isFr ? 'Retour sur investissement' : 'Return on investment'}
+                {tr('Retour sur investissement', 'Return on investment', 'Return on investment')}
               </Eyebrow>
               <H2 id="roi-heading">
-                {isFr ? (
+                {tr(
                   <>
                     Une réceptionniste, <SerifWord>{savingsPct}&nbsp;% moins chère</SerifWord>
                   </>
-                ) : (
+                ,
                   <>
                     A receptionist, <SerifWord>{savingsPct}% cheaper</SerifWord>
                   </>
-                )}
+                ,
+<>
+                    Een receptionist, <SerifWord>{savingsPct}&nbsp;% goedkoper</SerifWord>
+                  </>,
+)}
               </H2>
             </RevealV2>
 
@@ -581,26 +626,31 @@ export default function Pricing() {
 
             <RevealV2 index={2}>
               <p className="mt-6 text-[17px] leading-[1.75] text-q2-ink q2-body-text">
-                {isFr ? (
+                {tr(
                   <>
                     Le calcul se règle en une phrase&nbsp;: vous économisez{' '}
                     <span className="font-medium tabular-nums">{fmt(monthlySavings)}&nbsp;€</span> par mois, soit{' '}
                     <span className="font-medium tabular-nums">{fmt(yearlySavings)}&nbsp;€</span> sur la première année,
                     en couvrant deux fois plus d'heures et deux fois plus de langues.
                   </>
-                ) : (
+                ,
                   <>
                     The math lands in one line: you save{' '}
                     <span className="font-medium tabular-nums">{fmt(monthlySavings)}&nbsp;EUR</span> a month, or{' '}
                     <span className="font-medium tabular-nums">{fmt(yearlySavings)}&nbsp;EUR</span> over the first year,
                     while covering twice the hours and twice the languages.
                   </>
-                )}
+                ,
+<>
+                    De rekening is snel gemaakt: u bespaart{' '}
+                    <span className="font-medium tabular-nums">{formatEuro(monthlySavings, 'nl')}</span> per maand, of{' '}
+                    <span className="font-medium tabular-nums">{formatEuro(yearlySavings, 'nl')}</span> in het eerste jaar,
+                    en u dekt twee keer zoveel uren en twee keer zoveel talen.
+                  </>,
+)}
               </p>
               <p className="mt-4 text-[13px] text-q2-body leading-relaxed">
-                {isFr
-                  ? 'Basé sur un mi-temps CP200 chargé (brut + ONSS 27 % + chèques repas + transport + backup + turnover) et le tier Qwillio Starter (1 400 minutes incluses), mensuel ou annuel selon le sélecteur ci-dessus. Prix de lancement.'
-                  : 'Based on a CP200 loaded part-time (gross + 27% ONSS + meal vouchers + transport + backup + turnover) and the Qwillio Starter tier (750 included minutes), monthly or annual depending on the toggle above. Launch pricing.'}
+                {tr('Basé sur un mi-temps CP200 chargé (brut + ONSS 27 % + chèques repas + transport + backup + turnover) et le tier Qwillio Starter (1 400 minutes incluses), mensuel ou annuel selon le sélecteur ci-dessus. Prix de lancement.', `Based on a CP200 loaded part-time (gross + 27% ONSS + meal vouchers + transport + backup + turnover) and the Qwillio Starter tier (${formatNumber(PLAN_MINUTES.starter, 'en')} included minutes), monthly or annual depending on the toggle above. Launch pricing.`, `Gebaseerd op een halftijdse bediende in PC 200 met alle kosten (bruto + RSZ 27 % + maaltijdcheques + vervoer + vervanging + verloop) en de formule Qwillio Starter (${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen), maandelijks of jaarlijks volgens de keuze hierboven. Lanceringsprijs.`)}
               </p>
             </RevealV2>
           </div>
@@ -612,15 +662,19 @@ export default function Pricing() {
         <Container>
           <RevealV2 className="mb-10">
             <H2 id="compare-heading" className="max-w-[640px]">
-              {isFr ? (
+              {tr(
                 <>
                   Tout ce qui change. <span className="text-q2-body">Et tout ce qui reste pareil.</span>
                 </>
-              ) : (
+              ,
                 <>
                   What changes. <span className="text-q2-body">And what stays the same.</span>
                 </>
-              )}
+              ,
+<>
+                  Alles wat verandert. <span className="text-q2-body">En alles wat hetzelfde blijft.</span>
+                </>,
+)}
             </H2>
           </RevealV2>
 
@@ -643,7 +697,7 @@ export default function Pricing() {
                       <thead>
                         <tr className="border-b border-q2-plate">
                           <th scope="col" className="text-left py-3 pr-4 font-normal text-q2-body text-xs">
-                            {isFr ? 'Fonction' : 'Feature'}
+                            {tr('Fonction', 'Feature', 'Functie')}
                           </th>
                           {tiers.map((t) => (
                             <th
@@ -684,9 +738,7 @@ export default function Pricing() {
             ))}
           </div>
           <p className="mt-6 text-[12.5px] leading-relaxed text-q2-body q2-body-text max-w-[640px]">
-            {isFr
-              ? 'Multi-numéros : voix du profil principal partagée. Rapport hebdomadaire : ordonnanceur actif, email configuré et adresse de contact renseignée ; envoi si des points exploitables sont détectés. HubSpot : contacts avec email, compte connecté. Webhook : URL HTTPS et scénario récepteur configuré. Confirmations et rappels par SMS : canal SMS activé et numéro de mobile valide requis ; sinon le rappel part par email. Transfert : vers vos propres numéros, selon vos règles, si le destinataire est disponible.'
-              : 'Multiple numbers: shared main profile voice. Weekly report: scheduler active, email configured and contact address provided; sent when actionable findings are detected. HubSpot: contacts with email, connected account. Webhook: HTTPS URL and configured receiving workflow. SMS confirmations and reminders: text channel enabled and a valid mobile number required; otherwise the reminder goes by email. Transfer: to your own numbers, per your rules, when the recipient is available.'}
+            {tr('Multi-numéros : voix du profil principal partagée. Rapport hebdomadaire : ordonnanceur actif, email configuré et adresse de contact renseignée ; envoi si des points exploitables sont détectés. HubSpot : contacts avec email, compte connecté. Webhook : URL HTTPS et scénario récepteur configuré. Confirmations et rappels par SMS : canal SMS activé et numéro de mobile valide requis ; sinon le rappel part par email. Transfert : vers vos propres numéros, selon vos règles, si le destinataire est disponible.', 'Multiple numbers: shared main profile voice. Weekly report: scheduler active, email configured and contact address provided; sent when actionable findings are detected. HubSpot: contacts with email, connected account. Webhook: HTTPS URL and configured receiving workflow. SMS confirmations and reminders: text channel enabled and a valid mobile number required; otherwise the reminder goes by email. Transfer: to your own numbers, per your rules, when the recipient is available.', 'Meerdere nummers: de stem van het hoofdprofiel wordt gedeeld. Wekelijks rapport: planner actief, e-mail ingesteld en contactadres ingevuld; verstuurd als er bruikbare punten gevonden worden. HubSpot: contacten met e-mailadres, gekoppeld account. Webhook: HTTPS-URL en ingesteld ontvangstscenario. Bevestigingen en herinneringen per sms: sms-kanaal ingeschakeld en geldig gsm-nummer vereist; anders vertrekt de herinnering per e-mail. Doorverbinden: naar uw eigen nummers, volgens uw regels, als de ontvanger beschikbaar is.')}
           </p>
         </Container>
       </Section>
@@ -696,23 +748,25 @@ export default function Pricing() {
         <Container>
           <RevealV2 className="mb-10 max-w-[720px]">
             <Eyebrow tone="violet" className="mb-4">
-              {isFr ? 'Face à la concurrence' : 'Head to head'}
+              {tr('Face à la concurrence', 'Head to head', 'Tegenover de concurrentie')}
             </Eyebrow>
             <H2 id="vs-heading">
-              {isFr ? (
+              {tr(
                 <>
                   Qwillio vs le marché. <span className="text-q2-body">Rien à cacher.</span>
                 </>
-              ) : (
+              ,
                 <>
                   Qwillio vs the market. <span className="text-q2-body">Nothing to hide.</span>
                 </>
-              )}
+              ,
+<>
+                  Qwillio vs de markt. <span className="text-q2-body">Niets te verbergen.</span>
+                </>,
+)}
             </H2>
             <p className="mt-4 text-[15px] text-q2-body leading-relaxed max-w-[560px] q2-body-text">
-              {isFr
-                ? 'Comparaison honnête sur les acteurs les plus cités en 2026. Chiffres publics, volumes équivalents.'
-                : 'Honest comparison against the most-cited providers in 2026. Public numbers, equivalent volumes.'}
+              {tr('Comparaison honnête sur les acteurs les plus cités en 2026. Chiffres publics, volumes équivalents.', 'Honest comparison against the most-cited providers in 2026. Public numbers, equivalent volumes.', 'Een eerlijke vergelijking met de meest genoemde aanbieders in 2026. Publieke cijfers, vergelijkbare volumes.')}
             </p>
           </RevealV2>
 
@@ -722,7 +776,7 @@ export default function Pricing() {
                 <thead>
                   <tr className="border-b border-q2-plate">
                     {[
-                      isFr ? 'Critère' : 'Feature',
+                      tr('Critère', 'Feature', 'Criterium'),
                       'Qwillio',
                       'Rosie',
                       'Smith.ai',
@@ -760,17 +814,15 @@ export default function Pricing() {
           <RevealV2 index={2}>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <PillLink to="/vs/smith-ai" variant="outline">
-                {isFr ? 'Détail vs Smith.ai' : 'Full vs Smith.ai'}
+                {tr('Détail vs Smith.ai', 'Full vs Smith.ai', 'Detail vs Smith.ai')}
                 <ArrowRight size={14} aria-hidden="true" />
               </PillLink>
               <PillLink to="/vs/yelda" variant="outline">
-                {isFr ? 'Détail vs Yelda' : 'Full vs Yelda'}
+                {tr('Détail vs Yelda', 'Full vs Yelda', 'Detail vs Yelda')}
                 <ArrowRight size={14} aria-hidden="true" />
               </PillLink>
               <span className="text-xs text-q2-body max-w-[320px] leading-relaxed">
-                {isFr
-                  ? 'Sources publiques 2026. Comparatif détaillé par acteur sur nos pages dédiées.'
-                  : 'Public 2026 sources. Full detail per provider on our dedicated pages.'}
+                {tr('Sources publiques 2026. Comparatif détaillé par acteur sur nos pages dédiées.', 'Public 2026 sources. Full detail per provider on our dedicated pages.', "Publieke bronnen 2026. Gedetailleerde vergelijking per aanbieder op onze aparte pagina's.")}
               </span>
             </div>
           </RevealV2>
@@ -781,7 +833,7 @@ export default function Pricing() {
       <Section aria-labelledby="faq-heading" hairline>
         <Container className="grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16 items-start">
           <RevealV2>
-            <H2 id="faq-heading">{isFr ? 'Questions fréquentes.' : 'Frequently asked.'}</H2>
+            <H2 id="faq-heading">{tr('Questions fréquentes.', 'Frequently asked.', 'Veelgestelde vragen.')}</H2>
           </RevealV2>
           <RevealV2 index={1}>
             <FaqAccordion items={faqs} />
@@ -790,27 +842,31 @@ export default function Pricing() {
       </Section>
 
       {/* CTA FINAL: drenched, une seule pilule chromatique */}
-      <Section variant="drenched-violet" aria-label={isFr ? 'Démarrer' : 'Get started'}>
+      <Section variant="drenched-violet" aria-label={tr('Démarrer', 'Get started', 'Starten')}>
         <Container className="grid lg:grid-cols-[1.5fr_1fr] gap-10 items-end">
           <RevealV2>
             <Display as="h2" onDark>
-              {isFr ? (
+              {tr(
                 <>
                   Prêt à <SerifWord>économiser du temps&nbsp;?</SerifWord>
                 </>
-              ) : (
+              ,
                 <>
                   Ready to <SerifWord>save time?</SerifWord>
                 </>
-              )}
+              ,
+<>
+                  Klaar om <SerifWord>tijd te besparen?</SerifWord>
+                </>,
+)}
             </Display>
           </RevealV2>
           <RevealV2 index={1} className="flex flex-col items-start gap-5 lg:items-end pb-2">
             <p className="text-q2-fog text-[15px] leading-relaxed max-w-[320px] lg:text-right q2-body-text">
-              {isFr ? 'Sans engagement en mensuel. 7 jours d’essai gratuit.' : 'No commitment on monthly. 7-day free trial.'}
+              {tr('Sans engagement en mensuel. 7 jours d’essai gratuit.', 'No commitment on monthly. 7-day free trial.', 'Zonder verbintenis bij maandelijkse betaling. 7 dagen gratis proberen.')}
             </p>
             <PillLink to="/register" variant="chromatic" size="lg">
-              {isFr ? 'Créer un compte' : 'Create account'}
+              {tr('Créer un compte', 'Create account', 'Account aanmaken')}
               <ArrowRight size={16} aria-hidden="true" />
             </PillLink>
           </RevealV2>
