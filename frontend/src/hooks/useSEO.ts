@@ -1,4 +1,7 @@
 import { useEffect } from 'react';
+import { hreflangLinks, localizedCanonical } from '../lib/locale-routing';
+import { useLang } from '../stores/langStore';
+import type { Lang } from '../i18n';
 
 interface SEOProps {
   title: string;
@@ -9,7 +12,11 @@ interface SEOProps {
 }
 
 const BASE = 'Qwillio';
-const DEFAULT_DESC = 'Qwillio répond à vos appels en français et en anglais, à toute heure. Prise de rendez-vous, qualification des demandes, transfert des urgences.';
+const DEFAULT_DESC: Record<Lang, string> = {
+  fr: 'Qwillio répond à vos appels en français et en anglais, à toute heure. Prise de rendez-vous, qualification des demandes, transfert des urgences.',
+  en: 'Qwillio answers your calls in French and English, at any hour. Appointment booking, request qualification, urgent calls transferred.',
+  nl: 'Qwillio neemt uw oproepen aan, dag en nacht. Afspraken inplannen, vragen noteren, dringende oproepen doorverbinden.',
+};
 /* PNG et non SVG: LinkedIn, Slack, WhatsApp et Teams n'affichent aucun aperçu
    pour une vignette en SVG. Le lien du site partait donc nu partout où il se
    partage, c'est-à-dire partout où il compte. 1200x630, le format attendu. */
@@ -18,7 +25,12 @@ const DEFAULT_IMAGE = 'https://qwillio.com/og-image.png';
 /* Le titre de repli, celui de la page d'accueil. Il sert aussi au demontage
    (voir le `return`), pour que l'onglet ne reste pas sur le titre d'une page
    qu'on vient de quitter. */
-const DEFAULT_TITLE = 'Qwillio, réceptionniste IA en Belgique et en France, 24/7';
+const DEFAULT_TITLES: Record<Lang, string> = {
+  fr: 'Qwillio, réceptionniste IA en Belgique et en France, 24/7',
+  en: 'Qwillio, AI receptionist in Belgium and France, 24/7',
+  nl: 'Qwillio, AI-receptionist in België, 24/7',
+};
+const defaultTitle = () => DEFAULT_TITLES[useLang.getState().lang] ?? DEFAULT_TITLES.fr;
 
 /**
  * Le titre complet d'un onglet.
@@ -34,7 +46,7 @@ const DEFAULT_TITLE = 'Qwillio, réceptionniste IA en Belgique et en France, 24/
  * dans le seul endroit que Google indexe par defaut.
  */
 function fullTitleOf(title: string): string {
-  if (title === BASE) return DEFAULT_TITLE;
+  if (title === BASE) return defaultTitle();
   return /qwillio/i.test(title) ? title : `${title} · ${BASE}`;
 }
 
@@ -55,9 +67,9 @@ export function useSEO({ title, description, canonical, ogImage, noindex }: SEOP
       el.setAttribute('content', content);
     };
 
-    const desc = description || DEFAULT_DESC;
+    const desc = description || DEFAULT_DESC[useLang.getState().lang] || DEFAULT_DESC.fr;
     const image = ogImage || DEFAULT_IMAGE;
-    const url = canonical || `https://qwillio.com${window.location.pathname}`;
+    const url = localizedCanonical(window.location.pathname, canonical);
 
     setMeta('[name="description"]', desc);
     setMeta('[name="robots"]', noindex ? 'noindex, nofollow' : 'index, follow, max-snippet:-1, max-image-preview:large');
@@ -78,8 +90,22 @@ export function useSEO({ title, description, canonical, ogImage, noindex }: SEOP
     }
     link.setAttribute('href', url);
 
+    // hreflang: fr-BE, nl-BE and x-default on every marketing page, none
+    // elsewhere. Rebuilt on each page so a stale set never lingers.
+    document.head.querySelectorAll('link[rel="alternate"][data-qw-hreflang]').forEach((el) => el.remove());
+    if (!noindex) {
+      for (const alt of hreflangLinks(window.location.pathname)) {
+        const el = document.createElement('link');
+        el.setAttribute('rel', 'alternate');
+        el.setAttribute('hreflang', alt.hreflang);
+        el.setAttribute('href', alt.href);
+        el.setAttribute('data-qw-hreflang', '');
+        document.head.appendChild(el);
+      }
+    }
+
     return () => {
-      document.title = DEFAULT_TITLE;
+      document.title = defaultTitle();
     };
   }, [title, description, canonical, ogImage, noindex]);
 }

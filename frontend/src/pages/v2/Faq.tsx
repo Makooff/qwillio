@@ -118,7 +118,7 @@ const FAQ_EN: QA[] = [
 
 export default function Faq() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const faqs = isFr ? FAQ_FR : FAQ_EN;
 
   useSEO({

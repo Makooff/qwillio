@@ -53,7 +53,7 @@ interface CompareGroup {
 
 export default function Pricing() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const [billing, setBilling] = useState<'monthly' | 'annual'>('monthly');
 
   /* Le mensuel ÉQUIVALENT en annuel se dérive du total réellement prélevé, il

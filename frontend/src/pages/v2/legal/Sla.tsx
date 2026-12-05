@@ -25,7 +25,7 @@ interface Row {
 
 export default function Sla() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   useSEO({
     title: isFr ? 'Engagement de niveau de service (SLA)' : 'Service Level Agreement (SLA)',

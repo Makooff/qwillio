@@ -1,4 +1,4 @@
-export type Lang = 'fr' | 'en';
+export type Lang = 'fr' | 'en' | 'nl';
 
 const translations = {
   // ── Navbar ──
@@ -498,8 +498,12 @@ const translations = {
 
 export type TranslationKey = keyof typeof translations;
 
+/* `nl` falls back to French, the other national language of the Belgian
+   market, never to English, when a key has no Dutch entry yet. */
 export function t(key: TranslationKey, lang: Lang): string {
-  return translations[key]?.[lang] || key;
+  const entry = translations[key] as Partial<Record<Lang, string>> | undefined;
+  if (!entry) return key;
+  return entry[lang] || (lang === 'nl' ? entry.fr : undefined) || key;
 }
 
 export default translations;

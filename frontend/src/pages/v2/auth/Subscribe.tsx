@@ -53,7 +53,7 @@ export default function Subscribe() {
   const navigate = useNavigate();
   const { logout } = useAuthStore();
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const [searchParams] = useSearchParams();
 
   const [businessName, setBusinessName] = useState('');

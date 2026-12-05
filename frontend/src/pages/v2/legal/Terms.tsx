@@ -20,7 +20,7 @@ import LegalShell, {
 
 export default function Terms() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   useSEO({
     /* Meme choix que sur la page Confidentialite: hors des resultats Google,

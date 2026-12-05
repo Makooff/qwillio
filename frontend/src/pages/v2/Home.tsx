@@ -48,7 +48,7 @@ export default function Home() {
   const { lang } = useLang();
   /* Repère du cadre qui passe d'une étape à l'autre dans « Pendant l'appel ». */
   const duringRef = useRef<HTMLDivElement>(null);
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   /* Le carrousel du bas mène à quatre pages du site. `href` reste posé pour que
      le lien s'ouvre dans un onglet, se copie et se lise comme un lien; la
      navigation, elle, passe par le routeur, sinon un clic rechargerait toute

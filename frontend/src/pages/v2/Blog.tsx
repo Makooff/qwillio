@@ -27,7 +27,7 @@ const SEO_ARTICLES = BLOG_ARTICLES.map((a) => ({
 
 export default function Blog() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   /* Seule page publique qui n'avait pas de SEO: pas de titre propre, pas de
      description, pas de canonique, donc invisible là où le blog sert. */

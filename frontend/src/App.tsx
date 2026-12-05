@@ -4,6 +4,8 @@ import { GoogleOAuthProvider } from '@react-oauth/google';
 import { useAuthStore } from './stores/authStore';
 import ErrorBoundary from './components/ErrorBoundary';
 import SplashScreen, { isStandaloneApp } from './components/SplashScreen';
+import { LocaleGate, LocaleScope } from './components/v2/LocaleRoutes';
+import { PREFIXED_LOCALES } from './lib/locale';
 const Layout = lazy(() => import('./components/layout/Layout'));
 // Portail client V2 « instrument » (DA/v2-direction.md, addendum produit)
 const ClientLayout = lazy(() => import('./components/layout/ClientLayout'));
@@ -88,6 +90,37 @@ const City = lazy(() => import('./pages/v2/City'));
 
 function VerticalWrap({ secteur }: { secteur: string }) {
   return <Vertical secteur={secteur} />;
+}
+
+const VERTICALS = [
+  'plombier', 'dentiste', 'notaire', 'garagiste', 'kine',
+  'avocat', 'restaurant', 'immobilier', 'coiffeur', 'fiduciaire',
+] as const;
+
+const pub = (node: React.ReactNode) => <Suspense fallback={<PublicSpinner />}>{node}</Suspense>;
+
+/** Relative marketing routes, mounted un-prefixed and under /fr and /nl. */
+function marketingRoutes() {
+  return [
+    <Route key="privacy" path="privacy" element={pub(<Privacy />)} />,
+    <Route key="terms" path="terms" element={pub(<Terms />)} />,
+    <Route key="about" path="about" element={pub(<About />)} />,
+    <Route key="contact" path="contact" element={pub(<Contact />)} />,
+    <Route key="gdpr" path="gdpr" element={pub(<Gdpr />)} />,
+    <Route key="sla" path="sla" element={pub(<Sla />)} />,
+    <Route key="receptionist" path="receptionist" element={pub(<Landing />)} />,
+    <Route key="pricing" path="pricing" element={pub(<PricingPage />)} />,
+    <Route key="blog" path="blog" element={pub(<BlogPage />)} />,
+    <Route key="blog-slug" path="blog/:slug" element={pub(<BlogArticlePage />)} />,
+    <Route key="vs" path="vs/:slug" element={pub(<ComparisonPage />)} />,
+    <Route key="affiliate" path="affiliate" element={pub(<AffiliatePage />)} />,
+    <Route key="faq" path="faq" element={pub(<Faq />)} />,
+    <Route key="ville" path="ville/:ville" element={pub(<City />)} />,
+    <Route key="partenaires" path="partenaires-fiduciaires" element={pub(<Partenaires />)} />,
+    ...VERTICALS.map((v) => (
+      <Route key={v} path={v} element={pub(<VerticalWrap secteur={v} />)} />
+    )),
+  ];
 }
 
 // AI Agents admin pages (lazy loaded)
@@ -358,7 +391,6 @@ export default function App() {
       <ScrollToTop />
       <Routes>
         {/* Public routes */}
-        <Route path="/" element={<PublicOrDashboard />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -368,61 +400,27 @@ export default function App() {
             depuis une boîte mail, parfois sur un autre appareil que celui où la
             session est ouverte. */}
         <Route path="/auth/confirm-email-change" element={<ConfirmEmailChange />} />
-        <Route path="/privacy" element={<Suspense fallback={<PublicSpinner />}><Privacy /></Suspense>} />
-        <Route path="/terms" element={<Suspense fallback={<PublicSpinner />}><Terms /></Suspense>} />
-        <Route path="/about" element={<Suspense fallback={<PublicSpinner />}><About /></Suspense>} />
-        <Route path="/contact" element={<Suspense fallback={<PublicSpinner />}><Contact /></Suspense>} />
-        <Route path="/gdpr" element={<Suspense fallback={<PublicSpinner />}><Gdpr /></Suspense>} />
-        <Route path="/sla" element={<Suspense fallback={<PublicSpinner />}><Sla /></Suspense>} />
-        {/* French route aliases for legal pages */}
-        <Route path="/fr/privacy" element={<Suspense fallback={<PublicSpinner />}><Privacy /></Suspense>} />
-        <Route path="/fr/terms" element={<Suspense fallback={<PublicSpinner />}><Terms /></Suspense>} />
-        <Route path="/fr/gdpr" element={<Suspense fallback={<PublicSpinner />}><Gdpr /></Suspense>} />
-        <Route path="/fr/sla" element={<Suspense fallback={<PublicSpinner />}><Sla /></Suspense>} />
-        <Route path="/fr/about" element={<Suspense fallback={<PublicSpinner />}><About /></Suspense>} />
-        <Route path="/fr/contact" element={<Suspense fallback={<PublicSpinner />}><Contact /></Suspense>} />
-        <Route path="/receptionist" element={<Suspense fallback={<PublicSpinner />}><Landing /></Suspense>} />
-        {/* Qwillio Agent, page marketing V2 réactivée */}
+        {/* Marketing pages exist three times: /fr/..., /nl/..., and the
+            un-prefixed URL, which sends a French or Dutch reader to the
+            prefixed page and serves the English one. Old links never 404. */}
+        <Route element={<LocaleGate />}>
+          <Route path="/" element={<PublicOrDashboard />} />
+          {marketingRoutes()}
+        </Route>
+        {PREFIXED_LOCALES.map((l) => (
+          <Route key={l} path={`/${l}`} element={<LocaleScope locale={l} />}>
+            <Route index element={<PublicOrDashboard />} />
+            {marketingRoutes()}
+          </Route>
+        ))}
+        <Route path="/affiliate/dashboard" element={<Suspense fallback={<PublicSpinner />}><AffiliateDashboardPage /></Suspense>} />
         {/* Qwillio Agent n'est pas ouvert au public (décision utilisateur): la
             page existe dans le dépôt mais n'est plus routée, et le menu se
             contente d'annoncer « bientôt ». Une URL devinée retombe sur
             l'accueil plutôt que sur une page qui promettrait un produit
             achetable. */}
         <Route path="/agent" element={<Navigate to="/" replace />} />
-        <Route path="/pricing" element={<Suspense fallback={<PublicSpinner />}><PricingPage /></Suspense>} />
-        <Route path="/blog" element={<Suspense fallback={<PublicSpinner />}><BlogPage /></Suspense>} />
-        <Route path="/blog/:slug" element={<Suspense fallback={<PublicSpinner />}><BlogArticlePage /></Suspense>} />
-        <Route path="/vs/:slug" element={<Suspense fallback={<PublicSpinner />}><ComparisonPage /></Suspense>} />
-        <Route path="/affiliate" element={<Suspense fallback={<PublicSpinner />}><AffiliatePage /></Suspense>} />
-        <Route path="/affiliate/dashboard" element={<Suspense fallback={<PublicSpinner />}><AffiliateDashboardPage /></Suspense>} />
-        <Route path="/faq" element={<Suspense fallback={<PublicSpinner />}><Faq /></Suspense>} />
-        <Route path="/fr/faq" element={<Suspense fallback={<PublicSpinner />}><Faq /></Suspense>} />
-        <Route path="/ville/:ville" element={<Suspense fallback={<PublicSpinner />}><City /></Suspense>} />
-        <Route path="/fr/ville/:ville" element={<Suspense fallback={<PublicSpinner />}><City /></Suspense>} />
-        <Route path="/partenaires-fiduciaires" element={<Suspense fallback={<PublicSpinner />}><Partenaires /></Suspense>} />
-        <Route path="/fr/partenaires-fiduciaires" element={<Suspense fallback={<PublicSpinner />}><Partenaires /></Suspense>} />
         <Route path="/partenaires" element={<Navigate to="/partenaires-fiduciaires" replace />} />
-        <Route path="/plombier" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="plombier" /></Suspense>} />
-        <Route path="/dentiste" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="dentiste" /></Suspense>} />
-        <Route path="/notaire" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="notaire" /></Suspense>} />
-        <Route path="/garagiste" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="garagiste" /></Suspense>} />
-        <Route path="/kine" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="kine" /></Suspense>} />
-        <Route path="/avocat" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="avocat" /></Suspense>} />
-        <Route path="/restaurant" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="restaurant" /></Suspense>} />
-        <Route path="/immobilier" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="immobilier" /></Suspense>} />
-        <Route path="/coiffeur" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="coiffeur" /></Suspense>} />
-        <Route path="/fiduciaire" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="fiduciaire" /></Suspense>} />
-        <Route path="/fr/plombier" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="plombier" /></Suspense>} />
-        <Route path="/fr/dentiste" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="dentiste" /></Suspense>} />
-        <Route path="/fr/notaire" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="notaire" /></Suspense>} />
-        <Route path="/fr/garagiste" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="garagiste" /></Suspense>} />
-        <Route path="/fr/kine" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="kine" /></Suspense>} />
-        <Route path="/fr/avocat" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="avocat" /></Suspense>} />
-        <Route path="/fr/restaurant" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="restaurant" /></Suspense>} />
-        <Route path="/fr/immobilier" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="immobilier" /></Suspense>} />
-        <Route path="/fr/coiffeur" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="coiffeur" /></Suspense>} />
-        <Route path="/fr/fiduciaire" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="fiduciaire" /></Suspense>} />
-
         {/* Sign-up funnel, in order: confirm the address, register a card, then
             configure the receptionist. Each guard sends the account to whichever
             of the three it still owes. */}

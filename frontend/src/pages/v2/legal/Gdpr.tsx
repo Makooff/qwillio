@@ -35,7 +35,7 @@ interface LegalBasis {
 
 export default function Gdpr() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   useSEO({
     title: isFr ? 'Vos droits RGPD' : 'GDPR Rights',

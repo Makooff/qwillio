@@ -13,7 +13,7 @@ import { PLAN_MONTHLY_EUR } from './Pricing';
 
 export default function Partenaires() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   /* Le taux de commission partenaire vient de `Agency.commissionPct`.
    Cette page annoncait 15 % et calculait `price * 0.15`, alors que la base

@@ -28,7 +28,7 @@ const money = (n: number) => `${n.toFixed(2).replace('.', ',')} €`;
 
 export default function AffiliateDashboard() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);

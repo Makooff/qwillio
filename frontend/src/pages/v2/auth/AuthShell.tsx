@@ -146,7 +146,7 @@ interface AuthShellProps {
 
 export default function AuthShell({ title, subtitle, footer, headerRight, wide = false, children }: AuthShellProps) {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   return (
     /* L'entête du site en entier, pas un logo isolé (demande utilisateur):

@@ -47,7 +47,7 @@ export default function LegalShell({
   children,
 }: LegalShellProps) {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
 
   useEffect(() => {
@@ -283,7 +283,7 @@ export function LegalNote({
 
 export function LegalCloser({ children }: { children: ReactNode }) {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   return (
     <div className="mt-20 pt-8 border-t border-q2-plate text-[13px] text-q2-body flex flex-wrap items-baseline gap-x-4 gap-y-1 print:hidden">
       <span className="q2-serif-word">{isFr ? 'Fin du document.' : 'End of document.'}</span>

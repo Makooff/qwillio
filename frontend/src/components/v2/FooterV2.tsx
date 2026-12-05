@@ -12,7 +12,7 @@ interface FooterLink {
 
 export default function FooterV2() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   const columns: { heading: string; links: FooterLink[] }[] = [
     {

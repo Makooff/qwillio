@@ -1,14 +1,53 @@
+import { useInRouterContext, useLocation, useNavigate } from 'react-router-dom';
+import type { Lang } from '../i18n';
 import { useLang } from '../stores/langStore';
+import { switchLocalePath } from '../lib/locale-routing';
+
+/* Le séparateur reste le trait le plus discret: il sépare, il ne se lit pas
+   (retour utilisateur: « la barre trop blanche entre FR et EN »). La vraie
+   correction est dans le marqueur `data-nav-dark` du hero, qui fait passer
+   tout le sélecteur en version sombre. */
+
+const OPTIONS: { lang: Lang; label: string; name: string }[] = [
+  { lang: 'fr', label: 'FR', name: 'Français' },
+  { lang: 'nl', label: 'NL', name: 'Nederlands' },
+  { lang: 'en', label: 'EN', name: 'English' },
+];
 
 /* `onDark` : la nav V2 passe au-dessus de sections sombres, où l'encre du
    sélecteur devient illisible. Optionnel et faux par défaut, donc les usages V1
    ne changent pas d'un pixel. */
-export default function LangToggle({
+export default function LangToggle(props: { className?: string; onDark?: boolean }) {
+  // Hors routeur (tests, îlots isolés), le sélecteur change la langue sans
+  // toucher à l'adresse.
+  return useInRouterContext() ? <RoutedLangToggle {...props} /> : <LangToggleView {...props} />;
+}
+
+function RoutedLangToggle(props: { className?: string; onDark?: boolean }) {
+  const navigate = useNavigate();
+  const { pathname, search, hash } = useLocation();
+  return (
+    <LangToggleView
+      {...props}
+      onSwitch={(target) => {
+        // La page équivalente dans l'autre langue: /fr/pricing devient
+        // /nl/pricing, et une page sans préfixe (portail, connexion) reste où
+        // elle est.
+        const next = switchLocalePath(pathname, search, hash, target);
+        if (next !== pathname + search + hash) navigate(next, { replace: true });
+      }}
+    />
+  );
+}
+
+function LangToggleView({
   className = '',
   onDark = false,
+  onSwitch,
 }: {
   className?: string;
   onDark?: boolean;
+  onSwitch?: (lang: Lang) => void;
 }) {
   const { lang, setLang } = useLang();
 
@@ -18,40 +57,30 @@ export default function LangToggle({
       aria-label="Language selector"
       className={`flex items-center gap-1 text-xs font-semibold ${className}`}
     >
-      <button
-        type="button"
-        onClick={() => setLang('en')}
-        aria-pressed={lang === 'en'}
-        aria-label="English"
-        className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a5fff]/40 rounded-sm ${
-          lang === 'en'
-            ? onDark ? 'text-white' : 'text-[#1d1d1f]'
-            : onDark ? 'text-white/70 hover:text-white' : 'text-[#86868b] hover:text-[#1d1d1f]'
-        }`}
-      >
-        EN
-      </button>
-      {/* Le séparateur reste le trait le plus discret des trois: il sépare, il
-          ne se lit pas. Sur clair il partait de #d2d2d7, presque blanc, et
-          au-dessus de la vidéo du hero c'est lui qu'on voyait en premier
-          (retour utilisateur: « la barre trop blanche entre FR et EN »). La
-          vraie correction est ailleurs, dans le marqueur `data-nav-dark` du
-          hero qui fait passer tout le sélecteur en version sombre; ici on ne
-          fait que l'abaisser des deux côtés. */}
-      <span className={onDark ? 'text-white/25' : 'text-[#c7c7cc]'} aria-hidden="true">|</span>
-      <button
-        type="button"
-        onClick={() => setLang('fr')}
-        aria-pressed={lang === 'fr'}
-        aria-label="Français"
-        className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a5fff]/40 rounded-sm ${
-          lang === 'fr'
-            ? onDark ? 'text-white' : 'text-[#1d1d1f]'
-            : onDark ? 'text-white/70 hover:text-white' : 'text-[#86868b] hover:text-[#1d1d1f]'
-        }`}
-      >
-        FR
-      </button>
+      {OPTIONS.map((o, i) => (
+        <span key={o.lang} className="flex items-center gap-1">
+          {i > 0 && (
+            <span className={onDark ? 'text-white/25' : 'text-[#c7c7cc]'} aria-hidden="true">|</span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setLang(o.lang);
+              onSwitch?.(o.lang);
+            }}
+            aria-pressed={lang === o.lang}
+            aria-label={o.name}
+            lang={o.lang}
+            className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a5fff]/40 rounded-sm ${
+              lang === o.lang
+                ? onDark ? 'text-white' : 'text-[#1d1d1f]'
+                : onDark ? 'text-white/70 hover:text-white' : 'text-[#86868b] hover:text-[#1d1d1f]'
+            }`}
+          >
+            {o.label}
+          </button>
+        </span>
+      ))}
     </div>
   );
 }

@@ -39,7 +39,7 @@ const VERDICT_TONE: Record<'good' | 'bad' | 'neutral', string> = {
 export default function ComparisonPage() {
   const { slug } = useParams<{ slug: string }>();
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const page = slug ? getComparisonBySlug(slug) : undefined;
 
   useSEO({
@@ -192,7 +192,7 @@ export default function ComparisonPage() {
               );
             })}
             {page.sources?.length > 0 && <p className="text-xs text-[var(--q2-muted)]">
-            {lang === 'fr' ? 'Sources officielles : ' : 'Official sources: '}
+            {lang !== 'en' ? 'Sources officielles : ' : 'Official sources: '}
             {page.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{source.label}</a>)}
           </p>}
         </article>

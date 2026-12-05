@@ -70,7 +70,7 @@ const CITIES: Record<string, City> = {
 export default function City() {
   const { ville } = useParams<{ ville: string }>();
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const city = ville ? CITIES[ville] : undefined;
 
   useSEO({

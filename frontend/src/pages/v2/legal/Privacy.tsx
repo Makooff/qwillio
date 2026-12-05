@@ -21,7 +21,7 @@ import LegalShell, {
 
 export default function Privacy() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   useSEO({
     /* Volontairement hors des resultats Google, pour ne pas prendre la place des

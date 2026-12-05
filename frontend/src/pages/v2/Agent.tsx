@@ -40,7 +40,7 @@ function Chip({ children }: { children: ReactNode }) {
 
 export default function Agent() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   useSEO({
     title: isFr ? 'Qwillio Agent · Modules IA' : 'Qwillio Agent · AI Modules',

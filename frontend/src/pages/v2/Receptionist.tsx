@@ -45,7 +45,7 @@ function Panel({ pillar, isFr }: { pillar: Pillar; isFr: boolean }) {
 
 export default function Receptionist() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const pillarsRef = useRef<HTMLDivElement>(null);
 
   useSEO({

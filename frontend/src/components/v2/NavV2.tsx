@@ -253,7 +253,7 @@ function NavPanel({ label, links, aside, open, hovered, onDark, onOpen, onClose,
 
 export default function NavV2() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   /* Le thème est une dépendance de l'écouteur ci-dessous: sans lui, basculer
      clair/sombre ne repeindrait la barre qu'au premier scroll suivant. */
   const { theme } = useTheme();

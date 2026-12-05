@@ -16,7 +16,7 @@ export default function VerifyEmail() {
   const navigate = useNavigate();
   const { user, logout, checkAuth } = useAuthStore();
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   const [resending, setResending] = useState(false);
   const [resendOk, setResendOk] = useState(false);

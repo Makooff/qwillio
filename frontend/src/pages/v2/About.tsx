@@ -20,7 +20,7 @@ interface Value {
 
 export default function About() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   useSEO({
     title: isFr ? 'À propos · Qwillio' : 'About · Qwillio',

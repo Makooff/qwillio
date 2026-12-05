@@ -467,7 +467,7 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
   const params = useParams<{ secteur: string }>();
   const secteur = secteurProp ?? params.secteur;
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   const sector = secteur ? SECTORS[secteur] : undefined;
 
