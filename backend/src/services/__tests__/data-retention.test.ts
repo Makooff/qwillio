@@ -10,12 +10,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  */
 const {
   clientFindMany, clientCallFindMany, clientCallUpdate, clientCallUpdateMany,
-  callerMemoryDeleteMany, callerMemoryUpdateMany, callerMemoryFindUnique, callerMemoryUpdate,
+  callerMemoryDeleteMany, callerMemoryUpdateMany, callerMemoryFindUnique, callerMemoryUpdate, callerMemoryFindMany,
   callUpdateMany, prospectUpdateMany,
 } = vi.hoisted(() => ({
   clientFindMany: vi.fn(), clientCallFindMany: vi.fn(), clientCallUpdate: vi.fn(),
   clientCallUpdateMany: vi.fn(), callerMemoryDeleteMany: vi.fn(), callerMemoryUpdateMany: vi.fn(),
-  callerMemoryFindUnique: vi.fn(), callerMemoryUpdate: vi.fn(),
+  callerMemoryFindUnique: vi.fn(), callerMemoryUpdate: vi.fn(), callerMemoryFindMany: vi.fn(),
   callUpdateMany: vi.fn(), prospectUpdateMany: vi.fn(),
 }));
 
@@ -27,6 +27,7 @@ vi.mock('../../config/database', () => ({
       deleteMany: callerMemoryDeleteMany,
       updateMany: callerMemoryUpdateMany,
       findUnique: callerMemoryFindUnique,
+      findMany: callerMemoryFindMany,
       update: callerMemoryUpdate,
     },
     call: { updateMany: callUpdateMany },
@@ -207,14 +208,14 @@ describe('eraseCaller — droit du sujet de données', () => {
     clientCallUpdateMany.mockResolvedValue({ count: 2 });
     callerMemoryDeleteMany.mockResolvedValue({ count: 1 });
     callerMemoryUpdate.mockResolvedValue({});
-    callerMemoryFindUnique.mockResolvedValue({ isBlocked: false });
+    callerMemoryFindMany.mockResolvedValue([{ callerNumber: '+32470000000', isBlocked: false }]);
   });
 
   it('vide les appels ET supprime la mémoire, toujours scopé au client', async () => {
     const result = await dataRetentionService.eraseCaller('c1', '+32470000000');
     expect(result).toEqual({ calls: 2, memoryDeleted: true, optOutKept: false });
     expect(clientCallUpdateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ where: { clientId: 'c1', callerNumber: '+32470000000' } })
+      expect.objectContaining({ where: { clientId: 'c1', callerNumber: { in: expect.arrayContaining(['+32470000000']) } } })
     );
     expect(callerMemoryDeleteMany).toHaveBeenCalledWith({ where: { clientId: 'c1', callerNumber: '+32470000000' } });
   });
@@ -227,7 +228,7 @@ describe('eraseCaller — droit du sujet de données', () => {
    * ne sert qu'à ne pas l'appeler.
    */
   it('garde l\'opposition, et n\'efface que le reste', async () => {
-    callerMemoryFindUnique.mockResolvedValue({ isBlocked: true });
+    callerMemoryFindMany.mockResolvedValue([{ callerNumber: '+32470000000', isBlocked: true }]);
 
     const result = await dataRetentionService.eraseCaller('c1', '+32470000000');
 
@@ -245,8 +246,17 @@ describe('eraseCaller — droit du sujet de données', () => {
     expect(data.isBlocked).toBeUndefined();
   });
 
+  it('vise le numéro sous toutes ses écritures (chiffres et E.164)', async () => {
+    callerMemoryFindMany.mockResolvedValue([]);
+    await dataRetentionService.eraseCaller('c1', '+32470000000');
+    const where = clientCallUpdateMany.mock.calls.at(-1)![0].where;
+    expect(where.callerNumber.in).toEqual(expect.arrayContaining(['32470000000', '+32470000000']));
+    const memWhere = callerMemoryFindMany.mock.calls.at(-1)![0].where;
+    expect(memWhere.callerNumber.in).toEqual(expect.arrayContaining(['32470000000', '+32470000000']));
+  });
+
   it('supprime bien la ligne quand il n\'y a aucune opposition à honorer', async () => {
-    callerMemoryFindUnique.mockResolvedValue(null);
+    callerMemoryFindMany.mockResolvedValue([]);
     const result = await dataRetentionService.eraseCaller('c1', '+32470000000');
     expect(result.optOutKept).toBe(false);
     expect(callerMemoryUpdate).not.toHaveBeenCalled();

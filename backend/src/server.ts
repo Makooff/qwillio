@@ -75,6 +75,8 @@ app.set('trust proxy', 1);
 app.use(helmet());
 const allowedOrigins = new Set(env.FRONTEND_URL.split(',').map(o => o.trim()).filter(Boolean));
 app.use(cors({
+  // Le portail lit le nom des exports CSV dans Content-Disposition.
+  exposedHeaders: ['Content-Disposition'],
   origin: (origin, callback) => {
     if (
       !origin ||
