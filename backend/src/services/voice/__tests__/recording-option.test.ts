@@ -53,8 +53,13 @@ describe("l'enregistrement est une option du client, et les trois maillons se re
       join(__dirname, '../../../../../frontend/src/pages/client/ClientAccount.tsx'),
       'utf8',
     );
-    // L'ecran existe.
-    expect(page).toContain("label=\"Enregistrement des appels\"");
+    // L'ecran existe: le libelle vit dans les traductions du portail (fr/nl/en).
+    expect(page).toMatch(/label=\{t\('as\.record'\)\}/);
+    const copy = readFileSync(
+      join(__dirname, '../../../../../frontend/src/locales/portal/accountSettings.ts'),
+      'utf8',
+    );
+    expect(copy).toContain("'as.record': { fr: 'Enregistrement des appels'");
     // Il lit la valeur que le serveur rend.
     expect(page).toMatch(/data\?\.recordCalls/);
     // Et il ecrit sur la route qui l'accepte.
