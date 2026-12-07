@@ -90,25 +90,34 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
           { phoneNumbers: { some: { number: { in: formes }, isActive: true } } },
         ],
       },
-      select: { id: true },
+      /* Le périmètre d'apprentissage (métier, pays, langue) est lu sur CETTE
+         ligne, celle que le numéro appelé a désignée : jamais sur un
+         paramètre envoyé par l'appelant. Le lire ici plutôt que par une
+         seconde requête sur le même id économise un aller-retour base au
+         décroché, quand l'appelant attend déjà la sonnerie. */
+      select: { id: true, businessType: true, country: true, agentLanguage: true },
     });
     if (!client) return res.status(404).json({ error: 'unknown_number' });
 
     /* On NE RECONSTRUIT PAS le profil ici. `realtimeContextService` est déjà
        la source de vérité du portail et de l'agent Vapi : une seconde lecture
        écrite à la main divergerait de la première au premier réglage ajouté,
-       et l'écart ne se verrait qu'en appel. */
-    const profil = await realtimeContextService.getClientProfile(client.id);
-    if (!profil) return res.status(404).json({ error: 'unknown_client' });
+       et l'écart ne se verrait qu'en appel.
 
-    /* LA SURCHARGE PAR LIGNE. Un client peut avoir « Boutique Ixelles » et
+       LA SURCHARGE PAR LIGNE. Un client peut avoir « Boutique Ixelles » et
        « Ligne urgences », chacune avec son agent, ses consignes et son numéro
        de transfert. L'ignorer ferait répondre l'atelier au nom de la boutique
-       — et le produit vend déjà cette distinction. */
-    const ligne = await prisma.clientPhoneNumber.findFirst({
-      where: { clientId: client.id, number: { in: formes }, isActive: true },
-      select: { agentName: true, greeting: true, instructions: true, transferNumber: true },
-    });
+       — et le produit vend déjà cette distinction.
+
+       Les deux lectures sont indépendantes : en parallèle, au décroché. */
+    const [profil, ligne] = await Promise.all([
+      realtimeContextService.getClientProfile(client.id),
+      prisma.clientPhoneNumber.findFirst({
+        where: { clientId: client.id, number: { in: formes }, isActive: true },
+        select: { agentName: true, greeting: true, instructions: true, transferNumber: true },
+      }),
+    ]);
+    if (!profil) return res.status(404).json({ error: 'unknown_client' });
 
     /* Les consignes de la ligne S'AJOUTENT à celles du client, elles ne les
        remplacent pas : c'est ce que dit le schéma, et un client qui règle une
@@ -126,11 +135,10 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
       ...(profil.inboundLines || []).map((l: { number: string }) => l.number),
     ].filter((n): n is string => Boolean(n));
 
-    // Scope comes from the authoritative client row selected by the called line.
-    // It is NOT copied from line instructions, a caller marker or profile fallback.
-    const learningClient = await prisma.client.findFirst({
-      where: { id: client.id }, select: { id: true, businessType: true, country: true, agentLanguage: true },
-    });
+    // Scope comes from the authoritative client row selected by the called line
+    // (the lookup above). It is NOT copied from line instructions, a caller
+    // marker or profile fallback.
+    const learningClient = client;
 
     /* LA VOIX CHOISIE PAR LE CLIENT, pour le TTS de voice-core.
        Un clone enregistré vit chez ElevenLabs (consentement exigé à la
@@ -1025,21 +1033,24 @@ router.post('/leads', async (req, res) => {
   if (!clientId) return res.status(400).json({ error: 'bad_client' });
 
   try {
-    const profil = await realtimeContextService.getClientProfile(String(clientId));
     // New workers distinguish the SIP caller from a dictated callback. Old
     // workers put the callback in `caller`: only a scoped call row can recover
     // their transport identity. Never create a caller profile under a callback.
     const transportContract = Object.prototype.hasOwnProperty.call(req.body, 'telephone');
+    // The profile and the legacy call-row lookup are independent: in parallel.
+    const [profil, ligne] = await Promise.all([
+      realtimeContextService.getClientProfile(String(clientId)),
+      transportContract ? null : room
+        ? prisma.clientCall.findUnique({
+            where: { vapiCallId: String(room), clientId: String(clientId) },
+            select: { callerNumber: true },
+          })
+        : null,
+    ]);
     const normalisePhone = (value: unknown) => typeof value === 'string'
       ? normalizeLeadPhone(value, profil?.country ?? null) : null;
     const telephone = normalisePhone(transportContract ? rappelDicte : caller)
       ?? (transportContract ? normalisePhone(caller) : null);
-    const ligne = transportContract ? null : room
-      ? await prisma.clientCall.findUnique({
-          where: { vapiCallId: String(room), clientId: String(clientId) },
-          select: { callerNumber: true },
-        })
-      : null;
     const transport = normalisePhone(transportContract ? caller : ligne?.callerNumber);
     const captureAt = new Date();
 
@@ -1206,12 +1217,21 @@ router.get('/knowledge', async (req, res) => {
   }
 
   try {
-    const entrees = await prisma.businessKnowledge.findMany({
-      where: { clientId, isActive: true },
-      select: { id: true, kind: true, title: true, content: true, keywords: true, priority: true },
-      orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
-      take: 500,
-    });
+    /* Les deux magasins sont lus EN PARALLÈLE : la table et la fiche client
+       ne dépendent pas l'une de l'autre, et le worker attend cette réponse
+       pendant un tour de parole. Voir plus bas pour la fiche. */
+    const [entrees, client] = await Promise.all([
+      prisma.businessKnowledge.findMany({
+        where: { clientId, isActive: true },
+        select: { id: true, kind: true, title: true, content: true, keywords: true, priority: true },
+        orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
+        take: 500,
+      }),
+      prisma.client.findUnique({
+        where: { id: clientId },
+        select: { vapiConfig: true, businessType: true },
+      }),
+    ]);
 
     const depuisTable: EntreeVocal[] = entrees.map((e) => ({
       id: e.id,
@@ -1228,10 +1248,6 @@ router.get('/knowledge', async (req, res) => {
     // On lit AUSSI `businessType` : c'est lui qui choisit le preset, donc les
     // libelles. Un client « cabinet dentaire » doit lire « Consultations et
     // controles », pas « Carte ».
-    const client = await prisma.client.findUnique({
-      where: { id: clientId },
-      select: { vapiConfig: true, businessType: true },
-    });
     const cfg = (client?.vapiConfig && typeof client.vapiConfig === 'object'
       ? (client.vapiConfig as Record<string, unknown>)
       : {});
