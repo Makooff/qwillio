@@ -152,9 +152,6 @@ export class ClientDashboardService {
   // CLIENT OVERVIEW - Main dashboard stats for a specific client
   // ═══════════════════════════════════════════════════════════
   async getClientOverview(clientId: string) {
-    const client = await prisma.client.findUnique({ where: { id: clientId } });
-    if (!client) throw new Error('Client not found');
-
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfWeek = new Date(now);
@@ -163,7 +160,24 @@ export class ClientDashboardService {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    /* Série des 30 derniers jours, pour la courbe de l'aperçu (voir plus bas).
+       UTC de bout en bout: la borne etait posee a minuit LOCAL alors que les
+       cles sont derivees de `toISOString()`, donc en UTC. Sur un hote qui n'est
+       pas en UTC, la serie commencait un jour trop tot et perdait les appels du
+       jour courant. */
+    const seriesEnd = new Date();
+    seriesEnd.setUTCHours(0, 0, 0, 0);
+    const seriesStart = new Date(seriesEnd);
+    seriesStart.setUTCDate(seriesStart.getUTCDate() - 29);
+
+    /* TOUT part en un seul lot: la fiche client, les compteurs, la série et
+       les lacunes ouvertes ne dépendent pas les uns des autres. Les lire en
+       trois vagues (fiche, compteurs, puis série et lacunes) coûtait trois
+       allers-retours base à chaque ouverture du portail au lieu d'un. */
     const [
+      client,
+      seriesCalls,
+      openGaps,
       totalCallsAllTime,
       callsThisMonth,
       callsToday,
@@ -178,6 +192,12 @@ export class ClientDashboardService {
       spamBlockedTotal,
       minutesThisMonthAgg,
     ] = await Promise.all([
+      prisma.client.findUnique({ where: { id: clientId } }),
+      prisma.clientCall.findMany({
+        where: { clientId, isSpam: false, createdAt: { gte: seriesStart } },
+        select: { createdAt: true },
+      }),
+      knowledgeGapService.openCount(clientId),
       // Real-call metrics exclude spam so the client's numbers (and quota) only
       // reflect genuine calls. Spam is surfaced separately below.
       prisma.clientCall.count({ where: { clientId, isSpam: false } }),
@@ -205,6 +225,7 @@ export class ClientDashboardService {
         _sum: { durationSeconds: true },
       }),
     ]);
+    if (!client) throw new Error('Client not found');
 
     const minutesUsedThisMonth = Math.round((minutesThisMonthAgg._sum.durationSeconds ?? 0) / 60);
 
@@ -214,19 +235,8 @@ export class ClientDashboardService {
        « données de démonstration », mais un client paie pour voir SES appels, et
        un prospect à qui on montre l'écran voit une invention.
        Le regroupement se fait en mémoire: Prisma ne sait pas grouper par jour
-       sans SQL brut, et trente jours d'appels d'un client tiennent largement. */
-    /* UTC de bout en bout: la borne etait posee a minuit LOCAL alors que les
-       cles sont derivees de `toISOString()`, donc en UTC. Sur un hote qui n'est
-       pas en UTC, la serie commencait un jour trop tot et perdait les appels du
-       jour courant. */
-    const seriesEnd = new Date();
-    seriesEnd.setUTCHours(0, 0, 0, 0);
-    const seriesStart = new Date(seriesEnd);
-    seriesStart.setUTCDate(seriesStart.getUTCDate() - 29);
-    const seriesCalls = await prisma.clientCall.findMany({
-      where: { clientId, isSpam: false, createdAt: { gte: seriesStart } },
-      select: { createdAt: true },
-    });
+       sans SQL brut, et trente jours d'appels d'un client tiennent largement.
+       La lecture elle-même part avec les compteurs, plus haut. */
     const perDay = new Map<string, number>();
     for (const c of seriesCalls) {
       const key = c.createdAt.toISOString().slice(0, 10);
@@ -263,7 +273,7 @@ export class ClientDashboardService {
        réglage ; ceci dit combien il en manque (13/09/2026). */
     const setup = setupCompleteness(
       { businessType: client.businessType, transferNumber: client.transferNumber, vapiConfig: client.vapiConfig },
-      await knowledgeGapService.openCount(clientId),
+      openGaps,
     );
 
     return {
@@ -360,6 +370,12 @@ export class ClientDashboardService {
     const [calls, total] = await Promise.all([
       prisma.clientCall.findMany({
         where,
+        /* `metadata` reste en base: c'est le journal interne de l'appel
+           (métriques de latence, coûts fournisseurs, file de reprise), qui
+           pèse souvent plus lourd que le transcript, qu'aucun écran du
+           portail ne lit, et qui n'a pas à voyager vers le navigateur d'un
+           client. Le transcript, lui, reste: la fiche d'appel l'affiche. */
+        omit: { metadata: true },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
@@ -444,42 +460,44 @@ export class ClientDashboardService {
    * d'interaction. Le total de pagination compte les groupes, pas les appels.
    */
   async getClientLeads(clientId: string, page = 1, limit = 20, phone?: string) {
-    const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true, country: true } });
+    const where: any = { clientId, isLead: true, isSpam: false, status: 'completed' };
+    /* La fiche, les appels leads et les contacts ne dépendent pas les uns des
+       autres: une seule vague de lectures au lieu de trois à la suite. */
+    const [client, leads, contacts] = await Promise.all([
+      prisma.client.findUnique({ where: { id: clientId }, select: { id: true, country: true } }),
+      prisma.clientCall.findMany({
+        where,
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          callerName: true,
+          callerNumber: true,
+          emailCollected: true,
+          nameCollected: true,
+          phoneCollected: true,
+          summary: true,
+          leadScore: true,
+          bookingRequested: true,
+          bookingDetails: true,
+          sentiment: true,
+          durationSeconds: true,
+          status: true,
+          createdAt: true,
+          tags: true,
+          metadata: true,
+        },
+      }),
+      /* contactId uniquement sur égalité E.164 exacte après normalisation —
+         jamais de rapprochement flou. */
+      prisma.contact.findMany({
+        where: { clientId },
+        select: { id: true, phone: true },
+      }),
+    ]);
     if (!client) throw new Error('Client not found');
     /* Le pays du TENANT donne le contexte de normalisation. 'BE' n'est plus
        qu'un repli legacy quand le client n'a pas de pays enregistré. */
     const country = client.country || 'BE';
-
-    const where: any = { clientId, isLead: true, isSpam: false, status: 'completed' };
-    const leads = await prisma.clientCall.findMany({
-      where,
-      orderBy: { createdAt: 'asc' },
-      select: {
-        id: true,
-        callerName: true,
-        callerNumber: true,
-        emailCollected: true,
-        nameCollected: true,
-        phoneCollected: true,
-        summary: true,
-        leadScore: true,
-        bookingRequested: true,
-        bookingDetails: true,
-        sentiment: true,
-        durationSeconds: true,
-        status: true,
-        createdAt: true,
-        tags: true,
-        metadata: true,
-      },
-    });
-
-    /* contactId uniquement sur égalité E.164 exacte après normalisation —
-       jamais de rapprochement flou. */
-    const contacts = await prisma.contact.findMany({
-      where: { clientId },
-      select: { id: true, phone: true },
-    });
     const contactByPhone = new Map<string, string>();
     for (const c of contacts) {
       const normalized = normalizeLeadPhone(c.phone, country);
