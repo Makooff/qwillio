@@ -7,6 +7,7 @@ import { useAuthStore } from '../../../stores/authStore';
 import { useLang } from '../../../stores/langStore';
 import NavV2 from '../../../components/v2/NavV2';
 import RevealV2 from '../../../components/v2/RevealV2';
+import { useDocumentLang } from '../../../hooks/useDocumentLang';
 
 /* Accès clients V2 « Papier & Signal », registre CLAIR (DA/v2-direction.md).
    L'auth est la porte entre le site crème et l'app sombre: canvas plein cadre,
@@ -147,6 +148,7 @@ interface AuthShellProps {
 export default function AuthShell({ title, subtitle, footer, headerRight, wide = false, children }: AuthShellProps) {
   const { lang } = useLang();
   const isFr = lang === 'fr';
+  useDocumentLang();
 
   return (
     /* L'entête du site en entier, pas un logo isolé (demande utilisateur):
