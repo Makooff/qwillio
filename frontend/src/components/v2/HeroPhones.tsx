@@ -18,7 +18,8 @@ import { H, LockScreen, Notification, W, sf } from './ios/IosKit';
  */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const INDIGO = '#7A5FFF';
+/* q2-deep: le texte indigo de l'illustration fait 4,3:1 sur blanc en #7A5FFF, 5,1:1 ici. */
+const INDIGO = '#7349FE';
 const WORD_MS = 115;
 const GAP_MS = 550;     // le silence entre la question et la réponse
 const HOLD_MS = 1500;   // la notification posée, avant l'appel suivant

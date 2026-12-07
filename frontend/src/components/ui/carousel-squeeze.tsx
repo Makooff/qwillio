@@ -174,7 +174,7 @@ export function SqueezeCarousel({
   autoplay = false,
   interval = 6000,
   controls = true,
-  accent = 'var(--sq-accent, #7A5FFF)',
+  accent = 'var(--sq-accent, #7349FE)',
   accentForeground = 'var(--sq-accent-foreground, #FFFFFF)',
   label = 'Featured',
   panelClassName,

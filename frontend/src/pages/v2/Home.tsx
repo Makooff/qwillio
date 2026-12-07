@@ -208,8 +208,12 @@ export default function Home() {
          du noir. C'est l'asymétrie demandée — les quatre blocs ne respirent
          pas pareil, c'est ce qui empêche la grille de ressembler à un tableau. */
       pad: 'p-8 md:p-11',
-      bg: '#7A5FFF',
+      /* q2-deep et non l'indigo de marque: le blanc fait 4,3:1 sur #7A5FFF,
+         5,1:1 sur #7349FE (WCAG AA texte courant). Le corps passe en blanc plein
+         pour la même raison (72 % de blanc tombait à 3:1). */
+      bg: '#7349FE',
       fg: 'white',
+      bodyFg: '#ffffff',
       accent: 'rgba(255,255,255,0.62)',
       minH: 324,
       edge: '',
@@ -507,7 +511,7 @@ export default function Home() {
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="q2-eyebrow text-q2-faint tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-[color:var(--q2-indigo-ink)]">
+                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-[color:var(--q2-indigo-ink)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -593,7 +597,7 @@ export default function Home() {
               </p>
               <Link
                 to="/receptionist"
-                className="inline-flex items-center gap-1.5 mt-7 text-sm font-semibold text-q2-indigo underline decoration-q2-indigo/30 decoration-2 underline-offset-8 hover:decoration-q2-indigo transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 mt-7 text-sm font-semibold text-[color:var(--q2-indigo-ink)] underline decoration-q2-indigo/30 decoration-2 underline-offset-8 hover:decoration-q2-indigo transition-colors duration-150"
               >
                 {isFr ? 'Comment elle tient un appel' : 'How she holds a call'}
                 <ArrowRight size={14} aria-hidden="true" />
@@ -738,7 +742,7 @@ export default function Home() {
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="q2-eyebrow text-q2-faint tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-[color:var(--q2-violet-ink)]">
+                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-[color:var(--q2-violet-ink)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -808,7 +812,7 @@ export default function Home() {
               slatGap={5}
               slatWidth={8}
               radius={20}
-              accent="#7A5FFF"
+              accent="#7349FE"
               accentForeground="#FFFFFF"
             />
           </RevealV2>
@@ -827,7 +831,7 @@ export default function Home() {
             plein écran, c'était une tache mauve sous le dernier bouton. */}
         <Container className="relative z-10">
           <RevealV2 className="max-w-[720px] mb-10 sm:mb-16">
-            <Eyebrow tone="violet" className="mb-4 sm:mb-6">
+            <Eyebrow tone="violet" onDark className="mb-4 sm:mb-6">
               {isFr ? 'Sans détour' : 'Straight up'}
             </Eyebrow>
             <p className="text-q2-mist text-lg leading-relaxed q2-body-text">
