@@ -85,3 +85,26 @@ export function orPending(value: string | null, lang: string): string {
     en: 'being published',
   }, lang);
 }
+
+/**
+ * Page de statut publique (disponibilité en direct), si elle existe.
+ * TODO(owner): poser l'URL (ex. 'https://status.qwillio.com') le jour où une
+ * page de statut tourne vraiment. Tant qu'elle vaut `null`, le centre de
+ * confiance dit qu'il n'y en a pas et renvoie aux e-mails d'incident du SLA.
+ */
+export const STATUS_URL: string | null = null;
+
+/**
+ * Expiration de `public/.well-known/security.txt` (la RFC 9116 impose le champ
+ * `Expires`, à moins d'un an). TODO(owner): relire le fichier et repousser
+ * cette date avant qu'elle tombe; un test vérifie que les deux concordent.
+ */
+export const SECURITY_TXT_EXPIRES = '2027-12-01T00:00:00.000Z';
+
+/**
+ * Tribunaux compétents pour les litiges entre entreprises (conditions, art. 12).
+ * TODO(owner): l'arrondissement judiciaire du siège (ex. « Bruxelles »), une
+ * fois le siège belge connu. Tant qu'il vaut `null`, les conditions renvoient
+ * aux tribunaux de l'arrondissement du siège de Qwillio, sans le nommer.
+ */
+export const COURT_DISTRICT: string | null = null;
