@@ -104,7 +104,7 @@ async function audit(browser, { path, name, auth }, theme) {
     });
     return r.violations.map(v => ({
       id: v.id, impact: v.impact, help: v.help,
-      nodes: v.nodes.slice(0, 6).map(n => ({ target: n.target.join(' '), summary: n.failureSummary })),
+      nodes: v.nodes.slice(0, 40).map(n => ({ target: n.target.join(' '), summary: n.failureSummary })),
       count: v.nodes.length,
     }));
   });
