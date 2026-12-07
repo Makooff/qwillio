@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import HospitalityBackdrop from './HospitalityBackdrop';
+import HospitalityBackdrop, { isLeanConnection } from './HospitalityBackdrop';
 import CircularReceptionists from './CircularReceptionists';
 import { useLang } from '../../stores/langStore';
 
@@ -22,7 +22,7 @@ describe('Marketing hospitality footage', () => {
     expect(video().querySelector('source')?.getAttribute('src')).toBe('/marketing/service-cafe.mp4');
     fireEvent.ended(video());
     expect(video().querySelector('source')?.getAttribute('src')).toBe('/marketing/sector-salon.mp4');
-    expect(video().getAttribute('poster')).toBe('/marketing/sector-salon.webp');
+    expect(container.querySelector('img')?.getAttribute('src')).toBe('/marketing/sector-salon.webp');
     fireEvent.ended(video());
     expect(video().querySelector('source')?.getAttribute('src')).toBe('/marketing/sector-bakery.mp4');
     fireEvent.ended(video());
@@ -46,6 +46,31 @@ describe('Marketing hospitality footage', () => {
     const { container } = render(<HospitalityBackdrop />);
     expect(container.querySelector('video')).toBeNull();
     expect(container.querySelector('img')).not.toBeNull();
+  });
+  it('serves the LCP poster at a phone-sized width and never downloads it twice', () => {
+    const { container } = render(<HospitalityBackdrop />);
+    const img = container.querySelector('img')!;
+    expect(img.getAttribute('srcset')).toContain('/marketing/service-cafe-1280.webp 1280w');
+    expect(img.getAttribute('sizes')).toBe('100vw');
+    expect(img.getAttribute('fetchpriority')).toBe('high');
+    expect(container.querySelector('video')?.getAttribute('poster')).toBeNull();
+  });
+  it('keeps the multi-megabyte clips off slow or data-saving connections', () => {
+    const nav = navigator as Navigator & { connection?: unknown };
+    const original = nav.connection;
+    try {
+      Object.defineProperty(nav, 'connection', { value: { effectiveType: '3g' }, configurable: true });
+      expect(isLeanConnection()).toBe(true);
+      const { container } = render(<HospitalityBackdrop />);
+      expect(container.querySelector('video')).toBeNull();
+      expect(container.querySelector('img')).not.toBeNull();
+      Object.defineProperty(nav, 'connection', { value: { effectiveType: '4g', saveData: true }, configurable: true });
+      expect(isLeanConnection()).toBe(true);
+      Object.defineProperty(nav, 'connection', { value: { effectiveType: '4g' }, configurable: true });
+      expect(isLeanConnection()).toBe(false);
+    } finally {
+      Object.defineProperty(nav, 'connection', { value: original, configurable: true });
+    }
   });
   it('plays background clips without visible playback buttons or native controls', () => {
     const { container } = render(<HospitalityBackdrop />);
