@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useGoogleLogin } from '@react-oauth/google';
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
 import { ArrowLeft } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useLang } from '../../../stores/langStore';
@@ -159,7 +159,16 @@ function GoogleButton({ mode, disabled, onError, onMfaRequired }: GoogleProps) {
 export function GoogleAuthV2(props: GoogleProps) {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   if (!clientId) return null;
-  return <GoogleButton {...props} />;
+  /* Le fournisseur vit ICI et non a la racine de l'app: il injecte le script
+     `accounts.google.com/gsi/client` (~100 ko) des son montage. Pose autour de
+     tout le routeur, il le faisait telecharger a chaque visiteur du site
+     vitrine, qui n'a aucun bouton Google. Seules les pages qui affichent ce
+     bouton (connexion, inscription) le chargent desormais. */
+  return (
+    <GoogleOAuthProvider clientId={clientId}>
+      <GoogleButton {...props} />
+    </GoogleOAuthProvider>
+  );
 }
 
 interface AuthShellProps {
