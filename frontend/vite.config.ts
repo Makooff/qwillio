@@ -55,11 +55,16 @@ export default defineConfig({
             return 'vendor-react';
           if (id.includes('node_modules/react-router') || id.includes('node_modules/@remix-run/'))
             return 'vendor-router';
-          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-') || id.includes('node_modules/victory-vendor') || id.includes('node_modules/react-smooth'))
+          /* lodash, decimal.js-light, fast-equals, internmap et eventemitter3
+             ne sont tires que par recharts: laisses au fourre-tout, ils
+             partaient dans `vendor-misc`, donc dans le preload de l'accueil. */
+          if (id.includes('node_modules/recharts') || id.includes('node_modules/d3-') || id.includes('node_modules/victory-vendor') || id.includes('node_modules/react-smooth')
+            || id.includes('node_modules/lodash') || id.includes('node_modules/decimal.js-light') || id.includes('node_modules/fast-equals')
+            || id.includes('node_modules/internmap') || id.includes('node_modules/eventemitter3'))
             return 'vendor-charts';
           if (id.includes('node_modules/@dnd-kit/'))
             return 'vendor-dnd';
-          if (id.includes('node_modules/framer-motion/'))
+          if (id.includes('node_modules/framer-motion/') || id.includes('node_modules/motion-dom/') || id.includes('node_modules/motion-utils/'))
             return 'vendor-motion';
           if (id.includes('node_modules/@react-oauth/') || id.includes('node_modules/oauth'))
             return 'vendor-auth';
@@ -70,6 +75,16 @@ export default defineConfig({
              morceau, tire uniquement par la page qui appelle. */
           if (id.includes('node_modules/@daily-co/') || id.includes('node_modules/@vapi-ai/'))
             return 'vendor-voice';
+          /* livekit-client (1,4 Mo de source) est importe a la demande par
+             CoreLiveCall, mais le fourre-tout le rangeait dans `vendor-misc`,
+             preload depuis index.html: l'import dynamique ne servait a rien et
+             chaque visiteur telechargeait le moteur d'appel. Son morceau a lui
+             n'est tire qu'au clic sur « appeler ». */
+          if (id.includes('node_modules/livekit-client') || id.includes('node_modules/@livekit/'))
+            return 'vendor-livekit';
+          /* date-fns ne sert qu'a l'admin, charge en lazy. */
+          if (id.includes('node_modules/date-fns'))
+            return 'vendor-dates';
           /* Meme raison: gsap n'est utilise que par des routes chargees en
              lazy, il n'a rien a faire dans le paquet d'entree. */
           if (id.includes('node_modules/gsap'))
