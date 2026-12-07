@@ -9,7 +9,7 @@ export default function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="bg-q2-canvas text-q2-ink min-h-screen font-outfit">
       <NavV2 />
-      <main id="main" className="pt-16">
+      <main id="main" tabIndex={-1} className="pt-16 focus:outline-none">
         {children}
       </main>
       <FooterV2 />

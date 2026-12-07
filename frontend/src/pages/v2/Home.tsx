@@ -639,10 +639,10 @@ export default function Home() {
                 {naturally.filter((_, i) => i % 2 === col).map((feat, j) => (
                   <RevealV2
                     key={feat.title}
+                    as="li"
                     index={j * 2 + col}
-                    className={feat.edge}
+                    className={`list-none ${feat.edge}`}
                   >
-                    <li className="list-none">
                       <article
                         className={`rounded-3xl flex flex-col ${feat.pad} ${feat.ring}`}
                         style={{
@@ -669,7 +669,6 @@ export default function Home() {
                           {feat.body}
                         </p>
                       </article>
-                    </li>
                   </RevealV2>
                 ))}
               </ul>

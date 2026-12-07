@@ -159,7 +159,7 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
     <div className="min-h-dvh bg-q2-canvas font-outfit text-q2-ink flex flex-col">
       <NavV2 />
 
-      <main className="flex-1 flex flex-col items-center justify-start sm:justify-center px-6 pb-16 pt-20 sm:pt-24">
+      <main id="main" tabIndex={-1} className="focus:outline-none flex-1 flex flex-col items-center justify-start sm:justify-center px-6 pb-16 pt-20 sm:pt-24">
         <div className={`w-full ${wide ? 'max-w-[560px]' : 'max-w-[400px]'}`}>
           <div className="flex items-center justify-between gap-4 mb-4">
             {/* Retour à l'accueil: un lien, jamais `history.back()`. Sur une

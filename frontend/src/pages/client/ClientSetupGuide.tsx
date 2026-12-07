@@ -175,25 +175,25 @@ export default function ClientSetupGuide() {
 
   if (loading) {
     return (
-      <main className="max-w-[720px]" aria-busy="true">
+      <div className="max-w-[720px]" aria-busy="true">
         <div className="animate-pulse rounded-2xl bg-white/[0.04] h-64" />
-      </main>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <main className="max-w-[720px] space-y-4">
+      <div className="max-w-[720px] space-y-4">
         <p className="text-sm text-white/60" role="alert">{error}</p>
         <button type="button" onClick={() => navigate(0)} className="rounded-full bg-white/[0.06] px-4 h-9 text-sm text-white hover:bg-white/[0.1] transition-colors">Réessayer</button>
-      </main>
+      </div>
     );
   }
 
   if (finalScore !== null || !step) {
     const score = finalScore ?? 100;
     return (
-      <main className="max-w-[720px] space-y-6">
+      <div className="max-w-[720px] space-y-6">
         <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6">
           <div className="flex items-center gap-3">
             <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'rgba(34,197,94,0.12)' }}>
@@ -217,14 +217,14 @@ export default function ClientSetupGuide() {
             </Link>
           </div>
         </section>
-      </main>
+      </div>
     );
   }
 
   const Icon = step.kind === 'transferNumber' ? PhoneForwarded : step.kind === 'hours' ? Clock3 : step.kind === 'faq' ? HelpCircle : BookOpen;
 
   return (
-    <main className="max-w-[720px] space-y-6">
+    <div className="max-w-[720px] space-y-6">
       <header>
         <p className="text-[12px] text-white/40">
           Question {index + 1} sur {steps.length}
@@ -370,6 +370,6 @@ export default function ClientSetupGuide() {
           </div>
         </motion.section>
       </AnimatePresence>
-    </main>
+    </div>
   );
 }

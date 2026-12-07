@@ -261,7 +261,7 @@ export default function ClientOverview() {
   // --- Loading skeleton ---
   if (loading) {
     return (
-      <main className="space-y-6" aria-busy="true">
+      <div className="space-y-6" aria-busy="true">
         {paymentPending && (
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-3">
             <p className="text-sm text-white/70">Activation de votre compte en cours…</p>
@@ -277,14 +277,14 @@ export default function ClientOverview() {
           <Bone className="h-[320px] rounded-2xl" />
           <Bone className="h-[320px] rounded-2xl" />
         </div>
-      </main>
+      </div>
     );
   }
 
   // --- Error state ---
   if (error) {
     return (
-      <main className="flex flex-col items-center justify-center py-24 text-center px-6">
+      <div className="flex flex-col items-center justify-center py-24 text-center px-6">
         <div className="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center mb-4">
           <AlertCircle className="w-5 h-5 text-red-400" />
         </div>
@@ -295,12 +295,12 @@ export default function ClientOverview() {
         >
           Réessayer
         </button>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       <Reveal i={0}>
         <section className="flex items-start justify-between gap-4">
@@ -325,7 +325,7 @@ export default function ClientOverview() {
               première page du portail, c'est-à-dire au premier écran d'une
               démonstration. La période est fixe (l'aperçu serveur renvoie trente
               jours), alors elle est écrite, pas offerte au clic. */}
-          <p className="hidden md:block text-[12.5px] tabular-nums text-white/45">
+          <p className="hidden md:block text-[12.5px] tabular-nums text-white/55">
             {new Date(Date.now() - 29 * 864e5).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}
             {' – '}
             {new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -396,10 +396,10 @@ export default function ClientOverview() {
           {/* Recent activity — frameless, rows split by lines */}
           <section aria-label="Appels récents" className="py-6">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-[12px] font-medium text-white/40">Activité récente</h2>
+              <h2 className="text-[12px] font-medium text-white/55">Activité récente</h2>
               <Link
                 to="/dashboard/calls"
-                className="text-[11.5px] font-medium text-white/40 hover:text-white/70 transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded"
+                className="text-[11.5px] font-medium text-white/55 hover:text-white/70 transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded"
               >
                 Tout voir <ChevronRight size={12} />
               </Link>
@@ -472,7 +472,7 @@ export default function ClientOverview() {
                   s'informe, sans quitter la colonne de droite. Tuiles empilées et
                   non sur trois colonnes: le rail fait 320 px. */}
               <section aria-label="Actions rapides" className="py-5">
-            <h2 className="text-[12px] font-medium text-white/40 mb-3">Actions rapides</h2>
+            <h2 className="text-[12px] font-medium text-white/55 mb-3">Actions rapides</h2>
             <div className="grid grid-cols-1 divide-y divide-white/[0.06]">
               {[
                 { icon: PhoneForwarded, label: 'Configurer le renvoi', desc: 'iPhone et Android, guide pas à pas', to: '/dashboard/setup/call-forwarding' },
@@ -493,7 +493,7 @@ export default function ClientOverview() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-medium text-white/90">{label}</p>
-                    <p className="text-[11.5px] mt-0.5 text-white/40 truncate">{desc}</p>
+                    <p className="text-[11.5px] mt-0.5 text-white/55 truncate">{desc}</p>
                   </div>
                   <ChevronRight size={13} className="shrink-0 text-white/20 group-hover:text-white/60 transition-colors" />
                 </Link>
@@ -554,6 +554,6 @@ export default function ClientOverview() {
         Qwillio · Plan {planLabel}
         {' · '}Mis à jour {new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
       </p>
-    </main>
+    </div>
   );
 }

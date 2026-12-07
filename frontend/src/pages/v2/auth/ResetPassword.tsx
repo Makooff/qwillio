@@ -102,7 +102,7 @@ export default function ResetPassword() {
             type="button"
             onClick={() => setShowPw(!showPw)}
             aria-label={showPw ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-            className="absolute inset-y-0 right-3 flex items-center text-q2-faint hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink"
+            className="absolute inset-y-0 right-2 my-auto flex h-9 w-9 items-center justify-center rounded-full text-q2-body hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-indigo/50"
           >
             {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>

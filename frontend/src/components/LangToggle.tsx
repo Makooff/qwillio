@@ -22,14 +22,18 @@ export default function LangToggle({
         type="button"
         onClick={() => setLang('en')}
         aria-pressed={lang === 'en'}
-        aria-label="English"
+        lang="en"
         className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a5fff]/40 rounded-sm ${
           lang === 'en'
             ? onDark ? 'text-white' : 'text-[#1d1d1f]'
-            : onDark ? 'text-white/70 hover:text-white' : 'text-[#86868b] hover:text-[#1d1d1f]'
+            : onDark ? 'text-white/70 hover:text-white' : 'text-[#6e6e73] hover:text-[#1d1d1f]'
         }`}
       >
         EN
+        {/* Le nom accessible CONTIENT le libellé visible (WCAG 2.5.3): un
+            aria-label « English » le remplaçait, et la commande vocale
+            « cliquer EN » ne trouvait rien. */}
+        <span className="sr-only"> (English)</span>
       </button>
       {/* Le séparateur reste le trait le plus discret des trois: il sépare, il
           ne se lit pas. Sur clair il partait de #d2d2d7, presque blanc, et
@@ -43,14 +47,18 @@ export default function LangToggle({
         type="button"
         onClick={() => setLang('fr')}
         aria-pressed={lang === 'fr'}
-        aria-label="Français"
+        lang="fr"
         className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a5fff]/40 rounded-sm ${
           lang === 'fr'
             ? onDark ? 'text-white' : 'text-[#1d1d1f]'
-            : onDark ? 'text-white/70 hover:text-white' : 'text-[#86868b] hover:text-[#1d1d1f]'
+            : onDark ? 'text-white/70 hover:text-white' : 'text-[#6e6e73] hover:text-[#1d1d1f]'
         }`}
       >
         FR
+        {/* Le nom accessible CONTIENT le libellé visible (WCAG 2.5.3): un
+            aria-label « Français » le remplaçait, et la commande vocale
+            « cliquer FR » ne trouvait rien. */}
+        <span className="sr-only"> (Français)</span>
       </button>
     </div>
   );

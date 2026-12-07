@@ -70,7 +70,7 @@ function Bone({ className }: { className?: string }) {
 
 function LoadingSkeleton() {
   return (
-    <main className="space-y-6" aria-busy="true">
+    <div className="space-y-6" aria-busy="true">
       <div className="flex items-center justify-between">
         <div className="space-y-2"><Bone className="h-7 w-36" /><Bone className="h-4 w-52" /></div>
         <Bone className="h-9 w-32 rounded-xl" />
@@ -95,7 +95,7 @@ function LoadingSkeleton() {
           </div>
         ))}
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -142,7 +142,7 @@ export default function ClientAnalytics() {
   if (error || !data) {
     const isNoProfile = error === 'no-profile';
     return (
-      <main className="flex flex-col items-center justify-center py-24 text-center px-6">
+      <div className="flex flex-col items-center justify-center py-24 text-center px-6">
         <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${isNoProfile ? 'bg-[#7349fe]/10' : 'bg-red-500/10'}`}>
           <BarChart3 size={26} className={isNoProfile ? 'text-[#8a6fff]' : 'text-red-400'} />
         </div>
@@ -165,7 +165,7 @@ export default function ClientAnalytics() {
             Réessayer
           </button>
         </div>
-      </main>
+      </div>
     );
   }
 
@@ -226,7 +226,7 @@ export default function ClientAnalytics() {
   );
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       {/* Header */}
       {/* Même entête que les autres pages: c'est celle-ci qui sert de
           référence, elle passe simplement par le composant partagé. */}
@@ -472,6 +472,6 @@ export default function ClientAnalytics() {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
