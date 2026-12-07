@@ -62,6 +62,7 @@ import agencyRoutes from './routes/agency.routes';
 import affiliateRoutes from './routes/affiliate.routes';
 import { clientPortalUrl } from './utils/urls';
 import { allocateInboundNumber } from './services/voice/phone-allocation.service';
+import { compressionMiddleware } from './middleware/compression.middleware';
 
 const app = express();
 
@@ -71,6 +72,8 @@ app.set('trust proxy', 1);
 
 // ─── Security ────────────────────────────────────────────
 app.use(helmet());
+// Compression des réponses (jamais les flux SSE ni le pont voice-core).
+app.use(compressionMiddleware);
 const allowedOrigins = new Set(env.FRONTEND_URL.split(',').map(o => o.trim()).filter(Boolean));
 app.use(cors({
   origin: (origin, callback) => {
