@@ -4,9 +4,10 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   LogOut, X, ChevronDown,
   Settings as SettingsIcon, LayoutDashboard,
-  HelpCircle, BookOpen, ShieldCheck, type LucideIcon,
+  HelpCircle, BookOpen, ShieldCheck, MoreHorizontal, ChevronLeft, ChevronRight, type LucideIcon,
 } from '../icons';
 import { useAuthStore } from '../../stores/authStore';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import QwillioLogo from '../QwillioLogo';
 import { t } from '../../styles/admin-theme';
 import GlassSkin, { GlassFilter } from '../v2/ui/liquid-glass';
@@ -64,7 +65,24 @@ export interface DashboardShellProps {
   /** Les libellés de la coque, pour un portail traduit. Français par défaut
    *  (admin et closer ne sont servis qu'en français). */
   shellLabels?: Partial<ShellLabels>;
+  /**
+   * Feuille « Plus » du téléphone. Présente, elle devient le dernier onglet de
+   * la barre du bas et remplace le tiroir latéral: tout ce qui n'a pas
+   * d'onglet y est à un geste, réglages compris. L'entête mobile affiche
+   * alors le titre de la page à la place du bouton de menu.
+   */
+  moreNav?: MoreNav;
+  /** Sur poste, un bouton replie la barre latérale en colonne d'icônes. */
+  collapsible?: boolean;
 }
+
+export interface MoreNav {
+  label: string;
+  title: string;
+  sections: Array<{ title?: string; items: NavItem[] }>;
+}
+
+const COLLAPSE_KEY = 'qwillio-sidebar-collapsed';
 
 export interface ShellLabels {
   help: string;
@@ -74,6 +92,8 @@ export interface ShellLabels {
   openMenu: string;
   closeMenu: string;
   accountAndSettings: string;
+  collapse: string;
+  expand: string;
 }
 
 const DEFAULT_SHELL_LABELS: ShellLabels = {
@@ -84,6 +104,8 @@ const DEFAULT_SHELL_LABELS: ShellLabels = {
   openMenu: 'Ouvrir le menu',
   closeMenu: 'Fermer le menu',
   accountAndSettings: 'Compte et réglages',
+  collapse: 'Réduire le menu',
+  expand: 'Déplier le menu',
 };
 
 export default function DashboardShell(props: DashboardShellProps) {
@@ -92,13 +114,23 @@ export default function DashboardShell(props: DashboardShellProps) {
     pageTitles, pageTitleFallback = 'Qwillio',
     mobileNav, brandSuffix, scope,
     userFallbackName, userFallbackInitials,
-    topBarExtras, overlay, showHelp = true,
+    topBarExtras, overlay, showHelp = true, moreNav, collapsible = false,
   } = props;
   const L: ShellLabels = { ...DEFAULT_SHELL_LABELS, ...props.shellLabels };
 
   const { user, logout } = useAuthStore();
   const location = useLocation();
-  const [collapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    if (!collapsible) return false;
+    try { return localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; }
+  });
+  const toggleCollapsed = () => setCollapsed(v => {
+    try { localStorage.setItem(COLLAPSE_KEY, v ? '0' : '1'); } catch { /* stockage refusé: le choix vaut pour la session */ }
+    return !v;
+  });
+  const [moreOpen, setMoreOpen] = useState(false);
+  const { isMobile } = useBreakpoint();
+  useEffect(() => { setMoreOpen(false); }, [location.pathname]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(
     (settingsSub || []).some(i => location.pathname.startsWith(i.path))
@@ -376,6 +408,22 @@ export default function DashboardShell(props: DashboardShellProps) {
           <LogOut className="w-[18px] h-[18px] flex-shrink-0" />
           {!collapsed && L.logout}
         </button>
+        {collapsible && inlineSettings && (
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? L.expand : L.collapse}
+            title={collapsed ? L.expand : L.collapse}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/[0.03] transition-colors text-sm
+              ${collapsed ? 'justify-center' : ''}`}
+            style={{ color: t.textTer }}
+          >
+            {collapsed
+              ? <ChevronRight className="w-[18px] h-[18px] flex-shrink-0" />
+              : <ChevronLeft className="w-[18px] h-[18px] flex-shrink-0" />}
+            {!collapsed && L.collapse}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -480,7 +528,10 @@ export default function DashboardShell(props: DashboardShellProps) {
          * En `absolute`, le contenu glisse dessous et s'y efface, ce qui est
          * tout l'objet de la vignette. `<main>` réserve la hauteur en padding
          * pour que le haut de page reste lisible à l'arrêt. */}
-        <header className="md:hidden absolute inset-x-0 top-0 z-30 h-14 flex items-center gap-4 px-4">
+        <header
+          className="md:hidden absolute inset-x-0 top-0 z-30 h-14 box-content flex items-center gap-4 px-4"
+          style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden"
@@ -521,6 +572,9 @@ export default function DashboardShell(props: DashboardShellProps) {
           {/* `relative` sur ce qui doit rester LISIBLE: le voile est un
               élément positionné, donc peint au-dessus du contenu en flux. Sans
               ça, la grille, le titre et l'avatar passeraient dessous. */}
+          {moreNav ? (
+            <h1 className="relative text-[17px] font-semibold truncate min-w-0" style={{ color: t.text }}>{pageTitle}</h1>
+          ) : (
           <button
             onClick={() => setMobileOpen(open => !open)}
                         type="button"
@@ -532,6 +586,7 @@ export default function DashboardShell(props: DashboardShellProps) {
           >
             <LayoutDashboard className="w-5 h-5" />
           </button>
+          )}
 
           <div className="hidden md:block relative">
             <h1 className="text-sm font-semibold" style={{ color: t.text }}>{pageTitle}</h1>
@@ -568,13 +623,39 @@ export default function DashboardShell(props: DashboardShellProps) {
         {/* `pt-[68px]`: les 56 px de l'entête, plus une respiration. C'est du
             padding et non une marge, donc le contenu défile bien SOUS le
             voile au lieu de s'arrêter à son bord. */}
-        <main ref={mainRef} data-scroll-root className="flex-1 p-4 pt-[68px] md:p-8 pb-32 md:pb-8 overflow-auto">
+        <main
+          ref={mainRef}
+          data-scroll-root
+          className="flex-1 p-4 pt-[68px] md:p-8 pb-32 md:pb-8 overflow-auto overflow-x-hidden md:overflow-x-auto"
+          style={isMobile ? {
+            paddingTop: 'calc(68px + env(safe-area-inset-top))',
+            paddingBottom: 'calc(128px + env(safe-area-inset-bottom))',
+          } : undefined}
+        >
           <Outlet />
         </main>
       </div>
 
       {/* Mobile bottom nav — floating pill with sliding bubble (scoped per dashboard) */}
-      <MobileBottomNav items={mobileNav} pathname={location.pathname} scope={scope} onTap={scrollToTop} />
+      <MobileBottomNav
+        items={mobileNav}
+        pathname={location.pathname}
+        scope={scope}
+        onTap={scrollToTop}
+        more={moreNav ? { label: moreNav.label, open: moreOpen, onOpen: () => setMoreOpen(true) } : undefined}
+      />
+
+      {moreNav && (
+        <MobileMoreSheet
+          open={moreOpen}
+          onClose={() => setMoreOpen(false)}
+          nav={moreNav}
+          isActive={isActive}
+          closeLabel={L.closeMenu}
+          logoutLabel={L.logout}
+          onLogout={logout}
+        />
+      )}
 
       {overlay}
     </div>
@@ -582,8 +663,11 @@ export default function DashboardShell(props: DashboardShellProps) {
 }
 
 function MobileBottomNav({
-  items, pathname, scope, onTap,
-}: { items: NavItem[]; pathname: string; scope: string; onTap?: () => void }) {
+  items, pathname, scope, onTap, more,
+}: {
+  items: NavItem[]; pathname: string; scope: string; onTap?: () => void;
+  more?: { label: string; open: boolean; onOpen: () => void };
+}) {
   /* Le fragment ne fait pas partie du chemin.
      Une entrée peut viser un panneau (`/dashboard/receptionist#identite`), et
      `pathname` ne contient jamais le `#`: comparer les chaînes telles quelles
@@ -596,12 +680,21 @@ function MobileBottomNav({
       return item.exact ? pathname === base : pathname.startsWith(base);
     });
   });
-  const itemPct = 100 / items.length;
-  const showBubble = activeIdx >= 0;
+  /* « Plus » est actif quand aucun onglet ne l'est (on est sur une page de la
+     feuille) ou quand la feuille est ouverte. */
+  const slots = items.length + (more ? 1 : 0);
+  const bubbleIdx = more && (more.open || activeIdx < 0) ? items.length : activeIdx;
+  const itemPct = 100 / slots;
+  const showBubble = bubbleIdx >= 0;
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="fixed bottom-5 left-0 right-0 z-50 flex md:hidden flex-col items-center gap-2 px-4">
+    <nav
+      aria-label="Navigation"
+      data-testid="mobile-tab-bar"
+      className="fixed left-0 right-0 z-50 flex md:hidden flex-col items-center gap-2 px-4"
+      style={{ bottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}
+    >
       <GlassFilter />
       {/* Le filet du bord vit sur la BOITE, pas sur le verre: `GlassSkin` est
           une couche en `inset-0` a laquelle un bord serait pose sans rayon,
@@ -633,7 +726,7 @@ function MobileBottomNav({
             className="absolute pointer-events-none"
             initial={false}
             animate={{
-              left: `${activeIdx * itemPct + itemPct / 2}%`,
+              left: `${bubbleIdx * itemPct + itemPct / 2}%`,
               borderRadius: reduceMotion
                 ? '50%'
                 : [
@@ -662,13 +755,14 @@ function MobileBottomNav({
         )}
 
         {items.map((item, i) => {
-          const active = i === activeIdx;
+          const active = i === bubbleIdx;
           return (
             <Link
               key={item.path}
               to={item.path}
               onClick={() => onTap?.()}
               aria-label={item.label}
+              aria-current={active ? 'page' : undefined}
               className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
               style={{ color: active ? '#fff' : 'rgba(255,255,255,0.40)' }}
             >
@@ -683,7 +777,124 @@ function MobileBottomNav({
             </Link>
           );
         })}
+        {more && (
+          <button
+            type="button"
+            onClick={more.onOpen}
+            aria-label={more.label}
+            aria-haspopup="dialog"
+            aria-expanded={more.open}
+            className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
+            style={{ color: bubbleIdx === items.length ? '#fff' : 'rgba(255,255,255,0.40)' }}
+          >
+            <MoreHorizontal className="relative z-10 w-[22px] h-[22px]" />
+          </button>
+        )}
       </div>
-    </div>
+    </nav>
+  );
+}
+
+/**
+ * La feuille « Plus »: tout ce qui n'a pas d'onglet, à un geste.
+ * Elle monte du bas (là où est le pouce), se ferme au voile, à Échap, ou en
+ * choisissant une page. Les lignes font 48 px: une cible tactile, pas un menu
+ * de poste rétréci.
+ */
+function MobileMoreSheet({
+  open, onClose, nav, isActive, closeLabel, logoutLabel, onLogout,
+}: {
+  open: boolean; onClose: () => void; nav: MoreNav;
+  isActive: (path: string, exact?: boolean) => boolean;
+  closeLabel: string; logoutLabel: string; onLogout: () => void;
+}) {
+  const reduce = useReducedMotion();
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    closeBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            className="md:hidden fixed inset-0 z-[60] bg-black/60"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={nav.title}
+            data-testid="more-sheet"
+            className="md:hidden fixed inset-x-0 bottom-0 z-[61] rounded-t-[24px] border-t border-white/[0.08] max-h-[85dvh] overflow-y-auto overscroll-contain"
+            style={{ background: t.elevated, paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+            initial={reduce ? { opacity: 0 } : { y: '100%' }}
+            animate={reduce ? { opacity: 1 } : { y: 0 }}
+            exit={reduce ? { opacity: 0 } : { y: '100%' }}
+            transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between px-5 pt-3 pb-2" style={{ background: t.elevated }}>
+              <span aria-hidden="true" className="absolute left-1/2 top-2 -translate-x-1/2 h-1 w-10 rounded-full bg-white/20" />
+              <h2 className="pt-3 text-[17px] font-semibold" style={{ color: t.text }}>{nav.title}</h2>
+              <button
+                ref={closeBtn}
+                type="button"
+                onClick={onClose}
+                aria-label={closeLabel}
+                className="mt-3 w-11 h-11 -mr-2 rounded-full flex items-center justify-center hover:bg-white/[0.06] transition-colors active:scale-[0.97]"
+                style={{ color: t.textSec }}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {nav.sections.map((section, si) => (
+              <div key={si} className="px-3 pt-2">
+                {section.title && (
+                  <p className="px-3 pt-2 pb-1 text-[12px] font-medium" style={{ color: t.textTer }}>{section.title}</p>
+                )}
+                <ul>
+                  {section.items.map(item => {
+                    const active = isActive(item.path, item.exact);
+                    return (
+                      <li key={item.path}>
+                        <Link
+                          to={item.path}
+                          onClick={onClose}
+                          aria-current={active ? 'page' : undefined}
+                          className="flex items-center gap-3 min-h-[48px] px-3 rounded-xl transition-colors active:bg-white/[0.06]"
+                          style={{ color: active ? t.text : t.textSec, background: active ? 'oklch(100% 0 0 / 0.05)' : undefined }}
+                        >
+                          <item.icon className="w-5 h-5 flex-shrink-0" style={active ? { color: t.brandHi } : undefined} />
+                          <span className="text-[15px] font-medium flex-1">{item.label}</span>
+                          <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: t.textTer }} />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+            <div className="px-3 pt-3">
+              <button
+                type="button"
+                onClick={() => { onClose(); onLogout(); }}
+                className="w-full flex items-center gap-3 min-h-[48px] px-3 rounded-xl transition-colors active:bg-red-500/[0.08]"
+                style={{ color: t.textSec }}
+              >
+                <LogOut className="w-5 h-5 flex-shrink-0" />
+                <span className="text-[15px] font-medium">{logoutLabel}</span>
+              </button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
   );
 }
