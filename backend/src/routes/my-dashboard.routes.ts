@@ -5,6 +5,7 @@ import { requireCapability } from '../middleware/plan.middleware';
 import { clientMiddleware, requireMemberRole } from '../middleware/auth.middleware';
 import { clientDashboardController } from '../controllers/client-dashboard.controller';
 import { bookingBackendsController } from '../controllers/booking-backends.controller';
+import { knowledgeImportController } from '../controllers/knowledge-import.controller';
 import { smsAutomationController } from '../controllers/sms-automation.controller';
 import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
@@ -38,6 +39,18 @@ const extractLimiter = rateLimit({
   max: 6,
   keyGenerator: (req: any) => req.clientId || req.ip,
   message: { error: 'extraction_rate_limited' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Import depuis un site ou un document: jusqu'à vingt pages lues et un appel de
+// modèle par requête. Dix par heure et par client suffisent à corriger et
+// relancer, pas à transformer le portail en robot d'aspiration.
+const knowledgeImportLimiter = rateLimit({
+  windowMs: 60 * 60_000,
+  max: 10,
+  keyGenerator: (req: any) => req.clientId || req.ip,
+  message: { error: 'import_rate_limited' },
   standardHeaders: true,
   legacyHeaders: false,
 });
@@ -203,6 +216,10 @@ router.delete('/knowledge/:id', (req, res) => clientDashboardController.deleteKn
 /* L'import de préset écrit jusqu'à ~10 entrées et déclenche une génération
    d'embeddings: même budget que les autres fan-outs payants. */
 router.post('/knowledge/import-preset', extractLimiter, (req, res) => clientDashboardController.importKnowledgePreset(req, res));
+/* Propositions seulement: rien n'est écrit, le gérant valide puis le PUT
+   partiel de /settings enregistre. */
+router.post('/knowledge/import/url', knowledgeImportLimiter, (req, res) => knowledgeImportController.fromUrl(req, res));
+router.post('/knowledge/import/document', knowledgeImportLimiter, (req, res) => knowledgeImportController.fromDocument(req, res));
 /* Les questions restées sans réponse, et leur fermeture.
    Déclarées APRÈS `/knowledge/:id`? Non: Express prend la première route qui
    correspond, et `/knowledge/gaps` correspondrait à `/knowledge/:id` avec
