@@ -28,6 +28,33 @@ brandSmall('Votre configuration est conservée 30 jours, puis supprimée défini
 ].join(''),
 });
 }
+if (lang === 'nl') {
+return brandWrap({
+lang,
+title: 'Uw gratis proefperiode is afgelopen',
+preheader:
+
+---
+
+,
+body: [
+brandTitle('Uw proefperiode is afgelopen'),
+brandText(
+
+---
+
+),
+brandText('Neem een abonnement om hem in twee minuten opnieuw te activeren:'),
+brandHighlight(
+
+---
+
+, 28),
+brandButton('Mijn AI-assistent opnieuw activeren', data.paymentLink),
+brandSmall('We bewaren uw instellingen 30 dagen, daarna worden ze definitief verwijderd. Het Qwillio-team'),
+].join(''),
+});
+}
 return brandWrap({
 lang,
 title: 'Your free trial has ended',

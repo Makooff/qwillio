@@ -19,6 +19,15 @@ ${data.resetUrl}
 
 ---
 
+Dag ${name}, we kregen een aanvraag om uw wachtwoord van Qwillio opnieuw in te stellen. Klik hieronder om een nieuw wachtwoord te kiezen.
+
+---
+
+Of plak deze link in uw browser:
+${data.resetUrl}
+
+---
+
 Hi ${name}, we received a request to reset your Qwillio password. Click below to choose a new one.
 
 ---

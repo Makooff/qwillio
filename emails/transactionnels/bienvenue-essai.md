@@ -52,6 +52,39 @@ brandSmall('Une question ? Répondez à ce courriel et Marie vous accompagne. L\
 ].join(''),
 });
 }
+if (lang === 'nl') {
+return brandWrap({
+lang,
+title: 'Uw gratis proefperiode loopt',
+preheader:
+
+---
+
+,
+body: [
+brandTitle('Uw gratis proefperiode loopt'),
+brandText(
+
+---
+
+),
+brandText('Wat inbegrepen is tijdens uw proefperiode:'),
+brandList([
+'AI-receptionist die dag en nacht opneemt',
+
+---
+
+,
+'Automatische afspraken en reservaties',
+'Dashboard om alles live op te volgen',
+'Technische ondersteuning per e-mail',
+]),
+brandHighlight('Einde proefperiode op', formatDate(data.trialEndDate, 'nl'), 18),
+brandText('Volgende stappen: ons team stelt uw AI-assistent binnen 24 tot 48 uur in en mailt u het AI-nummer. Daarna hoeft u alleen nog te testen.'),
+brandSmall('Een vraag? Antwoord op deze e-mail, we helpen u graag verder. Het Qwillio-team'),
+].join(''),
+});
+}
 return brandWrap({
 lang,
 title: 'Your free trial is active',
