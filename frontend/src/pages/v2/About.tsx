@@ -83,11 +83,11 @@ export default function About() {
       num: '03',
       tone: 'indigo',
       icon: Zap,
-      title: tr('Construit pour grandir', 'Built to grow', 'Gebouwd om te groeien'),
+      title: tr('Dire ce qu’elle ne fait pas', 'Saying what she does not do', 'Zeggen wat ze niet doet'),
       /* Sans chiffres inventés: aucune mesure publique ne justifie une
          fourchette précise (la page en annonçait une, 800 → 40 000, qui
          n'existait nulle part dans la config ni les métriques). */
-      desc: tr('De la première ligne au multi-sites, sans changer d\'outil. La plateforme grandit avec votre entreprise.', 'From your first line to multi-site, without switching tools. The platform grows with your business.', 'Van de eerste lijn tot meerdere vestigingen, zonder van tool te veranderen. Het platform groeit mee met uw bedrijf.'),
+      desc: tr('Pas d’appels sortants, pas de paiement, une langue par ligne : nous l’écrivons avant que vous ne le découvriez.', 'No outbound calls, no payments, one language per line: we write it down before you find out.', 'Geen uitgaande oproepen, geen betalingen, één taal per lijn: we schrijven het op voor u het ontdekt.'),
     },
   ];
 
@@ -162,18 +162,18 @@ export default function About() {
             <blockquote className="q2-h2 text-white max-w-[880px]">
               {tr(
                 <>
-                  « Si un humain peut le faire au téléphone,{' '}
-                  <SerifWord>l'IA le fera mieux, plus vite, et 24/7.</SerifWord> »
+                  « Un appel manqué est un client qui appelle ailleurs.{' '}
+                  <SerifWord>Le vôtre ne sonnera plus dans le vide.</SerifWord> »
                 </>
               ,
                 <>
-                  &ldquo;If a human can do it on the phone,{' '}
-                  <SerifWord>AI will do it better, faster, and 24/7.</SerifWord>&rdquo;
+                  &ldquo;A missed call is a customer calling someone else.{' '}
+                  <SerifWord>Yours will stop ringing into nothing.</SerifWord>&rdquo;
                 </>
               ,
 <>
-                  “Als een mens het aan de telefoon kan,{' '}
-                  <SerifWord>doet de AI het beter, sneller en 24/7.</SerifWord>”
+                  “Een gemiste oproep is een klant die elders belt.{' '}
+                  <SerifWord>Uw telefoon rinkelt niet langer in het niets.</SerifWord>”
                 </>,
 )}
             </blockquote>
