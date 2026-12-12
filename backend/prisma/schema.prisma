@@ -474,6 +474,7 @@ model Client {
   members                    ClientMember[]
   invitations                ClientInvitation[]
   phoneNumbers               ClientPhoneNumber[]
+  locations                  ClientLocation[]
   stockNumbers               PhoneNumberStock[]
   agentAccounting            AgentAccounting?
   agentEmailConfigs          AgentEmailConfig?
@@ -757,8 +758,12 @@ model ClientCall {
   activities       Activity[]
   callTransfers    CallTransfer[]
   clientBookings   ClientBooking[]
+  /// Le site appelé (ligne d'un site), pour filtrer appels et leads par site.
+  locationId       String?         @map("location_id") @db.Uuid
   client           Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  location         ClientLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
 
+  @@index([clientId, locationId, createdAt])
   @@index([clientId])
   @@index([status])
   @@index([createdAt])
@@ -791,43 +796,49 @@ model SpamNumber {
 }
 
 model ClientBooking {
-  id                   String      @id @default(uuid()) @db.Uuid
-  clientId             String      @map("client_id") @db.Uuid
-  clientCallId         String?     @map("client_call_id") @db.Uuid
-  customerName         String      @map("customer_name") @db.VarChar(255)
-  customerPhone        String?     @map("customer_phone") @db.VarChar(50)
-  customerEmail        String?     @map("customer_email") @db.VarChar(255)
-  bookingDate          DateTime    @map("booking_date")
-  bookingTime          String?     @map("booking_time") @db.VarChar(20)
-  serviceType          String?     @map("service_type") @db.VarChar(255)
-  partySize            Int?        @map("party_size")
-  specialRequests      String?     @map("special_requests")
-  status               String      @default("confirmed") @db.VarChar(50)
-  reminderSent         Boolean     @default(false) @map("reminder_sent")
-  reminderSentAt       DateTime?   @map("reminder_sent_at")
-  googleEventId        String?     @map("google_event_id") @db.VarChar(255)
+  id                   String          @id @default(uuid()) @db.Uuid
+  clientId             String          @map("client_id") @db.Uuid
+  clientCallId         String?         @map("client_call_id") @db.Uuid
+  customerName         String          @map("customer_name") @db.VarChar(255)
+  customerPhone        String?         @map("customer_phone") @db.VarChar(50)
+  customerEmail        String?         @map("customer_email") @db.VarChar(255)
+  bookingDate          DateTime        @map("booking_date")
+  bookingTime          String?         @map("booking_time") @db.VarChar(20)
+  serviceType          String?         @map("service_type") @db.VarChar(255)
+  partySize            Int?            @map("party_size")
+  specialRequests      String?         @map("special_requests")
+  status               String          @default("confirmed") @db.VarChar(50)
+  reminderSent         Boolean         @default(false) @map("reminder_sent")
+  reminderSentAt       DateTime?       @map("reminder_sent_at")
+  googleEventId        String?         @map("google_event_id") @db.VarChar(255)
   /// Suivi de la synchronisation calendrier. `calendarSyncedAt` renseigné vaut
   /// « réglé » (synchronisé, ou rien à synchroniser faute de calendrier lié) ;
   /// nul avec des tentatives > 0 vaut « en échec, à reprendre ».
-  calendarSyncedAt     DateTime?   @map("calendar_synced_at")
-  calendarSyncAttempts Int         @default(0) @map("calendar_sync_attempts")
+  calendarSyncedAt     DateTime?       @map("calendar_synced_at")
+  calendarSyncAttempts Int             @default(0) @map("calendar_sync_attempts")
   notes                String?
-  createdAt            DateTime    @default(now()) @map("created_at")
-  updatedAt            DateTime    @default(now()) @updatedAt @map("updated_at")
-  smsConfirmationSent  Boolean     @default(false) @map("sms_confirmation_sent")
-  smsReminderSent      Boolean     @default(false) @map("sms_reminder_sent")
-  clientCall           ClientCall? @relation(fields: [clientCallId], references: [id])
-  client               Client      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @default(now()) @updatedAt @map("updated_at")
+  smsConfirmationSent  Boolean         @default(false) @map("sms_confirmation_sent")
+  smsReminderSent      Boolean         @default(false) @map("sms_reminder_sent")
+  /// Le site du rendez-vous, quand l'appel est arrivé par la ligne d'un site.
+  locationId           String?         @map("location_id") @db.Uuid
+  clientCall           ClientCall?     @relation(fields: [clientCallId], references: [id])
+  client               Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  location             ClientLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
 
   @@index([clientId])
   @@index([bookingDate])
   @@index([status])
   @@index([clientId, createdAt])
-  /* Le numéro de l'appelant: `findCallerBookings` et `getCallerHistory` le
-     cherchent par ses DEUX écritures, sur le chemin d'un appel en cours, et
-     sans borne de date depuis le 17/09. Sans cet index, Postgres balaie tout
-     l'historique du client. */
+  /**
+   * Le numéro de l'appelant: `findCallerBookings` et `getCallerHistory` le
+   * cherchent par ses DEUX écritures, sur le chemin d'un appel en cours, et
+   * sans borne de date depuis le 17/09. Sans cet index, Postgres balaie tout
+   * l'historique du client.
+   */
   @@index([clientId, customerPhone])
+  @@index([clientId, locationId])
   @@index([clientId, bookingDate])
   @@map("client_bookings")
 }
@@ -1977,12 +1988,12 @@ model AgencyClient {
 /// `number` est stocké tel qu'il est saisi (les formats varient) ; la
 /// comparaison se fait sur les chiffres seuls, côté service.
 model ClientPhoneNumber {
-  id        String   @id @default(uuid()) @db.Uuid
-  clientId  String   @map("client_id") @db.Uuid
-  number    String   @db.VarChar(50)
+  id       String  @id @default(uuid()) @db.Uuid
+  clientId String  @map("client_id") @db.Uuid
+  number   String  @db.VarChar(50)
   /// « Boutique Ixelles », « Ligne urgences ». Sert au client, et au brief.
-  label     String?  @db.VarChar(120)
-  isActive  Boolean  @default(true) @map("is_active")
+  label    String? @db.VarChar(120)
+  isActive Boolean @default(true) @map("is_active")
 
   /// UN AGENT PAR LIGNE, en surcharge de celui du client.
   ///
@@ -1991,21 +2002,27 @@ model ClientPhoneNumber {
   /// aucun garde exactement la réceptionniste qu'il avait. C'est une couche de
   /// surcharge, pas un second assistant: dupliquer la configuration entière par
   /// ligne ferait diverger les deux au premier réglage modifié d'un seul côté.
-  agentName      String? @map("agent_name") @db.VarChar(80)
+  agentName      String?         @map("agent_name") @db.VarChar(80)
   /// La phrase d'accueil de CETTE ligne. « Boutique Ixelles, bonjour. »
-  greeting       String? @map("greeting")
+  greeting       String?         @map("greeting")
   /// Consignes propres à la ligne, ajoutées à celles du client, pas à la place.
-  instructions   String? @map("instructions")
+  instructions   String?         @map("instructions")
   /// Vers qui CETTE ligne transfère. Un atelier et un service commercial ne
   /// basculent pas sur le même téléphone.
-  transferNumber String? @map("transfer_number") @db.VarChar(50)
+  transferNumber String?         @map("transfer_number") @db.VarChar(50)
   /// La voix de cette ligne, résolue dans le même catalogue que celle du client.
-  characterId    String? @map("character_id") @db.VarChar(60)
-  createdAt DateTime @default(now()) @map("created_at")
-  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  characterId    String?         @map("character_id") @db.VarChar(60)
+  /// Le SITE que cette ligne dessert (Enterprise, multi-sites). Nul = ligne du
+  /// client entier, comportement d'avant. SetNull: supprimer un site ne coupe
+  /// pas la ligne, elle redevient celle du client.
+  locationId     String?         @map("location_id") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at")
+  client         Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  location       ClientLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
 
   @@index([clientId])
   @@index([number])
+  @@index([locationId])
   @@map("client_phone_numbers")
 }
 
@@ -2472,4 +2489,33 @@ model WebhookDelivery {
   @@index([endpointId, createdAt])
   @@index([status, nextAttemptAt])
   @@map("webhook_deliveries")
+}
+
+/// UN SITE d'un client multi-sites (Enterprise, « Multi-sites & numéros
+/// multiples »). Couche de SURCHARGE sur la fiche client, comme
+/// `ClientPhoneNumber`: chaque champ nul vaut « celui du client ». Le site est
+/// désigné au décroché par la ligne appelée (`ClientPhoneNumber.locationId`).
+model ClientLocation {
+  id             String              @id @default(uuid()) @db.Uuid
+  clientId       String              @map("client_id") @db.Uuid
+  name           String              @db.VarChar(120)
+  address        String?             @db.VarChar(500)
+  /// Fuseau IANA propre au site; nul = `businessTimezone(client)`.
+  timezone       String?             @db.VarChar(64)
+  /// Même forme que `onboardingData.hours` (`utils/opening-hours.ts`); nul =
+  /// horaires du client.
+  weekHours      Json?               @map("week_hours")
+  transferNumber String?             @map("transfer_number") @db.VarChar(50)
+  /// Même vocabulaire que `Client.forwardingType`.
+  forwardingType String?             @map("forwarding_type") @db.VarChar(50)
+  isActive       Boolean             @default(true) @map("is_active")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at")
+  client         Client              @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  phoneNumbers   ClientPhoneNumber[]
+  bookings       ClientBooking[]
+  calls          ClientCall[]
+
+  @@index([clientId])
+  @@map("client_locations")
 }
