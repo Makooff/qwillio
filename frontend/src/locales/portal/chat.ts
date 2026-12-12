@@ -1,0 +1,87 @@
+import type { PortalDict } from './index';
+
+/** Le réceptionniste écrit: conversations du site et des SMS, réglages du widget. */
+export const chat = {
+  'nav.conversations': { fr: 'Conversations', nl: 'Gesprekken', en: 'Conversations' },
+  'chat.title': { fr: 'Conversations écrites', nl: 'Schriftelijke gesprekken', en: 'Written conversations' },
+  'chat.subtitle': {
+    fr: 'Le chat de votre site et les SMS reçus sur votre ligne, avec la même base de connaissances et le même agenda que votre réceptionniste au téléphone.',
+    nl: 'De chat op uw website en de sms-berichten op uw lijn, met dezelfde kennisbank en dezelfde agenda als uw telefonische receptionist.',
+    en: 'Your website chat and the texts received on your line, with the same knowledge base and agenda as your phone receptionist.',
+  },
+  'chat.filter.all': { fr: 'Tout', nl: 'Alles', en: 'All' },
+  'chat.filter.web': { fr: 'Site', nl: 'Website', en: 'Website' },
+  'chat.filter.sms': { fr: 'SMS', nl: 'Sms', en: 'Text' },
+  'chat.empty': {
+    fr: 'Aucune conversation pour l’instant. Activez le widget ou la réponse aux SMS ci-dessous.',
+    nl: 'Nog geen gesprekken. Zet de widget of het sms-antwoord hieronder aan.',
+    en: 'No conversations yet. Turn on the widget or the text reply below.',
+  },
+  'chat.loadError': { fr: 'La liste n’a pas pu être chargée.', nl: 'De lijst kon niet worden geladen.', en: 'The list could not be loaded.' },
+  'chat.pick': { fr: 'Choisissez une conversation pour la lire.', nl: 'Kies een gesprek om het te lezen.', en: 'Pick a conversation to read it.' },
+  'chat.visitor': { fr: 'Visiteur du site', nl: 'Websitebezoeker', en: 'Website visitor' },
+  'chat.you': { fr: 'Votre réceptionniste', nl: 'Uw receptionist', en: 'Your receptionist' },
+  'chat.messages': { fr: '{count} messages', nl: '{count} berichten', en: '{count} messages' },
+  'chat.optedOut': { fr: 'STOP reçu : plus aucun SMS vers ce numéro', nl: 'STOP ontvangen: geen sms meer naar dit nummer', en: 'STOP received: no more texts to this number' },
+  'chat.lead': { fr: 'Lead créé', nl: 'Lead aangemaakt', en: 'Lead created' },
+  'chat.booking': { fr: 'Rendez-vous pris', nl: 'Afspraak gemaakt', en: 'Appointment booked' },
+  'chat.page': { fr: 'Page', nl: 'Pagina', en: 'Page' },
+  'chat.back': { fr: 'Retour à la liste', nl: 'Terug naar de lijst', en: 'Back to the list' },
+
+  'chat.settings': { fr: 'Réglages', nl: 'Instellingen', en: 'Settings' },
+  'chat.widget': { fr: 'Chat sur votre site', nl: 'Chat op uw website', en: 'Chat on your website' },
+  'chat.widget.d': {
+    fr: 'Une bulle en bas à droite de votre site. Elle répond, propose des créneaux libres et prend les demandes de rappel.',
+    nl: 'Een bubbel rechtsonder op uw website. Ze antwoordt, stelt vrije tijdsloten voor en noteert terugbelverzoeken.',
+    en: 'A bubble at the bottom right of your website. It answers, offers free slots and takes callback requests.',
+  },
+  'chat.domains': { fr: 'Domaines autorisés', nl: 'Toegestane domeinen', en: 'Allowed domains' },
+  'chat.domains.d': {
+    fr: 'Un par ligne, par exemple votre-commerce.be. Les sous-domaines sont inclus. Sans domaine, le widget ne s’affiche nulle part.',
+    nl: 'Eén per regel, bijvoorbeeld uw-zaak.be. Subdomeinen zijn inbegrepen. Zonder domein verschijnt de widget nergens.',
+    en: 'One per line, for example your-business.be. Subdomains are included. Without a domain, the widget shows nowhere.',
+  },
+  'chat.color': { fr: 'Couleur', nl: 'Kleur', en: 'Colour' },
+  'chat.save': { fr: 'Enregistrer', nl: 'Opslaan', en: 'Save' },
+  'chat.saved': { fr: 'Enregistré.', nl: 'Opgeslagen.', en: 'Saved.' },
+  'chat.error': { fr: 'L’enregistrement a échoué. Réessayez.', nl: 'Opslaan is mislukt. Probeer opnieuw.', en: 'Saving failed. Please try again.' },
+  'chat.snippet': { fr: 'Code à coller sur votre site', nl: 'Code om op uw website te plakken', en: 'Code to paste on your website' },
+  'chat.snippet.d': {
+    fr: 'Juste avant la balise </body>. La langue suit celle de la page (français, néerlandais ou anglais).',
+    nl: 'Net voor de tag </body>. De taal volgt die van de pagina (Frans, Nederlands of Engels).',
+    en: 'Just before the </body> tag. The language follows the page (French, Dutch or English).',
+  },
+  'chat.copy': { fr: 'Copier', nl: 'Kopiëren', en: 'Copy' },
+  'chat.copied': { fr: 'Copié', nl: 'Gekopieerd', en: 'Copied' },
+  'chat.preview': { fr: 'Essayer', nl: 'Uitproberen', en: 'Try it' },
+  'chat.preview.d': {
+    fr: 'Les réponses viennent du vrai moteur. Ici, rien n’est réservé ni enregistré.',
+    nl: 'De antwoorden komen van de echte motor. Hier wordt niets geboekt of opgeslagen.',
+    en: 'Replies come from the real engine. Nothing is booked or saved here.',
+  },
+  'chat.preview.ph': { fr: 'Posez une question comme un client', nl: 'Stel een vraag zoals een klant', en: 'Ask a question as a customer would' },
+  'chat.preview.send': { fr: 'Envoyer', nl: 'Versturen', en: 'Send' },
+  'chat.preview.reset': { fr: 'Recommencer', nl: 'Opnieuw beginnen', en: 'Start over' },
+  'chat.preview.error': { fr: 'Pas de réponse. Réessayez dans un instant.', nl: 'Geen antwoord. Probeer het zo opnieuw.', en: 'No reply. Please try again in a moment.' },
+  'chat.sms': { fr: 'Réponse automatique aux SMS', nl: 'Automatisch antwoord op sms', en: 'Automatic text replies' },
+  'chat.sms.d': {
+    fr: 'Quand un client écrit à votre ligne {line}, votre réceptionniste répond par SMS. STOP est toujours respecté.',
+    nl: 'Wanneer een klant naar uw lijn {line} sms’t, antwoordt uw receptionist per sms. STOP wordt altijd gerespecteerd.',
+    en: 'When a customer texts your line {line}, your receptionist replies by text. STOP is always honoured.',
+  },
+  'chat.sms.noLine': {
+    fr: 'Disponible dès qu’une ligne mobile belge vous est attribuée.',
+    nl: 'Beschikbaar zodra u een Belgische gsm-lijn hebt gekregen.',
+    en: 'Available as soon as a Belgian mobile line is assigned to you.',
+  },
+  'chat.sms.notReady': {
+    fr: 'L’envoi de SMS n’est pas encore actif sur la plateforme : les réponses ne partiront pas.',
+    nl: 'Sms-verzending is nog niet actief op het platform: de antwoorden worden niet verstuurd.',
+    en: 'Text sending is not active on the platform yet: replies will not be sent.',
+  },
+  'chat.managerOnly': {
+    fr: 'Seuls le propriétaire et les administrateurs peuvent modifier ces réglages.',
+    nl: 'Alleen de eigenaar en beheerders kunnen deze instellingen wijzigen.',
+    en: 'Only the owner and administrators can change these settings.',
+  },
+} satisfies PortalDict;

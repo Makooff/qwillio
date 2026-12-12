@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Phone, Users, BarChart3, CreditCard, BookOpen,
-  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Shield, UserPlus, Bell, CalendarDays, MapPin,
+  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Shield, UserPlus, Bell, CalendarDays, MapPin, MessagesSquare,
   type LucideIcon,
 } from '../icons';
 import type { PortalKey } from '../../locales/portal';
@@ -42,6 +42,7 @@ export const PORTAL_NAV: PortalNavEntry[] = [
   { path: '/dashboard', icon: LayoutDashboard, label: 'nav.overview', tabLabel: 'nav.home', group: 'main', exact: true, tab: 1, shortcut: 'h' },
   { path: '/dashboard/calls', icon: Phone, label: 'nav.calls', group: 'main', tab: 2, shortcut: 'c' },
   { path: '/dashboard/leads', icon: Users, label: 'nav.leads', title: 'nav.leadsTitle', group: 'main', shortcut: 'l' },
+  { path: '/dashboard/conversations', icon: MessagesSquare, label: 'nav.conversations', group: 'main', shortcut: 'w' },
   /* Les rendez-vous: ce que le client vient le plus CONSULTER depuis son
      téléphone (l'agenda du lendemain), d'où l'onglet. */
   { path: '/dashboard/bookings', icon: Calendar, label: 'nav.bookings', group: 'main', tab: 3, shortcut: 'b' },
