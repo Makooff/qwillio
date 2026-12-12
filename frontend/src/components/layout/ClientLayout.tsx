@@ -1,7 +1,9 @@
 import {
   LayoutDashboard, Phone, Users, BarChart3, CreditCard,
-  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Settings, Shield, UserPlus,
+  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Settings, Shield, UserPlus, Bell, CalendarDays,
 } from '../icons';
+import NotificationBell from '../client/NotificationBell';
+import HelpMenu from '../client/HelpMenu';
 import AiStatusPill from '../AiStatusPill';
 import DashboardShell, { NavItem } from './DashboardShell';
 import { useAuthStore } from '../../stores/authStore';
@@ -41,6 +43,8 @@ const settingsSubFor = (t: PortalI18n['t']): NavItem[] => [
   { path: '/dashboard/account',  icon: UserCircle, label: t('nav.account') },
   { path: '/dashboard/security', icon: Shield,     label: t('nav.security') },
   { path: '/dashboard/team',     icon: UserPlus,   label: t('nav.team') },
+  { path: '/dashboard/notifications', icon: Bell, label: t('nav.notifications') },
+  { path: '/dashboard/closures', icon: CalendarDays, label: t('nav.closures') },
   { path: '/dashboard/billing',  icon: CreditCard, label: t('nav.billing') },
   { path: '/dashboard/integrations', icon: Link2, label: t('nav.integrations') },
   { path: '/dashboard/support',  icon: HelpCircle, label: t('nav.support') },
@@ -72,7 +76,7 @@ const mobileNavFor = (t: PortalI18n['t']): PlanNavItem[] => [
      `match` fait suivre l'onglet actif sur TOUTES les pages de réglages, pas
      seulement sur celle vers laquelle il pointe. */
   { icon: Settings,        label: t('nav.settings'), path: '/dashboard/account',
-    match: ['/dashboard/billing', '/dashboard/integrations', '/dashboard/developers', '/dashboard/support', '/dashboard/security', '/dashboard/team'] },
+    match: ['/dashboard/billing', '/dashboard/integrations', '/dashboard/developers', '/dashboard/support', '/dashboard/security', '/dashboard/team', '/dashboard/notifications', '/dashboard/closures'] },
 ];
 
 const pageTitlesFor = (t: PortalI18n['t']): Record<string, string> => ({
@@ -92,6 +96,8 @@ const pageTitlesFor = (t: PortalI18n['t']): Record<string, string> => ({
   '/dashboard/integrations': t('nav.integrations'),
   '/dashboard/developers':   t('nav.developers'),
   '/dashboard/support':      t('nav.support'),
+  '/dashboard/notifications': t('nav.notifications'),
+  '/dashboard/closures':     t('nav.closures'),
 });
 
 export default function ClientLayout() {
@@ -121,7 +127,7 @@ export default function ClientLayout() {
       }}
       userFallbackName={t('shell.clientFallback')}
       userFallbackInitials="CL"
-      topBarExtras={<AiStatusPill />}
+      topBarExtras={<><NotificationBell /><HelpMenu /><AiStatusPill /></>}
     />
   );
 }
