@@ -31,6 +31,7 @@ export const nav = {
   'shell.clientFallback': { fr: 'Client', nl: 'Klant', en: 'Client' },
   'nav.more': { fr: 'Plus', nl: 'Meer', en: 'More' },
   'nav.moreTitle': { fr: 'Toutes les pages', nl: 'Alle pagina\'s', en: 'All pages' },
+  'shell.skip': { fr: 'Aller au contenu', nl: 'Naar de inhoud', en: 'Skip to content' },
   'shell.collapse': { fr: 'Réduire le menu', nl: 'Menu inklappen', en: 'Collapse menu' },
   'shell.expand': { fr: 'Déplier le menu', nl: 'Menu uitklappen', en: 'Expand menu' },
   'palette.open': { fr: 'Rechercher ou aller à une page', nl: 'Zoeken of naar een pagina gaan', en: 'Search or go to a page' },

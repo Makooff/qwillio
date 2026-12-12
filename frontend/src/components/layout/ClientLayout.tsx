@@ -5,10 +5,12 @@ import { planAllows } from '../../lib/planCapabilities';
 import { usePortalT } from '../../locales/portal';
 import { PORTAL_NAV, EXTRA_TITLES, visibleFor, tabEntries, moreEntries, type PortalNavEntry } from './portalNav';
 import PortalCommands from './PortalCommands';
+import { useDocumentLang } from '../../hooks/useDocumentLang';
 
 export default function ClientLayout() {
   const { user } = useAuthStore();
   const { t } = usePortalT();
+  useDocumentLang();
   const plan = (user as unknown as Record<string, unknown> | undefined)?.planType;
 
   /* Le forfait n'est pas encore chargé au premier rendu: on affiche alors les
@@ -49,7 +51,7 @@ export default function ClientLayout() {
         help: t('shell.help'), docs: t('shell.docs'), privacy: t('shell.privacy'),
         logout: t('shell.logout'), openMenu: t('shell.openMenu'), closeMenu: t('shell.closeMenu'),
         accountAndSettings: t('shell.accountAndSettings'),
-        collapse: t('shell.collapse'), expand: t('shell.expand'),
+        collapse: t('shell.collapse'), expand: t('shell.expand'), skipToContent: t('shell.skip'),
       }}
       userFallbackName={t('shell.clientFallback')}
       userFallbackInitials="CL"

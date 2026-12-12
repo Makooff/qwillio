@@ -94,6 +94,7 @@ export interface ShellLabels {
   accountAndSettings: string;
   collapse: string;
   expand: string;
+  skipToContent: string;
 }
 
 const DEFAULT_SHELL_LABELS: ShellLabels = {
@@ -106,6 +107,7 @@ const DEFAULT_SHELL_LABELS: ShellLabels = {
   accountAndSettings: 'Compte et réglages',
   collapse: 'Réduire le menu',
   expand: 'Déplier le menu',
+  skipToContent: 'Aller au contenu',
 };
 
 export default function DashboardShell(props: DashboardShellProps) {
@@ -434,6 +436,12 @@ export default function DashboardShell(props: DashboardShellProps) {
        déroulants). Le site public partage la même feuille: sans ce garde-fou,
        une règle écrite pour le sombre repeindrait aussi ses formulaires. */
     <div data-dashboard className="h-screen md:h-screen flex overflow-hidden" style={{ height: '100dvh', background: t.inset, color: t.text }}>
+      <a
+        href="#dashboard-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:px-4 focus:py-2 focus:bg-white focus:text-black"
+      >
+        {L.skipToContent}
+      </a>
       {/* Desktop Sidebar */}
       <aside
         className={`sidebar-surface hidden md:flex flex-col h-screen sticky top-0 flex-shrink-0
@@ -625,6 +633,8 @@ export default function DashboardShell(props: DashboardShellProps) {
             voile au lieu de s'arrêter à son bord. */}
         <main
           ref={mainRef}
+          id="dashboard-main"
+          tabIndex={-1}
           data-scroll-root
           className="flex-1 p-4 pt-[68px] md:p-8 pb-32 md:pb-8 overflow-auto overflow-x-hidden md:overflow-x-auto"
           style={isMobile ? {
