@@ -767,12 +767,19 @@ router.post('/calls', voiceCoreIdempotency, async (req, res) => {
    créneau.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/** `YYYY-MM-DD` → l'instant que la plateforme stocke pour ce jour-là. */
-/** La fermeture qui couvre ce jour pour ce client, ou `null`. */
+/** La fermeture qui couvre ce jour pour ce client, ou `null`. Une lecture
+    ratée n'empêche pas de réserver: les horaires restent le garde-fou. */
 async function fermetureDuJour(clientId: string, ymd: string) {
-  const c = await prisma.client.findUnique({ where: { id: clientId }, select: { vapiConfig: true } });
-  return closureOn(parseClosureRules(c?.vapiConfig), ymd);
+  try {
+    const c = await prisma.client.findUnique({ where: { id: clientId }, select: { vapiConfig: true } });
+    return closureOn(parseClosureRules(c?.vapiConfig), ymd);
+  } catch (err) {
+    logger.warn(`[VoiceCore] fermetures illisibles pour ${clientId}: ${(err as Error).message}`);
+    return null;
+  }
 }
+
+/** `YYYY-MM-DD` → l'instant que la plateforme stocke pour ce jour-là. */
 
 function jourEnDate(ymd: unknown): Date | null {
   if (typeof ymd !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymd.trim())) return null;
