@@ -9,6 +9,7 @@ import ConfirmDialog from '../../components/client-dashboard/ConfirmDialog';
 import { formatPhone, formatDateTime } from '../../utils/format';
 import { WEEKDAYS, monthGrid, monthRange, monthLabel as monthLabelIn, isoDay, dayLabel as dayLabelIn, addMonths, firstOfMonth } from '../../utils/month-grid';
 import { usePortalT } from '../../locales/portal';
+import LocationFilter, { useLocationParam } from '../../components/client-dashboard/LocationFilter';
 
 /**
  * Les rendez-vous, en calendrier (15/09/2026).
@@ -98,6 +99,9 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
   const [exporting, setExporting] = useState(false);
 
   const range = useMemo(() => monthRange(month), [month]);
+  /* `?locationId=`: le filtre par site (Enterprise), appliqué par le serveur. */
+  const locationId = useLocationParam();
+  const siteQs = locationId ? `&locationId=${encodeURIComponent(locationId)}` : '';
   const term = query.trim();
   const searchMode = term.length >= 2;
 
@@ -111,9 +115,9 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
   const load = useCallback(async () => {
     setError(null);
     try {
-      const { data } = await api.get(`/my-dashboard/bookings?from=${range.from}&to=${range.to}&limit=500`);
+      const { data } = await api.get(`/my-dashboard/bookings?from=${range.from}&to=${range.to}&limit=500${siteQs}`);
       const list: Booking[] = Array.isArray(data?.data) ? data.data : [];
-      cache.current.set(range.from, list);
+      cache.current.set(`${locationId}|${range.from}`, list);
       setBookings(list);
     } catch (err) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
@@ -121,7 +125,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     } finally {
       setLoading(false);
     }
-  }, [range.from, range.to]);
+  }, [range.from, range.to, siteQs, locationId]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -140,7 +144,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const { data } = await api.get(`/my-dashboard/bookings?q=${encodeURIComponent(term)}&limit=50`);
+        const { data } = await api.get(`/my-dashboard/bookings?q=${encodeURIComponent(term)}&limit=50${siteQs}`);
         if (searchToken.current !== mine) return;
         setResults(Array.isArray(data?.data) ? data.data : []);
       } catch {
@@ -150,7 +154,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       }
     }, 250);
     return () => clearTimeout(timer);
-  }, [term, searchMode]);
+  }, [term, searchMode, siteQs]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, Booking[]>();
@@ -201,7 +205,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     try {
       await downloadServerCsv(
         '/my-dashboard/bookings/export.csv',
-        searchMode ? { q: term } : { from: range.from, to: range.to },
+        { ...(searchMode ? { q: term } : { from: range.from, to: range.to }), locationId: locationId || undefined },
         'qwillio-rendez-vous.csv',
       );
     } catch {
@@ -265,7 +269,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
      toujours celui du mois affiché, jamais celui d'avant. */
   const showMonth = (next: Date) => {
     const key = monthRange(next).from;
-    const held = cache.current.get(key);
+    const held = cache.current.get(`${locationId}|${key}`);
     setBookings(held ?? []);
     setLoading(!held);
     setMonth(next);
@@ -470,6 +474,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
             <h1 className="text-[22px] font-medium tracking-tight text-white/90">{t('bk.title')}</h1>
             <p className="mt-1 text-[12.5px] text-white/50" aria-live="polite">{subtitle}</p>
           </div>
+          <div className="flex items-center gap-3">
+          <LocationFilter />
           {/* L'export suit ce que la page montre: la recherche quand elle est
               posée, sinon le mois affiché. Produit par le serveur. */}
           <button
@@ -482,6 +488,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
             <Download size={14} aria-hidden="true" />
             {exporting ? t('bk.preparing') : t('bk.exportCsv')}
           </button>
+          </div>
         </div>
       </motion.header>
 

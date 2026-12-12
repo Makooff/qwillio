@@ -24,6 +24,7 @@ import { ds } from '../../styles/design-system';
 import { LEAD_STATUS_ORDER, leadStatusStyle, type LeadStatusKey } from '../../components/dashboard/leadStatus';
 import { mergeLeadsAndContacts, leadStatusOf, phoneMatches, type ContactLike, type LeadRow } from '../../components/dashboard/leadRows';
 import { invalidateLive } from '../../services/liveData';
+import LocationFilter from '../../components/client-dashboard/LocationFilter';
 import { usePortalT, type PortalKey } from '../../locales/portal';
 
 type ViewMode = 'table' | 'kanban';
@@ -105,7 +106,7 @@ export default function ClientLeads() {
   const handleExport = async () => {
     setExporting(true);
     try {
-      await downloadServerCsv('/my-dashboard/leads/export.csv', { phone: phoneParam || undefined }, 'qwillio-leads.csv');
+      await downloadServerCsv('/my-dashboard/leads/export.csv', { phone: phoneParam || undefined, locationId: locationParam || undefined }, 'qwillio-leads.csv');
     } catch {
       toast.add(t('leads.exportError'), 'error');
     } finally {
@@ -117,6 +118,7 @@ export default function ClientLeads() {
      calendrier des rendez-vous, 15/09/2026). */
   const [searchParams, setSearchParams] = useSearchParams();
   const phoneParam = (searchParams.get('phone') ?? '').trim();
+  const locationParam = (searchParams.get('locationId') ?? '').trim();
 
   const fetchLeads = useCallback(async () => {
     const current = ++requestId.current;
@@ -125,7 +127,7 @@ export default function ClientLeads() {
     try {
       const directory = await loadLeadDirectory<Lead>(async path => path.startsWith('/crm/')
         ? (await api.get(path)).data
-        : fetchLive(path, { force: true }), phoneParam);
+        : fetchLive(path, { force: true }), phoneParam, locationParam);
       if (current !== requestId.current) return;
       setLeads(directory.leads);
       setContacts(directory.contacts);
@@ -138,7 +140,7 @@ export default function ClientLeads() {
     } finally {
       if (current === requestId.current) setLoading(false);
     }
-  }, [phoneParam]);
+  }, [phoneParam, locationParam]);
 
   useEffect(() => { fetchLeads(); return () => { requestId.current++; }; }, [fetchLeads]);
   useEffect(() => { setNoteText(selectedLead?.notes ?? ''); }, [selectedLead?.id, selectedLead?.notes]);
@@ -269,6 +271,7 @@ export default function ClientLeads() {
         ) : rows.length === 1 ? t('leads.subOne') : t('leads.subMany', { n: rows.length })}
         action={
           <div className="flex items-center gap-2">
+          <LocationFilter />
           <button
             type="button"
             onClick={() => { void handleExport(); }}

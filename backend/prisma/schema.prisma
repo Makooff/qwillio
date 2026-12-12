@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   /// Les MIGRATIONS passent par la connexion non poolée, l'application garde
   /// le pooler.
   ///
@@ -21,61 +21,61 @@ datasource db {
 }
 
 model User {
-  id                  String               @id @default(uuid()) @db.Uuid
-  email               String               @unique @db.VarChar(255)
-  passwordHash        String?              @map("password_hash") @db.VarChar(255)
-  name                String               @db.VarChar(255)
-  role                String               @default("user") @db.VarChar(50)
-  createdAt           DateTime             @default(now()) @map("created_at")
-  updatedAt           DateTime             @default(now()) @updatedAt @map("updated_at")
-  businessName        String?              @map("business_name") @db.VarChar(500)
-  businessPhone       String?              @map("business_phone") @db.VarChar(50)
-  confirmationToken   String?              @unique @map("confirmation_token") @db.VarChar(255)
-  resetToken          String?              @unique @map("reset_token") @db.VarChar(255)
-  resetTokenExpiry    DateTime?            @map("reset_token_expiry")
+  id                  String                   @id @default(uuid()) @db.Uuid
+  email               String                   @unique @db.VarChar(255)
+  passwordHash        String?                  @map("password_hash") @db.VarChar(255)
+  name                String                   @db.VarChar(255)
+  role                String                   @default("user") @db.VarChar(50)
+  createdAt           DateTime                 @default(now()) @map("created_at")
+  updatedAt           DateTime                 @default(now()) @updatedAt @map("updated_at")
+  businessName        String?                  @map("business_name") @db.VarChar(500)
+  businessPhone       String?                  @map("business_phone") @db.VarChar(50)
+  confirmationToken   String?                  @unique @map("confirmation_token") @db.VarChar(255)
+  resetToken          String?                  @unique @map("reset_token") @db.VarChar(255)
+  resetTokenExpiry    DateTime?                @map("reset_token_expiry")
   /**
    * Changement d'adresse en DEUX temps. La nouvelle adresse attend ici, avec
    * son jeton, tant que son propriétaire n'a pas cliqué le lien qu'elle a reçu.
    * Écrire directement dans `email` fermerait le compte à la première faute de
    * frappe, sans aucun retour possible.
    */
-  pendingEmail        String?              @map("pending_email") @db.VarChar(255)
-  pendingEmailToken   String?              @unique @map("pending_email_token") @db.VarChar(255)
-  pendingEmailExpiry  DateTime?            @map("pending_email_expiry")
-  emailConfirmed      Boolean              @default(false) @map("email_confirmed")
-  onboardingCompleted Boolean              @default(false) @map("onboarding_completed")
-  planType            String?              @map("plan_type") @db.VarChar(50)
-  industry            String?              @db.VarChar(100)
-  website             String?              @db.VarChar(500)
-  googleId            String?              @unique @map("google_id") @db.VarChar(255)
+  pendingEmail        String?                  @map("pending_email") @db.VarChar(255)
+  pendingEmailToken   String?                  @unique @map("pending_email_token") @db.VarChar(255)
+  pendingEmailExpiry  DateTime?                @map("pending_email_expiry")
+  emailConfirmed      Boolean                  @default(false) @map("email_confirmed")
+  onboardingCompleted Boolean                  @default(false) @map("onboarding_completed")
+  planType            String?                  @map("plan_type") @db.VarChar(50)
+  industry            String?                  @db.VarChar(100)
+  website             String?                  @db.VarChar(500)
+  googleId            String?                  @unique @map("google_id") @db.VarChar(255)
   /**
    * La langue du site au moment de l'inscription (`fr` / `en`). Le client
    * n'existe pas encore à ce moment-là: elle attend ici et devient la langue
    * de son agent quand le webhook Stripe le crée.
    */
-  language            String?              @db.VarChar(10)
+  language            String?                  @db.VarChar(10)
   /// Version des sessions. Chaque jeton porte la valeur du moment où il a été
   /// signé; l'incrémenter (déconnexion partout, changement ou
   /// réinitialisation du mot de passe) rend caducs TOUS les jetons émis
   /// avant. Un jeton sans la revendication vaut 0, donc ceux d'avant cette
   /// colonne restent valides jusqu'au premier incrément.
-  tokenVersion        Int                  @default(0) @map("token_version")
+  tokenVersion        Int                      @default(0) @map("token_version")
   /// Échecs de connexion consécutifs. Au cinquième, `lockedUntil` ferme la
   /// connexion par mot de passe quinze minutes; un succès remet à zéro.
-  failedLoginCount    Int                  @default(0) @map("failed_login_count")
-  lockedUntil         DateTime?            @map("locked_until")
+  failedLoginCount    Int                      @default(0) @map("failed_login_count")
+  lockedUntil         DateTime?                @map("locked_until")
   /// Double authentification (TOTP, RFC 6238). Les secrets sont CHIFFRÉS
   /// (AES-256-GCM, `services/mfa.service.ts`), jamais en clair. Le secret en
   /// attente vit à part tant que le premier code n'a pas été vérifié: un
   /// réglage abandonné à mi-chemin n'active rien.
-  mfaEnabled          Boolean              @default(false) @map("mfa_enabled")
-  mfaSecret           String?              @map("mfa_secret")
-  mfaPendingSecret    String?              @map("mfa_pending_secret")
+  mfaEnabled          Boolean                  @default(false) @map("mfa_enabled")
+  mfaSecret           String?                  @map("mfa_secret")
+  mfaPendingSecret    String?                  @map("mfa_pending_secret")
   /// SHA-256 des codes de secours restants. Un code utilisé est retiré.
-  mfaRecoveryCodes    String[]             @default([]) @map("mfa_recovery_codes")
+  mfaRecoveryCodes    String[]                 @default([]) @map("mfa_recovery_codes")
   /// Le dernier pas de 30 s accepté: un code déjà servi ne sert pas deux fois.
-  mfaLastUsedStep     Int?                 @map("mfa_last_used_step")
-  mfaEnabledAt        DateTime?            @map("mfa_enabled_at")
+  mfaLastUsedStep     Int?                     @map("mfa_last_used_step")
+  mfaEnabledAt        DateTime?                @map("mfa_enabled_at")
   campaigns           Campaign[]
   client              Client?
   contractAcceptances ContractAcceptance[]
@@ -456,12 +456,12 @@ model Client {
   /// confirmer un rendez-vous qui n'apparaissait dans aucun agenda à lui.
   /// Les deux jeux de colonnes coexistent : `calendarProvider` dit lequel fait
   /// foi quand les deux sont remplis (calendar-provider.service.ts).
-  outlookCalendarId           String?                   @map("outlook_calendar_id") @db.VarChar(255)
-  outlookRefreshToken         String?                   @map("outlook_refresh_token")
+  outlookCalendarId          String?                   @map("outlook_calendar_id") @db.VarChar(255)
+  outlookRefreshToken        String?                   @map("outlook_refresh_token")
   /// `google` | `outlook` | null. Posé à la connexion d'un agenda, remis à null
   /// à la déconnexion. Stocké plutôt que déduit : un client peut avoir les deux
   /// jetons et vouloir l'un ou l'autre, et deviner à sa place serait l'écraser.
-  calendarProvider            String?                   @map("calendar_provider") @db.VarChar(20)
+  calendarProvider           String?                   @map("calendar_provider") @db.VarChar(20)
   agentLanguage              String                    @default("en") @map("agent_language") @db.VarChar(10)
   agentName                  String?                   @map("agent_name") @db.VarChar(100)
   /// Durée de conservation des données d'appel (transcripts, enregistrements,
@@ -483,6 +483,7 @@ model Client {
   notificationPrefs          MemberNotificationPref[]
   portalNotifications        PortalNotification[]
   phoneNumbers               ClientPhoneNumber[]
+  locations                  ClientLocation[]
   stockNumbers               PhoneNumberStock[]
   agentAccounting            AgentAccounting?
   agentEmailConfigs          AgentEmailConfig?
@@ -769,8 +770,12 @@ model ClientCall {
   activities       Activity[]
   callTransfers    CallTransfer[]
   clientBookings   ClientBooking[]
+  /// Le site appelé (ligne d'un site), pour filtrer appels et leads par site.
+  locationId       String?         @map("location_id") @db.Uuid
   client           Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  location         ClientLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
 
+  @@index([clientId, locationId, createdAt])
   @@index([clientId])
   @@index([status])
   @@index([createdAt])
@@ -803,50 +808,56 @@ model SpamNumber {
 }
 
 model ClientBooking {
-  id                   String      @id @default(uuid()) @db.Uuid
-  clientId             String      @map("client_id") @db.Uuid
-  clientCallId         String?     @map("client_call_id") @db.Uuid
-  customerName         String      @map("customer_name") @db.VarChar(255)
-  customerPhone        String?     @map("customer_phone") @db.VarChar(50)
-  customerEmail        String?     @map("customer_email") @db.VarChar(255)
-  bookingDate          DateTime    @map("booking_date")
-  bookingTime          String?     @map("booking_time") @db.VarChar(20)
-  serviceType          String?     @map("service_type") @db.VarChar(255)
-  partySize            Int?        @map("party_size")
-  specialRequests      String?     @map("special_requests")
-  status               String      @default("confirmed") @db.VarChar(50)
-  reminderSent         Boolean     @default(false) @map("reminder_sent")
-  reminderSentAt       DateTime?   @map("reminder_sent_at")
-  googleEventId        String?     @map("google_event_id") @db.VarChar(255)
+  id                   String          @id @default(uuid()) @db.Uuid
+  clientId             String          @map("client_id") @db.Uuid
+  clientCallId         String?         @map("client_call_id") @db.Uuid
+  customerName         String          @map("customer_name") @db.VarChar(255)
+  customerPhone        String?         @map("customer_phone") @db.VarChar(50)
+  customerEmail        String?         @map("customer_email") @db.VarChar(255)
+  bookingDate          DateTime        @map("booking_date")
+  bookingTime          String?         @map("booking_time") @db.VarChar(20)
+  serviceType          String?         @map("service_type") @db.VarChar(255)
+  partySize            Int?            @map("party_size")
+  specialRequests      String?         @map("special_requests")
+  status               String          @default("confirmed") @db.VarChar(50)
+  reminderSent         Boolean         @default(false) @map("reminder_sent")
+  reminderSentAt       DateTime?       @map("reminder_sent_at")
+  googleEventId        String?         @map("google_event_id") @db.VarChar(255)
   /// Suivi de la synchronisation calendrier. `calendarSyncedAt` renseigné vaut
   /// « réglé » (synchronisé, ou rien à synchroniser faute de calendrier lié) ;
   /// nul avec des tentatives > 0 vaut « en échec, à reprendre ».
-  calendarSyncedAt     DateTime?   @map("calendar_synced_at")
-  calendarSyncAttempts Int         @default(0) @map("calendar_sync_attempts")
+  calendarSyncedAt     DateTime?       @map("calendar_synced_at")
+  calendarSyncAttempts Int             @default(0) @map("calendar_sync_attempts")
   notes                String?
-  createdAt            DateTime    @default(now()) @map("created_at")
-  updatedAt            DateTime    @default(now()) @updatedAt @map("updated_at")
-  smsConfirmationSent  Boolean     @default(false) @map("sms_confirmation_sent")
-  smsReminderSent      Boolean     @default(false) @map("sms_reminder_sent")
+  createdAt            DateTime        @default(now()) @map("created_at")
+  updatedAt            DateTime        @default(now()) @updatedAt @map("updated_at")
+  smsConfirmationSent  Boolean         @default(false) @map("sms_confirmation_sent")
+  smsReminderSent      Boolean         @default(false) @map("sms_reminder_sent")
   /// Quand le rappel SMS « 1 = confirmer, 2 = annuler » est parti. La réponse
   /// n'est lue que dans les 48 h qui suivent.
-  reminderSmsSentAt    DateTime?   @map("reminder_sms_sent_at")
+  reminderSmsSentAt    DateTime?       @map("reminder_sms_sent_at")
   /// Le client a répondu 1 (ou OUI / JA / YES) au rappel.
-  smsConfirmedAt       DateTime?   @map("sms_confirmed_at")
+  smsConfirmedAt       DateTime?       @map("sms_confirmed_at")
   /// `confirmed` | `cancelled`: ce que la réponse au rappel a fait.
-  smsReplyAction       String?     @map("sms_reply_action") @db.VarChar(20)
-  clientCall           ClientCall? @relation(fields: [clientCallId], references: [id])
-  client               Client      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  smsReplyAction       String?         @map("sms_reply_action") @db.VarChar(20)
+  clientCall           ClientCall?     @relation(fields: [clientCallId], references: [id])
+  client               Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  /// Le site du rendez-vous, quand l'appel est arrivé par la ligne d'un site.
+  locationId           String?         @map("location_id") @db.Uuid
+  location             ClientLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
 
   @@index([clientId])
   @@index([bookingDate])
   @@index([status])
   @@index([clientId, createdAt])
-  /* Le numéro de l'appelant: `findCallerBookings` et `getCallerHistory` le
-     cherchent par ses DEUX écritures, sur le chemin d'un appel en cours, et
-     sans borne de date depuis le 17/09. Sans cet index, Postgres balaie tout
-     l'historique du client. */
+  /**
+   * Le numéro de l'appelant: `findCallerBookings` et `getCallerHistory` le
+   * cherchent par ses DEUX écritures, sur le chemin d'un appel en cours, et
+   * sans borne de date depuis le 17/09. Sans cet index, Postgres balaie tout
+   * l'historique du client.
+   */
   @@index([clientId, customerPhone])
+  @@index([clientId, locationId])
   @@index([clientId, bookingDate])
   @@map("client_bookings")
 }
@@ -1996,12 +2007,12 @@ model AgencyClient {
 /// `number` est stocké tel qu'il est saisi (les formats varient) ; la
 /// comparaison se fait sur les chiffres seuls, côté service.
 model ClientPhoneNumber {
-  id        String   @id @default(uuid()) @db.Uuid
-  clientId  String   @map("client_id") @db.Uuid
-  number    String   @db.VarChar(50)
+  id       String  @id @default(uuid()) @db.Uuid
+  clientId String  @map("client_id") @db.Uuid
+  number   String  @db.VarChar(50)
   /// « Boutique Ixelles », « Ligne urgences ». Sert au client, et au brief.
-  label     String?  @db.VarChar(120)
-  isActive  Boolean  @default(true) @map("is_active")
+  label    String? @db.VarChar(120)
+  isActive Boolean @default(true) @map("is_active")
 
   /// UN AGENT PAR LIGNE, en surcharge de celui du client.
   ///
@@ -2010,21 +2021,27 @@ model ClientPhoneNumber {
   /// aucun garde exactement la réceptionniste qu'il avait. C'est une couche de
   /// surcharge, pas un second assistant: dupliquer la configuration entière par
   /// ligne ferait diverger les deux au premier réglage modifié d'un seul côté.
-  agentName      String? @map("agent_name") @db.VarChar(80)
+  agentName      String?         @map("agent_name") @db.VarChar(80)
   /// La phrase d'accueil de CETTE ligne. « Boutique Ixelles, bonjour. »
-  greeting       String? @map("greeting")
+  greeting       String?         @map("greeting")
   /// Consignes propres à la ligne, ajoutées à celles du client, pas à la place.
-  instructions   String? @map("instructions")
+  instructions   String?         @map("instructions")
   /// Vers qui CETTE ligne transfère. Un atelier et un service commercial ne
   /// basculent pas sur le même téléphone.
-  transferNumber String? @map("transfer_number") @db.VarChar(50)
+  transferNumber String?         @map("transfer_number") @db.VarChar(50)
   /// La voix de cette ligne, résolue dans le même catalogue que celle du client.
-  characterId    String? @map("character_id") @db.VarChar(60)
-  createdAt DateTime @default(now()) @map("created_at")
-  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  characterId    String?         @map("character_id") @db.VarChar(60)
+  /// Le SITE que cette ligne dessert (Enterprise, multi-sites). Nul = ligne du
+  /// client entier, comportement d'avant. SetNull: supprimer un site ne coupe
+  /// pas la ligne, elle redevient celle du client.
+  locationId     String?         @map("location_id") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at")
+  client         Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  location       ClientLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
 
   @@index([clientId])
   @@index([number])
+  @@index([locationId])
   @@map("client_phone_numbers")
 }
 
@@ -2233,28 +2250,28 @@ model CallerMemory {
 /// une entrée de `business_knowledge` que l'agent servira au prochain appel;
 /// ou il écarte la question, et elle ne revient plus.
 model KnowledgeGap {
-  id          String   @id @default(uuid()) @db.Uuid
-  clientId    String   @map("client_id") @db.Uuid
+  id              String    @id @default(uuid()) @db.Uuid
+  clientId        String    @map("client_id") @db.Uuid
   /// La question telle qu'elle a été posée, pour que le gérant la reconnaisse.
-  question    String   @db.VarChar(500)
+  question        String    @db.VarChar(500)
   /// La forme normalisée, qui sert de clé: deux appelants qui demandent la même
   /// chose autrement ne doivent pas produire deux lignes à traiter.
-  fingerprint String   @db.VarChar(200)
+  fingerprint     String    @db.VarChar(200)
   /// Combien de fois elle a été posée. C'est ce qui trie: une question posée
   /// six fois coûte six appels, une question posée une fois peut attendre.
-  askedCount  Int      @default(1) @map("asked_count")
+  askedCount      Int       @default(1) @map("asked_count")
   /// open | answered | dismissed
-  status      String   @default("open") @db.VarChar(20)
-  language    String   @default("fr") @db.VarChar(5)
+  status          String    @default("open") @db.VarChar(20)
+  language        String    @default("fr") @db.VarChar(5)
   /// D'où vient la question: `lookup` (l'outil n'a rien trouvé) ou
   /// `transcript` (relevée à l'analyse de l'appel).
-  source      String   @default("lookup") @db.VarChar(20)
+  source          String    @default("lookup") @db.VarChar(20)
   /// L'entrée créée par la réponse du gérant, quand il a répondu.
-  answeredEntryId String? @map("answered_entry_id") @db.Uuid
-  firstAskedAt DateTime @default(now()) @map("first_asked_at")
-  lastAskedAt  DateTime @default(now()) @map("last_asked_at")
-  answeredAt   DateTime? @map("answered_at")
-  client      Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  answeredEntryId String?   @map("answered_entry_id") @db.Uuid
+  firstAskedAt    DateTime  @default(now()) @map("first_asked_at")
+  lastAskedAt     DateTime  @default(now()) @map("last_asked_at")
+  answeredAt      DateTime? @map("answered_at")
+  client          Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
 
   @@unique([clientId, fingerprint])
   @@index([clientId, status, askedCount])
@@ -2547,6 +2564,35 @@ model ReviewRequest {
   @@index([clientId, phone, createdAt])
   @@index([clientId, createdAt])
   @@map("review_requests")
+}
+
+/// UN SITE d'un client multi-sites (Enterprise, « Multi-sites & numéros
+/// multiples »). Couche de SURCHARGE sur la fiche client, comme
+/// `ClientPhoneNumber`: chaque champ nul vaut « celui du client ». Le site est
+/// désigné au décroché par la ligne appelée (`ClientPhoneNumber.locationId`).
+model ClientLocation {
+  id             String              @id @default(uuid()) @db.Uuid
+  clientId       String              @map("client_id") @db.Uuid
+  name           String              @db.VarChar(120)
+  address        String?             @db.VarChar(500)
+  /// Fuseau IANA propre au site; nul = `businessTimezone(client)`.
+  timezone       String?             @db.VarChar(64)
+  /// Même forme que `onboardingData.hours` (`utils/opening-hours.ts`); nul =
+  /// horaires du client.
+  weekHours      Json?               @map("week_hours")
+  transferNumber String?             @map("transfer_number") @db.VarChar(50)
+  /// Même vocabulaire que `Client.forwardingType`.
+  forwardingType String?             @map("forwarding_type") @db.VarChar(50)
+  isActive       Boolean             @default(true) @map("is_active")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @default(now()) @updatedAt @map("updated_at")
+  client         Client              @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  phoneNumbers   ClientPhoneNumber[]
+  bookings       ClientBooking[]
+  calls          ClientCall[]
+
+  @@index([clientId])
+  @@map("client_locations")
 }
 
 /// Ce que CHAQUE membre veut recevoir, et par où. Une ligne par (client,

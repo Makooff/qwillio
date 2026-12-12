@@ -66,6 +66,7 @@ describe('les écritures du portail client portent leur portée', () => {
   const WRITERS = [
     join(__dirname, '..', 'controllers', 'client-dashboard.controller.ts'),
     join(__dirname, '..', 'services', 'booking-cancel.ts'),
+    join(__dirname, '..', 'services', 'client-location.service.ts'),
     join(__dirname, '..', 'services', 'team.service.ts'),
     join(__dirname, '..', 'services', 'webhooks', 'outbound-webhook.service.ts'),
   ];

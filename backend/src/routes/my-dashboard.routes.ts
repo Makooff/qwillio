@@ -7,6 +7,7 @@ import { clientDashboardController } from '../controllers/client-dashboard.contr
 import { smsAutomationController } from '../controllers/sms-automation.controller';
 import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
+import clientLocationsRoutes from './client-locations.routes';
 import { notificationCenter } from '../services/notification-center.service';
 import { closuresController } from '../controllers/closures.controller';
 
@@ -125,6 +126,8 @@ router.get('/api-keys', (req, res) => clientDashboardController.listApiKeys(req,
 router.post('/api-keys', billingRoles, auditOnSuccess('api_key.created', (req) => ({ target: String(req.body?.name ?? '').slice(0, 120) || null })), (req, res) => clientDashboardController.createApiKey(req, res));
 router.delete('/api-keys/:id', billingRoles, auditOnSuccess('api_key.revoked', (req) => ({ target: String(req.params.id) })), (req, res) => clientDashboardController.revokeApiKey(req, res));
 router.use('/webhook-endpoints', webhookEndpointsRoutes);
+/* Multi-sites (Enterprise): la porte du forfait est dans le routeur. */
+router.use('/locations', clientLocationsRoutes);
 
 /* Lignes supplémentaires (multi-sites), reserve au forfait qui les annonce. */
 router.get('/phone-numbers', (req, res) => clientDashboardController.listPhoneNumbers(req, res));

@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Phone, Users, BarChart3, CreditCard, BookOpen,
-  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Shield, UserPlus, Bell, CalendarDays,
+  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Shield, UserPlus, Bell, CalendarDays, MapPin,
   type LucideIcon,
 } from '../icons';
 import type { PortalKey } from '../../locales/portal';
@@ -56,6 +56,7 @@ export const PORTAL_NAV: PortalNavEntry[] = [
   { path: '/dashboard/team', icon: UserPlus, label: 'nav.team', group: 'settings' },
   { path: '/dashboard/notifications', icon: Bell, label: 'nav.notifications', group: 'settings' },
   { path: '/dashboard/closures', icon: CalendarDays, label: 'nav.closures', group: 'settings' },
+  { path: '/dashboard/sites', icon: MapPin, label: 'nav.sites', group: 'settings', capability: 'multiSite' },
   { path: '/dashboard/billing', icon: CreditCard, label: 'nav.billing', group: 'settings' },
   { path: '/dashboard/integrations', icon: Link2, label: 'nav.integrations', group: 'settings' },
   { path: '/dashboard/developers', icon: BookOpen, label: 'nav.developers', group: 'settings' },
