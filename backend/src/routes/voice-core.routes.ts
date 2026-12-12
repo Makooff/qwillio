@@ -31,6 +31,7 @@ import {
 import { deadCallWatchService, isSilentCall } from '../services/voice/dead-call-watch.service';
 import { workerHeartbeatService } from '../services/voice/worker-heartbeat.service';
 import { coreCallCost } from '../config/core-economics';
+import { overlayLocation, closedReason, loadLocation, locationIdForLine } from '../services/client-location.service';
 
 /**
  * Le pont vers `qwillio-voice-core` — /api/voice-core/*
@@ -82,6 +83,13 @@ export function ecrituresDuNumero(brut: string): string[] {
   return [...formes].filter(Boolean);
 }
 
+/** La phrase de consigne qui nomme le site, dans la langue de l'agent. */
+export function siteInstruction(language: string, name: string, address: string | null): string {
+  if (language === 'nl') return `U antwoordt voor de vestiging "${name}"${address ? `, adres: ${address}` : ''}.`;
+  if (language === 'en') return `You answer for the location "${name}"${address ? `, address: ${address}` : ''}.`;
+  return `Vous répondez pour le site « ${name} »${address ? `, adresse : ${address}` : ''}.`;
+}
+
 /** GET /api/voice-core/context/by-number/:trunkNumber — le profil au décroché. */
 router.get('/context/by-number/:trunkNumber', async (req, res) => {
   const appele = String(req.params.trunkNumber || '');
@@ -120,7 +128,15 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
       realtimeContextService.getClientProfile(client.id),
       prisma.clientPhoneNumber.findFirst({
         where: { clientId: client.id, number: { in: formes }, isActive: true },
-        select: { agentName: true, greeting: true, instructions: true, transferNumber: true },
+        select: {
+          agentName: true, greeting: true, instructions: true, transferNumber: true,
+          /* LE SITE de la ligne (Enterprise, multi-sites), lu dans la MÊME
+             requête: pas d'aller-retour de plus au décroché. */
+          location: {
+            select: { id: true, name: true, address: true, timezone: true, weekHours: true,
+                      transferNumber: true, forwardingType: true, isActive: true },
+          },
+        },
       }),
     ]);
     if (!profil) return res.status(404).json({ error: 'unknown_client' });
@@ -128,7 +144,16 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
     /* Les consignes de la ligne S'AJOUTENT à celles du client, elles ne les
        remplacent pas : c'est ce que dit le schéma, et un client qui règle une
        ligne ne veut pas perdre ses consignes générales. */
-    const consignes = [profil.instructions, ligne?.instructions]
+    /* LA SURCHARGE PAR SITE. Une ligne rattachée à un site actif répond avec
+       les horaires, le fuseau, le transfert et l'adresse de CE site, chaque
+       champ vide gardant celui du client. Sans site, `site` est nul et la
+       charge ci-dessous est octet pour octet celle d'avant. */
+    const site = ligne?.location?.isActive ? overlayLocation(profil, ligne.location) : null;
+    /* Le nom et l'adresse du site voyagent AUSSI dans les consignes, que le
+       moteur pose déjà dans son prompt: l'agent peut les dire sans qu'aucun
+       champ nouveau soit lu côté worker. */
+    const consigneSite = site ? siteInstruction(profil.language, site.locationName, site.locationAddress) : null;
+    const consignes = [profil.instructions, consigneSite, ligne?.instructions]
       .filter((x): x is string => Boolean(x && x.trim()))
       .join('\n');
 
@@ -181,14 +206,14 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
       language: profil.language,
       notes: consignes,
       greeting: ligne?.greeting || null,
-      transferNumber: ligne?.transferNumber || profil.transferNumber || null,
+      transferNumber: ligne?.transferNumber || site?.transferNumber || profil.transferNumber || null,
       transferMode: profil.transferMode || 'always',
-      forwardingType: profil.forwardingType || null,
+      forwardingType: (site ? site.forwardingType : profil.forwardingType) || null,
       /* LE RENVOI SELON L'HEURE. Calculé ICI, dans le fuseau du commerce, à
          l'instant du décroché: le moteur ne reçoit qu'un oui ou un non, pour
          qu'il n'existe qu'une règle d'horaire. Le profil est mis en cache,
          mais ce booléen ne l'est pas: il se recalcule à chaque appel. */
-      humanFirstNow: humanFirstActive(profil.humanFirst, new Date(), profil.timezone),
+      humanFirstNow: humanFirstActive(profil.humanFirst, new Date(), site?.timezone ?? profil.timezone),
 
       /* LES HORAIRES DU CLIENT, et ils ne passaient pas (28/09/2026).
          `voice-core` décidait avec une table écrite en dur dans `storage.py` —
@@ -199,19 +224,21 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
          C'est l'incident du 12/09 (rendez-vous pris un dimanche chez un
          commerce fermé le dimanche) réapparu dans le nouveau moteur, pour la
          même raison : les horaires n'étaient lus nulle part. */
-      openingHours: profil.weekHours || null,
+      openingHours: (site ? site.weekHours : profil.weekHours) || null,
       /* La FORME PARLÉE des mêmes horaires, déjà construite ici. L'agent la
          dit à voix haute ; la reconstruire côté Python aurait donné deux
          phrases différentes pour les mêmes heures. */
-      openingHoursSpoken: profil.openingHours || null,
+      openingHoursSpoken: (site ? site.openingHours : profil.openingHours) || null,
       /* Le fuseau de l'entreprise, la même règle que l'agenda et les créneaux :
          `businessTimezone`. Un agent qui calcule « demain » dans un autre
          fuseau se trompe de jour une nuit sur deux. */
-      timezone: profil.timezone || null,
+      timezone: (site ? site.timezone : profil.timezone) || null,
       services: profil.services || [],
       bookingEnabled: profil.bookingEnabled !== false,
       lines: [...new Set(lignes)],
       phoneNumber: profil.inboundNumber,
+      /* ADDITIF: présent seulement quand la ligne appelée dessert un site. */
+      ...(site ? { location: { id: site.locationId, name: site.locationName, address: site.locationAddress } } : {}),
     });
   } catch (error) {
     logger.error('[voice-core] contexte illisible:', error);
@@ -239,6 +266,11 @@ router.post('/calls/start', async (req, res) => {
 
   try {
     const salle = String(room);
+    /* Le SITE appelé, pour filtrer appels et leads par site au portail. Une
+       ligne sans site rend null: la fiche est celle d'avant. */
+    const locationId = trunkNumber
+      ? await locationIdForLine(String(clientId), ecrituresDuNumero(String(trunkNumber))).catch(() => null)
+      : null;
     const appel = await prisma.clientCall.upsert({
       where: { vapiCallId: salle, clientId: String(clientId) },
       create: {
@@ -248,6 +280,7 @@ router.post('/calls/start', async (req, res) => {
         direction: 'inbound',
         status: 'in-progress',
         startedAt: new Date(),
+        ...(locationId ? { locationId } : {}),
         metadata: { source: 'voice-core', room: salle, brain: brain ?? null,
                     trunkNumber: trunkNumber ?? null, live: true },
       },
@@ -794,6 +827,34 @@ const CHAMPS = {
   customerEmail: true, partySize: true, specialRequests: true,
 } as const;
 
+/**
+ * Le site d'un rendez-vous pris par le pont. Le worker d'aujourd'hui n'envoie
+ * ni site ni ligne avec la réservation: on accepte `locationId`, `trunkNumber`
+ * ou `room` s'il les envoie un jour, et sinon on relit l'appel EN COURS de ce
+ * numéro, que `/calls/start` a étiqueté avec le site de la ligne appelée.
+ * Tout est borné au `clientId`: un identifiant de site d'un autre commerce ne
+ * désigne rien.
+ */
+async function siteDuRendezVous(clientId: string, body: Record<string, unknown>) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  let locationId: string | null = null;
+  if (typeof body.locationId === 'string' && uuid.test(body.locationId)) locationId = body.locationId;
+  else if (typeof body.trunkNumber === 'string' && body.trunkNumber) {
+    locationId = await locationIdForLine(clientId, ecrituresDuNumero(body.trunkNumber));
+  } else {
+    const where = typeof body.room === 'string' && body.room
+      ? { clientId, vapiCallId: body.room }
+      : typeof body.caller === 'string' && body.caller
+        ? { clientId, callerNumber: { in: ecrituresDuNumero(body.caller) }, status: 'in-progress', locationId: { not: null } }
+        : null;
+    if (where) {
+      const appel = await prisma.clientCall.findFirst({ where, orderBy: { createdAt: 'desc' }, select: { locationId: true } });
+      locationId = appel?.locationId ?? null;
+    }
+  }
+  return locationId ? loadLocation(clientId, locationId) : null;
+}
+
 /** Postgres refuse le doublon par l'index partiel : c'est le seul juge. */
 function estCreneauPris(error: unknown): boolean {
   const code = (error as { code?: string } | null)?.code;
@@ -899,11 +960,29 @@ router.post('/bookings', voiceCoreIdempotency, async (req, res) => {
     ? notes.trim().slice(0, 500)
     : null;
 
+  /* LE SITE DU RENDEZ-VOUS (Enterprise). Le moteur a reçu les horaires du
+     site au décroché et décide déjà avec eux; ce contrôle est la dernière
+     frontière, au cas où un créneau du client entier passerait chez un site
+     qui n'ouvre pas ce jour-là. Sans site, rien ne change. */
+  let siteId: string | null = null;
+  try {
+    const site = await siteDuRendezVous(String(clientId), req.body || {});
+    if (site) {
+      const profilSite = await realtimeContextService.getClientProfile(String(clientId));
+      const refus = closedReason(site, dateEnJour(jour), heure, profilSite?.timezone || 'Europe/Brussels');
+      if (refus) return res.status(409).json(refus);
+      siteId = site.id;
+    }
+  } catch (error) {
+    logger.warn(`[voice-core] site du rendez-vous illisible: ${(error as Error).message}`);
+  }
+
   let cree;
   try {
     cree = await prisma.clientBooking.create({
       data: {
         clientId: String(clientId),
+        ...(siteId ? { locationId: siteId } : {}),
         bookingDate: jour,
         bookingTime: heure,
         customerName: String(name),
