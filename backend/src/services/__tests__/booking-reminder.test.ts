@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   sendNoShowSms: vi.fn(),
   settings: vi.fn(),
   optOut: vi.fn(),
+  callerMem: vi.fn(),
   env: { SMS_REMINDER_REPLIES: false } as Record<string, unknown>,
 }));
 
@@ -17,6 +18,7 @@ vi.mock('../../config/database', () => ({
     clientBooking: { findMany: h.findMany, updateMany: h.updateMany, update: vi.fn() },
     smsAutomationSettings: { findMany: h.settings },
     smsOptOut: { findUnique: h.optOut },
+    callerMemory: { findFirst: h.callerMem },
   },
 }));
 vi.mock('../../config/env', () => ({ env: h.env }));
@@ -27,7 +29,7 @@ vi.mock('../email.service', () => ({ emailService: { sendBookingReminderEmail: h
 vi.mock('../discord.service', () => ({ discordService: { notify: vi.fn() } }));
 vi.mock('../sms.service', () => ({ smsService: { sendBookingReminderSMS: h.sendSms, sendNoShowRescheduleSMS: h.sendNoShowSms } }));
 
-import { bookingReminderService, bookingInstant } from '../booking-reminder.service';
+import { bookingReminderService, bookingInstant, smsLangFor } from '../booking-reminder.service';
 
 /** Un jour tel que la plateforme le stocke: MIDI UTC, jamais minuit. */
 const day = (ymd: string) => new Date(`${ymd}T12:00:00Z`);
@@ -57,6 +59,7 @@ beforeEach(() => {
   h.sendNoShowSms.mockResolvedValue(true);
   h.settings.mockResolvedValue([]);
   h.optOut.mockResolvedValue(null);
+  h.callerMem.mockResolvedValue(null);
   h.env.SMS_REMINDER_REPLIES = false;
 });
 
@@ -466,5 +469,40 @@ describe('processBookingReminders — la veille, à l\u2019heure du commerce', (
     await bookingReminderService.processBookingReminders(new Date('2026-07-01T16:30:00Z'));
     expect(h.sendSms.mock.calls[0][0].askReply).toBe(true);
     expect(h.updateMany.mock.calls[0][0].data.reminderSmsSentAt).toBeInstanceOf(Date);
+  });
+});
+
+
+/**
+ * Le moteur vocal écrit la langue de l'appel dans la mémoire d'appelant. Un
+ * client néerlandophone d'un commerce francophone doit recevoir son rappel en
+ * néerlandais, et une lecture ratée ne doit jamais bloquer le rappel.
+ */
+describe('smsLangFor — la langue de l’appelant prime', () => {
+  it('rend la langue mémorisée de l’appelant', async () => {
+    h.callerMem.mockResolvedValueOnce({ language: 'nl' });
+    expect(await smsLangFor(client, '+32470111222')).toBe('nl');
+    const where = h.callerMem.mock.calls[0][0].where;
+    expect(where.clientId).toBe('c1');
+    expect(where.callerNumber.in).toContain('32470111222');
+  });
+
+  it('retombe sur la langue du commerce sans mémoire', async () => {
+    expect(await smsLangFor(client, '+32470111222')).toBe('fr');
+  });
+
+  it('retombe sur la langue du commerce si la lecture échoue', async () => {
+    h.callerMem.mockRejectedValueOnce(new Error('db down'));
+    expect(await smsLangFor(client, '+32470111222')).toBe('fr');
+  });
+
+  it('ignore une valeur inconnue', async () => {
+    h.callerMem.mockResolvedValueOnce({ language: 'de' });
+    expect(await smsLangFor(client, '+32470111222')).toBe('fr');
+  });
+
+  it('sans numéro, ne lit rien', async () => {
+    expect(await smsLangFor(client, null)).toBe('fr');
+    expect(h.callerMem).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,5 @@
-import { emailLocale } from '../utils/client-locale';
+import { emailLocale, asEmailLang, type EmailLang } from '../utils/client-locale';
+import { phoneForms } from '../utils/phone-forms';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { emailService } from './email.service';
@@ -8,6 +9,32 @@ import { businessTimezone, ymdOf, zonedInstant } from '../utils/zoned-time';
 import { env } from '../config/env';
 import { reminderDue, reminderSendAt } from './sms-automation/schedule';
 import { isOptedOut, settingsFor } from './sms-automation/settings';
+
+/**
+ * LA LANGUE DU SMS: celle de L'APPELANT quand on la connaît, sinon celle du
+ * commerce. `CallerMemory.language` est écrite en fin d'appel par le moteur
+ * vocal (la langue dans laquelle l'appel s'est réellement tenu): un client
+ * néerlandophone d'un commerce francophone reçoit son rappel en néerlandais.
+ * Lecture sur les écritures du numéro (`phoneForms`), et tout échec retombe
+ * sur la langue du commerce: un rappel qui part vaut mieux qu'un rappel bloqué
+ * par une lecture de préférence.
+ */
+export async function smsLangFor(
+  client: { id: string; agentLanguage?: string | null; country?: string | null },
+  phone: string | null | undefined,
+): Promise<EmailLang> {
+  const fallback = emailLocale(client);
+  if (!phone) return fallback;
+  try {
+    const mem = await prisma.callerMemory.findFirst({
+      where: { clientId: client.id, callerNumber: { in: phoneForms(phone) }, language: { not: null } },
+      select: { language: true },
+    });
+    return mem?.language ? asEmailLang(mem.language, fallback) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 /**
  * L'INSTANT réel d'un rendez-vous, ou null si l'heure est illisible.
@@ -209,7 +236,7 @@ export class BookingReminderService {
                 bookingTime: booking.bookingTime || null,
                 serviceType: booking.serviceType || null,
                 clientId: booking.client.id,
-                lang: emailLocale(booking.client),
+                lang: await smsLangFor(booking.client, booking.customerPhone),
                 askReply,
               });
             } catch (error) {
@@ -359,7 +386,7 @@ export class BookingReminderService {
               bookingTime: booking.bookingTime || null,
               serviceType: booking.serviceType || null,
               businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || null,
-              lang: emailLocale(booking.client),
+              lang: await smsLangFor(booking.client, booking.customerPhone),
               clientId: booking.client.id,
             });
             if (!sent) {
