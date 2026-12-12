@@ -12,7 +12,7 @@ export const billing = {
   'bill.st.failed': { fr: 'Échoué', nl: 'Mislukt', en: 'Failed' },
   'bill.st.refunded': { fr: 'Remboursé', nl: 'Terugbetaald', en: 'Refunded' },
   'bill.feat.minutes': { fr: '{n} minutes/mois incluses', nl: '{n} minuten/maand inbegrepen', en: '{n} minutes/month included' },
-  'bill.feat.receptionist': { fr: 'Réceptionniste IA 24/7', nl: 'AI-receptionist 24/7', en: 'AI receptionist 24/7' },
+  'bill.feat.receptionist': { fr: 'Réceptionniste IA 24/7, en français, néerlandais ou anglais', nl: 'AI-receptionist 24/7, in het Nederlands, Frans of Engels', en: 'AI receptionist 24/7, in French, Dutch or English' },
   'bill.feat.booking': { fr: 'Prise de RDV + agenda', nl: 'Afspraken maken + agenda', en: 'Appointment booking + calendar' },
   'bill.feat.analytics': { fr: 'Analytiques', nl: 'Analyses', en: 'Analytics' },
   'bill.feat.emailSupport': { fr: 'Support email', nl: 'Ondersteuning per e-mail', en: 'Email support' },

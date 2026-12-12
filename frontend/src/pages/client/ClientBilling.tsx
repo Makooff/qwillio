@@ -5,6 +5,7 @@ import { Check, AlertTriangle, Shield, Phone, FileText, Download, CreditCard } f
 import api from '../../services/api';
 import { formatDate } from '../../utils/format';
 import { annualTotalEur, annualMonthlyEquivalentEur } from '../../lib/pricing';
+import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR } from '../v2/pricing-plans';
 import Button from '../../components/ui/Button';
 import { ds, badgeStyle, type Tone } from '../../styles/design-system';
 import { t } from '../../styles/admin-theme';
@@ -61,9 +62,9 @@ const PLANS = [
   {
     id: 'solo',
     name: 'Solo',
-    monthly: 99,
-    minutes: 500,
-    overage: 0.29,
+    monthly: PLAN_MONTHLY_EUR.solo,
+    minutes: PLAN_MINUTES.solo,
+    overage: PLAN_OVERAGE_EUR.solo,
     popular: false,
     features: [
       'bill.feat.minutes',
@@ -77,9 +78,9 @@ const PLANS = [
   {
     id: 'starter',
     name: 'Starter',
-    monthly: 249,
-    minutes: 1400,
-    overage: 0.25,
+    monthly: PLAN_MONTHLY_EUR.starter,
+    minutes: PLAN_MINUTES.starter,
+    overage: PLAN_OVERAGE_EUR.starter,
     popular: false,
     features: [
       'bill.feat.minutes',
@@ -90,9 +91,9 @@ const PLANS = [
   {
     id: 'pro',
     name: 'Pro',
-    monthly: 599,
-    minutes: 3500,
-    overage: 0.22,
+    monthly: PLAN_MONTHLY_EUR.pro,
+    minutes: PLAN_MINUTES.pro,
+    overage: PLAN_OVERAGE_EUR.pro,
     popular: true,
     features: [
       'bill.feat.minutes',
@@ -106,9 +107,9 @@ const PLANS = [
   {
     id: 'enterprise',
     name: 'Enterprise',
-    monthly: 1290,
-    minutes: 8000,
-    overage: 0.20,
+    monthly: PLAN_MONTHLY_EUR.enterprise,
+    minutes: PLAN_MINUTES.enterprise,
+    overage: PLAN_OVERAGE_EUR.enterprise,
     popular: false,
     features: [
       'bill.feat.minutes',
