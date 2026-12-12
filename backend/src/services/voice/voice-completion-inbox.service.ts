@@ -1,3 +1,4 @@
+import { asCallerLanguage } from '../../utils/caller-languages';
 import { randomUUID } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../../config/database';
@@ -54,6 +55,8 @@ export interface VoiceCompletionPayload {
   twilioCallSid?: string;
   /** Usage réel de l'appel (contrat : docs/VOICE-CORE-CONTRACT.md). */
   usage?: VoiceCompletionUsage;
+  /** Langue dans laquelle l'appel s'est déroulé, détectée par le worker (fr | nl | en). */
+  callerLanguage?: 'fr' | 'nl' | 'en';
 }
 
 export interface VoiceCompletionUsage {
@@ -140,11 +143,15 @@ export function validateVoiceCompletionPayload(raw: unknown): VoiceCompletionPay
     }
   }
   const usage = normaliserUsage(p.usage);
-  const { usage: _usageBrut, ...reste } = p;
+  /* Optionnelle comme l'usage : une langue illisible est écartée, jamais
+     l'appel entier. */
+  const callerLanguage = asCallerLanguage(p.callerLanguage);
+  const { usage: _usageBrut, callerLanguage: _langueBrute, ...reste } = p;
   return {
     ...reste,
     ...(latency === undefined ? {} : { latency }),
     ...(usage === undefined ? {} : { usage }),
+    ...(callerLanguage ? { callerLanguage } : {}),
   } as unknown as VoiceCompletionPayload;
 }
 

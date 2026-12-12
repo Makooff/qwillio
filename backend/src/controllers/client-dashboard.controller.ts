@@ -1,6 +1,7 @@
 import { parseHumanFirst } from '../utils/human-first';
 import { Request, Response } from 'express';
 import { clientLocale, asEmailLang } from '../utils/client-locale';
+import { parseCallerLanguages } from '../utils/caller-languages';
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -782,6 +783,19 @@ export class ClientDashboardController {
          `null` sur une clé la retire explicitement, ce qui laisse un moyen de
          nettoyer sans avoir à tout renvoyer. */
       if (body.vapiConfig !== undefined) {
+        /* Les langues de l'appelant: une liste fermée et un booléen. Une
+           valeur inconnue est REFUSÉE ici plutôt que retombée en silence sur
+           la langue du client, sinon l'écran dirait « enregistré » pour un
+           réglage que l'appel ignorerait. `null` reste le retrait de clé. */
+        const cfgIn = body.vapiConfig && typeof body.vapiConfig === 'object' ? body.vapiConfig : {};
+        if (cfgIn.callerLanguages !== undefined && cfgIn.callerLanguages !== null
+          && !parseCallerLanguages(cfgIn.callerLanguages)) {
+          return res.status(400).json({ error: 'callerLanguages must be a list of fr, nl, en' });
+        }
+        if (cfgIn.autoLanguage !== undefined && cfgIn.autoLanguage !== null
+          && typeof cfgIn.autoLanguage !== 'boolean') {
+          return res.status(400).json({ error: 'autoLanguage must be a boolean' });
+        }
         const current = await prisma.client.findUnique({
           where: { id: req.clientId },
           select: { vapiConfig: true },

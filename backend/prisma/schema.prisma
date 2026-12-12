@@ -2226,6 +2226,8 @@ model CallerMemory {
   lastOutcome    String?   @map("last_outcome") @db.VarChar(100)
   /// Caller asked never to be called back / flagged abusive.
   isBlocked      Boolean   @default(false) @map("is_blocked")
+  /// Language the caller last spoke on a call (fr | nl | en), detected by voice-core.
+  language       String?   @db.VarChar(5)
   createdAt      DateTime  @default(now()) @map("created_at")
   updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at")
   client         Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)

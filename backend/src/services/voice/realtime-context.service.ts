@@ -1,6 +1,7 @@
 import { parseWeekHours, describeHours, DEFAULT_WEEK_HOURS, type WeekHours } from '../../utils/opening-hours';
 import { prisma } from '../../config/database';
 import { clientLocale } from '../../utils/client-locale';
+import { callerLanguageSettings } from '../../utils/caller-languages';
 import { businessTimezone } from '../../utils/zoned-time';
 import { knowledgeFieldsBlock } from '../../config/knowledge-presets';
 import { namesMatch } from '../../utils/name-match';
@@ -215,6 +216,15 @@ export interface ClientVoiceProfile {
    * au client; la légalité n'est plus une option.
    */
   recordCalls: boolean;
+  /**
+   * Les langues que l'agent parle à l'appelant et la bascule automatique
+   * (`utils/caller-languages.ts`). Optionnels : un profil construit ailleurs
+   * (évals, démo) retombe sur la seule `language`, sans bascule.
+   */
+  callerLanguages?: Array<'fr' | 'en' | 'nl'>;
+  autoLanguage?: boolean;
+  /** Phrases d'ouverture propres au client, par langue (`vapiConfig.languageOpeners`). */
+  languageOpeners?: Record<string, string> | null;
 }
 
 /**
@@ -376,6 +386,7 @@ class RealtimeContextService {
        client belge ne pouvait jamais passer son agent en anglais depuis ses
        paramètres: l'écran disait enregistré, l'appel restait en français. */
     const language: 'fr' | 'en' | 'nl' = clientLocale(client);
+    const langues = callerLanguageSettings(client);
 
     /* DEUX écritures, UNE lecture — et elles ne se rencontraient pas.
 
@@ -461,6 +472,11 @@ class RealtimeContextService {
         readFaqBlock(vapiConfig.faq, vapiConfig.faqEntries),
       ].filter(Boolean).join('\n\n'),
       recordCalls: vapiConfig.disableRecordingNotice !== true && vapiConfig.recordCalls !== false,
+      callerLanguages: langues.languages,
+      autoLanguage: langues.auto,
+      languageOpeners: vapiConfig.languageOpeners && typeof vapiConfig.languageOpeners === 'object'
+        ? vapiConfig.languageOpeners as Record<string, string>
+        : null,
     };
 
     await this.set(key, profile, PROFILE_TTL_MS);
