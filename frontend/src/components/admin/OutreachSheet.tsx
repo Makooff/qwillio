@@ -52,6 +52,14 @@ interface Props {
   channel: OutreachChannel;
   onSent: (info: { prospectId: string | null; channel: OutreachChannel; to: string }) => void;
   onError: (message: string) => void;
+  /** Un brouillon déjà rédigé (par l'assistant) : modèle, champs et destinataire. */
+  preset?: OutreachPreset | null;
+}
+
+export interface OutreachPreset {
+  templateId: string;
+  vars: Record<string, string>;
+  to?: string | null;
 }
 
 const SENDER_KEY = 'qwillio.outreach.sender';
@@ -71,7 +79,7 @@ function saveFromChoice(value: string) {
 const EMPTY_SENDER: Sender = { prenom: 'Mathieu', nom: 'Polle', telephone: '', lienVideo: '' };
 
 /** Le stockage du navigateur peut manquer (fenêtre privée) : l'écran doit marcher sans. */
-function loadSender(): Sender {
+export function loadSender(): Sender {
   try {
     const raw = window.localStorage.getItem(SENDER_KEY);
     return raw ? { ...EMPTY_SENDER, ...JSON.parse(raw) } : EMPTY_SENDER;
@@ -110,7 +118,7 @@ function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNo
   return <label htmlFor={htmlFor} className={labelCls} style={{ color: pro.textSec }}>{children}</label>;
 }
 
-export default function OutreachSheet({ open, onClose, target, channel: initialChannel, onSent, onError }: Props) {
+export default function OutreachSheet({ open, onClose, target, channel: initialChannel, onSent, onError, preset = null }: Props) {
   const [templates, setTemplates] = useState<Template[]>([]);
   const [smsMissing, setSmsMissing] = useState<string[]>([]);
   const [addresses, setAddresses] = useState<SenderAddress[]>([]);
@@ -150,14 +158,15 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
     if (!open) return;
     const saved = loadSender();
     setChannel(initialChannel);
-    setTo(initialChannel === 'email' ? target?.email ?? '' : target?.phone ?? '');
-    setVars(target?.city ? { commune: target.city } : {});
+    setTo(preset?.to ?? (initialChannel === 'email' ? target?.email ?? '' : target?.phone ?? ''));
+    setVars(preset ? { ...preset.vars } : target?.city ? { commune: target.city } : {});
+    if (preset) setTemplateId(preset.templateId);
     setAccord(false);
     setPreview(null);
     setSender(saved);
     setFromChoice(loadFromChoice());
     setSenderOpen(!saved.prenom);
-  }, [open, target, initialChannel]);
+  }, [open, target, initialChannel, preset]);
 
   const available = useMemo(() => templates.filter(t => t.channel === channel), [templates, channel]);
   const template = available.find(t => t.id === templateId) ?? available[0];
