@@ -31,6 +31,12 @@ interface BillingOverview {
   /** Vrai quand Stripe n'a pas répondu. À ne pas confondre avec « pas de
       carte »: l'un appelle une action du client, l'autre non. */
   paymentMethodUnavailable?: boolean;
+  /** Essai ouvert sans carte (TRIAL_NO_CARD): aucun abonnement Stripe. */
+  noCardTrial?: boolean;
+  trialMinutesUsed?: number;
+  trialMinutesLimit?: number;
+  /** Installation par nos soins: proposée seulement quand un prix est fixé. */
+  setupService?: { offered: boolean; priceEur: number; purchased: boolean };
 }
 
 /* « visa » devient « Visa », « amex » devient « American Express ». Stripe rend
@@ -249,6 +255,20 @@ export default function ClientBilling() {
      un aller-retour réseau, donc hors du geste de l'utilisateur, et le bloqueur
      de fenêtres ne fait pas la différence avec une publicité. */
 
+  const [buyingSetup, setBuyingSetup] = useState(false);
+  const buySetupService = async () => {
+    setBuyingSetup(true);
+    setLoadError(null);
+    try {
+      const { data } = await api.post('/my-dashboard/setup-service/checkout');
+      if (data?.checkoutUrl) window.location.href = data.checkoutUrl;
+    } catch {
+      setLoadError(tr('bill.setupError'));
+    } finally {
+      setBuyingSetup(false);
+    }
+  };
+
   const openBillingPortal = async () => {
     setOpeningPortal(true);
     setLoadError(null);
@@ -404,8 +424,56 @@ export default function ClientBilling() {
                 {tr('bill.trialEnds', { date: formatDate(overview.trialEndsAt, locale) })}
               </p>
             )}
+            {overview.noCardTrial && (
+              <>
+                <p className="text-xs mt-1 tabular-nums" style={{ color: t.textSec }}>
+                  {overview.trialEndsAt &&
+                    tr('bill.trialDaysLeft', {
+                      n: String(Math.max(0, Math.ceil((new Date(overview.trialEndsAt).getTime() - Date.now()) / 86_400_000))),
+                    })}
+                  {overview.trialMinutesLimit != null &&
+                    ` ${tr('bill.trialMinutesLeft', {
+                      used: String(overview.trialMinutesUsed ?? 0),
+                      limit: String(overview.trialMinutesLimit),
+                    })}`}
+                </p>
+                <p className="text-xs mt-1" style={{ color: t.textSec }}>{tr('bill.trialNoCardHint')}</p>
+                <button
+                  type="button"
+                  onClick={() => handleUpgrade(overview.plan)}
+                  disabled={upgrading !== null}
+                  className="mt-3 inline-flex items-center rounded-lg px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
+                  style={{ background: t.brand, color: '#fff' }}
+                >
+                  {upgrading === overview.plan ? tr('bill.opening') : tr('bill.addPayment')}
+                </button>
+              </>
+            )}
           </div>
         </motion.div>
+      )}
+
+      {overview.setupService?.offered && !overview.setupService.purchased && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-4" style={{ background: t.panel, borderColor: t.border }}>
+          <div className="min-w-0">
+            <p className="text-sm font-medium" style={{ color: t.text }}>{tr('bill.setupTitle')}</p>
+            <p className="text-xs mt-0.5" style={{ color: t.textSec }}>
+              {tr('bill.setupBody', { price: String(overview.setupService.priceEur) })}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={buySetupService}
+            disabled={buyingSetup}
+            className="rounded-lg border px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
+            style={{ borderColor: t.accentBrd, color: t.text }}
+          >
+            {buyingSetup ? tr('bill.opening') : tr('bill.setupCta')}
+          </button>
+        </div>
+      )}
+      {overview.setupService?.purchased && (
+        <p className="text-xs" style={{ color: t.textSec }}>{tr('bill.setupPurchased')}</p>
       )}
 
       {/* Current plan card */}

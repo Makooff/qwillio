@@ -84,4 +84,13 @@ export const billing = {
   'bill.typePh': { fr: 'Tapez {word}', nl: 'Typ {word}', en: 'Type {word}' },
   'bill.back': { fr: 'Annuler', nl: 'Annuleren', en: 'Cancel' },
   'bill.confirm': { fr: 'Confirmer', nl: 'Bevestigen', en: 'Confirm' },
+  'bill.trialDaysLeft': { fr: '{n} jours restants.', nl: 'Nog {n} dagen.', en: '{n} days left.' },
+  'bill.trialMinutesLeft': { fr: '{used} / {limit} minutes d’appel utilisées.', nl: '{used} / {limit} belminuten gebruikt.', en: '{used} / {limit} call minutes used.' },
+  'bill.trialNoCardHint': { fr: 'Ajoutez un moyen de paiement pour que votre ligne continue de répondre après l’essai. Rien n’est prélevé avant la fin de l’essai.', nl: 'Voeg een betaalmiddel toe zodat uw lijn na de proefperiode blijft antwoorden. Er wordt niets afgeschreven voor het einde van de proefperiode.', en: 'Add a payment method so your line keeps answering after the trial. Nothing is charged before the trial ends.' },
+  'bill.addPayment': { fr: 'Ajouter un moyen de paiement', nl: 'Betaalmiddel toevoegen', en: 'Add a payment method' },
+  'bill.setupTitle': { fr: 'Installation par nos soins', nl: 'Installatie door ons team', en: 'Done-for-you setup' },
+  'bill.setupBody': { fr: 'Notre équipe configure votre réceptionniste avec vous. Paiement unique de {price} €.', nl: 'Ons team stelt uw receptionist samen met u in. Eenmalige betaling van € {price}.', en: 'Our team sets up your receptionist with you. One-time payment of €{price}.' },
+  'bill.setupCta': { fr: 'Commander l’installation', nl: 'Installatie bestellen', en: 'Order setup' },
+  'bill.setupPurchased': { fr: 'Installation par nos soins commandée : notre équipe vous contacte.', nl: 'Installatie door ons team besteld: we nemen contact met u op.', en: 'Done-for-you setup ordered: our team will contact you.' },
+  'bill.setupError': { fr: 'La commande de l’installation n’a pas pu s’ouvrir. Réessayez.', nl: 'De bestelling van de installatie kon niet worden geopend. Probeer opnieuw.', en: 'The setup order could not be opened. Try again.' },
 } satisfies PortalDict;

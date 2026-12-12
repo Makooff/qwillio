@@ -27,7 +27,7 @@ export const HUMAN_PART_TIME_MONTHLY = 2300;
    rendait impossible de les vérifier sans monter la page, donc GSAP et un DOM.
    Ré-exportés parce que la page Partenaires les lit depuis ce module. */
 export { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute } from './pricing-plans';
-import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute, formatMinutes } from './pricing-plans';
+import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, SETUP_SERVICE_PRICE_EUR, effectivePerMinute, formatMinutes } from './pricing-plans';
 
 const minFr = (n: number) => formatMinutes(n, 'fr');
 const minEn = (n: number) => formatMinutes(n, 'en');
@@ -593,6 +593,17 @@ export default function Pricing() {
           </div>
 
           <p className="text-xs text-q2-body mt-8">· {trialLine}</p>
+          {/* Installation par nos soins: absente tant qu'aucun prix n'est fixé. */}
+          {SETUP_SERVICE_PRICE_EUR > 0 && (
+            <p className="text-xs text-q2-body mt-2">
+              ·{' '}
+              {tr(
+                `Option : installation par nos soins, paiement unique de ${SETUP_SERVICE_PRICE_EUR} €. Notre équipe configure votre réceptionniste avec vous (horaires, services, transfert).`,
+                `Option: done-for-you setup, one-time payment of €${SETUP_SERVICE_PRICE_EUR}. Our team sets up your receptionist with you (hours, services, transfer).`,
+                `Optie: installatie door ons team, eenmalige betaling van € ${SETUP_SERVICE_PRICE_EUR}. Ons team stelt uw receptionist samen met u in (openingsuren, diensten, doorschakeling).`,
+              )}
+            </p>
+          )}
         </Container>
       </Section>
 

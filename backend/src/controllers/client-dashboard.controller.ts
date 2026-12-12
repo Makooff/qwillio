@@ -2914,7 +2914,12 @@ export class ClientDashboardController {
       const currentPeriod = (client.vapiConfig as any)?.billingPeriod === 'annual' ? 'annual' : 'monthly';
       const samePlan = client.planType === planType;
       const samePeriod = !requestedPeriod || requestedPeriod === currentPeriod;
-      if (samePlan && samePeriod) return res.status(400).json({ error: 'Already on this plan' });
+      /* Un essai sans carte n'a AUCUN abonnement: rester sur son forfait, c'est
+         justement ajouter le moyen de paiement. Le refus ne vaut que s'il y a
+         déjà un abonnement à ne pas doubler. */
+      if (samePlan && samePeriod && client.stripeSubscriptionId) {
+        return res.status(400).json({ error: 'Already on this plan' });
+      }
 
       const { stripeService } = await import('../services/stripe.service');
       const checkoutUrl = await stripeService.createUpgradeCheckout(client, planType, requestedPeriod);
