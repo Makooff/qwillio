@@ -108,3 +108,11 @@ export const SECURITY_TXT_EXPIRES = '2027-12-01T00:00:00.000Z';
  * aux tribunaux de l'arrondissement du siège de Qwillio, sans le nommer.
  */
 export const COURT_DISTRICT: string | null = null;
+
+/**
+ * Les prix affichés s'entendent-ils hors TVA ? Le code ne le dit pas: la TVA
+ * n'est calculée par Stripe que si `STRIPE_TAX_ENABLED` vaut vrai sur Render.
+ * TODO(owner): `true` si les prix sont hors TVA (usuel en B2B), `false` s'ils
+ * sont TVA comprise. Tant que `null`, les conditions renvoient à la facture.
+ */
+export const PRICES_EXCLUDE_VAT: boolean | null = null;
