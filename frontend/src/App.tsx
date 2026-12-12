@@ -45,6 +45,8 @@ const ClientAccount = lazy(() => import('./pages/client/ClientAccount'));
 const ClientSecurity = lazy(() => import('./pages/client/ClientSecurity'));
 const ClientTeam = lazy(() => import('./pages/client/ClientTeam'));
 const ClientSites = lazy(() => import('./pages/client/ClientSites'));
+const ClientNotifications = lazy(() => import('./pages/client/ClientNotifications'));
+const ClientClosures = lazy(() => import('./pages/client/ClientClosures'));
 const AcceptInvitation = lazy(() => import('./pages/v2/auth/AcceptInvitation'));
 const ClientSetupForwarding = lazy(() => import('./pages/client/ClientSetupForwarding'));
 const ClientSetupGuide = lazy(() => import('./pages/client/ClientSetupGuide'));
@@ -499,6 +501,8 @@ export default function App() {
           <Route path="security" element={<Suspense fallback={<Spinner />}><ClientSecurity /></Suspense>} />
           <Route path="team" element={<Suspense fallback={<Spinner />}><ClientTeam /></Suspense>} />
           <Route path="sites" element={<Suspense fallback={<Spinner />}><ClientSites /></Suspense>} />
+          <Route path="notifications" element={<Suspense fallback={<Spinner />}><ClientNotifications /></Suspense>} />
+          <Route path="closures" element={<Suspense fallback={<Spinner />}><ClientClosures /></Suspense>} />
           <Route path="setup/call-forwarding" element={<Suspense fallback={<Spinner />}><ClientSetupForwarding /></Suspense>} />
           <Route path="setup/customize"       element={<Suspense fallback={<Spinner />}><ClientSetupCustomize /></Suspense>} />
           {/* Le parcours guidé : ce qui manque au métier, une question à la fois (13/09/2026). */}

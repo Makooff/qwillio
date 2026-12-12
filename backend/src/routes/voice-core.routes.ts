@@ -54,6 +54,7 @@ import { overlayLocation, closedReason, loadLocation, locationIdForLine } from '
 const router = Router();
 import {persistCompletedVoiceMetadata} from '../services/voice/voice-core-metadata';
 import { signRuntimeScope } from '../services/voice/learning-runtime-scope';
+import { parseClosureRules, closureOn, upcomingClosures, todayIn } from '../utils/closures';
 router.use(voiceCoreAuth);
 /* Vérifiée si présente, exigée avec VOICE_CORE_REQUIRE_SIGNATURE=true. */
 router.use(voiceCoreSignature);
@@ -233,6 +234,21 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
          `businessTimezone`. Un agent qui calcule « demain » dans un autre
          fuseau se trompe de jour une nuit sur deux. */
       timezone: (site ? site.timezone : profil.timezone) || null,
+      /* FERMETURES EXCEPTIONNELLES ET CONGÉS (additif). Le pont refuse de
+         toute façon une réservation sur un jour fermé (POST /bookings): ces
+         champs servent à ce que l'agent le DISE au lieu de proposer un
+         créneau qu'on lui refusera. `closedToday` est recalculé à chaque
+         décroché, comme `humanFirstNow`. */
+      ...(() => {
+        const regles = profil.closures ?? { closures: [], vacation: null };
+        const aujourdHui = todayIn((site ? site.timezone : profil.timezone) || 'Europe/Brussels');
+        const ferme = closureOn(regles, aujourdHui);
+        return {
+          closures: upcomingClosures(regles, aujourdHui),
+          vacation: regles.vacation?.enabled ? regles.vacation : null,
+          closedToday: ferme ? { message: ferme.message ?? null, until: ferme.to } : null,
+        };
+      })(),
       services: profil.services || [],
       bookingEnabled: profil.bookingEnabled !== false,
       lines: [...new Set(lignes)],
@@ -784,7 +800,20 @@ router.post('/calls', voiceCoreIdempotency, async (req, res) => {
    créneau.
    ══════════════════════════════════════════════════════════════════════════ */
 
+/** La fermeture qui couvre ce jour pour ce client, ou `null`. Une lecture
+    ratée n'empêche pas de réserver: les horaires restent le garde-fou. */
+async function fermetureDuJour(clientId: string, ymd: string) {
+  try {
+    const c = await prisma.client.findUnique({ where: { id: clientId }, select: { vapiConfig: true } });
+    return closureOn(parseClosureRules(c?.vapiConfig), ymd);
+  } catch (err) {
+    logger.warn(`[VoiceCore] fermetures illisibles pour ${clientId}: ${(err as Error).message}`);
+    return null;
+  }
+}
+
 /** `YYYY-MM-DD` → l'instant que la plateforme stocke pour ce jour-là. */
+
 function jourEnDate(ymd: unknown): Date | null {
   if (typeof ymd !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymd.trim())) return null;
   const d = new Date(`${ymd.trim()}T12:00:00Z`);
@@ -873,6 +902,14 @@ router.get('/bookings/day', async (req, res) => {
        (Google/Outlook), fusionnées dans son fuseau — une base seule
        proposerait un créneau déjà pris, et l'index unique le refuserait à
        l'appelant en ligne. */
+    /* Un jour de fermeture exceptionnelle n'a AUCUN créneau libre: toute la
+       grille est rendue prise, et `closed` dit pourquoi (champ additif). */
+    const ferme = await fermetureDuJour(clientId, dateEnJour(jour));
+    if (ferme) {
+      const toutes: string[] = [];
+      for (let m = 0; m < 1440; m += 30) toutes.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+      return res.json({ slots: toutes, closed: { message: ferme.message ?? null, until: ferme.to } });
+    }
     const slots = await workerCalendarService.takenSlots(clientId, dateEnJour(jour));
     return res.json({ slots });
   } catch (error) {
@@ -959,6 +996,15 @@ router.post('/bookings', voiceCoreIdempotency, async (req, res) => {
   const demandes = typeof notes === 'string' && notes.trim()
     ? notes.trim().slice(0, 500)
     : null;
+
+  /* AUCUN rendez-vous sur un jour fermé (congés, fermeture exceptionnelle),
+     quoi qu'ait compris le moteur: c'est la dernière frontière avant la base. */
+  try {
+    const ferme = await fermetureDuJour(String(clientId), dateEnJour(jour));
+    if (ferme) return res.status(409).json({ error: 'closed_day', message: ferme.message ?? null, until: ferme.to });
+  } catch (error) {
+    logger.warn(`[voice-core] fermetures illisibles: ${(error as Error).message}`);
+  }
 
   /* LE SITE DU RENDEZ-VOUS (Enterprise). Le moteur a reçu les horaires du
      site au décroché et décide déjà avec eux; ce contrôle est la dernière
@@ -1058,6 +1104,13 @@ router.patch('/bookings/:id', voiceCoreIdempotency, async (req, res) => {
   if (!clientId || !jour || !heure) return res.status(400).json({ error: 'missing_booking_fields' });
 
   try {
+    const ferme = await fermetureDuJour(String(clientId), dateEnJour(jour));
+    if (ferme) return res.status(409).json({ error: 'closed_day', message: ferme.message ?? null, until: ferme.to });
+  } catch (error) {
+    logger.warn(`[voice-core] fermetures illisibles: ${(error as Error).message}`);
+  }
+
+  try {
     /* L'ANCIEN ÉVÉNEMENT PART D'ABORD, comme `moveCalendarEvent` du chemin
        Vapi : recréer sans effacer laissait l'ancien créneau occupé dans
        l'agenda du gérant — le doublon que ce garde-fou existe pour fermer.
@@ -1121,6 +1174,10 @@ router.post('/bookings/:id/cancel', voiceCoreIdempotency, async (req, res) => {
        et un rejeu sur une ligne déjà annulée rend ok sans rien réécrire. */
     const outcome = await annulerReservation(String(clientId), String(req.params.id));
     if (!outcome.ok) return res.status(404).json({ error: 'unknown_booking' });
+    if (!outcome.alreadyCancelled) {
+      const { notifyCallerCancellation } = await import('../services/notification-center.service');
+      void notifyCallerCancellation(String(clientId), outcome);
+    }
     return res.json({ ok: true, ...(outcome.calendarSync ? { calendarSync: outcome.calendarSync } : {}), ...(outcome.calendarSync === 'retained' ? { retryable: true, warning: 'calendar_sync_pending' } : {}) });
   } catch (error) {
     logger.error('[voice-core] annulation refusée:', error);

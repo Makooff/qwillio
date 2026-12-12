@@ -11,6 +11,7 @@ import { superagentAllowed } from '../../config/plan-features';
 import type { CustomVoice } from '../../config/voice-characters';
 import { phoneForms } from '../../utils/phone-forms';
 import { callerMemoryView } from './caller-memory-policy';
+import { parseClosureRules, type ClosureRules } from '../../utils/closures';
 
 /**
  * The client's own voice as stored in `vapiConfig.customVoice` — cloned from
@@ -141,6 +142,8 @@ export interface ClientVoiceProfile {
   openingHours: string | null;
   /** Les horaires du portail, jour par jour: l'agenda et la réservation les lisent. */
   weekHours: WeekHours | null;
+  /** Fermetures exceptionnelles et congés (`utils/closures.ts`). Absent = aucune. */
+  closures?: ClosureRules | null;
   bookingEnabled: boolean;
   calendarConnected: boolean;
   planType: string;
@@ -427,6 +430,7 @@ class RealtimeContextService {
         ? onboarding.openingHours
         : describeHours(weekHours, language),
       weekHours,
+      closures: parseClosureRules(vapiConfig),
       bookingEnabled: onboarding.bookingEnabled !== false,
       calendarConnected: Boolean(client.googleCalendarRefreshToken),
       planType: client.planType,
