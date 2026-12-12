@@ -41,14 +41,14 @@ export interface PortalNavEntry {
 export const PORTAL_NAV: PortalNavEntry[] = [
   { path: '/dashboard', icon: LayoutDashboard, label: 'nav.overview', tabLabel: 'nav.home', group: 'main', exact: true, tab: 1, shortcut: 'h' },
   { path: '/dashboard/calls', icon: Phone, label: 'nav.calls', group: 'main', tab: 2, shortcut: 'c' },
-  { path: '/dashboard/leads', icon: Users, label: 'nav.leads', title: 'nav.leadsTitle', group: 'main', tab: 4, shortcut: 'l' },
+  { path: '/dashboard/leads', icon: Users, label: 'nav.leads', title: 'nav.leadsTitle', group: 'main', shortcut: 'l' },
   /* Les rendez-vous: ce que le client vient le plus CONSULTER depuis son
      téléphone (l'agenda du lendemain), d'où l'onglet. */
   { path: '/dashboard/bookings', icon: Calendar, label: 'nav.bookings', group: 'main', tab: 3, shortcut: 'b' },
   { path: '/dashboard/analytics', icon: BarChart3, label: 'nav.analytics', group: 'main', capability: 'advancedAnalytics', shortcut: 'a' },
-  /* La seule entrée où l'on va pour AGIR sur l'agent: en tête de la feuille
-     « Plus » sur téléphone. */
-  { path: '/dashboard/receptionist', icon: Bot, label: 'nav.receptionist', group: 'main', shortcut: 'r' },
+  /* La seule entrée où l'on va pour AGIR sur l'agent, d'où l'onglet
+     (demande utilisateur, 7275d33): les leads passent dans la feuille « Plus ». */
+  { path: '/dashboard/receptionist', icon: Bot, label: 'nav.receptionist', tabLabel: 'nav.ai', group: 'main', tab: 4, shortcut: 'r' },
   { path: '/dashboard/crm/deals', icon: Target, label: 'nav.pipeline', group: 'main', capability: 'crm', shortcut: 'p' },
   { path: '/dashboard/crm/activities', icon: Activity, label: 'nav.activity', group: 'main', capability: 'crm' },
   { path: '/dashboard/account', icon: UserCircle, label: 'nav.account', group: 'settings', shortcut: 's' },

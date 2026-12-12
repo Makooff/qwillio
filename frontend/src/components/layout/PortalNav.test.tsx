@@ -24,9 +24,9 @@ function Where() {
 describe('PORTAL_NAV, le tableau unique', () => {
   it('donne quatre onglets ordonnés, le reste va dans « Plus »', () => {
     const all = visibleFor('pro', () => true);
-    expect(tabEntries(all).map(e => e.path)).toEqual(['/dashboard', '/dashboard/calls', '/dashboard/bookings', '/dashboard/leads']);
+    expect(tabEntries(all).map(e => e.path)).toEqual(['/dashboard', '/dashboard/calls', '/dashboard/bookings', '/dashboard/receptionist']);
     const more = moreEntries(all);
-    expect(more.main.map(e => e.path)).toContain('/dashboard/receptionist');
+    expect(more.main.map(e => e.path)).toContain('/dashboard/leads');
     expect(more.settings.map(e => e.path)).toContain('/dashboard/account');
     expect(more.main.length + more.settings.length + 4).toBe(PORTAL_NAV.length);
   });
