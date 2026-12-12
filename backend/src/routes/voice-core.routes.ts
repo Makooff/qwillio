@@ -157,7 +157,12 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
     // Scope comes from the authoritative client row selected by the called line
     // (the lookup above). It is NOT copied from line instructions, a caller
     // marker or profile fallback.
-    const learningClient = client;
+    /* Le périmètre signé ne porte QUE ses quatre champs: la même lecture sert
+       aussi l'état de facturation, qui n'a rien à faire dans une assertion. */
+    const learningClient = {
+      id: client.id, businessType: client.businessType,
+      country: client.country, agentLanguage: client.agentLanguage,
+    };
 
     /* LA VOIX CHOISIE PAR LE CLIENT, pour le TTS de voice-core.
        Un clone enregistré vit chez ElevenLabs (consentement exigé à la

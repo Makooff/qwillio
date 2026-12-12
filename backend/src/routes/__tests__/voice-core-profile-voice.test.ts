@@ -128,7 +128,9 @@ describe('profil voice-core : la voix du client', () => {
        pendant que l'appelant attend la sonnerie. */
     expect(db.client.findFirst).toHaveBeenCalledTimes(1);
     expect(db.client.findFirst.mock.calls[0][0].select).toEqual(
-      { id: true, businessType: true, country: true, agentLanguage: true });
+      { id: true, businessType: true, country: true, agentLanguage: true,
+        isTrial: true, stripeSubscriptionId: true, vapiConfig: true,
+        subscriptionStatus: true, trialEndDate: true, trialStartDate: true, planType: true });
     expect(vi.mocked(signRuntimeScope).mock.calls[0][0]).toEqual(
       { id: CLIENT_ID, businessType: 'restaurant', country: 'BE', agentLanguage: 'fr' });
   });
