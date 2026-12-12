@@ -7,11 +7,19 @@ const h = vi.hoisted(() => ({
   sendSms: vi.fn(),
   sendReschedule: vi.fn(),
   sendNoShowSms: vi.fn(),
+  settings: vi.fn(),
+  optOut: vi.fn(),
+  env: { SMS_REMINDER_REPLIES: false } as Record<string, unknown>,
 }));
 
 vi.mock('../../config/database', () => ({
-  prisma: { clientBooking: { findMany: h.findMany, updateMany: h.updateMany, update: vi.fn() } },
+  prisma: {
+    clientBooking: { findMany: h.findMany, updateMany: h.updateMany, update: vi.fn() },
+    smsAutomationSettings: { findMany: h.settings },
+    smsOptOut: { findUnique: h.optOut },
+  },
 }));
+vi.mock('../../config/env', () => ({ env: h.env }));
 vi.mock('../../config/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
@@ -36,6 +44,7 @@ const booking = (over: Record<string, unknown> = {}) => ({
   customerName: 'Jean Dupont', customerEmail: 'jean@x.be', customerPhone: '+32470111222',
   serviceType: 'vidange', specialRequests: null,
   reminderSent: false, smsReminderSent: false,
+  createdAt: new Date('2026-06-20T09:00:00Z'),
   client, ...over,
 });
 
@@ -46,6 +55,9 @@ beforeEach(() => {
   h.sendSms.mockResolvedValue(true);
   h.sendReschedule.mockResolvedValue(undefined);
   h.sendNoShowSms.mockResolvedValue(true);
+  h.settings.mockResolvedValue([]);
+  h.optOut.mockResolvedValue(null);
+  h.env.SMS_REMINDER_REPLIES = false;
 });
 
 /**
@@ -191,7 +203,7 @@ describe('processBookingReminders — ce que la base est priée de filtrer', () 
     await bookingReminderService.processBookingReminders(now);
     const { gte, lte } = h.findMany.mock.calls[0][0].where.bookingDate;
     expect(now.getTime() - gte.getTime()).toBe(36 * 3600e3);
-    expect(lte.getTime() - now.getTime()).toBe(36 * 3600e3);
+    expect(lte.getTime() - now.getTime()).toBe(60 * 3600e3);
   });
 });
 
@@ -399,5 +411,60 @@ describe('processNoShowFollowUps — repli SMS quand il n’y a pas de courriel'
     const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T14:00:00Z'));
     expect(done).toBe(0);
     expect(h.sendNoShowSms).not.toHaveBeenCalled();
+  });
+});
+
+describe('processBookingReminders — la veille, à l\u2019heure du commerce', () => {
+  it('attend 18 h la veille (défaut), heure de Bruxelles', async () => {
+    h.findMany.mockResolvedValue([booking()]);
+    // 01/07 17:59 à Bruxelles = 15:59 UTC: pas encore.
+    expect(await bookingReminderService.processBookingReminders(new Date('2026-07-01T15:59:00Z'))).toBe(0);
+    expect(await bookingReminderService.processBookingReminders(new Date('2026-07-01T16:00:00Z'))).toBe(1);
+  });
+
+  it('suit l\u2019heure réglée par le commerce', async () => {
+    h.settings.mockResolvedValue([{ clientId: 'c1', remindersEnabled: true, reminderHour: 10, reviewsEnabled: false, reviewUrl: null, reviewCooldownDays: 90 }]);
+    h.findMany.mockResolvedValue([booking()]);
+    // 10 h à Bruxelles le 01/07 = 08:00 UTC.
+    expect(await bookingReminderService.processBookingReminders(new Date('2026-07-01T07:30:00Z'))).toBe(0);
+    expect(await bookingReminderService.processBookingReminders(new Date('2026-07-01T08:30:00Z'))).toBe(1);
+  });
+
+  it('n\u2019envoie rien quand le commerce a coupé les rappels', async () => {
+    h.settings.mockResolvedValue([{ clientId: 'c1', remindersEnabled: false, reminderHour: 18, reviewsEnabled: false, reviewUrl: null, reviewCooldownDays: 90 }]);
+    h.findMany.mockResolvedValue([booking()]);
+    expect(await bookingReminderService.processBookingReminders(new Date('2026-07-01T16:30:00Z'))).toBe(0);
+    expect(h.sendSms).not.toHaveBeenCalled();
+  });
+
+  it('ne rappelle pas un rendez-vous pris après l\u2019heure du rappel: la confirmation suffit', async () => {
+    h.findMany.mockResolvedValue([booking({ createdAt: new Date('2026-07-01T19:00:00Z') })]);
+    expect(await bookingReminderService.processBookingReminders(new Date('2026-07-01T19:30:00Z'))).toBe(0);
+  });
+
+  it('respecte STOP: aucun SMS, la ligne est marquée pour ne pas être relue', async () => {
+    h.optOut.mockResolvedValue({ id: 'o1' });
+    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
+    await bookingReminderService.processBookingReminders(new Date('2026-07-01T16:30:00Z'));
+    expect(h.sendSms).not.toHaveBeenCalled();
+    expect(h.updateMany.mock.calls[0][0].data).toEqual({ smsReminderSent: true });
+  });
+
+  it('demande 1/2 et date l\u2019envoi seulement quand les réponses nous arrivent', async () => {
+    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
+    await bookingReminderService.processBookingReminders(new Date('2026-07-01T16:30:00Z'));
+    expect(h.sendSms.mock.calls[0][0].askReply).toBe(false);
+    expect(h.updateMany.mock.calls[0][0].data.reminderSmsSentAt).toBeUndefined();
+
+    vi.clearAllMocks();
+    h.updateMany.mockResolvedValue({ count: 1 });
+    h.sendSms.mockResolvedValue(true);
+    h.settings.mockResolvedValue([]);
+    h.optOut.mockResolvedValue(null);
+    h.env.SMS_REMINDER_REPLIES = true;
+    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
+    await bookingReminderService.processBookingReminders(new Date('2026-07-01T16:30:00Z'));
+    expect(h.sendSms.mock.calls[0][0].askReply).toBe(true);
+    expect(h.updateMany.mock.calls[0][0].data.reminderSmsSentAt).toBeInstanceOf(Date);
   });
 });
