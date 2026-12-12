@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { isNoCardTrial, serviceState, suspendedMessage, trialMinutesUsed } from '../services/trial-no-card.service';
 import { outboundWebhookService } from '../services/webhooks/outbound-webhook.service';
 import { humanFirstActive } from '../utils/human-first';
 import { prisma } from '../config/database';
@@ -101,9 +102,20 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
          paramètre envoyé par l'appelant. Le lire ici plutôt que par une
          seconde requête sur le même id économise un aller-retour base au
          décroché, quand l'appelant attend déjà la sonnerie. */
-      select: { id: true, businessType: true, country: true, agentLanguage: true },
+      select: { id: true, businessType: true, country: true, agentLanguage: true,
+                isTrial: true, stripeSubscriptionId: true, vapiConfig: true,
+                subscriptionStatus: true, trialEndDate: true, trialStartDate: true, planType: true },
     });
     if (!client) return res.status(404).json({ error: 'unknown_number' });
+
+    /* LA LIGNE SUSPENDUE (essai terminé, ou plafond de minutes d'un essai sans
+       carte atteint). On rend le même profil, plus un drapeau et la phrase à
+       dire: le moteur décroche, la dit et raccroche. Un 404 ferait décrocher
+       sur le profil générique « Qwillio », chez un commerce qui n'est plus
+       servi. Les minutes ne se comptent QUE pour un essai sans carte: une
+       requête de plus au décroché, et seulement pour eux. */
+    const used = isNoCardTrial(client) ? await trialMinutesUsed(client.id, client.trialStartDate) : 0;
+    const etat = serviceState(client, used);
 
     /* On NE RECONSTRUIT PAS le profil ici. `realtimeContextService` est déjà
        la source de vérité du portail et de l'agent Vapi : une seconde lecture
@@ -212,6 +224,9 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
       bookingEnabled: profil.bookingEnabled !== false,
       lines: [...new Set(lignes)],
       phoneNumber: profil.inboundNumber,
+      serviceSuspended: etat.suspended,
+      suspendedReason: etat.suspended ? etat.reason : null,
+      suspendedMessage: etat.suspended ? suspendedMessage(profil.language, profil.businessName) : null,
     });
   } catch (error) {
     logger.error('[voice-core] contexte illisible:', error);
