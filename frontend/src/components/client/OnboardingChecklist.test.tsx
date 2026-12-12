@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
 import OnboardingChecklist from './OnboardingChecklist';
 import type { SetupState } from './setup-state';
+import { useLang } from '../../stores/langStore';
 
 afterEach(cleanup);
 
@@ -46,5 +47,15 @@ describe('OnboardingChecklist, l’étape « apprendre son métier »', () => {
   it('sans score du serveur, l’ancienne condition tient', () => {
     mount(null);
     expect(screen.getByText('Vous êtes prêt')).toBeInTheDocument();
+  });
+
+  it('en néerlandais, le bandeau parle néerlandais et ne montre pas les manques en français', () => {
+    useLang.setState({ lang: 'nl' });
+    mount(setup({ openGaps: 2 }));
+    const row = screen.getByText('Uw receptionist uw vak leren').closest('a')!;
+    expect(row).toHaveTextContent('12 % van wat uw receptionist moet weten');
+    expect(row).not.toHaveTextContent(/horaires/);
+    expect(screen.getByText('2 vragen van bellers bleven onbeantwoord')).toBeInTheDocument();
+    expect(screen.getByText('Aan de slag met Qwillio')).toBeInTheDocument();
   });
 });

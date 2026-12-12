@@ -118,12 +118,14 @@ export function brandWrap(opts: {
   unsubscribeHtml?: string;
   /* La langue du mail, pour le pied de page et l'attribut `lang`. Par défaut
      l'anglais, pour ne rien changer aux appels qui ne la passent pas encore. */
-  lang?: 'fr' | 'en';
+  lang?: 'fr' | 'nl' | 'en';
 }): string {
   const { title, preheader: ph, body, unsubscribeHtml = '', lang = 'en' } = opts;
   const tagline = lang === 'fr'
     ? 'Qwillio, la réceptionniste IA des métiers de service. Bruxelles.'
-    : 'Qwillio, the AI receptionist for service businesses. Brussels.';
+    : lang === 'nl'
+      ? 'Qwillio, de AI-receptionist voor dienstverlenende zaken. Brussel.'
+      : 'Qwillio, the AI receptionist for service businesses. Brussels.';
 
   return `<!DOCTYPE html>
 <html lang="${lang}">

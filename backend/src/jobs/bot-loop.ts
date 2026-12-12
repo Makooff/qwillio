@@ -1,3 +1,4 @@
+import { isNoCardTrial } from '../services/trial-no-card.service';
 import cron from 'node-cron';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
@@ -20,6 +21,7 @@ import { agentAccountingService } from '../services/agent-accounting.service';
 import { agentInventoryService } from '../services/agent-inventory.service';
 import { agentEmailService } from '../services/agent-email.service';
 import { crmSyncService } from '../services/crm-sync.service';
+import { outboundWebhookService } from '../services/webhooks/outbound-webhook.service';
 // ─── Prospecting Engine ───────────────────────────────────
 import { apifyScrapingService } from '../services/apify-scraping.service';
 import { outboundEngineService } from '../services/outbound-engine.service';
@@ -80,6 +82,7 @@ class BotLoop {
   private rescoreJob: cron.ScheduledTask | null = null;
   // ─── Additional operational cron jobs ─────────────────
   private crmSyncJob: cron.ScheduledTask | null = null;
+  private webhookDeliveryJob: cron.ScheduledTask | null = null;
   private forwardingVerificationJob: cron.ScheduledTask | null = null;
   private overageJob: cron.ScheduledTask | null = null;
   private quotaAlertJob: cron.ScheduledTask | null = null;
@@ -312,6 +315,19 @@ class BotLoop {
 
           logger.info(`Trial expired (cron catch): ${client.businessName}`);
 
+          /* L'essai SANS carte garde sa ligne: le commerce y a souvent déjà
+             renvoyé ses appels, et la rendre au stock ferait sonner les
+             appelants chez le prochain client. Le décroché lit la suspension
+             (`serviceSuspended` du contexte voice-core) et dit un message
+             poli; la conversion par la facturation rallume tout sans nouveau
+             numéro. */
+          if (isNoCardTrial(client)) {
+            await discordService.notify(
+              `⏰ ESSAI SANS CARTE terminé\n\nClient: ${client.businessName}\nLigne conservée, appels en message de suspension`,
+            );
+            continue;
+          }
+
           // Deactivate VAPI assistant + release phone number
           try {
             await onboardingService.deactivateClient(client.id);
@@ -362,6 +378,11 @@ class BotLoop {
         const noShows = await bookingReminderService.processNoShowFollowUps();
         if (noShows > 0) {
           logger.info(`[CRON] ${noShows} no-show follow-up(s) processed`);
+        }
+        const { processReviewRequests } = await import('../services/sms-automation/review-request.service');
+        const reviews = await processReviewRequests();
+        if (reviews > 0) {
+          logger.info(`[CRON] ${reviews} review request(s) sent`);
         }
       } catch (error) {
         logger.error('[CRON] Booking reminders failed:', error);
@@ -866,6 +887,20 @@ class BotLoop {
     // CRM SYNC — Every 15 minutes
     // Syncs active CRM integrations (placeholder per-provider logic)
     // ═══════════════════════════════════════════════════════════
+    // ═══════════════════════════════════════════════════════════
+    // WEBHOOKS SORTANTS, chaque minute
+    // Les essais échus (1 min, 10 min, 1 h, 6 h, 16 h après un échec). Le
+    // premier essai part à l'émission; ce battement ne porte que les reprises.
+    // ═══════════════════════════════════════════════════════════
+    this.webhookDeliveryJob = cron.schedule('* * * * *', () => jobGuard.run('webhook-delivery', async () => {
+      try {
+        const n = await outboundWebhookService.processDue();
+        if (n > 0) logger.debug(`[CRON] webhooks: ${n} essai(s)`);
+      } catch (error) {
+        logger.error('[CRON] webhooks error:', error);
+      }
+    }), { timezone: 'UTC' });
+
     this.crmSyncJob = cron.schedule('*/15 * * * *', () => jobGuard.run('crm-sync', async () => {
       logger.debug('[CRON] CRM sync running...');
       try {
@@ -981,21 +1016,13 @@ class BotLoop {
     cron.schedule('0 9 * * 1', () => jobGuard.run('roi-digest', async () => {
       const status = await prisma.botStatus.findFirst();
       if (!status?.isActive) return;
-      logger.info('[Cron] ROI Digest → running');
-      const { roiDigestService } = await import('../services/roi-digest.service');
-      await roiDigestService.sendAllDigests().catch(e => logger.error('[Cron] ROI Digest failed', e));
+      logger.info('[Cron] Weekly summary → running');
+      const { weeklySummaryService } = await import('../services/weekly-summary.service');
+      await weeklySummaryService.sendAll().catch(e => logger.error('[Cron] Weekly summary failed', e));
     }), { timezone: 'UTC' });
 
-    // ═══════════════════════════════════════════════════════════
-    // MONTHLY REPORT — 1st of month, 9 AM UTC
-    // ═══════════════════════════════════════════════════════════
-    cron.schedule('0 9 1 * *', () => jobGuard.run('monthly-report', async () => {
-      const status = await prisma.botStatus.findFirst();
-      if (!status?.isActive) return;
-      logger.info('[Cron] Monthly Report → running');
-      const { roiDigestService } = await import('../services/roi-digest.service');
-      await roiDigestService.sendAllDigests().catch(e => logger.error('[Cron] Monthly Report failed', e));
-    }), { timezone: 'UTC' });
+    // The "monthly report" cron re-sent the same weekly digest on the 1st:
+    // removed, the weekly summary is idempotent over six days anyway.
 
     // ═══════════════════════════════════════════════════════════
     // QUOTA ALERTS — Hourly, notifies clients at 80% / 95% / 100%
@@ -1085,6 +1112,7 @@ class BotLoop {
     this.agentNoShowJob?.stop(); this.agentNoShowJob = null;
     // Additional operational
     this.crmSyncJob?.stop(); this.crmSyncJob = null;
+    this.webhookDeliveryJob?.stop(); this.webhookDeliveryJob = null;
     this.forwardingVerificationJob?.stop(); this.forwardingVerificationJob = null;
     this.overageJob?.stop(); this.overageJob = null;
     this.quotaAlertJob?.stop(); this.quotaAlertJob = null;
@@ -1193,6 +1221,7 @@ class BotLoop {
         rescoreProspects: cronState(this.rescoreJob),
         // Additional operational
         crmSync: cronState(this.crmSyncJob),
+        webhookDelivery: cronState(this.webhookDeliveryJob),
         forwardingVerification: cronState(this.forwardingVerificationJob),
         overageBilling: cronState(this.overageJob),
         quotaAlert: cronState(this.quotaAlertJob),

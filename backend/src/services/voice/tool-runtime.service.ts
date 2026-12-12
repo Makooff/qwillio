@@ -1,10 +1,13 @@
 import { prisma } from '../../config/database';
+import { outboundWebhookService } from '../webhooks/outbound-webhook.service';
 import { spokenDate, spokenDateAloud, todayIso } from './clock';
 import { logger } from '../../config/logger';
 import { googleCalendarService } from '../google-calendar.service';
 import { outlookCalendarService } from '../outlook-calendar.service';
+import { activeBookingBackend, syncBookingToBackend } from '../booking-backends/booking-backend.service';
 import {
   resolveCalendar,
+  backendBookingInput,
   moveBookingEvent,
   storeEventRef,
   parseStoredEventRef,
@@ -164,10 +167,23 @@ function parseDate(raw: unknown): Date | null {
 function closedDayReply(profile: ClientVoiceProfile, raw: unknown): string | null {
   if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) return null;
   const ymd = raw.trim();
-  if (dayWindow(profile.weekHours, ymd, profile.timezone).open) return null;
+  const window = dayWindow(profile.weekHours, ymd, profile.timezone, profile.closures);
+  if (window.open) return null;
   const day = spokenDateAloud(parseDate(ymd)!, profile.language, profile.timezone);
-  const next = nextOpenDay(profile.weekHours, ymd, profile.timezone);
+  const next = nextOpenDay(profile.weekHours, ymd, profile.timezone, profile.closures);
   const nextDay = next ? spokenDateAloud(parseDate(next)!, profile.language, profile.timezone) : null;
+  /* Une FERMETURE EXCEPTIONNELLE (congés, pont) se dit comme telle, avec le
+     message du gérant: « fermé le mardi » ferait croire à un horaire. */
+  if (window.closure) {
+    const msg = window.closure.message ? ` Message du gerant a transmettre: « ${window.closure.message} ».` : '';
+    if (profile.language === 'fr') {
+      return `FERMETURE EXCEPTIONNELLE le ${day} (jusqu'au ${window.closure.until} inclus).${msg}`
+        + (nextDay ? ` Prochain jour ouvert: ${nextDay} (${next}). Propose-le, ou prends un message avec captureLead.` : ' Prends un message avec captureLead.');
+    }
+    const msgEn = window.closure.message ? ` Manager's message to pass on: "${window.closure.message}".` : '';
+    return `EXCEPTIONALLY CLOSED on ${day} (until ${window.closure.until} inclusive).${msgEn}`
+      + (nextDay ? ` Next open day: ${nextDay} (${next}). Offer it, or take a message with captureLead.` : ' Take a message with captureLead.');
+  }
   if (profile.language === 'fr') {
     return `FERME le ${day}: l'entreprise n'ouvre pas ce jour-la.`
       + (nextDay ? ` Prochain jour ouvert: ${nextDay} (${next}). Propose-le, ou demande un autre jour.` : ' Demande un autre jour.');
@@ -178,7 +194,7 @@ function closedDayReply(profile: ClientVoiceProfile, raw: unknown): string | nul
 
 /** Une heure hors de la fenetre d'ouverture du jour ne se reserve pas. */
 function outsideHoursReply(profile: ClientVoiceProfile, ymd: string, minutes: number): string | null {
-  const window = dayWindow(profile.weekHours, ymd, profile.timezone);
+  const window = dayWindow(profile.weekHours, ymd, profile.timezone, profile.closures);
   if (!window.open) return null;
   const from = minutesOf(window.from) ?? 0;
   const to = minutesOf(window.to) ?? 24 * 60;
@@ -723,7 +739,7 @@ class ToolRuntimeService {
        lisait la fin de la liste comme la fin de la journée. La liste est
        désormais ENTIÈRE, et c'est la parole qui se limite à un créneau à la
        fois, pas la connaissance. */
-    const window = dayWindow(profile.weekHours, String(args.date).trim(), profile.timezone);
+    const window = dayWindow(profile.weekHours, String(args.date).trim(), profile.timezone, profile.closures);
     const hours = window.open ? `${window.from}-${window.to}` : '';
     const day = spokenDateAloud(date, profile.language, profile.timezone);
 
@@ -864,6 +880,7 @@ class ToolRuntimeService {
 
     callSessionStore.holdSlot(profile.clientId, date, String(args.time));
     callSessionStore.markBooked(vapiCallId, booking.id);
+    void outboundWebhookService.emitBooking(profile.clientId, 'booking.created', booking.id);
 
     // Calendar write is deliberately NOT awaited: the caller already has their
     // confirmation, and the booking row is the source of truth. A slow Google
@@ -963,7 +980,7 @@ class ToolRuntimeService {
         serviceType: typeof serviceType === 'string' ? serviceType : null,
         /* `/agenda`: le gabarit Google Agenda, pour tous (un .ics tapé depuis Messages sur iPhone ouvre un abonnement, pas un rendez-vous). */
         calendarUrl: `${env.API_BASE_URL}/api/public/booking/${bookingId}/agenda`,
-        lang: profile.language === 'fr' ? 'fr' : 'en',
+        lang: profile.language,
         clientId: profile.clientId,
       });
       if (sent) {
@@ -994,6 +1011,14 @@ class ToolRuntimeService {
          l'appelant l'entendait confirmer, et il n'apparaissait dans aucun
          agenda à lui. Le repli sur Google est conservé pour les comptes créés
          avant Outlook (voir calendar-provider.service.ts). */
+      /* Calendly / Cal.com: la réservation part chez eux, et ils écrivent
+         eux-mêmes dans l'agenda du client. */
+      const backend = activeBookingBackend(client);
+      if (client && backend) {
+        await syncBookingToBackend(client, backend, bookingId, booking => backendBookingInput(booking, client));
+        await this.markCalendarSynced(bookingId);
+        return true;
+      }
       const target = resolveCalendar(client);
       if (!target) {
         /* Pas de calendrier lié: il n'y a rien à synchroniser, et ce n'est pas
@@ -1402,6 +1427,8 @@ class ToolRuntimeService {
 
     callSessionStore.holdSlot(profile.clientId, date, time);
     callSessionStore.markBooked(vapiCallId, booking.id);
+    void outboundWebhookService.emitBooking(profile.clientId, 'booking.rescheduled', booking.id,
+      { bookingDate: booking.bookingDate, bookingTime: booking.bookingTime });
     const calendarOk = await this.moveCalendarEvent(profile.clientId, booking.id, booking.googleEventId);
 
     const smsTo = session?.callerNumber ?? null;
@@ -1528,6 +1555,11 @@ class ToolRuntimeService {
        qu'il venait d'annuler. C'est le doublon du 12/09/2026 (6trigesies)
        retourné, et il se ferme au même endroit. */
     callSessionStore.markCancelled(vapiCallId, target.id);
+    if (!outcome.alreadyCancelled) {
+      void import('../notification-center.service')
+        .then(m => m.notifyCallerCancellation(profile.clientId, outcome))
+        .catch(() => undefined);
+    }
     /* Le créneau rendu au public: la spéculation d'agenda le tient encore pour
        pris sinon, et l'appelant suivant s'entendrait refuser une heure libre. */
     availabilitySpeculator.invalidate(profile.clientId, target.bookingDate);

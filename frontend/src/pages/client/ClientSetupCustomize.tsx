@@ -8,6 +8,7 @@ import {
   Sparkles, Tag, Clock3, HelpCircle, MessageSquare, Plus, X,
 } from '../../components/icons';
 import api from '../../services/api';
+import { DEFAULT_RECEPTIONIST, RECEPTIONIST_NAME_EXAMPLES, receptionistName } from '../../config/receptionists';
 import CharacterPicker, { type Character } from '../../components/client/CharacterPicker';
 import { pro } from '../../styles/pro-theme';
 import { Card } from '../../components/pro/ProBlocks';
@@ -79,13 +80,13 @@ export default function ClientSetupCustomize() {
   const { toasts, add: addToast, remove: removeToast } = useToast();
 
   // Form state
-  const [agentName, setAgentName] = useState('Ashley');
+  const [agentName, setAgentName] = useState(DEFAULT_RECEPTIONIST.name);
   const [agentLanguage, setAgentLanguage] = useState('en');
   const [businessName, setBusinessName] = useState('');
   const [businessType, setBusinessType] = useState('');
   const [personalityPreset, setPersonalityPreset] = useState('warm');
   const [personalityNotes, setPersonalityNotes] = useState('');
-  const [characterId, setCharacterId] = useState('marie');
+  const [characterId, setCharacterId] = useState(DEFAULT_RECEPTIONIST.id);
   const [characters, setCharacters] = useState<Character[]>([]);
   const [items, setItems] = useState<KbItem[]>([]);
   const [weekHours, setWeekHours] = useState<WeekHours>(DEFAULT_HOURS);
@@ -101,13 +102,13 @@ export default function ClientSetupCustomize() {
         setCharacters(Array.isArray(ch.data?.characters) ? ch.data.characters : []);
         const s = res.data;
         if (s) {
-          setAgentName(s.agentName || 'Ashley');
+          setAgentName(s.agentName || receptionistName(s.characterId));
           setAgentLanguage(s.agentLanguage || 'en');
           setBusinessName(s.businessName || '');
           setBusinessType(s.businessType || '');
           setPersonalityPreset(s.personalityPreset || 'warm');
           setPersonalityNotes(s.personalityNotes || '');
-          setCharacterId(s.characterId || 'marie');
+          setCharacterId(s.characterId || DEFAULT_RECEPTIONIST.id);
           const rawItems = Array.isArray(s.items) ? s.items : [];
           setItems(rawItems.map((it: any) => ({
             id: it.id || newId(),
@@ -120,10 +121,12 @@ export default function ClientSetupCustomize() {
           }
           setFaq(s.faq || '');
         }
-      } catch { /* silent */ }
+      } catch {
+        addToast('Vos réglages n\'ont pas pu être chargés. Rechargez la page avant de modifier quoi que ce soit.', 'error');
+      }
       finally { setLoading(false); }
     })();
-  }, []);
+  }, [addToast]);
 
   const STEPS = [
     {
@@ -139,7 +142,7 @@ export default function ClientSetupCustomize() {
               Prénom de l'IA
             </label>
             <input value={agentName} onChange={e => setAgentName(e.target.value)}
-                   placeholder="Ashley, Marie, Sophie…" className={inputCls} />
+                   placeholder={`${RECEPTIONIST_NAME_EXAMPLES}…`} className={inputCls} />
             <p className="text-[12px] mt-1.5" style={{ color: pro.textTer }}>
               C'est le prénom utilisé pour se présenter au téléphone.
             </p>
@@ -150,8 +153,8 @@ export default function ClientSetupCustomize() {
             </label>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { v: 'en', l: 'Anglais', d: 'Voix d\'Ashley' },
-                { v: 'fr', l: 'Français', d: 'Voix de Marie' },
+                { v: 'fr', l: 'Français', d: 'Accueil et conversation en français' },
+                { v: 'en', l: 'Anglais', d: 'Accueil et conversation en anglais' },
               ].map(opt => {
                 const sel = agentLanguage === opt.v;
                 return (
@@ -296,7 +299,7 @@ export default function ClientSetupCustomize() {
             {items.length === 0 && (
               <div className="rounded-xl border border-dashed p-4 text-center"
                    style={{ borderColor: pro.border, color: pro.textTer }}>
-                <p className="text-[13px]">Aucun élément — ajoutez un service ou un tarif.</p>
+                <p className="text-[13px]">Aucun élément. Ajoutez un service ou un tarif.</p>
               </div>
             )}
             {items.map(it => (

@@ -60,7 +60,7 @@ vi.mock('../../services/voice/tool-runtime.service', () => ({
   toolRuntimeService: { syncBookingToCalendar: vi.fn(), sendBookingSms: vi.fn() },
 }));
 vi.mock('../../services/voice/live-transcript.store', () => ({
-  liveTranscripts: { ouvrir: vi.fn(), ajouter: vi.fn(), terminer: vi.fn() },
+  liveTranscripts: { ouvrir: vi.fn(), ajouter: vi.fn(), terminer: vi.fn(), proprietaire: vi.fn(() => null) },
 }));
 vi.mock('../../config/knowledge-presets', () => ({ knowledgePreset: vi.fn(() => ({})) }));
 vi.mock('../../services/voice/portal-knowledge.service', () => ({ entreesDepuisVapiConfig: vi.fn(() => []) }));

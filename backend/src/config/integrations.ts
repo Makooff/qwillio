@@ -89,6 +89,14 @@ export const NATIVE_SYNC_PROVIDERS = ['webhook', 'zapier', 'make', 'n8n', 'slack
 /** Ceux dont le secret EST une URL, donc sans jeton à obtenir. */
 export const URL_SETUP_PROVIDERS = ['webhook', 'zapier', 'make', 'n8n', 'slack'] as const;
 
+/**
+ * Les agendas, dont les identifiants vivent sur la fiche CLIENT et non dans
+ * `crmIntegration`. Chacun a ses propres routes (`/my-dashboard/integrations/*`):
+ * la route CRM générique les refuse, sinon une clé Cal.com y serait rangée
+ * comme un jeton CRM que rien ne lit jamais.
+ */
+export const CLIENT_CALENDAR_INTEGRATIONS = ['google-calendar', 'outlook-calendar', 'calendly', 'cal-com'] as const;
+
 export const INTEGRATIONS: IntegrationEntry[] = [
   // ── Ce qui marche aujourd'hui, tous métiers ───────────────────────────────
   {
@@ -212,9 +220,17 @@ export const INTEGRATIONS: IntegrationEntry[] = [
     id: 'cal-com',
     name: 'Cal.com',
     verbs: ['read_live', 'write_after'],
-    transport: 'planned',
+    transport: 'native',
     setup: 'apiKey',
-    benefit: "Même chose que Google Agenda, pour ceux qui sont sur Cal.com.",
+    benefit: "L'agent lit vos créneaux Cal.com pendant l'appel et y pose le rendez-vous.",
+  },
+  {
+    id: 'calendly',
+    name: 'Calendly',
+    verbs: ['read_live', 'write_after'],
+    transport: 'native',
+    setup: 'oauth',
+    benefit: "L'agent propose vos créneaux Calendly et réserve directement dedans.",
   },
   {
     id: 'outlook-calendar',

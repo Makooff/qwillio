@@ -57,11 +57,8 @@ describe('clientLocale', () => {
 });
 
 describe('emailLocale', () => {
-  it('rétrécit EXPLICITEMENT aux deux gabarits qui existent', () => {
-    /* Il n'y a pas de gabarit néerlandais. Un client flamand reçoit donc
-       l'anglais, et c'est écrit ici plutôt que d'être une surprise: le jour où
-       les gabarits existeront, une seule ligne change. */
-    expect(emailLocale({ agentLanguage: 'nl' })).toBe('en');
+  it('suit la langue du client, néerlandais compris (les gabarits nl existent)', () => {
+    expect(emailLocale({ agentLanguage: 'nl' })).toBe('nl');
     expect(emailLocale({ agentLanguage: 'fr' })).toBe('fr');
     expect(emailLocale({ agentLanguage: 'en' })).toBe('en');
   });

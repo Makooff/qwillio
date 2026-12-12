@@ -13,6 +13,9 @@ import { logger } from './config/logger';
 import { prisma, basePrisma } from './config/database';
 import { errorMiddleware } from './middleware/error.middleware';
 import { resendRawBody } from './middleware/resend.middleware';
+import { createApiLimiter, createVoiceCoreLimiter } from './middleware/rate-limits';
+import { voiceCoreJson } from './middleware/voice-core.middleware';
+import { tenantContextMiddleware } from './config/tenant-rls';
 import { botLoop } from './jobs/bot-loop';
 import { initSocket } from './config/socket';
 
@@ -33,6 +36,7 @@ if (env.SENTRY_DSN) {
 // Routes
 import authRoutes from './routes/auth.routes';
 import publicApiRoutes from './routes/public-api.routes';
+import { openApiSpec } from './openapi/qwillio-openapi';
 import prospectsRoutes from './routes/prospects.routes';
 import clientsRoutes from './routes/clients.routes';
 import dashboardRoutes from './routes/dashboard.routes';
@@ -45,6 +49,8 @@ import adminAnalyticsRoutes from './routes/admin-analytics.routes';
 import myDashboardRoutes from './routes/my-dashboard.routes';
 import publicCharactersRoutes from './routes/public-characters.routes';
 import publicDemoRoutes from './routes/public-demo.routes';
+import publicNotificationsRoutes from './routes/public-notifications.routes';
+import bookingBackendOauthRoutes from './routes/booking-backend-oauth.routes';
 import trialRoutes from './routes/trial.routes';
 import agentRoutes from './routes/agent.routes';
 import crmRoutes from './routes/crm.routes';
@@ -60,8 +66,11 @@ import closerRoutes from './routes/closer.routes';
 import aiAgentsRoutes from './routes/ai-agents.routes';
 import agencyRoutes from './routes/agency.routes';
 import affiliateRoutes from './routes/affiliate.routes';
+import teamRoutes from './routes/team.routes';
+import chatWidgetRoutes, { serveWidgetScript } from './routes/chat-widget.routes';
 import { clientPortalUrl } from './utils/urls';
 import { allocateInboundNumber } from './services/voice/phone-allocation.service';
+import { compressionMiddleware } from './middleware/compression.middleware';
 
 const app = express();
 
@@ -69,10 +78,19 @@ const app = express();
 // express-rate-limit can read the real client IP from X-Forwarded-For.
 app.set('trust proxy', 1);
 
+// Widget de chat public: AVANT helmet et cors, il vit sur le site du client
+// et vérifie l'origine contre les domaines déclarés par ce client.
+app.get('/widget.js', serveWidgetScript);
+app.use('/api/chat-widget', chatWidgetRoutes);
+
 // ─── Security ────────────────────────────────────────────
 app.use(helmet());
+// Compression des réponses (jamais les flux SSE ni le pont voice-core).
+app.use(compressionMiddleware);
 const allowedOrigins = new Set(env.FRONTEND_URL.split(',').map(o => o.trim()).filter(Boolean));
 app.use(cors({
+  // Le portail lit le nom des exports CSV dans Content-Disposition.
+  exposedHeaders: ['Content-Disposition'],
   origin: (origin, callback) => {
     if (
       !origin ||
@@ -91,14 +109,10 @@ app.use(cors({
   credentials: true,
 }));
 
-// Rate limiting
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 500,
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-app.use('/api/', limiter);
+// Rate limiting. Le pont voix et les webhooks sortent du limiteur par IP:
+// voir middleware/rate-limits.ts (un seul worker parle pour tous les appels).
+app.use('/api/voice-core', createVoiceCoreLimiter());
+app.use('/api/', createApiLimiter());
 
 const authLimiter = rateLimit({
   windowMs: 60 * 1000,
@@ -126,6 +140,8 @@ const contactLimiter = rateLimit({
 app.use('/api/webhooks/stripe', express.raw({ type: 'application/json' }));
 // Resend must verify the original bytes before JSON parsing (same as Stripe).
 app.use('/api/webhooks/resend/events', resendRawBody);
+// Le pont voice-core garde les octets reçus (signature HMAC du worker).
+app.use('/api/voice-core', voiceCoreJson);
 // Everything else uses JSON
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
@@ -140,6 +156,10 @@ app.use((req, _res, next) => {
   }
   next();
 });
+
+// ─── Contexte de locataire (RLS, docs/RLS-RUNBOOK.md) ────
+// Simple `next()` tant que TENANT_RLS n'est pas `enforce`.
+app.use(tenantContextMiddleware());
 
 // ─── Routes ──────────────────────────────────────────────
 /* API publique, authentifiée par clé et non par JWT. Montée avant les
@@ -156,8 +176,11 @@ app.use('/api/client-portal', clientPortalRoutes);
 app.use('/api/onboarding', onboardingRoutes);
 app.use('/api/admin-analytics', adminAnalyticsRoutes);
 app.use('/api/my-dashboard', myDashboardRoutes);
+app.get('/api/public/openapi.json', (_req, res) => { res.setHeader('Cache-Control', 'public, max-age=300'); res.json(openApiSpec); });
 app.use('/api/public', publicCharactersRoutes);
 app.use('/api/public', publicDemoRoutes);
+app.use('/api/public', publicNotificationsRoutes);
+app.use('/api/public', bookingBackendOauthRoutes);
 app.use('/api/trial', trialRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/crm', crmRoutes);
@@ -176,6 +199,8 @@ app.use('/api/closer', closerRoutes);
 app.use('/api/ai-agents', aiAgentsRoutes);
 app.use('/api/agency', agencyRoutes);
 app.use('/api/affiliate', affiliateRoutes);
+// Équipe d'un client: membres, rôles, invitations (acceptation publique).
+app.use('/api/team', teamRoutes);
 
 // ─── Contact Form ─────────────────────────────────────
 app.post('/api/contact', contactLimiter, async (req, res) => {
@@ -337,6 +362,20 @@ app.get('/api/public/booking/:id/agenda', async (req, res) => {
   }
 });
 
+/* Le lien d'une demande d'avis: compté puis redirigé vers le lien d'avis du
+   commerce. Jeton aléatoire, rien à énumérer; un jeton inconnu rend 404. */
+app.get('/api/public/review/:token', async (req, res) => {
+  try {
+    const { resolveReviewClick } = await import('./services/sms-automation/review-request.service');
+    const url = await resolveReviewClick(String(req.params.token));
+    if (!url) return res.status(404).end();
+    res.setHeader('Cache-Control', 'no-store');
+    return res.redirect(302, url);
+  } catch {
+    return res.status(404).end();
+  }
+});
+
 // Neon keepalive, pinged every 5 minutes by .github/workflows/keepalive.yml
 // (not Vercel cron, which needed a paid plan for sub-daily schedules).
 //
@@ -423,6 +462,10 @@ async function runBootstrap() {
   // Bring the schema up to date before anything reads or writes through it.
   await applyPendingMigrations();
   assurerRepriseInbox();
+  /* La veille du pouls du worker voice-core (crie si le worker se tait 5 min). */
+  void import('./jobs/voice-core-heartbeat-watch')
+    .then(({ startVoiceCoreHeartbeatWatch }) => startVoiceCoreHeartbeatWatch())
+    .catch((e: Error) => logger.warn(`[bootstrap] veille du worker non démarrée: ${e.message}`));
 
   /* Reprendre la fenêtre de latence là où le déploiement précédent l'a laissée.
      La mesure de chaque appel est en base; seul l'agrégat vivait en mémoire, et

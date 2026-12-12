@@ -1,3 +1,4 @@
+import { phoneForms } from '../utils/phone-forms';
 import { Prisma } from '@prisma/client';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
@@ -94,6 +95,8 @@ export interface PurgeReport {
   vapiDeletionFailures: number;
   outboundCallsPurged: number;
   prospectTranscriptsPurged: number;
+  /** Conversations écrites (widget, SMS) échues, messages compris. */
+  chatConversationsPurged: number;
 }
 
 class DataRetentionService {
@@ -111,6 +114,7 @@ class DataRetentionService {
       vapiDeletionFailures: 0,
       outboundCallsPurged: 0,
       prospectTranscriptsPurged: 0,
+      chatConversationsPurged: 0,
     };
 
     const clients = await prisma.client.findMany({
@@ -234,6 +238,19 @@ class DataRetentionService {
         },
       });
       report.callerMemoriesAnonymised += anonymised.count;
+
+      /* 4. Les conversations écrites, à la même rétention que les appels. Les
+         messages partent avec (cascade). Une opposition STOP n'est pas ici:
+         elle vit dans `sms_opt_outs`, qui n'expire pas. Un échec ne bloque
+         pas la purge des appels, déjà faite. */
+      try {
+        const chats = await prisma.chatConversation.deleteMany({
+          where: { clientId: client.id, lastMessageAt: { lt: cutoff } },
+        });
+        report.chatConversationsPurged += chats.count;
+      } catch (error) {
+        logger.warn(`[Retention] conversations écrites non purgées (${client.id}): ${(error as Error).message}`);
+      }
       report.clients += 1;
     }
 
@@ -257,7 +274,8 @@ class DataRetentionService {
         `${report.callerMemoriesDeleted} mémoires (+${report.callerMemoriesAnonymised} oppositions vidées), ` +
         `${report.vapiDeletions} audios Vapi ` +
         `(${report.vapiDeletionFailures} échecs), ${report.outboundCallsPurged} appels outbound, ` +
-        `${report.prospectTranscriptsPurged} transcripts prospects`
+        `${report.prospectTranscriptsPurged} transcripts prospects, ` +
+        `${report.chatConversationsPurged} conversations écrites`
     );
     return report;
   }
@@ -271,8 +289,12 @@ class DataRetentionService {
     clientId: string,
     callerNumber: string,
   ): Promise<{ calls: number; memoryDeleted: boolean; optOutKept: boolean }> {
+    /* Le même numéro est stocké tantôt en chiffres, tantôt en E.164 avec
+       « + » (phone-forms). Un effacement qui n'en vise qu'une écriture
+       laisse l'autre en place, ce qui n'est pas un effacement. */
+    const forms = phoneForms(callerNumber);
     const calls = await prisma.clientCall.findMany({
-      where: { clientId, callerNumber },
+      where: { clientId, callerNumber: { in: forms } },
       select: { id: true, vapiCallId: true, recordingUrl: true },
     });
 
@@ -284,7 +306,7 @@ class DataRetentionService {
     }
 
     const updated = await prisma.clientCall.updateMany({
-      where: { clientId, callerNumber },
+      where: { clientId, callerNumber: { in: forms } },
       data: CLIENT_CALL_ERASURE,
     });
 
@@ -297,30 +319,34 @@ class DataRetentionService {
        tout le reste. Un numéro sur une liste d'opposition ne peut lui nuire:
        il ne sert qu'à ne pas l'appeler.
        Sans opposition, la ligne n'est QUE du personnel: elle disparaît. */
-    const blocked = await prisma.callerMemory.findUnique({
-      where: { clientId_callerNumber: { clientId, callerNumber } },
-      select: { isBlocked: true },
+    const memories = await prisma.callerMemory.findMany({
+      where: { clientId, callerNumber: { in: forms } },
+      select: { callerNumber: true, isBlocked: true },
     });
 
     let memoryDeleted = false;
     let optOutKept = false;
-    if (blocked?.isBlocked) {
-      await prisma.callerMemory.update({
-        where: { clientId_callerNumber: { clientId, callerNumber } },
-        data: {
-          knownName: null,
-          email: null,
-          profileSummary: null,
-          lastSummary: null,
-          lastOutcome: null,
-          facts: Prisma.DbNull,
-          preferences: [],
-        },
-      });
-      optOutKept = true;
-    } else {
-      const memory = await prisma.callerMemory.deleteMany({ where: { clientId, callerNumber } });
-      memoryDeleted = memory.count > 0;
+    for (const memory of memories) {
+      if (memory.isBlocked) {
+        await prisma.callerMemory.update({
+          where: { clientId_callerNumber: { clientId, callerNumber: memory.callerNumber } },
+          data: {
+            knownName: null,
+            email: null,
+            profileSummary: null,
+            lastSummary: null,
+            lastOutcome: null,
+            facts: Prisma.DbNull,
+            preferences: [],
+          },
+        });
+        optOutKept = true;
+      } else {
+        const deleted = await prisma.callerMemory.deleteMany({
+          where: { clientId, callerNumber: memory.callerNumber },
+        });
+        if (deleted.count > 0) memoryDeleted = true;
+      }
     }
 
     logger.info(

@@ -19,10 +19,10 @@ export const pro = {
   // ── Text ─────────────────────────────────────────────────────────────────
   text:    'oklch(95% 0 0)',
   textSec: 'oklch(72% 0 0)',
-  /* 60 % et pas 42 % : le tertiaire tombait à 2,2:1 sur le fond, sous le
+  /* 62 % et pas 42 % : le tertiaire tombait à 2,2:1 sur le fond, sous le
      seuil AA (4,5:1). Il portait pourtant les dates, les villes, les sous-titres
-     des lignes, illisibles au soleil sur un téléphone. */
-  textTer: 'oklch(60% 0 0)',
+     des lignes, illisibles au soleil sur un téléphone. 4,9:1 sur #161616. */
+  textTer: 'oklch(62% 0 0)',
 
   // ── Accent — mauve #7349fe (PRIMARY) ──────────────────────────────────────
   accent:     '#7349fe',

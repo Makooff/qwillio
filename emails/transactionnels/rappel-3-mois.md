@@ -22,6 +22,18 @@ Bonjour ${data.contactName}, on s'est parlé il y a 3 mois au sujet d'une récep
 
 ---
 
+mailto:${env.RESEND_REPLY_TO}?subject=Opvolging%20${encodeURIComponent(data.businessName)}
+
+---
+
+Even opvolgen voor ${data.businessName}: wat er nieuw is sinds ons laatste gesprek.
+
+---
+
+Dag ${data.contactName}, drie maanden geleden spraken we over een AI-receptionist voor ${data.businessName}. Is er intussen iets veranderd?
+
+---
+
 mailto:${env.RESEND_REPLY_TO}?subject=Follow-up%20${encodeURIComponent(data.businessName)}
 
 ---

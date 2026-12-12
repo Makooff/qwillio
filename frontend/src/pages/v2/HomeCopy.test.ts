@@ -6,12 +6,12 @@ import footer from '../../components/v2/FooterV2.tsx?raw';
 describe('Homepage — original identity with explanatory illustrations', () => {
   it('replaces landscape and screenshots while keeping navigation and demo flows', () => {
     expect(source).toContain('<HeroBackdrop dark />');
-    expect(source).toContain('<HeroPhones isFr={isFr}');
+    expect(source).toContain('<HeroPhones lang={lang}');
     expect(source).not.toContain('<ProductIllustration kind="overview"');
-    expect(source).toContain('<BenefitsGrid isFr={isFr} />');
-    expect(source).toContain('<LaunchSteps isFr={isFr} />');
-    expect(source).toContain('<EcosystemMosaic isFr={isFr} />');
-    expect(source).toContain('<CircularReceptionists isFr={isFr} />');
+    expect(source).toContain('<BenefitsGrid lang={lang} />');
+    expect(source).toContain('<LaunchSteps lang={lang} />');
+    expect(source).toContain('<EcosystemMosaic lang={lang} />');
+    expect(source).toContain('<CircularReceptionists lang={lang} />');
     expect(source).not.toContain('HeroDashboardShot');
 
     expect(source).not.toContain('<HeroPhone3D');
@@ -27,9 +27,9 @@ describe('Homepage — original identity with explanatory illustrations', () => 
     expect(setup).not.toContain('<ProductIllustration');
     expect(during).not.toContain('<img');
     expect(setup).not.toContain('<img');
-    expect(source).toContain('<BenefitsGrid isFr={isFr} />');
-    expect(source).toContain('<LaunchSteps isFr={isFr} />');
-    expect(source).toContain('<EcosystemMosaic isFr={isFr} />');
+    expect(source).toContain('<BenefitsGrid lang={lang} />');
+    expect(source).toContain('<LaunchSteps lang={lang} />');
+    expect(source).toContain('<EcosystemMosaic lang={lang} />');
   });
   it('preserves all three original setup features while keeping their list text-only', () => {
     const setupItems = source.split('const setup = [')[1].split('];')[0];
@@ -53,8 +53,8 @@ describe('Homepage — original identity with explanatory illustrations', () => 
     expect(source).toContain('agenda Google ou Outlook connecté');
   });
   it('localizes footer labels without changing its original tagline', () => {
-    expect(footer).toContain("isFr ? 'Informations légales' : 'Legal'");
-    expect(footer).toContain("isFr ? 'RGPD' : 'GDPR'");
+    expect(footer).toContain("tr('Informations légales', 'Legal', 'Juridisch')");
+    expect(footer).toContain("tr('RGPD', 'GDPR', 'AVG')");
     expect(footer).toContain("L'IA qui ne dort jamais.");
   });
 });

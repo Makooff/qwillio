@@ -27,6 +27,11 @@ export const CLIENT_USER = {
   name: 'Test Client',
   role: 'client',
   onboardingCompleted: true,
+  /* La langue du compte (`User.language`), que le portail adopte à la
+     connexion. Sans elle, le portail devine depuis l'appareil, et le
+     navigateur de la CI (anglais, UTC) servait l'anglais à ces parcours
+     écrits en français. */
+  language: 'fr',
 };
 
 /** `GET /my-dashboard/settings` — la configuration de la réceptionniste. */

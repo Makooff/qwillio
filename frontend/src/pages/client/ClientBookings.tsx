@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Calendar, ChevronLeft, ChevronRight, List, X, Phone, Users, ArrowUpRight, Clock, Search } from '../../components/icons';
+import { Calendar, Check, ChevronLeft, ChevronRight, List, X, Phone, Users, ArrowUpRight, Clock, Search, Download } from '../../components/icons';
+import { downloadServerCsv } from '../../utils/download-csv';
 import api from '../../services/api';
 import { invalidateLive } from '../../services/liveData';
 import ConfirmDialog from '../../components/client-dashboard/ConfirmDialog';
 import { formatPhone, formatDateTime } from '../../utils/format';
-import { WEEKDAYS_FR, monthGrid, monthRange, monthLabel, isoDay, dayLabel, addMonths, firstOfMonth } from '../../utils/month-grid';
+import { WEEKDAYS, monthGrid, monthRange, monthLabel as monthLabelIn, isoDay, dayLabel as dayLabelIn, addMonths, firstOfMonth } from '../../utils/month-grid';
+import { usePortalT } from '../../locales/portal';
+import LocationFilter, { useLocationParam } from '../../components/client-dashboard/LocationFilter';
 
 /**
  * Les rendez-vous, en calendrier (15/09/2026).
@@ -37,6 +40,8 @@ interface Booking {
   bookingTime: string | null;
   serviceType: string | null;
   status: string;
+  /** Le client a répondu 1 (ou OUI / JA) au rappel de la veille. */
+  smsConfirmedAt?: string | null;
 }
 
 interface CallLite {
@@ -64,12 +69,17 @@ function bookingDay(b: Booking): string {
   return Number.isNaN(d.getTime()) ? '' : isoDay(d);
 }
 
-function shortDate(iso: string): string {
+function shortDate(iso: string, locale: string): string {
   const d = new Date(iso);
-  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+  return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 }
 
 export default function ClientBookings({ initialMonth }: { initialMonth?: Date } = {}) {
+  const { t, lang, locale } = usePortalT();
+  const monthLabel = (d: Date) => monthLabelIn(d, locale);
+  const dayLabel = (iso: string) => dayLabelIn(iso, locale);
+  /* Dans une phrase: « en septembre 2026 », mais « in September 2026 ». */
+  const monthInline = (d: Date) => (lang === 'en' ? monthLabel(d) : monthLabel(d).toLowerCase());
   const reduced = useReducedMotion();
   const [month, setMonth] = useState<Date>(() => firstOfMonth(initialMonth ?? new Date()));
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -86,8 +96,12 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
   /** `null` = pas de recherche en cours; un tableau = les résultats servis. */
   const [results, setResults] = useState<Booking[] | null>(null);
   const [searching, setSearching] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const range = useMemo(() => monthRange(month), [month]);
+  /* `?locationId=`: le filtre par site (Enterprise), appliqué par le serveur. */
+  const locationId = useLocationParam();
+  const siteQs = locationId ? `&locationId=${encodeURIComponent(locationId)}` : '';
   const term = query.trim();
   const searchMode = term.length >= 2;
 
@@ -101,17 +115,17 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
   const load = useCallback(async () => {
     setError(null);
     try {
-      const { data } = await api.get(`/my-dashboard/bookings?from=${range.from}&to=${range.to}&limit=500`);
+      const { data } = await api.get(`/my-dashboard/bookings?from=${range.from}&to=${range.to}&limit=500${siteQs}`);
       const list: Booking[] = Array.isArray(data?.data) ? data.data : [];
-      cache.current.set(range.from, list);
+      cache.current.set(`${locationId}|${range.from}`, list);
       setBookings(list);
     } catch (err) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setError(msg || 'Les rendez-vous n’ont pas pu être chargés.');
+      setError(msg || t('bk.loadError'));
     } finally {
       setLoading(false);
     }
-  }, [range.from, range.to]);
+  }, [range.from, range.to, siteQs, locationId]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -130,7 +144,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const { data } = await api.get(`/my-dashboard/bookings?q=${encodeURIComponent(term)}&limit=50`);
+        const { data } = await api.get(`/my-dashboard/bookings?q=${encodeURIComponent(term)}&limit=50${siteQs}`);
         if (searchToken.current !== mine) return;
         setResults(Array.isArray(data?.data) ? data.data : []);
       } catch {
@@ -140,7 +154,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       }
     }, 250);
     return () => clearTimeout(timer);
-  }, [term, searchMode]);
+  }, [term, searchMode, siteQs]);
 
   const byDay = useMemo(() => {
     const map = new Map<string, Booking[]>();
@@ -185,6 +199,22 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     return inMonthToday ? keys.filter(k => k >= todayIso) : keys;
   }, [byDay, selectedDay, todayIso, range]);
 
+  const handleExport = async () => {
+    setExporting(true);
+    setProblem(null);
+    try {
+      await downloadServerCsv(
+        '/my-dashboard/bookings/export.csv',
+        { ...(searchMode ? { q: term } : { from: range.from, to: range.to }), locationId: locationId || undefined },
+        'qwillio-rendez-vous.csv',
+      );
+    } catch {
+      setProblem(t('bk.exportError'));
+    } finally {
+      setExporting(false);
+    }
+  };
+
   const openContext = async (b: Booking) => {
     if (expanded === b.id) { setExpanded(null); return; }
     setExpanded(b.id);
@@ -198,6 +228,21 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     }
   };
 
+  /* « Venu » est le seul fait qui ouvre une demande d'avis après un
+     rendez-vous: rien d'autre ne dit que la personne est venue. */
+  const markAttended = async (b: Booking) => {
+    setBusy(b.id);
+    setProblem(null);
+    try {
+      await api.post(`/my-dashboard/bookings/${b.id}/attended`);
+      setBookings(list => list.map(x => (x.id === b.id ? { ...x, status: 'completed' } : x)));
+    } catch {
+      setProblem(t('sa.markAttended.error'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const cancel = async () => {
     if (!toCancel) return;
     const target = toCancel;
@@ -207,14 +252,14 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     try {
       const { data } = await api.post(`/my-dashboard/bookings/${target.id}/cancel`);
       if (data.calendarSync === 'retained') {
-        setProblem('Le rendez-vous est annulé dans Qwillio. La suppression dans votre agenda externe est en attente de synchronisation.');
+        setProblem(t('bk.syncPending'));
       }
       setBookings(list => list.filter(b => b.id !== target.id));
       if (expanded === target.id) setExpanded(null);
       invalidateLive('/my-dashboard/');
     } catch (err) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setProblem(msg || 'L’annulation a échoué. Réessayez.');
+      setProblem(msg || t('bk.cancelError'));
     } finally {
       setBusy(null);
     }
@@ -224,7 +269,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
      toujours celui du mois affiché, jamais celui d'avant. */
   const showMonth = (next: Date) => {
     const key = monthRange(next).from;
-    const held = cache.current.get(key);
+    const held = cache.current.get(`${locationId}|${key}`);
     setBookings(held ?? []);
     setLoading(!held);
     setMonth(next);
@@ -235,12 +280,12 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
 
   const monthCount = bookings.length;
   const subtitle = searchMode
-    ? searching || !results ? 'Recherche…'
-      : results.length === 0 ? `Aucun rendez-vous pour « ${term} », tous mois confondus.`
-      : `${results.length} rendez-vous pour « ${term} », tous mois confondus.`
-    : loading ? 'Chargement…'
-    : monthCount === 0 ? `Aucun rendez-vous en ${monthLabel(month).toLowerCase()}.`
-    : `${monthCount} rendez-vous en ${monthLabel(month).toLowerCase()}, pris par votre réceptionniste ou déplacés par vos appelants.`;
+    ? searching || !results ? t('bk.searching')
+      : results.length === 0 ? t('bk.searchNone', { term })
+      : t('bk.searchCount', { n: results.length, term })
+    : loading ? t('common.loading')
+    : monthCount === 0 ? t('bk.monthNone', { month: monthInline(month) })
+    : t('bk.monthCount', { n: monthCount, month: monthInline(month) });
 
   const renderCard = (b: Booking, index: number) => {
     const ctx = contexts[b.id];
@@ -262,11 +307,18 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
           aria-expanded={open}
           className="flex w-full items-start gap-4 px-4 py-3.5 text-left active:scale-[0.99]"
         >
-          <span className="w-12 shrink-0 pt-0.5 text-[15px] font-semibold tabular-nums text-[#F5F5F7]">{b.bookingTime ?? '—'}</span>
+          <span className="w-12 shrink-0 pt-0.5 text-[15px] font-semibold tabular-nums text-[#F5F5F7]">{b.bookingTime ?? <span className="text-[11px] font-normal text-[#A1A1A8]">{t('bk.noTime')}</span>}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-medium text-[#F5F5F7]">{b.customerName}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-[14px] font-medium text-[#F5F5F7]">{b.customerName}</span>
+              {b.status === 'completed' ? (
+                <span className="shrink-0 rounded-full border border-white/[0.1] px-2 py-px text-[10.5px] text-[#A1A1A8]">{t('sa.badge.attended')}</span>
+              ) : b.smsConfirmedAt ? (
+                <span className="shrink-0 rounded-full border border-[#22C55E]/30 px-2 py-px text-[10.5px] text-[#22C55E]">{t('sa.badge.confirmed')}</span>
+              ) : null}
+            </span>
             <span className="block truncate text-[12px] text-[#A1A1A8]">
-              {[b.serviceType, b.customerPhone ? formatPhone(b.customerPhone) : null].filter(Boolean).join(' · ') || 'Sans précision'}
+              {[b.serviceType, b.customerPhone ? formatPhone(b.customerPhone) : null].filter(Boolean).join(' · ') || t('bk.noDetail')}
             </span>
           </span>
           <ChevronRight size={14} className={`mt-1 shrink-0 text-white/55 transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden="true" />
@@ -284,45 +336,45 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
             >
               <div className="space-y-4 border-t border-white/[0.06] px-4 pb-4 pt-3">
                 {ctx === 'loading' || !ctx ? (
-                  <p className="text-[12px] text-white/55">Lecture de la fiche…</p>
+                  <p className="text-[12px] text-white/55">{t('bk.readingRecord')}</p>
                 ) : ctx === 'error' ? (
-                  <p className="text-[12px] text-red-400" role="alert">La fiche n’a pas pu être lue.</p>
+                  <p className="text-[12px] text-red-400" role="alert">{t('bk.recordError')}</p>
                 ) : (
                   <>
-                    <section aria-label="Cet appelant">
-                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Users size={12} aria-hidden="true" /> Cet appelant</h4>
+                    <section aria-label={t('bk.thisCaller')}>
+                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Users size={12} aria-hidden="true" /> {t('bk.thisCaller')}</h4>
                       {ctx.caller ? (
                         <p className="text-[12.5px] text-white/75">
-                          {ctx.caller.knownName ? <span className="text-[#F5F5F7]">{ctx.caller.knownName}</span> : 'Connu'}
-                          {' · '}{ctx.caller.totalCalls} appel{ctx.caller.totalCalls > 1 ? 's' : ''}
-                          {ctx.caller.lastCallAt ? `, dernier le ${shortDate(ctx.caller.lastCallAt)}` : ''}
+                          {ctx.caller.knownName ? <span className="text-[#F5F5F7]">{ctx.caller.knownName}</span> : t('bk.known')}
+                          {' · '}{ctx.caller.totalCalls === 1 ? t('bk.callsOne') : t('bk.callsMany', { n: ctx.caller.totalCalls })}
+                          {ctx.caller.lastCallAt ? t('bk.lastOn', { date: shortDate(ctx.caller.lastCallAt, locale) }) : ''}
                           {ctx.caller.lastSummary ? <span className="block text-white/55">{ctx.caller.lastSummary}</span> : null}
                         </p>
                       ) : (
-                        <p className="text-[12.5px] text-white/55">Premier contact, aucune mémoire d’appelant.</p>
+                        <p className="text-[12.5px] text-white/55">{t('bk.firstContact')}</p>
                       )}
                     </section>
 
-                    <section aria-label="Lead">
-                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Clock size={12} aria-hidden="true" /> Lead</h4>
+                    <section aria-label={t('bk.lead')}>
+                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Clock size={12} aria-hidden="true" /> {t('bk.lead')}</h4>
                       {ctx.lead ? (
                         <p className="text-[12.5px] text-white/75">
-                          {ctx.lead.summary || 'Lead qualifié'}{typeof ctx.lead.leadScore === 'number' ? ` · score ${ctx.lead.leadScore}` : ''}
+                          {ctx.lead.summary || t('bk.qualifiedLead')}{typeof ctx.lead.leadScore === 'number' ? t('bk.score', { n: ctx.lead.leadScore }) : ''}
                         </p>
                       ) : (
-                        <p className="text-[12.5px] text-white/55">Aucun lead qualifié sur ce numéro.</p>
+                        <p className="text-[12.5px] text-white/55">{t('bk.noLead')}</p>
                       )}
                     </section>
 
-                    <section aria-label="Appels">
-                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Phone size={12} aria-hidden="true" /> Appels ({ctx.calls.length})</h4>
+                    <section aria-label={t('bk.calls')}>
+                      <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Phone size={12} aria-hidden="true" /> {t('bk.callsCount', { n: ctx.calls.length })}</h4>
                       {ctx.calls.length === 0 ? (
-                        <p className="text-[12.5px] text-white/55">Aucun appel enregistré sur ce numéro.</p>
+                        <p className="text-[12.5px] text-white/55">{t('bk.noCalls')}</p>
                       ) : (
                         <ul className="space-y-1">
                           {ctx.calls.slice(0, 3).map(c => (
                             <li key={c.id} className="text-[12.5px] text-white/70">
-                              <span className="tabular-nums text-white/55">{formatDateTime(c.createdAt)}</span>
+                              <span className="tabular-nums text-white/55">{formatDateTime(c.createdAt, locale)}</span>
                               {c.summary ? <span className="ml-2">{c.summary}</span> : null}
                             </li>
                           ))}
@@ -331,12 +383,12 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                     </section>
 
                     {ctx.otherBookings.length > 0 && (
-                      <section aria-label="Autres rendez-vous">
-                        <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Calendar size={12} aria-hidden="true" /> Autres rendez-vous</h4>
+                      <section aria-label={t('bk.others')}>
+                        <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-white/55"><Calendar size={12} aria-hidden="true" /> {t('bk.others')}</h4>
                         <ul className="space-y-0.5">
                           {ctx.otherBookings.slice(0, 3).map(o => (
                             <li key={o.id} className="text-[12.5px] text-white/70">
-                              {dayLabel(isoDay(new Date(o.bookingDate)))}{o.bookingTime ? ` à ${o.bookingTime}` : ''}{o.serviceType ? ` · ${o.serviceType}` : ''}
+                              {dayLabel(isoDay(new Date(o.bookingDate)))}{o.bookingTime ? t('bk.atTime', { time: o.bookingTime }) : ''}{o.serviceType ? ` · ${o.serviceType}` : ''}
                             </li>
                           ))}
                         </ul>
@@ -349,21 +401,31 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                   {digits && (
                     <>
                       <Link to={`/dashboard/calls?phone=${digits}`} className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.06] px-3 text-[12px] text-white hover:bg-white/[0.1] transition-colors">
-                        Tous ses appels <ArrowUpRight size={12} aria-hidden="true" />
+                        {t('bk.allCalls')} <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
                       <Link to={`/dashboard/leads?phone=${digits}`} className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.06] px-3 text-[12px] text-white hover:bg-white/[0.1] transition-colors">
-                        Voir le lead <ArrowUpRight size={12} aria-hidden="true" />
+                        {t('bk.seeLead')} <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
                     </>
+                  )}
+                  {b.status !== 'completed' && new Date(b.bookingDate).getTime() <= Date.now() && (
+                    <button
+                      type="button"
+                      onClick={() => void markAttended(b)}
+                      disabled={busy === b.id}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.1] px-3 text-[12px] text-white/75 hover:bg-white/[0.06] transition-colors disabled:opacity-50 active:scale-[0.97]"
+                    >
+                      <Check size={12} aria-hidden="true" /> {t('sa.markAttended')}
+                    </button>
                   )}
                   <button
                     type="button"
                     onClick={() => setToCancel(b)}
                     disabled={busy === b.id}
-                    aria-label={`Annuler le rendez-vous de ${b.customerName}`}
+                    aria-label={t('bk.cancelAria', { name: b.customerName })}
                     className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.1] px-3 text-[12px] text-white/75 hover:bg-red-500/[0.08] hover:text-red-400 hover:border-red-500/30 transition-colors disabled:opacity-50 active:scale-[0.97]"
                   >
-                    <X size={12} aria-hidden="true" /> {busy === b.id ? 'Annulation…' : 'Annuler'}
+                    <X size={12} aria-hidden="true" /> {busy === b.id ? t('bk.cancelling') : t('bk.cancel')}
                   </button>
                 </div>
               </div>
@@ -381,7 +443,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       <h3 className="flex items-baseline gap-2 text-[13px] font-medium text-[#F5F5F7]">
         {dayLabel(iso)}
         {withYear && <span className="text-[12px] text-white/55 tabular-nums">{iso.slice(0, 4)}</span>}
-        {iso === todayIso && <span className="text-[12px] text-[#8a6fff]">Aujourd’hui</span>}
+        {iso === todayIso && <span className="text-[12px] text-[#8a6fff]">{t('bk.today')}</span>}
       </h3>
       <ul className="space-y-2">
         <AnimatePresence initial={false}>
@@ -407,8 +469,27 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: EASE }}
       >
-        <h1 className="text-[22px] font-medium tracking-tight text-white/90">Rendez-vous</h1>
-        <p className="mt-1 text-[12.5px] text-white/50" aria-live="polite">{subtitle}</p>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-[22px] font-medium tracking-tight text-white/90">{t('bk.title')}</h1>
+            <p className="mt-1 text-[12.5px] text-white/50" aria-live="polite">{subtitle}</p>
+          </div>
+          <div className="flex items-center gap-3">
+          <LocationFilter />
+          {/* L'export suit ce que la page montre: la recherche quand elle est
+              posée, sinon le mois affiché. Produit par le serveur. */}
+          <button
+            type="button"
+            onClick={() => { void handleExport(); }}
+            disabled={exporting}
+            aria-label={t('bk.exportAria')}
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/[0.06] px-4 text-[12.5px] text-white hover:bg-white/[0.1] active:scale-[0.97] transition-colors disabled:opacity-40"
+          >
+            <Download size={14} aria-hidden="true" />
+            {exporting ? t('bk.preparing') : t('bk.exportCsv')}
+          </button>
+          </div>
+        </div>
       </motion.header>
 
       {/* Tout sur UNE ligne, et cette ligne fait la largeur de l'agenda: le
@@ -429,8 +510,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
               type="search"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder="Client, sujet ou numéro"
-              aria-label="Rechercher un rendez-vous par client, sujet ou numéro"
+              placeholder={t('bk.searchPh')}
+              aria-label={t('bk.searchAria')}
               /* Pas d'anneau mauve au clic, et `outline-none` seul NE SUFFIT
                  PAS: `globals.css` pose `input:focus-visible { outline: 2px
                  solid var(--q-accent-hi) }`, plus spécifique que l'utilitaire.
@@ -448,7 +529,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                aria-label="Effacer la recherche"
+                aria-label={t('bk.clearSearch')}
                 className="absolute right-2.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-white/55 hover:bg-white/[0.08] hover:text-white active:scale-[0.97] transition-colors"
               >
                 <X size={12} aria-hidden="true" />
@@ -459,11 +540,11 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                 traverse les mois: des boutons inertes valent moins que rien. */}
             {!searchMode && <>
             <div className="flex items-center rounded-full border border-white/[0.08] bg-white/[0.03]">
-              <button type="button" onClick={() => goMonth(-1)} aria-label="Mois précédent" className="flex h-10 w-10 items-center justify-center rounded-full text-white/70 hover:text-white active:scale-[0.97] transition-colors"><ChevronLeft size={15} /></button>
+              <button type="button" onClick={() => goMonth(-1)} aria-label={t('bk.prevMonth')} className="flex h-10 w-10 items-center justify-center rounded-full text-white/70 hover:text-white active:scale-[0.97] transition-colors"><ChevronLeft size={15} /></button>
               <span className="min-w-[132px] text-center text-[13px] font-medium text-[#F5F5F7]" aria-live="polite">{monthLabel(month)}</span>
-              <button type="button" onClick={() => goMonth(1)} aria-label="Mois suivant" className="flex h-10 w-10 items-center justify-center rounded-full text-white/70 hover:text-white active:scale-[0.97] transition-colors"><ChevronRight size={15} /></button>
+              <button type="button" onClick={() => goMonth(1)} aria-label={t('bk.nextMonth')} className="flex h-10 w-10 items-center justify-center rounded-full text-white/70 hover:text-white active:scale-[0.97] transition-colors"><ChevronRight size={15} /></button>
             </div>
-            <button type="button" onClick={goToday} className="h-10 rounded-full bg-white/[0.06] px-4 text-[12.5px] text-white hover:bg-white/[0.1] active:scale-[0.97] transition-colors">Aujourd’hui</button>
+            <button type="button" onClick={goToday} className="h-10 rounded-full bg-white/[0.06] px-4 text-[12.5px] text-white hover:bg-white/[0.1] active:scale-[0.97] transition-colors">{t('bk.today')}</button>
               <div role="group" aria-label="Affichage" className="relative flex h-10 items-center rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
               {(['grid', 'list'] as const).map(v => {
                 const Icon = v === 'grid' ? Calendar : List;
@@ -474,7 +555,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                     type="button"
                     onClick={() => setView(v)}
                     aria-pressed={active}
-                    aria-label={v === 'grid' ? 'Vue calendrier' : 'Vue liste'}
+                    aria-label={v === 'grid' ? t('bk.viewCalendar') : t('bk.viewList')}
                     className={`relative z-[1] flex h-8 w-9 items-center justify-center rounded-full transition-colors ${active ? 'text-[#0E0F11]' : 'text-white/60 hover:text-white'}`}
                   >
                     {active && <motion.span layoutId={reduced ? undefined : 'view-pill'} className="absolute inset-0 rounded-full bg-white" transition={{ duration: 0.22, ease: EASE }} aria-hidden="true" />}
@@ -490,14 +571,14 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       {error && (
         <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-4">
           <p className="text-sm text-white/60" role="alert">{error}</p>
-          <button type="button" onClick={load} className="mt-3 h-9 rounded-full bg-white/[0.06] px-4 text-sm text-white hover:bg-white/[0.1] transition-colors">Réessayer</button>
+          <button type="button" onClick={load} className="mt-3 h-9 rounded-full bg-white/[0.06] px-4 text-sm text-white hover:bg-white/[0.1] transition-colors">{t('common.retry')}</button>
         </div>
       )}
       {problem && <p className="text-[12.5px] text-red-400" role="alert">{problem}</p>}
 
       {searchMode ? (
-        <section aria-label={`Résultats pour ${term}`} className="space-y-6">
-          {searching && !results && <p className="text-[13px] text-white/50">Recherche…</p>}
+        <section aria-label={t('bk.resultsFor', { term })} className="space-y-6">
+          {searching && !results && <p className="text-[13px] text-white/50">{t('bk.searching')}</p>}
           {results && results.length === 0 && !searching && (
             <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6 py-10 text-center">
               <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.05]">
@@ -505,8 +586,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
               </span>
               {/* Le compte est déjà dit sous le titre: cette carte explique
                   seulement CE QUI a été cherché, elle ne le redit pas. */}
-              <p className="text-[13.5px] text-white/70">Rien trouvé.</p>
-              <p className="mt-1 text-[12.5px] text-white/55">La recherche lit tous les mois, sur le nom du client, le sujet et le numéro.</p>
+              <p className="text-[13.5px] text-white/70">{t('bk.nothingFound')}</p>
+              <p className="mt-1 text-[12.5px] text-white/55">{t('bk.searchHint')}</p>
             </section>
           )}
           <div className="grid gap-x-6 gap-y-6 lg:grid-cols-2">
@@ -518,9 +599,9 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       ) : (
       <div className={view === 'grid' ? RAIL : ''}>
         {view === 'grid' ? (
-          <section aria-label={`Calendrier, ${monthLabel(month)}`} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 sm:p-4">
+          <section aria-label={t('bk.calendarOf', { month: monthLabel(month) })} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 sm:p-4">
             <div className="mb-2 grid grid-cols-7 gap-1.5 sm:gap-2">
-              {WEEKDAYS_FR.map(d => (
+              {WEEKDAYS[lang].map(d => (
                 <div key={d} className="rounded-lg bg-white/[0.04] py-1 text-center text-[12px] text-white/50">{d}</div>
               ))}
             </div>
@@ -539,7 +620,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                     key={cell.iso}
                     type="button"
                     aria-pressed={selected}
-                    aria-label={`${dayLabel(cell.iso)}${count ? `, ${count} rendez-vous` : ''}`}
+                    aria-label={`${dayLabel(cell.iso)}${count ? t('bk.dayCount', { n: count }) : ''}`}
                     onClick={() => { setSelectedDay(selected ? null : cell.iso); setExpanded(null); }}
                     /* Le mois entre d'un seul fondu. Chaque case arrivait en
                        diagonale, l'une après l'autre: quarante-deux petites
@@ -584,7 +665,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
             </div>
           </section>
         ) : (
-          <section aria-label={`Liste, ${monthLabel(month)}`} className="space-y-6">
+          <section aria-label={t('bk.listOf', { month: monthLabel(month) })} className="space-y-6">
             {!loading && !error && bookings.length === 0 && (
               <EmptyMonth />
             )}
@@ -593,18 +674,18 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
         )}
 
         {view === 'grid' && (
-          <aside aria-label="Détail" className="space-y-4">
+          <aside aria-label={t('bk.detail')} className="space-y-4">
             <div className="flex items-baseline justify-between">
               <h2 className="text-[15px] font-semibold text-[#F5F5F7]">
-                {selectedDay ? dayLabel(selectedDay) : 'À venir'}
+                {selectedDay ? dayLabel(selectedDay) : t('bk.upcoming')}
               </h2>
               {selectedDay && (
-                <button type="button" onClick={() => { setSelectedDay(null); setExpanded(null); }} className="text-[12px] text-white/50 hover:text-white transition-colors">Tout le mois</button>
+                <button type="button" onClick={() => { setSelectedDay(null); setExpanded(null); }} className="text-[12px] text-white/50 hover:text-white transition-colors">{t('bk.wholeMonth')}</button>
               )}
             </div>
             {!loading && panelDays.length === 0 && (
               selectedDay
-                ? <p className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-6 text-[13px] text-white/55">Aucun rendez-vous ce jour.</p>
+                ? <p className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-6 text-[13px] text-white/55">{t('bk.noneThatDay')}</p>
                 : <EmptyMonth />
             )}
             <div className="space-y-5">
@@ -617,10 +698,10 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
 
       <ConfirmDialog
         open={toCancel !== null}
-        title="Annuler ce rendez-vous ?"
-        message={toCancel ? `${toCancel.customerName}, ${dayLabel(bookingDay(toCancel))}${toCancel.bookingTime ? ` à ${toCancel.bookingTime}` : ''}. Le créneau sera libéré dans Qwillio et la suppression dans votre agenda connecté sera tentée. L’appelant n’est pas prévenu.` : ''}
-        confirmLabel="Annuler le rendez-vous"
-        cancelLabel="Garder"
+        title={t('bk.confirmTitle')}
+        message={toCancel ? t('bk.confirmBody', { who: `${toCancel.customerName}, ${dayLabel(bookingDay(toCancel))}${toCancel.bookingTime ? t('bk.atTime', { time: toCancel.bookingTime }) : ''}` }) : ''}
+        confirmLabel={t('bk.confirmCta')}
+        cancelLabel={t('bk.keep')}
         variant="danger"
         onConfirm={cancel}
         onCancel={() => setToCancel(null)}
@@ -630,13 +711,14 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
 }
 
 function EmptyMonth() {
+  const { t } = usePortalT();
   return (
     <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6 py-10 text-center">
       <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.05]">
         <Calendar size={16} className="text-white/60" aria-hidden="true" />
       </span>
-      <p className="text-[13.5px] text-white/70">Rien de prévu pour l’instant.</p>
-      <p className="mt-1 text-[12.5px] text-white/55">Les rendez-vous que votre réceptionniste prend au téléphone apparaîtront ici.</p>
+      <p className="text-[13.5px] text-white/70">{t('bk.emptyTitle')}</p>
+      <p className="mt-1 text-[12.5px] text-white/55">{t('bk.emptyDesc')}</p>
     </section>
   );
 }

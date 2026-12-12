@@ -1,13 +1,13 @@
 import { env } from '../config/env';
-import { formatDate } from '../utils/helpers';
+import { formatDate, DISPLAY_LOCALE } from '../utils/helpers';
 import { brandWrap, brandTitle, brandText, brandButton, brandList, brandSmall } from './email-template';
 
-export type Lang = 'fr' | 'en';
+export type Lang = 'fr' | 'nl' | 'en';
 
-/** Default to French — the Quebec-first launch audience. Callers thread the
- *  real language (client.language / detectLanguage(phone)) where available. */
+/** Le français quand l'appelant n'a rien passé. Tout appelant qui connaît le
+ *  client passe `emailLocale(client)`, la règle partagée. */
 function L(lang?: Lang): Lang {
-  return lang === 'en' ? 'en' : 'fr';
+  return lang === 'en' || lang === 'nl' ? lang : 'fr';
 }
 
 /** Bloc mis en avant (numéro, prix, date) : plaque taupe V2, libellé en
@@ -48,6 +48,24 @@ export function renderQuoteTemplate(data: {
         brandHighlight('Offre valable jusqu\'au', formatDate(data.validUntil, 'fr'), 18),
         brandButton('Compléter mon inscription', data.paymentLink),
         brandSmall('Installation complétée dans les 48 h suivant le paiement. Répondez à ce courriel pour toute question. Marie, Qwillio'),
+      ].join(''),
+    });
+  }
+  if (lang === 'nl') {
+    return brandWrap({
+      lang,
+      title: 'Uw offerte van Qwillio',
+      preheader: `Offerte op maat voor ${data.businessName}.`,
+      body: [
+        brandTitle('Uw offerte op maat'),
+        brandText(`Dag ${data.contactName || ''}, zoals besproken vindt u hier uw offerte voor <strong>${data.businessName}</strong>.`.replace('Dag ,', 'Dag,')),
+        brandHighlight(`Formule ${data.packageType.toUpperCase()}`, `€ ${data.monthlyPrice}/maand`, 28),
+        brandText(`<strong>Geen installatiekosten.</strong> Geen verbintenis.`),
+        brandText('Wat inbegrepen is:'),
+        brandList(data.features),
+        brandHighlight('Aanbod geldig tot', formatDate(data.validUntil, 'nl'), 18),
+        brandButton('Mijn inschrijving afronden', data.paymentLink),
+        brandSmall('De installatie is klaar binnen 48 uur na betaling. Vragen? Antwoord gewoon op deze e-mail. Het Qwillio-team'),
       ].join(''),
     });
   }
@@ -128,6 +146,50 @@ export function renderFollowUpTemplate(data: {
         brandText(`Sans frais d'installation, sans engagement.`),
         brandButton('Profiter de mon offre', data.paymentLink),
         brandSmall("Cette offre ne sera plus disponible après aujourd'hui. Marie, Qwillio"),
+      ].join(''),
+    });
+  }
+
+  if (lang === 'nl') {
+    if (data.type === 'day1') {
+      return brandWrap({
+        lang,
+        title: 'Uw aanbod staat nog klaar',
+        preheader: `Even opvolgen: uw voorstel van Qwillio voor ${data.businessName}.`,
+        body: [
+          brandTitle('We staan nog voor u klaar'),
+          brandText(`Dag ${data.contactName}, ik wou even nagaan of u ons voorstel voor <strong>${data.businessName}</strong> goed ontvangen hebt.`),
+          brandHighlight(`Formule ${data.packageName}`, `€ ${data.monthlyPrice}/maand`, 28),
+          brandText(`Geen installatiekosten, geen verbintenis. Uw AI-receptionist neemt de oproepen op die u nu mist.`),
+          brandButton('Mijn aanbod bekijken', data.paymentLink),
+          brandSmall('Het Qwillio-team'),
+        ].join(''),
+      });
+    }
+    if (data.type === 'day3') {
+      return brandWrap({
+        lang,
+        title: 'Nog 4 dagen',
+        preheader: `Uw aanbod van Qwillio voor ${data.businessName} loopt binnenkort af.`,
+        body: [
+          brandTitle('Nog 4 dagen'),
+          brandText(`Dag ${data.contactName}, uw aanbod op maat voor <strong>${data.businessName}</strong> loopt over 4 dagen af.`),
+          brandButton('Mijn inschrijving afronden', data.paymentLink),
+          brandSmall('Het Qwillio-team'),
+        ].join(''),
+      });
+    }
+    return brandWrap({
+      lang,
+      title: 'Laatste kans',
+      preheader: `Uw aanbod van Qwillio voor ${data.businessName} loopt vandaag af.`,
+      body: [
+        brandTitle('Laatste kans'),
+        brandText(`Dag ${data.contactName}, vandaag is de laatste dag van uw aanbod op maat voor <strong>${data.businessName}</strong>.`),
+        brandHighlight(`Formule ${data.packageName}`, `€ ${data.monthlyPrice}/maand`, 28),
+        brandText(`Geen installatiekosten, geen verbintenis.`),
+        brandButton('Mijn aanbod gebruiken', data.paymentLink),
+        brandSmall('Na vandaag is dit aanbod niet meer beschikbaar. Het Qwillio-team'),
       ].join(''),
     });
   }
@@ -218,6 +280,26 @@ export function renderWelcomeTemplate(data: {
       ].join(''),
     });
   }
+  if (lang === 'nl') {
+    return brandWrap({
+      lang,
+      title: 'Welkom bij Qwillio',
+      preheader: `Uw AI-receptionist voor ${data.businessName} staat klaar.`,
+      body: [
+        brandTitle('Uw AI-receptionist staat klaar'),
+        brandText(`Dag ${data.contactName}, uw AI-receptionist voor <strong>${data.businessName}</strong> neemt vanaf nu de oproepen op, dag en nacht.`),
+        brandButton('Mijn dashboard openen', data.dashboardUrl),
+        phone ? brandHighlight('Uw AI-nummer', phone, 22) : '',
+        brandText('Volgende stap in uw dashboard:'),
+        brandList([
+          ...(phone ? [`<strong>Test het.</strong> Bel naar ${phone} en hoor hoe uw receptionist opneemt.`] : []),
+          `<strong>Stel het in.</strong> Open het dashboard om uw openingsuren, veelgestelde vragen en prijzen in te vullen.`,
+          ...(phone ? [`<strong>Schakel uw oproepen door.</strong> Leid uw hoofdlijn om naar ${phone} wanneer u er klaar voor bent.`] : []),
+        ]),
+        brandSmall('Tip: laat uw huidige telefoonsysteem de eerste 7 dagen gewoon naast Qwillio draaien, dan verloopt de overstap rustig.'),
+      ].join(''),
+    });
+  }
   return brandWrap({
     lang,
     title: 'Welcome to Qwillio',
@@ -280,6 +362,28 @@ export function renderTrialWelcomeTemplate(data: {
       ].join(''),
     });
   }
+  if (lang === 'nl') {
+    return brandWrap({
+      lang,
+      title: 'Uw gratis proefperiode loopt',
+      preheader: `${trialDays} dagen om Qwillio te testen voor ${data.businessName}.`,
+      body: [
+        brandTitle('Uw gratis proefperiode loopt'),
+        brandText(`Dag ${data.contactName}, uw <strong>gratis proefperiode van ${trialDays} dagen</strong> voor <strong>${data.businessName}</strong> is net gestart. Zonder verbintenis.`),
+        brandText('Wat inbegrepen is tijdens uw proefperiode:'),
+        brandList([
+          'AI-receptionist die dag en nacht opneemt',
+          `${data.trialMinutes} belminuten tijdens de proefperiode`,
+          'Automatische afspraken en reservaties',
+          'Dashboard om alles live op te volgen',
+          'Technische ondersteuning per e-mail',
+        ]),
+        brandHighlight('Einde proefperiode op', formatDate(data.trialEndDate, 'nl'), 18),
+        brandText('Volgende stappen: ons team stelt uw AI-assistent binnen 24 tot 48 uur in en mailt u het AI-nummer. Daarna hoeft u alleen nog te testen.'),
+        brandSmall('Een vraag? Antwoord op deze e-mail, we helpen u graag verder. Het Qwillio-team'),
+      ].join(''),
+    });
+  }
   return brandWrap({
     lang,
     title: 'Your free trial is active',
@@ -330,6 +434,23 @@ export function renderTrialEndingTemplate(data: {
       ].join(''),
     });
   }
+  if (lang === 'nl') {
+    const dagWoord = data.daysLeft > 1 ? 'dagen' : 'dag';
+    return brandWrap({
+      lang,
+      title: 'Uw proefperiode loopt af',
+      preheader: `Uw gratis proefperiode voor ${data.businessName} eindigt op ${formatDate(data.trialEndDate, 'nl')}.`,
+      body: [
+        brandTitle(`Nog ${data.daysLeft} ${dagWoord}`),
+        brandText(`Dag ${data.contactName}, uw gratis proefperiode voor <strong>${data.businessName}</strong> eindigt op <strong>${formatDate(data.trialEndDate, 'nl')}</strong>.`),
+        brandText('Uw AI-receptionist werkt al voor u. Houd hem actief na de proefperiode:'),
+        brandHighlight(`Formule ${data.packageType.toUpperCase()}`, `€ ${data.monthlyPrice}/maand`, 28),
+        brandText('Geen verbintenis. Op elk moment opzegbaar.'),
+        brandButton('Verder met Qwillio', data.paymentLink),
+        brandSmall('Zonder abonnement wordt uw AI-receptionist aan het einde van de proefperiode uitgeschakeld. Het Qwillio-team'),
+      ].join(''),
+    });
+  }
   const dayWord = data.daysLeft > 1 ? 'days' : 'day';
   return brandWrap({
     lang,
@@ -368,6 +489,21 @@ export function renderTrialExpiredTemplate(data: {
         brandHighlight(`Forfait ${data.packageType.toUpperCase()}`, `${data.monthlyPrice} €/mois`, 28),
         brandButton('Réactiver mon assistant IA', data.paymentLink),
         brandSmall('Votre configuration est conservée 30 jours, puis supprimée définitivement. Marie, Qwillio'),
+      ].join(''),
+    });
+  }
+  if (lang === 'nl') {
+    return brandWrap({
+      lang,
+      title: 'Uw gratis proefperiode is afgelopen',
+      preheader: `Activeer uw AI-receptionist voor ${data.businessName} opnieuw in 2 minuten.`,
+      body: [
+        brandTitle('Uw proefperiode is afgelopen'),
+        brandText(`Dag ${data.contactName}, uw gratis proefperiode voor <strong>${data.businessName}</strong> is net afgelopen. Uw AI-receptionist staat nu op pauze: inkomende oproepen worden niet meer beantwoord.`),
+        brandText('Neem een abonnement om hem in twee minuten opnieuw te activeren:'),
+        brandHighlight(`Formule ${data.packageType.toUpperCase()}`, `€ ${data.monthlyPrice}/maand`, 28),
+        brandButton('Mijn AI-assistent opnieuw activeren', data.paymentLink),
+        brandSmall('We bewaren uw instellingen 30 dagen, daarna worden ze definitief verwijderd. Het Qwillio-team'),
       ].join(''),
     });
   }
@@ -412,6 +548,25 @@ export function renderCallback3MonthsTemplate(data: {
       ].join(''),
     });
   }
+  if (lang === 'nl') {
+    const replyMail = `mailto:${env.RESEND_REPLY_TO}?subject=Opvolging%20${encodeURIComponent(data.businessName)}`;
+    return brandWrap({
+      lang,
+      title: 'Nieuws van Qwillio',
+      preheader: `Even opvolgen voor ${data.businessName}: wat er nieuw is sinds ons laatste gesprek.`,
+      body: [
+        brandTitle('Nieuws van Qwillio'),
+        brandText(`Dag ${data.contactName}, drie maanden geleden spraken we over een AI-receptionist voor <strong>${data.businessName}</strong>. Is er intussen iets veranderd?`),
+        brandText('Wat er sindsdien bij kwam:'),
+        brandList([
+          'Automatische herinneringen per sms',
+          'Rechtstreekse koppeling met Google Agenda',
+        ]),
+        brandButton('Ja, dat interesseert me', replyMail),
+        brandSmall('Zo niet, geen probleem: u mag ons altijd mailen. Het Qwillio-team'),
+      ].join(''),
+    });
+  }
   const replyMail = `mailto:${env.RESEND_REPLY_TO}?subject=Follow-up%20${encodeURIComponent(data.businessName)}`;
   return brandWrap({
     lang,
@@ -444,7 +599,7 @@ export function renderBookingReminderTemplate(data: {
   lang?: Lang;
 }): string {
   const lang = L(data.lang);
-  const dateStr = data.bookingDate.toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const dateStr = data.bookingDate.toLocaleDateString(DISPLAY_LOCALE[lang], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const whenValue = data.bookingTime ? `${dateStr} · ${data.bookingTime}` : dateStr;
 
   if (lang === 'fr') {
@@ -466,6 +621,29 @@ export function renderBookingReminderTemplate(data: {
         data.businessPhone
           ? brandSmall(`Besoin de reporter ou d'annuler ? Appelez le <strong>${data.businessPhone}</strong>.`)
           : brandSmall('Pour reporter, contactez-nous directement.'),
+      ].join(''),
+    });
+  }
+
+  if (lang === 'nl') {
+    const details: string[] = [
+      `<strong>Waar</strong>: ${data.businessName}`,
+      `<strong>Dienst</strong>: ${data.serviceType}`,
+    ];
+    if (data.specialRequests) details.push(`<strong>Opmerkingen</strong>: ${data.specialRequests}`);
+    return brandWrap({
+      lang,
+      title: 'Herinnering aan uw afspraak',
+      preheader: `Herinnering aan uw afspraak bij ${data.businessName}.`,
+      body: [
+        brandTitle('Herinnering aan uw afspraak'),
+        brandText(`Dag ${data.customerName}, een korte herinnering aan uw volgende afspraak bij <strong>${data.businessName}</strong>.`),
+        brandHighlight('Uw afspraak', whenValue, 18),
+        brandList(details),
+        data.businessPhone ? brandButton('Bellen om te verzetten', `tel:${data.businessPhone}`) : '',
+        data.businessPhone
+          ? brandSmall(`Wilt u uw afspraak verzetten of annuleren? Bel naar <strong>${data.businessPhone}</strong>.`)
+          : brandSmall('Wilt u uw afspraak verzetten? Neem dan rechtstreeks contact met ons op.'),
       ].join(''),
     });
   }
@@ -498,7 +676,7 @@ export function renderPasswordResetTemplate(data: {
   lang?: Lang;
 }): string {
   const lang = L(data.lang);
-  const name = data.firstName || (lang === 'fr' ? 'à vous' : 'there');
+  const name = data.firstName || (lang === 'fr' ? 'à vous' : lang === 'nl' ? '' : 'there');
   if (lang === 'fr') {
     return brandWrap({
       lang,
@@ -510,6 +688,20 @@ export function renderPasswordResetTemplate(data: {
         brandButton('Réinitialiser mon mot de passe', data.resetUrl),
         brandSmall(`Ou collez ce lien dans votre navigateur :<br><span style="word-break:break-all;color:#44403B;">${data.resetUrl}</span>`),
         brandSmall("Ce lien expire dans 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez ce courriel : votre mot de passe reste inchangé."),
+      ].join(''),
+    });
+  }
+  if (lang === 'nl') {
+    return brandWrap({
+      lang,
+      title: 'Stel uw wachtwoord opnieuw in',
+      preheader: 'Een link die 1 uur geldig is om uw wachtwoord van Qwillio opnieuw in te stellen.',
+      body: [
+        brandTitle('Stel uw wachtwoord opnieuw in'),
+        brandText(`Dag ${name}, we kregen een aanvraag om uw wachtwoord van Qwillio opnieuw in te stellen. Klik hieronder om een nieuw wachtwoord te kiezen.`.replace('Dag ,', 'Dag,')),
+        brandButton('Nieuw wachtwoord kiezen', data.resetUrl),
+        brandSmall(`Of plak deze link in uw browser:<br><span style="word-break:break-all;color:#44403B;">${data.resetUrl}</span>`),
+        brandSmall('Deze link vervalt na 1 uur. Hebt u dit niet zelf aangevraagd? Dan mag u deze e-mail negeren: uw wachtwoord blijft ongewijzigd.'),
       ].join(''),
     });
   }
@@ -542,7 +734,7 @@ export function renderEmailChangeTemplate(data: {
   lang?: Lang;
 }): string {
   const lang = L(data.lang);
-  const name = data.firstName || (lang === 'fr' ? 'à vous' : 'there');
+  const name = data.firstName || (lang === 'fr' ? 'à vous' : lang === 'nl' ? '' : 'there');
   if (lang === 'fr') {
     return brandWrap({
       lang,
@@ -554,6 +746,20 @@ export function renderEmailChangeTemplate(data: {
         brandButton('Confirmer mon adresse', data.confirmUrl),
         brandSmall(`Ou collez ce lien dans votre navigateur :<br><span style="word-break:break-all;color:#44403B;">${data.confirmUrl}</span>`),
         brandSmall("Ce lien expire dans 1 heure. Tant qu'il n'est pas utilisé, votre ancienne adresse reste celle de votre compte. Si vous n'êtes pas à l'origine de cette demande, ignorez ce courriel."),
+      ].join(''),
+    });
+  }
+  if (lang === 'nl') {
+    return brandWrap({
+      lang,
+      title: 'Bevestig uw nieuwe adres',
+      preheader: 'Een link die 1 uur geldig is om uw nieuwe adres bij Qwillio te bevestigen.',
+      body: [
+        brandTitle('Bevestig uw nieuwe adres'),
+        brandText(`Dag ${name}, u vroeg om voortaan in te loggen met <strong>${data.newEmail}</strong>. Bevestig hieronder om de wijziging door te voeren.`.replace('Dag ,', 'Dag,')),
+        brandButton('Mijn adres bevestigen', data.confirmUrl),
+        brandSmall(`Of plak deze link in uw browser:<br><span style="word-break:break-all;color:#44403B;">${data.confirmUrl}</span>`),
+        brandSmall('Deze link vervalt na 1 uur. Zolang hij niet gebruikt is, blijft uw oude adres dat van uw account. Hebt u dit niet zelf aangevraagd? Dan mag u deze e-mail negeren.'),
       ].join(''),
     });
   }
@@ -580,7 +786,7 @@ export function renderRescheduleTemplate(data: {
   lang?: Lang;
 }): string {
   const lang = L(data.lang);
-  const dateStr = data.originalDate.toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const dateStr = data.originalDate.toLocaleDateString(DISPLAY_LOCALE[lang], { weekday: 'long', month: 'long', day: 'numeric' });
 
   if (lang === 'fr') {
     return brandWrap({
@@ -593,6 +799,20 @@ export function renderRescheduleTemplate(data: {
         brandText('Nous serions ravis de reprendre rendez-vous à un moment qui vous convient mieux.'),
         brandButton('Appeler pour reporter', `tel:${data.businessPhone}`),
         brandSmall(`Ou appelez-nous au <strong>${data.businessPhone}</strong> quand vous voulez : notre réceptionniste IA est disponible 24 h/24.`),
+      ].join(''),
+    });
+  }
+  if (lang === 'nl') {
+    return brandWrap({
+      lang,
+      title: 'Een nieuwe afspraak maken',
+      preheader: `We hebben u gemist bij ${data.businessName}: laten we een nieuw moment zoeken.`,
+      body: [
+        brandTitle('We hebben u gemist'),
+        brandText(`Dag ${data.customerName}, we merkten dat u niet naar uw afspraak van <strong>${dateStr}</strong> kon komen. Geen probleem, dat gebeurt.`),
+        brandText('We plannen graag een nieuwe afspraak op een moment dat u beter past.'),
+        brandButton('Bellen voor een nieuwe afspraak', `tel:${data.businessPhone}`),
+        brandSmall(`Of bel ons wanneer het u past op <strong>${data.businessPhone}</strong>: onze AI-receptionist neemt dag en nacht op.`),
       ].join(''),
     });
   }

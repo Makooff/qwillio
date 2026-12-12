@@ -1,4 +1,6 @@
+import { env } from '../config/env';
 import { prisma } from '../config/database';
+import { outboundWebhookService } from './webhooks/outbound-webhook.service';
 import { callerMemoryView } from './voice/caller-memory-policy';
 import { clientLocale } from '../utils/client-locale';
 
@@ -440,6 +442,7 @@ export class ClientCallService {
           },
         });
         logger.info(`Booking created for ${client.businessName}: ${analysis.callerName} on ${bookingDay.ymd}`);
+        void outboundWebhookService.emitBooking(clientId, 'booking.created', booking.id);
 
         // Send booking confirmation SMS (fire-and-forget)
         if (callerNumber) {
@@ -456,6 +459,7 @@ export class ClientCallService {
                expéditeur, sa préférence WhatsApp et le rattachement dans
                `sms_log`. La confirmation partait sans rien de tout cela. */
             clientId,
+            lang: clientLocale(client),
           }).then(sent => {
             if (sent) {
               prisma.clientBooking.update({
@@ -514,6 +518,14 @@ export class ClientCallService {
     // Counter, promise rescue and completion marker commit together. A retry
     // resumes these internal writes without repeating analysis or external I/O.
     const { rescuedLead } = await this.resumeClientCallCompletion(clientId, vapiCallId);
+    /* La promesse rattrapée entre dans la cloche et, sur le moteur par défaut,
+       part par les canaux choisis par chaque membre. En rollback Vapi,
+       `leadAlertService` l'envoie déjà: seule la cloche est écrite. */
+    if (rescuedLead) {
+      const { notifyCallbackPromise } = await import('./notification-center.service');
+      void notifyCallbackPromise(clientId, rescuedLead, { skipChannels: env.VOICE_RUNTIME === 'vapi' });
+    }
+    void outboundWebhookService.emitCallCompleted(clientId, clientCall.id);
 
     // Check minute quota (per-minute billing). Spam is excluded — it never
     // counts against the quota. The quota-alert cron owns the deduped 80/95/100

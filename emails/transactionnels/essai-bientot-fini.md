@@ -29,6 +29,30 @@ brandSmall("Sans abonnement, votre réceptionniste IA sera désactivée à la fi
 ].join(''),
 });
 }
+if (lang === 'nl') {
+const dagWoord = data.daysLeft > 1 ? 'dagen' : 'dag';
+return brandWrap({
+lang,
+title: 'Uw proefperiode loopt af',
+preheader:
+
+---
+
+Dag ${data.contactName}, uw gratis proefperiode voor ${data.businessName} eindigt op ${formatDate(data.trialEndDate, 'nl')}.
+
+---
+
+Formule ${data.packageType.toUpperCase()}
+
+---
+
+, 28),
+brandText('Geen verbintenis. Op elk moment opzegbaar.'),
+brandButton('Verder met Qwillio', data.paymentLink),
+brandSmall('Zonder abonnement wordt uw AI-receptionist aan het einde van de proefperiode uitgeschakeld. Het Qwillio-team'),
+].join(''),
+});
+}
 const dayWord = data.daysLeft > 1 ? 'days' : 'day';
 return brandWrap({
 lang,

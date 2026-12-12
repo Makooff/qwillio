@@ -220,3 +220,17 @@ describe('ClientAccount boolean settings', () => {
     expect(email).toBeChecked();
   });
 });
+
+describe('ClientAccount, en néerlandais', () => {
+  it('rend les sections Meldingen, Bedrijf et Gegevens dans la langue du portail', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    mount();
+    expect(screen.getByRole('heading', { name: 'Bedrijf' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gegevens' })).toBeInTheDocument();
+    expect(await screen.findByRole('switch', { name: 'Opname van oproepen' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Meldingen E-mails/ }));
+    expect(await screen.findByRole('switch', { name: 'Sms-meldingen' })).toBeChecked();
+    expect(screen.getByText('Alleen dringend')).toBeInTheDocument();
+  });
+});

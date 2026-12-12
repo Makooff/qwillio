@@ -15,7 +15,7 @@ import RevealV2 from '../../components/v2/RevealV2';
 export default function BlogArticle() {
   const { slug } = useParams<{ slug: string }>();
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const article = slug ? getArticleBySlug(slug) : undefined;
 
   useSEO({

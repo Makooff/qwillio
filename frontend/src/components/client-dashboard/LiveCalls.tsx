@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePortalT } from '../../locales/portal';
 import { fetchLive } from '../../services/liveData';
 
 /**
@@ -58,10 +59,21 @@ const CHAINES = {
     connexionPerdue: 'Live connection lost',
     donneesDe: (heure: string) => `data from ${heure}`,
   },
+  nl: {
+    enCours: 'Bezig',
+    numeroMasque: 'Verborgen nummer',
+    debut: 'Het gesprek begint…',
+    appelant: 'Beller',
+    ia: 'AI',
+    connexionPerdue: 'Live verbinding verbroken',
+    donneesDe: (heure: string) => `gegevens van ${heure}`,
+  },
 } as const;
 
-function formatHeure(t: number): string {
-  return new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const HEURE_LOCALE = { fr: 'fr-BE', nl: 'nl-BE', en: 'en-GB' } as const;
+
+function formatHeure(t: number, locale: string): string {
+  return new Date(t).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
 /** La durée qui tourne, remise à jour par le sondage lui-même. */
@@ -70,8 +82,11 @@ function duree(depuis: string): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export default function LiveCalls({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
-  const t = CHAINES[lang === 'en' ? 'en' : 'fr'];
+/* Sans `lang`, la langue du portail. */
+export default function LiveCalls({ lang: forced }: { lang?: 'fr' | 'nl' | 'en' }) {
+  const portalLang = usePortalT().lang;
+  const lang = forced ?? portalLang;
+  const t = CHAINES[lang];
   const [appels, setAppels] = useState<AppelEnCours[]>([]);
   /* A8: le dernier état connu survit à une panne. `enErreur` seul dirait
      « ça ne marche pas » mais rendrait quand même la liste vide — c'est-à-dire
@@ -131,7 +146,7 @@ export default function LiveCalls({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
     <section className="mb-6 space-y-3" aria-live="polite">
       {enErreur && derniereReussite !== null && (
         <p className="text-[12px] text-amber-400/90" role="status">
-          {t.connexionPerdue} — {t.donneesDe(formatHeure(derniereReussite))}
+          {t.connexionPerdue}: {t.donneesDe(formatHeure(derniereReussite, HEURE_LOCALE[lang]))}
         </p>
       )}
       {appels.map(appel => (

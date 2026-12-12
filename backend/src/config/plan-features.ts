@@ -83,12 +83,15 @@ export function planFeatures(plan: string | null | undefined): string[] {
  * Elles ont donc été corrigées sur la page tarifs plutôt que bridées ici. Une
  * restriction artificielle coûte toujours plus qu'elle ne rapporte.
  */
-export type PlanCapability = 'advancedAnalytics' | 'crm' | 'api';
+/* `multiSite`: la ligne « Multi-sites & numéros multiples » d'Enterprise, enfin
+   adossée à un droit (sites, et lignes supplémentaires prises au stock). */
+export type PlanCapability = 'advancedAnalytics' | 'crm' | 'api' | 'multiSite';
 
 const PLAN_CAPABILITIES: Record<PlanCapability, PlanId[]> = {
   advancedAnalytics: ['pro', 'enterprise'],
   crm: ['pro', 'enterprise'],
   api: ['enterprise'],
+  multiSite: ['enterprise'],
 };
 
 /**

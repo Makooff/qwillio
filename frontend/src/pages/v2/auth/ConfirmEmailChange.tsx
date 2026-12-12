@@ -5,6 +5,7 @@ import LangToggle from '../../../components/LangToggle';
 import { useAuthStore } from '../../../stores/authStore';
 import api from '../../../services/api';
 import { PillLink } from '../../../components/v2/Button';
+import { useTr } from '../../../hooks/useTr';
 import AuthShell, { AUTH_ICON_PLATE } from './AuthShell';
 
 /**
@@ -26,6 +27,7 @@ export default function ConfirmEmailChange() {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('');
   const { checkAuth } = useAuthStore();
+  const tr = useTr();
   /* React 18 monte deux fois en développement: sans ce garde, le jeton, qui est
      à usage unique, serait consommé par le premier appel et le second
      afficherait « lien déjà utilisé » sur un changement pourtant réussi. */
@@ -37,28 +39,40 @@ export default function ConfirmEmailChange() {
 
     if (!token) {
       setStatus('error');
-      setMessage('Lien incomplet. Refaites la demande depuis votre compte.');
+      setMessage(tr(
+        'Lien incomplet. Refaites la demande depuis votre compte.',
+        'Incomplete link. Make the request again from your account.',
+        'Onvolledige link. Doe de aanvraag opnieuw vanuit uw account.',
+      ));
       return;
     }
 
     api.get(`/auth/confirm-email-change/${token}`)
       .then(async (res) => {
         setStatus('success');
-        setMessage(`Vous vous connectez désormais avec ${res.data?.email}.`);
+        setMessage(tr(
+          `Vous vous connectez désormais avec ${res.data?.email}.`,
+          `You now log in with ${res.data?.email}.`,
+          `U logt voortaan in met ${res.data?.email}.`,
+        ));
         /* La session porte l'ancienne adresse: on relit le compte pour que le
            portail affiche la nouvelle sans redemander une connexion. */
         await checkAuth();
       })
       .catch((err) => {
         setStatus('error');
-        setMessage(err?.response?.data?.error || "La confirmation n'a pas abouti. Refaites la demande.");
+        setMessage(err?.response?.data?.error || tr(
+          "La confirmation n'a pas abouti. Refaites la demande.",
+          'The confirmation did not go through. Make the request again.',
+          'De bevestiging is niet gelukt. Doe de aanvraag opnieuw.',
+        ));
       });
   }, [token, checkAuth]);
 
   const title =
-    status === 'loading' ? 'Confirmation…'
-      : status === 'success' ? 'Adresse confirmée'
-      : 'Confirmation impossible';
+    status === 'loading' ? tr('Confirmation…', 'Confirming…', 'Bezig met bevestigen…')
+      : status === 'success' ? tr('Adresse confirmée', 'Address confirmed', 'Adres bevestigd')
+      : tr('Confirmation impossible', 'Confirmation failed', 'Bevestiging mislukt');
 
   return (
     <AuthShell title={title} subtitle={message} headerRight={<LangToggle />}>
@@ -74,7 +88,7 @@ export default function ConfirmEmailChange() {
             <CheckCircle2 size={20} className="text-q2-indigo" aria-hidden="true" />
           </span>
           <PillLink to="/dashboard/account" variant="primary" size="lg" className="w-full">
-            Retour au compte
+            {tr('Retour au compte', 'Back to account', 'Terug naar uw account')}
           </PillLink>
         </div>
       )}
@@ -85,7 +99,7 @@ export default function ConfirmEmailChange() {
             <XCircle size={20} className="text-[color:var(--q2-bad-ink)]" aria-hidden="true" />
           </span>
           <PillLink to="/dashboard/account" variant="primary" size="lg" className="w-full">
-            Retour au compte
+            {tr('Retour au compte', 'Back to account', 'Terug naar uw account')}
           </PillLink>
         </div>
       )}

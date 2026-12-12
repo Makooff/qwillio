@@ -194,3 +194,22 @@ describe('ClientBilling, erreur de lecture billing (A7)', () => {
     expect(screen.queryByRole('button', { name: /Upgrader/i })).toBeNull();
   });
 });
+
+describe('ClientBilling, en néerlandais', () => {
+  it('rend plan, statut, catalogue et résiliation dans la langue du portail', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    mockOk();
+    mount();
+    expect(await screen.findByText('Huidig abonnement')).toBeInTheDocument();
+    expect(screen.getAllByText('Actief').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: /^Maandelijks/ })).toBeInTheDocument();
+    expect(screen.getAllByText(/minuten\/maand inbegrepen/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Abonnement opzeggen' }));
+    const confirm = screen.getByRole('button', { name: 'Bevestigen' });
+    expect(confirm).toBeDisabled();
+    fireEvent.change(screen.getByPlaceholderText('Typ OPZEGGEN'), { target: { value: 'OPZEGGEN' } });
+    expect(confirm).not.toBeDisabled();
+    expect(screen.queryByText('Plan actuel')).toBeNull();
+  });
+});

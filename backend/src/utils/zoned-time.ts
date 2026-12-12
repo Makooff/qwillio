@@ -51,12 +51,31 @@ export function ymdOf(date: Date): string {
  * elles avaient divergé, le profil disant « Europe/Paris » quand l'agenda
  * disait « Europe/Brussels » ou « America/New_York ».
  */
+/** Le défaut de la colonne `clients.timezone`. */
+export const DEFAULT_CLIENT_TIMEZONE = 'Europe/Brussels';
+
+/** Un identifiant IANA que le moteur sait lire. */
+export function isValidTimeZone(tz: unknown): tz is string {
+  if (typeof tz !== 'string' || !tz.trim() || tz.length > 64) return false;
+  try {
+    new Intl.DateTimeFormat('en-US', { timeZone: tz.trim() });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function businessTimezone(client: {
   onboardingData?: unknown;
   country?: string | null;
   city?: string | null;
   agentLanguage?: string | null;
+  timezone?: string | null;
 }): string {
+  /* Le réglage du portail d'abord. Sa valeur par DÉFAUT ne prouve aucun
+     choix: elle laisse la suite décider, sinon chaque client hors Europe
+     centrale serait déplacé à Bruxelles par la seule migration. */
+  if (isValidTimeZone(client.timezone) && client.timezone.trim() !== DEFAULT_CLIENT_TIMEZONE) return client.timezone.trim();
   const onboarding = (client.onboardingData && typeof client.onboardingData === 'object'
     ? client.onboardingData
     : {}) as { timezone?: unknown };

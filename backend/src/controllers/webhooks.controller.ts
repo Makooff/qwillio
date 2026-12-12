@@ -13,6 +13,8 @@ import { extractEmailFromText, isValidEmail, normalizeEmail } from '../utils/val
 import { detectLanguage } from '../config/vapi-templates';
 import { storeError } from '../utils/error-store';
 import { closerAgentService } from '../services/closer-agent.service';
+import { routeReminderReply } from '../services/sms-automation/reminder-reply-router';
+import { routeChatSms } from '../services/chat/sms-auto-reply.service';
 import { callSessionStore } from '../services/voice/call-session.store';
 import { inboundRoutingService } from '../services/voice/inbound-routing.service';
 import { realtimeOrchestratorService } from '../services/voice/realtime-orchestrator.service';
@@ -331,8 +333,34 @@ export class WebhooksController {
   // TWILIO INBOUND SMS — Prospect replies with corrected email
   // ═══════════════════════════════════════════════════════════
   async twilioInboundSMS(req: Request, res: Response) {
-    const { From: from, Body: body } = req.body;
+    const { From: from, Body: body, To: to } = req.body;
     logger.info(`Inbound SMS from ${from}: ${body}`);
+
+    /* Première étape: une réponse à un rappel de rendez-vous (1 / 2 / OUI /
+       NON / JA / NEE dans les 48 h). Elle ne réclame que celles-là; tout le
+       reste continue plus bas, intact. */
+    try {
+      const routed = await routeReminderReply({ from: String(from ?? ''), to: to ? String(to) : null, body: String(body ?? '') });
+      if (routed.claimed) {
+        res.type('text/xml').send(routed.reply ? `<Response><Message>${escapeXml(routed.reply)}</Message></Response>` : '<Response></Response>');
+        return;
+      }
+    } catch (error) {
+      logger.error(`[SMS] réponse au rappel non traitée: ${(error as Error).message}`);
+    }
+
+    /* Deuxième étape: la réponse automatique sur la ligne mobile d'un client
+       qui l'a activée. Elle tient compte de STOP (sms_opt_outs) et répond
+       après l'accusé, par smsService. Le reste continue plus bas. */
+    try {
+      const chat = await routeChatSms({ from: String(from ?? ''), to: to ? String(to) : null, body: String(body ?? '') });
+      if (chat.claimed) {
+        res.type('text/xml').send('<Response></Response>');
+        return;
+      }
+    } catch (error) {
+      logger.error(`[SMS] réponse automatique non traitée: ${(error as Error).message}`);
+    }
 
     // Find prospect by phone number
     const phone = from?.replace(/\s/g, '');
@@ -543,3 +571,7 @@ export class WebhooksController {
 }
 
 export const webhooksController = new WebhooksController();
+
+function escapeXml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+}

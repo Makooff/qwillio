@@ -8,6 +8,9 @@ import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import FaqAccordion, { type FaqEntry } from '../../components/v2/FaqAccordion';
 import { PLAN_MONTHLY_EUR } from './pricing-plans';
+import { SECTORS_NL, OBJECTIONS_NL, INCLUDED_NL } from './vertical-nl';
+import { formatEuro, pick } from '../../lib/locale';
+import { localizedPath } from '../../lib/locale-routing';
 
 /* Page secteur V2. Le dictionnaire SECTORS, les prix, la prop `secteur` et la
    redirection secteur inconnu vers la home sont ceux de la V1, inchanges.
@@ -32,23 +35,23 @@ const SECTORS: Record<string, Sector> = {
     slug: 'fiduciaire',
     metierFr: 'cabinet comptable',
     metierEn: 'accounting firm',
-    headlineFr: "La réceptionniste IA des cabinets comptables, en français et en anglais",
-    headlineEn: 'The AI receptionist for accounting firms, in French and English',
+    headlineFr: "La réceptionniste IA des cabinets comptables, en français ou en néerlandais",
+    headlineEn: 'The AI receptionist for accounting firms, in French, Dutch or English',
     painFr:
       "En période de déclarations, la ligne ne désemplit pas et l'équipe est sur les dossiers. Chaque appel manqué est un client qui rappelle trois fois, s'agace, puis demande à son voisin le nom d'un autre cabinet. Combien en ratez-vous par semaine à ce moment de l'année ?",
     painEn:
       'During filing season the line never stops and the team is heads-down on files. Every missed call is a client who rings three times, gets annoyed, then asks a neighbour for another firm. How many do you miss a week at that time of year?',
     scenarioFr:
-      "Un client appelle un mardi de mars pour une échéance TVA. Qwillio décroche en français ou en anglais selon lui, identifie le dossier, propose un créneau avec le bon collaborateur, et transfère immédiatement si c'est urgent.",
+      "Un client appelle un mardi de mars pour une échéance TVA. Qwillio décroche dans la langue de votre ligne, identifie le dossier, propose un créneau avec le bon collaborateur, et transfère immédiatement si c'est urgent.",
     scenarioEn:
-      'A client calls on a Tuesday in March about a VAT deadline. Qwillio answers in French or English depending on the caller, identifies the file, offers a slot with the right accountant, and transfers straight away when it is urgent.',
+      'A client calls on a Tuesday in March about a VAT deadline. Qwillio answers in the language of your line, identifies the file, offers a slot with the right accountant, and transfers straight away when it is urgent.',
     wins: [
       {
-        titleFr: 'Bilingue sur le même appel',
-        titleEn: 'Bilingual on one call',
+        titleFr: 'La langue de votre clientèle',
+        titleEn: 'The language of your clients',
         bodyFr:
-          "Français et anglais sur le même appel, sans que l'appelant ait à choisir une touche: s'il passe à l'anglais en cours de route, la réceptionniste suit.",
-        bodyEn: 'French and English on the same call, without the caller pressing a key: if they switch mid-conversation, the receptionist follows.',
+          "Français, néerlandais ou anglais : vous choisissez la langue de votre ligne, sans menu « tapez 1 » pour l'appelant.",
+        bodyEn: 'French, Dutch or English: you choose the language of your line, with no "press 1" menu for the caller.',
       },
       {
         titleFr: 'Les pics de saison absorbés',
@@ -117,9 +120,9 @@ const SECTORS: Record<string, Sector> = {
     headlineFr: 'La réceptionniste IA qui reprogramme vos no-shows en direct',
     headlineEn: 'The AI receptionist that rebooks no-shows on the spot',
     painFr:
-      'Votre secrétaire est débordée à 12 h 30 pile. 30 % des appels raccrochent avant qu\'elle décroche. Chaque no-show non reprogrammé, c\'est 85 € de perte.',
+      'À 12 h 30, votre secrétaire est déjà en ligne avec un patient. Les appels suivants sonnent dans le vide, et un patient qui annule sans être reprogrammé laisse un fauteuil vide.',
     painEn:
-      "Your receptionist is overwhelmed at 12:30 sharp. 30% of callers hang up before she picks up. Every no-show that isn't rebooked costs €85.",
+      "At 12:30 your receptionist is already on the line with a patient. The next calls ring out, and a patient who cancels without being rebooked leaves a chair empty.",
     scenarioFr:
       "Un patient annule mardi à 15 h. Qwillio note l'annulation, propose deux créneaux alternatifs, reprogramme, envoie la confirmation par SMS si le canal est activé et libère le créneau pour le prochain appelant.",
     scenarioEn:
@@ -128,14 +131,14 @@ const SECTORS: Record<string, Sector> = {
       {
         titleFr: 'Anti no-show',
         titleEn: 'Anti no-show',
-        bodyFr: "Rappelle 24 h avant, reprogramme en 60 s si le patient annule.",
-        bodyEn: 'Reminds 24h before, rebooks in 60 seconds if the patient cancels.',
+        bodyFr: "Rappelle la veille du rendez-vous et propose un autre créneau quand le patient annule.",
+        bodyEn: 'Sends a reminder the day before and offers another slot when the patient cancels.',
       },
       {
-        titleFr: 'Bilingue français / anglais',
-        titleEn: 'Bilingual French / English',
-        bodyFr: "Change de langue au milieu de l'appel sans transfert manuel.",
-        bodyEn: 'Switches language mid-call with no manual transfer.',
+        titleFr: 'Français ou néerlandais',
+        titleEn: 'French or Dutch',
+        bodyFr: "Votre ligne parle la langue de votre clientèle : français, néerlandais ou anglais.",
+        bodyEn: 'Your line speaks the language of your clients: French, Dutch or English.',
       },
       {
         titleFr: 'Fiches patients',
@@ -153,9 +156,9 @@ const SECTORS: Record<string, Sector> = {
     headlineFr: 'La réceptionniste IA qui qualifie vos dossiers avant votre secrétaire',
     headlineEn: 'The AI receptionist that qualifies files before your assistant',
     painFr:
-      "30 % de vos prospects vente-achat sont mal qualifiés au premier appel. Ils passent chez le confrère. Chaque dossier perdu, c'est 3 500 € d'honoraires évaporés.",
+      "Un prospect vente-achat appelle pendant que vous êtes en signature. Personne ne prend le temps de qualifier son dossier, et il appelle l'étude d'à côté.",
     painEn:
-      "30% of your sale-purchase prospects are poorly qualified on the first call. They go to a competitor. Each lost file is €3,500 in fees evaporated.",
+      "A sale-purchase prospect calls while you are at a signing. Nobody takes the time to qualify the file, and they call the office next door.",
     scenarioFr:
       "Un prospect appelle pour vendre une maison. Qwillio qualifie : compromis signé ou non, prix, acheteur, urgence. Pose le RDV. Envoie un email récap au notaire avant qu'il n'ouvre le dossier.",
     scenarioEn:
@@ -225,9 +228,9 @@ const SECTORS: Record<string, Sector> = {
     headlineFr: 'La réceptionniste IA qui remplit votre agenda pendant vos séances',
     headlineEn: 'The AI receptionist that fills your calendar during your sessions',
     painFr:
-      "En séance, vous ne pouvez pas décrocher. Chaque patient qui tombe sur la messagerie et raccroche, c'est un créneau vide et 40 € de perdu. Sur un mois, ça chiffre vite.",
+      "En séance, vous ne pouvez pas décrocher. Chaque patient qui tombe sur la messagerie et raccroche, c'est un créneau qui reste vide et une séance qui ne sera pas facturée.",
     painEn:
-      'During a session you cannot pick up. Every patient who hits voicemail and hangs up is an empty slot and €40 gone. Over a month it adds up fast.',
+      'During a session you cannot pick up. Every patient who hits voicemail and hangs up is a slot that stays empty and a session that will not be billed.',
     scenarioFr:
       "Un patient appelle pour une séance de rééducation. Qwillio propose deux créneaux, réserve, envoie un rappel la veille (SMS si le canal est activé, sinon par email) et libère automatiquement le créneau si le patient annule.",
     scenarioEn:
@@ -246,10 +249,10 @@ const SECTORS: Record<string, Sector> = {
         bodyEn: 'SMS reminder the day before (texting enabled and mobile provided), rebooks in 60 seconds on cancellation.',
       },
       {
-        titleFr: 'Bilingue',
-        titleEn: 'Bilingual',
-        bodyFr: 'Répond en français ou en anglais selon le patient, sans transfert.',
-        bodyEn: 'Answers in French or English depending on the patient, no transfer.',
+        titleFr: 'Dans la langue de vos patients',
+        titleEn: 'In your patients’ language',
+        bodyFr: 'Répond en français, en néerlandais ou en anglais, selon la langue choisie pour votre ligne.',
+        bodyEn: 'Answers in French, Dutch or English, in the language set for your line.',
       },
     ],
     plan: 'solo',
@@ -413,7 +416,7 @@ const PLAN_PRICES: Record<Sector['plan'], { eur: number; usd?: number; labelFr: 
 const OBJECTIONS_FR: FaqEntry[] = [
   {
     q: 'Mes clients vont-ils se rendre compte que c\'est une IA\u00A0?',
-    a: "Certains le remarqueront, d'autres non : la qualité vocale a beaucoup progressé, et la voix hésite, s'excuse et reformule comme un humain, avec un accent naturel belge, français ou québécois. Le mieux est de juger vous-même en écoutant la démo. Et posez-vous la vraie question : ce que votre client préfère, ce n'est pas humain contre IA, c'est quelqu'un qui décroche plutôt qu'un répondeur.",
+    a: "Certains le remarqueront, d'autres non : la qualité vocale a beaucoup progressé, et la voix hésite, s'excuse et reformule comme un humain, avec une diction naturelleébécois. Le mieux est de juger vous-même en écoutant la démo. Et posez-vous la vraie question : ce que votre client préfère, ce n'est pas humain contre IA, c'est quelqu'un qui décroche plutôt qu'un répondeur.",
   },
   {
     q: 'Combien de temps pour installer Qwillio\u00A0?',
@@ -428,7 +431,7 @@ const OBJECTIONS_FR: FaqEntry[] = [
 const OBJECTIONS_EN: FaqEntry[] = [
   {
     q: 'Will my customers notice it is an AI?',
-    a: 'Some will notice, some will not: voice quality has come a long way, and the voice hesitates, apologises and rephrases like a human, with a natural Belgian, French or Quebec accent. The best way to judge is to listen to the demo yourself. And ask the real question: what your customer is comparing is not human versus AI, it is someone picking up versus voicemail.',
+    a: 'Some will notice, some will not: voice quality has come a long way, and the voice hesitates, apologises and rephrases like a human, with natural diction. The best way to judge is to listen to the demo yourself. And ask the real question: what your customer is comparing is not human versus AI, it is someone picking up versus voicemail.',
   },
   {
     q: 'How long does it take to set up?',
@@ -441,8 +444,8 @@ const OBJECTIONS_EN: FaqEntry[] = [
 ];
 
 const INCLUDED_FR = [
-  'Voix française native, accent belge ou français',
-  'Bilingue français / anglais en cours d\'appel',
+  'Dix voix au choix, à écouter avant de décider',
+  'Français, néerlandais ou anglais, au choix pour votre ligne',
   'Prise de RDV : agenda Google ou Outlook connecté',
   'SMS de confirmation au client (SMS activés et mobile renseigné)',
   'Email récap au patron après chaque appel',
@@ -452,8 +455,8 @@ const INCLUDED_FR = [
 ];
 
 const INCLUDED_EN = [
-  'French-native voice, Belgian or French accent',
-  'Bilingual French / English mid-call',
+  'Ten voices to choose from, heard before you decide',
+  'French, Dutch or English, chosen for your line',
   'Calendar booking: Google or Outlook calendar connected',
   'SMS confirmation to the customer (texting enabled and mobile provided)',
   'Email recap to the owner after each call',
@@ -467,20 +470,17 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
   const params = useParams<{ secteur: string }>();
   const secteur = secteurProp ?? params.secteur;
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
 
   const sector = secteur ? SECTORS[secteur] : undefined;
+  const nlSector = sector ? SECTORS_NL[sector.slug] : undefined;
 
   useSEO({
     title: sector
-      ? isFr
-        ? `Qwillio pour ${sector.metierFr} · Réceptionniste IA en français`
-        : `Qwillio for ${sector.metierEn}s · French-native AI receptionist`
+      ? tr(`Qwillio pour ${sector.metierFr} · Réceptionniste IA en français`, `Qwillio for ${sector.metierEn}s · French-native AI receptionist`, `Qwillio voor ${nlSector?.metier ?? sector.metierFr} · AI-receptionist in het Frans en het Engels`)
       : 'Qwillio',
     description: sector
-      ? isFr
-        ? sector.painFr
-        : sector.painEn
+      ? tr(sector.painFr, sector.painEn, nlSector?.pain ?? sector.painFr)
       : '',
     canonical: sector ? `https://qwillio.com/${sector.slug}` : undefined,
   });
@@ -488,48 +488,46 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
   if (!sector) return <Navigate to="/" replace />;
 
   const plan = PLAN_PRICES[sector.plan];
-  const priceLine = isFr
-    ? `${plan.eur}\u00A0€ HT / mois · plan ${plan.labelFr}`
-    : `${plan.usd ?? plan.eur} ${plan.usd ? 'USD' : 'EUR'} / month · ${plan.labelEn} plan`;
-  const included = isFr ? INCLUDED_FR : INCLUDED_EN;
-  const objections = isFr ? OBJECTIONS_FR : OBJECTIONS_EN;
+  const priceLine = tr(`${plan.eur}\u00A0€ HT / mois · plan ${plan.labelFr}`, `${plan.usd ?? plan.eur} ${plan.usd ? 'USD' : 'EUR'} / month · ${plan.labelEn} plan`, `${formatEuro(plan.eur, 'nl')} excl. btw / maand · formule ${plan.labelFr}`);
+  const included = tr(INCLUDED_FR, INCLUDED_EN, INCLUDED_NL);
+  const objections = tr(OBJECTIONS_FR, OBJECTIONS_EN, OBJECTIONS_NL);
 
   return (
     <PublicShell>
       {/* Hero asymetrique: titre whisper a gauche, plan a droite */}
       <Section
-        aria-label={isFr ? `Pour les ${sector.metierFr}s` : `For ${sector.metierEn}s`}
+        aria-label={tr(`Pour les ${sector.metierFr}s`, `For ${sector.metierEn}s`, `Voor ${nlSector?.metierPlural ?? sector.metierFr}`)}
         className="!pt-16 md:!pt-24"
       >
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-12 lg:gap-20 items-center">
           <RevealV2>
             <Eyebrow tone="indigo" className="mb-6">
-              {isFr ? `Pour les ${sector.metierFr}s` : `For ${sector.metierEn}s`}
+              {tr(`Pour les ${sector.metierFr}s`, `For ${sector.metierEn}s`, `Voor ${nlSector?.metierPlural ?? sector.metierFr}`)}
             </Eyebrow>
             <Display className="mb-7 !text-[clamp(2.4rem,5.2vw,4.4rem)]">
-              {isFr ? sector.headlineFr : sector.headlineEn}
+              {tr(sector.headlineFr, sector.headlineEn, nlSector?.headline ?? sector.headlineFr)}
             </Display>
             <Lead className="max-w-[560px] mb-10 q2-body-text">
-              {isFr ? sector.painFr : sector.painEn}
+              {tr(sector.painFr, sector.painEn, nlSector?.pain ?? sector.painFr)}
             </Lead>
             <div className="flex flex-wrap items-center gap-3">
               <PillLink to="/register" variant="primary" size="lg">
-                {isFr ? 'Créer un compte' : 'Create an account'}
+                {tr('Créer un compte', 'Create an account', 'Account aanmaken')}
                 <ArrowRight size={15} aria-hidden="true" />
               </PillLink>
-              <PillLink to="/contact" variant="outline" size="lg">
-                {isFr ? 'Voir une démo' : 'Book a demo'}
+              <PillLink to={localizedPath('/contact', lang)} variant="outline" size="lg">
+                {tr('Voir une démo', 'Book a demo', 'Een demo bekijken')}
               </PillLink>
             </div>
           </RevealV2>
 
           <RevealV2 index={2}>
             <div className="rounded-[28px] bg-q2-band p-8 md:p-10">
-              <Eyebrow tone="neutral">{isFr ? 'Tarif' : 'Pricing'}</Eyebrow>
+              <Eyebrow tone="neutral">{tr('Tarif', 'Pricing', 'Tarief')}</Eyebrow>
               <p className="q2-price text-q2-ink mt-5">{plan.eur}&nbsp;€</p>
               <p className="mt-3 text-sm leading-relaxed text-q2-body q2-body-text">{priceLine}</p>
               <p className="mt-6 pt-6 border-t border-q2-plate text-sm text-q2-graphite">
-                {isFr ? '7 jours d\u2019essai gratuit' : '7-day free trial'}
+                {tr('7 jours d\u2019essai gratuit', '7-day free trial', '7 dagen gratis proberen')}
               </p>
             </div>
           </RevealV2>
@@ -541,23 +539,27 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
         <Container className="grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-16 items-start">
           <RevealV2>
             <Eyebrow tone="neutral" className="mb-4">
-              {isFr ? 'Cas d\u2019usage' : 'Use case'}
+              {tr('Cas d\u2019usage', 'Use case', 'Praktijkvoorbeeld')}
             </Eyebrow>
             <H2>
-              {isFr ? (
+              {tr(
                 <>
                   Un cas <SerifWord>concret</SerifWord>
                 </>
-              ) : (
+              ,
                 <>
                   A concrete <SerifWord>scenario</SerifWord>
                 </>
-              )}
+              ,
+<>
+                  Een <SerifWord>concreet</SerifWord> voorbeeld
+                </>,
+)}
             </H2>
           </RevealV2>
           <RevealV2 index={1}>
             <p className="text-[20px] leading-[1.55] text-q2-graphite q2-body-text max-w-[620px]">
-              {isFr ? sector.scenarioFr : sector.scenarioEn}
+              {tr(sector.scenarioFr, sector.scenarioEn, nlSector?.scenario ?? sector.scenarioFr)}
             </p>
           </RevealV2>
         </Container>
@@ -568,9 +570,9 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
         <Container>
           <RevealV2 className="mb-12">
             <Eyebrow tone="indigo" className="mb-4">
-              {isFr ? 'Bénéfices' : 'Benefits'}
+              {tr('Bénéfices', 'Benefits', 'Voordelen')}
             </Eyebrow>
-            <H2>{isFr ? 'Ce que vous gagnez' : 'What you get'}</H2>
+            <H2>{tr('Ce que vous gagnez', 'What you get', 'Wat het u oplevert')}</H2>
           </RevealV2>
 
           <div className="border-t border-q2-plate">
@@ -581,9 +583,9 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
                 <RevealV2 key={w.titleFr} index={i} className="border-b border-q2-plate">
                   <div className="grid md:grid-cols-2 gap-6 md:gap-16 py-10 md:py-14 items-center">
                     <div className={flip ? 'md:order-2' : ''}>
-                      <h3 className="q2-h3 text-q2-ink mb-3">{isFr ? w.titleFr : w.titleEn}</h3>
+                      <h3 className="q2-h3 text-q2-ink mb-3">{tr(w.titleFr, w.titleEn, nlSector?.wins[i]?.title ?? w.titleFr)}</h3>
                       <p className="text-[15px] leading-relaxed text-q2-body max-w-[440px] q2-body-text">
-                        {isFr ? w.bodyFr : w.bodyEn}
+                        {tr(w.bodyFr, w.bodyEn, nlSector?.wins[i]?.body ?? w.bodyFr)}
                       </p>
                     </div>
                     <div
@@ -609,10 +611,10 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
         <Container className="grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16 items-start">
           <RevealV2>
             <Eyebrow tone="neutral" className="mb-4">
-              {isFr ? 'Périmètre' : 'Scope'}
+              {tr('Périmètre', 'Scope', 'Inbegrepen')}
             </Eyebrow>
             <H2 className="!text-[clamp(1.8rem,3.2vw,2.6rem)]">
-              {isFr ? 'Ce qui est inclus' : 'What is included'}
+              {tr('Ce qui est inclus', 'What is included', 'Wat erbij zit')}
             </H2>
           </RevealV2>
           <RevealV2 index={1}>
@@ -636,10 +638,10 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
         <Container className="grid lg:grid-cols-[1fr_1.7fr] gap-10 lg:gap-16 items-start">
           <RevealV2>
             <Eyebrow tone="neutral" className="mb-4">
-              {isFr ? 'Objections' : 'Objections'}
+              {tr('Objections', 'Objections', 'Bedenkingen')}
             </Eyebrow>
             <H2 className="!text-[clamp(1.8rem,3.2vw,2.6rem)] lg:sticky lg:top-24">
-              {isFr ? 'Questions fréquentes' : 'Frequently asked questions'}
+              {tr('Questions fréquentes', 'Frequently asked questions', 'Veelgestelde vragen')}
             </H2>
           </RevealV2>
           <RevealV2 index={1}>
@@ -650,33 +652,29 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
 
       <Section
         variant="drenched-indigo"
-        aria-label={isFr ? 'Essayer Qwillio' : 'Try Qwillio'}
+        aria-label={tr('Essayer Qwillio', 'Try Qwillio', 'Qwillio proberen')}
       >
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <RevealV2>
             <p className="q2-eyebrow text-q2-lift mb-7 inline-flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {isFr ? '7 jours d\u2019essai gratuit' : '7-day free trial'}
+              {tr('7 jours d\u2019essai gratuit', '7-day free trial', '7 dagen gratis proberen')}
             </p>
             <h2 className="q2-h2 text-white max-w-[680px]">
-              {isFr
-                ? `Testez Qwillio sur votre activité de ${sector.metierFr}.`
-                : `Try Qwillio on your ${sector.metierEn} practice.`}
+              {tr(`Testez Qwillio sur votre activité de ${sector.metierFr}.`, `Try Qwillio on your ${sector.metierEn} practice.`, `Probeer Qwillio uit in uw zaak.`)}
             </h2>
           </RevealV2>
           <RevealV2 index={1} className="flex flex-col items-start gap-5 lg:items-end pb-1">
             <p className="text-q2-fog text-[15px] leading-relaxed max-w-[320px] lg:text-right q2-body-text">
-              {isFr
-                ? '15 minutes de setup. Sans engagement en mensuel, annulez en un clic.'
-                : '15 minutes to set up. No commitment on monthly, cancel in one click.'}
+              {tr('15 minutes de setup. Sans engagement en mensuel, annulez en un clic.', '15 minutes to set up. No commitment on monthly, cancel in one click.', '15 minuten installatie. Zonder verbintenis bij maandelijkse betaling, opzeggen met één klik.')}
             </p>
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <PillLink to="/register" variant="chromatic" size="lg">
-                {isFr ? 'Créer un compte' : 'Create an account'}
+                {tr('Créer un compte', 'Create an account', 'Account aanmaken')}
                 <ArrowRight size={16} aria-hidden="true" />
               </PillLink>
-              <PillLink to="/pricing" variant="onDark" size="lg">
-                {isFr ? 'Voir tous les tarifs' : 'See all pricing'}
+              <PillLink to={localizedPath('/pricing', lang)} variant="onDark" size="lg">
+                {tr('Voir tous les tarifs', 'See all pricing', 'Alle tarieven bekijken')}
               </PillLink>
             </div>
           </RevealV2>

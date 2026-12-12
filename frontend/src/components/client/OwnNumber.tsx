@@ -96,12 +96,21 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
     }
   };
 
+  /* Retirer une ligne se demande deux fois: une fois retirée, ses appels ne
+     sont plus reconnus comme les vôtres, et l'icône seule se touchait par
+     erreur sur mobile. */
+  const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
   const remove = async (id: string) => {
+    setRemoving(id);
     try {
       await api.delete(`/my-dashboard/phone-numbers/${id}`);
       setLines(l => l.filter(x => x.id !== id));
+      setConfirmRemove(null);
     } catch {
       setError('Suppression impossible. Réessayez dans un instant.');
+    } finally {
+      setRemoving(null);
     }
   };
 
@@ -149,14 +158,40 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => remove(l.id)}
+                  onClick={() => setConfirmRemove(confirmRemove === l.id ? null : l.id)}
                   aria-label={`Retirer ${l.number}`}
+                  aria-expanded={confirmRemove === l.id}
                   className="flex-shrink-0 w-8 h-8 rounded-full grid place-items-center transition-colors"
                   style={{ background: 'rgba(255,255,255,0.05)', color: '#8B8BA7' }}
                 >
                   <Trash2 size={13} />
                 </button>
               </div>
+
+              {confirmRemove === l.id && (
+                <div role="alertdialog" aria-label={`Retirer ${l.number}`} className="mx-3 mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-red-500/[0.06] px-3 py-2.5">
+                  <p className="flex-1 text-[12px] text-[#F2F2F2] leading-snug">
+                    {isFr
+                      ? `Retirer ${l.number} ? Les appels renvoyés depuis ce numéro ne seront plus reconnus comme les vôtres.`
+                      : `Remove ${l.number}? Calls forwarded from this number will no longer be recognised as yours.`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => { void remove(l.id); }}
+                    disabled={removing === l.id}
+                    className="rounded-lg bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
+                  >
+                    {removing === l.id ? (isFr ? 'Retrait…' : 'Removing…') : (isFr ? 'Retirer' : 'Remove')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRemove(null)}
+                    className="rounded-lg px-2.5 py-1.5 text-[12px] text-[#8B8BA7] hover:text-[#F2F2F2] transition-colors"
+                  >
+                    {isFr ? 'Annuler' : 'Cancel'}
+                  </button>
+                </div>
+              )}
 
               {editing === l.id && (
                 /* Un agent différent PAR LIGNE. Un garage a une ligne atelier et

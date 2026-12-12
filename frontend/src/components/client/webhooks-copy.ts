@@ -1,0 +1,365 @@
+/**
+ * Les textes de la section Webhooks et de la page de documentation
+ * développeurs, à UN endroit pour que la traduction néerlandaise s'ajoute
+ * sans toucher aux composants: ajouter une clé `nl` de même forme que `fr`.
+ *
+ * Le français vouvoie. Les noms d'événements (`booking.created`) restent
+ * tels quels dans toutes les langues: ce sont des identifiants d'API.
+ */
+
+export const WEBHOOK_EVENT_TYPES = [
+  'call.completed',
+  'lead.created',
+  'booking.created',
+  'booking.rescheduled',
+  'booking.cancelled',
+] as const;
+
+export type WebhookEventType = (typeof WEBHOOK_EVENT_TYPES)[number];
+
+const fr = {
+  title: 'Webhooks',
+  intro:
+    "Recevez un appel HTTPS signé sur votre serveur à chaque appel terminé, lead ou rendez-vous. Chaque envoi raté est retenté jusqu'à six fois sur environ 24 heures.",
+  docsLink: 'Documentation développeurs',
+  loading: 'Chargement des webhooks',
+  loadError: "Les webhooks n'ont pas pu être chargés.",
+  retry: 'Réessayer',
+  empty: 'Aucun webhook pour le moment.',
+  add: 'Ajouter un webhook',
+  urlLabel: 'Adresse de votre point de terminaison',
+  urlPlaceholder: 'https://exemple.be/webhooks/qwillio',
+  descriptionLabel: 'Description (facultatif)',
+  descriptionPlaceholder: 'ex. : synchronisation CRM',
+  eventsLabel: 'Événements à recevoir',
+  save: 'Enregistrer',
+  saving: 'Enregistrement…',
+  cancel: 'Annuler',
+  edit: 'Modifier',
+  events: {
+    'call.completed': 'Appel terminé',
+    'lead.created': 'Nouveau lead',
+    'booking.created': 'Rendez-vous pris',
+    'booking.rescheduled': 'Rendez-vous déplacé',
+    'booking.cancelled': 'Rendez-vous annulé',
+  } satisfies Record<WebhookEventType, string>,
+  secretTitle: 'Secret de signature',
+  secretOnce:
+    "Copiez-le maintenant: il ne sera plus affiché. Il sert à vérifier que chaque requête vient bien de Qwillio. Si vous le perdez, renouvelez-le.",
+  copy: 'Copier',
+  copied: 'Copié',
+  copyFailed: 'La copie automatique a échoué: sélectionnez le secret et copiez-le à la main.',
+  secretDone: "J'ai copié le secret",
+  secretHint: 'Secret',
+  rotate: 'Renouveler le secret',
+  rotateConfirm: "Renouveler le secret ? L'ancien cesse de fonctionner immédiatement: mettez votre serveur à jour juste après.",
+  rotateGo: 'Renouveler',
+  enabled: 'Actif',
+  disabled: 'Désactivé',
+  autoDisabled: 'Désactivé après des échecs répétés. Corrigez votre serveur, puis réactivez-le.',
+  enable: 'Réactiver',
+  disable: 'Désactiver',
+  remove: 'Supprimer',
+  removeConfirm: 'Supprimer ce webhook ? Plus aucun événement ne lui sera envoyé.',
+  removeGo: 'Supprimer définitivement',
+  test: 'Envoyer un test',
+  testing: 'Envoi…',
+  testOk: (status: number) => `Test reçu (HTTP ${status}).`,
+  testFailed: (detail: string) => `Le test a échoué: ${detail}.`,
+  lastSuccess: 'Dernier succès',
+  never: 'Jamais',
+  deliveriesTitle: 'Envois récents',
+  deliveriesEmpty: 'Aucun envoi pour le moment.',
+  resend: 'Renvoyer',
+  resent: 'Renvoi programmé.',
+  attempts: (n: number) => (n > 1 ? `${n} essais` : `${n} essai`),
+  nextAttempt: 'prochain essai',
+  status: {
+    pending: 'En attente',
+    retrying: 'Nouvel essai prévu',
+    succeeded: 'Livré',
+    failed: 'Échec',
+    cancelled: 'Annulé',
+  } as Record<string, string>,
+  genericError: 'Une erreur est survenue. Réessayez.',
+  lockedFallback: "Les webhooks sont inclus au forfait Enterprise, avec l'API.",
+  docs: {
+    title: 'Documentation développeurs',
+    back: 'Retour aux intégrations',
+    intro:
+      "L'API Qwillio vous permet de lire vos appels, leads et rendez-vous depuis vos propres outils, et les webhooks vous préviennent en temps réel. L'API et les webhooks sont inclus au forfait Enterprise.",
+    specLink: 'Spécification OpenAPI 3.1 (JSON)',
+    authTitle: 'Authentification',
+    authBody:
+      "Créez une clé dans Intégrations, section Développeurs, puis envoyez-la dans l'en-tête X-API-Key (ou Authorization: Bearer). Une clé donne accès aux données de votre compte: gardez-la côté serveur, jamais dans une page web.",
+    baseUrl: 'Adresse de base',
+    endpointsTitle: 'Points d’accès',
+    endpointsCols: { method: 'Méthode', path: 'Chemin', what: 'Ce qu’il renvoie' },
+    endpoints: [
+      { path: '/me', what: 'Le compte qui porte la clé.' },
+      { path: '/calls', what: 'Les appels, du plus récent au plus ancien. Le spam est exclu sauf avec includeSpam=true.' },
+      { path: '/leads', what: 'Les appels qualifiés en leads.' },
+      { path: '/bookings', what: 'Les rendez-vous, par date croissante.' },
+    ],
+    paginationBody:
+      "Chaque liste accepte limit (1 à 200, 50 par défaut), offset et since (date ISO 8601). La réponse porte data et pagination { total, limit, offset }. Limite: 120 requêtes par minute et par clé, au-delà la réponse est 429.",
+    webhooksTitle: 'Webhooks',
+    webhooksBody:
+      "Pour chaque événement choisi, Qwillio envoie un POST JSON à votre adresse https. Répondez par un code 2xx en moins de 10 secondes. Sinon l'envoi est retenté jusqu'à six fois sur environ 24 heures (1 min, 10 min, 1 h, 6 h, 16 h). Après des échecs répétés, le webhook est désactivé et vous êtes prévenu par courriel.",
+    eventsCols: { event: 'Événement', when: 'Quand' },
+    eventsWhen: {
+      'call.completed': "Un appel est terminé et analysé (hors spam). Contient le résumé et la transcription.",
+      'lead.created': 'Un appel terminé a été qualifié en lead.',
+      'booking.created': 'Un rendez-vous a été pris, par la réceptionniste ou après l’appel.',
+      'booking.rescheduled': 'Un rendez-vous a été déplacé. previous porte l’ancienne date et l’ancienne heure.',
+      'booking.cancelled': 'Un rendez-vous a été annulé.',
+    } satisfies Record<WebhookEventType, string>,
+    envelopeTitle: 'Format d’un événement',
+    headersTitle: 'En-têtes',
+    headers: [
+      { name: 'Qwillio-Signature', what: 't=<horodatage>,v1=<signature HMAC-SHA256>' },
+      { name: 'Qwillio-Event', what: 'Le type d’événement, par exemple booking.created.' },
+      { name: 'Qwillio-Delivery', what: 'L’identifiant de cet envoi (différent à chaque renvoi).' },
+    ],
+    verifyTitle: 'Vérifier la signature',
+    verifyBody:
+      "Calculez un HMAC-SHA256 de « horodatage.corps brut » avec le secret du webhook (whsec_...), et comparez-le à v1 en temps constant. Utilisez le corps BRUT, avant tout analyse JSON: un corps reformaté ne donne plus la même signature. Refusez un horodatage de plus de 5 minutes, pour qu'une requête interceptée ne puisse pas être rejouée.",
+    idempotencyTitle: 'Doublons et ordre',
+    idempotencyBody:
+      "Un même événement peut arriver deux fois (renvoi, nouvel essai) et pas forcément dans l'ordre. Dédoublonnez sur le champ id de l'événement, qui reste le même à chaque essai et à chaque renvoi.",
+  },
+};
+
+export type WebhooksCopy = typeof fr;
+
+const nl: WebhooksCopy = {
+  title: 'Webhooks',
+  intro:
+    'Ontvang een ondertekende HTTPS-oproep op uw server bij elke beëindigde oproep, lead of afspraak. Een mislukte verzending wordt tot zes keer opnieuw geprobeerd, gespreid over ongeveer 24 uur.',
+  docsLink: 'Documentatie voor ontwikkelaars',
+  loading: 'Webhooks laden',
+  loadError: 'De webhooks konden niet geladen worden.',
+  retry: 'Opnieuw proberen',
+  empty: 'Nog geen webhooks.',
+  add: 'Webhook toevoegen',
+  urlLabel: 'Adres van uw eindpunt',
+  urlPlaceholder: 'https://voorbeeld.be/webhooks/qwillio',
+  descriptionLabel: 'Omschrijving (optioneel)',
+  descriptionPlaceholder: 'bv. CRM-synchronisatie',
+  eventsLabel: 'Te ontvangen gebeurtenissen',
+  save: 'Opslaan',
+  saving: 'Opslaan…',
+  cancel: 'Annuleren',
+  edit: 'Wijzigen',
+  events: {
+    'call.completed': 'Oproep beëindigd',
+    'lead.created': 'Nieuwe lead',
+    'booking.created': 'Afspraak gemaakt',
+    'booking.rescheduled': 'Afspraak verplaatst',
+    'booking.cancelled': 'Afspraak geannuleerd',
+  },
+  secretTitle: 'Ondertekeningsgeheim',
+  secretOnce:
+    'Kopieer het nu: het wordt niet meer getoond. Het dient om na te gaan dat elk verzoek echt van Qwillio komt. Bent u het kwijt, vernieuw het dan.',
+  copy: 'Kopiëren',
+  copied: 'Gekopieerd',
+  copyFailed: 'Automatisch kopiëren is mislukt: selecteer het geheim en kopieer het met de hand.',
+  secretDone: 'Ik heb het geheim gekopieerd',
+  secretHint: 'Geheim',
+  rotate: 'Geheim vernieuwen',
+  rotateConfirm: 'Het geheim vernieuwen? Het oude werkt meteen niet meer: werk uw server direct daarna bij.',
+  rotateGo: 'Vernieuwen',
+  enabled: 'Actief',
+  disabled: 'Uitgeschakeld',
+  autoDisabled: 'Uitgeschakeld na herhaalde mislukkingen. Herstel uw server en schakel de webhook daarna opnieuw in.',
+  enable: 'Opnieuw inschakelen',
+  disable: 'Uitschakelen',
+  remove: 'Verwijderen',
+  removeConfirm: 'Deze webhook verwijderen? Er worden geen gebeurtenissen meer naartoe gestuurd.',
+  removeGo: 'Definitief verwijderen',
+  test: 'Test versturen',
+  testing: 'Versturen…',
+  testOk: (status: number) => `Test ontvangen (HTTP ${status}).`,
+  testFailed: (detail: string) => `De test is mislukt: ${detail}.`,
+  lastSuccess: 'Laatste geslaagde verzending',
+  never: 'Nooit',
+  deliveriesTitle: 'Recente verzendingen',
+  deliveriesEmpty: 'Nog geen verzendingen.',
+  resend: 'Opnieuw versturen',
+  resent: 'Nieuwe verzending ingepland.',
+  attempts: (n: number) => (n > 1 ? `${n} pogingen` : `${n} poging`),
+  nextAttempt: 'volgende poging',
+  status: {
+    pending: 'In afwachting',
+    retrying: 'Nieuwe poging gepland',
+    succeeded: 'Afgeleverd',
+    failed: 'Mislukt',
+    cancelled: 'Geannuleerd',
+  },
+  genericError: 'Er ging iets mis. Probeer het opnieuw.',
+  lockedFallback: 'Webhooks zitten in de Enterprise-formule, samen met de API.',
+  docs: {
+    title: 'Documentatie voor ontwikkelaars',
+    back: 'Terug naar koppelingen',
+    intro:
+      'Met de Qwillio-API leest u uw oproepen, leads en afspraken vanuit uw eigen tools, en webhooks verwittigen u meteen. De API en de webhooks zitten in de Enterprise-formule.',
+    specLink: 'OpenAPI 3.1-specificatie (JSON)',
+    authTitle: 'Authenticatie',
+    authBody:
+      'Maak een sleutel aan in Koppelingen, onderdeel Ontwikkelaars, en stuur die mee in de header X-API-Key (of Authorization: Bearer). Een sleutel geeft toegang tot de gegevens van uw account: bewaar hem op de server, nooit in een webpagina.',
+    baseUrl: 'Basisadres',
+    endpointsTitle: 'Eindpunten',
+    endpointsCols: { method: 'Methode', path: 'Pad', what: 'Wat het teruggeeft' },
+    endpoints: [
+      { path: '/me', what: 'Het account waarbij de sleutel hoort.' },
+      { path: '/calls', what: 'De oproepen, van recent naar oud. Spam is uitgesloten, behalve met includeSpam=true.' },
+      { path: '/leads', what: 'De oproepen die als lead gekwalificeerd zijn.' },
+      { path: '/bookings', what: 'De afspraken, op oplopende datum.' },
+    ],
+    paginationBody:
+      'Elke lijst aanvaardt limit (1 tot 200, standaard 50), offset en since (ISO 8601-datum). Het antwoord bevat data en pagination { total, limit, offset }. Limiet: 120 verzoeken per minuut en per sleutel, daarboven is het antwoord 429.',
+    webhooksTitle: 'Webhooks',
+    webhooksBody:
+      'Voor elke gekozen gebeurtenis stuurt Qwillio een JSON-POST naar uw https-adres. Antwoord met een 2xx-code binnen 10 seconden. Anders wordt de verzending tot zes keer opnieuw geprobeerd over ongeveer 24 uur (1 min, 10 min, 1 u, 6 u, 16 u). Na herhaalde mislukkingen wordt de webhook uitgeschakeld en krijgt u een e-mail.',
+    eventsCols: { event: 'Gebeurtenis', when: 'Wanneer' },
+    eventsWhen: {
+      'call.completed': 'Een oproep is beëindigd en geanalyseerd (zonder spam). Bevat de samenvatting en de transcriptie.',
+      'lead.created': 'Een beëindigde oproep is als lead gekwalificeerd.',
+      'booking.created': 'Er is een afspraak gemaakt, door de receptionist of na de oproep.',
+      'booking.rescheduled': 'Een afspraak is verplaatst. previous bevat de oude datum en het oude uur.',
+      'booking.cancelled': 'Een afspraak is geannuleerd.',
+    },
+    envelopeTitle: 'Formaat van een gebeurtenis',
+    headersTitle: 'Headers',
+    headers: [
+      { name: 'Qwillio-Signature', what: 't=<tijdstempel>,v1=<HMAC-SHA256-handtekening>' },
+      { name: 'Qwillio-Event', what: 'Het type gebeurtenis, bijvoorbeeld booking.created.' },
+      { name: 'Qwillio-Delivery', what: 'De id van deze verzending (anders bij elke nieuwe verzending).' },
+    ],
+    verifyTitle: 'De handtekening controleren',
+    verifyBody:
+      'Bereken een HMAC-SHA256 van « tijdstempel.ruwe body » met het geheim van de webhook (whsec_...) en vergelijk die in constante tijd met v1. Gebruik de RUWE body, vóór elke JSON-verwerking: een herschreven body geeft niet meer dezelfde handtekening. Weiger een tijdstempel ouder dan 5 minuten, zodat een onderschept verzoek niet opnieuw afgespeeld kan worden.',
+    idempotencyTitle: 'Dubbels en volgorde',
+    idempotencyBody:
+      'Eenzelfde gebeurtenis kan twee keer aankomen (nieuwe verzending, nieuwe poging) en niet noodzakelijk in volgorde. Ontdubbel op het veld id van de gebeurtenis, dat bij elke poging en elke nieuwe verzending hetzelfde blijft.',
+  },
+};
+
+const en: WebhooksCopy = {
+  title: 'Webhooks',
+  intro:
+    'Receive a signed HTTPS call on your server for every completed call, lead or appointment. A failed delivery is retried up to six times over about 24 hours.',
+  docsLink: 'Developer documentation',
+  loading: 'Loading webhooks',
+  loadError: 'The webhooks could not be loaded.',
+  retry: 'Try again',
+  empty: 'No webhooks yet.',
+  add: 'Add a webhook',
+  urlLabel: 'Your endpoint address',
+  urlPlaceholder: 'https://example.com/webhooks/qwillio',
+  descriptionLabel: 'Description (optional)',
+  descriptionPlaceholder: 'e.g. CRM sync',
+  eventsLabel: 'Events to receive',
+  save: 'Save',
+  saving: 'Saving…',
+  cancel: 'Cancel',
+  edit: 'Edit',
+  events: {
+    'call.completed': 'Call completed',
+    'lead.created': 'New lead',
+    'booking.created': 'Appointment booked',
+    'booking.rescheduled': 'Appointment moved',
+    'booking.cancelled': 'Appointment cancelled',
+  },
+  secretTitle: 'Signing secret',
+  secretOnce:
+    'Copy it now: it will not be shown again. It is used to check that each request really comes from Qwillio. If you lose it, rotate it.',
+  copy: 'Copy',
+  copied: 'Copied',
+  copyFailed: 'Automatic copy failed: select the secret and copy it by hand.',
+  secretDone: 'I have copied the secret',
+  secretHint: 'Secret',
+  rotate: 'Rotate the secret',
+  rotateConfirm: 'Rotate the secret? The old one stops working immediately: update your server right after.',
+  rotateGo: 'Rotate',
+  enabled: 'Active',
+  disabled: 'Disabled',
+  autoDisabled: 'Disabled after repeated failures. Fix your server, then turn it back on.',
+  enable: 'Turn back on',
+  disable: 'Disable',
+  remove: 'Delete',
+  removeConfirm: 'Delete this webhook? No more events will be sent to it.',
+  removeGo: 'Delete permanently',
+  test: 'Send a test',
+  testing: 'Sending…',
+  testOk: (status: number) => `Test received (HTTP ${status}).`,
+  testFailed: (detail: string) => `The test failed: ${detail}.`,
+  lastSuccess: 'Last success',
+  never: 'Never',
+  deliveriesTitle: 'Recent deliveries',
+  deliveriesEmpty: 'No deliveries yet.',
+  resend: 'Resend',
+  resent: 'Resend scheduled.',
+  attempts: (n: number) => (n > 1 ? `${n} attempts` : `${n} attempt`),
+  nextAttempt: 'next attempt',
+  status: {
+    pending: 'Pending',
+    retrying: 'Retry scheduled',
+    succeeded: 'Delivered',
+    failed: 'Failed',
+    cancelled: 'Cancelled',
+  },
+  genericError: 'Something went wrong. Try again.',
+  lockedFallback: 'Webhooks are included in the Enterprise plan, with the API.',
+  docs: {
+    title: 'Developer documentation',
+    back: 'Back to integrations',
+    intro:
+      'The Qwillio API lets you read your calls, leads and appointments from your own tools, and webhooks notify you in real time. The API and webhooks are included in the Enterprise plan.',
+    specLink: 'OpenAPI 3.1 specification (JSON)',
+    authTitle: 'Authentication',
+    authBody:
+      'Create a key in Integrations, Developers section, then send it in the X-API-Key header (or Authorization: Bearer). A key gives access to your account data: keep it on the server, never in a web page.',
+    baseUrl: 'Base URL',
+    endpointsTitle: 'Endpoints',
+    endpointsCols: { method: 'Method', path: 'Path', what: 'What it returns' },
+    endpoints: [
+      { path: '/me', what: 'The account that owns the key.' },
+      { path: '/calls', what: 'Calls, newest first. Spam is excluded unless includeSpam=true.' },
+      { path: '/leads', what: 'Calls qualified as leads.' },
+      { path: '/bookings', what: 'Appointments, by ascending date.' },
+    ],
+    paginationBody:
+      'Every list accepts limit (1 to 200, default 50), offset and since (ISO 8601 date). The response carries data and pagination { total, limit, offset }. Limit: 120 requests per minute per key; beyond that the response is 429.',
+    webhooksTitle: 'Webhooks',
+    webhooksBody:
+      'For each chosen event, Qwillio sends a JSON POST to your https address. Reply with a 2xx code within 10 seconds. Otherwise the delivery is retried up to six times over about 24 hours (1 min, 10 min, 1 h, 6 h, 16 h). After repeated failures, the webhook is disabled and you are notified by email.',
+    eventsCols: { event: 'Event', when: 'When' },
+    eventsWhen: {
+      'call.completed': 'A call has ended and been analysed (spam excluded). Contains the summary and the transcript.',
+      'lead.created': 'A completed call was qualified as a lead.',
+      'booking.created': 'An appointment was booked, by the receptionist or after the call.',
+      'booking.rescheduled': 'An appointment was moved. previous carries the old date and time.',
+      'booking.cancelled': 'An appointment was cancelled.',
+    },
+    envelopeTitle: 'Event format',
+    headersTitle: 'Headers',
+    headers: [
+      { name: 'Qwillio-Signature', what: 't=<timestamp>,v1=<HMAC-SHA256 signature>' },
+      { name: 'Qwillio-Event', what: 'The event type, for example booking.created.' },
+      { name: 'Qwillio-Delivery', what: 'The ID of this delivery (different for each resend).' },
+    ],
+    verifyTitle: 'Verify the signature',
+    verifyBody:
+      'Compute an HMAC-SHA256 of "timestamp.raw body" with the webhook secret (whsec_...) and compare it with v1 in constant time. Use the RAW body, before any JSON parsing: a reformatted body no longer gives the same signature. Reject a timestamp older than 5 minutes, so an intercepted request cannot be replayed.',
+    idempotencyTitle: 'Duplicates and order',
+    idempotencyBody:
+      'The same event can arrive twice (resend, retry) and not necessarily in order. Deduplicate on the event id field, which stays the same on every retry and every resend.',
+  },
+};
+
+export const WEBHOOKS_COPY: Record<'fr' | 'nl' | 'en', WebhooksCopy> = { fr, nl, en };
+
+export function webhooksCopy(lang?: string): WebhooksCopy {
+  return (lang && WEBHOOKS_COPY[lang as keyof typeof WEBHOOKS_COPY]) || WEBHOOKS_COPY.fr;
+}

@@ -1,9 +1,12 @@
+import { usePortalT } from '../../locales/portal';
+
 interface SentimentBadgeProps {
   sentiment: string | null | undefined;
   size?: 'sm' | 'md';
 }
 
 export default function SentimentBadge({ sentiment, size = 'sm' }: SentimentBadgeProps) {
+  const { t } = usePortalT();
   const s = sentiment?.toLowerCase() || 'neutral';
   /* Le sentiment se dit par un POINT, le libellé reste dans le gris du texte.
      Trois pastilles pleines par ligne, dont le neutre en jaune vif, faisaient
@@ -21,9 +24,9 @@ export default function SentimentBadge({ sentiment, size = 'sm' }: SentimentBadg
      minuscules: « positive », « neutral », au milieu d'une page française.
      Le sentiment est une donnée technique, son libellé est de l'interface. */
   const labels: Record<string, string> = {
-    positive: 'Positif',
-    negative: 'Négatif',
-    neutral: 'Neutre',
+    positive: t('sent.positive'),
+    negative: t('sent.negative'),
+    neutral: t('sent.neutral'),
   };
 
   /* UN APPEL EN COURS N'A PAS ENCORE DE SENTIMENT.
@@ -41,7 +44,7 @@ export default function SentimentBadge({ sentiment, size = 'sm' }: SentimentBadg
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60" />
           <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
         </span>
-        En cours
+        {t('sent.live')}
       </span>
     );
   }

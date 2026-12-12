@@ -13,7 +13,7 @@ import { PLAN_MONTHLY_EUR } from './Pricing';
 
 export default function Partenaires() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   /* Le taux de commission partenaire vient de `Agency.commissionPct`.
    Cette page annoncait 15 % et calculait `price * 0.15`, alors que la base
@@ -157,7 +157,7 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
               {isFr ? 'Ce que vous touchez' : 'What you get'}
             </Eyebrow>
             <H2 id="benefits-heading" className="max-w-[640px]">
-              {isFr ? 'Ce que vous touchez, sans effort commercial.' : 'What you get, with no sales effort.'}
+              {isFr ? 'Ce que vous touchez pour chaque client recommandé.' : 'What you earn for each customer you refer.'}
             </H2>
           </RevealV2>
 

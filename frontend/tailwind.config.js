@@ -54,7 +54,7 @@ export default {
         },
       },
       fontFamily: {
-        outfit: ['Outfit', 'system-ui', '-apple-system', 'sans-serif'],
+        outfit: ['Outfit', 'Outfit Fallback', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
   },

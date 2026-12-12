@@ -1,4 +1,5 @@
 import { dayWindow, parseWeekHours, minutesOf } from '../../utils/opening-hours';
+import { parseClosureRules } from '../../utils/closures';
 import { prisma } from '../../config/database';
 import { ymdOf, businessTimezone, zonedInstant } from '../../utils/zoned-time';
 import { logger } from '../../config/logger';
@@ -206,7 +207,7 @@ class AvailabilitySpeculator {
       select: {
         googleCalendarRefreshToken: true, googleCalendarId: true,
         outlookRefreshToken: true, outlookCalendarId: true, calendarProvider: true,
-        onboardingData: true, country: true, city: true, agentLanguage: true,
+        onboardingData: true, country: true, city: true, agentLanguage: true, vapiConfig: true,
       },
     });
     /* Plus d'agenda du tout, et la lecture n'a rien à lire. Le message reste
@@ -216,7 +217,8 @@ class AvailabilitySpeculator {
 
     /* Un jour FERMÉ n'a aucun créneau, et ne coûte pas une lecture d'agenda. */
     const timezone = businessTimezone(client);
-    const window = dayWindow(parseWeekHours((client.onboardingData as Record<string, unknown> | null)?.hours), ymdOf(date), timezone);
+    const window = dayWindow(parseWeekHours((client.onboardingData as Record<string, unknown> | null)?.hours), ymdOf(date), timezone,
+      parseClosureRules(client.vapiConfig));
     if (!window.open) {
       this.cache.set(key, { slots: [], expiresAt: Date.now() + CACHE_TTL_MS });
       return [];

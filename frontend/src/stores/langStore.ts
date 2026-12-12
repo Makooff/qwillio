@@ -1,10 +1,13 @@
 import { create } from 'zustand';
 import type { Lang, TranslationKey } from '../i18n';
 import { t as translate } from '../i18n';
+import { htmlLangOf, isPrefixedLocale } from '../lib/locale';
 
 interface LangState {
   lang: Lang;
   setLang: (lang: Lang) => void;
+  /** Follows the URL prefix without storing it as the visitor's choice. */
+  adoptLang: (lang: Lang) => void;
   t: (key: TranslationKey) => string;
 }
 
@@ -30,12 +33,27 @@ const FRENCH_ZONES = new Set([
 ]);
 
 function detectLang(): Lang {
+  // Une adresse /fr/... ou /nl/... dit la langue de la page, et elle prime:
+  // un lien partagé doit ouvrir la page dans la langue où il a été copié.
+  try {
+    const seg = window.location.pathname.split('/')[1];
+    if (isPrefixedLocale(seg)) return seg;
+  } catch { /* hors navigateur */ }
+
   // Un choix explicite l'emporte toujours: le sélecteur de la barre du site
   // écrit ici, et rien de ce qui est deviné ne doit le contredire ensuite.
   try {
     const saved = localStorage.getItem('qwillio-lang');
-    if (saved === 'fr' || saved === 'en') return saved;
+    if (saved === 'fr' || saved === 'en' || saved === 'nl') return saved;
   } catch { /* navigateur restreint: on devine, c'est tout */ }
+
+  // Le fuseau ne sépare pas Gand de Liège (tous deux Europe/Brussels): seule la
+  // langue de l'appareil dit le néerlandais. Un appareil en néerlandais est un
+  // signal assez fort pour passer avant le fuseau.
+  try {
+    const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
+    if (langs.some((l) => l?.toLowerCase().startsWith('nl'))) return 'nl';
+  } catch { /* navigator restreint */ }
 
   try {
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -52,10 +70,23 @@ function detectLang(): Lang {
   return navigator.language?.startsWith('en') ? 'en' : 'fr';
 }
 
+function syncHtmlLang(lang: Lang) {
+  try { document.documentElement.lang = htmlLangOf(lang); } catch { /* hors navigateur */ }
+}
+
+const initialLang = detectLang();
+syncHtmlLang(initialLang);
+
 export const useLang = create<LangState>((set, get) => ({
-  lang: detectLang(),
+  lang: initialLang,
   setLang: (lang: Lang) => {
-    localStorage.setItem('qwillio-lang', lang);
+    try { localStorage.setItem('qwillio-lang', lang); } catch { /* navigateur restreint */ }
+    syncHtmlLang(lang);
+    set({ lang });
+  },
+  adoptLang: (lang: Lang) => {
+    if (get().lang === lang) return;
+    syncHtmlLang(lang);
     set({ lang });
   },
   t: (key: TranslationKey) => translate(key, get().lang),

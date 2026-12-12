@@ -33,16 +33,17 @@
       "source": "/demo.html",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/demo-marie.html",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "https://qwillio-eu.onrender.com/api/$1"
-    },
-    {
-      "source": "/demo-marie.html",
-      "destination": "/demo-marie.html"
     },
     {
       "source": "/onboarding.html",

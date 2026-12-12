@@ -13,12 +13,13 @@
  *
  * Si les deux tables divergent un jour, c'est le serveur qui a raison.
  */
-export type PlanCapability = 'advancedAnalytics' | 'crm' | 'api';
+export type PlanCapability = 'advancedAnalytics' | 'crm' | 'api' | 'multiSite';
 
 const PLAN_CAPABILITIES: Record<PlanCapability, string[]> = {
   advancedAnalytics: ['pro', 'enterprise'],
   crm: ['pro', 'enterprise'],
   api: ['enterprise'],
+  multiSite: ['enterprise'],
 };
 
 /** Un forfait absent ou inconnu n'ouvre rien, comme côté serveur. */

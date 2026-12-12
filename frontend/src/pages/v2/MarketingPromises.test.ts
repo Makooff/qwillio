@@ -21,8 +21,8 @@ describe('Marketing promises match supported product paths', () => {
 
   it('qualifies the shared voice-gallery cloning note, not only the FAQ', () => {
     const note = voices.split('function VoiceCloneNote(')[1]?.split('export default')[0];
-    expect(note).toContain('mode cascade');
-    expect(note).toContain('cascade mode');
+    expect(note).toContain('confirmons à la mise en route');
+    expect(note).toContain('confirm during setup');
     expect(note).toContain('consentement');
     expect(note).toContain('consent');
   });
@@ -75,8 +75,8 @@ describe('Marketing promises match supported product paths', () => {
   });
 
   it('documents cloned-voice engine compatibility instead of instant availability', () => {
-    expect(faq).toContain('mode cascade');
-    expect(faq).toContain('cascade mode');
+    expect(faq).toContain('confirmons à la mise en route');
+    expect(faq).toContain('confirm during setup');
     expect(faq).not.toContain('la voix clonée est utilisable dans la foulée');
     expect(faq).not.toContain('the cloned voice is usable right away');
     expect(home).not.toContain('clonée en 90 secondes');

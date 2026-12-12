@@ -50,7 +50,7 @@ export default function TryVoiceButton({
   showSurface?: boolean;
 }) {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const [open, setOpen] = useState(false);
   const layoutId = `q2-try-${useId()}`;
 

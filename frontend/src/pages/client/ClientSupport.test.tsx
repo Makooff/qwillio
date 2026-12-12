@@ -149,3 +149,16 @@ describe('ClientSupport — design system (bouton canonique, sans changer la log
     expect(screen.getByRole('alert')).toHaveTextContent(/L'envoi a échoué de notre côté/);
   });
 });
+
+describe('ClientSupport, en néerlandais', () => {
+  it('rend la FAQ et le formulaire dans la langue du portail, recherche comprise', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    mount();
+    expect(screen.getByRole('heading', { name: 'Hulp & ondersteuning' })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Beschrijf uw probleem kort')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Zoeken in de FAQ...'), { target: { value: 'opnames' } });
+    expect(screen.getByText('Kan ik de opnames beluisteren?')).toBeInTheDocument();
+    expect(screen.queryByText('Hoe werkt de AI-receptionist?')).toBeNull();
+  });
+});

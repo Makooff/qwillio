@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import { useAuthStore } from './stores/authStore';
 import ErrorBoundary from './components/ErrorBoundary';
 import SplashScreen, { isStandaloneApp } from './components/SplashScreen';
+import { LocaleGate, LocaleScope } from './components/v2/LocaleRoutes';
+import { PREFIXED_LOCALES } from './lib/locale';
 const Layout = lazy(() => import('./components/layout/Layout'));
 // Portail client V2 « instrument » (DA/v2-direction.md, addendum produit)
 const ClientLayout = lazy(() => import('./components/layout/ClientLayout'));
@@ -41,12 +42,20 @@ const ClientCalls = lazy(() => import('./pages/client/ClientCalls'));
 const ClientLeads = lazy(() => import('./pages/client/ClientLeads'));
 const ClientReceptionist = lazy(() => import('./pages/client/ClientReceptionist'));
 const ClientAccount = lazy(() => import('./pages/client/ClientAccount'));
+const ClientSecurity = lazy(() => import('./pages/client/ClientSecurity'));
+const ClientTeam = lazy(() => import('./pages/client/ClientTeam'));
+const ClientSites = lazy(() => import('./pages/client/ClientSites'));
+const ClientNotifications = lazy(() => import('./pages/client/ClientNotifications'));
+const ClientClosures = lazy(() => import('./pages/client/ClientClosures'));
+const AcceptInvitation = lazy(() => import('./pages/v2/auth/AcceptInvitation'));
 const ClientSetupForwarding = lazy(() => import('./pages/client/ClientSetupForwarding'));
 const ClientSetupGuide = lazy(() => import('./pages/client/ClientSetupGuide'));
 const ClientBookings = lazy(() => import('./pages/client/ClientBookings'));
+const ClientConversations = lazy(() => import('./pages/client/ClientConversations'));
 const ClientSetupCustomize  = lazy(() => import('./pages/client/ClientSetupCustomize'));
 const ClientSupport = lazy(() => import('./pages/client/ClientSupport'));
 const ClientIntegrations = lazy(() => import('./pages/client/ClientIntegrations'));
+const ClientDeveloperDocs = lazy(() => import('./pages/client/ClientDeveloperDocs'));
 const ClientAnalytics = lazy(() => import('./pages/client/ClientAnalytics'));
 const ClientBilling = lazy(() => import('./pages/client/ClientBilling'));
 // Agent IA pages (lazy loaded)
@@ -70,9 +79,22 @@ const CrmContactDetail = lazy(() => import('./pages/client/CrmContactDetail'));
 const Privacy = lazy(() => import('./pages/v2/legal/Privacy'));
 const Terms = lazy(() => import('./pages/v2/legal/Terms'));
 const About = lazy(() => import('./pages/v2/About'));
+const HowItWorks = lazy(() => import('./pages/v2/HowItWorks'));
+const Press = lazy(() => import('./pages/v2/Press'));
+const Changelog = lazy(() => import('./pages/v2/Changelog'));
 const Contact = lazy(() => import('./pages/v2/Contact'));
 const Gdpr = lazy(() => import('./pages/v2/legal/Gdpr'));
 const Sla = lazy(() => import('./pages/v2/legal/Sla'));
+const Securite = lazy(() => import('./pages/v2/legal/Securite'));
+const Dpa = lazy(() => import('./pages/v2/legal/Dpa'));
+const MentionsLegales = lazy(() => import('./pages/v2/legal/MentionsLegales'));
+const Cookies = lazy(() => import('./pages/v2/legal/Cookies'));
+const SousTraitants = lazy(() => import('./pages/v2/legal/SousTraitants'));
+const Accessibilite = lazy(() => import('./pages/v2/legal/Accessibilite'));
+const Divulgation = lazy(() => import('./pages/v2/legal/Divulgation'));
+const TransparenceIa = lazy(() => import('./pages/v2/legal/TransparenceIa'));
+const Confiance = lazy(() => import('./pages/v2/legal/Confiance'));
+const NotFound = lazy(() => import('./pages/v2/NotFound'));
 // Public pages (lazy loaded)
 const AgentPage = lazy(() => import('./pages/v2/Agent'));
 const PricingPage = lazy(() => import('./pages/v2/Pricing'));
@@ -88,6 +110,51 @@ const City = lazy(() => import('./pages/v2/City'));
 
 function VerticalWrap({ secteur }: { secteur: string }) {
   return <Vertical secteur={secteur} />;
+}
+
+const VERTICALS = [
+  'plombier', 'dentiste', 'notaire', 'garagiste', 'kine',
+  'avocat', 'restaurant', 'immobilier', 'coiffeur', 'fiduciaire',
+] as const;
+
+const pub = (node: React.ReactNode) => <Suspense fallback={<PublicSpinner />}>{node}</Suspense>;
+
+/** Relative marketing routes, mounted un-prefixed and under /fr and /nl. */
+function marketingRoutes() {
+  return [
+    <Route key="privacy" path="privacy" element={pub(<Privacy />)} />,
+    <Route key="terms" path="terms" element={pub(<Terms />)} />,
+    <Route key="about" path="about" element={pub(<About />)} />,
+    <Route key="how-it-works" path="how-it-works" element={pub(<HowItWorks />)} />,
+    <Route key="press" path="press" element={pub(<Press />)} />,
+    <Route key="changelog" path="changelog" element={pub(<Changelog />)} />,
+    <Route key="contact" path="contact" element={pub(<Contact />)} />,
+    <Route key="gdpr" path="gdpr" element={pub(<Gdpr />)} />,
+    <Route key="sla" path="sla" element={pub(<Sla />)} />,
+    <Route key="securite" path="securite" element={pub(<Securite />)} />,
+    <Route key="security" path="security" element={<Navigate to="../securite" relative="path" replace />} />,
+    <Route key="dpa" path="dpa" element={pub(<Dpa />)} />,
+    <Route key="mentions-legales" path="mentions-legales" element={pub(<MentionsLegales />)} />,
+    <Route key="cookies" path="cookies" element={pub(<Cookies />)} />,
+    <Route key="sous-traitants" path="sous-traitants" element={pub(<SousTraitants />)} />,
+    <Route key="accessibilite" path="accessibilite" element={pub(<Accessibilite />)} />,
+    <Route key="divulgation-responsable" path="divulgation-responsable" element={pub(<Divulgation />)} />,
+    <Route key="transparence-ia" path="transparence-ia" element={pub(<TransparenceIa />)} />,
+    <Route key="confiance" path="confiance" element={pub(<Confiance />)} />,
+    <Route key="trust" path="trust" element={<Navigate to="../confiance" relative="path" replace />} />,
+    <Route key="receptionist" path="receptionist" element={pub(<Landing />)} />,
+    <Route key="pricing" path="pricing" element={pub(<PricingPage />)} />,
+    <Route key="blog" path="blog" element={pub(<BlogPage />)} />,
+    <Route key="blog-slug" path="blog/:slug" element={pub(<BlogArticlePage />)} />,
+    <Route key="vs" path="vs/:slug" element={pub(<ComparisonPage />)} />,
+    <Route key="affiliate" path="affiliate" element={pub(<AffiliatePage />)} />,
+    <Route key="faq" path="faq" element={pub(<Faq />)} />,
+    <Route key="ville" path="ville/:ville" element={pub(<City />)} />,
+    <Route key="partenaires" path="partenaires-fiduciaires" element={pub(<Partenaires />)} />,
+    ...VERTICALS.map((v) => (
+      <Route key={v} path={v} element={pub(<VerticalWrap secteur={v} />)} />
+    )),
+  ];
 }
 
 // AI Agents admin pages (lazy loaded)
@@ -340,8 +407,6 @@ export default function App() {
     return import('./services/appBoot').then(m => m.bootClientApp()).catch(() => undefined);
   }, []);
 
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
-
   return (
     <ErrorBoundary>
       {!splashDone && (
@@ -353,76 +418,42 @@ export default function App() {
           }}
         />
       )}
-      <GoogleOAuthProvider clientId={googleClientId}>
+      {/* GoogleOAuthProvider n'enveloppe plus l'app: voir GoogleAuthV2 (AuthShell). */}
       <BrowserRouter>
       <ScrollToTop />
       <Routes>
         {/* Public routes */}
-        <Route path="/" element={<PublicOrDashboard />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/invitation/:token" element={<Suspense fallback={<Spinner />}><AcceptInvitation /></Suspense>} />
         <Route path="/auth/confirm" element={<ConfirmEmail />} />
         {/* Confirmation d'un CHANGEMENT d'adresse. Publique: le lien s'ouvre
             depuis une boîte mail, parfois sur un autre appareil que celui où la
             session est ouverte. */}
         <Route path="/auth/confirm-email-change" element={<ConfirmEmailChange />} />
-        <Route path="/privacy" element={<Suspense fallback={<PublicSpinner />}><Privacy /></Suspense>} />
-        <Route path="/terms" element={<Suspense fallback={<PublicSpinner />}><Terms /></Suspense>} />
-        <Route path="/about" element={<Suspense fallback={<PublicSpinner />}><About /></Suspense>} />
-        <Route path="/contact" element={<Suspense fallback={<PublicSpinner />}><Contact /></Suspense>} />
-        <Route path="/gdpr" element={<Suspense fallback={<PublicSpinner />}><Gdpr /></Suspense>} />
-        <Route path="/sla" element={<Suspense fallback={<PublicSpinner />}><Sla /></Suspense>} />
-        {/* French route aliases for legal pages */}
-        <Route path="/fr/privacy" element={<Suspense fallback={<PublicSpinner />}><Privacy /></Suspense>} />
-        <Route path="/fr/terms" element={<Suspense fallback={<PublicSpinner />}><Terms /></Suspense>} />
-        <Route path="/fr/gdpr" element={<Suspense fallback={<PublicSpinner />}><Gdpr /></Suspense>} />
-        <Route path="/fr/sla" element={<Suspense fallback={<PublicSpinner />}><Sla /></Suspense>} />
-        <Route path="/fr/about" element={<Suspense fallback={<PublicSpinner />}><About /></Suspense>} />
-        <Route path="/fr/contact" element={<Suspense fallback={<PublicSpinner />}><Contact /></Suspense>} />
-        <Route path="/receptionist" element={<Suspense fallback={<PublicSpinner />}><Landing /></Suspense>} />
-        {/* Qwillio Agent, page marketing V2 réactivée */}
+        {/* Marketing pages exist three times: /fr/..., /nl/..., and the
+            un-prefixed URL, which sends a French or Dutch reader to the
+            prefixed page and serves the English one. Old links never 404. */}
+        <Route element={<LocaleGate />}>
+          <Route path="/" element={<PublicOrDashboard />} />
+          {marketingRoutes()}
+        </Route>
+        {PREFIXED_LOCALES.map((l) => (
+          <Route key={l} path={`/${l}`} element={<LocaleScope locale={l} />}>
+            <Route index element={<PublicOrDashboard />} />
+            {marketingRoutes()}
+          </Route>
+        ))}
+        <Route path="/affiliate/dashboard" element={<Suspense fallback={<PublicSpinner />}><AffiliateDashboardPage /></Suspense>} />
         {/* Qwillio Agent n'est pas ouvert au public (décision utilisateur): la
             page existe dans le dépôt mais n'est plus routée, et le menu se
             contente d'annoncer « bientôt ». Une URL devinée retombe sur
             l'accueil plutôt que sur une page qui promettrait un produit
             achetable. */}
         <Route path="/agent" element={<Navigate to="/" replace />} />
-        <Route path="/pricing" element={<Suspense fallback={<PublicSpinner />}><PricingPage /></Suspense>} />
-        <Route path="/blog" element={<Suspense fallback={<PublicSpinner />}><BlogPage /></Suspense>} />
-        <Route path="/blog/:slug" element={<Suspense fallback={<PublicSpinner />}><BlogArticlePage /></Suspense>} />
-        <Route path="/vs/:slug" element={<Suspense fallback={<PublicSpinner />}><ComparisonPage /></Suspense>} />
-        <Route path="/affiliate" element={<Suspense fallback={<PublicSpinner />}><AffiliatePage /></Suspense>} />
-        <Route path="/affiliate/dashboard" element={<Suspense fallback={<PublicSpinner />}><AffiliateDashboardPage /></Suspense>} />
-        <Route path="/faq" element={<Suspense fallback={<PublicSpinner />}><Faq /></Suspense>} />
-        <Route path="/fr/faq" element={<Suspense fallback={<PublicSpinner />}><Faq /></Suspense>} />
-        <Route path="/ville/:ville" element={<Suspense fallback={<PublicSpinner />}><City /></Suspense>} />
-        <Route path="/fr/ville/:ville" element={<Suspense fallback={<PublicSpinner />}><City /></Suspense>} />
-        <Route path="/partenaires-fiduciaires" element={<Suspense fallback={<PublicSpinner />}><Partenaires /></Suspense>} />
-        <Route path="/fr/partenaires-fiduciaires" element={<Suspense fallback={<PublicSpinner />}><Partenaires /></Suspense>} />
         <Route path="/partenaires" element={<Navigate to="/partenaires-fiduciaires" replace />} />
-        <Route path="/plombier" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="plombier" /></Suspense>} />
-        <Route path="/dentiste" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="dentiste" /></Suspense>} />
-        <Route path="/notaire" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="notaire" /></Suspense>} />
-        <Route path="/garagiste" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="garagiste" /></Suspense>} />
-        <Route path="/kine" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="kine" /></Suspense>} />
-        <Route path="/avocat" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="avocat" /></Suspense>} />
-        <Route path="/restaurant" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="restaurant" /></Suspense>} />
-        <Route path="/immobilier" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="immobilier" /></Suspense>} />
-        <Route path="/coiffeur" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="coiffeur" /></Suspense>} />
-        <Route path="/fiduciaire" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="fiduciaire" /></Suspense>} />
-        <Route path="/fr/plombier" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="plombier" /></Suspense>} />
-        <Route path="/fr/dentiste" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="dentiste" /></Suspense>} />
-        <Route path="/fr/notaire" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="notaire" /></Suspense>} />
-        <Route path="/fr/garagiste" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="garagiste" /></Suspense>} />
-        <Route path="/fr/kine" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="kine" /></Suspense>} />
-        <Route path="/fr/avocat" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="avocat" /></Suspense>} />
-        <Route path="/fr/restaurant" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="restaurant" /></Suspense>} />
-        <Route path="/fr/immobilier" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="immobilier" /></Suspense>} />
-        <Route path="/fr/coiffeur" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="coiffeur" /></Suspense>} />
-        <Route path="/fr/fiduciaire" element={<Suspense fallback={<PublicSpinner />}><VerticalWrap secteur="fiduciaire" /></Suspense>} />
-
         {/* Sign-up funnel, in order: confirm the address, register a card, then
             configure the receptionist. Each guard sends the account to whichever
             of the three it still owes. */}
@@ -464,16 +495,23 @@ export default function App() {
           <Route path="calls" element={<Suspense fallback={<Spinner />}><ClientCalls /></Suspense>} />
           <Route path="leads" element={<Suspense fallback={<Spinner />}><ClientLeads /></Suspense>} />
           <Route path="bookings" element={<Suspense fallback={<Spinner />}><ClientBookings /></Suspense>} />
+          <Route path="conversations" element={<Suspense fallback={<Spinner />}><ClientConversations /></Suspense>} />
           <Route path="receptionist" element={<Suspense fallback={<Spinner />}><ClientReceptionist /></Suspense>} />
           <Route path="analytics" element={<Suspense fallback={<Spinner />}><ClientAnalytics /></Suspense>} />
           <Route path="billing" element={<Suspense fallback={<Spinner />}><ClientBilling /></Suspense>} />
           <Route path="account" element={<Suspense fallback={<Spinner />}><ClientAccount /></Suspense>} />
+          <Route path="security" element={<Suspense fallback={<Spinner />}><ClientSecurity /></Suspense>} />
+          <Route path="team" element={<Suspense fallback={<Spinner />}><ClientTeam /></Suspense>} />
+          <Route path="sites" element={<Suspense fallback={<Spinner />}><ClientSites /></Suspense>} />
+          <Route path="notifications" element={<Suspense fallback={<Spinner />}><ClientNotifications /></Suspense>} />
+          <Route path="closures" element={<Suspense fallback={<Spinner />}><ClientClosures /></Suspense>} />
           <Route path="setup/call-forwarding" element={<Suspense fallback={<Spinner />}><ClientSetupForwarding /></Suspense>} />
           <Route path="setup/customize"       element={<Suspense fallback={<Spinner />}><ClientSetupCustomize /></Suspense>} />
           {/* Le parcours guidé : ce qui manque au métier, une question à la fois (13/09/2026). */}
           <Route path="setup/guide"           element={<Suspense fallback={<Spinner />}><ClientSetupGuide /></Suspense>} />
           <Route path="support" element={<Suspense fallback={<Spinner />}><ClientSupport /></Suspense>} />
           <Route path="integrations" element={<Suspense fallback={<Spinner />}><ClientIntegrations /></Suspense>} />
+          <Route path="developers" element={<Suspense fallback={<Spinner />}><ClientDeveloperDocs /></Suspense>} />
           {/* Agent IA — OUVERT module par module, jamais en bloc.
               Le catch-all renvoyait tout vers le tableau de bord: la carte
               « CRM AI » existait, sa page existait, ses neuf routes serveur
@@ -577,11 +615,10 @@ export default function App() {
           <Route path="account"   element={<Suspense fallback={<Spinner />}><CloserAccount /></Suspense>} />
         </Route>
 
-        {/* Catch-all redirect */}
-        <Route path="*" element={<Navigate to="/" />} />
+        {/* Une adresse inconnue répond une vraie 404, plus une redirection muette vers l'accueil. */}
+        <Route path="*" element={<Suspense fallback={<PublicSpinner />}><NotFound /></Suspense>} />
       </Routes>
       </BrowserRouter>
-      </GoogleOAuthProvider>
     </ErrorBoundary>
   );
 }

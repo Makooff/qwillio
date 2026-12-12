@@ -21,7 +21,7 @@ interface Step {
 
 export default function Affiliate() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   useSEO({
     title: isFr ? 'Programme d\'affiliation · Qwillio' : 'Affiliate program · Qwillio',

@@ -23,7 +23,7 @@ afterEach(()=>vi.unstubAllEnvs());
 it.skipIf(!coreRoot || !corePython)('uses internal fleet authentication and called-line database authority, never tenant-supplied markers',async()=>{
  vi.stubEnv('VOICE_CORE_API_KEY','fixture-fleet-key');vi.stubEnv('LEARNING_RUNTIME_ENABLED','true');
  const client={id:A,businessType:'restaurant',country:'BE',agentLanguage:'fr'};
- db.client.findFirst.mockImplementation(async({where})=>where.id===A?client:{id:A});db.clientPhoneNumber.findFirst.mockResolvedValue(null);
+ db.client.findFirst.mockResolvedValue(client);db.clientPhoneNumber.findFirst.mockResolvedValue(null);
  profiles.getClientProfile.mockResolvedValue({clientId:A,businessName:'Fixture',businessType:'restaurant',language:'fr'});
  const app=express();app.use('/api/voice-core',router);
  const path='/api/voice-core/context/by-number/%2B32000000000';
@@ -33,7 +33,10 @@ it.skipIf(!coreRoot || !corePython)('uses internal fleet authentication and call
  expect(res.status).toBe(200);
  const p=JSON.parse(Buffer.from(res.body.learningAssertion.split('.')[0],'base64url').toString());
  expect(p.clientId).toBe(A);expect(p.scope).toMatchObject({niche:'restaurant',country:'BE',language:'fr'});expect(p.enabled).toBe(true);
- expect(db.client.findFirst).toHaveBeenLastCalledWith({where:{id:A},select:{id:true,businessType:true,country:true,agentLanguage:true}});
+ // The scope is read on the row the CALLED LINE selected, in that same lookup: never a second read keyed by a caller-supplied id.
+ expect(db.client.findFirst).toHaveBeenCalledTimes(1);
+ expect(db.client.findFirst).toHaveBeenLastCalledWith(expect.objectContaining({select:{id:true,businessType:true,country:true,agentLanguage:true}}));
+ expect(JSON.stringify(db.client.findFirst.mock.calls[0][0].where)).not.toContain(B);
  const runtime=resolve(coreRoot!);
  const env:NodeJS.ProcessEnv={PYTHONPATH:resolve(runtime,'src'),PYTHONUTF8:'1',PYTHONDONTWRITEBYTECODE:'1'};
  for(const k of ['PATH','SYSTEMROOT','WINDIR','COMSPEC']) if(process.env[k]) env[k]=process.env[k];
