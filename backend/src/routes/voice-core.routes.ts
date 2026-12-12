@@ -53,6 +53,7 @@ import { coreCallCost } from '../config/core-economics';
 const router = Router();
 import {persistCompletedVoiceMetadata} from '../services/voice/voice-core-metadata';
 import { signRuntimeScope } from '../services/voice/learning-runtime-scope';
+import { parseClosureRules, closureOn, upcomingClosures, todayIn } from '../utils/closures';
 router.use(voiceCoreAuth);
 /* Vérifiée si présente, exigée avec VOICE_CORE_REQUIRE_SIGNATURE=true. */
 router.use(voiceCoreSignature);
@@ -200,6 +201,21 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
          `businessTimezone`. Un agent qui calcule « demain » dans un autre
          fuseau se trompe de jour une nuit sur deux. */
       timezone: profil.timezone || null,
+      /* FERMETURES EXCEPTIONNELLES ET CONGÉS (additif). Le pont refuse de
+         toute façon une réservation sur un jour fermé (POST /bookings): ces
+         champs servent à ce que l'agent le DISE au lieu de proposer un
+         créneau qu'on lui refusera. `closedToday` est recalculé à chaque
+         décroché, comme `humanFirstNow`. */
+      ...(() => {
+        const regles = profil.closures ?? { closures: [], vacation: null };
+        const aujourdHui = todayIn(profil.timezone || 'Europe/Brussels');
+        const ferme = closureOn(regles, aujourdHui);
+        return {
+          closures: upcomingClosures(regles, aujourdHui),
+          vacation: regles.vacation?.enabled ? regles.vacation : null,
+          closedToday: ferme ? { message: ferme.message ?? null, until: ferme.to } : null,
+        };
+      })(),
       services: profil.services || [],
       bookingEnabled: profil.bookingEnabled !== false,
       lines: [...new Set(lignes)],
@@ -744,6 +760,12 @@ router.post('/calls', voiceCoreIdempotency, async (req, res) => {
    ══════════════════════════════════════════════════════════════════════════ */
 
 /** `YYYY-MM-DD` → l'instant que la plateforme stocke pour ce jour-là. */
+/** La fermeture qui couvre ce jour pour ce client, ou `null`. */
+async function fermetureDuJour(clientId: string, ymd: string) {
+  const c = await prisma.client.findUnique({ where: { id: clientId }, select: { vapiConfig: true } });
+  return closureOn(parseClosureRules(c?.vapiConfig), ymd);
+}
+
 function jourEnDate(ymd: unknown): Date | null {
   if (typeof ymd !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymd.trim())) return null;
   const d = new Date(`${ymd.trim()}T12:00:00Z`);
@@ -804,6 +826,14 @@ router.get('/bookings/day', async (req, res) => {
        (Google/Outlook), fusionnées dans son fuseau — une base seule
        proposerait un créneau déjà pris, et l'index unique le refuserait à
        l'appelant en ligne. */
+    /* Un jour de fermeture exceptionnelle n'a AUCUN créneau libre: toute la
+       grille est rendue prise, et `closed` dit pourquoi (champ additif). */
+    const ferme = await fermetureDuJour(clientId, dateEnJour(jour));
+    if (ferme) {
+      const toutes: string[] = [];
+      for (let m = 0; m < 1440; m += 30) toutes.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+      return res.json({ slots: toutes, closed: { message: ferme.message ?? null, until: ferme.to } });
+    }
     const slots = await workerCalendarService.takenSlots(clientId, dateEnJour(jour));
     return res.json({ slots });
   } catch (error) {
@@ -891,6 +921,15 @@ router.post('/bookings', voiceCoreIdempotency, async (req, res) => {
     ? notes.trim().slice(0, 500)
     : null;
 
+  /* AUCUN rendez-vous sur un jour fermé (congés, fermeture exceptionnelle),
+     quoi qu'ait compris le moteur: c'est la dernière frontière avant la base. */
+  try {
+    const ferme = await fermetureDuJour(String(clientId), dateEnJour(jour));
+    if (ferme) return res.status(409).json({ error: 'closed_day', message: ferme.message ?? null, until: ferme.to });
+  } catch (error) {
+    logger.warn(`[voice-core] fermetures illisibles: ${(error as Error).message}`);
+  }
+
   let cree;
   try {
     cree = await prisma.clientBooking.create({
@@ -969,6 +1008,13 @@ router.patch('/bookings/:id', voiceCoreIdempotency, async (req, res) => {
   const jour = jourEnDate(day);
   const heure = typeof slot === 'string' && /^\d{2}:\d{2}$/.test(slot) ? slot : null;
   if (!clientId || !jour || !heure) return res.status(400).json({ error: 'missing_booking_fields' });
+
+  try {
+    const ferme = await fermetureDuJour(String(clientId), dateEnJour(jour));
+    if (ferme) return res.status(409).json({ error: 'closed_day', message: ferme.message ?? null, until: ferme.to });
+  } catch (error) {
+    logger.warn(`[voice-core] fermetures illisibles: ${(error as Error).message}`);
+  }
 
   try {
     /* L'ANCIEN ÉVÉNEMENT PART D'ABORD, comme `moveCalendarEvent` du chemin

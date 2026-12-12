@@ -165,10 +165,23 @@ function parseDate(raw: unknown): Date | null {
 function closedDayReply(profile: ClientVoiceProfile, raw: unknown): string | null {
   if (typeof raw !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) return null;
   const ymd = raw.trim();
-  if (dayWindow(profile.weekHours, ymd, profile.timezone).open) return null;
+  const window = dayWindow(profile.weekHours, ymd, profile.timezone, profile.closures);
+  if (window.open) return null;
   const day = spokenDateAloud(parseDate(ymd)!, profile.language, profile.timezone);
-  const next = nextOpenDay(profile.weekHours, ymd, profile.timezone);
+  const next = nextOpenDay(profile.weekHours, ymd, profile.timezone, profile.closures);
   const nextDay = next ? spokenDateAloud(parseDate(next)!, profile.language, profile.timezone) : null;
+  /* Une FERMETURE EXCEPTIONNELLE (congés, pont) se dit comme telle, avec le
+     message du gérant: « fermé le mardi » ferait croire à un horaire. */
+  if (window.closure) {
+    const msg = window.closure.message ? ` Message du gerant a transmettre: « ${window.closure.message} ».` : '';
+    if (profile.language === 'fr') {
+      return `FERMETURE EXCEPTIONNELLE le ${day} (jusqu'au ${window.closure.until} inclus).${msg}`
+        + (nextDay ? ` Prochain jour ouvert: ${nextDay} (${next}). Propose-le, ou prends un message avec captureLead.` : ' Prends un message avec captureLead.');
+    }
+    const msgEn = window.closure.message ? ` Manager's message to pass on: "${window.closure.message}".` : '';
+    return `EXCEPTIONALLY CLOSED on ${day} (until ${window.closure.until} inclusive).${msgEn}`
+      + (nextDay ? ` Next open day: ${nextDay} (${next}). Offer it, or take a message with captureLead.` : ' Take a message with captureLead.');
+  }
   if (profile.language === 'fr') {
     return `FERME le ${day}: l'entreprise n'ouvre pas ce jour-la.`
       + (nextDay ? ` Prochain jour ouvert: ${nextDay} (${next}). Propose-le, ou demande un autre jour.` : ' Demande un autre jour.');
@@ -179,7 +192,7 @@ function closedDayReply(profile: ClientVoiceProfile, raw: unknown): string | nul
 
 /** Une heure hors de la fenetre d'ouverture du jour ne se reserve pas. */
 function outsideHoursReply(profile: ClientVoiceProfile, ymd: string, minutes: number): string | null {
-  const window = dayWindow(profile.weekHours, ymd, profile.timezone);
+  const window = dayWindow(profile.weekHours, ymd, profile.timezone, profile.closures);
   if (!window.open) return null;
   const from = minutesOf(window.from) ?? 0;
   const to = minutesOf(window.to) ?? 24 * 60;
@@ -724,7 +737,7 @@ class ToolRuntimeService {
        lisait la fin de la liste comme la fin de la journée. La liste est
        désormais ENTIÈRE, et c'est la parole qui se limite à un créneau à la
        fois, pas la connaissance. */
-    const window = dayWindow(profile.weekHours, String(args.date).trim(), profile.timezone);
+    const window = dayWindow(profile.weekHours, String(args.date).trim(), profile.timezone, profile.closures);
     const hours = window.open ? `${window.from}-${window.to}` : '';
     const day = spokenDateAloud(date, profile.language, profile.timezone);
 
