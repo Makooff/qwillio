@@ -28,12 +28,14 @@ The **seven surface/text tokens are CSS variables written as RGB channels**, so 
 | Token | Light | Dark |
 |---|---|---|
 | `q2-canvas` | `#FDFCFC` | `#0E0F11` |
-| `q2-band` | `#F5F3F1` | `#131417` |
-| `q2-plate` | `#EBE8E4` | `#232529` |
+| `q2-band` | `#D0D0D0` | `#111111` |
+| `q2-plate` | `#C6C6C6` | `#1A1A1A` |
 | `q2-ink` | `#1D1D1F` | `#F5F4F2` |
 | `q2-graphite` | `#44403B` | `#C9C6C1` |
-| `q2-body` | `#777169` | `#98948E` |
-| `q2-faint` | `#A59F97` | `#6B6862` |
+| `q2-body` | `#5A554F` | `#98948E` |
+| `q2-faint` | `#6F6962` | `#8A867F` |
+
+Valeurs relevées dans `v2.css` le 12/12/2026 après l'audit axe (WCAG 2.2 AA) : body et faint ont été foncés pour tenir le contraste sur la bande. `npm run a11y` (frontend) rejoue l'audit sur le build.
 
 **Do NOT flip with the theme** (same value in both): the brand mauve (`q2-indigo`, `q2-violet`, `q2-deep`, `q2-lift`) and the drenched register (`q2-void #08090A`, `q2-carbon`, `q2-obsidian`). Drenched sections are dark in *both* themes: that is their job in the narrative.
 

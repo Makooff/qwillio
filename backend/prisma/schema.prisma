@@ -533,6 +533,7 @@ model Client {
   @@index([subscriptionStatus])
   @@index([planType])
   @@index([onboardingStatus])
+  @@index([vapiPhoneNumber])
   @@map("clients")
 }
 
@@ -763,6 +764,7 @@ model ClientCall {
   @@index([createdAt])
   @@index([clientId, voiceMode, createdAt])
   @@index([clientId, createdAt])
+  @@index([clientId, callerNumber])
   /// La purge quotidienne balaie sur cette colonne seule.
   @@index([retainUntil])
   @@map("client_calls")
@@ -826,6 +828,7 @@ model ClientBooking {
      sans borne de date depuis le 17/09. Sans cet index, Postgres balaie tout
      l'historique du client. */
   @@index([clientId, customerPhone])
+  @@index([clientId, bookingDate])
   @@map("client_bookings")
 }
 
@@ -2002,6 +2005,7 @@ model ClientPhoneNumber {
   client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
 
   @@index([clientId])
+  @@index([number])
   @@map("client_phone_numbers")
 }
 
