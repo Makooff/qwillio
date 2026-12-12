@@ -103,7 +103,7 @@ export const bookingBackendsController = {
     res.json({ url: calendlyAuthorizeUrl(cfg, state, challenge), redirectUri: cfg.redirectUri });
   },
 
-  /** GET /api/public/integrations/calendly/callback?code&state — sans session: l'état chiffré authentifie. */
+  /** GET /api/public/integrations/calendly/callback?code&state, sans session: l'état chiffré authentifie. */
   async calendlyCallback(req: Request, res: Response) {
     const back = (outcome: 'connected' | 'failed') =>
       res.redirect(302, `${frontendBaseUrl()}/dashboard/integrations?calendly=${outcome}`);
