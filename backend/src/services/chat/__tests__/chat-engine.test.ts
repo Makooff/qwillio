@@ -157,3 +157,20 @@ describe('written channel helpers', () => {
     expect(shapeReply('**Oui**', 'web')).toBe('Oui');
   });
 });
+
+describe('portal preview', () => {
+  it('reads nothing into the agenda and writes no lead', async () => {
+    let result = '';
+    let n = 0;
+    const llm: ChatLlm = async ({ messages }) => {
+      n++;
+      const last = messages[messages.length - 1];
+      if (last.role === 'tool') { result = String(last.content); return { content: 'ok', toolCalls: [] }; }
+      return { content: null, toolCalls: [{ id: 'a', name: 'captureLead', arguments: JSON.stringify({ name: 'Jean Dupont', phone: '0475123456', reason: 'x' }) }] };
+    };
+    await respond({ clientId: 'c1', conversationId: 'conv1', channel: 'web', lang: 'fr', text: 'x', llm, preview: true });
+    expect(n).toBe(2);
+    expect(result).toMatch(/^APERCU/);
+    expect(h.persist).not.toHaveBeenCalled();
+  });
+});

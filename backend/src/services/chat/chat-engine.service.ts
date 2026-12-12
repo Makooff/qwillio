@@ -137,6 +137,8 @@ export interface ChatToolContext {
   knownPhone: string | null;
   leadActivityId: string | null;
   bookingId: string | null;
+  /** Aperçu du portail: les créneaux se lisent, rien ne s'écrit. */
+  preview?: boolean;
 }
 
 function str(v: unknown, max: number): string | null {
@@ -163,6 +165,10 @@ export async function executeChatTool(name: string, rawArgs: string, ctx: ChatTo
     }
     if (r.free.length === 0) return `COMPLET le ${r.day} (ouvert ${r.from}-${r.to}): l'entreprise est OUVERTE, tout est pris. Propose un autre jour.`;
     return `LIBRE le ${r.day} (ouvert ${r.from}-${r.to}): ${r.free.join(', ')}. Propose deux ou trois creneaux, pas la liste entiere. Rien n'est reserve tant que bookAppointment n'a pas repondu RESERVE.`;
+  }
+
+  if (ctx.preview && (name === 'bookAppointment' || name === 'captureLead')) {
+    return 'APERCU DU PORTAIL: rien n\'est enregistre. Dis que, sur le vrai chat, cette demande serait enregistree a ce moment.';
   }
 
   if (name === 'bookAppointment' && canBook(profile)) {
@@ -271,6 +277,7 @@ export interface RespondInput {
   text: string;
   knownPhone?: string | null;
   llm?: ChatLlm;
+  preview?: boolean;
 }
 
 export interface RespondResult { reply: string; leadActivityId: string | null; bookingId: string | null; degraded: boolean }
@@ -300,6 +307,7 @@ export async function respond(input: RespondInput): Promise<RespondResult> {
     knownPhone: input.knownPhone ?? null,
     leadActivityId: conv.leadActivityId,
     bookingId: conv.bookingId,
+    preview: input.preview === true,
   };
 
   let reply: string;
