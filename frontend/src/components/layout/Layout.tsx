@@ -1,10 +1,11 @@
 ﻿import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Users, Phone, Zap, Settings, ExternalLink, FlaskConical, PhoneForwarded, ListChecks,
+  LayoutDashboard, Users, Phone, Zap, Settings, ExternalLink, FlaskConical, PhoneForwarded, ListChecks, Sparkles,
 } from '../icons';
 import { t } from '../../styles/admin-theme';
 import CommandPalette from '../ui/CommandPalette';
+import CopilotPanel from '../admin/CopilotPanel';
 import DashboardShell, { NavItem } from './DashboardShell';
 
 const PRIMARY_NAV: NavItem[] = [
@@ -48,13 +49,19 @@ const PAGE_TITLES: Record<string, string> = {
 export default function Layout() {
   const navigate = useNavigate();
   const [cmdOpen, setCmdOpen] = useState(false);
+  /* L'agent : ouvert depuis la barre du haut, ou ⌘J / Ctrl+J de n'importe où. */
+  const [agentOpen, setAgentOpen] = useState(false);
 
-  // cmd+K command palette
+  // cmd+K command palette, cmd+J agent
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setCmdOpen(true);
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key === 'j') {
+        e.preventDefault();
+        setAgentOpen(open => !open);
       }
     };
     window.addEventListener('keydown', handler);
@@ -104,6 +111,18 @@ export default function Layout() {
       userFallbackName="Admin"
       userFallbackInitials="AD"
       topBarExtras={
+        <>
+        <button
+          type="button"
+          onClick={() => setAgentOpen(true)}
+          className="h-10 md:h-8 px-3 inline-flex items-center gap-1.5 rounded-xl text-[13px] font-medium transition-[transform,background-color] hover:bg-white/[0.1] active:scale-[0.97]"
+          style={{ background: 'rgba(255,255,255,0.06)', color: t.text }}
+          title="Agent (⌘J)"
+          aria-label="Ouvrir l’agent"
+        >
+          <Sparkles className="w-4 h-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Agent</span>
+        </button>
         <a
           href="/"
           target="_blank"
@@ -115,8 +134,14 @@ export default function Layout() {
         >
           <ExternalLink className="w-4 h-4" />
         </a>
+        </>
       }
-      overlay={<CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />}
+      overlay={
+        <>
+          <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} />
+          <CopilotPanel open={agentOpen} onClose={() => setAgentOpen(false)} />
+        </>
+      }
     />
   );
 }
