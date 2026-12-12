@@ -179,6 +179,8 @@ router.post('/upgrade', billingRoles, billingLimiter, (req, res) => clientDashbo
    chaque appel, donc elle coûte un aller-retour externe et mérite le même
    garde-fou que les autres routes de facturation. */
 router.post('/billing-portal', billingRoles, billingLimiter, (req, res) => clientDashboardController.createBillingPortal(req, res));
+// L'installation par nos soins, achetée seule (paiement unique chez Stripe).
+router.post('/setup-service/checkout', billingRoles, billingLimiter, (req, res) => clientDashboardController.createSetupServiceCheckout(req, res));
 /* Même limiteur, même raison: la route modifie un abonnement chez Stripe, donc
    un aller-retour externe par appel. C'est aussi une route qui ENGAGE de
    l'argent, ce qui vaut bien le garde-fou des autres routes de facturation. */

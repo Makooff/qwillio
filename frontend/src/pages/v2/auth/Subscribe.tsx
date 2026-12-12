@@ -9,7 +9,7 @@ import { captureBillingPeriod, clearBillingPeriod, readBillingPeriod } from '../
 import type { BillingPeriod } from '../../../lib/billingPeriod';
 import { captureSignupPlan, clearSignupPlan, readSignupPlan } from '../../../lib/signupSelection';
 import { annualTotalEur, annualMonthlyEquivalentEur } from '../../../lib/pricing';
-import { PLAN_MINUTES, PLAN_MONTHLY_EUR, PLAN_TRIAL_MINUTES, TRIAL_DAYS, formatMinutes } from '../pricing-plans';
+import { PLAN_MINUTES, PLAN_MONTHLY_EUR, PLAN_TRIAL_MINUTES, SETUP_SERVICE_PRICE_EUR, TRIAL_DAYS, TRIAL_NO_CARD_UI, formatMinutes } from '../pricing-plans';
 import type { PlanId } from '../pricing-plans';
 import AuthShell, { AUTH_ALERT, AUTH_FIELD, AUTH_LABEL, AUTH_SELECT, AUTH_SUBMIT } from './AuthShell';
 import { formatEuro, formatNumber, pick } from '../../../lib/locale';
@@ -89,6 +89,13 @@ export default function Subscribe() {
   const [billing, setBilling] = useState<BillingPeriod>('monthly');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  /* L'installation par nos soins, cochée à la caisse. Proposée seulement si
+     le propriétaire en a fixé le prix (`SETUP_SERVICE_PRICE_EUR`). */
+  const [withSetup, setWithSetup] = useState(false);
+  /* Deux signaux pour l'anti-abus de l'essai sans carte: le temps passé sur
+     le formulaire et un champ piège que seuls les robots remplissent. */
+  const [openedAt] = useState(() => Date.now());
+  const [honeypot, setHoneypot] = useState('');
 
   /* On peut aussi atterrir directement ici depuis un lien tarifaire. La
      capture d'abord, la lecture ensuite: l'ordre décide si `?billing=annual`
@@ -108,12 +115,18 @@ export default function Subscribe() {
     }
   }, [searchParams, lang]);
 
-  const submit = async () => {
+  const submit = async (noCard = false) => {
     if (!businessName.trim()) return;
     setLoading(true);
     setError('');
     try {
       const { data } = await api.post('/auth/checkout', {
+        ...(noCard
+          ? {
+              noCard: true,
+              signals: { formSubmitTime: Math.round((Date.now() - openedAt) / 1000), honeypotFilled: honeypot !== '' },
+            }
+          : { withSetup: withSetup && SETUP_SERVICE_PRICE_EUR > 0 }),
         businessName: businessName.trim(),
         industry: industry || null,
         planType: selectedPlan,
@@ -131,6 +144,15 @@ export default function Subscribe() {
            contrôle (BE/FR uniquement). */
         country,
       });
+      if (data?.trialStarted) {
+        /* Essai sans carte: le client existe déjà, on relit l'utilisateur
+           pour que le garde du routeur le laisse entrer. */
+        clearBillingPeriod();
+        clearSignupPlan();
+        await useAuthStore.getState().checkAuth();
+        navigate('/onboard');
+        return;
+      }
       if (data?.checkoutUrl) {
         /* Le choix a servi: le laisser traîner ferait basculer en annuel une
            seconde souscription faite dans le même onglet. Le forfait aussi. */
@@ -142,6 +164,14 @@ export default function Subscribe() {
       setError(tr('Le paiement est indisponible pour le moment.', 'Checkout is unavailable right now.', 'Betalen is momenteel niet mogelijk.'));
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 403) {
+        setError(tr(
+          "L'essai sans carte n'est pas disponible pour ce compte. Vous pouvez démarrer l'essai avec une carte, rien n'est débité avant la fin.",
+          'The no-card trial is not available for this account. You can start the trial with a card, nothing is charged before it ends.',
+          'De proefperiode zonder kaart is niet beschikbaar voor dit account. U kunt starten met een kaart, er wordt niets aangerekend voor het einde.',
+        ));
+        return;
+      }
       if (status === 409) {
         /* ON RELIT L'UTILISATEUR AVANT DE ROUTER.
            Le commentaire promettait « the refreshed user », mais rien ne le
@@ -334,9 +364,39 @@ export default function Subscribe() {
         ))}
       </div>
 
+      {SETUP_SERVICE_PRICE_EUR > 0 && (
+        <label className="mt-8 flex items-start gap-3 text-[14px] leading-relaxed text-q2-graphite q2-body-text">
+          <input
+            type="checkbox"
+            checked={withSetup}
+            onChange={(e) => setWithSetup(e.target.checked)}
+            className="mt-1 h-4 w-4 accent-q2-indigo"
+          />
+          <span>
+            {tr(
+              `Installation par nos soins (${formatEuro(SETUP_SERVICE_PRICE_EUR, 'fr')}, une fois) : nous configurons votre réceptionniste avec vous. Prélevée à la caisse, hors essai.`,
+              `Done-for-you setup (${formatEuro(SETUP_SERVICE_PRICE_EUR, 'en')}, one time): we configure your receptionist with you. Charged at checkout, outside the trial.`,
+              `Installatie door ons (${formatEuro(SETUP_SERVICE_PRICE_EUR, 'nl')}, eenmalig): wij stellen uw receptionist samen met u in. Aangerekend bij het afrekenen, buiten de proefperiode.`,
+            )}
+          </span>
+        </label>
+      )}
+
+      {/* Champ piège pour l'anti-abus: invisible et hors tabulation. */}
+      <input
+        type="text"
+        name="website_url"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        className="absolute left-[-9999px] h-0 w-0 opacity-0"
+      />
+
       <button
         type="button"
-        onClick={submit}
+        onClick={() => submit(false)}
         disabled={loading || !businessName.trim()}
         className={`${AUTH_SUBMIT} mt-8`}
       >
@@ -345,6 +405,21 @@ export default function Subscribe() {
           ? (tr('Redirection…', 'Redirecting…', 'Bezig met doorsturen…'))
           : (tr('Enregistrer ma carte', 'Add my card', 'Mijn kaart registreren'))}
       </button>
+
+      {TRIAL_NO_CARD_UI && billing === 'monthly' && (
+        <button
+          type="button"
+          onClick={() => submit(true)}
+          disabled={loading || !businessName.trim()}
+          className="mt-3 w-full rounded-full border border-q2-plate px-5 py-3 text-[15px] font-medium text-q2-ink transition-colors hover:bg-q2-band disabled:opacity-50"
+        >
+          {tr(
+            `Essayer ${TRIAL_DAYS} jours sans carte (${PLAN_TRIAL_MINUTES[selectedPlan as PlanId]} minutes d'appel)`,
+            `Try ${TRIAL_DAYS} days without a card (${PLAN_TRIAL_MINUTES[selectedPlan as PlanId]} call minutes)`,
+            `${TRIAL_DAYS} dagen proberen zonder kaart (${PLAN_TRIAL_MINUTES[selectedPlan as PlanId]} belminuten)`,
+          )}
+        </button>
+      )}
 
       <p className="mt-4 flex items-start gap-2 text-[13px] leading-relaxed text-q2-body q2-body-text">
         <ShieldCheck size={15} className="mt-0.5 flex-shrink-0 text-q2-indigo" aria-hidden="true" />

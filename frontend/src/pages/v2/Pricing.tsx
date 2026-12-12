@@ -27,7 +27,7 @@ export const HUMAN_PART_TIME_MONTHLY = 2300;
    rendait impossible de les vérifier sans monter la page, donc GSAP et un DOM.
    Ré-exportés parce que la page Partenaires les lit depuis ce module. */
 export { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute } from './pricing-plans';
-import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, effectivePerMinute, formatMinutes } from './pricing-plans';
+import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, SETUP_SERVICE_PRICE_EUR, effectivePerMinute, formatMinutes } from './pricing-plans';
 
 const minFr = (n: number) => formatMinutes(n, 'fr');
 const minEn = (n: number) => formatMinutes(n, 'en');
@@ -106,9 +106,9 @@ export default function Pricing() {
          portail l'annonce déjà ainsi. La transcription et le sentiment
          rejoignent la liste pour la même raison. */
       features: tr(
-        [`${minFr(PLAN_MINUTES.solo)} minutes incluses par mois`, 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Conforme RGPD', 'Support email'],
-        [`${minEn(PLAN_MINUTES.solo)} minutes included per month`, '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'GDPR compliant', 'Email support'],
-        [`${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen per maand`, 'Tweetalige AI 24/7, FR / EN', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'AVG-conform', 'Support per e-mail'],
+        [`${minFr(PLAN_MINUTES.solo)} minutes incluses par mois`, 'IA 24/7 en français, néerlandais ou anglais (une langue par ligne)', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Conforme RGPD', 'Support email'],
+        [`${minEn(PLAN_MINUTES.solo)} minutes included per month`, '24/7 AI in French, Dutch or English (one language per line)', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'GDPR compliant', 'Email support'],
+        [`${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen per maand`, 'AI 24/7 in het Nederlands, Frans of Engels (één taal per lijn)', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'AVG-conform', 'Support per e-mail'],
       ),
       cta: tr('Commencer', 'Start', 'Starten'),
       popular: false,
@@ -121,9 +121,9 @@ export default function Pricing() {
       overage: PLAN_OVERAGE_EUR.starter,
       description: tr('Pour commencer', 'To get started', 'Om te starten'),
       features: tr(
-[`${minFr(PLAN_MINUTES.starter)} minutes incluses par mois`, 'IA 24/7 bilingue FR / EN', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Capture de leads', 'Support email'],
-[`${minEn(PLAN_MINUTES.starter)} minutes included per month`, '24/7 AI, bilingual FR / EN', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'Lead capture', 'Email support'],
-[`${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen per maand`, 'Tweetalige AI 24/7, FR / EN', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'Leads vastleggen', 'Support per e-mail'],
+[`${minFr(PLAN_MINUTES.starter)} minutes incluses par mois`, 'IA 24/7 en français, néerlandais ou anglais (une langue par ligne)', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Capture de leads', 'Support email'],
+[`${minEn(PLAN_MINUTES.starter)} minutes included per month`, '24/7 AI in French, Dutch or English (one language per line)', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'Lead capture', 'Email support'],
+[`${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen per maand`, 'AI 24/7 in het Nederlands, Frans of Engels (één taal per lijn)', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'Leads vastleggen', 'Support per e-mail'],
 ),
       cta: tr('Commencer', 'Start', 'Starten'),
       popular: false,
@@ -152,11 +152,11 @@ export default function Pricing() {
       monthly: PLAN_MONTHLY_EUR.enterprise,
       minutes: PLAN_MINUTES.enterprise,
       overage: PLAN_OVERAGE_EUR.enterprise,
-      description: tr('Pour scale', 'To scale', 'Om op te schalen'),
+      description: tr('Pour plusieurs lignes et un gros volume', 'For several lines and high volume', 'Voor meerdere lijnen en groot volume'),
       features: tr(
-[`${minFr(PLAN_MINUTES.enterprise)} minutes incluses par mois`, 'Tout Pro inclus', 'Multi-sites & numéros multiples, réglages par ligne (accueil, instructions, transfert)', 'Responsable dédié', 'SLA 99,5 % contractuel', 'API & webhooks'],
-[`${minEn(PLAN_MINUTES.enterprise)} minutes included per month`, 'Everything in Pro', 'Multi-site & multiple numbers, per-line settings (greeting, instructions, transfer)', 'Dedicated manager', '99.5% contractual SLA', 'API & webhooks'],
-[`${formatNumber(PLAN_MINUTES.enterprise, 'nl')} minuten inbegrepen per maand`, 'Alles van Pro', 'Meerdere vestigingen en nummers, instellingen per lijn (onthaal, instructies, doorverbinden)', 'Vaste contactpersoon', 'Contractuele SLA van 99,5 %', 'API en webhooks'],
+[`${minFr(PLAN_MINUTES.enterprise)} minutes incluses par mois`, 'Tout Pro inclus', 'Sur devis : plusieurs lignes, réglages par ligne (accueil, instructions, transfert)', 'Responsable dédié', 'SLA 99,5 % contractuel', 'API & webhooks'],
+[`${minEn(PLAN_MINUTES.enterprise)} minutes included per month`, 'Everything in Pro', 'On quote: several lines, per-line settings (greeting, instructions, transfer)', 'Dedicated manager', '99.5% contractual SLA', 'API & webhooks'],
+[`${formatNumber(PLAN_MINUTES.enterprise, 'nl')} minuten inbegrepen per maand`, 'Alles van Pro', 'Op offerte: meerdere lijnen, instellingen per lijn (onthaal, instructies, doorverbinden)', 'Vaste contactpersoon', 'Contractuele SLA van 99,5 %', 'API en webhooks'],
 ),
       cta: tr('Contacter', 'Contact us', 'Contact opnemen'),
       popular: false,
@@ -201,12 +201,11 @@ export default function Pricing() {
   const qwillioMonthlyEur = priceFor(PLAN_MONTHLY_EUR.starter);
   const monthlySavings = humanMonthly - qwillioMonthlyEur;
   const yearlySavings = monthlySavings * 12;
-  const savingsPct = Math.round((monthlySavings / humanMonthly) * 100);
   const fmt = (n: number) => n.toLocaleString('fr-FR');
 
   const humanRow = tr(`Un mi-temps humain en Belgique : environ ${fmt(humanMonthly)} € tout compris (brut, charges, chèques repas, backup absences, turnover), pour 20 h par semaine, dans une seule langue.`, `A part-time human in Belgium: roughly ${fmt(humanMonthly)} EUR loaded per month (gross, social charges, meal vouchers, absence backup, turnover), for 20 hours a week, in a single language.`, `Een halftijdse medewerker in België: ongeveer ${formatEuro(humanMonthly, 'nl')} per maand alles inbegrepen (bruto, lasten, maaltijdcheques, vervanging bij afwezigheid, verloop), voor 20 uur per week, in één taal.`);
 
-  const qwillioRow = tr(`Qwillio Starter : ${fmt(qwillioMonthlyEur)} € par mois, ${minFr(PLAN_MINUTES.starter)} minutes incluses, facturation à la minute au-delà, français et anglais sur le même compte, 24 heures sur 24, 365 jours par an, sans turnover.`, `Qwillio Starter: ${fmt(qwillioMonthlyEur)} EUR a month, ${minEn(PLAN_MINUTES.starter)} included minutes, billed by the minute beyond that, French and English on the same account, 24 hours a day, 365 days a year, no turnover.`, `Qwillio Starter: ${formatEuro(qwillioMonthlyEur, 'nl')} per maand, ${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen, daarboven per minuut gefactureerd, Frans en Engels op hetzelfde account, 24 uur op 24, 365 dagen per jaar, zonder verloop.`);
+  const qwillioRow = tr(`Qwillio Starter : ${fmt(qwillioMonthlyEur)} € par mois, ${minFr(PLAN_MINUTES.starter)} minutes incluses, facturation à la minute au-delà, en français, néerlandais ou anglais selon la langue de votre ligne, 24 heures sur 24, 365 jours par an, sans turnover.`, `Qwillio Starter: ${fmt(qwillioMonthlyEur)} EUR a month, ${minEn(PLAN_MINUTES.starter)} included minutes, billed by the minute beyond that, in French, Dutch or English depending on your line's language, 24 hours a day, 365 days a year, no turnover.`, `Qwillio Starter: ${formatEuro(qwillioMonthlyEur, 'nl')} per maand, ${formatNumber(PLAN_MINUTES.starter, 'nl')} minuten inbegrepen, daarboven per minuut gefactureerd, in het Nederlands, Frans of Engels volgens de taal van uw lijn, 24 uur op 24, 365 dagen per jaar, zonder verloop.`);
 
   /* Mêmes lignes que la V1, regroupées pour permettre le repli par groupe.
      La ligne prix reste dérivée de priceFor() pour suivre le sélecteur. */
@@ -240,7 +239,7 @@ export default function Pricing() {
                restriction artificielle coûte plus qu'elle ne rapporte.
                Les trois lignes qui restent réservées, elles, sont désormais
                APPLIQUÉES par le serveur (`plan.middleware.ts`). */
-            ['IA 24/7 bilingue FR + EN', '✓', '✓', '✓', '✓'],
+            ['IA 24/7 en français, néerlandais ou anglais', '✓', '✓', '✓', '✓'],
             ['Prise de RDV + agenda', '✓', '✓', '✓', '✓'],
             /* Le rappel de la veille et la relance d'absence existaient
                depuis des mois, réservées à Pro par un tableau écrit en dur
@@ -594,6 +593,17 @@ export default function Pricing() {
           </div>
 
           <p className="text-xs text-q2-body mt-8">· {trialLine}</p>
+          {/* Installation par nos soins: absente tant qu'aucun prix n'est fixé. */}
+          {SETUP_SERVICE_PRICE_EUR > 0 && (
+            <p className="text-xs text-q2-body mt-2">
+              ·{' '}
+              {tr(
+                `Option : installation par nos soins, paiement unique de ${SETUP_SERVICE_PRICE_EUR} €. Notre équipe configure votre réceptionniste avec vous (horaires, services, transfert).`,
+                `Option: done-for-you setup, one-time payment of €${SETUP_SERVICE_PRICE_EUR}. Our team sets up your receptionist with you (hours, services, transfer).`,
+                `Optie: installatie door ons team, eenmalige betaling van € ${SETUP_SERVICE_PRICE_EUR}. Ons team stelt uw receptionist samen met u in (openingsuren, diensten, doorschakeling).`,
+              )}
+            </p>
+          )}
         </Container>
       </Section>
 
@@ -608,15 +618,15 @@ export default function Pricing() {
               <H2 id="roi-heading">
                 {tr(
                   <>
-                    Une réceptionniste, <SerifWord>{savingsPct}&nbsp;% moins chère</SerifWord>
+                    Comparez avec un <SerifWord>mi-temps</SerifWord>
                   </>
                 ,
                   <>
-                    A receptionist, <SerifWord>{savingsPct}% cheaper</SerifWord>
+                    Compare with a <SerifWord>part-time hire</SerifWord>
                   </>
                 ,
 <>
-                    Een receptionist, <SerifWord>{savingsPct}&nbsp;% goedkoper</SerifWord>
+                    Vergelijk met een <SerifWord>halftijdse kracht</SerifWord>
                   </>,
 )}
               </H2>
@@ -634,21 +644,21 @@ export default function Pricing() {
                     Le calcul se règle en une phrase&nbsp;: vous économisez{' '}
                     <span className="font-medium tabular-nums">{fmt(monthlySavings)}&nbsp;€</span> par mois, soit{' '}
                     <span className="font-medium tabular-nums">{fmt(yearlySavings)}&nbsp;€</span> sur la première année,
-                    en couvrant deux fois plus d'heures et deux fois plus de langues.
+                    en couvrant toutes les heures de la semaine.
                   </>
                 ,
                   <>
                     The math lands in one line: you save{' '}
                     <span className="font-medium tabular-nums">{fmt(monthlySavings)}&nbsp;EUR</span> a month, or{' '}
                     <span className="font-medium tabular-nums">{fmt(yearlySavings)}&nbsp;EUR</span> over the first year,
-                    while covering twice the hours and twice the languages.
+                    while covering every hour of the week.
                   </>
                 ,
 <>
                     De rekening is snel gemaakt: u bespaart{' '}
                     <span className="font-medium tabular-nums">{formatEuro(monthlySavings, 'nl')}</span> per maand, of{' '}
                     <span className="font-medium tabular-nums">{formatEuro(yearlySavings, 'nl')}</span> in het eerste jaar,
-                    en u dekt twee keer zoveel uren en twee keer zoveel talen.
+                    en u bent elk uur van de week bereikbaar.
                   </>,
 )}
               </p>

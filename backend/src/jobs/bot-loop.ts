@@ -1,3 +1,4 @@
+import { isNoCardTrial } from '../services/trial-no-card.service';
 import cron from 'node-cron';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
@@ -313,6 +314,19 @@ class BotLoop {
           }
 
           logger.info(`Trial expired (cron catch): ${client.businessName}`);
+
+          /* L'essai SANS carte garde sa ligne: le commerce y a souvent déjà
+             renvoyé ses appels, et la rendre au stock ferait sonner les
+             appelants chez le prochain client. Le décroché lit la suspension
+             (`serviceSuspended` du contexte voice-core) et dit un message
+             poli; la conversion par la facturation rallume tout sans nouveau
+             numéro. */
+          if (isNoCardTrial(client)) {
+            await discordService.notify(
+              `⏰ ESSAI SANS CARTE terminé\n\nClient: ${client.businessName}\nLigne conservée, appels en message de suspension`,
+            );
+            continue;
+          }
 
           // Deactivate VAPI assistant + release phone number
           try {

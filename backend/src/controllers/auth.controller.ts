@@ -19,6 +19,7 @@ import crypto from 'crypto';
 import { OAuth2Client } from 'google-auth-library';
 import { prisma } from '../config/database';
 import { env } from '../config/env';
+import { isNoCardTrial, startNoCardTrial } from '../services/trial-no-card.service';
 import { loginSchema, registerSchema, forgotPasswordSchema, resetPasswordSchema, NEW_PASSWORD_RULE_FR } from '../utils/validators';
 import { emailService } from '../services/email.service';
 import { logger } from '../config/logger';
@@ -619,6 +620,14 @@ export class AuthController {
       if (existing?.stripeSubscriptionId && ABONNEMENT_VIVANT.includes(etat)) {
         return res.status(409).json({ error: 'subscription_exists', clientId: existing.id });
       }
+      /* UN ESSAI SANS CARTE SE CONVERTIT PAR LA FACTURATION, JAMAIS ICI.
+         La caisse d'inscription ouvre un abonnement AVEC un nouvel essai, et
+         son webhook ignore un client qui existe déjà: Stripe facturerait un
+         abonnement que Qwillio ne pointe pas (6undecies). La conversion passe
+         par `createUpgradeCheckout`, qui rattache l'abonnement au client. */
+      if (existing && !existing.stripeSubscriptionId && isNoCardTrial(existing)) {
+        return res.status(409).json({ error: 'trial_no_card_use_billing', clientId: existing.id });
+      }
 
       // Kept on the User so the webhook can name the business it creates.
       await prisma.user.update({
@@ -659,6 +668,30 @@ export class AuthController {
         }
         country = normalizedCountry;
       }
+      /* L'ESSAI SANS CARTE, seulement si le drapeau est allumé ET que la page
+         le demande. Drapeau éteint: `noCard` est ignoré et la caisse s'ouvre,
+         exactement comme avant. */
+      if (env.TRIAL_NO_CARD && req.body?.noCard === true) {
+        const signals = req.body?.signals || {};
+        const result = await startNoCardTrial({
+          user: { id: user.id, email: user.email, name: user.name, language: user.language },
+          planId: plan.id,
+          businessName,
+          industry,
+          businessPhone: req.body?.businessPhone ? String(req.body.businessPhone).trim() : null,
+          country,
+          language,
+          signals: {
+            deviceFingerprint: typeof signals.deviceFingerprint === 'string' ? signals.deviceFingerprint : undefined,
+            formSubmitTime: typeof signals.formSubmitTime === 'number' ? signals.formSubmitTime : undefined,
+            honeypotFilled: signals.honeypotFilled === true,
+            ipAddress: String(req.ip || req.headers['x-forwarded-for'] || ''),
+          },
+        });
+        if (!result.ok) return res.status(403).json({ error: result.error, reason: result.reason });
+        return res.json({ trialStarted: true, clientId: result.clientId, trialEndDate: result.trialEndDate, trialMinutes: result.trialMinutes });
+      }
+
       const checkoutUrl = await stripeService.createSelfOnboardingCheckout(
         { id: user.id, email: user.email },
         plan.id,
@@ -667,6 +700,7 @@ export class AuthController {
         billingPeriod,
         language,
         country,
+        req.body?.withSetup === true,
       );
       if (!checkoutUrl) return res.status(502).json({ error: 'checkout_unavailable' });
 
@@ -694,7 +728,9 @@ export class AuthController {
       if (!user) return res.status(401).json({ error: 'Non authentifié' });
 
       const client = await prisma.client.findUnique({ where: { userId: user.id } });
-      if (!client || !client.stripeSubscriptionId) {
+      /* Un essai sans carte passe aussi: il n'a pas d'abonnement par
+         construction, et c'est `isNoCardTrial` qui le dit, pas le navigateur. */
+      if (!client || (!client.stripeSubscriptionId && !isNoCardTrial(client))) {
         return res.status(402).json({ error: 'payment_required' });
       }
 
@@ -955,7 +991,7 @@ export class AuthController {
           onboardingCompleted: true,
           tokenVersion: true,
           language: true,
-          client: { select: { id: true, stripeSubscriptionId: true, planType: true, timezone: true } },
+          client: { select: { id: true, stripeSubscriptionId: true, planType: true, timezone: true, isTrial: true, vapiConfig: true } },
         },
       });
 
@@ -971,7 +1007,7 @@ export class AuthController {
       if (!owned && user.role === 'client') {
         const membership = await prisma.clientMember.findFirst({
           where: { userId: user.id },
-          select: { role: true, client: { select: { id: true, stripeSubscriptionId: true, planType: true, timezone: true } } },
+          select: { role: true, client: { select: { id: true, stripeSubscriptionId: true, planType: true, timezone: true, isTrial: true, vapiConfig: true } } },
         });
         if (membership) {
           client = membership.client;
@@ -992,7 +1028,8 @@ export class AuthController {
         // Drives the sign-up gate in the router. Existing customers reach the
         // dashboard on `onboardingCompleted` alone, so a legacy client with no
         // Stripe subscription is never bounced back to the card step.
-        hasSubscription: !!client?.stripeSubscriptionId,
+        // Un essai sans carte a franchi l'étape de la carte: il n'en a pas besoin.
+        hasSubscription: !!client?.stripeSubscriptionId || isNoCardTrial(client),
         token: freshToken,
       });
     } catch (error: any) {

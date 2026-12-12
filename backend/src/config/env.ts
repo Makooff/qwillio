@@ -978,6 +978,9 @@ export const env = {
   // nous ARRIVENT: le numéro d'envoi (ou le service de messagerie) doit pointer
   // son SMS entrant sur /api/webhooks/twilio/sms. Sans ça, un « 2 » ne ferait rien.
   SMS_REMINDER_REPLIES: process.env.SMS_REMINDER_REPLIES === 'true',
+  /* L'essai SANS carte (`services/trial-no-card.service.ts`). Éteint par défaut:
+     l'inscription passe alors par la caisse Stripe, comme avant. */
+  TRIAL_NO_CARD: process.env.TRIAL_NO_CARD === 'true',
   // Production ALWAYS verifies inbound Twilio signatures. This flag only enables
   // the same enforcement locally in development/test; false never disables production checks.
   TWILIO_VALIDATE_WEBHOOKS: process.env.TWILIO_VALIDATE_WEBHOOKS === 'true',

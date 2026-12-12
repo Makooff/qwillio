@@ -1,3 +1,5 @@
+import { isNoCardTrial, trialMinutesUsed } from './trial-no-card.service';
+import { SETUP_SERVICE_PRICE_EUR, setupServiceOffered } from '../config/setup-service';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { planFeatures } from '../config/plan-features';
@@ -75,6 +77,28 @@ export class ClientDashboardService {
          Stripe pour savoir quelle carte paie son abonnement. Chez Stripe,
          Linear ou ElevenLabs, cette ligne est toujours à l'écran. */
       ...(await this.defaultPaymentMethod(client)),
+      /* L'essai SANS carte: le portail affiche le compte à rebours, le plafond
+         de minutes et « Ajouter un moyen de paiement ». Les minutes se
+         comptent depuis le début de l'essai, c'est ce que le plafond borne. */
+      noCardTrial: isNoCardTrial(client),
+      ...(isNoCardTrial(client)
+        ? {
+            trialMinutesUsed: await trialMinutesUsed(client.id, client.trialStartDate),
+            trialMinutesLimit: plan.trialMinutes,
+          }
+        : {}),
+      /* L'installation par nos soins: proposée tant qu'elle n'est pas achetée
+         et que le propriétaire en a fixé le prix. */
+      setupService: {
+        offered: setupServiceOffered(),
+        priceEur: setupServiceOffered() ? SETUP_SERVICE_PRICE_EUR : null,
+        purchased: Boolean(
+          await prisma.payment.findFirst({
+            where: { clientId, paymentType: 'setup_service', status: 'succeeded' },
+            select: { id: true },
+          }),
+        ),
+      },
     };
   }
 

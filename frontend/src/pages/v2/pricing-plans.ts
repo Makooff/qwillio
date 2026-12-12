@@ -44,6 +44,18 @@ export const PLAN_TRIAL_MINUTES = { solo: 60, starter: 120, pro: 250, enterprise
 
 export const TRIAL_DAYS = 7;
 
+/**
+ * « Installation par nos soins », prix unique en euros. Copie de
+ * `backend/src/config/setup-service.ts` (le front ne peut pas importer le
+ * back), relue par `pricing-plans.test.ts`. 0 = offre fermée: rien ne
+ * s'affiche, ni sur la page tarifs, ni à l'inscription, ni en Facturation.
+ */
+// TODO(owner): même valeur que SETUP_SERVICE_PRICE_EUR côté backend.
+export const SETUP_SERVICE_PRICE_EUR: number = 0;
+
+/** L'essai sans carte, allumé côté front par `VITE_TRIAL_NO_CARD=true` (le backend a son `TRIAL_NO_CARD`). */
+export const TRIAL_NO_CARD_UI = import.meta.env.VITE_TRIAL_NO_CARD === 'true';
+
 export type PlanId = keyof typeof PLAN_MONTHLY_EUR;
 
 /**
