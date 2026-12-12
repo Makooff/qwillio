@@ -24,8 +24,12 @@
   --q2-plate: 198 198 198;
   --q2-ink: 29 29 31;
   --q2-graphite: 68 64 59;
-  --q2-body: 119 113 105;
-  --q2-faint: 165 159 151;
+  /* body et faint sont des couleurs de TEXTE: mesurées à 4,5:1 au moins
+     (WCAG 2.2 AA, texte courant) sur le gris des bandes (#d0d0d0) pour body,
+     sur le canvas pour faint. Les anciennes valeurs (#777169, #a59f97)
+     tombaient à 3,1:1 et 2,6:1, relevé axe du 07/12. `npm run a11y` le rejoue. */
+  --q2-body: 90 85 79;
+  --q2-faint: 111 105 98;
 
   /* Marque (DA/couleurs.md) */
   --q2-indigo: #7a5fff;
@@ -36,8 +40,10 @@
      le crème, l'indigo 4,2:1: lisibles en aplat, pas en lettres de 13 px. Ces
      deux encres sont la même teinte assombrie juste au-dessus de 4,5:1, et
      reprennent la valeur de marque sur le canvas sombre, où elle passe. */
-  --q2-indigo-ink: #7349fe;
-  --q2-violet-ink: #9b3fd0;
+  /* Mesurées sur la BANDE (#d0d0d0), la surface la plus foncée du registre
+     clair: #7349fe et #9b3fd0 y tombaient à 3,3:1 et 3,4:1. */
+  --q2-indigo-ink: #5627db;
+  --q2-violet-ink: #7529aa;
   /* Registre drenched */
   /* DEUX NOIRS, ET RIEN ENTRE LES DEUX (demande utilisateur: « les couleurs de
      fond, les gris, remplace-les par ces deux couleurs #111111 et plus sombre
@@ -112,7 +118,7 @@
   --q2-ink: 245 244 242;
   --q2-graphite: 201 198 193;
   --q2-body: 152 148 142;
-  --q2-faint: 107 104 98;
+  --q2-faint: 138 134 127; /* 4,8:1 sur obsidian, 5,5:1 sur void */
 
   /* Sur fond sombre l'élévation vient des bordures, pas des ombres (Linear).
      L'ombre « whisper », calibrée pour du noir sur crème, ne se voit plus et
@@ -155,7 +161,7 @@
     --q2-ink: 245 244 242;
     --q2-graphite: 201 198 193;
     --q2-body: 152 148 142;
-    --q2-faint: 107 104 98;
+    --q2-faint: 138 134 127; /* 4,8:1 sur obsidian, 5,5:1 sur void */
     --q2-shadow-whisper: 0 0 0 1px rgb(var(--q2-plate));
     --q2-shadow-hover: 0 30px 80px rgba(0, 0, 0, 0.45);
     --q2-bad-ink: #ffb4ab;

@@ -353,33 +353,32 @@
     </script>
 
     <!-- ═══ Fonts ═══ -->
-    <!-- Les hôtes de l'appel vocal. La poignée de main (DNS, TLS) se paie
-         sinon au moment du clic, sur un réseau mobile où elle coûte le plus
-         cher: `api.vapi.ai` crée l'appel, et `daily.co` porte le transport
-         WebRTC, dont le bundle n'est chargé qu'à la première salle ouverte.
-         Aucun octet n'est téléchargé ici, seulement la connexion préparée. -->
-    <link rel="preconnect" href="https://api.vapi.ai" crossorigin="anonymous" />
-    <link rel="preconnect" href="https://c.daily.co" crossorigin="anonymous" />
-    <link rel="dns-prefetch" href="https://api.vapi.ai" />
-    <link rel="dns-prefetch" href="https://c.daily.co" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-    <!-- La feuille Google Fonts BLOQUAIT le rendu. Tant qu'elle n'a pas
-         repondu, le navigateur ne peint rien: sur un reseau mobile lent, ou
-         quand fonts.googleapis.com est injoignable, la page reste noire
-         plusieurs secondes pour une police. Mesure ici: 16,7 s contre 4,2 s.
-         `media="print"` la sort du chemin critique, `onload` la remet en jeu
-         des qu'elle arrive, et `display=swap` fait que le texte s'affiche
-         d'abord dans la police de repli. Le <noscript> couvre le cas sans JS. -->
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
-      media="print"
-      onload="this.media='all'"
-    />
-    <noscript>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" />
-    </noscript>
+    <!-- Plus de preconnect vers api.vapi.ai ni c.daily.co: la voix passe par
+         LiveKit (VOICE_RUNTIME=core), Vapi n'est qu'un retour arriere. Ces deux
+         poignees de main TLS etaient payees par chaque visiteur, sur le reseau
+         mobile ou elles coutent le plus, pour des hotes que l'appel ne
+         contacte plus. -->
+    <!-- Outfit est servie depuis NOTRE domaine (public/fonts, police SIL OFL 1.1,
+         fichiers variables 100-900 de Google Fonts v15). Via Google Fonts, le
+         texte attendait deux connexions de plus (googleapis puis gstatic) et le
+         fichier ne pouvait pas etre precharge, son adresse n'etant connue qu'a
+         la lecture de la feuille distante. Le sous-ensemble latin couvre le
+         francais, le neerlandais et l'anglais: c'est le seul precharge, le
+         latin etendu ne part que si une page en a besoin.
+         « Outfit Fallback » est Arial recale sur les metriques d'Outfit (largeur
+         moyenne, ascendante, descendante, mesurees sur les fichiers): le texte
+         peint avant l'arrivee de la police ne saute plus quand elle arrive. -->
+    <link rel="preload" href="/fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+    <style>
+      @font-face { font-family: 'Outfit'; font-style: normal; font-weight: 100 900; font-display: swap;
+        src: url(/fonts/outfit-latin-ext.woff2) format('woff2');
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: 'Outfit'; font-style: normal; font-weight: 100 900; font-display: swap;
+        src: url(/fonts/outfit-latin.woff2) format('woff2');
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      @font-face { font-family: 'Outfit Fallback'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica');
+        size-adjust: 99.12%; ascent-override: 100.89%; descent-override: 26.23%; line-gap-override: 0%; }
+    </style>
 
     <!-- Schema.org JSON-LD, Product -->
     <script type="application/ld+json">

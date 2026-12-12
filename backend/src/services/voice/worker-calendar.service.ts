@@ -57,24 +57,27 @@ export class WorkerCalendarService {
 
   async takenSlots(clientId: string, day: string): Promise<string[]> {
     const { start, end, nextDay } = dayBounds(day);
-    const client = await prisma.client.findUnique({
-      where: { id: clientId },
-      select: {
-        googleCalendarRefreshToken: true, googleCalendarId: true,
-        outlookRefreshToken: true, outlookCalendarId: true, calendarProvider: true,
-        onboardingData: true, country: true, city: true, agentLanguage: true,
-      },
-    });
+    // Both reads are independent and the worker waits on this during a live
+    // call: issue them together instead of paying two sequential round-trips.
+    const [client, bookings] = await Promise.all([
+      prisma.client.findUnique({
+        where: { id: clientId },
+        select: {
+          googleCalendarRefreshToken: true, googleCalendarId: true,
+          outlookRefreshToken: true, outlookCalendarId: true, calendarProvider: true,
+          onboardingData: true, country: true, city: true, agentLanguage: true,
+        },
+      }),
+      // bookingDate is a day label stored as a timestamp, not a local instant.
+      prisma.clientBooking.findMany({
+        where: {
+          clientId, status: 'confirmed', bookingTime: { not: null },
+          bookingDate: { gte: start, lt: end },
+        },
+        select: { bookingTime: true },
+      }),
+    ]);
     if (!client) throw new Error('Client not found');
-
-    // bookingDate is a day label stored as a timestamp, not a local instant.
-    const bookings = await prisma.clientBooking.findMany({
-      where: {
-        clientId, status: 'confirmed', bookingTime: { not: null },
-        bookingDate: { gte: start, lt: end },
-      },
-      select: { bookingTime: true },
-    });
     const taken = new Set<string>();
     for (const booking of bookings) {
       const minutes = slotMinutes(booking.bookingTime);

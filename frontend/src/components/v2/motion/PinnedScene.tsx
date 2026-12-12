@@ -82,7 +82,7 @@ export default function PinnedScene({ aside, children, className = '' }: PinnedS
               />
             ))}
           </div>
-          <span className="q2-eyebrow text-q2-faint tabular-nums">
+          <span className="q2-eyebrow text-q2-body tabular-nums">
             {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
           </span>
         </div>

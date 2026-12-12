@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import { useAuthStore } from './stores/authStore';
 import ErrorBoundary from './components/ErrorBoundary';
 import SplashScreen, { isStandaloneApp } from './components/SplashScreen';
@@ -387,8 +386,6 @@ export default function App() {
     return import('./services/appBoot').then(m => m.bootClientApp()).catch(() => undefined);
   }, []);
 
-  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
-
   return (
     <ErrorBoundary>
       {!splashDone && (
@@ -400,7 +397,7 @@ export default function App() {
           }}
         />
       )}
-      <GoogleOAuthProvider clientId={googleClientId}>
+      {/* GoogleOAuthProvider n'enveloppe plus l'app: voir GoogleAuthV2 (AuthShell). */}
       <BrowserRouter>
       <ScrollToTop />
       <Routes>
@@ -599,7 +596,6 @@ export default function App() {
         <Route path="*" element={<Suspense fallback={<PublicSpinner />}><NotFound /></Suspense>} />
       </Routes>
       </BrowserRouter>
-      </GoogleOAuthProvider>
     </ErrorBoundary>
   );
 }
