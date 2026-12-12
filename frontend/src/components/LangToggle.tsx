@@ -69,15 +69,16 @@ function LangToggleView({
               onSwitch?.(o.lang);
             }}
             aria-pressed={lang === o.lang}
-            aria-label={o.name}
             lang={o.lang}
             className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a5fff]/40 rounded-sm ${
               lang === o.lang
                 ? onDark ? 'text-white' : 'text-[#1d1d1f]'
-                : onDark ? 'text-white/70 hover:text-white' : 'text-[#86868b] hover:text-[#1d1d1f]'
+                : onDark ? 'text-white/70 hover:text-white' : 'text-[#6e6e73] hover:text-[#1d1d1f]'
             }`}
           >
             {o.label}
+            {/* Le nom accessible CONTIENT le libellé visible (WCAG 2.5.3). */}
+            <span className="sr-only"> ({o.name})</span>
           </button>
         </span>
       ))}

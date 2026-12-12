@@ -245,7 +245,7 @@ export default function AgentDashboard() {
   };
 
   return (
-    <main aria-label="AI Agent Hub">
+    <div aria-label="AI Agent Hub">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -407,6 +407,6 @@ export default function AgentDashboard() {
           +1 (555) 234-5678 »), sous une pastille « Live ». Elles décrivaient
           l'activité de modules qui, par construction, ne tournent pas. */}
 
-    </main>
+    </div>
   );
 }
