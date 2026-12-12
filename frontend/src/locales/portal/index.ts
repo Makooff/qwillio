@@ -38,6 +38,8 @@ import { overview } from './overview';
 import { smsAutomation } from './smsAutomation';
 import { sites } from './sites';
 import { notify } from './notify';
+import { knowledgeImport } from './knowledgeImport';
+import { bookingBackends } from './bookingBackends';
 
 export type PortalLang = 'fr' | 'nl' | 'en';
 export type PortalEntry = { fr: string; nl: string; en: string };
@@ -68,6 +70,8 @@ export const portalStrings = {
   ...misc,
   ...smsAutomation,
   ...sites,
+  ...knowledgeImport,
+  ...bookingBackends,
 } satisfies PortalDict;
 
 export type PortalKey = keyof typeof portalStrings;

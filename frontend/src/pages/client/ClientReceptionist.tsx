@@ -17,6 +17,7 @@ import { type Character } from '../../components/client/CharacterPicker';
 import CharacterCarousel from '../../components/v2/app/CharacterCarousel';
 import AssistantChat from '../../components/client/AssistantChat';
 import KnowledgeGaps from '../../components/client/KnowledgeGaps';
+import KnowledgeImport from '../../components/client/KnowledgeImport';
 import { type CustomVoice } from '../../components/client/VoiceCloner';
 import OwnNumber from '../../components/client/OwnNumber';
 import { HubGroup, HubRow, HubPanel } from '../../components/client/SettingsHub';
@@ -791,6 +792,27 @@ export default function ClientReceptionist() {
             elles ne se voient qu'ici. Sous la FAQ, elles seraient sous trois
             écrans de champs. Il ne s'affiche pas quand il n'y a rien. */}
         <KnowledgeGaps />
+
+        {/* Les propositions lues sur le site ou un document remplissent les
+            champs de CETTE page; la sauvegarde habituelle les enregistre. */}
+        <KnowledgeImport
+          current={knowledge}
+          onApply={({ fields, items: imported, faq }) => {
+            if (fields.length) setKnowledge(k => ({ ...k, ...Object.fromEntries(fields.map(f => [f.id, f.value])) }));
+            if (imported.length) setItems(prev => [
+              ...prev,
+              ...imported
+                .filter(r => !prev.some(p => p.name.trim().toLowerCase() === r.name.trim().toLowerCase()))
+                .map(r => ({ id: newId(), category: r.category, name: r.name, price: r.price })),
+            ]);
+            if (faq.length) setFaqEntries(prev => [
+              ...prev,
+              ...faq
+                .filter(e => !prev.some(p => p.q.trim().toLowerCase() === e.q.trim().toLowerCase()))
+                .map(e => ({ q: e.q, a: e.a })),
+            ]);
+          }}
+        />
 
         {/* —— Services / Menu / Tarifs —— */}
         <div className="mb-6">
