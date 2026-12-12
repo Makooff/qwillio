@@ -12,211 +12,204 @@ import LegalShell, {
   LegalTable,
   type LegalSectionRef,
 } from '../../../components/v2/LegalShell';
+import { pick } from '../../../lib/locale';
+import { COMPANY } from '../../../config/company';
+import { RETENTION, TRUST_UPDATED } from '../../../config/trust';
 
 /* Droits RGPD V2 « Papier & Signal ».
-   Seule page RGPD du site (la copie V1 a été supprimée le 16/08/2026). */
+   Seule page RGPD du site (la copie V1 a été supprimée le 16/08/2026).
 
-interface DataRight {
-  article: string;
-  title: string;
-  desc: string;
-}
+   Corrigé le 07/12/2026: le tableau annonçait 90 jours FIXES pour les
+   enregistrements et les transcriptions, alors que chaque client règle sa
+   durée (RETENTION, lu dans data-retention.service.ts); « abonnement + 30
+   jours » pour le compte, alors qu'aucun job ne le fait (le compte vit jusqu'à
+   sa suppression depuis les Paramètres); et 7 ans pour les factures, quand le
+   droit comptable belge en demande 10. Le délai de réponse suit l'article 12.3
+   du RGPD: un mois, prolongeable de deux. */
 
-interface DataCategory {
-  category: string;
-  examples: string;
-  retention: string;
-}
+type Tri = [fr: string, en: string, nl: string];
 
-interface LegalBasis {
-  activity: string;
-  basis: string;
-}
+const RIGHTS: { article: string; title: Tri; desc: Tri }[] = [
+  {
+    article: 'Art. 15',
+    title: ["Droit d'accès", 'Right of access', 'Recht op inzage'],
+    desc: [
+      "Vous pouvez demander une copie des données personnelles que nous détenons à votre sujet, y compris les enregistrements d'appels, les transcriptions et les données de compte.",
+      'You can request a copy of the personal data we hold about you, including call recordings, transcripts and account data.',
+      'U kunt een kopie vragen van de persoonsgegevens die we over u bewaren, inclusief gespreksopnames, transcripties en accountgegevens.',
+    ],
+  },
+  {
+    article: 'Art. 16',
+    title: ['Droit de rectification', 'Right to rectification', 'Recht op rectificatie'],
+    desc: [
+      'Si vos données sont inexactes ou incomplètes, vous pouvez demander leur correction.',
+      'If your data is inaccurate or incomplete, you can request correction.',
+      'Zijn uw gegevens onjuist of onvolledig, dan kunt u vragen ze te verbeteren.',
+    ],
+  },
+  {
+    article: 'Art. 17',
+    title: ["Droit à l'effacement", 'Right to erasure', 'Recht op gegevenswissing'],
+    desc: [
+      'Vous pouvez demander la suppression de vos données personnelles. Nous les supprimons, sauf obligation légale de conservation.',
+      'You can request deletion of your personal data. We delete it unless we are legally required to keep it.',
+      'U kunt vragen uw persoonsgegevens te wissen. We wissen ze, tenzij de wet ons verplicht ze te bewaren.',
+    ],
+  },
+  {
+    article: 'Art. 18',
+    title: ['Droit à la limitation du traitement', 'Right to restriction', 'Recht op beperking van de verwerking'],
+    desc: [
+      'Vous pouvez demander que nous limitions le traitement de vos données dans certaines circonstances.',
+      'You can request that we restrict the processing of your data in certain circumstances.',
+      'U kunt vragen dat we de verwerking van uw gegevens in bepaalde omstandigheden beperken.',
+    ],
+  },
+  {
+    article: 'Art. 20',
+    title: ['Droit à la portabilité', 'Right to portability', 'Recht op overdraagbaarheid'],
+    desc: [
+      'Vous pouvez recevoir vos données dans un format structuré, couramment utilisé et lisible par machine (JSON, CSV).',
+      'You can receive your data in a structured, commonly used, machine-readable format (JSON, CSV).',
+      'U kunt uw gegevens ontvangen in een gestructureerd, gangbaar en machineleesbaar formaat (JSON, CSV).',
+    ],
+  },
+  {
+    article: 'Art. 21',
+    title: ["Droit d'opposition", 'Right to object', 'Recht van bezwaar'],
+    desc: [
+      'Vous pouvez vous opposer au traitement de vos données fondé sur notre intérêt légitime.',
+      'You can object to processing of your data based on our legitimate interest.',
+      'U kunt bezwaar maken tegen de verwerking van uw gegevens op basis van ons gerechtvaardigd belang.',
+    ],
+  },
+  {
+    article: 'Art. 22',
+    title: ['Décision automatisée', 'Automated decision-making', 'Geautomatiseerde besluitvorming'],
+    desc: [
+      "Vous avez le droit de ne pas faire l'objet d'une décision fondée exclusivement sur un traitement automatisé qui produit des effets juridiques à votre égard.",
+      'You have the right not to be subject to a decision based solely on automated processing that produces legal effects concerning you.',
+      'U hebt het recht niet te worden onderworpen aan een besluit dat uitsluitend op geautomatiseerde verwerking berust en rechtsgevolgen voor u heeft.',
+    ],
+  },
+];
+
+const minD = RETENTION.minDays;
+const maxY = Math.round(RETENTION.maxDays / 365);
+const defD = RETENTION.defaultDays;
+const callRetention: Tri = [
+  `${defD} jours par défaut, réglable par le client de ${minD} jours à ${maxY} ans`,
+  `${defD} days by default, adjustable by the client from ${minD} days to ${maxY} years`,
+  `Standaard ${defD} dagen, door de klant instelbaar van ${minD} dagen tot ${maxY} jaar`,
+];
+
+const CATEGORIES: { category: Tri; examples: Tri; retention: Tri }[] = [
+  {
+    category: ['Données de compte', 'Account data', 'Accountgegevens'],
+    examples: ['Nom, e-mail, téléphone', 'Name, email, phone', 'Naam, e-mail, telefoon'],
+    retention: [
+      'Jusqu’à la suppression du compte',
+      'Until the account is deleted',
+      'Tot het account wordt verwijderd',
+    ],
+  },
+  {
+    category: ["Enregistrements d'appels", 'Call recordings', 'Gespreksopnames'],
+    examples: ['Audio des appels, si l’enregistrement est activé', 'Call audio, when recording is on', 'Audio van gesprekken, als opname aan staat'],
+    retention: callRetention,
+  },
+  {
+    category: ['Transcriptions', 'Transcripts', 'Transcripties'],
+    examples: ['Texte des conversations', 'Conversation text', 'Tekst van de gesprekken'],
+    retention: callRetention,
+  },
+  {
+    category: ['Données de facturation', 'Billing data', 'Facturatiegegevens'],
+    examples: [
+      'Factures et identifiants Stripe (aucun numéro de carte chez nous)',
+      'Invoices and Stripe identifiers (no card numbers stored by us)',
+      'Facturen en Stripe-ID’s (geen kaartnummers bij ons)',
+    ],
+    retention: ['10 ans (droit comptable belge)', '10 years (Belgian accounting law)', '10 jaar (Belgisch boekhoudrecht)'],
+  },
+  {
+    category: ['Prévention des abus d’essai', 'Trial abuse prevention', 'Preventie van misbruik van de proefperiode'],
+    examples: [
+      'Empreintes hachées (adresse IP, appareil, carte)',
+      'Hashed fingerprints (IP address, device, card)',
+      'Gehashte vingerafdrukken (IP-adres, toestel, kaart)',
+    ],
+    retention: [
+      'Sous forme hachée, pour empêcher les essais répétés',
+      'In hashed form, to prevent repeated trials',
+      'In gehashte vorm, om herhaalde proefperiodes te voorkomen',
+    ],
+  },
+];
+
+const BASES: { activity: Tri; basis: Tri }[] = [
+  { activity: ['Fourniture du service', 'Service delivery', 'Levering van de dienst'], basis: ['Exécution du contrat (art. 6.1.b)', 'Contract performance (art. 6(1)(b))', 'Uitvoering van de overeenkomst (art. 6.1.b)'] },
+  { activity: ['Facturation et paiements', 'Billing and payments', 'Facturatie en betalingen'], basis: ['Exécution du contrat (art. 6.1.b)', 'Contract performance (art. 6(1)(b))', 'Uitvoering van de overeenkomst (art. 6.1.b)'] },
+  { activity: ['Prévention des abus', 'Abuse prevention', 'Preventie van misbruik'], basis: ['Intérêt légitime (art. 6.1.f)', 'Legitimate interest (art. 6(1)(f))', 'Gerechtvaardigd belang (art. 6.1.f)'] },
+  { activity: ['E-mails transactionnels', 'Transactional emails', 'Transactionele e-mails'], basis: ['Exécution du contrat (art. 6.1.b)', 'Contract performance (art. 6(1)(b))', 'Uitvoering van de overeenkomst (art. 6.1.b)'] },
+  { activity: ['Conservation légale (factures)', 'Legal retention (invoices)', 'Wettelijke bewaring (facturen)'], basis: ['Obligation légale (art. 6.1.c)', 'Legal obligation (art. 6(1)(c))', 'Wettelijke verplichting (art. 6.1.c)'] },
+  { activity: ['Amélioration du service', 'Service improvement', 'Verbetering van de dienst'], basis: ['Intérêt légitime (art. 6.1.f)', 'Legitimate interest (art. 6(1)(f))', 'Gerechtvaardigd belang (art. 6.1.f)'] },
+];
 
 export default function Gdpr() {
   const { lang } = useLang();
-  const isFr = lang !== 'en';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
+  const t3 = (x: Tri) => tr(x[0], x[1], x[2]);
+  const updated = TRUST_UPDATED.gdpr;
+  const email = COMPANY.privacyEmail;
 
   useSEO({
-    title: isFr ? 'Vos droits RGPD' : 'GDPR Rights',
-    description: isFr
-      ? 'Vos droits RGPD chez Qwillio : accès, rectification, effacement, portabilité, et comment les exercer.'
-      : 'Your GDPR data rights with Qwillio: access, rectification, erasure, portability and how to use them.',
+    title: tr('Vos droits RGPD', 'GDPR rights', 'Uw AVG-rechten'),
+    description: tr(
+      'Vos droits RGPD chez Qwillio : accès, rectification, effacement, portabilité, et comment les exercer.',
+      'Your GDPR data rights with Qwillio: access, rectification, erasure, portability and how to use them.',
+      'Uw AVG-rechten bij Qwillio: inzage, rectificatie, wissing, overdraagbaarheid, en hoe u ze uitoefent.',
+    ),
     canonical: 'https://qwillio.com/gdpr',
   });
 
+  const titles = {
+    overview: tr('Aperçu', 'Overview', 'Overzicht'),
+    rights: tr('Vos 7 droits', 'Your 7 rights', 'Uw 7 rechten'),
+    how: tr('Comment exercer vos droits', 'How to exercise your rights', 'Hoe u uw rechten uitoefent'),
+    delay: tr('Délai de réponse', 'Response time', 'Antwoordtermijn'),
+    data: tr('Catégories de données et conservation', 'Data categories and retention', 'Gegevenscategorieën en bewaring'),
+    cookies: tr('Cookies', 'Cookies', 'Cookies'),
+    basis: tr('Base légale par activité', 'Legal basis per activity', 'Rechtsgrond per activiteit'),
+    complaint: tr('Réclamation', 'Complaints', 'Klacht'),
+    related: tr('Documents liés', 'Related documents', 'Verwante documenten'),
+  };
+
   const sections: LegalSectionRef[] = useMemo(
     () => [
-      { id: 'overview', label: isFr ? 'Aperçu' : 'Overview' },
-      { id: 'your-rights', label: isFr ? 'Vos 7 droits' : 'Your 7 rights' },
-      { id: 'how-to-exercise', label: isFr ? 'Comment exercer' : 'How to exercise' },
-      { id: 'response-time', label: isFr ? 'Délai de réponse' : 'Response time' },
-      { id: 'data-categories', label: isFr ? 'Catégories de données' : 'Data categories' },
-      { id: 'cookies', label: 'Cookies' },
-      { id: 'legal-basis', label: isFr ? 'Base légale' : 'Legal basis' },
-      { id: 'related', label: isFr ? 'Documents liés' : 'Related documents' },
+      { id: 'overview', label: titles.overview },
+      { id: 'your-rights', label: titles.rights },
+      { id: 'how-to-exercise', label: titles.how },
+      { id: 'response-time', label: titles.delay },
+      { id: 'data-categories', label: titles.data },
+      { id: 'cookies', label: titles.cookies },
+      { id: 'legal-basis', label: titles.basis },
+      { id: 'complaint', label: titles.complaint },
+      { id: 'related', label: titles.related },
     ],
-    [isFr],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lang],
   );
-
-  const rights: DataRight[] = isFr
-    ? [
-        {
-          article: 'Art. 15',
-          title: "Droit d'accès",
-          desc: "Vous pouvez demander une copie de toutes les données personnelles que nous détenons à votre sujet, y compris les enregistrements d'appels, les transcriptions et les données de compte.",
-        },
-        {
-          article: 'Art. 16',
-          title: 'Droit de rectification',
-          desc: 'Si vos données sont inexactes ou incomplètes, vous pouvez demander leur correction.',
-        },
-        {
-          article: 'Art. 17',
-          title: "Droit à l'effacement",
-          desc: 'Vous pouvez demander la suppression de vos données personnelles. Nous les supprimerons sauf obligation légale de conservation.',
-        },
-        {
-          article: 'Art. 18',
-          title: 'Droit à la limitation du traitement',
-          desc: 'Vous pouvez demander que nous limitions le traitement de vos données dans certaines circonstances.',
-        },
-        {
-          article: 'Art. 20',
-          title: 'Droit à la portabilité',
-          desc: 'Vous pouvez recevoir vos données dans un format structuré, couramment utilisé et lisible par machine (JSON, CSV).',
-        },
-        {
-          article: 'Art. 21',
-          title: "Droit d'opposition",
-          desc: "Vous pouvez vous opposer au traitement de vos données fondé sur notre intérêt légitime, y compris le profilage.",
-        },
-        {
-          article: 'Art. 22',
-          title: 'Décision automatisée',
-          desc: "Vous avez le droit de ne pas faire l'objet d'une décision fondée exclusivement sur un traitement automatisé qui produit des effets juridiques.",
-        },
-      ]
-    : [
-        {
-          article: 'Art. 15',
-          title: 'Right of access',
-          desc: 'You can request a copy of all personal data we hold about you, including call recordings, transcripts, and account data.',
-        },
-        {
-          article: 'Art. 16',
-          title: 'Right to rectification',
-          desc: 'If your data is inaccurate or incomplete, you can request correction.',
-        },
-        {
-          article: 'Art. 17',
-          title: 'Right to erasure',
-          desc: 'You can request deletion of your personal data. We will delete it unless we are legally required to retain it.',
-        },
-        {
-          article: 'Art. 18',
-          title: 'Right to restriction',
-          desc: 'You can request that we restrict the processing of your data in certain circumstances.',
-        },
-        {
-          article: 'Art. 20',
-          title: 'Right to portability',
-          desc: 'You can receive your data in a structured, commonly used, machine readable format (JSON, CSV).',
-        },
-        {
-          article: 'Art. 21',
-          title: 'Right to object',
-          desc: 'You can object to processing of your data based on our legitimate interest, including profiling.',
-        },
-        {
-          article: 'Art. 22',
-          title: 'Automated decision making',
-          desc: 'You have the right not to be subject to a decision based solely on automated processing that produces legal effects.',
-        },
-      ];
-
-  const dataCategories: DataCategory[] = isFr
-    ? [
-        {
-          category: 'Données de compte',
-          examples: 'Nom, e-mail, téléphone',
-          retention: "Durée de l'abonnement + 30 jours",
-        },
-        {
-          category: "Enregistrements d'appels",
-          examples: 'Audio des appels traités',
-          retention: '90 jours',
-        },
-        {
-          category: 'Transcriptions',
-          examples: 'Texte des conversations',
-          retention: '90 jours',
-        },
-        {
-          category: 'Données de paiement',
-          examples: 'Identifiants Stripe (pas de numéros de carte)',
-          retention: '7 ans (obligation légale)',
-        },
-        {
-          category: 'Données techniques',
-          examples: "Adresse IP, empreinte d'appareil",
-          retention: '90 jours (IP), indéfini hachée (fraude)',
-        },
-      ]
-    : [
-        {
-          category: 'Account data',
-          examples: 'Name, email, phone',
-          retention: 'Subscription duration + 30 days',
-        },
-        {
-          category: 'Call recordings',
-          examples: 'Audio of processed calls',
-          retention: '90 days',
-        },
-        {
-          category: 'Transcripts',
-          examples: 'Conversation text',
-          retention: '90 days',
-        },
-        {
-          category: 'Payment data',
-          examples: 'Stripe identifiers (no card numbers)',
-          retention: '7 years (legal requirement)',
-        },
-        {
-          category: 'Technical data',
-          examples: 'IP address, device fingerprint',
-          retention: '90 days (IP), indefinite hashed (fraud)',
-        },
-      ];
-
-  const legalBases: LegalBasis[] = isFr
-    ? [
-        { activity: 'Fourniture du service', basis: 'Exécution du contrat (Art. 6(1)(b))' },
-        { activity: 'Facturation et paiements', basis: 'Exécution du contrat (Art. 6(1)(b))' },
-        { activity: 'Détection de fraude', basis: 'Intérêt légitime (Art. 6(1)(f))' },
-        { activity: 'E-mails transactionnels', basis: 'Exécution du contrat (Art. 6(1)(b))' },
-        { activity: 'Conservation légale (factures)', basis: 'Obligation légale (Art. 6(1)(c))' },
-        { activity: 'Amélioration du service', basis: 'Intérêt légitime (Art. 6(1)(f))' },
-      ]
-    : [
-        { activity: 'Service delivery', basis: 'Contract performance (Art. 6(1)(b))' },
-        { activity: 'Billing and payments', basis: 'Contract performance (Art. 6(1)(b))' },
-        { activity: 'Fraud detection', basis: 'Legitimate interest (Art. 6(1)(f))' },
-        { activity: 'Transactional emails', basis: 'Contract performance (Art. 6(1)(b))' },
-        { activity: 'Legal retention (invoices)', basis: 'Legal obligation (Art. 6(1)(c))' },
-        { activity: 'Service improvement', basis: 'Legitimate interest (Art. 6(1)(f))' },
-      ];
 
   const asideExtra = (
     <>
-      <p className="q2-eyebrow text-q2-body mb-3">{isFr ? 'Action rapide' : 'Quick action'}</p>
+      <p className="q2-eyebrow text-q2-body mb-3">{tr('Action rapide', 'Quick action', 'Snelle actie')}</p>
       <a
-        href="mailto:hello@qwillio.com?subject=GDPR%20Request"
+        href={`mailto:${email}?subject=RGPD`}
         className="inline-flex items-center gap-1.5 text-sm font-medium text-q2-ink hover:text-q2-body transition-colors duration-150"
       >
-        {isFr ? 'Envoyer une demande' : 'Send a request'}
+        {tr('Envoyer une demande', 'Send a request', 'Een verzoek sturen')}
         <ArrowUpRight size={13} aria-hidden="true" />
       </a>
     </>
@@ -224,47 +217,49 @@ export default function Gdpr() {
 
   return (
     <LegalShell
-      eyebrow={isFr ? 'Règlement RGPD' : 'GDPR regulation'}
-      title={
-        isFr ? (
-          <>
-            Vos droits <SerifWord>RGPD,</SerifWord> en clair.
-          </>
-        ) : (
-          <>
-            Your GDPR <SerifWord>rights,</SerifWord> plainly.
-          </>
-        )
-      }
-      lead={
-        isFr
-          ? "Le Règlement Général sur la Protection des Données vous donne un contrôle total sur vos données personnelles. Voici vos droits expliqués simplement."
-          : 'The General Data Protection Regulation gives you full control over your personal data. Here are your rights explained in plain language.'
-      }
-      updatedISO="2026-03-01"
-      updatedLabel={isFr ? '1er mars 2026' : 'March 1, 2026'}
-      meta={
-        isFr ? 'Conforme au Règlement (UE) 2016/679' : 'Compliant with Regulation (EU) 2016/679'
-      }
+      eyebrow={tr('Règlement RGPD', 'GDPR regulation', 'AVG-verordening')}
+      title={tr(
+        <>
+          Vos droits <SerifWord>RGPD,</SerifWord> en clair.
+        </>,
+        <>
+          Your GDPR <SerifWord>rights,</SerifWord> plainly.
+        </>,
+        <>
+          Uw <SerifWord>AVG-rechten,</SerifWord> helder uitgelegd.
+        </>,
+      )}
+      lead={tr(
+        'Le Règlement général sur la protection des données vous donne des droits sur vos données personnelles. Les voici, expliqués simplement.',
+        'The General Data Protection Regulation gives you rights over your personal data. Here they are, in plain language.',
+        'De Algemene Verordening Gegevensbescherming geeft u rechten over uw persoonsgegevens. Hier zijn ze, eenvoudig uitgelegd.',
+      )}
+      updatedISO={updated.iso}
+      updatedLabel={pick(lang, updated.label.fr, updated.label.en, updated.label.nl)}
+      meta={tr('Règlement (UE) 2016/679', 'Regulation (EU) 2016/679', 'Verordening (EU) 2016/679')}
       sections={sections}
       asideExtra={asideExtra}
     >
-      <LegalSection id="overview" title={isFr ? 'Aperçu' : 'Overview'}>
+      <LegalSection id="overview" title={titles.overview}>
         <LegalP>
-          {isFr
-            ? "Si vous résidez dans l'Union européenne ou dans l'Espace économique européen, le RGPD vous accorde un ensemble de droits sur vos données personnelles. Qwillio est responsable du traitement de vos données et s'engage à respecter chacun de ces droits sans frais ni délai injustifié."
-            : 'If you reside in the European Union or the European Economic Area, the GDPR grants you a set of rights over your personal data. Qwillio is the data controller and commits to honoring each of these rights without charge or undue delay.'}
+          {tr(
+            "Pour vos données de compte, Qwillio est responsable du traitement. Pour les données des personnes qui appellent un client de Qwillio, c'est ce client qui est responsable du traitement, et Qwillio son sous-traitant : une demande d'un appelant est transmise au client concerné, et Qwillio l'aide à y répondre.",
+            "For your account data, Qwillio is the controller. For the data of people who call a Qwillio client, that client is the controller and Qwillio its processor: a caller's request is passed on to the client concerned, and Qwillio helps them answer it.",
+            'Voor uw accountgegevens is Qwillio verwerkingsverantwoordelijke. Voor de gegevens van wie een klant van Qwillio belt, is die klant verwerkingsverantwoordelijke en Qwillio zijn verwerker: een verzoek van een beller wordt aan de betrokken klant bezorgd, en Qwillio helpt hem te antwoorden.',
+          )}
         </LegalP>
         <LegalP>
-          {isFr
-            ? 'Cette page résume vos droits, la façon de les exercer, et la base légale de chaque traitement que nous effectuons.'
-            : 'This page summarizes your rights, how to exercise them, and the legal basis for each processing activity we perform.'}
+          {tr(
+            'Cette page résume vos droits, la façon de les exercer, et la base légale de chaque traitement. Exercer un droit est gratuit.',
+            'This page summarises your rights, how to exercise them, and the legal basis for each processing activity. Exercising a right is free.',
+            'Deze pagina vat uw rechten samen, hoe u ze uitoefent, en de rechtsgrond van elke verwerking. Een recht uitoefenen is gratis.',
+          )}
         </LegalP>
       </LegalSection>
 
-      <LegalSection id="your-rights" title={isFr ? 'Vos 7 droits' : 'Your 7 rights'}>
+      <LegalSection id="your-rights" title={titles.rights}>
         <ol className="border-t border-q2-plate" role="list">
-          {rights.map((right, i) => (
+          {RIGHTS.map((right, i) => (
             <li
               key={right.article}
               className="grid grid-cols-[40px_1fr] gap-x-5 gap-y-1 py-6 border-b border-q2-plate"
@@ -277,104 +272,121 @@ export default function Gdpr() {
               </span>
               <div>
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-2">
-                  <h3 className="text-[17px] font-medium tracking-tight text-q2-ink">
-                    {right.title}
-                  </h3>
+                  <h3 className="text-[17px] font-medium tracking-tight text-q2-ink">{t3(right.title)}</h3>
                   <span className="q2-eyebrow text-q2-body">{right.article}</span>
                 </div>
-                <p className="text-q2-body">{right.desc}</p>
+                <p className="text-q2-body">{t3(right.desc)}</p>
               </div>
             </li>
           ))}
         </ol>
       </LegalSection>
 
-      <LegalSection
-        id="how-to-exercise"
-        title={isFr ? 'Comment exercer vos droits' : 'How to exercise your rights'}
-      >
+      <LegalSection id="how-to-exercise" title={titles.how}>
         <LegalP className="mb-5">
-          {isFr ? 'Envoyez un e-mail à ' : 'Send an email to '}
-          <a href="mailto:hello@qwillio.com" className={LEGAL_LINK}>
-            hello@qwillio.com
+          {tr('Envoyez un e-mail à ', 'Send an email to ', 'Stuur een e-mail naar ')}
+          <a href={`mailto:${email}`} className={LEGAL_LINK}>
+            {email}
           </a>
-          {isFr ? " avec l'objet suivant :" : ' with the following subject:'}
+          {tr(" avec l'objet suivant :", ' with the following subject:', ' met het volgende onderwerp:')}
         </LegalP>
         <div className="rounded-[20px] bg-q2-band p-6 mb-5">
-          <p className="q2-eyebrow text-[color:var(--q2-indigo-ink)] mb-2">{isFr ? 'Modèle' : 'Template'}</p>
+          <p className="q2-eyebrow text-[color:var(--q2-indigo-ink)] mb-2">{tr('Modèle', 'Template', 'Sjabloon')}</p>
           <code className="font-mono text-sm text-q2-ink block">
-            {isFr ? 'RGPD : [Votre droit]' : 'GDPR Request: [Right]'}
+            {tr('RGPD : [votre droit]', 'GDPR request: [right]', 'AVG: [uw recht]')}
           </code>
         </div>
         <p className="text-[15px] text-q2-body">
-          {isFr
-            ? "Exemple : « RGPD : Droit d'accès » ou « RGPD : Droit à l'effacement »."
-            : 'Example: "GDPR Request: Right of Access" or "GDPR Request: Right to Erasure".'}
+          {tr(
+            "Exemple : « RGPD : droit d'accès » ou « RGPD : droit à l'effacement ». Nous pouvons vous demander de confirmer votre identité avant de répondre.",
+            'Example: “GDPR request: right of access” or “GDPR request: right to erasure”. We may ask you to confirm your identity before answering.',
+            'Voorbeeld: „AVG: recht op inzage” of „AVG: recht op gegevenswissing”. We kunnen u vragen uw identiteit te bevestigen voor we antwoorden.',
+          )}
         </p>
       </LegalSection>
 
-      <LegalSection id="response-time" title={isFr ? 'Délai de réponse' : 'Response time'}>
+      <LegalSection id="response-time" title={titles.delay}>
         <LegalP>
-          {isFr
-            ? "Nous répondrons à votre demande dans un délai de 30 jours calendaires. Si la demande est complexe, ce délai peut être prolongé de 60 jours supplémentaires, auquel cas nous vous en informerons dans le délai initial de 30 jours."
-            : 'We will respond to your request within 30 calendar days. If the request is complex, this period may be extended by an additional 60 days, in which case we will inform you within the initial 30 day period.'}
+          {tr(
+            "Nous répondons dans un délai d'un mois à compter de la réception de la demande. Si la demande est complexe ou si nous en recevons beaucoup, ce délai peut être prolongé de deux mois ; nous vous en informons alors dans le premier mois, en expliquant pourquoi.",
+            'We respond within one month of receiving the request. If the request is complex or we receive many, this period may be extended by two months; we then tell you within the first month, explaining why.',
+            'We antwoorden binnen een maand na ontvangst van het verzoek. Is het verzoek complex of ontvangen we er veel, dan kan die termijn met twee maanden worden verlengd; we laten u dat dan binnen de eerste maand weten, met de reden.',
+          )}
         </LegalP>
       </LegalSection>
 
-      <LegalSection
-        id="data-categories"
-        title={isFr ? 'Catégories de données et conservation' : 'Data categories and retention'}
-      >
+      <LegalSection id="data-categories" title={titles.data}>
         <LegalTable
-          caption={
-            isFr ? 'Catégories de données et conservation' : 'Data categories and retention'
-          }
-          head={[
-            isFr ? 'Catégorie' : 'Category',
-            isFr ? 'Exemples' : 'Examples',
-            isFr ? 'Conservation' : 'Retention',
-          ]}
-          rows={dataCategories.map((cat) => [cat.category, cat.examples, cat.retention])}
+          caption={titles.data}
+          head={[tr('Catégorie', 'Category', 'Categorie'), tr('Exemples', 'Examples', 'Voorbeelden'), tr('Conservation', 'Retention', 'Bewaring')]}
+          rows={CATEGORIES.map((c) => [t3(c.category), t3(c.examples), t3(c.retention)])}
         />
       </LegalSection>
 
-      <LegalSection id="cookies" title='Cookies'>
+      <LegalSection id="cookies" title={titles.cookies}>
         <LegalP>
-          {isFr
-            ? "Qwillio n'utilise aucun cookie publicitaire ni de mesure d'audience. Deux éléments demandent votre accord, recueilli par le bandeau du site : le code de parrainage d'un lien partenaire, gardé 90 jours, et le rejeu de session de Sentry en cas d'erreur. Le détail est dans la politique de confidentialité, section Cookies."
-            : 'Qwillio uses no advertising or audience-measurement cookies. Two items require your consent, collected by the site banner: the referral code from a partner link, kept for 90 days, and Sentry session replay when an error occurs. Details are in the privacy policy, Cookies section.'}
-        </LegalP>
-      </LegalSection>
-
-      <LegalSection
-        id="legal-basis"
-        title={isFr ? 'Base légale par activité' : 'Legal basis per activity'}
-      >
-        <LegalTable
-          caption={isFr ? 'Base légale par activité' : 'Legal basis per activity'}
-          head={[isFr ? 'Activité' : 'Activity', isFr ? 'Base légale' : 'Legal basis']}
-          rows={legalBases.map((item) => [item.activity, item.basis])}
-        />
-      </LegalSection>
-
-      <LegalSection id="related" title={isFr ? 'Documents liés' : 'Related documents'} last>
-        <LegalP>
-          {isFr ? 'Pour plus de détails, consultez notre ' : 'For more details, see our '}
-          <Link to="/privacy" className={LEGAL_LINK}>
-            {isFr ? 'politique de confidentialité complète' : 'full privacy policy'}
-          </Link>
-          {isFr ? ' ou nos ' : ' or our '}
-          <Link to="/terms" className={LEGAL_LINK}>
-            {isFr ? "conditions d'utilisation" : 'terms of service'}
+          {tr(
+            "Qwillio n'utilise aucun cookie publicitaire ni de mesure d'audience. Deux éléments demandent votre accord, recueilli par le bandeau du site : le code de parrainage d'un lien partenaire et le rejeu de session de Sentry en cas d'erreur. Le détail est dans la ",
+            'Qwillio uses no advertising or audience-measurement cookies. Two items require your consent, collected by the site banner: the referral code from a partner link, and Sentry session replay when an error occurs. Details are in the ',
+            'Qwillio gebruikt geen advertentie- of analysecookies. Twee elementen vragen uw toestemming, via de banner van de site: de partnercode van een partnerlink, en de sessieopname van Sentry bij een fout. De details staan in het ',
+          )}
+          <Link to="/cookies" className={LEGAL_LINK}>
+            {tr('politique cookies', 'cookie policy', 'cookiebeleid')}
           </Link>
           .
         </LegalP>
       </LegalSection>
 
+      <LegalSection id="legal-basis" title={titles.basis}>
+        <LegalTable
+          caption={titles.basis}
+          head={[tr('Activité', 'Activity', 'Activiteit'), tr('Base légale', 'Legal basis', 'Rechtsgrond')]}
+          rows={BASES.map((b) => [t3(b.activity), t3(b.basis)])}
+        />
+      </LegalSection>
+
+      <LegalSection id="complaint" title={titles.complaint}>
+        <LegalP>
+          {tr(
+            "Si notre réponse ne vous satisfait pas, vous pouvez introduire une réclamation auprès de l'Autorité de protection des données (Belgique), ",
+            'If our answer does not satisfy you, you can lodge a complaint with the Belgian Data Protection Authority, ',
+            'Bent u niet tevreden met ons antwoord, dan kunt u klacht indienen bij de Gegevensbeschermingsautoriteit (België), ',
+          )}
+          <a href="https://www.autoriteprotectiondonnees.be" className={LEGAL_LINK} rel="noopener noreferrer" target="_blank">
+            autoriteprotectiondonnees.be
+          </a>
+          {tr(
+            ", ou de l'autorité de votre pays de résidence.",
+            ', or with the authority of your country of residence.',
+            ', of bij de autoriteit van uw land van verblijf.',
+          )}
+        </LegalP>
+      </LegalSection>
+
+      <LegalSection id="related" title={titles.related} last>
+        <LegalP>
+          <Link to="/privacy" className={LEGAL_LINK}>
+            {tr('Politique de confidentialité', 'Privacy policy', 'Privacybeleid')}
+          </Link>
+          {' · '}
+          <Link to="/dpa" className={LEGAL_LINK}>
+            {tr('Contrat de sous-traitance', 'Data processing agreement', 'Verwerkersovereenkomst')}
+          </Link>
+          {' · '}
+          <Link to="/sous-traitants" className={LEGAL_LINK}>
+            {tr('Sous-traitants', 'Sub-processors', 'Subverwerkers')}
+          </Link>
+          {' · '}
+          <Link to="/terms" className={LEGAL_LINK}>
+            {tr('Conditions générales', 'Terms of service', 'Algemene voorwaarden')}
+          </Link>
+        </LegalP>
+      </LegalSection>
+
       <LegalCloser>
-        {isFr ? 'Une demande à formuler ? Écrivez-nous à ' : 'Need to submit a request? Write to '}
-        <a href="mailto:hello@qwillio.com" className={LEGAL_LINK}>
-          hello@qwillio.com
+        {tr('Une demande à formuler ? Écrivez-nous à ', 'Need to submit a request? Write to ', 'Een verzoek? Schrijf ons op ')}
+        <a href={`mailto:${email}`} className={LEGAL_LINK}>
+          {email}
         </a>
         .
       </LegalCloser>
