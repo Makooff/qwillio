@@ -23,12 +23,23 @@ interface Method {
   href: string | null;
 }
 
+/* Le sujet part dans `subject` (route POST /api/contact): la boîte de
+   réception trie sans lire le message. Toujours en français côté équipe. */
+const topics = [
+  { id: 'demo', fr: 'Démo', en: 'Demo', nl: 'Demo' },
+  { id: 'sales', fr: 'Question commerciale', en: 'Sales question', nl: 'Commerciële vraag' },
+  { id: 'support', fr: 'Support', en: 'Support', nl: 'Support' },
+  { id: 'press', fr: 'Presse', en: 'Press', nl: 'Pers' },
+  { id: 'partner', fr: 'Partenariat', en: 'Partnership', nl: 'Partnerschap' },
+];
+
 export default function Contact() {
   const { lang } = useLang();
   const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [topic, setTopic] = useState('demo');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -60,7 +71,7 @@ export default function Contact() {
       await api.post('/contact', {
         name: name.trim(),
         email: email.trim(),
-        subject: company.trim() || 'Site',
+        subject: [topics.find((t) => t.id === topic)?.fr ?? 'Site', company.trim()].filter(Boolean).join(' · '),
         message: message.trim(),
         website: honeypot,
       });
@@ -99,14 +110,14 @@ export default function Contact() {
       icon: MapPin,
       tone: 'indigo',
       label: tr('Bureau', 'Office', 'Kantoor'),
-      value: 'Brussels, Belgium',
+      value: tr('Bruxelles, Belgique', 'Brussels, Belgium', 'Brussel, België'),
       href: null,
     },
   ];
 
   const labelCls = 'block text-[13px] font-medium text-q2-graphite mb-2';
   const inputCls =
-    'w-full rounded-full border border-q2-plate bg-q2-plate/50 px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:ring-2 focus:ring-q2-indigo/25';
+    'w-full rounded-xl border border-q2-plate bg-q2-plate/50 px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:ring-2 focus:ring-q2-indigo/25';
 
   return (
     <PublicShell>
@@ -232,6 +243,22 @@ export default function Contact() {
                           className={inputCls}
                         />
                       </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-topic" className={labelCls}>
+                        {tr('Sujet', 'Topic', 'Onderwerp')}
+                      </label>
+                      <select
+                        id="contact-topic"
+                        value={topic}
+                        onChange={(e) => setTopic(e.target.value)}
+                        className={inputCls}
+                      >
+                        {topics.map((t) => (
+                          <option key={t.id} value={t.id}>{tr(t.fr, t.en, t.nl)}</option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>

@@ -39,15 +39,15 @@ const FAQ_FR: QA[] = [
   },
   {
     q: 'Combien de voix, et puis-je changer le ton ?',
-    a: "Dix personnages, chacun avec sa voix, et chacun parle français et anglais : la langue vient de vos appels, pas du personnage. Vous les écoutez avant de choisir. Le ton se règle séparément de la voix, parmi six réglages (chaleureux, professionnel, décontracté, énergique, haut de gamme, rassurant), et vous pouvez le changer à tout moment. Vous pouvez aussi cloner votre propre voix.",
+    a: "Dix personnages, chacun avec sa voix, et chacun parle la langue de votre ligne : français, néerlandais ou anglais. Vous les écoutez avant de choisir. Le ton se règle séparément de la voix, parmi six réglages (chaleureux, professionnel, décontracté, énergique, haut de gamme, rassurant), et vous pouvez le changer à tout moment. Vous pouvez aussi cloner votre propre voix.",
   },
   {
     q: 'Puis-je utiliser ma propre voix ?',
-    a: "Oui. Depuis le tableau de bord, enregistrez votre voix au micro ou importez un fichier audio. Sur le moteur vocal Qwillio, cette option nécessite le mode cascade : les voix des modèles temps réel ne peuvent pas être remplacées par un clone. Le clonage exige votre consentement explicite ; la voix doit être la vôtre ou enregistrée avec l’accord écrit de la personne. Vous pouvez la remplacer ou demander sa suppression.",
+    a: "Oui. Depuis le tableau de bord, enregistrez votre voix au micro ou importez un fichier audio. Nous confirmons à la mise en route si votre configuration le permet. Le clonage exige votre consentement explicite ; la voix doit être la vôtre ou enregistrée avec l’accord écrit de la personne. Vous pouvez la remplacer ou demander sa suppression.",
   },
   {
-    q: 'Parle-t-il d’autres langues que le français et l’anglais ?',
-    a: "Non. Français et anglais, et c'est un choix. Les deux fonctionnent sur le même appel, sans menu à choisir : si l'appelant passe à l'anglais en cours de conversation, il suit. Nous préférons deux langues bien tenues qu'une liste longue mal tenue.",
+    q: 'Quelles langues parle-t-elle ?',
+    a: "Le français, le néerlandais et l'anglais. Une ligne parle une langue, celle que vous choisissez dans vos réglages : elle ne change pas de langue au milieu d'un appel. Si votre clientèle est à la fois francophone et néerlandophone, dites-le-nous : nous regardons avec vous comment organiser vos lignes.",
   },
   {
     q: 'Les appels spam comptent-ils dans mes minutes ?',
@@ -90,15 +90,15 @@ const FAQ_EN: QA[] = [
   },
   {
     q: 'How many voices, and can I change the tone?',
-    a: 'Ten characters, each with its own voice, and each speaks French and English: the language comes from your calls, not from the character. You listen before you pick. Tone is set separately from the voice, across six settings (warm, professional, casual, energetic, premium, reassuring), and you can change it at any time. You can also clone your own voice.',
+    a: 'Ten characters, each with its own voice, and each speaks the language of your line: French, Dutch or English. You listen before you pick. Tone is set separately from the voice, across six settings (warm, professional, casual, energetic, premium, reassuring), and you can change it at any time. You can also clone your own voice.',
   },
   {
     q: 'Can I use my own voice?',
-    a: 'Yes. Record your voice with your microphone or import an audio file from the dashboard. On the Qwillio voice engine, this option requires cascade mode: a realtime model voice cannot be replaced by a clone. Cloning requires explicit consent; the voice must be yours or recorded with the person’s written permission. You can replace it or request deletion.',
+    a: 'Yes. Record your voice with your microphone or import an audio file from the dashboard. We confirm during setup whether your configuration supports it. Cloning requires explicit consent; the voice must be yours or recorded with the person’s written permission. You can replace it or request deletion.',
   },
   {
-    q: 'Does it speak languages other than French and English?',
-    a: 'No. French and English, and that is a choice. Both work on the same call, with no menu to pick from: if the caller switches to English mid-conversation, it follows. We would rather hold two languages properly than a long list badly.',
+    q: 'Which languages does she speak?',
+    a: 'French, Dutch and English. A line speaks one language, the one you choose in your settings: it does not switch language mid-call. If your callers speak both French and Dutch, tell us and we will work out with you how to organise your lines.',
   },
   {
     q: 'Do spam calls count against my minutes?',
@@ -141,15 +141,15 @@ const FAQ_NL: QA[] = [
   },
   {
     q: 'Hoeveel stemmen zijn er, en kan ik de toon aanpassen?',
-    a: 'Tien personages, elk met een eigen stem, en elk spreekt Frans en Engels: de taal hangt af van uw oproepen, niet van het personage. U beluistert ze voor u kiest. De toon stelt u los van de stem in, met zes instellingen (hartelijk, professioneel, ontspannen, energiek, premium, geruststellend), en u kunt hem altijd wijzigen. U kunt ook uw eigen stem klonen.',
+    a: 'Tien personages, elk met een eigen stem, en elk spreekt de taal van uw lijn: Nederlands, Frans of Engels. U beluistert ze voor u kiest. De toon stelt u los van de stem in, met zes instellingen (hartelijk, professioneel, ontspannen, energiek, premium, geruststellend), en u kunt hem altijd wijzigen. U kunt ook uw eigen stem klonen.',
   },
   {
     q: 'Kan ik mijn eigen stem gebruiken?',
-    a: 'Ja. Neem vanuit het dashboard uw stem op met de microfoon of importeer een audiobestand. Op de Qwillio-stemengine vraagt deze optie de cascademodus: de stemmen van de realtimemodellen kunnen niet door een kloon vervangen worden. Klonen vereist uw uitdrukkelijke toestemming; de stem moet de uwe zijn of opgenomen met de schriftelijke toestemming van de persoon. U kunt ze vervangen of laten verwijderen.',
+    a: 'Ja. Neem vanuit het dashboard uw stem op met de microfoon of importeer een audiobestand. Bij de opstart bevestigen we of uw configuratie dat toelaat. Klonen vereist uw uitdrukkelijke toestemming; de stem moet de uwe zijn of opgenomen met de schriftelijke toestemming van de persoon. U kunt ze vervangen of laten verwijderen.',
   },
   {
-    q: 'Spreekt ze andere talen dan Frans en Engels?',
-    a: 'Nee, en dat is een keuze. Ze spreekt Frans en Engels, allebei in hetzelfde gesprek, zonder keuzemenu: schakelt de beller onderweg over naar het Engels, dan volgt ze. Wij houden liever twee talen goed vast dan een lange lijst half.',
+    q: 'Welke talen spreekt ze?',
+    a: 'Nederlands, Frans en Engels. Een lijn spreekt één taal, die u in uw instellingen kiest: ze wisselt niet van taal midden in een gesprek. Hebt u zowel Nederlandstalige als Franstalige klanten, laat het ons weten: we bekijken samen hoe u uw lijnen het best organiseert.',
   },
   {
     q: 'Tellen spamoproepen mee in mijn minuten?',

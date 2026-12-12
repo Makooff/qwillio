@@ -101,7 +101,7 @@ export default function Home() {
 
   useSEO({
     title: tr('Qwillio, réceptionniste IA pour les PME belges et françaises', 'Qwillio, AI receptionist for Belgian and French businesses', "Qwillio, AI-receptionist voor Belgische kmo's"),
-    description: tr('Qwillio répond aux appels, réserve dans votre agenda Google ou Outlook connecté et transmet le contexte à votre équipe. Français et anglais. À partir de 99 € par mois, 7 jours d’essai.', 'Qwillio answers calls, books into your connected Google or Outlook calendar and passes the context to your team. French and English. From €99 a month, 7-day trial.', `Qwillio neemt uw oproepen aan, plant afspraken in uw gekoppelde Google- of Outlook-agenda en geeft de context door aan uw team. In het Frans en het Engels. Vanaf ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand, 7 dagen gratis proberen.`),
+    description: tr('Qwillio répond aux appels, réserve dans votre agenda Google ou Outlook connecté et vous passe les urgences. En français, néerlandais ou anglais. À partir de 99 € par mois, 7 jours d’essai.', 'Qwillio answers calls, books into your connected Google or Outlook calendar and hands urgent calls to you. In French, Dutch or English. From €99 a month, 7-day trial.', `Qwillio neemt uw oproepen aan, plant afspraken in uw gekoppelde Google- of Outlook-agenda en verbindt dringende oproepen met u door. In het Nederlands, Frans of Engels. Vanaf ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand, 7 dagen gratis proberen.`),
     canonical: 'https://qwillio.com/',
   });
 
@@ -321,7 +321,7 @@ export default function Home() {
                     ne saura plus quoi dire. Le surtitre porte un fait que le
                     produit tient reellement (francais et anglais, 24 heures sur
                     24) et qui reste vrai. */}
-                {tr('Accueil téléphonique IA, français et anglais', 'AI phone answering, French and English', 'Telefonisch onthaal met AI, in het Frans en het Engels')}
+                {tr('Accueil téléphonique IA, en français ou en néerlandais', 'AI phone answering, in French, Dutch or English', 'Telefonisch onthaal met AI, in het Nederlands of het Frans')}
               </Eyebrow>
               {/* Taille BORNÉE pour ce titre, et pour lui seul (demande
                   utilisateur: « que ça tienne en deux lignes »). `q2-display`
@@ -407,7 +407,7 @@ export default function Home() {
                     peage que personne ne franchit pour une demonstration. */}
                 <TryVoiceButton variant="outline">
                   <Play size={13} fill="currentColor" aria-hidden="true" />
-                  {tr('L’entendre décrocher', 'Hear her answer', 'Hoor haar opnemen')}
+                  {tr('L’entendre décrocher', 'Hear her answer', 'Luister hoe ze opneemt')}
                 </TryVoiceButton>
               </div>
 
@@ -818,8 +818,10 @@ export default function Home() {
               slatGap={5}
               slatWidth={8}
               radius={20}
-              accent="#7349FE"
-              accentForeground="#FFFFFF"
+              /* Encre, pas mauve: pas d'aplat chromatique sur le canvas clair
+                 (DA). L'encre bascule avec le thème, le texte suit. */
+              accent="rgb(var(--q2-ink))"
+              accentForeground="rgb(var(--q2-canvas))"
             />
           </RevealV2>
         </Container>
@@ -836,16 +838,11 @@ export default function Home() {
             La lueur d'assise voulait finir la page sur une lumière; vue en
             plein écran, c'était une tache mauve sous le dernier bouton. */}
         <Container className="relative z-10">
-          <RevealV2 className="max-w-[720px] mb-10 sm:mb-16">
-            <Eyebrow tone="violet" onDark className="mb-4 sm:mb-6">
-              {tr('Sans détour', 'Straight up', 'Zonder omwegen')}
-            </Eyebrow>
-            <p className="text-q2-mist text-lg leading-relaxed q2-body-text">
-              {tr('Testez la voix, vérifiez les réponses avec vos consignes et choisissez les appels à lui confier. Vous gardez votre numéro et la main sur les transferts.', 'Test the voice, check the answers against your instructions and choose which calls to delegate. Keep your number and stay in control of transfers.', 'Test de stem, controleer de antwoorden met uw instructies en kies welke oproepen u haar toevertrouwt. U houdt uw nummer en beslist zelf over het doorverbinden.')}
-            </p>
-          </RevealV2>
           <Container className="relative z-10 !px-0 grid lg:grid-cols-[1.5fr_1fr] gap-8 sm:gap-10 items-end">
             <RevealV2 index={1}>
+              <Eyebrow tone="violet" onDark className="mb-4 sm:mb-6">
+                {tr('Sans détour', 'Straight up', 'Zonder omwegen')}
+              </Eyebrow>
               <Display as="h2" onDark>
                 <TextReveal>
                   {tr(
@@ -863,6 +860,9 @@ export default function Home() {
 )}
                 </TextReveal>
               </Display>
+              <p className="mt-6 sm:mt-8 max-w-[560px] text-q2-mist text-lg leading-relaxed q2-body-text">
+                {tr('Testez la voix, vérifiez les réponses avec vos consignes et choisissez les appels à lui confier. Vous gardez votre numéro et la main sur les transferts.', 'Test the voice, check the answers against your instructions and choose which calls to delegate. Keep your number and stay in control of transfers.', 'Test de stem, controleer de antwoorden met uw instructies en kies welke oproepen u haar toevertrouwt. U houdt uw nummer en beslist zelf over het doorverbinden.')}
+              </p>
             </RevealV2>
             <RevealV2 index={2} className="flex flex-col items-start gap-5 lg:items-end pb-2">
               <p className="text-q2-fog text-[15px] leading-relaxed max-w-[300px] lg:text-right q2-body-text">

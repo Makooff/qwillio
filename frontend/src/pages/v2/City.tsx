@@ -31,9 +31,9 @@ const CITIES: Record<string, City> = {
     nameEn: 'Brussels',
     region: 'Brussels-Capital Region, Belgium',
     introFr:
-      "À Bruxelles, entre bilinguisme et densité d'entreprises, chaque appel manqué part chez un concurrent en quelques secondes. Qwillio décroche à votre place, en français et en anglais, 24 heures sur 24.",
+      "À Bruxelles, entre deux langues et une forte densité d'entreprises, un appel manqué part vite chez un concurrent. Qwillio décroche à votre place, en français ou en néerlandais, 24 heures sur 24.",
     introEn:
-      'In Brussels, between bilingualism and business density, every missed call goes to a competitor within seconds. Qwillio answers for you, in French and English, 24 hours a day.',
+      'In Brussels, between two languages and dense competition, a missed call quickly goes elsewhere. Qwillio answers for you, in French or Dutch, 24 hours a day.',
   },
   namur: {
     slug: 'namur',
@@ -61,9 +61,9 @@ const CITIES: Record<string, City> = {
     nameEn: 'Antwerp',
     region: 'Flanders, Belgium',
     introFr:
-      "À Anvers, la réceptionniste IA de Qwillio répond en français, en anglais et gère vos rendez-vous 24/7, pour une fraction du coût d'un secrétariat.",
+      "À Anvers, la réceptionniste IA de Qwillio répond en néerlandais, en français ou en anglais et gère vos rendez-vous 24/7, pour une fraction du coût d'un secrétariat.",
     introEn:
-      'In Antwerp, Qwillio\'s AI receptionist answers in French and English and handles your bookings 24/7, at a fraction of the cost of a front desk.',
+      'In Antwerp, Qwillio\'s AI receptionist answers in Dutch, French or English and handles your bookings 24/7, at a fraction of the cost of a front desk.',
   },
 };
 
@@ -113,12 +113,12 @@ export default function City() {
   const name = isFr ? city.nameFr : city.nameEn;
   const benefits = isFr
     ? [
-        { icon: Phone, title: '24/7, bilingue', body: 'Décroche en français et en anglais, jour et nuit, sans jamais mettre en attente.' },
+        { icon: Phone, title: '24/7, dans votre langue', body: 'Décroche en français, en néerlandais ou en anglais, jour et nuit, sans mettre en attente.' },
         { icon: CalendarDays, title: 'RDV dans votre agenda', body: 'Prend les rendez-vous, synchronise Google ou Outlook, envoie la confirmation par SMS si le canal SMS est activé et le mobile renseigné.' },
         { icon: ShieldCheck, title: 'Conformité RGPD', body: 'Transferts encadrés par des clauses contractuelles types, anti-spam inclus, enregistrement annoncé au décrochage lorsqu’il est activé.' },
       ]
     : [
-        { icon: Phone, title: '24/7, bilingual', body: 'Answers in French and English, day and night, never puts callers on hold.' },
+        { icon: Phone, title: '24/7, in your language', body: 'Answers in French, Dutch or English, day and night, without putting callers on hold.' },
         { icon: CalendarDays, title: 'Booking in your calendar', body: 'Takes appointments, syncs Google or Outlook, texts the confirmation when the text channel is enabled and a mobile number is provided.' },
         { icon: ShieldCheck, title: 'GDPR compliant', body: 'Transfers covered by standard contractual clauses, spam shield included, recording announced at pickup when enabled.' },
       ];

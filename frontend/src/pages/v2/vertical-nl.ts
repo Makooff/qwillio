@@ -1,8 +1,8 @@
 import type { FaqEntry } from '../../components/v2/FaqAccordion';
 
 /* Nederlandse versie (Vlaanderen, Brussel) van de sectorpagina's. Zelfde
-   beloftes als de Franse tekst, niets meer: de stem spreekt Frans en Engels,
-   dus deze tekst zegt dat ook. Een sector zonder vermelding hier valt terug
+   beloftes als de Franse tekst, niets meer: een lijn spreekt één taal
+   (Nederlands, Frans of Engels), nooit een taalwissel midden in het gesprek. Een sector zonder vermelding hier valt terug
    op het Frans; `vertical-nl.test.ts` bewaakt dat elke sector er een heeft. */
 
 export type SectorNl = {
@@ -20,11 +20,11 @@ export const SECTORS_NL: Record<string, SectorNl> = {
   fiduciaire: {
     metierPlural: 'boekhoudkantoren',
     metier: 'boekhoudkantoren',
-    headline: 'De AI-receptionist voor boekhoudkantoren, in het Frans en het Engels',
+    headline: 'De AI-receptionist voor boekhoudkantoren, in het Nederlands of het Frans',
     pain: 'Tijdens de aangifteperiode staat de lijn roodgloeiend en zit het team in de dossiers. Elke gemiste oproep is een klant die drie keer terugbelt, zich ergert en dan aan zijn buur de naam van een ander kantoor vraagt. Hoeveel mist u er per week in die periode?',
-    scenario: 'Een klant belt op een dinsdag in maart over een btw-termijn. Qwillio antwoordt in het Frans of het Engels, volgens de beller, zoekt het dossier op, stelt een moment voor met de juiste medewerker en verbindt meteen door als het dringend is.',
+    scenario: 'Een klant belt op een dinsdag in maart over een btw-termijn. Qwillio antwoordt in de taal van uw lijn, zoekt het dossier op, stelt een moment voor met de juiste medewerker en verbindt meteen door als het dringend is.',
     wins: [
-      { title: 'Tweetalig in hetzelfde gesprek', body: 'Frans en Engels in hetzelfde gesprek, zonder dat de beller een toets moet kiezen: schakelt hij onderweg over naar het Engels, dan volgt de receptionist.' },
+      { title: 'De taal van uw klanten', body: 'Nederlands, Frans of Engels: u kiest de taal van uw lijn, zonder keuzemenu “druk op 1” voor de beller.' },
       { title: 'Seizoenspieken opgevangen', body: 'Btw-termijnen en jaarafsluitingen verdrievoudigen het aantal oproepen. Qwillio heeft geen interimkracht nodig.' },
       { title: 'AVG-conform', body: 'De opname wordt, als ze is ingeschakeld, aangekondigd bij het opnemen. Niets wordt verkocht of zonder uw toestemming gebruikt om een extern model te trainen, en alles wordt op verzoek gewist.' },
       { title: 'Een extra terugkerend inkomen', body: 'Uw kmo-klanten missen de hele dag oproepen. Raadt u hen Qwillio aan, dan ontvangt u op elk van hen een terugkerende commissie.' },
@@ -50,7 +50,7 @@ export const SECTORS_NL: Record<string, SectorNl> = {
     scenario: 'Een patiënt annuleert dinsdag om 15 uur. Qwillio noteert de annulering, stelt twee andere momenten voor, herplant de afspraak, stuurt de bevestiging per sms als dat kanaal is ingeschakeld en geeft het tijdslot vrij voor de volgende beller.',
     wins: [
       { title: 'Minder no-shows', body: 'Herinnert de dag voor de afspraak en stelt een ander moment voor als de patiënt annuleert.' },
-      { title: 'Tweetalig Frans / Engels', body: 'Wisselt van taal midden in het gesprek, zonder manueel door te verbinden.' },
+      { title: 'Nederlands of Frans', body: 'Uw lijn spreekt de taal van uw klanten: Nederlands, Frans of Engels.' },
       { title: 'Patiëntenfiches', body: 'Stuurt de volledige fiche via een webhook (Zapier, Make, n8n) naar uw praktijksoftware. De patiëntenfiche blijft ook beschikbaar in uw portaal.' },
     ],
   },
@@ -87,7 +87,7 @@ export const SECTORS_NL: Record<string, SectorNl> = {
     wins: [
       { title: 'Volle agenda', body: 'Neemt afspraken aan tijdens uw sessies, rechtstreeks gesynchroniseerd met uw agenda.' },
       { title: 'Minder no-shows', body: 'Sms-herinnering de dag voordien (sms ingeschakeld en gsm-nummer ingevuld), herplanning binnen 60 seconden als de patiënt annuleert.' },
-      { title: 'Tweetalig', body: 'Antwoordt in het Frans of het Engels, volgens de patiënt, zonder door te verbinden.' },
+      { title: 'In de taal van uw patiënten', body: 'Antwoordt in het Nederlands, het Frans of het Engels, volgens de taal die u voor uw lijn koos.' },
     ],
   },
   avocat: {
@@ -143,7 +143,7 @@ export const SECTORS_NL: Record<string, SectorNl> = {
 export const OBJECTIONS_NL: FaqEntry[] = [
   {
     q: 'Gaan mijn klanten merken dat het een AI is?',
-    a: 'Sommigen wel, anderen niet: de stemkwaliteit is sterk verbeterd, en de stem aarzelt, verontschuldigt zich en herformuleert zoals een mens, met een natuurlijk Belgisch, Frans of Québecois accent in het Frans. Oordeel het best zelf door naar de demo te luisteren. En stel uzelf de echte vraag: uw klant vergelijkt niet mens met AI, maar iemand die opneemt met een voicemail.',
+    a: 'Sommigen wel, anderen niet: de stemkwaliteit is sterk verbeterd, en de stem aarzelt, verontschuldigt zich en herformuleert zoals een mens, met een natuurlijke dictie. Oordeel het best zelf door naar de demo te luisteren. En stel uzelf de echte vraag: uw klant vergelijkt niet mens met AI, maar iemand die opneemt met een voicemail.',
   },
   {
     q: 'Hoelang duurt de installatie van Qwillio?',
@@ -156,8 +156,8 @@ export const OBJECTIONS_NL: FaqEntry[] = [
 ];
 
 export const INCLUDED_NL = [
-  'Franstalige stem, Belgisch of Frans accent',
-  'Tweetalig Frans / Engels tijdens het gesprek',
+  'Tien stemmen om uit te kiezen, eerst te beluisteren',
+  'Nederlands, Frans of Engels, te kiezen voor uw lijn',
   'Afspraken: gekoppelde Google- of Outlook-agenda',
   'Bevestiging per sms aan de klant (sms ingeschakeld en gsm-nummer ingevuld)',
   'Samenvatting per e-mail aan de zaakvoerder na elke oproep',

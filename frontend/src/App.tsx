@@ -75,6 +75,9 @@ const CrmContactDetail = lazy(() => import('./pages/client/CrmContactDetail'));
 const Privacy = lazy(() => import('./pages/v2/legal/Privacy'));
 const Terms = lazy(() => import('./pages/v2/legal/Terms'));
 const About = lazy(() => import('./pages/v2/About'));
+const HowItWorks = lazy(() => import('./pages/v2/HowItWorks'));
+const Press = lazy(() => import('./pages/v2/Press'));
+const Changelog = lazy(() => import('./pages/v2/Changelog'));
 const Contact = lazy(() => import('./pages/v2/Contact'));
 const Gdpr = lazy(() => import('./pages/v2/legal/Gdpr'));
 const Sla = lazy(() => import('./pages/v2/legal/Sla'));
@@ -112,6 +115,9 @@ function marketingRoutes() {
     <Route key="privacy" path="privacy" element={pub(<Privacy />)} />,
     <Route key="terms" path="terms" element={pub(<Terms />)} />,
     <Route key="about" path="about" element={pub(<About />)} />,
+    <Route key="how-it-works" path="how-it-works" element={pub(<HowItWorks />)} />,
+    <Route key="press" path="press" element={pub(<Press />)} />,
+    <Route key="changelog" path="changelog" element={pub(<Changelog />)} />,
     <Route key="contact" path="contact" element={pub(<Contact />)} />,
     <Route key="gdpr" path="gdpr" element={pub(<Gdpr />)} />,
     <Route key="sla" path="sla" element={pub(<Sla />)} />,

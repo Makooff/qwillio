@@ -32,13 +32,13 @@ function Visual({ scene, lang }: { scene: Scene; lang: Lang }) {
   if (scene === 'calendar') return <ImageStage scene={scene} label={tr('Illustration : un créneau choisi dans un agenda connecté', 'Illustration: choosing a slot in a connected calendar', 'Illustratie: een tijdslot gekozen in een gekoppelde agenda')}>
     <Paper><span className="qms-label"><CalendarCheck size={19} />{tr('Votre agenda', 'Your calendar', 'Uw agenda')}</span><strong className="qms-scene-title">{tr('Ce soir', 'Tonight', 'Vanavond')}</strong><div className="qms-slots">{['18:30', '19:00', '19:30', '20:00', '20:30', '21:00'].map((s, i) => <span className={i === 2 ? 'is-selected' : ''} key={s}>{s}</span>)}</div><small>{tr('Google ou Outlook connecté', 'Google or Outlook connected', 'Google of Outlook gekoppeld')}</small></Paper>
   </ImageStage>;
-  if (scene === 'languages') return <ImageStage scene={scene} label={tr('Illustration : une conversation en français ou en anglais', 'Illustration: a conversation in French or English', 'Illustratie: een gesprek in het Frans of het Engels')}>
+  if (scene === 'languages') return <ImageStage scene={scene} label={tr('Illustration : une conversation au téléphone', 'Illustration: a phone conversation', 'Illustratie: een telefoongesprek')}>
     <div className="qms-speech-stack"><Paper><span className="qms-label"><Mic2 size={19} />Français</span><p>« Bonjour, je vous écoute. »</p></Paper><Paper className="qms-speech-reply"><span className="qms-label">English</span><p>“Hello, how can I help you?”</p></Paper></div>
   </ImageStage>;
   if (scene === 'sms') return <ImageStage scene={scene} label={tr('Illustration : confirmation de rendez-vous par SMS', 'Illustration: appointment confirmation by text', 'Illustratie: afspraakbevestiging per sms')}>
     <Paper className="qms-notification"><span className="qms-label"><MessageSquare size={19} />SMS</span><strong className="qms-scene-title">{tr('Rendez-vous confirmé', 'Appointment confirmed', 'Afspraak bevestigd')}</strong><p>{tr('Le jour, l’heure et l’adresse. Directement sur son téléphone.', 'The date, time and address. Straight to their phone.', 'De dag, het uur en het adres. Rechtstreeks op de gsm van uw klant.')}</p><span className="qms-state"><Check size={15} />{tr('Après réservation', 'After booking', 'Na de boeking')}</span></Paper>
   </ImageStage>;
-  if (scene === 'transfer') return <ImageStage scene={scene} label={tr('Illustration : transfert avec un brief à votre équipe', 'Illustration: a call handed to your team with context', 'Illustratie: doorverbinden met een korte briefing voor uw team')}>
+  if (scene === 'transfer') return <ImageStage scene={scene} label={tr('Illustration : un appel transféré à votre équipe', 'Illustration: a call handed to your team', 'Illustratie: een oproep doorverbonden naar uw team')}>
     <div className="qms-handoff"><div className="qms-handoff-top"><span><Headphones size={21} />Qwillio</span><ArrowRight size={22} /><span><Users size={21} />{tr('Votre équipe', 'Your team', 'Uw team')}</span></div><Paper><span className="qms-label"><PhoneForwarded size={19} />{tr('Le contexte, avant l’appel', 'Context before the call', 'De context, nog voor de oproep')}</span><strong className="qms-scene-title">{tr('Un événement privé', 'A private event', 'Een privéfeest')}</strong><p>{tr('La demande, les coordonnées, la raison du transfert.', 'The request, the contact details, the reason for the handoff.', 'De vraag, de contactgegevens en de reden van het doorverbinden.')}</p></Paper></div>
   </ImageStage>;
   if (scene === 'summary') return <ImageStage scene={scene} label={tr('Illustration : résumé exploitable après un appel', 'Illustration: an actionable note after a call', 'Illustratie: een bruikbare samenvatting na een oproep')}>
@@ -71,25 +71,25 @@ export function BenefitsGrid({ lang }: Props) {
   const items: { scene: Scene; title: string; body: string }[] = tr(
 [
     { scene: 'shield', title: 'Votre quota est réservé aux vrais appels', body: 'Les appels indésirables sont filtrés. Vous ne dépensez pas vos minutes à écouter du spam.' },
-    { scene: 'languages', title: 'Une conversation, pas un menu vocal', body: 'Elle écoute, répond et laisse la place à votre interlocuteur. Français ou anglais, selon votre offre.' },
+    { scene: 'languages', title: 'Une conversation, pas un menu vocal', body: 'Elle écoute, répond et laisse la place à votre interlocuteur. En français, en néerlandais ou en anglais : vous choisissez la langue de votre ligne.' },
     { scene: 'sms', title: 'La confirmation part toute seule', body: 'SMS activés et numéro de mobile renseigné : la confirmation part après la réservation. Vous n’avez pas à la rédiger.' },
-    { scene: 'transfer', title: 'La bonne personne, au bon moment', body: 'Quand il faut passer la main, votre équipe reçoit le contexte avant de reprendre la conversation.' },
+    { scene: 'transfer', title: 'La bonne personne, au bon moment', body: 'Quand il faut passer la main, elle transfère l’appel vers le numéro que vous avez choisi, aux heures que vous avez choisies.' },
     { scene: 'summary', title: 'Chaque appel laisse une trace utile', body: 'Résumé, transcription, coordonnées et suite à donner : retrouvez ce qui compte, même sur mobile.' },
     { scene: 'knowledge', title: 'Elle connaît votre façon de travailler', body: 'Horaires, services, questions fréquentes et règles d’accueil : elle répond avec vos informations, pas des généralités.' },
   ],
 [
     { scene: 'shield', title: 'Your allowance is for real calls', body: 'Unwanted calls are filtered. Your minutes are not spent listening to spam.' },
-    { scene: 'languages', title: 'A conversation, not a phone menu', body: 'She listens, responds and makes room for the caller. French or English, depending on your plan.' },
+    { scene: 'languages', title: 'A conversation, not a phone menu', body: 'She listens, responds and makes room for the caller. In French, Dutch or English: you choose the language of your line.' },
     { scene: 'sms', title: 'The confirmation sends itself', body: 'With text messaging enabled and a mobile number provided, the confirmation sends after booking. No message to write yourself.' },
-    { scene: 'transfer', title: 'The right person at the right moment', body: 'When a person needs to take over, your team gets the context before joining the conversation.' },
+    { scene: 'transfer', title: 'The right person at the right moment', body: 'When a person needs to take over, she transfers the call to the number you chose, at the hours you chose.' },
     { scene: 'summary', title: 'Every call leaves a useful record', body: 'Summary, transcript, contact details and next steps: find what matters, even on your phone.' },
     { scene: 'knowledge', title: 'She knows how your business works', body: 'Hours, services, FAQs and reception rules: answers based on your information, not generalities.' },
   ],
 [
     { scene: 'shield', title: 'Uw minuten zijn voor echte oproepen', body: 'Ongewenste oproepen worden gefilterd. U verbruikt geen minuten aan spam.' },
-    { scene: 'languages', title: 'Een gesprek, geen keuzemenu', body: 'Ze luistert, antwoordt en laat uw beller aan het woord. In het Frans of het Engels, volgens uw formule.' },
+    { scene: 'languages', title: 'Een gesprek, geen keuzemenu', body: 'Ze luistert, antwoordt en laat uw beller aan het woord. In het Nederlands, het Frans of het Engels: u kiest de taal van uw lijn.' },
     { scene: 'sms', title: 'De bevestiging vertrekt vanzelf', body: 'Met sms ingeschakeld en een gsm-nummer ingevuld vertrekt de bevestiging na de boeking. U hoeft ze niet zelf te schrijven.' },
-    { scene: 'transfer', title: 'De juiste persoon op het juiste moment', body: 'Moet iemand het gesprek overnemen, dan krijgt uw team de context voor het de oproep aanneemt.' },
+    { scene: 'transfer', title: 'De juiste persoon op het juiste moment', body: 'Moet iemand het gesprek overnemen, dan verbindt ze door naar het nummer dat u koos, op de uren die u koos.' },
     { scene: 'summary', title: 'Elke oproep laat een bruikbaar spoor na', body: 'Samenvatting, transcriptie, contactgegevens en de volgende stap: u vindt terug wat telt, ook op uw gsm.' },
     { scene: 'knowledge', title: 'Ze kent uw manier van werken', body: 'Openingsuren, diensten, veelgestelde vragen en afspraken voor het onthaal: ze antwoordt met uw gegevens, niet met algemeenheden.' },
   ],

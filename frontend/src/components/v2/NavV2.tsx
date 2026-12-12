@@ -5,7 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight, Building2, ChevronDown, Handshake, Headphones, HelpCircle,
-  Mail, Menu, Newspaper, Play, Sparkles, Tag, X,
+  ListChecks, Mail, Menu, Newspaper, Play, Sparkles, Tag, X,
 } from '../icons';
 import type { LucideIcon } from '../icons';
 import QwillioLogo from '../QwillioLogo';
@@ -420,9 +420,15 @@ export default function NavV2() {
   const product: PanelLink[] = [
     {
       to: lp('/receptionist'),
-      label: 'Receptionist AI',
+      label: tr('Réceptionniste IA', 'AI receptionist', 'AI-receptionist'),
       icon: Headphones,
       desc: tr('Elle décroche 24/7, vérifie l’agenda et inscrit le rendez-vous.', 'She answers 24/7, checks the calendar and books the appointment.', 'Ze neemt 24/7 op, kijkt de agenda na en plant de afspraak in.'),
+    },
+    {
+      to: lp('/how-it-works'),
+      label: tr('Comment ça marche', 'How it works', 'Hoe het werkt'),
+      icon: ListChecks,
+      desc: tr('La mise en route en quatre étapes, et ce qui se passe pendant un appel.', 'Setup in four steps, and what happens during a call.', 'De opstart in vier stappen, en wat er tijdens een gesprek gebeurt.'),
     },
     {
       to: lp('/agent'),

@@ -53,8 +53,8 @@ export default function Receptionist() {
       ? 'Prise de rendez-vous pendant l’appel'
       : 'Appointment booking during the call',
     description: isFr
-      ? 'Qwillio répond, lit votre agenda Google ou Outlook en direct, inscrit le rendez-vous pendant l’appel, vous résume l’appelant avant de vous le passer et reconnaît vos habitués. Français et anglais, conforme RGPD, à partir de 99 € par mois.'
-      : 'Qwillio answers, reads your Google or Outlook calendar live, books the appointment during the call, briefs you before handing the caller over and recognises your regulars. French and English, GDPR compliant, from €99 a month.',
+      ? 'Qwillio répond, lit votre agenda Google ou Outlook en direct, inscrit le rendez-vous pendant l’appel, vous résume l’appelant avant de vous le passer et reconnaît vos habitués. Français, néerlandais ou anglais, conforme RGPD, à partir de 99 € par mois.'
+      : 'Qwillio answers, reads your Google or Outlook calendar live, books the appointment during the call, briefs you before handing the caller over and recognises your regulars. French, Dutch or English, GDPR compliant, from €99 a month.',
     canonical: 'https://qwillio.com/receptionist',
   });
 
@@ -287,8 +287,8 @@ export default function Receptionist() {
               </Display>
               <Lead className="max-w-[500px] mb-7 sm:mb-10 q2-body-text">
                 {isFr
-                  ? `Il répond, lit votre agenda Google ou Outlook en direct et inscrit le créneau avant la fin de la conversation. Il vous résume l’appelant avant de vous le passer, et reconnaît ceux qui rappellent. Français et anglais sur le même appel, à partir de 99${NB}€ par mois.`
-                  : 'It answers, reads your Google or Outlook calendar live and writes the slot in before the conversation ends. It briefs you on the caller before handing over, and recognises the ones who call back. French and English on the same call, from €99 a month.'}
+                  ? `Il répond, lit votre agenda Google ou Outlook en direct et inscrit le créneau avant la fin de la conversation. Il vous résume l’appelant avant de vous le passer, et reconnaît ceux qui rappellent. En français, néerlandais ou anglais, à partir de 99${NB}€ par mois.`
+                  : 'It answers, reads your Google or Outlook calendar live and writes the slot in before the conversation ends. It briefs you on the caller before handing over, and recognises the ones who call back. In French, Dutch or English, from €99 a month.'}
               </Lead>
 
               <div className="flex flex-wrap items-center gap-3 mb-8 sm:mb-12">
@@ -311,8 +311,8 @@ export default function Receptionist() {
                 </div>
                 <div className="flex min-w-0 flex-col items-start gap-1 break-words">
                   <dt className="sr-only">{isFr ? 'Langues' : 'Languages'}</dt>
-                  <dd className="text-2xl font-light tracking-tight text-q2-ink">FR/EN</dd>
-                  <span>{isFr ? 'même appel' : 'same call'}</span>
+                  <dd className="text-2xl font-light tracking-tight text-q2-ink">FR/NL/EN</dd>
+                  <span>{isFr ? 'une langue par ligne' : 'one language per line'}</span>
                 </div>
                 <div className="flex min-w-0 flex-col items-start gap-1 break-words">
                   <dt className="sr-only">{isFr ? 'Disponibilité' : 'Uptime'}</dt>

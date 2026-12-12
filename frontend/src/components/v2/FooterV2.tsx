@@ -27,7 +27,9 @@ export default function FooterV2() {
         /* Plus de lien vers /agent: la route redirige vers l'accueil (App.tsx),
            donc le pied de page proposait un produit qui n'ouvre rien. Un lien
            mort dans le pied de page se remarque, et il se remarque mal. */
+        { to: '/how-it-works', label: tr('Comment ça marche', 'How it works', 'Hoe het werkt') },
         { to: '/pricing', label: tr('Tarifs', 'Pricing', 'Prijzen') },
+        { to: '/changelog', label: tr('Nouveautés', 'Changelog', 'Nieuw') },
         /* Une seule page de comparaison est liée: le libellé dit laquelle,
            « Comparatifs » au pluriel promettait une liste qui n'existe pas. */
         { to: '/vs/rosie', label: tr('Qwillio ou Rosie', 'Qwillio vs Rosie', 'Qwillio of Rosie') },
@@ -40,6 +42,7 @@ export default function FooterV2() {
         { to: '/blog', label: 'Blog' },
         { to: '/faq', label: 'FAQ' },
         { to: '/contact', label: 'Contact' },
+        { to: '/press', label: tr('Presse', 'Press', 'Pers') },
         { to: '/affiliate', label: tr('Affiliation', 'Affiliate', 'Doorverwijzen') },
       ],
     },
