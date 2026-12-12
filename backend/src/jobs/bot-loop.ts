@@ -365,6 +365,11 @@ class BotLoop {
         if (noShows > 0) {
           logger.info(`[CRON] ${noShows} no-show follow-up(s) processed`);
         }
+        const { processReviewRequests } = await import('../services/sms-automation/review-request.service');
+        const reviews = await processReviewRequests();
+        if (reviews > 0) {
+          logger.info(`[CRON] ${reviews} review request(s) sent`);
+        }
       } catch (error) {
         logger.error('[CRON] Booking reminders failed:', error);
       }

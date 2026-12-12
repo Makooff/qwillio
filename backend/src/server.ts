@@ -352,6 +352,20 @@ app.get('/api/public/booking/:id/agenda', async (req, res) => {
   }
 });
 
+/* Le lien d'une demande d'avis: compté puis redirigé vers le lien d'avis du
+   commerce. Jeton aléatoire, rien à énumérer; un jeton inconnu rend 404. */
+app.get('/api/public/review/:token', async (req, res) => {
+  try {
+    const { resolveReviewClick } = await import('./services/sms-automation/review-request.service');
+    const url = await resolveReviewClick(String(req.params.token));
+    if (!url) return res.status(404).end();
+    res.setHeader('Cache-Control', 'no-store');
+    return res.redirect(302, url);
+  } catch {
+    return res.status(404).end();
+  }
+});
+
 // Neon keepalive, pinged every 5 minutes by .github/workflows/keepalive.yml
 // (not Vercel cron, which needed a paid plan for sub-daily schedules).
 //

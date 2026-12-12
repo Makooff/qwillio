@@ -4,6 +4,7 @@ import { authMiddleware } from '../middleware/auth.middleware';
 import { requireCapability } from '../middleware/plan.middleware';
 import { clientMiddleware, requireMemberRole } from '../middleware/auth.middleware';
 import { clientDashboardController } from '../controllers/client-dashboard.controller';
+import { smsAutomationController } from '../controllers/sms-automation.controller';
 import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
 
@@ -76,6 +77,9 @@ router.get('/transfers', (req, res) => clientDashboardController.getTransferFunn
 router.get('/bookings', (req, res) => clientDashboardController.getMyBookings(req, res));
 router.get('/bookings/:id/context', (req, res) => clientDashboardController.getMyBookingContext(req, res));
 router.post('/bookings/:id/cancel', (req, res) => clientDashboardController.cancelMyBooking(req, res));
+router.post('/bookings/:id/attended', (req, res) => smsAutomationController.markAttended(req, res));
+router.get('/sms-automation', (req, res) => smsAutomationController.get(req, res));
+router.put('/sms-automation', (req, res) => smsAutomationController.update(req, res));
 router.get('/leads', (req, res) => clientDashboardController.getMyLeads(req, res));
 /* « Analytiques avancées » est vendue à partir de Pro sur la page tarifs. La
    vue d'ensemble et la liste d'appels restent ouvertes à tous: c'est le socle. */

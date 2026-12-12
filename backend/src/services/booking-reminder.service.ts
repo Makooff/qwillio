@@ -5,6 +5,9 @@ import { emailService } from './email.service';
 import { discordService } from './discord.service';
 import { smsService } from './sms.service';
 import { businessTimezone, ymdOf, zonedInstant } from '../utils/zoned-time';
+import { env } from '../config/env';
+import { reminderDue, reminderSendAt } from './sms-automation/schedule';
+import { isOptedOut, settingsFor } from './sms-automation/settings';
 
 /**
  * L'INSTANT réel d'un rendez-vous, ou null si l'heure est illisible.
@@ -44,10 +47,6 @@ export function bookingInstant(
   return Number.isNaN(instant.getTime()) ? null : instant;
 }
 
-/** Au-delà, il est trop tôt pour rappeler. */
-const WINDOW_MS = 24 * 60 * 60 * 1000;
-/** En deçà, le rappel ne ferait que doubler la confirmation qui vient de partir. */
-const FLOOR_MS = 2 * 60 * 60 * 1000;
 
 /** Avant ce délai APRÈS l'heure dite, l'absence n'est pas constatée. */
 const NO_SHOW_FLOOR_MS = 2 * 60 * 60 * 1000;
@@ -68,12 +67,15 @@ export class BookingReminderService {
        une fois l'instant reconstruit: filtrer finement en SQL demanderait au
        moteur de connaître le fuseau de chaque client. */
     const margin = 36 * 60 * 60 * 1000;
+    /* Le rappel part la VEILLE à l'heure choisie: à minuit, il vise un
+       rendez-vous jusqu'à 48 h plus loin, d'où la borne haute élargie. */
+    const ahead = 60 * 60 * 60 * 1000;
 
     const upcomingBookings = await prisma.clientBooking.findMany({
       where: {
         bookingDate: {
           gte: new Date(now.getTime() - margin),
-          lte: new Date(now.getTime() + margin),
+          lte: new Date(now.getTime() + ahead),
         },
         status: 'confirmed',
         /* PLUS AUCUN FILTRE DE FORFAIT: LE RAPPEL EST DANS LE SOCLE.
@@ -114,11 +116,15 @@ export class BookingReminderService {
           },
         },
       },
-      take: 50,
+      /* Les rendez-vous pas encore dus restent dans le lot jusqu'à leur veille:
+         un plafond bas les laisserait affamer ceux qui le sont. */
+      take: 500,
       orderBy: { bookingDate: 'asc' },
     });
 
     if (upcomingBookings.length === 0) return 0;
+
+    const settings = await settingsFor(Array.from(new Set(upcomingBookings.map((b) => b.client.id))));
 
     let sent = 0;
 
@@ -128,13 +134,19 @@ export class BookingReminderService {
          inutile — un rendez-vous pris le matin pour l'après-midi vient de
          déclencher une confirmation, et un « rappel » une heure après double
          le message sans rien apprendre à personne. */
-      const start = bookingInstant(booking, businessTimezone(booking.client));
+      const prefs = settings.get(booking.client.id);
+      if (prefs && !prefs.remindersEnabled) continue;
+      const tz = businessTimezone(booking.client);
+      const start = bookingInstant(booking, tz);
       if (!start) {
         logger.warn(`[REMINDERS] ${booking.id}: heure illisible (${booking.bookingTime}), pas de rappel`);
         continue;
       }
-      const remaining = start.getTime() - now.getTime();
-      if (remaining > WINDOW_MS || remaining <= FLOOR_MS) continue;
+      /* LA VEILLE, À L'HEURE CHOISIE PAR LE COMMERCE, DANS SON FUSEAU.
+         Ce qui est vendu, c'est « le rappel la veille »: une fenêtre glissante
+         de 24 h envoyait un rappel à 3 h du matin pour un rendez-vous à 3 h. */
+      const sendAt = reminderSendAt(booking.bookingDate, tz, prefs?.reminderHour ?? 18);
+      if (!reminderDue({ start, sendAt, createdAt: booking.createdAt ?? new Date(0), now })) continue;
 
       try {
         /* ON RÉSERVE AVANT D'ENVOYER, ET ON REND SI L'ENVOI RATE.
@@ -172,10 +184,19 @@ export class BookingReminderService {
           }
         }
 
-        if (booking.customerPhone && !booking.smsReminderSent) {
+        /* STOP respecté: le numéro qui s'est désinscrit de CE commerce ne
+           reçoit plus de rappel. Le drapeau est posé quand même, sinon la
+           ligne serait relue chaque heure jusqu'au rendez-vous. */
+        const optedOut = booking.customerPhone
+          ? await isOptedOut(booking.client.id, booking.customerPhone, booking.client.country).catch(() => false)
+          : false;
+        if (booking.customerPhone && !booking.smsReminderSent && optedOut) {
+          await prisma.clientBooking.updateMany({ where: { id: booking.id, smsReminderSent: false }, data: { smsReminderSent: true } });
+        } else if (booking.customerPhone && !booking.smsReminderSent) {
+          const askReply = env.SMS_REMINDER_REPLIES;
           const claimed = await prisma.clientBooking.updateMany({
             where: { id: booking.id, smsReminderSent: false },
-            data: { smsReminderSent: true },
+            data: { smsReminderSent: true, ...(askReply ? { reminderSmsSentAt: new Date() } : {}) },
           });
           if (claimed.count > 0) {
             let smsSent = false;
@@ -189,13 +210,14 @@ export class BookingReminderService {
                 serviceType: booking.serviceType || null,
                 clientId: booking.client.id,
                 lang: emailLocale(booking.client),
+                askReply,
               });
             } catch (error) {
               logger.error(`[REMINDERS] SMS refusé pour ${booking.id}: ${(error as Error).message}`);
             }
             if (!smsSent) {
               await prisma.clientBooking
-                .updateMany({ where: { id: booking.id }, data: { smsReminderSent: false } })
+                .updateMany({ where: { id: booking.id }, data: { smsReminderSent: false, reminderSmsSentAt: null } })
                 .catch(() => {});
             }
           }

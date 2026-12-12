@@ -419,6 +419,8 @@ export class SmsService {
     clientId?: string;
     /** La langue du commerce (`emailLocale(client)`), sinon devinée du numéro. */
     lang?: SmsLang;
+    /** Demande « 1 = confirmer, 2 = annuler » (seulement si les réponses nous arrivent). */
+    askReply?: boolean;
   }): Promise<boolean> {
     if (!booking.customerPhone) return false;
 
@@ -431,6 +433,8 @@ export class SmsService {
       time: booking.bookingTime,
       service: booking.serviceType,
       lang,
+      date: booking.bookingDate,
+      askReply: booking.askReply,
     });
 
     const result = await this.sendSMS(booking.customerPhone, body, {

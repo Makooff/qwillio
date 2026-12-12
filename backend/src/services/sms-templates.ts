@@ -158,20 +158,69 @@ export const smsTemplates = {
     time: string | null;
     service: string | null;
     lang: Lang;
+    /** Le jour du rendez-vous: dit en toutes lettres, jamais « demain » deviné. */
+    date?: string | Date;
+    /** Ajoute « 1 = confirmer, 2 = annuler » quand les réponses nous arrivent. */
+    askReply?: boolean;
   }) => {
+    const day = d.date ? bookingDate(d.date, d.lang) : null;
     if (d.lang === 'nl') {
-      const when = d.time ? ` om ${d.time}` : ' morgen';
+      const on = day ? ` op ${day}` : ' morgen';
+      const when = d.time ? `${on} om ${d.time}` : on;
       const svc = d.service ? ` voor uw ${d.service}` : '';
-      return `Herinnering: dag ${d.firstName}, uw afspraak bij ${d.businessName} is${when}${svc}. Tot dan.`;
+      const ask = d.askReply ? ' Antwoord 1 om te bevestigen, 2 om te annuleren.' : ' Tot dan.';
+      return `Herinnering: dag ${d.firstName}, uw afspraak bij ${d.businessName} is${when}${svc}.${ask}`;
     }
     if (d.lang === 'fr') {
-      const when = d.time ? ` à ${d.time}` : ' demain';
+      const on = day ? ` le ${day}` : ' demain';
+      const when = d.time ? `${on} à ${d.time}` : on;
       const svc = d.service ? ` pour votre ${d.service}` : '';
-      return `Rappel : Bonjour ${d.firstName}, votre rendez-vous chez ${d.businessName} est${when}${svc}. À bientôt.`;
+      const ask = d.askReply ? ' Répondez 1 pour confirmer, 2 pour annuler.' : ' À bientôt.';
+      return `Rappel : Bonjour ${d.firstName}, votre rendez-vous chez ${d.businessName} est${when}${svc}.${ask}`;
     }
-    const when = d.time ? ` at ${d.time}` : ' tomorrow';
+    const on = day ? ` on ${day}` : ' tomorrow';
+    const when = d.time ? `${on} at ${d.time}` : on;
     const svc = d.service ? ` for your ${d.service}` : '';
-    return `Reminder: Hi ${d.firstName}, your appointment at ${d.businessName} is${when}${svc}. See you soon.`;
+    const ask = d.askReply ? ' Reply 1 to confirm, 2 to cancel.' : ' See you soon.';
+    return `Reminder: Hi ${d.firstName}, your appointment at ${d.businessName} is${when}${svc}.${ask}`;
+  },
+
+  /** Réponse au « 1 »: le rendez-vous est confirmé, rien d'autre ne change. */
+  reminderConfirmed: (d: { businessName: string; lang: Lang }) =>
+    d.lang === 'nl'
+      ? `Bedankt, uw afspraak bij ${d.businessName} is bevestigd. Tot dan.`
+      : d.lang === 'fr'
+      ? `Merci, votre rendez-vous chez ${d.businessName} est confirmé. À bientôt.`
+      : `Thank you, your appointment at ${d.businessName} is confirmed. See you soon.`,
+
+  /** Réponse au « 2 », SEULEMENT après l'annulation réelle en base. */
+  reminderCancelled: (d: { businessName: string; businessPhone: string | null; lang: Lang }) => {
+    if (d.lang === 'nl') {
+      const again = d.businessPhone ? ` Voor een nieuwe afspraak: ${d.businessPhone}.` : '';
+      return `Uw afspraak bij ${d.businessName} is geannuleerd.${again}`;
+    }
+    if (d.lang === 'fr') {
+      const again = d.businessPhone ? ` Pour reprendre rendez-vous : ${d.businessPhone}.` : '';
+      return `Votre rendez-vous chez ${d.businessName} est annulé.${again}`;
+    }
+    const again = d.businessPhone ? ` To book again, call ${d.businessPhone}.` : '';
+    return `Your appointment at ${d.businessName} is cancelled.${again}`;
+  },
+
+  /** Plusieurs rendez-vous possibles: on n'annule rien au hasard. */
+  reminderAmbiguous: (d: { businessName: string; businessPhone: string | null; lang: Lang }) => {
+    const call = d.businessPhone ?? d.businessName;
+    if (d.lang === 'nl') return `U heeft meerdere afspraken bij ${d.businessName}. Er is niets geannuleerd: bel ${call} om te zeggen welke.`;
+    if (d.lang === 'fr') return `Vous avez plusieurs rendez-vous chez ${d.businessName}. Rien n'est annulé : appelez le ${call} pour préciser lequel.`;
+    return `You have several appointments at ${d.businessName}. Nothing was cancelled: call ${call} to say which one.`;
+  },
+
+  /** Demande d'avis après un rendez-vous. Sollicitation: la ligne STOP est obligatoire. */
+  reviewRequest: (d: { firstName: string; businessName: string; link: string; lang: Lang }) => {
+    const hi = d.firstName ? ` ${d.firstName}` : '';
+    if (d.lang === 'nl') return `Dag${hi}, bedankt voor uw bezoek aan ${d.businessName}. Hebt u een minuutje voor een review? ${d.link} ${STOP.nl}`;
+    if (d.lang === 'fr') return `Bonjour${hi}, merci pour votre visite chez ${d.businessName}. Auriez-vous une minute pour laisser un avis ? ${d.link} ${STOP.fr}`;
+    return `Hi${hi}, thank you for visiting ${d.businessName}. Would you have a minute to leave a review? ${d.link} ${STOP.en}`;
   },
 
   /**
