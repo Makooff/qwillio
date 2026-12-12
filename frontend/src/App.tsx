@@ -84,6 +84,12 @@ const Sla = lazy(() => import('./pages/v2/legal/Sla'));
 const Securite = lazy(() => import('./pages/v2/legal/Securite'));
 const Dpa = lazy(() => import('./pages/v2/legal/Dpa'));
 const MentionsLegales = lazy(() => import('./pages/v2/legal/MentionsLegales'));
+const Cookies = lazy(() => import('./pages/v2/legal/Cookies'));
+const SousTraitants = lazy(() => import('./pages/v2/legal/SousTraitants'));
+const Accessibilite = lazy(() => import('./pages/v2/legal/Accessibilite'));
+const Divulgation = lazy(() => import('./pages/v2/legal/Divulgation'));
+const TransparenceIa = lazy(() => import('./pages/v2/legal/TransparenceIa'));
+const Confiance = lazy(() => import('./pages/v2/legal/Confiance'));
 const NotFound = lazy(() => import('./pages/v2/NotFound'));
 // Public pages (lazy loaded)
 const AgentPage = lazy(() => import('./pages/v2/Agent'));
@@ -125,6 +131,13 @@ function marketingRoutes() {
     <Route key="security" path="security" element={<Navigate to="../securite" relative="path" replace />} />,
     <Route key="dpa" path="dpa" element={pub(<Dpa />)} />,
     <Route key="mentions-legales" path="mentions-legales" element={pub(<MentionsLegales />)} />,
+    <Route key="cookies" path="cookies" element={pub(<Cookies />)} />,
+    <Route key="sous-traitants" path="sous-traitants" element={pub(<SousTraitants />)} />,
+    <Route key="accessibilite" path="accessibilite" element={pub(<Accessibilite />)} />,
+    <Route key="divulgation-responsable" path="divulgation-responsable" element={pub(<Divulgation />)} />,
+    <Route key="transparence-ia" path="transparence-ia" element={pub(<TransparenceIa />)} />,
+    <Route key="confiance" path="confiance" element={pub(<Confiance />)} />,
+    <Route key="trust" path="trust" element={<Navigate to="../confiance" relative="path" replace />} />,
     <Route key="receptionist" path="receptionist" element={pub(<Landing />)} />,
     <Route key="pricing" path="pricing" element={pub(<PricingPage />)} />,
     <Route key="blog" path="blog" element={pub(<BlogPage />)} />,

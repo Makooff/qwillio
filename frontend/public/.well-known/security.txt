@@ -1,0 +1,9 @@
+# Qwillio security contact (RFC 9116).
+# Human-readable policy: https://qwillio.com/divulgation-responsable
+# TODO(owner): use a dedicated security@ address if one is created, and push
+# Expires back before it lapses (SECURITY_TXT_EXPIRES in src/config/company.ts).
+Contact: mailto:hello@qwillio.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: fr, nl, en
+Canonical: https://qwillio.com/.well-known/security.txt
+Policy: https://qwillio.com/divulgation-responsable

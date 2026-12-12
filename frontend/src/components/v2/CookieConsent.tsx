@@ -82,7 +82,7 @@ export default function CookieConsent() {
       </h2>
       <p className="text-[13px] leading-relaxed text-q2-graphite">
         {t(COPY.body)}{' '}
-        <Link to="/privacy#cookies" className="underline decoration-q2-faint underline-offset-4 hover:decoration-q2-ink transition-colors duration-150">
+        <Link to="/cookies" className="underline decoration-q2-faint underline-offset-4 hover:decoration-q2-ink transition-colors duration-150">
           {t(COPY.more)}
         </Link>
       </p>

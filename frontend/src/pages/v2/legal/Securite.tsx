@@ -94,9 +94,9 @@ const C = {
     en: 'Access, rectification, erasure, portability and objection are exercised by email. A caller who asks not to be contacted again is put on an opt-out list, which is kept precisely so it can be honoured.',
   },
   sub: {
-    fr: 'La liste complète, avec la fonction et la localisation de chacun, est tenue à jour dans la politique de confidentialité.',
-    nl: 'De volledige lijst, met de functie en de locatie van elk, wordt bijgehouden in het privacybeleid.',
-    en: 'The full list, with each one’s purpose and location, is kept up to date in the privacy policy.',
+    fr: 'La liste complète, avec le rôle, les données et la localisation de chacun, est tenue à jour sur sa propre page.',
+    nl: 'De volledige lijst, met de rol, de gegevens en de locatie van elk, wordt bijgehouden op een eigen pagina.',
+    en: 'The full list, with each one’s role, data and location, is kept up to date on its own page.',
   },
   subLink: { fr: 'Voir les sous-traitants', nl: 'Bekijk de subverwerkers', en: 'See the sub-processors' },
   disclosure: {
@@ -104,6 +104,7 @@ const C = {
     nl: 'Denkt u een lek gevonden te hebben? Schrijf ons met een beschrijving en de stappen om het te reproduceren. We bevestigen de ontvangst, houden u op de hoogte van de oplossing en vervolgen geen onderzoek te goeder trouw, zonder toegang tot gegevens van anderen of verstoring van de dienst.',
     en: 'Think you have found a vulnerability? Write to us with a description and the steps to reproduce it. We acknowledge receipt, keep you informed of the fix, and do not pursue research done in good faith, without accessing others’ data or disrupting the service.',
   },
+  policy: { fr: 'Lire la politique de divulgation responsable', nl: 'Het beleid voor verantwoorde melding lezen', en: 'Read the responsible disclosure policy' },
   closer: { fr: 'Une question de sécurité ? ', nl: 'Een vraag over beveiliging? ', en: 'A security question? ' },
 } satisfies Record<string, Copy | Copy[]>;
 
@@ -180,7 +181,7 @@ export default function Securite() {
       <LegalSection id="sub-processors" title={t(C.sSub)}>
         <LegalP>
           {t(C.sub)}{' '}
-          <Link to="/privacy#sub-processors" className={LEGAL_LINK}>{t(C.subLink)}</Link>
+          <Link to="/sous-traitants" className={LEGAL_LINK}>{t(C.subLink)}</Link>
         </LegalP>
       </LegalSection>
 
@@ -188,6 +189,9 @@ export default function Securite() {
         <LegalP>
           {t(C.disclosure)}{' '}
           <a href={`mailto:${COMPANY.securityEmail}?subject=Security`} className={LEGAL_LINK}>{COMPANY.securityEmail}</a>
+        </LegalP>
+        <LegalP>
+          <Link to="/divulgation-responsable" className={LEGAL_LINK}>{t(C.policy)}</Link>
         </LegalP>
       </LegalSection>
 
