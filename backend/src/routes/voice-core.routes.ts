@@ -125,7 +125,7 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
        — et le produit vend déjà cette distinction.
 
        Les deux lectures sont indépendantes : en parallèle, au décroché. */
-    const [profil, ligne] = await Promise.all([
+    const [profilClient, ligne] = await Promise.all([
       realtimeContextService.getClientProfile(client.id),
       prisma.clientPhoneNumber.findFirst({
         where: { clientId: client.id, number: { in: formes }, isActive: true },
@@ -140,7 +140,7 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
         },
       }),
     ]);
-    if (!profil) return res.status(404).json({ error: 'unknown_client' });
+    if (!profilClient) return res.status(404).json({ error: 'unknown_client' });
 
     /* Les consignes de la ligne S'AJOUTENT à celles du client, elles ne les
        remplacent pas : c'est ce que dit le schéma, et un client qui règle une
@@ -149,7 +149,14 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
        les horaires, le fuseau, le transfert et l'adresse de CE site, chaque
        champ vide gardant celui du client. Sans site, `site` est nul et la
        charge ci-dessous est octet pour octet celle d'avant. */
-    const site = ligne?.location?.isActive ? overlayLocation(profil, ligne.location) : null;
+    const site = ligne?.location?.isActive ? overlayLocation(profilClient, ligne.location) : null;
+    /* Le profil VU depuis la ligne: celui du client, dont le site remplace
+       horaires, fuseau, transfert et type de renvoi. Tout ce qui suit le lit
+       comme avant, sans savoir qu'un site existe. */
+    const profil = site
+      ? { ...profilClient, weekHours: site.weekHours, openingHours: site.openingHours, timezone: site.timezone,
+          transferNumber: site.transferNumber, forwardingType: site.forwardingType }
+      : profilClient;
     /* Le nom et l'adresse du site voyagent AUSSI dans les consignes, que le
        moteur pose déjà dans son prompt: l'agent peut les dire sans qu'aucun
        champ nouveau soit lu côté worker. */
@@ -207,14 +214,14 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
       language: profil.language,
       notes: consignes,
       greeting: ligne?.greeting || null,
-      transferNumber: ligne?.transferNumber || site?.transferNumber || profil.transferNumber || null,
+      transferNumber: ligne?.transferNumber || profil.transferNumber || null,
       transferMode: profil.transferMode || 'always',
-      forwardingType: (site ? site.forwardingType : profil.forwardingType) || null,
+      forwardingType: profil.forwardingType || null,
       /* LE RENVOI SELON L'HEURE. Calculé ICI, dans le fuseau du commerce, à
          l'instant du décroché: le moteur ne reçoit qu'un oui ou un non, pour
          qu'il n'existe qu'une règle d'horaire. Le profil est mis en cache,
          mais ce booléen ne l'est pas: il se recalcule à chaque appel. */
-      humanFirstNow: humanFirstActive(profil.humanFirst, new Date(), site?.timezone ?? profil.timezone),
+      humanFirstNow: humanFirstActive(profil.humanFirst, new Date(), profil.timezone),
 
       /* LES HORAIRES DU CLIENT, et ils ne passaient pas (28/09/2026).
          `voice-core` décidait avec une table écrite en dur dans `storage.py` —
@@ -225,15 +232,15 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
          C'est l'incident du 12/09 (rendez-vous pris un dimanche chez un
          commerce fermé le dimanche) réapparu dans le nouveau moteur, pour la
          même raison : les horaires n'étaient lus nulle part. */
-      openingHours: (site ? site.weekHours : profil.weekHours) || null,
+      openingHours: profil.weekHours || null,
       /* La FORME PARLÉE des mêmes horaires, déjà construite ici. L'agent la
          dit à voix haute ; la reconstruire côté Python aurait donné deux
          phrases différentes pour les mêmes heures. */
-      openingHoursSpoken: (site ? site.openingHours : profil.openingHours) || null,
+      openingHoursSpoken: profil.openingHours || null,
       /* Le fuseau de l'entreprise, la même règle que l'agenda et les créneaux :
          `businessTimezone`. Un agent qui calcule « demain » dans un autre
          fuseau se trompe de jour une nuit sur deux. */
-      timezone: (site ? site.timezone : profil.timezone) || null,
+      timezone: profil.timezone || null,
       /* FERMETURES EXCEPTIONNELLES ET CONGÉS (additif). Le pont refuse de
          toute façon une réservation sur un jour fermé (POST /bookings): ces
          champs servent à ce que l'agent le DISE au lieu de proposer un
@@ -241,7 +248,7 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
          décroché, comme `humanFirstNow`. */
       ...(() => {
         const regles = profil.closures ?? { closures: [], vacation: null };
-        const aujourdHui = todayIn((site ? site.timezone : profil.timezone) || 'Europe/Brussels');
+        const aujourdHui = todayIn(profil.timezone || 'Europe/Brussels');
         const ferme = closureOn(regles, aujourdHui);
         return {
           closures: upcomingClosures(regles, aujourdHui),
