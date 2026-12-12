@@ -4,6 +4,7 @@ import { authMiddleware } from '../middleware/auth.middleware';
 import { requireCapability } from '../middleware/plan.middleware';
 import { clientMiddleware, requireMemberRole } from '../middleware/auth.middleware';
 import { clientDashboardController } from '../controllers/client-dashboard.controller';
+import { bookingBackendsController } from '../controllers/booking-backends.controller';
 import { smsAutomationController } from '../controllers/sms-automation.controller';
 import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
@@ -104,6 +105,12 @@ router.post('/integrations/outlook-calendar/callback', (req, res) => clientDashb
 router.get('/integrations/outlook-calendar/status', (req, res) => clientDashboardController.outlookCalendarStatus(req, res));
 router.post('/integrations/outlook-calendar/test', (req, res) => clientDashboardController.testOutlookCalendar(req, res));
 router.delete('/integrations/outlook-calendar', (req, res) => clientDashboardController.disconnectOutlookCalendar(req, res));
+// Calendly (OAuth) et Cal.com (clé d'API): `booking-backends.controller.ts`.
+router.get('/integrations/calendly/auth-url', (req, res) => bookingBackendsController.calendlyAuthUrl(req, res));
+router.post('/integrations/cal-com/connect', extractLimiter, (req, res) => bookingBackendsController.connectCalcom(req, res));
+router.get('/integrations/:provider(calendly|cal-com)/event-types', (req, res) => bookingBackendsController.listEventTypes(req, res));
+router.put('/integrations/:provider(calendly|cal-com)/event-type', (req, res) => bookingBackendsController.setEventType(req, res));
+router.delete('/integrations/:provider(calendly|cal-com)', (req, res) => bookingBackendsController.disconnect(req, res));
 
 // ─── Receptionist settings ──────────────────────────────
 router.get('/settings', (req, res) => clientDashboardController.getMySettings(req, res));
