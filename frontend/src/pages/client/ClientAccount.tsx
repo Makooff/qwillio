@@ -16,6 +16,7 @@ import { fetchLive, invalidateLive } from '../../services/liveData';
 import { usePortalT, type PortalKey, type PortalLang } from '../../locales/portal';
 import { useLang } from '../../stores/langStore';
 import { NEW_PASSWORD_MIN } from '../../lib/passwordRule';
+import SmsAutomationSection from '../../components/client/SmsAutomationSection';
 
 const C = {
   bg:       '#0A0A0C',
@@ -1077,6 +1078,14 @@ export default function ClientAccount() {
               </motion.div>
             )}
           </AnimatePresence>
+        </Card>
+      </section>
+
+      {/* ─── Rappels et avis ─── */}
+      <section id="rappels-avis">
+        <SectionHead title={t('sa.section')} />
+        <Card>
+          <SmsAutomationSection />
         </Card>
       </section>
 
