@@ -11,12 +11,12 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const {
   clientFindMany, clientCallFindMany, clientCallUpdate, clientCallUpdateMany,
   callerMemoryDeleteMany, callerMemoryUpdateMany, callerMemoryFindUnique, callerMemoryUpdate, callerMemoryFindMany,
-  callUpdateMany, prospectUpdateMany,
+  callUpdateMany, prospectUpdateMany, chatDeleteMany,
 } = vi.hoisted(() => ({
   clientFindMany: vi.fn(), clientCallFindMany: vi.fn(), clientCallUpdate: vi.fn(),
   clientCallUpdateMany: vi.fn(), callerMemoryDeleteMany: vi.fn(), callerMemoryUpdateMany: vi.fn(),
   callerMemoryFindUnique: vi.fn(), callerMemoryUpdate: vi.fn(), callerMemoryFindMany: vi.fn(),
-  callUpdateMany: vi.fn(), prospectUpdateMany: vi.fn(),
+  callUpdateMany: vi.fn(), prospectUpdateMany: vi.fn(), chatDeleteMany: vi.fn(),
 }));
 
 vi.mock('../../config/database', () => ({
@@ -32,6 +32,7 @@ vi.mock('../../config/database', () => ({
     },
     call: { updateMany: callUpdateMany },
     prospect: { updateMany: prospectUpdateMany },
+    chatConversation: { deleteMany: chatDeleteMany },
   },
 }));
 
@@ -77,6 +78,16 @@ describe('purgeExpiredCallData', () => {
     callUpdateMany.mockResolvedValue({ count: 0 });
     prospectUpdateMany.mockResolvedValue({ count: 0 });
     clientCallFindMany.mockResolvedValue([]);
+    chatDeleteMany.mockResolvedValue({ count: 0 });
+  });
+
+  it('purge les conversations écrites échues, scopées au client, à la même date limite', async () => {
+    clientFindMany.mockResolvedValue([{ id: 'c1', retentionDays: 30, businessName: 'A' }]);
+    chatDeleteMany.mockResolvedValue({ count: 2 });
+    const now = new Date('2026-08-13T12:00:00Z');
+    const report = await dataRetentionService.purgeExpiredCallData(now);
+    expect(report.chatConversationsPurged).toBe(2);
+    expect(chatDeleteMany).toHaveBeenCalledWith({ where: { clientId: 'c1', lastMessageAt: { lt: cutoffFor(30, now) } } });
   });
 
   it('purge le contenu mais jamais la ligne: updateMany, pas deleteMany', async () => {

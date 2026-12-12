@@ -8,6 +8,7 @@ import { smsAutomationController } from '../controllers/sms-automation.controlle
 import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
 import clientLocationsRoutes from './client-locations.routes';
+import chatPortalRoutes from './chat-portal.routes';
 import { notificationCenter } from '../services/notification-center.service';
 import { closuresController } from '../controllers/closures.controller';
 
@@ -128,6 +129,7 @@ router.delete('/api-keys/:id', billingRoles, auditOnSuccess('api_key.revoked', (
 router.use('/webhook-endpoints', webhookEndpointsRoutes);
 /* Multi-sites (Enterprise): la porte du forfait est dans le routeur. */
 router.use('/locations', clientLocationsRoutes);
+router.use('/chat', chatPortalRoutes);
 
 /* Lignes supplémentaires (multi-sites), reserve au forfait qui les annonce. */
 router.get('/phone-numbers', (req, res) => clientDashboardController.listPhoneNumbers(req, res));

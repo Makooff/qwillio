@@ -51,6 +51,7 @@ const AcceptInvitation = lazy(() => import('./pages/v2/auth/AcceptInvitation'));
 const ClientSetupForwarding = lazy(() => import('./pages/client/ClientSetupForwarding'));
 const ClientSetupGuide = lazy(() => import('./pages/client/ClientSetupGuide'));
 const ClientBookings = lazy(() => import('./pages/client/ClientBookings'));
+const ClientConversations = lazy(() => import('./pages/client/ClientConversations'));
 const ClientSetupCustomize  = lazy(() => import('./pages/client/ClientSetupCustomize'));
 const ClientSupport = lazy(() => import('./pages/client/ClientSupport'));
 const ClientIntegrations = lazy(() => import('./pages/client/ClientIntegrations'));
@@ -494,6 +495,7 @@ export default function App() {
           <Route path="calls" element={<Suspense fallback={<Spinner />}><ClientCalls /></Suspense>} />
           <Route path="leads" element={<Suspense fallback={<Spinner />}><ClientLeads /></Suspense>} />
           <Route path="bookings" element={<Suspense fallback={<Spinner />}><ClientBookings /></Suspense>} />
+          <Route path="conversations" element={<Suspense fallback={<Spinner />}><ClientConversations /></Suspense>} />
           <Route path="receptionist" element={<Suspense fallback={<Spinner />}><ClientReceptionist /></Suspense>} />
           <Route path="analytics" element={<Suspense fallback={<Spinner />}><ClientAnalytics /></Suspense>} />
           <Route path="billing" element={<Suspense fallback={<Spinner />}><ClientBilling /></Suspense>} />

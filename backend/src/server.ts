@@ -66,6 +66,7 @@ import aiAgentsRoutes from './routes/ai-agents.routes';
 import agencyRoutes from './routes/agency.routes';
 import affiliateRoutes from './routes/affiliate.routes';
 import teamRoutes from './routes/team.routes';
+import chatWidgetRoutes, { serveWidgetScript } from './routes/chat-widget.routes';
 import { clientPortalUrl } from './utils/urls';
 import { allocateInboundNumber } from './services/voice/phone-allocation.service';
 import { compressionMiddleware } from './middleware/compression.middleware';
@@ -75,6 +76,11 @@ const app = express();
 // Render (and most PaaS) sit behind a reverse proxy — trust it so
 // express-rate-limit can read the real client IP from X-Forwarded-For.
 app.set('trust proxy', 1);
+
+// Widget de chat public: AVANT helmet et cors, il vit sur le site du client
+// et vérifie l'origine contre les domaines déclarés par ce client.
+app.get('/widget.js', serveWidgetScript);
+app.use('/api/chat-widget', chatWidgetRoutes);
 
 // ─── Security ────────────────────────────────────────────
 app.use(helmet());

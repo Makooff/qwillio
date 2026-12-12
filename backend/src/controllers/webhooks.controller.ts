@@ -14,6 +14,7 @@ import { detectLanguage } from '../config/vapi-templates';
 import { storeError } from '../utils/error-store';
 import { closerAgentService } from '../services/closer-agent.service';
 import { routeReminderReply } from '../services/sms-automation/reminder-reply-router';
+import { routeChatSms } from '../services/chat/sms-auto-reply.service';
 import { callSessionStore } from '../services/voice/call-session.store';
 import { inboundRoutingService } from '../services/voice/inbound-routing.service';
 import { realtimeOrchestratorService } from '../services/voice/realtime-orchestrator.service';
@@ -346,6 +347,19 @@ export class WebhooksController {
       }
     } catch (error) {
       logger.error(`[SMS] réponse au rappel non traitée: ${(error as Error).message}`);
+    }
+
+    /* Deuxième étape: la réponse automatique sur la ligne mobile d'un client
+       qui l'a activée. Elle tient compte de STOP (sms_opt_outs) et répond
+       après l'accusé, par smsService. Le reste continue plus bas. */
+    try {
+      const chat = await routeChatSms({ from: String(from ?? ''), to: to ? String(to) : null, body: String(body ?? '') });
+      if (chat.claimed) {
+        res.type('text/xml').send('<Response></Response>');
+        return;
+      }
+    } catch (error) {
+      logger.error(`[SMS] réponse automatique non traitée: ${(error as Error).message}`);
     }
 
     // Find prospect by phone number
