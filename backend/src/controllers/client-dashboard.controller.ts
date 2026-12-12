@@ -613,6 +613,7 @@ export class ClientDashboardController {
           postalCode: true,
           country: true,
           vatNumber: true,
+          invoiceEmail: true,
           transferNumber: true,
           vapiPhoneNumber: true,
           phoneSetupState: true,
@@ -820,11 +821,22 @@ export class ClientDashboardController {
          parce qu'un numéro invalide ne se voit qu'au moment où la facture
          part, c'est-à-dire trop tard. */
       if (body.vatNumber !== undefined) {
-        const raw = String(body.vatNumber || '').replace(/[\s.-]/g, '').toUpperCase();
-        if (raw && !/^[A-Z]{2}[A-Z0-9]{2,13}$/.test(raw)) {
-          return res.status(400).json({ error: 'Numéro de TVA invalide' });
+        /* Un numéro belge porte sa clé de contrôle (modulo 97): elle est
+           vérifiée ici plutôt que découverte sur la facture. */
+        const { checkVat } = await import('../utils/vat');
+        const vat = checkVat(body.vatNumber);
+        if (!vat.ok) {
+          return res.status(400).json({ error: vat.error === 'vat_be_checksum' ? 'Numéro de TVA belge invalide' : 'Numéro de TVA invalide', code: vat.error });
         }
-        updateData.vatNumber = raw || null;
+        updateData.vatNumber = vat.value;
+      }
+      /* L'adresse des factures, quand ce n'est pas celle de connexion. */
+      if (body.invoiceEmail !== undefined) {
+        const mail = String(body.invoiceEmail || '').trim().toLowerCase();
+        if (mail && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(mail)) {
+          return res.status(400).json({ error: 'Adresse de facturation invalide', code: 'invoice_email_invalid' });
+        }
+        updateData.invoiceEmail = mail || null;
       }
       if (body.loomVideoUrl !== undefined) updateData.loomVideoUrl = body.loomVideoUrl || null;
       if (body.googleCalendarId !== undefined) updateData.googleCalendarId = body.googleCalendarId || null;
@@ -944,6 +956,29 @@ export class ClientDashboardController {
           }
         } catch (err: any) {
           logger.warn(`[TVA] Numéro non transmis à Stripe pour ${client.id}: ${err.message}`);
+        }
+      }
+
+      /* L'ADRESSE DE FACTURATION ET L'ADRESSE DES FACTURES remontent chez
+         Stripe, sinon elles ne figurent sur aucune facture. Best-effort, comme
+         la TVA: les réglages sont déjà enregistrés. */
+      const billingTouched = ['address', 'city', 'postalCode', 'invoiceEmail', 'businessName']
+        .some(k => (updateData as Record<string, unknown>)[k] !== undefined);
+      if (billingTouched && client.stripeCustomerId) {
+        try {
+          const { stripe } = await import('../config/stripe');
+          await stripe.customers.update(client.stripeCustomerId, {
+            name: client.businessName,
+            ...(client.invoiceEmail ? { email: client.invoiceEmail } : {}),
+            address: {
+              line1: client.address || undefined,
+              city: client.city || undefined,
+              postal_code: client.postalCode || undefined,
+              country: client.country || 'BE',
+            },
+          });
+        } catch (err: any) {
+          logger.warn(`[Facturation] adresse non transmise à Stripe pour ${client.id}: ${err.message}`);
         }
       }
 
@@ -2647,7 +2682,7 @@ export class ClientDashboardController {
           select: {
             businessName: true, businessType: true, contactName: true,
             contactEmail: true, contactPhone: true, address: true, city: true,
-            postalCode: true, country: true, vatNumber: true, planType: true,
+            postalCode: true, country: true, vatNumber: true, invoiceEmail: true, planType: true,
             subscriptionStatus: true, vapiPhoneNumber: true, transferNumber: true,
             monthlyMinutesQuota: true, createdAt: true, activationDate: true,
           },
@@ -2672,6 +2707,14 @@ export class ClientDashboardController {
         }),
         prisma.contact.findMany({ where: { clientId: req.clientId } }).catch(() => []),
       ]);
+      /* Le reste de ce que le compte contient: leads captés, base de
+         connaissances, équipe, préférences de notification. */
+      const [leads, knowledge, team, notificationPrefs] = await Promise.all([
+        prisma.agentCrmActivity.findMany({ where: { clientId: req.clientId, type: 'lead_capture' }, orderBy: { createdAt: 'desc' } }).catch(() => []),
+        prisma.businessKnowledge.findMany({ where: { clientId: req.clientId } }).catch(() => []),
+        prisma.clientMember.findMany({ where: { clientId: req.clientId }, select: { role: true, createdAt: true, user: { select: { email: true, name: true } } } }).catch(() => []),
+        prisma.memberNotificationPref.findMany({ where: { clientId: req.clientId }, select: { userId: true, prefs: true, smsPhone: true } }).catch(() => []),
+      ]);
 
       if (!client) return res.status(404).json({ error: 'Client not found' });
 
@@ -2685,6 +2728,10 @@ export class ClientDashboardController {
         bookings,
         payments,
         contacts,
+        leads,
+        knowledge,
+        team,
+        notificationPrefs,
       });
     } catch (error: any) {
       res.status(500).json({ error: error.message });

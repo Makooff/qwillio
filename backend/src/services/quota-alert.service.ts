@@ -6,6 +6,7 @@ import { discordService } from './discord.service';
 import { frontendBaseUrl } from '../utils/urls';
 import { formatEur } from '../utils/money';
 import { emailLocale, type EmailLang } from '../utils/client-locale';
+import { notificationCenter } from './notification-center.service';
 
 // Notify at these usage thresholds. Values are exclusive lower bounds:
 // a client at 80.5 % triggers the 80 % notice once, then 95 % once, then
@@ -57,6 +58,8 @@ export class QuotaAlertService {
         country: true,
         monthlyMinutesQuota: true,
         vapiConfig: true,
+        userId: true,
+        contactPhone: true,
       },
     });
 
@@ -109,6 +112,15 @@ export class QuotaAlertService {
 
       await this.notifyThreshold({
         clientId: client.id,
+        client: {
+          id: client.id,
+          userId: client.userId ?? null,
+          contactEmail: client.contactEmail,
+          contactPhone: client.contactPhone ?? null,
+          vapiConfig: client.vapiConfig,
+          agentLanguage: client.agentLanguage,
+          country: client.country,
+        },
         businessName: client.businessName,
         contactEmail: client.contactEmail,
         contactName: client.contactName || '',
@@ -128,6 +140,10 @@ export class QuotaAlertService {
 
   private async notifyThreshold(params: {
     clientId: string;
+    client?: {
+      id: string; userId: string | null; contactEmail: string | null; contactPhone: string | null;
+      vapiConfig: unknown; agentLanguage?: string | null; country?: string | null;
+    };
     businessName: string;
     contactEmail: string;
     contactName: string;
@@ -152,15 +168,34 @@ export class QuotaAlertService {
       lang: language, businessName, contactName, plan, quota, used, threshold, upgradeUrl, dashboardUrl, rate,
     });
 
-    try {
-      await emailService.send({
-        to: contactEmail,
-        subject,
-        html: body,
-        lang: language,
-      });
-    } catch (err) {
-      logger.error(`quota-alert: failed to email ${contactEmail}`, err);
+    /* Les préférences de chaque membre décident (95 % suit le choix « 80 % »:
+       c'est le même avertissement, plus pressant). Sans fiche complète, le
+       contact de la fiche reste joint comme avant. */
+    const event = threshold === 100 ? 'quota100' : 'quota80';
+    let sentViaCenter = false;
+    if (params.client) {
+      try {
+        await notificationCenter.dispatch(params.client, event, {
+          data: { threshold, used, quota },
+          link: '/dashboard/billing',
+          email: () => ({ subject, html: body }),
+        });
+        sentViaCenter = true;
+      } catch (err) {
+        logger.error(`quota-alert: dispatch failed for ${params.clientId}`, err);
+      }
+    }
+    if (!sentViaCenter) {
+      try {
+        await emailService.send({
+          to: contactEmail,
+          subject,
+          html: body,
+          lang: language,
+        });
+      } catch (err) {
+        logger.error(`quota-alert: failed to email ${contactEmail}`, err);
+      }
     }
 
     try {

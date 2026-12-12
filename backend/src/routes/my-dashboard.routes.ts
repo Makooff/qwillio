@@ -7,6 +7,8 @@ import { clientDashboardController } from '../controllers/client-dashboard.contr
 import { smsAutomationController } from '../controllers/sms-automation.controller';
 import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
+import { notificationCenter } from '../services/notification-center.service';
+import { closuresController } from '../controllers/closures.controller';
 
 const billingLimiter = rateLimit({
   windowMs: 60_000,
@@ -198,6 +200,51 @@ router.post('/knowledge/import-preset', extractLimiter, (req, res) => clientDash
 router.get('/knowledge/gaps', (req, res) => clientDashboardController.listKnowledgeGaps(req, res));
 router.post('/knowledge/gaps/:id/answer', (req, res) => clientDashboardController.answerKnowledgeGap(req, res));
 router.post('/knowledge/gaps/:id/dismiss', (req, res) => clientDashboardController.dismissKnowledgeGap(req, res));
+
+// ─── Notifications du membre connecté ───────────────────
+/* Chaque membre règle SES alertes et lit SA cloche: tout est lu sous le
+   `clientId` ET le `userId` du jeton, jamais sous un identifiant envoyé. */
+router.get('/notification-prefs', async (req: any, res) => {
+  try {
+    res.json(await notificationCenter.getPrefs(req.clientId, req.userId));
+  } catch (error: any) {
+    res.status(500).json({ error: 'prefs_unavailable' });
+  }
+});
+router.put('/notification-prefs', auditOnSuccess('notifications.updated'), async (req: any, res) => {
+  try {
+    res.json(await notificationCenter.updatePrefs(req.clientId, req.userId, req.body ?? {}));
+  } catch (error: any) {
+    if (error?.status === 400) return res.status(400).json({ error: error.message });
+    res.status(500).json({ error: 'prefs_save_failed' });
+  }
+});
+router.get('/inbox', async (req: any, res) => {
+  try {
+    res.json(await notificationCenter.inbox(req.clientId, req.userId, Number(req.query.limit) || 30));
+  } catch {
+    res.status(500).json({ error: 'inbox_unavailable' });
+  }
+});
+router.post('/inbox/read-all', async (req: any, res) => {
+  try {
+    res.json({ updated: await notificationCenter.markAllRead(req.clientId, req.userId) });
+  } catch {
+    res.status(500).json({ error: 'inbox_update_failed' });
+  }
+});
+router.post('/inbox/:id/read', async (req: any, res) => {
+  try {
+    const ok = await notificationCenter.markRead(req.clientId, req.userId, String(req.params.id));
+    res.json({ ok });
+  } catch {
+    res.status(500).json({ error: 'inbox_update_failed' });
+  }
+});
+
+// ─── Fermetures exceptionnelles et congés ───────────────
+router.get('/closures', (req, res) => closuresController.get(req, res));
+router.put('/closures', auditOnSuccess('closures.updated'), (req, res) => closuresController.update(req, res));
 
 // ─── Rétention des données (RGPD) ───────────────────────
 router.get('/retention', (req, res) => clientDashboardController.getRetention(req, res));
