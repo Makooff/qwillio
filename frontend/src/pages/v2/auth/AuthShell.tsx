@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useGoogleLogin } from '@react-oauth/google';
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
 import { ArrowLeft } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useLang } from '../../../stores/langStore';
@@ -10,6 +10,7 @@ import { localizedPath } from '../../../lib/locale-routing';
 import NavV2 from '../../../components/v2/NavV2';
 import CookieConsent from '../../../components/v2/CookieConsent';
 import RevealV2 from '../../../components/v2/RevealV2';
+import { useDocumentLang } from '../../../hooks/useDocumentLang';
 
 /* Accès clients V2 « Papier & Signal », registre CLAIR (DA/v2-direction.md).
    L'auth est la porte entre le site crème et l'app sombre: canvas plein cadre,
@@ -159,7 +160,16 @@ function GoogleButton({ mode, disabled, onError, onMfaRequired }: GoogleProps) {
 export function GoogleAuthV2(props: GoogleProps) {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   if (!clientId) return null;
-  return <GoogleButton {...props} />;
+  /* Le fournisseur vit ICI et non a la racine de l'app: il injecte le script
+     `accounts.google.com/gsi/client` (~100 ko) des son montage. Pose autour de
+     tout le routeur, il le faisait telecharger a chaque visiteur du site
+     vitrine, qui n'a aucun bouton Google. Seules les pages qui affichent ce
+     bouton (connexion, inscription) le chargent desormais. */
+  return (
+    <GoogleOAuthProvider clientId={clientId}>
+      <GoogleButton {...props} />
+    </GoogleOAuthProvider>
+  );
 }
 
 interface AuthShellProps {
@@ -177,6 +187,7 @@ interface AuthShellProps {
 export default function AuthShell({ title, subtitle, footer, headerRight, wide = false, children }: AuthShellProps) {
   const { lang } = useLang();
   const tr = useTr();
+  useDocumentLang();
 
   return (
     /* L'entête du site en entier, pas un logo isolé (demande utilisateur):
@@ -190,7 +201,7 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
       <NavV2 />
       <CookieConsent />
 
-      <main className="flex-1 flex flex-col items-center justify-start sm:justify-center px-6 pb-16 pt-20 sm:pt-24">
+      <main id="main" tabIndex={-1} className="focus:outline-none flex-1 flex flex-col items-center justify-start sm:justify-center px-6 pb-16 pt-20 sm:pt-24">
         <div className={`w-full ${wide ? 'max-w-[560px]' : 'max-w-[400px]'}`}>
           <div className="flex items-center justify-between gap-4 mb-4">
             {/* Retour à l'accueil: un lien, jamais `history.back()`. Sur une
