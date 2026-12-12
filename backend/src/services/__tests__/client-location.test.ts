@@ -81,3 +81,17 @@ describe('closedReason: les horaires du site, dans son fuseau', () => {
     expect(closedReason(SITE, '2026-12-15', '09:00', 'Europe/Brussels')).toBeNull();
   });
 });
+
+import { clientBookingsWhere, clientCallsWhere } from '../client-dashboard.service';
+
+describe('filtre par site au portail: toujours sous le clientId du jeton', () => {
+  it('appels et leads', () => {
+    expect(clientCallsWhere('c1', { locationId: SITE.id })).toMatchObject({ clientId: 'c1', locationId: SITE.id });
+    expect(clientCallsWhere('c1', {})).not.toHaveProperty('locationId');
+  });
+  it('rendez-vous, plage comprise', () => {
+    const range = { from: new Date('2026-12-01'), to: new Date('2026-12-31') };
+    expect(clientBookingsWhere('c1', true, range, undefined, SITE.id)).toMatchObject({ clientId: 'c1', locationId: SITE.id });
+    expect(clientBookingsWhere('c1', true, range)).not.toHaveProperty('locationId');
+  });
+});

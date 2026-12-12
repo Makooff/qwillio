@@ -138,7 +138,14 @@ function callFiltersFrom(query: Record<string, unknown>): ClientCallFilters {
     endDate: date(query.endDate),
     phone: str(query.phone),
     q: str(query.q),
+    locationId: locationFrom(query),
   };
+}
+
+/** `?locationId=` (multi-sites): un uuid ou rien. Le WHERE garde `clientId`, donc un site d'un autre client ne rend rien. */
+function locationFrom(query: Record<string, unknown>): string | undefined {
+  const v = query.locationId;
+  return typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? v : undefined;
 }
 
 /** `upcoming`, `from`/`to` (YYYY-MM-DD, le mois du calendrier) et `q`, pour la liste et l'export. */
@@ -299,7 +306,7 @@ export class ClientDashboardController {
     try {
       const phone = typeof req.query.phone === 'string' && req.query.phone.trim() ? req.query.phone.trim() : undefined;
       const [groups, tz] = await Promise.all([
-        clientDashboardService.getClientLeadGroups(req.clientId, phone),
+        clientDashboardService.getClientLeadGroups(req.clientId, phone, locationFrom(req.query)),
         clientTimezone(req.clientId),
       ]);
       sendCsv(res, leadsCsv(groups, tz), csvFilename('leads'));
@@ -313,7 +320,7 @@ export class ClientDashboardController {
     try {
       const { upcoming, range, q } = bookingQueryFrom(req.query);
       const [rows, tz] = await Promise.all([
-        clientDashboardService.exportClientBookings(req.clientId, upcoming, range, q),
+        clientDashboardService.exportClientBookings(req.clientId, upcoming, range, q, locationFrom(req.query)),
         clientTimezone(req.clientId),
       ]);
       sendCsv(res, bookingsCsv(rows, tz), csvFilename('rendez-vous'));
@@ -327,7 +334,7 @@ export class ClientDashboardController {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 20;
       const { upcoming, range, q } = bookingQueryFrom(req.query);
-      const result = await clientDashboardService.getClientBookings(req.clientId, page, limit, upcoming, range, q);
+      const result = await clientDashboardService.getClientBookings(req.clientId, page, limit, upcoming, range, q, locationFrom(req.query));
       res.json(result);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
@@ -433,7 +440,7 @@ export class ClientDashboardController {
       const page = parseInt(req.query.page as string) || 1;
       const limit = parseInt(req.query.limit as string) || 20;
       const phone = typeof req.query.phone === 'string' && req.query.phone.trim() ? req.query.phone.trim() : undefined;
-      const result = await clientDashboardService.getClientLeads(req.clientId, page, limit, phone);
+      const result = await clientDashboardService.getClientLeads(req.clientId, page, limit, phone, locationFrom(req.query));
       res.json(result);
     } catch (error: any) {
       res.status(500).json({ error: error.message });

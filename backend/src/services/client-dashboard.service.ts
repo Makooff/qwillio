@@ -398,8 +398,9 @@ export class ClientDashboardService {
     range?: { from: Date; to: Date },
     /** Recherche libre: nom du client, sujet, ou numéro. */
     q?: string,
+    locationId?: string,
   ) {
-    const where = clientBookingsWhere(clientId, upcoming, range, q);
+    const where = clientBookingsWhere(clientId, upcoming, range, q, locationId);
     const search = bookingSearch(q);
 
     const [bookings, total] = await Promise.all([
@@ -423,9 +424,9 @@ export class ClientDashboardService {
   }
 
   /** Les rendez-vous que la page affiche (mois, recherche, ou à venir), pour l'export CSV. */
-  async exportClientBookings(clientId: string, upcoming = true, range?: { from: Date; to: Date }, q?: string) {
+  async exportClientBookings(clientId: string, upcoming = true, range?: { from: Date; to: Date }, q?: string, locationId?: string) {
     return prisma.clientBooking.findMany({
-      where: clientBookingsWhere(clientId, upcoming, range, q),
+      where: clientBookingsWhere(clientId, upcoming, range, q, locationId),
       orderBy: [{ bookingDate: 'asc' }, { bookingTime: 'asc' }],
       take: EXPORT_MAX_ROWS,
       select: {
@@ -451,8 +452,8 @@ export class ClientDashboardService {
    * perdus: chaque ligne expose `callIds`/`callCount` et toutes les dates
    * d'interaction. Le total de pagination compte les groupes, pas les appels.
    */
-  async getClientLeads(clientId: string, page = 1, limit = 20, phone?: string) {
-    const groups = await this.getClientLeadGroups(clientId, phone);
+  async getClientLeads(clientId: string, page = 1, limit = 20, phone?: string, locationId?: string) {
+    const groups = await this.getClientLeadGroups(clientId, phone, locationId);
     const { page: p, limit: l } = clampLeadPage(page, limit);
     const total = groups.length;
     return {
@@ -479,8 +480,9 @@ export class ClientDashboardService {
    * liste paginée et l'export CSV lisent ici: un export qui regrouperait à sa
    * façon rendrait un autre nombre de leads que l'écran.
    */
-  async getClientLeadGroups(clientId: string, phone?: string) {
+  async getClientLeadGroups(clientId: string, phone?: string, locationId?: string) {
     const where: any = { clientId, isLead: true, isSpam: false, status: 'completed' };
+    if (locationId) where.locationId = locationId;
     /* La fiche, les appels leads et les contacts ne dépendent pas les uns des
        autres: une seule vague de lectures au lieu de trois à la suite. */
     const [client, leads, contacts] = await Promise.all([
@@ -885,6 +887,8 @@ export interface ClientCallFilters {
   phone?: string;
   /** Recherche libre: nom, numéro ou résumé, sur TOUS les appels et non sur la page chargée. */
   q?: string;
+  /** Les appels d'UN site (multi-sites), déjà validé en uuid par l'appelant. */
+  locationId?: string;
 }
 
 /**
@@ -897,6 +901,7 @@ export function clientCallsWhere(clientId: string, filters?: ClientCallFilters):
   if (filters?.sentiment) where.sentiment = filters.sentiment;
   if (filters?.phone) where.callerNumber = { in: phoneForms(filters.phone) };
   if (filters?.isLead !== undefined) where.isLead = filters.isLead;
+  if (filters?.locationId) where.locationId = filters.locationId;
   // Default view hides spam; pass isSpam=true to see the spam-only list.
   where.isSpam = filters?.isSpam === true;
   if (filters?.startDate || filters?.endDate) {
@@ -937,8 +942,10 @@ export function clientBookingsWhere(
   upcoming = true,
   range?: { from: Date; to: Date },
   q?: string,
+  locationId?: string,
 ): Record<string, any> {
   const where: Record<string, any> = { clientId };
+  if (locationId) where.locationId = locationId;
   const search = bookingSearch(q);
   /* Une RECHERCHE traverse les mois: chercher « Dupont » dans le seul mois
      affiché rendrait « aucun résultat » alors que le rendez-vous existe en
