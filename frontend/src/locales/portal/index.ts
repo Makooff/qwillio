@@ -35,6 +35,7 @@ import { leads } from './leads';
 import { widgets } from './widgets';
 import { calls } from './calls';
 import { overview } from './overview';
+import { sites } from './sites';
 
 export type PortalLang = 'fr' | 'nl' | 'en';
 export type PortalEntry = { fr: string; nl: string; en: string };
@@ -62,6 +63,7 @@ export const portalStrings = {
   ...accountSettings,
   ...crm,
   ...misc,
+  ...sites,
 } satisfies PortalDict;
 
 export type PortalKey = keyof typeof portalStrings;
