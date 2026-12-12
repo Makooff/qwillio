@@ -239,3 +239,44 @@ export default function SmsAutomationSection() {
     </div>
   );
 }
+
+/**
+ * La ligne de la vue d'ensemble: les compteurs RÉELS des 30 derniers jours.
+ * Rien ne s'affiche tant que rien n'est parti: zéro partout n'apprend rien.
+ */
+export function SmsAutomationStrip() {
+  const { t } = usePortalT();
+  const [stats, setStats] = useState<SmsAutomationStats | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    api.get<Payload>('/my-dashboard/sms-automation')
+      .then(({ data }) => alive && setStats(data.stats))
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, []);
+
+  if (!stats) return null;
+  const items: Array<[string, number]> = [
+    [t('sa.stat.reminders'), stats.remindersSent],
+    [t('sa.stat.confirmed'), stats.confirmedBySms],
+    [t('sa.stat.cancelled'), stats.cancelledBySms],
+    [t('sa.stat.reviews'), stats.reviewsSent],
+    [t('sa.stat.clicked'), stats.reviewsClicked],
+  ];
+  if (items.every(([, n]) => n === 0)) return null;
+
+  return (
+    <section aria-label={t('sa.section')} className="py-5 border-t border-white/[0.06]" data-testid="sms-automation-strip">
+      <p className="mb-2 text-[11px] text-white/45">{t('sa.section')} · {t('sa.stats')}</p>
+      <dl className="flex flex-wrap gap-x-8 gap-y-2">
+        {items.map(([label, n]) => (
+          <div key={label} className="flex items-baseline gap-2">
+            <dd className="text-[15px] font-medium tabular-nums text-[#F5F5F7]">{n}</dd>
+            <dt className="text-[12px] text-white/55">{label}</dt>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}

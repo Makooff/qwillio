@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Calendar, ChevronLeft, ChevronRight, List, X, Phone, Users, ArrowUpRight, Clock, Search, Download } from '../../components/icons';
+import { Calendar, Check, ChevronLeft, ChevronRight, List, X, Phone, Users, ArrowUpRight, Clock, Search, Download } from '../../components/icons';
 import { downloadServerCsv } from '../../utils/download-csv';
 import api from '../../services/api';
 import { invalidateLive } from '../../services/liveData';
@@ -39,6 +39,8 @@ interface Booking {
   bookingTime: string | null;
   serviceType: string | null;
   status: string;
+  /** Le client a répondu 1 (ou OUI / JA) au rappel de la veille. */
+  smsConfirmedAt?: string | null;
 }
 
 interface CallLite {
@@ -222,6 +224,21 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     }
   };
 
+  /* « Venu » est le seul fait qui ouvre une demande d'avis après un
+     rendez-vous: rien d'autre ne dit que la personne est venue. */
+  const markAttended = async (b: Booking) => {
+    setBusy(b.id);
+    setProblem(null);
+    try {
+      await api.post(`/my-dashboard/bookings/${b.id}/attended`);
+      setBookings(list => list.map(x => (x.id === b.id ? { ...x, status: 'completed' } : x)));
+    } catch {
+      setProblem(t('sa.markAttended.error'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const cancel = async () => {
     if (!toCancel) return;
     const target = toCancel;
@@ -288,7 +305,14 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
         >
           <span className="w-12 shrink-0 pt-0.5 text-[15px] font-semibold tabular-nums text-[#F5F5F7]">{b.bookingTime ?? <span className="text-[11px] font-normal text-[#A1A1A8]">{t('bk.noTime')}</span>}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[14px] font-medium text-[#F5F5F7]">{b.customerName}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate text-[14px] font-medium text-[#F5F5F7]">{b.customerName}</span>
+              {b.status === 'completed' ? (
+                <span className="shrink-0 rounded-full border border-white/[0.1] px-2 py-px text-[10.5px] text-[#A1A1A8]">{t('sa.badge.attended')}</span>
+              ) : b.smsConfirmedAt ? (
+                <span className="shrink-0 rounded-full border border-[#22C55E]/30 px-2 py-px text-[10.5px] text-[#22C55E]">{t('sa.badge.confirmed')}</span>
+              ) : null}
+            </span>
             <span className="block truncate text-[12px] text-[#A1A1A8]">
               {[b.serviceType, b.customerPhone ? formatPhone(b.customerPhone) : null].filter(Boolean).join(' · ') || t('bk.noDetail')}
             </span>
@@ -379,6 +403,16 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                         {t('bk.seeLead')} <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
                     </>
+                  )}
+                  {b.status !== 'completed' && new Date(b.bookingDate).getTime() <= Date.now() && (
+                    <button
+                      type="button"
+                      onClick={() => void markAttended(b)}
+                      disabled={busy === b.id}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.1] px-3 text-[12px] text-white/75 hover:bg-white/[0.06] transition-colors disabled:opacity-50 active:scale-[0.97]"
+                    >
+                      <Check size={12} aria-hidden="true" /> {t('sa.markAttended')}
+                    </button>
                   )}
                   <button
                     type="button"

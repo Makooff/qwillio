@@ -11,6 +11,7 @@ import { fetchLive, peekLive, subscribeLive } from '../../services/liveData';
 import { daysUntil } from '../../utils/format';
 import { usePortalT, type PortalI18n, type PortalKey } from '../../locales/portal';
 import OnboardingChecklist from '../../components/client/OnboardingChecklist';
+import { SmsAutomationStrip } from '../../components/client/SmsAutomationSection';
 import { knowsEnough, type SetupState } from '../../components/client/setup-state';
 import {
   KpiSplit, HeroTrendPanel, TallyMeter, DetailCard,
@@ -526,6 +527,8 @@ export default function ClientOverview() {
       </div>
       </Reveal>
 
+
+      <SmsAutomationStrip />
 
       {/* Support — frameless strip */}
       <Reveal i={4}>
