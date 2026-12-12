@@ -3,6 +3,8 @@ import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR, PLAN_TRIAL_MINUTES, e
 import pricingSrc from './Pricing.tsx?raw';
 import subscribeSrc from './auth/Subscribe.tsx?raw';
 import backendPlans from '../../../../backend/src/config/plans.ts?raw';
+import backendSetup from '../../../../backend/src/config/setup-service.ts?raw';
+import { SETUP_SERVICE_PRICE_EUR } from './pricing-plans';
 
 /**
  * Le prix effectif à la minute.
@@ -88,5 +90,11 @@ describe('une seule source pour les minutes', () => {
     expect(formatMinutes(8000, 'nl')).toBe('8\u00a0000');
     expect(formatMinutes(3500, 'en')).toBe('3,500');
     expect(formatMinutes(500, 'fr')).toBe('500');
+  });
+});
+
+describe('installation par nos soins', () => {
+  it('affiche le même prix que le backend', () => {
+    expect(backendSetup).toContain(`export const SETUP_SERVICE_PRICE_EUR = ${SETUP_SERVICE_PRICE_EUR};`);
   });
 });
