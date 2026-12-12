@@ -2617,6 +2617,26 @@ export class ClientDashboardController {
    * The payments moved to `/my-dashboard/payments`, which the page was already
    * calling and which did not exist.
    */
+  /** POST /my-dashboard/setup-service/checkout — l'installation par nos soins. */
+  async createSetupServiceCheckout(req: any, res: Response) {
+    try {
+      const client = await prisma.client.findUnique({
+        where: { id: req.clientId },
+        select: { id: true, stripeCustomerId: true, contactEmail: true },
+      });
+      if (!client) return res.status(404).json({ error: 'client_not_found' });
+      const { stripeService } = await import('../services/stripe.service');
+      const url = await stripeService.createSetupServiceCheckout(client);
+      res.json({ url });
+    } catch (error: any) {
+      const code = error?.message;
+      if (code === 'setup_service_closed') return res.status(404).json({ error: code });
+      if (code === 'setup_service_already_purchased') return res.status(409).json({ error: code });
+      logger.error('[billing] caisse installation impossible', error);
+      res.status(502).json({ error: 'checkout_unavailable' });
+    }
+  }
+
   async getBilling(req: any, res: Response) {
     try {
       const overview = await clientDashboardService.getBillingOverview(req.clientId);

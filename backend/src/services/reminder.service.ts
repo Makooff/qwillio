@@ -1,5 +1,7 @@
 import { emailLocale } from '../utils/client-locale';
 import { prisma } from '../config/database';
+import { isNoCardTrial } from './trial-no-card.service';
+import { sendNoCardTrialEmail } from './email-trial-no-card';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
 import { emailService } from './email.service';
@@ -63,6 +65,12 @@ export class ReminderService {
         break;
       case 'trial_expired':
         await this.processTrialExpired(reminder);
+        break;
+      case 'trial_nocard_d3':
+        await this.processNoCardTrial(reminder, 'd3');
+        break;
+      case 'trial_nocard_d0':
+        await this.processNoCardTrial(reminder, 'd0');
         break;
       case 'callback_3months':
         await this.processCallback3Months(reminder);
@@ -233,6 +241,32 @@ export class ReminderService {
     await discordService.notify(
       `⏰ TRIAL ENDING (${daysLeft} day${daysLeft > 1 ? 's' : ''} left)\n\nClient: ${client.businessName}\nEmail: ${client.contactEmail}\nTrial ends: ${client.trialEndDate?.toLocaleDateString('en-US')}`
     );
+  }
+
+  /* L'essai SANS carte: J-3 et jour J. Annulé dès que le client a une carte
+     (abonnement Stripe) ou n'est plus en essai: on ne relance pas quelqu'un
+     qui vient de payer. */
+  private async processNoCardTrial(reminder: any, stage: 'd3' | 'd0') {
+    const client = await prisma.client.findUnique({ where: { id: reminder.targetId } });
+    if (!client || !client.trialEndDate || !isNoCardTrial(client)) {
+      await prisma.reminder.update({
+        where: { id: reminder.id },
+        data: { status: 'canceled', result: 'Plus un essai sans carte' },
+      });
+      return;
+    }
+    await sendNoCardTrialEmail({
+      to: client.contactEmail,
+      stage,
+      contactName: client.contactName,
+      businessName: client.businessName,
+      trialEndDate: client.trialEndDate,
+      lang: emailLocale(client),
+    });
+    await prisma.reminder.update({
+      where: { id: reminder.id },
+      data: { status: 'sent', sentAt: new Date(), result: `Essai sans carte ${stage} envoyé` },
+    });
   }
 
   private async processTrialExpired(reminder: any) {

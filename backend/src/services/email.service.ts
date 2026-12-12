@@ -307,6 +307,25 @@ export class EmailService {
     }
   }
 
+  /** La tâche « installation par nos soins » pour l'équipe Qwillio (ADMIN_EMAIL). */
+  async sendAdminSetupTaskEmail(data: { details: string }) {
+    const html = brandWrap({
+      lang: 'fr',
+      title: 'Installation par nos soins à faire',
+      body: [
+        brandTitle('Installation par nos soins à faire'),
+        brandText(data.details.split('\n').map((l) => l.replace(/</g, '&lt;')).join('<br>')),
+      ].join(''),
+    });
+    await resend.emails.send({
+      from: env.RESEND_FROM_EMAIL,
+      to: env.ADMIN_EMAIL,
+      subject: 'Installation par nos soins à faire',
+      html,
+      tags: [{ name: 'campaign', value: 'setup_service_task' }],
+    });
+  }
+
   async sendTrialExpiredEmail(data: {
     to: string;
     contactName: string;

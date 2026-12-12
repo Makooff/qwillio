@@ -700,6 +700,7 @@ export class AuthController {
         billingPeriod,
         language,
         country,
+        req.body?.withSetup === true,
       );
       if (!checkoutUrl) return res.status(502).json({ error: 'checkout_unavailable' });
 

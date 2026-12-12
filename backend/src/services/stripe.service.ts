@@ -10,7 +10,32 @@ import { discordService } from './discord.service';
 import { emailService } from './email.service';
 import { onboardingService } from './onboarding.service';
 import { releaseClientNumbers } from './voice/phone-stock.service';
+import { SETUP_SERVICE_LOOKUP_KEY, SETUP_SERVICE_PRICE_EUR, setupServiceOffered } from '../config/setup-service';
+import { isNoCardTrial } from './trial-no-card.service';
 import { checkoutTaxParams, subscriptionTaxParams, vatNumberFromSession } from './stripe-tax';
+
+/** Les centimes d'installation portés par une facture (lignes du prix unique). */
+export function setupServiceCents(invoice: any): number {
+  const lines: any[] = invoice?.lines?.data ?? [];
+  return lines
+    .filter((l) => l?.price?.lookup_key === SETUP_SERVICE_LOOKUP_KEY || l?.price?.metadata?.kind === 'setup_service')
+    .reduce((sum, l) => sum + (Number(l.amount) || 0), 0);
+}
+
+const STRIPE_MIN_TRIAL_END_MS = 48 * 3_600_000;
+
+/**
+ * La fin d'essai à reporter sur l'abonnement d'un essai SANS carte qui se
+ * convertit, ou `null` (essai avec carte, essai fini, ou moins de 48 h).
+ */
+export function noCardTrialEndToKeep(
+  client: { isTrial?: boolean | null; stripeSubscriptionId?: string | null; vapiConfig?: unknown; trialEndDate?: Date | string | null },
+  now: Date = new Date(),
+): Date | null {
+  if (!isNoCardTrial(client) || !client.trialEndDate) return null;
+  const end = new Date(client.trialEndDate);
+  return end.getTime() - now.getTime() >= STRIPE_MIN_TRIAL_END_MS ? end : null;
+}
 
 export class StripeService {
   async handleCheckoutCompleted(session: any) {
@@ -51,6 +76,15 @@ export class StripeService {
       }
     }
 
+    /* L'installation par nos soins, achetée seule depuis la Facturation. APRÈS
+       le contrôle de rejeu ci-dessus: c'est une session en mode paiement, elle
+       porte une intention de paiement, et la contrainte d'unicité de
+       `stripePaymentIntentId` ferme la course entre deux livraisons. */
+    if (session.metadata?.source === 'setup-service') {
+      await this.handleSetupServiceCheckout(session);
+      return;
+    }
+
     const referenceId = session.client_reference_id || session.metadata?.quote_id;
     if (!referenceId) {
       logger.error('No reference ID in checkout session');
@@ -86,6 +120,9 @@ export class StripeService {
     const existingClient = await prisma.client.findUnique({ where: { userId } });
     if (existingClient) {
       logger.info(`Self-onboarding: Client already exists for userId ${userId} — skipping creation`);
+      /* Un premier passage a pu créer le client puis tomber avant d'écrire
+         l'installation: le rejeu la rattrape ici, sans double écriture. */
+      await this.recordSignupSetupService(existingClient, session);
       return;
     }
 
@@ -175,6 +212,8 @@ export class StripeService {
     );
 
     logger.info(`Card registered for ${user.email} — clientId: ${client.id}, plan: ${planType}, trial ${plan.trialDays}d`);
+
+    await this.recordSignupSetupService(client, session);
 
     // VAPI provisioning is deliberately NOT started here. The assistant is built
     // from the receptionist config (hours, services, voice, transfer number),
@@ -331,6 +370,22 @@ export class StripeService {
         logger.info(`Invoice ${invoice.id} already recorded — skipping duplicate`);
         return;
       }
+    }
+
+    /* L'installation par nos soins n'est PAS du revenu récurrent. Elle arrive
+       sur la première facture d'un abonnement souscrit avec elle, et c'est le
+       passage en caisse (`recordSignupSetupService`) qui l'enregistre et
+       prévient l'équipe. Ici on ne compte que la part récurrente: sinon le
+       revenu mensuel gonflerait d'un montant unique, et la commission
+       d'affiliation (30 % du récurrent) serait versée dessus. */
+    const setupCents = setupServiceCents(invoice);
+    if (setupCents > 0) {
+      const recurringCents = Math.max(0, (invoice.amount_paid ?? 0) - setupCents);
+      if (recurringCents === 0) {
+        logger.info(`Invoice ${invoice.id}: installation seule, enregistrée par la caisse`);
+        return;
+      }
+      invoice = { ...invoice, amount_paid: recurringCents };
     }
 
     await prisma.payment.create({
@@ -696,7 +751,11 @@ export class StripeService {
         planType,
         monthlyMinutesQuota: getPlan(planType).includedMinutes,
         isTrial: false,
-        subscriptionStatus: 'active',
+        /* Essai sans carte converti AVANT sa fin: la caisse a gardé les jours
+           restants (`trial_end`), donc Stripe ne prélève qu'à leur terme.
+           `isTrial` passe à faux quand même: la carte est là, et le cron
+           d'expiration ne doit plus toucher ce client. */
+        subscriptionStatus: session.metadata?.keepsTrial === 'true' ? 'trialing' : 'active',
         trialConvertedAt: new Date(),
         stripeCustomerId: session.customer || client.stripeCustomerId,
         stripeSubscriptionId: nextSubscriptionId,
@@ -759,17 +818,25 @@ export class StripeService {
        appelants plus anciens qui ne le passent pas encore: c'est le repli
        historique, posé explicitement — jamais déduit de la langue. */
     country: 'BE' | 'FR' = 'BE',
+    /* « Installation par nos soins »: une ligne UNIQUE ajoutée à la caisse,
+       prélevée tout de suite (l'essai ne porte que sur l'abonnement). Ignorée
+       tant que l'offre est fermée (`SETUP_SERVICE_PRICE_EUR` à 0). */
+    withSetup = false,
   ): Promise<string | null> {
     const plan = getPlan(planType);
     const priceId = await this.resolvePriceId(planType, period);
     if (!priceId) throw new Error(`No Stripe price configured for plan: ${planType}`);
     await this.assertPriceMatchesPlan(priceId, plan, period);
+    const setupPriceId = withSetup && setupServiceOffered() ? await this.resolveSetupPriceId() : null;
 
     const frontendUrl = env.FRONTEND_URL.split(',')[0].trim();
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
       customer_email: user.email,
-      line_items: [{ price: priceId, quantity: 1 }],
+      line_items: [
+        { price: priceId, quantity: 1 },
+        ...(setupPriceId ? [{ price: setupPriceId, quantity: 1 }] : []),
+      ],
       subscription_data: { trial_period_days: plan.trialDays, metadata: { billingPeriod: period } },
       payment_method_collection: 'always',
       /* Adresse, numéro de TVA et, si activée, TVA calculée: voir
@@ -803,6 +870,9 @@ export class StripeService {
            supposition faite à la création (A5). */
         country,
         ...(language ? { language } : {}),
+        /* Ce que la caisse PORTE, pas ce qui a été demandé: une installation
+           demandée mais offre fermée ne doit rien déclencher au webhook. */
+        ...(setupPriceId ? { setupService: 'true' } : {}),
       },
     });
 
@@ -855,10 +925,20 @@ export class StripeService {
 
     // Trial or no subscription → Stripe Checkout session
     const frontendUrl = env.FRONTEND_URL.split(',')[0].trim();
+    /* ESSAI SANS CARTE: ajouter sa carte ne doit pas lui faire perdre les
+       jours d'essai qui restent. On les reporte sur l'abonnement (`trial_end`),
+       et Stripe ne prélève qu'à leur terme. Stripe exige une fin d'essai à 48 h
+       au moins: en dessous, l'abonnement démarre et se paie tout de suite. */
+    const keepTrialUntil = noCardTrialEndToKeep(client);
     const session = await stripe.checkout.sessions.create({
       mode: 'subscription',
-      ...(client.stripeCustomerId ? { customer: client.stripeCustomerId } : {}),
+      ...(client.stripeCustomerId
+        ? { customer: client.stripeCustomerId }
+        : client.contactEmail ? { customer_email: client.contactEmail } : {}),
       line_items: [{ price: priceId, quantity: 1 }],
+      ...(keepTrialUntil
+        ? { subscription_data: { trial_end: Math.floor(keepTrialUntil.getTime() / 1000) } }
+        : {}),
       /* Les MÊMES paramètres de TVA qu'à l'inscription: le nouvel abonnement
          remplace l'essai, ses factures doivent porter le même numéro. */
       ...checkoutTaxParams({
@@ -874,11 +954,188 @@ export class StripeService {
         source: 'plan-upgrade',
         clientId: client.id,
         planType,
+        ...(keepTrialUntil ? { keepsTrial: 'true' } : {}),
       },
       client_reference_id: client.id,
     });
 
     return session.url;
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // INSTALLATION PAR NOS SOINS — prix unique, créé depuis la config
+  // ═══════════════════════════════════════════════════════════════
+
+  /**
+   * Le prix Stripe de l'installation, créé depuis `config/setup-service.ts`
+   * et retrouvé par sa clé de recherche. Un prix retrouvé qui ne vaut plus le
+   * montant du code (le propriétaire l'a changé) est REMPLACÉ, la clé passant
+   * au nouveau: c'est le montant affiché qui doit être prélevé.
+   */
+  async resolveSetupPriceId(): Promise<string> {
+    if (!setupServiceOffered()) throw new Error('setup_service_closed');
+    const cents = Math.round(SETUP_SERVICE_PRICE_EUR * 100);
+    const cached = this.priceIdCache.get(SETUP_SERVICE_LOOKUP_KEY);
+    if (cached) return cached;
+
+    const existing = await stripe.prices.list({ lookup_keys: [SETUP_SERVICE_LOOKUP_KEY], active: true, limit: 1 });
+    const found = existing.data[0];
+    if (found && found.unit_amount === cents && found.currency === 'eur' && !found.recurring) {
+      this.priceIdCache.set(SETUP_SERVICE_LOOKUP_KEY, found.id);
+      return found.id;
+    }
+    const price = await stripe.prices.create({
+      currency: 'eur',
+      unit_amount: cents,
+      lookup_key: SETUP_SERVICE_LOOKUP_KEY,
+      transfer_lookup_key: true,
+      metadata: { kind: 'setup_service' },
+      product_data: { name: 'Qwillio, installation par nos soins' },
+    });
+    this.priceIdCache.set(SETUP_SERVICE_LOOKUP_KEY, price.id);
+    logger.info(`Auto-created Stripe setup Price ${price.id} (${SETUP_SERVICE_PRICE_EUR}€ une fois)`);
+    return price.id;
+  }
+
+  /** Déjà achetée et encaissée par ce client: on ne la revend pas. */
+  private async setupAlreadyPurchased(clientId: string): Promise<boolean> {
+    const paid = await prisma.payment.findFirst({
+      where: { clientId, paymentType: 'setup_service', status: 'succeeded' },
+      select: { id: true },
+    });
+    return Boolean(paid);
+  }
+
+  /**
+   * L'installation achetée SEULE, depuis la Facturation: une caisse en mode
+   * paiement, sans abonnement. Le webhook la reconnaît par `metadata.source`.
+   */
+  async createSetupServiceCheckout(client: {
+    id: string; stripeCustomerId: string | null; contactEmail: string | null;
+  }): Promise<string> {
+    if (!setupServiceOffered()) throw new Error('setup_service_closed');
+    if (await this.setupAlreadyPurchased(client.id)) throw new Error('setup_service_already_purchased');
+    const priceId = await this.resolveSetupPriceId();
+    const frontendUrl = env.FRONTEND_URL.split(',')[0].trim();
+    const session = await stripe.checkout.sessions.create({
+      mode: 'payment',
+      ...(client.stripeCustomerId
+        ? { customer: client.stripeCustomerId }
+        : client.contactEmail ? { customer_email: client.contactEmail } : {}),
+      line_items: [{ price: priceId, quantity: 1 }],
+      success_url: `${frontendUrl}/dashboard/billing?setup=success`,
+      cancel_url: `${frontendUrl}/dashboard/billing`,
+      client_reference_id: client.id,
+      metadata: { source: 'setup-service', clientId: client.id },
+    });
+    if (!session.url) throw new Error('checkout_unavailable');
+    return session.url;
+  }
+
+  private async handleSetupServiceCheckout(session: any): Promise<void> {
+    const clientId = session.metadata?.clientId || session.client_reference_id;
+    if (!clientId) {
+      logger.error(`Setup service checkout ${session.id}: pas de client`);
+      return;
+    }
+    if (session.payment_status !== 'paid') {
+      logger.warn(`Setup service checkout ${session.id}: paiement ${session.payment_status}, rien n'est enregistré`);
+      return;
+    }
+    const client = await prisma.client.findUnique({ where: { id: clientId } });
+    if (!client) {
+      logger.error(`Setup service checkout ${session.id}: client ${clientId} introuvable`);
+      return;
+    }
+    const amountEur = (session.amount_total ?? 0) / 100;
+    try {
+      await prisma.payment.create({
+        data: {
+          clientId: client.id,
+          stripePaymentIntentId: typeof session.payment_intent === 'string' ? session.payment_intent : null,
+          amount: amountEur,
+          paymentType: 'setup_service',
+          status: 'succeeded',
+          paidAt: new Date(),
+          description: 'Installation par nos soins',
+          metadata: { checkoutSessionId: session.id, setupTask: 'to_do' },
+        },
+      });
+    } catch (error: any) {
+      // Deux livraisons simultanées: la contrainte d'unicité a tranché.
+      if (error?.code === 'P2002') {
+        logger.info(`Setup service checkout ${session.id} déjà enregistré`);
+        return;
+      }
+      throw error;
+    }
+    await this.afterSetupPurchased(client, amountEur);
+  }
+
+  /**
+   * L'installation achetée AVEC l'abonnement, à l'inscription. La première
+   * facture porte la ligne unique; on l'enregistre ici, une fois, repérée par
+   * la session de caisse (rejeu) ou la facture (doublon avec invoice.paid).
+   */
+  private async recordSignupSetupService(client: any, session: any): Promise<void> {
+    if (session.metadata?.setupService !== 'true') return;
+    const amountEur = (session.amount_total ?? 0) / 100;
+    if (amountEur <= 0) return;
+    const invoiceId = typeof session.invoice === 'string' ? session.invoice : null;
+    const already = await prisma.payment.findFirst({
+      where: {
+        clientId: client.id,
+        paymentType: 'setup_service',
+        OR: [
+          { metadata: { path: ['checkoutSessionId'], equals: session.id } },
+          ...(invoiceId ? [{ stripeInvoiceId: invoiceId }] : []),
+        ],
+      },
+      select: { id: true },
+    });
+    if (already) return;
+    await prisma.payment.create({
+      data: {
+        clientId: client.id,
+        stripeInvoiceId: invoiceId,
+        amount: amountEur,
+        paymentType: 'setup_service',
+        status: 'succeeded',
+        paidAt: new Date(),
+        description: 'Installation par nos soins (inscription)',
+        metadata: { checkoutSessionId: session.id, setupTask: 'to_do' },
+      },
+    });
+    await this.afterSetupPurchased(client, amountEur);
+  }
+
+  /** Revenu unique, et la tâche pour l'équipe. Ne lève jamais: le paiement est écrit. */
+  private async afterSetupPurchased(client: any, amountEur: number): Promise<void> {
+    try {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      await prisma.analyticsDaily.upsert({
+        where: { date: today },
+        update: { revenueSetupFees: { increment: amountEur } },
+        create: { date: today, revenueSetupFees: amountEur },
+      });
+    } catch (error) {
+      logger.error(`[setup] analytique non mise à jour: ${(error as Error).message}`);
+    }
+    const details =
+      `Client: ${client.businessName}\nContact: ${client.contactName ?? ''} <${client.contactEmail ?? ''}>\n` +
+      `Téléphone: ${client.contactPhone ?? 'non renseigné'}\nMétier: ${client.businessType ?? ''}\n` +
+      `Forfait: ${String(client.planType ?? '').toUpperCase()}\nMontant: ${amountEur} €\nClient ID: ${client.id}`;
+    try {
+      await discordService.notify(`🛠️ INSTALLATION PAR NOS SOINS à faire\n\n${details}`);
+    } catch (error) {
+      logger.error(`[setup] alerte Discord échouée: ${(error as Error).message}`);
+    }
+    try {
+      await emailService.sendAdminSetupTaskEmail({ details });
+    } catch (error) {
+      logger.error(`[setup] courriel à l'équipe échoué: ${(error as Error).message}`);
+    }
   }
 
   /**
