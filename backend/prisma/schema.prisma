@@ -522,6 +522,9 @@ model Client {
   deals                      Deal[]
   payments                   Payment[]
   smsLogs                    SmsLog[]
+  smsAutomationSettings      SmsAutomationSettings?
+  smsOptOuts                 SmsOptOut[]
+  reviewRequests             ReviewRequest[]
   syncConflicts              SyncConflict[]
   syncLogs                   SyncLog[]
 
@@ -816,6 +819,13 @@ model ClientBooking {
   updatedAt            DateTime    @default(now()) @updatedAt @map("updated_at")
   smsConfirmationSent  Boolean     @default(false) @map("sms_confirmation_sent")
   smsReminderSent      Boolean     @default(false) @map("sms_reminder_sent")
+  /// Quand le rappel SMS « 1 = confirmer, 2 = annuler » est parti. La réponse
+  /// n'est lue que dans les 48 h qui suivent.
+  reminderSmsSentAt    DateTime?   @map("reminder_sms_sent_at")
+  /// Le client a répondu 1 (ou OUI / JA / YES) au rappel.
+  smsConfirmedAt       DateTime?   @map("sms_confirmed_at")
+  /// `confirmed` | `cancelled`: ce que la réponse au rappel a fait.
+  smsReplyAction       String?     @map("sms_reply_action") @db.VarChar(20)
   clientCall           ClientCall? @relation(fields: [clientCallId], references: [id])
   client               Client      @relation(fields: [clientId], references: [id], onDelete: Cascade)
 
@@ -2472,4 +2482,60 @@ model WebhookDelivery {
   @@index([endpointId, createdAt])
   @@index([status, nextAttemptAt])
   @@map("webhook_deliveries")
+}
+
+/// Rappels de rendez-vous et demandes d'avis: les réglages du commerce.
+model SmsAutomationSettings {
+  id                 String   @id @default(uuid()) @db.Uuid
+  clientId           String   @unique @map("client_id") @db.Uuid
+  remindersEnabled   Boolean  @default(true) @map("reminders_enabled")
+  /// Heure murale (0-23, fuseau du commerce) du rappel envoyé la veille.
+  reminderHour       Int      @default(18) @map("reminder_hour")
+  reviewsEnabled     Boolean  @default(false) @map("reviews_enabled")
+  /// Lien d'avis Google du commerce (https uniquement).
+  reviewUrl          String?  @map("review_url") @db.VarChar(500)
+  /// Une demande d'avis au plus par numéro sur cette période.
+  reviewCooldownDays Int      @default(90) @map("review_cooldown_days")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at")
+  client             Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@map("sms_automation_settings")
+}
+
+/// Un numéro qui a répondu STOP à un commerce: plus aucun rappel ni demande d'avis.
+model SmsOptOut {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  /// Chiffres seuls (E.164 sans le « + »).
+  phone     String   @db.VarChar(50)
+  keyword   String?  @db.VarChar(30)
+  createdAt DateTime @default(now()) @map("created_at")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, phone])
+  @@map("sms_opt_outs")
+}
+
+/// Une demande d'avis envoyée par SMS, et son lien de suivi.
+model ReviewRequest {
+  id           String    @id @default(uuid()) @db.Uuid
+  clientId     String    @map("client_id") @db.Uuid
+  /// Chiffres seuls (E.164 sans le « + »).
+  phone        String    @db.VarChar(50)
+  /// Une demande au plus par rendez-vous, et par appel.
+  bookingId    String?   @unique @map("booking_id") @db.Uuid
+  clientCallId String?   @unique @map("client_call_id") @db.Uuid
+  token        String    @unique @db.VarChar(64)
+  /// `pending` | `sent` | `failed`
+  status       String    @default("pending") @db.VarChar(20)
+  sentAt       DateTime? @map("sent_at")
+  clickedAt    DateTime? @map("clicked_at")
+  clickCount   Int       @default(0) @map("click_count")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  client       Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, phone, createdAt])
+  @@index([clientId, createdAt])
+  @@map("review_requests")
 }
