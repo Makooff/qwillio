@@ -534,6 +534,9 @@ model Client {
   smsLogs                    SmsLog[]
   smsAutomationSettings      SmsAutomationSettings?
   smsOptOuts                 SmsOptOut[]
+  chatChannelSettings        ChatChannelSettings?
+  chatConversations          ChatConversation[]
+  chatMessages               ChatMessage[]
   reviewRequests             ReviewRequest[]
   syncConflicts              SyncConflict[]
   syncLogs                   SyncLog[]
@@ -2541,6 +2544,67 @@ model SmsOptOut {
 
   @@unique([clientId, phone])
   @@map("sms_opt_outs")
+}
+
+/// Le réceptionniste ÉCRIT: widget de chat du site et réponse automatique
+/// aux SMS reçus sur la ligne mobile du client. Tout est éteint par défaut.
+model ChatChannelSettings {
+  id                  String   @id @default(uuid()) @db.Uuid
+  clientId            String   @unique @map("client_id") @db.Uuid
+  /// Clé publique du widget, lisible dans le code de la page: elle désigne, elle n'autorise pas.
+  publicKey           String   @unique @map("public_key") @db.VarChar(64)
+  widgetEnabled       Boolean  @default(false) @map("widget_enabled")
+  /// Domaines autorisés à charger le widget (« exemple.be », sans schéma).
+  allowedDomains      String[] @default([]) @map("allowed_domains")
+  brandColor          String?  @map("brand_color") @db.VarChar(9)
+  smsAutoReplyEnabled Boolean  @default(false) @map("sms_auto_reply_enabled")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  client              Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@map("chat_channel_settings")
+}
+
+/// Une conversation écrite (widget web, SMS, WhatsApp plus tard).
+model ChatConversation {
+  id             String        @id @default(uuid()) @db.Uuid
+  clientId       String        @map("client_id") @db.Uuid
+  /// web | sms | whatsapp
+  channel        String        @db.VarChar(20)
+  visitorId      String?       @map("visitor_id") @db.VarChar(64)
+  /// E.164 pour les SMS.
+  phone          String?       @db.VarChar(50)
+  /// open | opted_out
+  status         String        @default("open") @db.VarChar(20)
+  language       String?       @db.VarChar(5)
+  pageUrl        String?       @map("page_url") @db.VarChar(500)
+  leadActivityId String?       @map("lead_activity_id") @db.VarChar(64)
+  bookingId      String?       @map("booking_id") @db.VarChar(64)
+  messageCount   Int           @default(0) @map("message_count")
+  lastMessageAt  DateTime      @default(now()) @map("last_message_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  client         Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  messages       ChatMessage[]
+
+  @@index([clientId, lastMessageAt])
+  @@index([clientId, channel, phone])
+  @@index([clientId, visitorId])
+  @@map("chat_conversations")
+}
+
+model ChatMessage {
+  id             String           @id @default(uuid()) @db.Uuid
+  clientId       String           @map("client_id") @db.Uuid
+  conversationId String           @map("conversation_id") @db.Uuid
+  /// visitor | assistant
+  role           String           @db.VarChar(20)
+  content        String           @db.Text
+  createdAt      DateTime         @default(now()) @map("created_at")
+  conversation   ChatConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  client         Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@map("chat_messages")
 }
 
 /// Une demande d'avis envoyée par SMS, et son lien de suivi.
