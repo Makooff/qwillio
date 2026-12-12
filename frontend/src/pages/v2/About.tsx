@@ -43,7 +43,7 @@ export default function About() {
           '@id': 'https://qwillio.com/about#page',
           url: 'https://qwillio.com/about',
           name: 'About Qwillio',
-          description: 'Qwillio is an AI receptionist for small and medium businesses in Belgium, answering calls in French and English.',
+          description: 'Qwillio is an AI receptionist for small and medium businesses in Belgium, answering calls in French, Dutch or English.',
           inLanguage: ['en', 'fr'],
           isPartOf: { '@id': 'https://qwillio.com#website' },
         },

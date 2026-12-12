@@ -173,7 +173,7 @@ function PersonaCard({
         ))}
       </div>
       <p className="text-[13px] text-q2-body q2-body-text">
-        {tr('Voix dédiée, avec aperçu audio dans le dashboard. Français et anglais : la langue vient de vos appels, pas du personnage.', 'A dedicated voice, with an audio preview in the dashboard. French and English: the language comes from your calls, not from the character.', 'Een eigen stem, met een audiofragment in het dashboard. Frans en Engels: de taal hangt af van uw oproepen, niet van het personage.')}
+        {tr('Voix dédiée, avec aperçu audio dans le dashboard. Chaque voix parle la langue de votre ligne : français, néerlandais ou anglais.', 'A dedicated voice, with an audio preview in the dashboard. Each voice speaks the language of your line: French, Dutch or English.', 'Een eigen stem, met een audiofragment in het dashboard. Elke stem spreekt de taal van uw lijn: Nederlands, Frans of Engels.')}
       </p>
     </div>
   );
@@ -187,7 +187,7 @@ function VoiceCloneNote({ lang }: { lang: Lang }) {
         <Mic size={18} aria-hidden="true" />
       </span>
       <p className="text-[15px] text-q2-body leading-relaxed q2-body-text">
-        {tr('Ou clonez votre voix, avec votre consentement explicite. Sur le moteur Qwillio, cette option est disponible en mode cascade, pas en mode temps réel.', 'Or clone your voice with your explicit consent. On the Qwillio engine, this option works in cascade mode, not realtime mode.', 'Of kloon uw eigen stem, met uw uitdrukkelijke toestemming. Op de Qwillio-engine kan dat in cascademodus, niet in realtimemodus.')}
+        {tr('Ou clonez votre voix, avec votre consentement explicite. Nous confirmons à la mise en route si votre configuration le permet.', 'Or clone your voice with your explicit consent. We confirm during setup whether your configuration supports it.', 'Of kloon uw eigen stem, met uw uitdrukkelijke toestemming. Bij de opstart bevestigen we of uw configuratie dat toelaat.')}
       </p>
     </div>
   );

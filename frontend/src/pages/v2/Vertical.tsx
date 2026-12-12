@@ -35,23 +35,23 @@ const SECTORS: Record<string, Sector> = {
     slug: 'fiduciaire',
     metierFr: 'cabinet comptable',
     metierEn: 'accounting firm',
-    headlineFr: "La réceptionniste IA des cabinets comptables, en français et en anglais",
-    headlineEn: 'The AI receptionist for accounting firms, in French and English',
+    headlineFr: "La réceptionniste IA des cabinets comptables, en français ou en néerlandais",
+    headlineEn: 'The AI receptionist for accounting firms, in French, Dutch or English',
     painFr:
       "En période de déclarations, la ligne ne désemplit pas et l'équipe est sur les dossiers. Chaque appel manqué est un client qui rappelle trois fois, s'agace, puis demande à son voisin le nom d'un autre cabinet. Combien en ratez-vous par semaine à ce moment de l'année ?",
     painEn:
       'During filing season the line never stops and the team is heads-down on files. Every missed call is a client who rings three times, gets annoyed, then asks a neighbour for another firm. How many do you miss a week at that time of year?',
     scenarioFr:
-      "Un client appelle un mardi de mars pour une échéance TVA. Qwillio décroche en français ou en anglais selon lui, identifie le dossier, propose un créneau avec le bon collaborateur, et transfère immédiatement si c'est urgent.",
+      "Un client appelle un mardi de mars pour une échéance TVA. Qwillio décroche dans la langue de votre ligne, identifie le dossier, propose un créneau avec le bon collaborateur, et transfère immédiatement si c'est urgent.",
     scenarioEn:
-      'A client calls on a Tuesday in March about a VAT deadline. Qwillio answers in French or English depending on the caller, identifies the file, offers a slot with the right accountant, and transfers straight away when it is urgent.',
+      'A client calls on a Tuesday in March about a VAT deadline. Qwillio answers in the language of your line, identifies the file, offers a slot with the right accountant, and transfers straight away when it is urgent.',
     wins: [
       {
-        titleFr: 'Bilingue sur le même appel',
-        titleEn: 'Bilingual on one call',
+        titleFr: 'La langue de votre clientèle',
+        titleEn: 'The language of your clients',
         bodyFr:
-          "Français et anglais sur le même appel, sans que l'appelant ait à choisir une touche: s'il passe à l'anglais en cours de route, la réceptionniste suit.",
-        bodyEn: 'French and English on the same call, without the caller pressing a key: if they switch mid-conversation, the receptionist follows.',
+          "Français, néerlandais ou anglais : vous choisissez la langue de votre ligne, sans menu « tapez 1 » pour l'appelant.",
+        bodyEn: 'French, Dutch or English: you choose the language of your line, with no "press 1" menu for the caller.',
       },
       {
         titleFr: 'Les pics de saison absorbés',
@@ -135,10 +135,10 @@ const SECTORS: Record<string, Sector> = {
         bodyEn: 'Sends a reminder the day before and offers another slot when the patient cancels.',
       },
       {
-        titleFr: 'Bilingue français / anglais',
-        titleEn: 'Bilingual French / English',
-        bodyFr: "Change de langue au milieu de l'appel sans transfert manuel.",
-        bodyEn: 'Switches language mid-call with no manual transfer.',
+        titleFr: 'Français ou néerlandais',
+        titleEn: 'French or Dutch',
+        bodyFr: "Votre ligne parle la langue de votre clientèle : français, néerlandais ou anglais.",
+        bodyEn: 'Your line speaks the language of your clients: French, Dutch or English.',
       },
       {
         titleFr: 'Fiches patients',
@@ -249,10 +249,10 @@ const SECTORS: Record<string, Sector> = {
         bodyEn: 'SMS reminder the day before (texting enabled and mobile provided), rebooks in 60 seconds on cancellation.',
       },
       {
-        titleFr: 'Bilingue',
-        titleEn: 'Bilingual',
-        bodyFr: 'Répond en français ou en anglais selon le patient, sans transfert.',
-        bodyEn: 'Answers in French or English depending on the patient, no transfer.',
+        titleFr: 'Dans la langue de vos patients',
+        titleEn: 'In your patients’ language',
+        bodyFr: 'Répond en français, en néerlandais ou en anglais, selon la langue choisie pour votre ligne.',
+        bodyEn: 'Answers in French, Dutch or English, in the language set for your line.',
       },
     ],
     plan: 'solo',
@@ -416,7 +416,7 @@ const PLAN_PRICES: Record<Sector['plan'], { eur: number; usd?: number; labelFr: 
 const OBJECTIONS_FR: FaqEntry[] = [
   {
     q: 'Mes clients vont-ils se rendre compte que c\'est une IA\u00A0?',
-    a: "Certains le remarqueront, d'autres non : la qualité vocale a beaucoup progressé, et la voix hésite, s'excuse et reformule comme un humain, avec un accent naturel belge, français ou québécois. Le mieux est de juger vous-même en écoutant la démo. Et posez-vous la vraie question : ce que votre client préfère, ce n'est pas humain contre IA, c'est quelqu'un qui décroche plutôt qu'un répondeur.",
+    a: "Certains le remarqueront, d'autres non : la qualité vocale a beaucoup progressé, et la voix hésite, s'excuse et reformule comme un humain, avec une diction naturelleébécois. Le mieux est de juger vous-même en écoutant la démo. Et posez-vous la vraie question : ce que votre client préfère, ce n'est pas humain contre IA, c'est quelqu'un qui décroche plutôt qu'un répondeur.",
   },
   {
     q: 'Combien de temps pour installer Qwillio\u00A0?',
@@ -431,7 +431,7 @@ const OBJECTIONS_FR: FaqEntry[] = [
 const OBJECTIONS_EN: FaqEntry[] = [
   {
     q: 'Will my customers notice it is an AI?',
-    a: 'Some will notice, some will not: voice quality has come a long way, and the voice hesitates, apologises and rephrases like a human, with a natural Belgian, French or Quebec accent. The best way to judge is to listen to the demo yourself. And ask the real question: what your customer is comparing is not human versus AI, it is someone picking up versus voicemail.',
+    a: 'Some will notice, some will not: voice quality has come a long way, and the voice hesitates, apologises and rephrases like a human, with natural diction. The best way to judge is to listen to the demo yourself. And ask the real question: what your customer is comparing is not human versus AI, it is someone picking up versus voicemail.',
   },
   {
     q: 'How long does it take to set up?',
@@ -444,8 +444,8 @@ const OBJECTIONS_EN: FaqEntry[] = [
 ];
 
 const INCLUDED_FR = [
-  'Voix française native, accent belge ou français',
-  'Bilingue français / anglais en cours d\'appel',
+  'Dix voix au choix, à écouter avant de décider',
+  'Français, néerlandais ou anglais, au choix pour votre ligne',
   'Prise de RDV : agenda Google ou Outlook connecté',
   'SMS de confirmation au client (SMS activés et mobile renseigné)',
   'Email récap au patron après chaque appel',
@@ -455,8 +455,8 @@ const INCLUDED_FR = [
 ];
 
 const INCLUDED_EN = [
-  'French-native voice, Belgian or French accent',
-  'Bilingual French / English mid-call',
+  'Ten voices to choose from, heard before you decide',
+  'French, Dutch or English, chosen for your line',
   'Calendar booking: Google or Outlook calendar connected',
   'SMS confirmation to the customer (texting enabled and mobile provided)',
   'Email recap to the owner after each call',

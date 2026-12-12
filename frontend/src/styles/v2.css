@@ -18,10 +18,14 @@
   /* Registre clair. Le fond de page (canvas) bascule vers le blanc, les
      surfaces (band, plate) restent un GRIS neutre clair — juste assez foncé que
      le blanc pour rester visibles, mais nettement plus clair que #bababa (jugé
-     « trop foncé »). Texte en encre sombre, lisible dessus. */
+     « trop foncé »). Texte en encre sombre, lisible dessus.
+     Passe DA du 12/12/2026: 208/198 faisait lire chaque bande, champ et carte
+     comme un bloc désactivé, et chaque filet comme un trait tiré à la règle
+     (45 points d'écart avec le canvas). On garde un gris NEUTRE et visible,
+     un cran sous la référence ElevenLabs (#F5F3F1). */
   --q2-canvas: 253 252 252;
-  --q2-band: 208 208 208;
-  --q2-plate: 198 198 198;
+  --q2-band: 239 239 238;
+  --q2-plate: 224 224 222;
   --q2-ink: 29 29 31;
   --q2-graphite: 68 64 59;
   --q2-body: 119 113 105;
