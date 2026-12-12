@@ -40,7 +40,9 @@ export type AuditAction =
   | 'data.exported'
   | 'account.deleted'
   | 'settings.updated'
-  | 'profile.updated';
+  | 'profile.updated'
+  | 'notifications.updated'
+  | 'closures.updated';
 
 export interface AuditData {
   clientId?: string | null;

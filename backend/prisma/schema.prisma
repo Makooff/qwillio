@@ -86,6 +86,8 @@ model User {
   affiliate           Affiliate?
   savedSearches       SavedSearch[]
   memberships         ClientMember[]
+  notificationPrefs   MemberNotificationPref[]
+  portalNotifications PortalNotification[]
 
   @@map("users")
 }
@@ -390,6 +392,11 @@ model Client {
    * chez Stripe en `tax_id` pour apparaître sur la facture elle-même.
    */
   vatNumber                  String?                   @map("vat_number") @db.VarChar(32)
+  /// Adresse où Stripe envoie les factures, quand ce n'est pas l'adresse de
+  /// connexion (le comptable, une boîte « factures@ »). Poussée chez Stripe
+  /// comme `email` du client, qui est l'adresse que Stripe utilise pour ses
+  /// factures et ses reçus.
+  invoiceEmail               String?                   @map("invoice_email") @db.VarChar(255)
   city                       String?                   @db.VarChar(100)
   postalCode                 String?                   @map("postal_code") @db.VarChar(20)
   country                    String                    @default("BE") @db.VarChar(10)
@@ -473,6 +480,8 @@ model Client {
   activities                 Activity[]
   members                    ClientMember[]
   invitations                ClientInvitation[]
+  notificationPrefs          MemberNotificationPref[]
+  portalNotifications        PortalNotification[]
   phoneNumbers               ClientPhoneNumber[]
   stockNumbers               PhoneNumberStock[]
   agentAccounting            AgentAccounting?
@@ -2472,4 +2481,46 @@ model WebhookDelivery {
   @@index([endpointId, createdAt])
   @@index([status, nextAttemptAt])
   @@map("webhook_deliveries")
+}
+
+/// Ce que CHAQUE membre veut recevoir, et par où. Une ligne par (client,
+/// utilisateur): le propriétaire et ses collègues ne veulent pas les mêmes
+/// alertes. Absente, la ligne vaut les défauts (`notification-prefs.ts`),
+/// qui reprennent pour le propriétaire les anciens interrupteurs du compte.
+model MemberNotificationPref {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// `{ lead: { email, sms }, booking: {...}, ... }`, validé par `normalizePrefs`.
+  prefs     Json     @default("{}")
+  /// Le gsm où envoyer les SMS de CE membre (le propriétaire garde le
+  /// numéro de contact de la fiche client quand celui-ci est vide).
+  smsPhone  String?  @map("sms_phone") @db.VarChar(50)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, userId])
+  @@map("member_notification_prefs")
+}
+
+/// La cloche du portail. Une ligne par destinataire: l'état « lu » est propre
+/// à chaque membre. Le texte n'est pas stocké, seulement le type et les faits
+/// (`data`): le portail le rend dans la langue de celui qui lit.
+model PortalNotification {
+  id        String    @id @default(uuid()) @db.Uuid
+  clientId  String    @map("client_id") @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  type      String    @db.VarChar(40)
+  data      Json      @default("{}")
+  link      String?   @db.VarChar(300)
+  readAt    DateTime? @map("read_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, clientId, readAt])
+  @@index([clientId, type, createdAt])
+  @@map("portal_notifications")
 }

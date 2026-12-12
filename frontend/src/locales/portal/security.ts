@@ -13,6 +13,8 @@ export const security = {
   'audit.api_key.created': { fr: 'Clé API créée', nl: 'API-sleutel aangemaakt', en: 'API key created' },
   'audit.api_key.revoked': { fr: 'Clé API révoquée', nl: 'API-sleutel ingetrokken', en: 'API key revoked' },
   'audit.data.exported': { fr: 'Données exportées', nl: 'Gegevens geëxporteerd', en: 'Data exported' },
+  'audit.notifications.updated': { fr: 'Notifications modifiées', nl: 'Meldingen gewijzigd', en: 'Notifications updated' },
+  'audit.closures.updated': { fr: 'Fermetures modifiées', nl: 'Sluitingen gewijzigd', en: 'Closures updated' },
   'audit.profile.updated': { fr: 'Profil modifié', nl: 'Profiel gewijzigd', en: 'Profile updated' },
   'audit.settings.updated': { fr: 'Réglages modifiés', nl: 'Instellingen gewijzigd', en: 'Settings updated' },
   'audit.team.member_invited': { fr: 'Membre invité', nl: 'Lid uitgenodigd', en: 'Member invited' },

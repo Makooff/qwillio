@@ -1,4 +1,5 @@
 import { zonedInstant } from './zoned-time';
+import { closureOn, type ClosureRules } from './closures';
 
 /**
  * Les horaires d'ouverture, tels que le portail les enregistre.
@@ -43,7 +44,9 @@ export function weekDayOf(ymd: string, timezone: string): WeekDay {
   return (WEEK_DAYS as readonly string[]).includes(name) ? (name as WeekDay) : 'monday';
 }
 
-export type DayWindow = { open: false } | { open: true; from: string; to: string };
+export type DayWindow =
+  | { open: false; closure?: { message: string | null; until: string } }
+  | { open: true; from: string; to: string };
 
 /**
  * Les horaires par défaut, ceux que le portail AFFICHE quand rien n'est
@@ -62,8 +65,14 @@ export const DEFAULT_WEEK_HOURS: WeekHours = {
   sunday: { open: false, from: '10:00', to: '16:00' },
 };
 
-/** La fenêtre d'ouverture d'un jour donné, horaires du portail ou défauts du portail. */
-export function dayWindow(hours: WeekHours | null, ymd: string, timezone: string): DayWindow {
+/**
+ * La fenêtre d'ouverture d'un jour donné, horaires du portail ou défauts du portail.
+ * Une fermeture exceptionnelle ou des congés (`closures.ts`) ferment le jour
+ * quel que soit l'horaire de la semaine, et le disent (`closure`).
+ */
+export function dayWindow(hours: WeekHours | null, ymd: string, timezone: string, closures?: ClosureRules | null): DayWindow {
+  const closed = closureOn(closures, ymd);
+  if (closed) return { open: false, closure: { message: closed.message ?? null, until: closed.to } };
   const weekday = weekDayOf(ymd, timezone);
   const day = hours?.[weekday] ?? DEFAULT_WEEK_HOURS[weekday];
   if (!day) return { open: true, from: '09:00', to: '18:00' };
@@ -72,11 +81,15 @@ export function dayWindow(hours: WeekHours | null, ymd: string, timezone: string
 }
 
 /** Le prochain jour ouvert STRICTEMENT après `ymd`, sur deux semaines, ou `null`. */
-export function nextOpenDay(hours: WeekHours | null, ymd: string, timezone: string): string | null {
+export function nextOpenDay(hours: WeekHours | null, ymd: string, timezone: string, closures?: ClosureRules | null): string | null {
   let cursor = ymd;
-  for (let i = 0; i < 14; i++) {
+  /* Deux semaines suffisaient pour un horaire hebdomadaire; des congés en
+     demandent plus, sans quoi « prochain jour ouvert » répondait « aucun »
+     pendant trois semaines de vacances d'été. */
+  const horizon = closures && (closures.closures.length || closures.vacation) ? 90 : 14;
+  for (let i = 0; i < horizon; i++) {
     cursor = addDays(cursor, 1);
-    if (dayWindow(hours, cursor, timezone).open) return cursor;
+    if (dayWindow(hours, cursor, timezone, closures).open) return cursor;
   }
   return null;
 }

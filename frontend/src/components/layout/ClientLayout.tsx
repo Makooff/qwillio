@@ -6,6 +6,8 @@ import { usePortalT } from '../../locales/portal';
 import { PORTAL_NAV, EXTRA_TITLES, visibleFor, tabEntries, moreEntries, type PortalNavEntry } from './portalNav';
 import PortalCommands from './PortalCommands';
 import { useDocumentLang } from '../../hooks/useDocumentLang';
+import NotificationBell from '../client/NotificationBell';
+import HelpMenu from '../client/HelpMenu';
 
 export default function ClientLayout() {
   const { user } = useAuthStore();
@@ -55,7 +57,7 @@ export default function ClientLayout() {
       }}
       userFallbackName={t('shell.clientFallback')}
       userFallbackInitials="CL"
-      topBarExtras={<AiStatusPill />}
+      topBarExtras={<><NotificationBell /><HelpMenu /><AiStatusPill /></>}
     />
   );
 }

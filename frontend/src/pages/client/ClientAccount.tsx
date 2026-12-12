@@ -295,6 +295,7 @@ export default function ClientAccount() {
      deux aurait donné deux sources pour une valeur, dont la dernière
      enregistrée gagne. */
   const [vatNumber, setVatNumber] = useState('');
+  const [invoiceEmail, setInvoiceEmail] = useState('');
   /* Le chargement a-t-il réussi, question distincte de « le champ est-il
      vide ». Sans elle, un échec de `GET /settings` laisse le champ vide et le
      bouton actif: un clic effacerait alors un numéro qu'on n'a jamais lu. */
@@ -509,6 +510,7 @@ export default function ClientAccount() {
       setCity(data?.city || '');
       setPostalCode(data?.postalCode || '');
       setVatNumber(data?.vatNumber || '');
+      setInvoiceEmail(data?.invoiceEmail || '');
       setSettingsLoaded(true);
       setReadOnly({ contactName: data?.contactName, contactEmail: data?.contactEmail, country: data?.country });
     }).catch(() => {
@@ -539,13 +541,14 @@ export default function ClientAccount() {
            Le PUT est partiel côté serveur (`if (body.x !== undefined)`), donc
            l'omettre le laisse intact; l'envoyer vide après un chargement raté
            l'effacerait. */
-        ...(settingsLoaded ? { vatNumber } : {}),
+        ...(settingsLoaded ? { vatNumber, invoiceEmail } : {}),
       });
       invalidateLive('/my-dashboard/');
       setBizSaved(true);
       setTimeout(() => setBizSaved(false), 2000);
-    } catch {
-      setBizError(t('as.saveFailedSoon'));
+    } catch (e: any) {
+      const code = e?.response?.data?.code;
+      setBizError(t(code === 'vat_be_checksum' ? 'as.err.vatBe' : code === 'vat_invalid' ? 'as.err.vat' : code === 'invoice_email_invalid' ? 'as.err.invoiceEmail' : 'as.saveFailedSoon'));
     } finally {
       setBizSaving(false);
     }
@@ -1054,6 +1057,10 @@ export default function ClientAccount() {
                       </p>
                     </div>
                   </div>
+                  <Link to="/dashboard/notifications" className="flex items-center justify-between gap-3 py-2.5 text-[12.5px] transition-colors hover:opacity-80" style={{ color: C.textSec, borderBottom: `1px solid ${C.border}` }}>
+                    {t('as.n.detailed')}
+                    <span aria-hidden="true">›</span>
+                  </Link>
                   {([
                     { label: t('as.n.email'),  desc: t('as.n.email.d'),   checked: notifEmail,  set: (v: boolean) => { void saveNotifications({ notifEmail: v, notifWeekly, notifLeads, notifQuota, notifSms }); } },
                     { label: t('as.n.sms'),    desc: t('as.n.sms.d'), checked: notifSms,    set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads, notifQuota, notifSms: v }); } },
@@ -1145,6 +1152,20 @@ export default function ClientAccount() {
                     <p className="text-[11px] mt-1" style={{ color: C.textTer }}>
                       {t('as.vatHint')}
                     </p>
+                  </div>
+                  <div>
+                    <label htmlFor="invoice-email" className="text-[11px] font-medium" style={{ color: C.textTer }}>{t('as.invoiceEmail')}</label>
+                    <input
+                      id="invoice-email"
+                      type="email"
+                      value={invoiceEmail}
+                      onChange={e => setInvoiceEmail(e.target.value)}
+                      disabled={!settingsLoaded}
+                      placeholder={readOnly?.contactEmail || 'compta@exemple.be'}
+                      className={inputCls + ' mt-1.5'}
+                      style={{ borderColor: C.border }}
+                    />
+                    <p className="text-[11px] mt-1" style={{ color: C.textTer }}>{t('as.invoiceEmailHint')}</p>
                   </div>
                   {bizError && <p className="text-[12px]" style={{ color: C.bad }}>{bizError}</p>}
                   <div className="flex items-center gap-3 pt-2">

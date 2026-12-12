@@ -1011,21 +1011,13 @@ class BotLoop {
     cron.schedule('0 9 * * 1', () => jobGuard.run('roi-digest', async () => {
       const status = await prisma.botStatus.findFirst();
       if (!status?.isActive) return;
-      logger.info('[Cron] ROI Digest → running');
-      const { roiDigestService } = await import('../services/roi-digest.service');
-      await roiDigestService.sendAllDigests().catch(e => logger.error('[Cron] ROI Digest failed', e));
+      logger.info('[Cron] Weekly summary → running');
+      const { weeklySummaryService } = await import('../services/weekly-summary.service');
+      await weeklySummaryService.sendAll().catch(e => logger.error('[Cron] Weekly summary failed', e));
     }), { timezone: 'UTC' });
 
-    // ═══════════════════════════════════════════════════════════
-    // MONTHLY REPORT — 1st of month, 9 AM UTC
-    // ═══════════════════════════════════════════════════════════
-    cron.schedule('0 9 1 * *', () => jobGuard.run('monthly-report', async () => {
-      const status = await prisma.botStatus.findFirst();
-      if (!status?.isActive) return;
-      logger.info('[Cron] Monthly Report → running');
-      const { roiDigestService } = await import('../services/roi-digest.service');
-      await roiDigestService.sendAllDigests().catch(e => logger.error('[Cron] Monthly Report failed', e));
-    }), { timezone: 'UTC' });
+    // The "monthly report" cron re-sent the same weekly digest on the 1st:
+    // removed, the weekly summary is idempotent over six days anyway.
 
     // ═══════════════════════════════════════════════════════════
     // QUOTA ALERTS — Hourly, notifies clients at 80% / 95% / 100%
