@@ -17,6 +17,7 @@ import { usePortalT, type PortalKey, type PortalLang } from '../../locales/porta
 import { useLang } from '../../stores/langStore';
 import { NEW_PASSWORD_MIN } from '../../lib/passwordRule';
 import SmsAutomationSection from '../../components/client/SmsAutomationSection';
+import CallerLanguagesControl from '../../components/client/CallerLanguagesControl';
 
 const C = {
   bg:       '#0A0A0C',
@@ -265,6 +266,7 @@ export default function ClientAccount() {
    * donnée disparaîtrait simplement.
    */
   const [agentLanguage, setAgentLanguage] = useState('fr');
+  const [callerLangCfg, setCallerLangCfg] = useState<{ languages: unknown; auto: unknown }>({ languages: null, auto: false });
   /* Par où partent les messages de la réceptionniste.
      `whatsappAvailable` vient du SERVEUR et n'est pas décoratif: WhatsApp exige
      un modèle approuvé par Meta pour chaque type de message, et sans expéditeur
@@ -504,6 +506,7 @@ export default function ClientAccount() {
       else setRecordError(t('as.recordLoadFailed'));
       setWhatsappAvailable(!!data?.whatsappAvailable);
       if (data?.agentLanguage) setAgentLanguage(data.agentLanguage);
+      setCallerLangCfg({ languages: data?.vapiConfig?.callerLanguages ?? null, auto: data?.vapiConfig?.autoLanguage ?? false });
       setBusinessName(data?.businessName || '');
       setBusinessType(data?.businessType || '');
       setContactPhone(data?.contactPhone || '');
@@ -1134,6 +1137,7 @@ export default function ClientAccount() {
                       <p className="text-[11px] mt-1" style={{ color: C.textTer }}>{t('as.agentLangHint')}</p>
                     </div>
                   </div>
+                  <CallerLanguagesControl primary={agentLanguage} initialLanguages={callerLangCfg.languages} initialAuto={callerLangCfg.auto} />
                   {/* Le numéro de TVA, avec le nom et le métier: c'est
                       l'identité de la société, au même titre qu'eux. Il vivait
                       sur Facturation, où l'on ne va que pour lire une facture.
