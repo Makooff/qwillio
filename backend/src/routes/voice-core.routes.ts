@@ -31,6 +31,8 @@ import {
 import { deadCallWatchService, isSilentCall } from '../services/voice/dead-call-watch.service';
 import { workerHeartbeatService } from '../services/voice/worker-heartbeat.service';
 import { coreCallCost } from '../config/core-economics';
+import { callerLanguagesPayload } from '../utils/caller-languages';
+import { canonicalCallerNumber } from '../services/voice/caller-memory-policy';
 
 /**
  * Le pont vers `qwillio-voice-core` — /api/voice-core/*
@@ -51,6 +53,7 @@ import { coreCallCost } from '../config/core-economics';
  */
 
 const router = Router();
+
 import {persistCompletedVoiceMetadata} from '../services/voice/voice-core-metadata';
 import { signRuntimeScope } from '../services/voice/learning-runtime-scope';
 import { parseClosureRules, closureOn, upcomingClosures, todayIn } from '../utils/closures';
@@ -228,6 +231,12 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
       bookingEnabled: profil.bookingEnabled !== false,
       lines: [...new Set(lignes)],
       phoneNumber: profil.inboundNumber,
+      /* LES LANGUES DE L'APPELANT (additif). `language` ci-dessus reste la
+         langue principale ; `callerLanguages` dit lesquelles l'agent peut
+         prendre et si la bascule automatique est allumée. Le pont ne
+         connaît pas les voix du worker : il nomme la variable qui la porte,
+         et le worker retire de la liste toute langue sans voix. */
+      callerLanguages: callerLanguagesPayload(profil, ligne?.greeting || null),
     });
   } catch (error) {
     logger.error('[voice-core] contexte illisible:', error);
@@ -567,6 +576,8 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
          écrite, un ancien worker ne laisse pas un « usage vide » qui se lirait
          comme un appel gratuit. */
       ...(payload.usage ? { usage: { ...payload.usage, cost: coreCallCost(payload.usage) } } : {}),
+      /* La langue réellement parlée, pour la fiche d'appel du portail. */
+      ...(payload.callerLanguage ? { callerLanguage: payload.callerLanguage } : {}),
     },
   );
 
@@ -591,6 +602,19 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
       outcome: fiche?.outcome ?? null,
     })
     .catch((e: Error) => logger.warn(`[voice-core] mémoire d'appelant non écrite: ${e.message}`));
+
+  /* LA LANGUE DE L'APPELANT, retenue sur sa mémoire (colonne `language`).
+     C'est elle que lisent les envois suivants (rappel SMS, accueil du
+     prochain appel) : un appelant flamand ne doit pas recevoir son rappel en
+     français parce que le commerce est francophone. Écrite APRÈS `remember`,
+     qui crée la ligne ; un appelant bloqué garde sa ligne, la langue n'y nuit
+     pas. Jamais bloquante. */
+  const cleMemoire = canonicalCallerNumber(caller ?? null);
+  if (payload.callerLanguage && cleMemoire) {
+    await prisma.callerMemory
+      .updateMany({ where: { clientId, callerNumber: cleMemoire }, data: { language: payload.callerLanguage } })
+      .catch((e: Error) => logger.warn(`[voice-core] langue d'appelant non écrite: ${e.message}`));
+  }
 
   logger.info(`[voice-core] appel enregistré : ${salle} (${duree}s, ${brain ?? 'cerveau inconnu'})`);
 }
@@ -626,7 +650,7 @@ export function assurerRepriseInbox(): void {
  */
 router.post('/calls', voiceCoreIdempotency, async (req, res) => {
   const { room, caller, trunkNumber, clientId, brain, startedAt, durationSeconds, latency, transcript,
-          twilioCallSid, usage } = req.body || {};
+          twilioCallSid, usage, callerLanguage } = req.body || {};
 
   if (typeof room !== 'string' || !room.trim() || typeof clientId !== 'string' || !clientId.trim()) {
     return res.status(400).json({ error: 'missing_room_or_client' });
@@ -643,6 +667,7 @@ router.post('/calls', voiceCoreIdempotency, async (req, res) => {
       clientId: String(clientId),
       caller, trunkNumber, brain, startedAt, durationSeconds, latency, transcript, twilioCallSid,
       ...(usage !== undefined ? { usage } : {}),
+      ...(callerLanguage !== undefined ? { callerLanguage } : {}),
     } as VoiceCompletionPayload);
     assurerRepriseInbox();
   } catch (error) {
