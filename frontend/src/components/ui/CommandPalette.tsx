@@ -1,21 +1,21 @@
-﻿import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, LayoutDashboard, Users, Phone, TrendingUp, Settings, BarChart3, Bot, Zap, FileText } from '../icons';
+import { Search, X, LayoutDashboard, Users, Phone, Settings, Bot, Zap, FileText, ListChecks, FlaskConical, PhoneForwarded } from '../icons';
 
+/* Les pages qui EXISTENT, avec le nom du menu. La palette envoyait vers
+   « Prospecting », « System », « Monitor », « Logs »…, sept entrées qui
+   n'étaient plus que des redirections vers une autre page, en anglais. */
 const COMMANDS = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard, shortcut: 'G O' },
+  { label: 'Leads (recherche de prospects)', path: '/admin/leads', icon: Zap, shortcut: 'G L' },
+  { label: 'À appeler', path: '/admin/call-list', icon: ListChecks },
+  { label: 'Appels', path: '/admin/calls', icon: Phone, shortcut: 'G A' },
   { label: 'Clients', path: '/admin/clients', icon: Users, shortcut: 'G C' },
-  { label: 'Prospects', path: '/admin/prospects', icon: TrendingUp, shortcut: 'G P' },
-  { label: 'Calls', path: '/admin/calls', icon: Phone, shortcut: 'G A' },
-  { label: 'Leads', path: '/admin/leads', icon: Zap, shortcut: 'G L' },
-  { label: 'Billing', path: '/admin/billing', icon: FileText, shortcut: 'G B' },
-  { label: 'AI Learning', path: '/admin/ai-learning', icon: Bot },
-  { label: 'AI Decisions', path: '/admin/ai-decisions', icon: Bot },
-  { label: 'Prospecting', path: '/admin/prospecting', icon: BarChart3 },
-  { label: 'Settings', path: '/admin/settings', icon: Settings },
-  { label: 'System', path: '/admin/system', icon: Settings },
-  { label: 'Monitor', path: '/admin/monitor', icon: BarChart3 },
-  { label: 'Logs', path: '/admin/logs', icon: FileText },
+  { label: 'Facturation', path: '/admin/billing', icon: FileText },
+  { label: "Banc d'essai", path: '/admin/lab', icon: FlaskConical, shortcut: 'G E' },
+  { label: 'Lignes entrantes', path: '/admin/lignes', icon: PhoneForwarded },
+  { label: 'Agents', path: '/admin/agents', icon: Bot, shortcut: 'G P' },
+  { label: 'Paramètres', path: '/admin/settings', icon: Settings, shortcut: 'G B' },
 ];
 
 export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -56,13 +56,14 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search pages..."
+            placeholder="Aller à une page…"
+            aria-label="Aller à une page"
             className="flex-1 bg-transparent text-[#F8F8FF] text-sm outline-none placeholder:text-[#8B8BA7]"
           />
           <button onClick={onClose} className="text-[#8B8BA7] hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="max-h-72 overflow-y-auto py-2">
-          {filtered.length === 0 && <div className="px-4 py-6 text-center text-sm text-[#8B8BA7]">No results</div>}
+          {filtered.length === 0 && <div className="px-4 py-6 text-center text-sm text-[#8B8BA7]">Aucune page ne correspond</div>}
           {filtered.map((cmd, i) => {
             const Icon = cmd.icon;
             return (
@@ -80,7 +81,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
           })}
         </div>
         <div className="px-4 py-2 border-t border-white/10 flex items-center gap-4 text-xs text-[#8B8BA7]">
-          <span>â†‘â†“ navigate</span><span>â†µ select</span><span>esc close</span>
+          <span>↑↓ choisir</span><span>↵ ouvrir</span><span>échap fermer</span>
         </div>
       </div>
     </div>

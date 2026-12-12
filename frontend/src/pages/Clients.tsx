@@ -114,7 +114,7 @@ function ClientCard({ client, onOpen }: ClientCardProps) {
             {client.businessName || '—'}
           </p>
           {client.contactName && (
-            <p className="text-[12px] text-white/40 truncate mt-0.5">{client.contactName}</p>
+            <p className="text-[12px] text-white/55 truncate mt-0.5">{client.contactName}</p>
           )}
         </div>
         <span
@@ -133,7 +133,7 @@ function ClientCard({ client, onOpen }: ClientCardProps) {
             {planLabel(client.plan)}
           </span>
           {client.city && (
-            <span className="text-[11.5px] text-white/30">{client.city}</span>
+            <span className="text-[11.5px] text-white/55">{client.city}</span>
           )}
         </div>
       )}
@@ -142,7 +142,7 @@ function ClientCard({ client, onOpen }: ClientCardProps) {
       <div className="rounded-lg bg-white/[0.03] border border-white/[0.05] px-3 py-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-3.5 h-3.5 text-primary-400" aria-hidden="true" />
-          <span className="text-[11.5px] text-white/40">MRR</span>
+          <span className="text-[11.5px] text-white/55">MRR</span>
         </div>
         <span className="text-[14px] font-semibold text-white tabular-nums">
           {fee > 0 ? `${fee.toFixed(0)} €` : '—'}
@@ -151,7 +151,7 @@ function ClientCard({ client, onOpen }: ClientCardProps) {
 
       {/* Footer */}
       <div className="flex items-center justify-between">
-        <span className="text-[11px] text-white/25">{fmtDate(client.createdAt)}</span>
+        <span className="text-[11px] text-white/55">{fmtDate(client.createdAt)}</span>
         <button
           aria-label={`Voir le client ${client.businessName}`}
           onClick={() => onOpen(client)}
@@ -237,12 +237,12 @@ export default function Clients() {
   const active = items.filter(c => getClientStatus(c) === 'active').length;
 
   return (
-    <main className="space-y-6 max-w-[1100px]">
+    <div className="space-y-6 max-w-[1100px]">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
         <div>
           <h1 className="text-[22px] font-semibold tracking-tight text-white">Clients</h1>
-          <p className="text-[13px] text-white/40 mt-0.5">
+          <p className="text-[13px] text-white/55 mt-0.5">
             {filtered.length} client{filtered.length !== 1 ? 's' : ''}
             {q ? ` sur ${items.length}` : ''}
           </p>
@@ -261,8 +261,8 @@ export default function Clients() {
           <button
             aria-label="Ajouter un nouveau client"
             onClick={() => { setForm(EMPTY_FORM); setFormError(''); setCreating(true); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-400
-                       text-[12px] text-white font-medium transition-colors
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white text-[#0a0a0a] hover:bg-white/90
+                       text-[12px] font-medium transition-colors
                        focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -275,15 +275,15 @@ export default function Clients() {
       <section aria-label="Statistiques des clients">
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
-            <p className="text-[11px] text-white/35 uppercase tracking-wider">MRR Total</p>
+            <p className="text-[11px] text-white/55 uppercase tracking-wider">MRR Total</p>
             <p className="text-[22px] font-semibold text-white tabular-nums mt-0.5">{mrr.toFixed(0)} €</p>
           </div>
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
-            <p className="text-[11px] text-white/35 uppercase tracking-wider">Clients actifs</p>
+            <p className="text-[11px] text-white/55 uppercase tracking-wider">Clients actifs</p>
             <p className="text-[22px] font-semibold text-white tabular-nums mt-0.5">{active}</p>
           </div>
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 col-span-2 sm:col-span-1">
-            <p className="text-[11px] text-white/35 uppercase tracking-wider">Ticket moyen</p>
+            <p className="text-[11px] text-white/55 uppercase tracking-wider">Ticket moyen</p>
             <p className="text-[22px] font-semibold text-white tabular-nums mt-0.5">
               {items.length ? `${Math.round(mrr / items.length)} €` : '—'}
             </p>
@@ -294,7 +294,7 @@ export default function Clients() {
       {/* Search */}
       <div className="relative max-w-sm">
         <label htmlFor="client-search" className="sr-only">Rechercher un client</label>
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/25 pointer-events-none" aria-hidden="true" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/55 pointer-events-none" aria-hidden="true" />
         <input
           id="client-search"
           type="search"
@@ -316,7 +316,7 @@ export default function Clients() {
           <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] py-20 text-center">
             {q ? (
               <>
-                <p className="text-[14px] text-white/30">Aucun résultat pour &ldquo;{q}&rdquo;</p>
+                <p className="text-[14px] text-white/55">Aucun résultat pour &ldquo;{q}&rdquo;</p>
                 <button
                   onClick={() => setQ('')}
                   className="mt-3 text-[12px] text-primary-400 hover:text-primary-300 transition-colors
@@ -326,7 +326,7 @@ export default function Clients() {
                 </button>
               </>
             ) : (
-              <p className="text-[14px] text-white/30">Aucun client pour le moment</p>
+              <p className="text-[14px] text-white/55">Aucun client pour le moment</p>
             )}
           </div>
         ) : (
@@ -448,7 +448,7 @@ export default function Clients() {
               ['Client depuis', fmtDate(detail.createdAt)],
             ].map(([k, v]) => (
               <div key={k} className="flex items-center justify-between gap-4 border-b border-white/[0.05] pb-2.5">
-                <dt className="text-white/40">{k}</dt>
+                <dt className="text-white/55">{k}</dt>
                 <dd className="text-white text-right truncate">{v || '—'}</dd>
               </div>
             ))}
@@ -457,6 +457,6 @@ export default function Clients() {
       </SlideSheet>
 
       <ToastContainer toasts={toasts} remove={remove} />
-    </main>
+    </div>
   );
 }

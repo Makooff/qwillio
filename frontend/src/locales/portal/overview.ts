@@ -3,6 +3,7 @@ import type { PortalDict } from './index';
 export const overview = {
   'ov.kpi.conversion': { fr: 'Taux de conversion', nl: 'Conversieratio', en: 'Conversion rate' },
   'ov.kpi.calls': { fr: 'Appels traités', nl: 'Behandelde oproepen', en: 'Calls handled' },
+  'ov.kpi.callsToday': { fr: 'Appels aujourd’hui', nl: 'Oproepen vandaag', en: 'Calls today' },
   'ov.kpi.vsYesterday': { fr: 'vs hier', nl: 't.o.v. gisteren', en: 'vs yesterday' },
   'ov.kpi.sentiment': { fr: 'Score sentiment', nl: 'Sentimentscore', en: 'Sentiment score' },
   'ov.kpi.notMeasured': { fr: 'Non mesuré', nl: 'Niet gemeten', en: 'Not measured' },

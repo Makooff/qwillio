@@ -73,7 +73,7 @@ function LangToggleView({
             className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a5fff]/40 rounded-sm ${
               lang === o.lang
                 ? onDark ? 'text-white' : 'text-[#1d1d1f]'
-                : onDark ? 'text-white/70 hover:text-white' : 'text-[#6e6e73] hover:text-[#1d1d1f]'
+                : onDark ? 'text-white/70 hover:text-white' : 'text-[#5f5a54] hover:text-[#1d1d1f]'
             }`}
           >
             {o.label}

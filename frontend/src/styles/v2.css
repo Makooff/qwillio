@@ -28,12 +28,15 @@
   --q2-plate: 224 224 222;
   --q2-ink: 29 29 31;
   --q2-graphite: 68 64 59;
-  /* body et faint sont des couleurs de TEXTE: mesurées à 4,5:1 au moins
-     (WCAG 2.2 AA, texte courant) sur le gris des bandes (#d0d0d0) pour body,
-     sur le canvas pour faint. Les anciennes valeurs (#777169, #a59f97)
-     tombaient à 3,1:1 et 2,6:1, relevé axe du 07/12. `npm run a11y` le rejoue. */
-  --q2-body: 90 85 79;
-  --q2-faint: 111 105 98;
+  /* body et faint assombris le 04/12/2026 (audit axe, WCAG AA) : faint
+     #A59F97 tombait à 2,6:1 sur le canvas et portait pourtant des libellés de
+     12 à 13 px ; body #777169 tombait à 3,4:1 sur la bande grise (#D0D0D0).
+     Body passe à 5,6:1 et faint à 4,9:1 sur la bande, 8,4 et 7,4 sur le
+     canvas. L'ordre graphite > body > faint reste. Deux audits ont tourné en
+     parallèle (12/12, #5A554F / #6F6962) : la fusion garde les valeurs les
+     plus sombres, donc le contraste le plus fort, sur la bande actuelle. */
+  --q2-body: 80 75 69;
+  --q2-faint: 88 83 76;
 
   /* Marque (DA/couleurs.md) */
   --q2-indigo: #7a5fff;
@@ -340,6 +343,12 @@ html {
   .q2-pill:hover {
     transform: translateY(-1px);
   }
+}
+
+/* 40 px au doigt sur téléphone (audit du 04/12/2026) : les pilules « sm »
+   faisaient 36. Seulement sur ce qui se touche, et seulement sous `md`. */
+@media (max-width: 767px) {
+  a.q2-pill, button.q2-pill { min-height: 40px; }
 }
 
 .q2-pill:active {

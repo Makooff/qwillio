@@ -311,7 +311,7 @@ export default function ClientIntegrations() {
         return (
           <section key={section.verb}>
             <div className="flex items-baseline gap-2.5">
-              <Icon className="w-4 h-4 shrink-0 translate-y-0.5 text-[#7349fe]" />
+              <Icon className="w-4 h-4 shrink-0 translate-y-0.5 text-[#8a6fff]" />
               <h2 className="text-[15px] font-semibold text-[#F5F5F7]">{t(section.title)}</h2>
             </div>
             <p className="mt-1.5 mb-5 pl-[26px] text-[13px] leading-relaxed text-[#8B8BA7]">
@@ -356,7 +356,7 @@ export default function ClientIntegrations() {
                         )}
                         <p className="mt-1 text-[13px] leading-relaxed text-[#8B8BA7]">{entry.benefit}</p>
                       </div>
-                      <span className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[11px] font-medium ${b.cls}`}>
+                      <span className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium ${b.cls}`}>
                         <BadgeIcon className="w-3 h-3" />
                         {b.label}
                       </span>
@@ -376,7 +376,7 @@ export default function ClientIntegrations() {
                               setProblem(null);
                             }}
                             disabled={saving && oauth}
-                            className="text-[13px] font-medium text-[#7349fe] hover:text-[#8f6dff] disabled:opacity-40 transition-colors"
+                            className="text-[13px] font-medium text-[#8a6fff] hover:text-[#8f6dff] disabled:opacity-40 transition-colors"
                           >
                             {oauth ? (saving ? t('int.openingGoogle') : t('int.connectName', { name: entry.name })) : t('int.plug')}
                           </button>
@@ -385,7 +385,7 @@ export default function ClientIntegrations() {
                           <button
                             onClick={() => testCalendar(entry)}
                             disabled={testing !== null}
-                            className="text-[13px] font-medium text-[#7349fe] hover:text-[#8f6dff] disabled:opacity-40 transition-colors"
+                            className="text-[13px] font-medium text-[#8a6fff] hover:text-[#8f6dff] disabled:opacity-40 transition-colors"
                           >
                             {testing === entry.id ? t('int.testing') : t('int.test')}
                           </button>

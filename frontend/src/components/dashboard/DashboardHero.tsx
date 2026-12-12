@@ -63,7 +63,7 @@ export function DashboardHero({ status, busy, onToggle }: Props) {
               </span>
               <span className="text-[12px]" style={{ color: pro.textSec }}>
                 quota restant{' '}
-                <span className="font-semibold tabular-nums" style={{ color: barColor }}>
+                <span className="font-semibold tabular-nums" style={{ color: barColor === pro.accent ? pro.accentHi : barColor }}>
                   {Math.max(0, quota - calls)}
                 </span>
               </span>
@@ -83,7 +83,7 @@ export function DashboardHero({ status, busy, onToggle }: Props) {
                 style={{ width: `${pct}%`, background: barColor }}
               />
             </div>
-            <p className="text-[11px] tabular-nums" style={{ color: pro.textTer }}>
+            <p className="text-[12px] tabular-nums" style={{ color: pro.textTer }}>
               {calls} / {quota} appels utilisés ({pct}%)
             </p>
           </div>

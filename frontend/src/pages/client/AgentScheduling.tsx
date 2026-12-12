@@ -69,7 +69,7 @@ export default function AgentScheduling() {
           <SectionHead title="Recommander des créneaux" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Date</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Date</span>
               <input
                 type="date"
                 value={date}
@@ -79,7 +79,7 @@ export default function AgentScheduling() {
               />
             </label>
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Nombre de créneaux</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Nombre de créneaux</span>
               <select
                 value={slotCount}
                 onChange={e => setSlotCount(parseInt(e.target.value))}
@@ -115,7 +115,7 @@ export default function AgentScheduling() {
                   {a.content.slots && (
                     <ul className="space-y-1 mt-1.5">
                       {a.content.slots.slice(0, 5).map((s, idx) => (
-                        <li key={idx} className="text-[11.5px]" style={{ color: pro.textSec }}>
+                        <li key={idx} className="text-[12px]" style={{ color: pro.textSec }}>
                           • {new Date(s.datetime).toLocaleString('fr-FR')} · <span style={{ color: pro.textTer }}>{s.reason}</span>
                         </li>
                       ))}

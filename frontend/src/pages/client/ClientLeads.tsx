@@ -239,8 +239,8 @@ export default function ClientLeads() {
   const SortIcon = ({ k }: { k: SortKey }) => {
     if (sortKey !== k) return <ArrowUpDown size={12} className="text-[#A1A1A8]" aria-hidden="true" />;
     return sortDir === 'asc'
-      ? <ArrowUp size={12} className="text-[#7349fe]" aria-hidden="true" />
-      : <ArrowDown size={12} className="text-[#7349fe]" aria-hidden="true" />;
+      ? <ArrowUp size={12} className="text-[#8a6fff]" aria-hidden="true" />
+      : <ArrowDown size={12} className="text-[#8a6fff]" aria-hidden="true" />;
   };
 
   const statCounts = {
@@ -263,7 +263,7 @@ export default function ClientLeads() {
             <button
               type="button"
               onClick={() => setSearchParams({})}
-              className="inline-flex h-6 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 text-[11.5px] text-white hover:bg-white/[0.1] transition-colors"
+              className="inline-flex h-6 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 text-[12px] text-white hover:bg-white/[0.1] transition-colors"
             >
               <X size={11} aria-hidden="true" /> {t('leads.all')}
             </button>
@@ -457,7 +457,7 @@ export default function ClientLeads() {
                     <div className="flex-1 min-w-0 md:flex md:items-center md:gap-2">
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-[#F5F5F7] truncate">{shownName(r.name)}</p>
-                        <p className="text-[11px] text-[#A1A1A8] truncate">
+                        <p className="text-[12px] text-[#A1A1A8] truncate">
                           {r.phone}
                           {r.email && ` · ${r.email}`}
                           {/* D'où vient la ligne: sans ça, une fiche saisie à la
@@ -467,15 +467,15 @@ export default function ClientLeads() {
                         </p>
                       </div>
                       {r.tags.slice(0, 2).map(t => (
-                        <span key={t} className="hidden lg:inline flex-shrink-0 text-[10px] px-2 py-0.5 rounded-md bg-white/[0.06] text-[#A1A1A8] font-medium">{t}</span>
+                        <span key={t} className="hidden lg:inline flex-shrink-0 text-[12px] px-2 py-0.5 rounded-md bg-white/[0.06] text-[#A1A1A8] font-medium">{t}</span>
                       ))}
                     </div>
-                    <span className={`justify-self-start text-[11px] font-medium px-2 py-0.5 rounded-full ${sc.pill}`}>
+                    <span className={`justify-self-start text-[12px] font-medium px-2 py-0.5 rounded-full ${sc.pill}`}>
                       {stLabel(sc.key)}
                     </span>
                     {r.score != null ? (
                       <div className="hidden sm:flex items-center gap-1">
-                        <Star size={12} className="text-[#7349fe]" aria-hidden="true" />
+                        <Star size={12} className="text-[#8a6fff]" aria-hidden="true" />
                         <span className="text-xs font-medium text-white/90">{r.score}/10</span>
                       </div>
                     ) : <span aria-hidden="true" className="hidden sm:block" />}
@@ -483,11 +483,11 @@ export default function ClientLeads() {
                       {r.lead && <SentimentBadge sentiment={r.lead.sentiment} />}
                     </div>
                     {r.createdAt ? (
-                      <span className="text-[10px] text-[#A1A1A8] hidden md:inline">{formatDateTime(r.createdAt, locale)}</span>
+                      <span className="text-[12px] text-[#A1A1A8] hidden md:inline">{formatDateTime(r.createdAt, locale)}</span>
                     ) : <span aria-hidden="true" className="hidden md:block" />}
                     {isMobile
                       ? <PhoneActions compact number={r.phone} />
-                      : <ChevronRight size={14} className="text-white/20 group-hover:text-[#7349fe] transition-colors" />}
+                      : <ChevronRight size={14} className="text-white/55 group-hover:text-[#8a6fff] transition-colors" />}
                   </div>
                 </motion.div>
               );
@@ -521,11 +521,11 @@ export default function ClientLeads() {
                       }}
                     >
                       <p className="text-sm font-semibold text-[#F5F5F7] truncate mb-1">{shownName(r.name)}</p>
-                      <p className="text-[11px] text-[#A1A1A8] mb-2 truncate">{r.phone}</p>
+                      <p className="text-[12px] text-[#A1A1A8] mb-2 truncate">{r.phone}</p>
                       <div className="flex items-center justify-between">
-                        {r.lead ? <SentimentBadge sentiment={r.lead.sentiment} /> : <span className="text-[10px] text-[#A1A1A8]">{t('leads.record')}</span>}
+                        {r.lead ? <SentimentBadge sentiment={r.lead.sentiment} /> : <span className="text-[12px] text-[#A1A1A8]">{t('leads.record')}</span>}
                         {r.score != null && (
-                          <span className="text-[10px] font-medium text-white/90">{r.score}/10</span>
+                          <span className="text-[12px] font-medium text-white/90">{r.score}/10</span>
                         )}
                       </div>
                     </motion.div>
@@ -550,7 +550,7 @@ export default function ClientLeads() {
             <div className="p-6 space-y-5">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-amber-400/10 flex items-center justify-center">
-                    <Users size={22} className="text-white/45" />
+                    <Users size={22} className="text-white/55" />
                   </div>
                   <div>
                     <p className="text-base font-semibold text-[#F5F5F7]">{selectedLead.callerName || selectedLead.nameCollected || t('common.unknown')}</p>

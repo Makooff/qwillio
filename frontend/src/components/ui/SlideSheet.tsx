@@ -1,4 +1,6 @@
 import { ReactNode, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { overlayHost } from './overlay-host';
 import { X } from '../icons';
 import { motion, AnimatePresence } from 'framer-motion';
 import { t } from '../../styles/admin-theme';
@@ -25,17 +27,18 @@ export default function SlideSheet({ open, onClose, title, subtitle, children, w
     };
   }, [open, onClose]);
 
-  return (
+  /* Au-dessus de la barre du bas : voir `overlay-host.ts`. */
+  return createPortal(
     <AnimatePresence>
       {open && (
         <>
           <motion.div
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.div
-            className={`fixed right-0 top-0 bottom-0 z-50 ${width} max-w-full flex flex-col shadow-2xl backdrop-blur-xl`}
+            className={`fixed right-0 top-0 bottom-0 z-[70] ${width} max-w-full flex flex-col shadow-2xl backdrop-blur-xl`}
             style={{ background: t.panelSolid, borderLeft: `1px solid ${t.border}` }}
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', stiffness: 300, damping: 30 }}
@@ -56,6 +59,7 @@ export default function SlideSheet({ open, onClose, title, subtitle, children, w
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    overlayHost(),
   );
 }

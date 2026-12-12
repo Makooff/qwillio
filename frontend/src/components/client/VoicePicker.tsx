@@ -156,7 +156,7 @@ export default function VoicePicker({
     );
   }
 
-  if (error) return <p role="status" className="mt-3 text-[11px] text-[#f0a0a0]">{error}</p>;
+  if (error) return <p role="status" className="mt-3 text-[12px] text-[#f0a0a0]">{error}</p>;
 
   const GROUP_LABEL: Record<VoiceGroup, string> = isFr
     ? { cloned: 'Vos voix clonées', female: 'Voix féminines', male: 'Voix masculines', other: 'Autres voix' }
@@ -199,7 +199,7 @@ export default function VoicePicker({
 
   return (
     <div className="mt-3">
-      <p className="text-[11px] font-medium text-[#9A9AA5] mb-2">
+      <p className="text-[12px] font-medium text-[#9A9AA5] mb-2">
         Voix du personnage
       </p>
       {notice && (
@@ -208,14 +208,14 @@ export default function VoicePicker({
           // Scrolled to on purpose: the list is long enough that the banner sat
           // off-screen, so a failed preview looked like a dead button.
           ref={el => el?.scrollIntoView({ block: 'nearest' })}
-          className="mb-2 rounded-lg px-3 py-2 text-[11px] leading-snug"
+          className="mb-2 rounded-lg px-3 py-2 text-[12px] leading-snug"
           style={{ background: 'rgba(221,147,252,0.10)', border: '1px solid rgba(221,147,252,0.30)', color: '#e7bafd' }}
         >
           {notice}
         </p>
       )}
       {removeError && (
-        <p role="status" className="mb-2 text-[11px] text-[#f0a0a0]">{removeError}</p>
+        <p role="status" className="mb-2 text-[12px] text-[#f0a0a0]">{removeError}</p>
       )}
       <div className="rounded-xl border border-[rgba(255,255,255,0.08)] divide-y divide-[rgba(255,255,255,0.06)]">
         {rows.map(r => {
@@ -224,7 +224,7 @@ export default function VoicePicker({
           return (
             <div key={r.key}>
               {r.header && (
-                <p className="px-3 pt-2.5 pb-1 text-[11px] font-medium text-[#6D6D7A]">
+                <p className="px-3 pt-2.5 pb-1 text-[12px] font-medium text-[#6D6D7A]">
                   {r.header}
                 </p>
               )}
@@ -249,7 +249,7 @@ export default function VoicePicker({
                   <span className="block text-[13px] font-semibold truncate" style={{ color: sel ? '#7349fe' : '#F2F2F2' }}>
                     {r.label}
                   </span>
-                  <span className="block text-[11px] truncate" style={{ color: sel ? 'rgba(122,95,255,0.85)' : '#8B8BA7' }}>
+                  <span className="block text-[12px] truncate" style={{ color: sel ? 'rgba(122,95,255,0.85)' : '#8B8BA7' }}>
                     {r.sub}
                   </span>
                 </span>
@@ -273,7 +273,7 @@ export default function VoicePicker({
                     onBlur={() => setConfirming(c => (c === r.key ? null : c))}
                     disabled={removing === r.key}
                     autoFocus
-                    className="flex-shrink-0 h-8 px-2.5 rounded-full text-[11px] font-semibold transition-colors"
+                    className="flex-shrink-0 h-8 px-2.5 rounded-full text-[12px] font-semibold transition-colors"
                     style={{ background: 'rgba(240,160,160,0.16)', color: '#f0a0a0' }}
                   >
                     {removing === r.key
@@ -302,7 +302,7 @@ export default function VoicePicker({
         so a working preview and a muted phone look identical. Saying it once,
         here, costs a line and answers the question before it is asked.
       */}
-      <p className="mt-2 text-[10px] leading-snug text-[#6D6D7A]">
+      <p className="mt-2 text-[12px] leading-snug text-[#6D6D7A]">
         Pas de son ? Sur iPhone, l'interrupteur silence coupe l'audio du navigateur, et le volume média se règle pendant la lecture.
         {debug && <span className="block mt-0.5 font-mono">{debug}</span>}
       </p>

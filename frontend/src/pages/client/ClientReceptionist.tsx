@@ -48,7 +48,7 @@ const OTHER_INTEGRATIONS = ['outlook-calendar', 'hubspot'];
 
 const inputCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder:text-white/35 focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 const selectCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder-[#6B6B75] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 
 interface KbItem { id: string; category: string; name: string; price: string; }
 interface FaqEntry { q: string; a: string; }
@@ -118,8 +118,8 @@ function Section({ title, hint, icon, children, id, openId, setOpenId, right, ch
 function Row({ l, v, c }: { l: string; v: string; c?: string }) {
   return (
     <div className="flex justify-between py-2 border-b border-white/[0.03] last:border-0">
-      <span className="text-[11px] text-[#8B8BA7]">{l}</span>
-      <span className="text-[11px] font-semibold" style={{ color: c ?? '#F8F8FF' }}>{v}</span>
+      <span className="text-[12px] text-[#8B8BA7]">{l}</span>
+      <span className="text-[12px] font-semibold" style={{ color: c ?? '#F8F8FF' }}>{v}</span>
     </div>
   );
 }
@@ -185,12 +185,12 @@ function WebhookIntegration({
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium text-[#F8F8FF]">{name}</p>
-          <p className="text-[11px] text-[#8B8BA7] leading-snug">{desc}</p>
+          <p className="text-[12px] text-[#8B8BA7] leading-snug">{desc}</p>
         </div>
         {existing ? (
           <button
             type="button" onClick={disconnect} disabled={busy}
-            className="flex-shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-medium text-[#8B8BA7] transition-colors hover:bg-white/[0.06] hover:text-[#F8F8FF] disabled:opacity-40"
+            className="flex-shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-medium text-[#8B8BA7] transition-colors hover:bg-white/[0.06] hover:text-[#F8F8FF] disabled:opacity-40"
           >
             {t('rc.disconnect')}
           </button>
@@ -198,7 +198,7 @@ function WebhookIntegration({
           <button
             type="button" onClick={() => setOpen(o => !o)}
             aria-pressed={open}
-            className="flex-shrink-0 rounded-full border border-[#7a5fff]/50 px-3 py-1.5 text-[11px] font-semibold text-[#b9a8ff] transition-colors hover:bg-white/[0.06]"
+            className="flex-shrink-0 rounded-full border border-[#7a5fff]/50 px-3 py-1.5 text-[12px] font-semibold text-[#b9a8ff] transition-colors hover:bg-white/[0.06]"
           >
             {open ? t('common.cancel') : t('rc.connect')}
           </button>
@@ -209,7 +209,7 @@ function WebhookIntegration({
       {existing && (
         /* La dernière synchro, parce qu'une intégration « connectée » qui
            n'a rien envoyé depuis trois jours n'est pas connectée. */
-        <p className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400">
+        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-emerald-400">
           <CheckCircle2 size={12} aria-hidden="true" />
           {t('rc.connected')}
           <span className="text-[#8B8BA7]">
@@ -226,11 +226,11 @@ function WebhookIntegration({
             type="password" value={url} onChange={e => setUrl(e.target.value)}
             placeholder="https://…" autoComplete="off" className={compactInputCls + ' w-full'}
           />
-          <p className="text-[11px] leading-snug text-[#8B8BA7]">{help}</p>
-          {err && <p className="text-[11px] text-red-400">{err}</p>}
+          <p className="text-[12px] leading-snug text-[#8B8BA7]">{help}</p>
+          {err && <p className="text-[12px] text-red-400">{err}</p>}
           <button
             type="button" onClick={connect} disabled={busy || !url.trim()}
-            className="rounded-lg px-3 py-1.5 text-[11px] font-semibold disabled:opacity-40"
+            className="rounded-lg px-3 py-1.5 text-[12px] font-semibold disabled:opacity-40"
             style={{ background: '#7A5FFF', color: '#fff' }}
           >
             {busy ? t('rc.connecting') : t('rc.save')}
@@ -639,6 +639,10 @@ export default function ClientReceptionist() {
           <span>{saveError}</span>
         </div>
       )}
+      {/* Le titre visible vit dans le chat (identité de la réceptionniste) ;
+          celui-ci donne à la page son titre de niveau 1 pour les lecteurs
+          d'écran et la navigation par titres, sans rien changer à l'écran. */}
+      <h1 className="sr-only">{t('nav.receptionist')}</h1>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
       {/* LE CHAT À GAUCHE, les réglages à droite (demande utilisateur: c'était
           l'inverse). Il est aussi COLLANT: à pleine hauteur, il resterait
@@ -659,15 +663,15 @@ export default function ClientReceptionist() {
            numéro, le mot suffit. */
         numberBadge={
           fwdVerified && transferNumber ? (
-            <span className="flex items-center gap-1 text-[11px] text-emerald-400 flex-shrink-0">
+            <span className="flex items-center gap-1 text-[12px] text-emerald-400 flex-shrink-0">
               <CheckCircle2 size={12} aria-hidden="true" /> {t('rc.transfer')}
             </span>
           ) : fwdStatus === 'pending' ? (
-            <span className="flex items-center gap-1 text-[11px] text-amber-400 flex-shrink-0">
+            <span className="flex items-center gap-1 text-[12px] text-amber-400 flex-shrink-0">
               <Clock size={12} aria-hidden="true" /> {t('rc.transfer')}
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-[11px] text-[#6B6B75] flex-shrink-0">
+            <span className="flex items-center gap-1 text-[12px] text-[#8E8E99] flex-shrink-0">
               <XCircle size={12} aria-hidden="true" /> {t('rc.transfer')}
             </span>
           )
@@ -817,16 +821,16 @@ export default function ClientReceptionist() {
         {/* —— Services / Menu / Tarifs —— */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
+            <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5]">
               <Tag size={12} /> {t('rc.kb.items')}
             </label>
-            <span className="text-[11px] text-[#6B6B75]">{items.length === 1 ? t('rc.kb.itemsOne') : t('rc.kb.itemsMany', { n: items.length })}</span>
+            <span className="text-[12px] text-[#8E8E99]">{items.length === 1 ? t('rc.kb.itemsOne') : t('rc.kb.itemsMany', { n: items.length })}</span>
           </div>
 
           <div className="space-y-2">
             {items.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">{t('rc.kb.noItems')}</p>
+                <p className="text-[12px] text-[#8E8E99]">{t('rc.kb.noItems')}</p>
               </div>
             )}
             {items.map(it => (
@@ -853,7 +857,7 @@ export default function ClientReceptionist() {
                 <button
                   type="button"
                   onClick={() => setItems(arr => arr.filter(x => x.id !== it.id))}
-                  className="col-span-1 h-9 rounded-lg flex items-center justify-center hover:bg-red-500/[0.08] hover:text-red-400 transition-colors text-[#6B6B75]"
+                  className="col-span-1 h-9 rounded-lg flex items-center justify-center hover:bg-red-500/[0.08] hover:text-red-400 transition-colors text-[#8E8E99]"
                   title={t('rc.kb.delete')}
                 >
                   <X size={14} />
@@ -873,7 +877,7 @@ export default function ClientReceptionist() {
 
         {/* —— Horaires hebdomadaires —— */}
         <div className="mb-6">
-          <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5] mb-3">
+          <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5] mb-3">
             <Clock3 size={12} /> {t('rc.kb.hours')}
           </label>
           <div className="rounded-xl border border-white/[0.06] overflow-hidden divide-y divide-white/[0.04]">
@@ -885,7 +889,7 @@ export default function ClientReceptionist() {
                   <button
                     type="button"
                     onClick={() => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
-                    className="col-span-3 h-8 px-3 rounded-lg text-[11.5px] font-medium transition-colors"
+                    className="col-span-3 h-8 px-3 rounded-lg text-[12px] font-medium transition-colors"
                     style={{
                       background: h.open ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.08)',
                       color:      h.open ? '#22C55E' : '#EF4444',
@@ -922,10 +926,10 @@ export default function ClientReceptionist() {
             niches, et ne peut donc pas diverger de celle du backend. */}
         {presets?.fields?.length ? (
           <div className="mb-6">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5] mb-1">
+            <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5] mb-1">
               <BookOpen size={12} /> {t('rc.kb.details', { what: businessType ? (lang === 'fr' ? `« ${BUSINESS_TYPES.includes(businessType) ? t(`rc.biz.${businessType}` as PortalKey) : businessType} »` : BUSINESS_TYPES.includes(businessType) ? t(`rc.biz.${businessType}` as PortalKey) : businessType) : t('rc.kb.trade') })}
             </label>
-            <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
+            <p className="text-[12px] text-[#8E8E99] mb-3 leading-relaxed">
               {t('rc.kb.detailsHint')}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -957,19 +961,19 @@ export default function ClientReceptionist() {
         {/* —— FAQ —— */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
+            <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5]">
               <HelpCircle size={12} /> FAQ
             </label>
-            <span className="text-[11px] text-[#6B6B75]">{faqEntries.length === 1 ? t('rc.kb.questionsOne') : t('rc.kb.questionsMany', { n: faqEntries.length })}</span>
+            <span className="text-[12px] text-[#8E8E99]">{faqEntries.length === 1 ? t('rc.kb.questionsOne') : t('rc.kb.questionsMany', { n: faqEntries.length })}</span>
           </div>
-          <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
+          <p className="text-[12px] text-[#8E8E99] mb-3 leading-relaxed">
             {t('rc.kb.faqHint')}
           </p>
 
           <div className="space-y-2">
             {faqEntries.length === 0 && (
               <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">{t('rc.kb.noFaq')}</p>
+                <p className="text-[12px] text-[#8E8E99]">{t('rc.kb.noFaq')}</p>
               </div>
             )}
             {faqEntries.map((entry, i) => (
@@ -986,7 +990,7 @@ export default function ClientReceptionist() {
                     type="button"
                     onClick={() => setFaqEntries(list => list.filter((_, j) => j !== i))}
                     aria-label={t('rc.kb.deleteQ', { q: entry.q || t('rc.kb.untitled') })}
-                    className="mt-1.5 flex-shrink-0 text-[#6B6B75] hover:text-[#EF4444] transition-colors"
+                    className="mt-1.5 flex-shrink-0 text-[#8E8E99] hover:text-[#EF4444] transition-colors"
                   >
                     <X size={14} />
                   </button>
@@ -1015,14 +1019,14 @@ export default function ClientReceptionist() {
               rectifier demande moins que partir d'un champ vide. */}
           {suggestedFaq.length > 0 && (
             <div className="mt-4">
-              <p className="text-[11px] text-[#6B6B75] mb-2">{t('rc.kb.suggestions')}</p>
+              <p className="text-[12px] text-[#8E8E99] mb-2">{t('rc.kb.suggestions')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {suggestedFaq.map(s => (
                   <button
                     key={s.q}
                     type="button"
                     onClick={() => setFaqEntries(list => [...list, { q: s.q, a: s.a }])}
-                    className="flex items-center gap-1 px-2.5 py-1.5 text-[11.5px] rounded-lg text-[#9A9AA5] bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.07] hover:text-[#F8F8FF] transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1.5 text-[12px] rounded-lg text-[#9A9AA5] bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.07] hover:text-[#F8F8FF] transition-colors"
                   >
                     <Plus size={11} /> {s.q}
                   </button>
@@ -1056,8 +1060,8 @@ export default function ClientReceptionist() {
                 Pas d'animation au changement: du texte d'aide qui fond se lit
                 plus mal, et ce changement n'a ni continuité spatiale ni
                 rétroaction à porter. */}
-            <p className="text-[10px] text-[#8B8BA7] mt-1">{advice.effect}</p>
-            <p className="text-[10px] text-[#8B8BA7]/80 mt-1">{advice.constraint}</p>
+            <p className="text-[12px] text-[#8B8BA7] mt-1">{advice.effect}</p>
+            <p className="text-[12px] text-[#8B8BA7]/80 mt-1">{advice.constraint}</p>
           </div>
           <div>
             <label className="text-xs text-[#8B8BA7] mb-1.5 block">{t('rc.tr.type')}</label>
@@ -1068,7 +1072,7 @@ export default function ClientReceptionist() {
               <option value="no_answer">{t('rc.tr.noAnswer')}</option>
               <option value="scheduled">{t('rc.tr.scheduled')}</option>
             </select>
-            <p className="text-[10px] text-[#8B8BA7] mt-1">{t('rc.tr.typeHint')}</p>
+            <p className="text-[12px] text-[#8B8BA7] mt-1">{t('rc.tr.typeHint')}</p>
           </div>
         </div>
 
@@ -1098,7 +1102,7 @@ export default function ClientReceptionist() {
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-[#8B8BA7] mt-2">
+          <p className="text-[12px] text-[#8B8BA7] mt-2">
             {transferMode === 'always' && t('rc.tr.alwaysNote')}
             {transferMode === 'hours' && t('rc.tr.hoursNote')}
             {transferMode === 'never' && t('rc.tr.neverNote')}
@@ -1112,7 +1116,7 @@ export default function ClientReceptionist() {
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs text-[#F5F5F7] font-medium">{t('rc.hf.title')}</p>
-              <p className="text-[10px] text-[#8B8BA7] mt-1 leading-relaxed">
+              <p className="text-[12px] text-[#8B8BA7] mt-1 leading-relaxed">
                 {t('rc.hf.desc')}
               </p>
             </div>
@@ -1179,15 +1183,15 @@ export default function ClientReceptionist() {
               {/* Ce qui empêche la plage de s'appliquer, dit avant le premier appel
                   plutôt que découvert quand le téléphone ne sonne pas. */}
               {humanFirst.days.length === 0 || humanFirst.from === humanFirst.to || !humanFirst.from || !humanFirst.to ? (
-                <p className="text-[11px] text-amber-300/90 leading-relaxed">
+                <p className="text-[12px] text-amber-300/90 leading-relaxed">
                   {t('rc.hf.incomplete')}
                 </p>
               ) : !transferNumber.trim() ? (
-                <p className="text-[11px] text-amber-300/90 leading-relaxed">
+                <p className="text-[12px] text-amber-300/90 leading-relaxed">
                   {t('rc.hf.noNumber')}
                 </p>
               ) : (
-                <p className="text-[10px] text-[#8B8BA7] leading-relaxed">
+                <p className="text-[12px] text-[#8B8BA7] leading-relaxed">
                   {t('rc.hf.note')}
                 </p>
               )}
@@ -1220,19 +1224,19 @@ export default function ClientReceptionist() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-[#F8F8FF]">Google Calendar</p>
-                <p className="text-[11px] text-[#8B8BA7] leading-snug">
+                <p className="text-[12px] text-[#8B8BA7] leading-snug">
                   {t('rc.gcal.desc')}
                 </p>
               </div>
               {gcal?.connected ? (
                 <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1 text-[11px] font-medium text-[#22C55E]">
+                  <span className="flex items-center gap-1 text-[12px] font-medium text-[#22C55E]">
                     <CheckCircle2 size={13} /> {t('rc.connected')}
                   </span>
                   <button
                     onClick={disconnectGcal}
                     disabled={gcalBusy}
-                    className="px-3 py-1.5 text-[11px] font-medium rounded-lg text-white/60 bg-white/[0.06] hover:bg-white/[0.10] transition-colors disabled:opacity-50"
+                    className="px-3 py-1.5 text-[12px] font-medium rounded-lg text-white/60 bg-white/[0.06] hover:bg-white/[0.10] transition-colors disabled:opacity-50"
                   >
                     {t('rc.disconnect')}
                   </button>
@@ -1249,7 +1253,7 @@ export default function ClientReceptionist() {
             </div>
 
             {gcal?.revoked && (
-              <p className="mt-2 text-[11px] text-[#F59E0B]">
+              <p className="mt-2 text-[12px] text-[#F59E0B]">
                 {t('rc.gcal.revoked')}
               </p>
             )}
@@ -1262,7 +1266,7 @@ export default function ClientReceptionist() {
                 permet de la coller telle quelle dans la console Google au lieu
                 de deviner ce que le serveur a en mémoire. */}
             {!gcal?.connected && gcalRedirectUri && (
-              <p className="mt-2 text-[10.5px] leading-snug text-[#6B6B75] break-all">
+              <p className="mt-2 text-[12px] leading-snug text-[#8E8E99] break-all">
                 {t('rc.gcal.redirect')}{' '}
                 <span className="font-mono text-[#8B8BA7]">{gcalRedirectUri}</span>
                 <br />
@@ -1273,11 +1277,11 @@ export default function ClientReceptionist() {
             {/* Read proof: next events from the connected calendar */}
             {gcal?.connected && (gcal.upcoming?.length ?? 0) > 0 && (
               <div className="mt-3 pt-3 border-t border-white/[0.04] space-y-1.5">
-                <p className="text-[11px] text-[#8B8BA7]">{t('rc.gcal.upcoming')}</p>
+                <p className="text-[12px] text-[#8B8BA7]">{t('rc.gcal.upcoming')}</p>
                 {gcal.upcoming!.map(ev => (
                   <div key={ev.id} className="flex items-center justify-between gap-3 text-[12px]">
                     <span className="truncate text-white/80">{ev.summary}</span>
-                    <span className="flex-shrink-0 tabular-nums text-white/40">
+                    <span className="flex-shrink-0 tabular-nums text-white/55">
                       {ev.start ? new Date(ev.start).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : t('rc.gcal.noDate')}
                     </span>
                   </div>
@@ -1323,9 +1327,9 @@ export default function ClientReceptionist() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-[#F8F8FF]">{entry.name}</p>
-                    <p className="text-[11px] text-[#8B8BA7] leading-snug">{entry.benefit}</p>
+                    <p className="text-[12px] text-[#8B8BA7] leading-snug">{entry.benefit}</p>
                   </div>
-                  <span className={`flex-shrink-0 rounded-full px-2.5 py-1 text-[10px] font-medium ${b.cls}`}>
+                  <span className={`flex-shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium ${b.cls}`}>
                     {b.label}
                   </span>
                 </div>

@@ -202,4 +202,16 @@ export const CITIES_COORDINATES: Record<string, { lat: number; lng: number; coun
   'Genappe':       { lat: 50.6103,  lng: 4.4517,    country: 'BE', timezone: 'Europe/Brussels'     },
   'La Hulpe':      { lat: 50.7297,  lng: 4.4867,    country: 'BE', timezone: 'Europe/Brussels'     },
   'Jodoigne':      { lat: 50.7233,  lng: 4.8683,    country: 'BE', timezone: 'Europe/Brussels'     },
+  // ── Communes bruxelloises ─────────────────────────────────
+  // Une séance d'appels se prépare commune par commune: « Bruxelles » seul
+  // ramène les fiches du centre et noie Ixelles ou Uccle dans la moyenne.
+  'Ixelles':       { lat: 50.8333,  lng: 4.3667,    country: 'BE', timezone: 'Europe/Brussels'     },
+  'Uccle':         { lat: 50.8000,  lng: 4.3333,    country: 'BE', timezone: 'Europe/Brussels'     },
+  'Etterbeek':     { lat: 50.8361,  lng: 4.3861,    country: 'BE', timezone: 'Europe/Brussels'     },
+  'Woluwe-Saint-Lambert': { lat: 50.8466, lng: 4.4296, country: 'BE', timezone: 'Europe/Brussels' },
+  'Woluwe-Saint-Pierre':  { lat: 50.8296, lng: 4.4314, country: 'BE', timezone: 'Europe/Brussels' },
+  'Schaerbeek':    { lat: 50.8676,  lng: 4.3737,    country: 'BE', timezone: 'Europe/Brussels'     },
+  'Anderlecht':    { lat: 50.8333,  lng: 4.3000,    country: 'BE', timezone: 'Europe/Brussels'     },
+  'Auderghem':     { lat: 50.8156,  lng: 4.4331,    country: 'BE', timezone: 'Europe/Brussels'     },
+  'Forest':        { lat: 50.8103,  lng: 4.3236,    country: 'BE', timezone: 'Europe/Brussels'     },
 };

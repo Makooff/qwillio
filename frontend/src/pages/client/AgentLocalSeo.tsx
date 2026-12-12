@@ -116,7 +116,7 @@ export default function AgentLocalSeo() {
                     <Pill color={a.status === 'completed' ? 'ok' : 'info'}>{a.status}</Pill>
                   </div>
                   {a.content.recommendations && a.content.recommendations.length > 0 && (
-                    <ul className="text-[11px] mt-1 space-y-0.5" style={{ color: pro.textSec }}>
+                    <ul className="text-[12px] mt-1 space-y-0.5" style={{ color: pro.textSec }}>
                       {a.content.recommendations.slice(0, 3).map((rec, idx) => <li key={idx}>• {rec}</li>)}
                     </ul>
                   )}

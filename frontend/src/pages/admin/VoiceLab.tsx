@@ -54,7 +54,7 @@ function Field({ title, children, help }: { title: string; children: React.React
     <div className="mb-4">
       <div style={label} className="mb-1.5 font-semibold">{title}</div>
       {children}
-      {help && <p className="mt-1 text-[11px] leading-snug" style={{ color: pro.textTer }}>{help}</p>}
+      {help && <p className="mt-1 text-[12px] leading-snug" style={{ color: pro.textTer }}>{help}</p>}
     </div>
   );
 }
@@ -303,7 +303,7 @@ export default function VoiceLab() {
                     value={tuning[k.key] ?? k.min}
                     onChange={e => setTuning(t => ({ ...t, [k.key]: Number(e.target.value) }))}
                     className="w-full" style={{ accentColor: pro.accent }} />
-                  <p className="mt-0.5 text-[11px] leading-snug" style={{ color: pro.textTer }}>{k.help}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug" style={{ color: pro.textTer }}>{k.help}</p>
                 </div>
               ))}
             </div>
@@ -316,7 +316,7 @@ export default function VoiceLab() {
             {sessionId ? 'session ouverte' : 'en attente'}
           </Pill>} />
           <div className="p-4 pt-0">
-            <p className="text-[11.5px] leading-relaxed mb-3" style={{ color: pro.textTer }}>
+            <p className="text-[12px] leading-relaxed mb-3" style={{ color: pro.textTer }}>
               Ce que l'agent fait, et ce que ça aurait déclenché sur un vrai appel.
               Les lectures s'exécutent pour de bon, les écritures et les envois sont décrits sans avoir lieu.
             </p>
@@ -336,13 +336,13 @@ export default function VoiceLab() {
                     <Pill color={e.mode === 'simulated' ? 'warn' : 'info'}>
                       {e.mode === 'simulated' ? 'simulé' : 'réel'}
                     </Pill>
-                    <span className="ml-auto text-[10.5px] tabular-nums" style={{ color: pro.textTer }}>
+                    <span className="ml-auto text-[12px] tabular-nums" style={{ color: pro.textTer }}>
                       {new Date(e.at).toLocaleTimeString('fr-FR')}
                     </span>
                   </div>
-                  <p className="text-[11.5px] leading-snug" style={{ color: pro.textSec }}>{e.wouldHave}</p>
+                  <p className="text-[12px] leading-snug" style={{ color: pro.textSec }}>{e.wouldHave}</p>
                   {e.args && Object.keys(e.args).length > 0 && (
-                    <pre className="mt-1.5 text-[10.5px] overflow-x-auto" style={{ color: pro.textTer }}>
+                    <pre className="mt-1.5 text-[12px] overflow-x-auto" style={{ color: pro.textTer }}>
                       {JSON.stringify(e.args)}
                     </pre>
                   )}

@@ -123,7 +123,7 @@ export default function PageHeader({
               aria-label={t('ui.advancedFilters')}
               className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-xl border transition-colors ${
                 filters.open || count > 0
-                  ? 'bg-[#7349fe]/10 border-[#7349fe]/30 text-[#7349fe]'
+                  ? 'bg-[#7349fe]/10 border-[#7349fe]/30 text-[#8a6fff]'
                   : 'bg-white/[0.03] border-white/[0.07] text-[#A1A1A8] hover:text-[#F5F5F7]'
               }`}
             >
@@ -131,7 +131,7 @@ export default function PageHeader({
               {t('ui.filters')}
               {count > 0 && (
                 <span
-                  className="w-5 h-5 rounded-full bg-[#7349fe] text-white text-[10px] flex items-center justify-center font-semibold"
+                  className="w-5 h-5 rounded-full bg-[#7349fe] text-white text-[12px] flex items-center justify-center font-semibold"
                   aria-label={t('ui.activeFilters', { n: count })}
                 >
                   {count}

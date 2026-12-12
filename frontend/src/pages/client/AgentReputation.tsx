@@ -78,7 +78,7 @@ export default function AgentReputation() {
           <SectionHead title="Générer une réponse" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Plateforme</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Plateforme</span>
               <select
                 value={platform}
                 onChange={e => setPlatform(e.target.value)}
@@ -92,7 +92,7 @@ export default function AgentReputation() {
               </select>
             </label>
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Note (étoiles)</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Note (étoiles)</span>
               <select
                 value={rating}
                 onChange={e => setRating(parseInt(e.target.value))}
@@ -103,7 +103,7 @@ export default function AgentReputation() {
               </select>
             </label>
             <label className="block md:col-span-3">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Texte de l'avis</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Texte de l'avis</span>
               <textarea
                 rows={3}
                 value={reviewText}
@@ -138,10 +138,10 @@ export default function AgentReputation() {
                     <Pill color={r.content.shouldEscalate ? 'warn' : 'info'}>{r.status}</Pill>
                   </div>
                   {r.content.reviewText && (
-                    <p className="text-[11px]" style={{ color: pro.textSec }}>« {String(r.content.reviewText).slice(0, 180)} »</p>
+                    <p className="text-[12px]" style={{ color: pro.textSec }}>« {String(r.content.reviewText).slice(0, 180)} »</p>
                   )}
                   {r.content.reply && (
-                    <p className="text-[11.5px] mt-1" style={{ color: pro.text }}>↳ {String(r.content.reply).slice(0, 240)}</p>
+                    <p className="text-[12px] mt-1" style={{ color: pro.text }}>↳ {String(r.content.reply).slice(0, 240)}</p>
                   )}
                 </li>
               ))}

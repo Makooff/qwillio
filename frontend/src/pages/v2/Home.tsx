@@ -423,7 +423,7 @@ export default function Home() {
 [['/plombier', 'vakmensen'], ['/kine', 'zorgverleners'], ['/fiduciaire', 'boekhouders en kantoren'], ['/restaurant', 'winkels en restaurants']],
 )
                 ).map(([to, label]) => (
-                  <Link key={to} to={to} className="rounded-full border border-white/[0.22] px-3 py-1 text-white/[0.88] transition-colors duration-200 hover:border-white/[0.5] hover:text-white">
+                  <Link key={to} to={to} className="rounded-full border border-white/[0.22] px-3 py-2.5 sm:py-1 text-white/[0.88] transition-colors duration-200 hover:border-white/[0.5] hover:text-white">
                     {label}
                   </Link>
                 ))}
@@ -597,7 +597,7 @@ export default function Home() {
               </p>
               <Link
                 to="/receptionist"
-                className="inline-flex items-center gap-1.5 mt-7 text-sm font-semibold text-[color:var(--q2-indigo-ink)] underline decoration-q2-indigo/30 decoration-2 underline-offset-8 hover:decoration-q2-indigo transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 mt-[18px] py-2.5 -mb-2.5 text-sm font-semibold text-[color:var(--q2-indigo-ink)] underline decoration-q2-indigo/30 decoration-2 underline-offset-8 hover:decoration-q2-indigo transition-colors duration-150"
               >
                 {tr('Comment elle tient un appel', 'How she holds a call', 'Hoe ze een gesprek voert')}
                 <ArrowRight size={14} aria-hidden="true" />
@@ -641,11 +641,14 @@ export default function Home() {
                 className={`flex flex-col gap-5 ${col === 1 ? 'sm:mt-12' : ''}`}
               >
                 {naturally.filter((_, i) => i % 2 === col).map((feat, j) => (
+                  /* `as="li"` : le `<li>` est l'enfant DIRECT de la liste.
+                     Enveloppé dans le `<div>` de RevealV2, il ne l'était pas,
+                     et la liste était invalide pour les lecteurs d'écran. */
                   <RevealV2
                     key={feat.title}
                     as="li"
                     index={j * 2 + col}
-                    className={`list-none ${feat.edge}`}
+                    className={`list-none ${feat.edge ?? ''}`}
                   >
                       <article
                         className={`rounded-3xl flex flex-col ${feat.pad} ${feat.ring}`}

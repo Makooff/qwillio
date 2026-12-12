@@ -171,9 +171,9 @@ const SECTORS: Record<string, Sector> = {
         bodyEn: 'File type, amount, urgency, context delivered by email before the meeting.',
       },
       {
-        titleFr: 'Filtrage smart',
-        titleEn: 'Smart filtering',
-        bodyFr: "Route commerciaux, spam, prospects, dossiers urgents vers les bonnes personnes.",
+        titleFr: 'Tri des appels',
+        titleEn: 'Call sorting',
+        bodyFr: "Envoie démarcheurs, spam, prospects et dossiers urgents vers la bonne personne.",
         bodyEn: 'Routes sales, spam, prospects and urgent files to the right people.',
       },
       {

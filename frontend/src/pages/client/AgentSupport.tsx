@@ -71,7 +71,7 @@ export default function AgentSupport() {
           <SectionHead title="Classer et répondre à un ticket" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Canal</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Canal</span>
               <select
                 value={channel}
                 onChange={e => setChannel(e.target.value as 'email' | 'chat' | 'sms')}
@@ -84,7 +84,7 @@ export default function AgentSupport() {
               </select>
             </label>
             <label className="block md:col-span-3">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Texte du ticket</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Texte du ticket</span>
               <textarea
                 rows={4}
                 value={ticketText}
@@ -119,13 +119,13 @@ export default function AgentSupport() {
                     </span>
                     {t.content.priority && <Pill color={t.content.priority === 'high' ? 'bad' : t.content.priority === 'normal' ? 'info' : 'neutral'}>{t.content.priority}</Pill>}
                     <Pill color={t.status === 'escalated' ? 'warn' : t.status === 'sent' ? 'ok' : 'info'}>{t.status}</Pill>
-                    {t.channel && <span className="text-[10.5px]" style={{ color: pro.textTer }}>{t.channel}</span>}
+                    {t.channel && <span className="text-[12px]" style={{ color: pro.textTer }}>{t.channel}</span>}
                   </div>
                   {t.content.ticketText && (
-                    <p className="text-[11px]" style={{ color: pro.textSec }}>« {String(t.content.ticketText).slice(0, 180)} »</p>
+                    <p className="text-[12px]" style={{ color: pro.textSec }}>« {String(t.content.ticketText).slice(0, 180)} »</p>
                   )}
                   {t.content.reply && (
-                    <p className="text-[11.5px] mt-1" style={{ color: pro.text }}>↳ {String(t.content.reply).slice(0, 240)}</p>
+                    <p className="text-[12px] mt-1" style={{ color: pro.text }}>↳ {String(t.content.reply).slice(0, 240)}</p>
                   )}
                 </li>
               ))}

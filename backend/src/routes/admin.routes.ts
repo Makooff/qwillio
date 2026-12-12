@@ -59,6 +59,29 @@ router.delete('/logs', async (_req: Request, res: Response) => {
 // ─── Test email — fires any of our transactional templates against
 // an arbitrary address. Admin only. Reports the Resend ID + error
 // inline so we can debug deliverability without leaving the app.
+// L'agent du tableau de bord : il cherche, lit, envoie sur demande, fait le
+// point sur un client. Les garde-fous d'envoi sont ceux de `outreachService`.
+router.post('/copilot', async (req: Request, res: Response) => {
+  const { copilotChat, cleanHistory } = await import('../services/admin-copilot.service');
+  const history = cleanHistory(req.body?.messages);
+  if (!history.length || history[history.length - 1].role !== 'user') {
+    return res.status(400).json({ error: 'empty_message' });
+  }
+  const raw = req.body?.sender && typeof req.body.sender === 'object' ? req.body.sender : {};
+  const pick = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : '');
+  const sender = { prenom: pick(raw.prenom), nom: pick(raw.nom), telephone: pick(raw.telephone), lienVideo: pick(raw.lienVideo) };
+  const operatorId = (req as any).userId as string | undefined;
+  const operatorUser = operatorId
+    ? await prisma.user.findUnique({ where: { id: operatorId }, select: { email: true } }).catch(() => null)
+    : null;
+  try {
+    res.json(await copilotChat(history, sender, undefined, { email: operatorUser?.email ?? null, userId: operatorId ?? null }));
+  } catch (err) {
+    logger.error('[AdminCopilot] chat failed:', err);
+    res.status(502).json({ error: 'copilot_unavailable' });
+  }
+});
+
 router.post('/test-email', async (req: Request, res: Response) => {
   const to   = String(req.body?.to   || '').trim();
   const type = String(req.body?.type || 'welcome').trim();

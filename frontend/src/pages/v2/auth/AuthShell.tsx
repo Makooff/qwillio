@@ -209,7 +209,7 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
                 nulle part, alors que l'accueil existe toujours. */}
             <Link
               to={localizedPath('/', lang)}
-              className="inline-flex items-center gap-2 text-[13px] text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+              className="inline-flex items-center gap-2 py-2.5 -my-2.5 text-[13px] text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
             >
               <ArrowLeft size={15} aria-hidden="true" />
               {tr('Retour', 'Back', 'Terug')}

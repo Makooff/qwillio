@@ -77,7 +77,7 @@ export default function AgentMarketing() {
           <SectionHead title="Générer un contenu" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Type</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Type</span>
               <select
                 value={contentType}
                 onChange={e => setContentType(e.target.value as typeof contentType)}
@@ -90,7 +90,7 @@ export default function AgentMarketing() {
               </select>
             </label>
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Canal</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Canal</span>
               <select
                 value={channel}
                 onChange={e => setChannel(e.target.value)}
@@ -104,7 +104,7 @@ export default function AgentMarketing() {
               </select>
             </label>
             <label className="block md:col-span-3">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Sujet</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Sujet</span>
               <input
                 type="text"
                 value={topic}
@@ -141,11 +141,11 @@ export default function AgentMarketing() {
                     </span>
                     <div className="flex items-center gap-2">
                       <Pill color={a.status === 'approved' ? 'ok' : 'info'}>{a.status}</Pill>
-                      <span className="text-[10.5px]" style={{ color: pro.textTer }}>{a.channel}</span>
+                      <span className="text-[12px]" style={{ color: pro.textTer }}>{a.channel}</span>
                     </div>
                   </div>
                   {a.content?.body && (
-                    <p className="text-[11.5px] leading-snug" style={{ color: pro.textSec }}>
+                    <p className="text-[12px] leading-snug" style={{ color: pro.textSec }}>
                       {String(a.content.body).slice(0, 240)}
                     </p>
                   )}

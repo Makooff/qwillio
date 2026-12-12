@@ -12,6 +12,8 @@ import QwillioLogo from '../QwillioLogo';
 import { t } from '../../styles/admin-theme';
 import GlassSkin, { GlassFilter } from '../v2/ui/liquid-glass';
 import { DARK_GLASS } from '../v2/ui/glassTints';
+import ErrorBoundary from '../ErrorBoundary';
+import PageError from './PageError';
 
 /**
  * Shared dashboard shell — sidebar, top bar, mobile bottom nav.
@@ -229,7 +231,7 @@ export default function DashboardShell(props: DashboardShellProps) {
         onClick={() => { setMobileOpen(false); scrollToTop(); }}
         className={`flex items-center gap-3 py-2 rounded-xl transition-colors pl-9 pr-3
           ${active ? '' : 'hover:bg-white/[0.03]'}`}
-        style={{ color: active ? t.brand : t.textSec }}
+        style={{ color: active ? t.brandHi : t.textSec }}
       >
         <item.icon className="w-4 h-4 flex-shrink-0" />
         <span className="text-[13px] font-medium">{item.label}</span>
@@ -319,7 +321,7 @@ export default function DashboardShell(props: DashboardShellProps) {
               ? (
                 <>
                   {' '}
-                  <span style={{ color: t.brand }}>
+                  <span style={{ color: t.brandHi }}>
                     {brandSuffix}
                   </span>
                 </>
@@ -390,12 +392,12 @@ export default function DashboardShell(props: DashboardShellProps) {
             className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
             style={{ background: t.accentGrad }}
           >
-            <span className="text-[10px] font-semibold" style={{ color: '#fff' }}>{initials}</span>
+            <span className="text-[12px] font-semibold" style={{ color: '#fff' }}>{initials}</span>
           </div>
           {!collapsed && (
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium truncate" style={{ color: t.text }}>{user?.name ?? userFallbackName}</p>
-              <p className="text-[10px] truncate" style={{ color: t.textSec }}>{user?.email}</p>
+              <p className="text-[12px] truncate" style={{ color: t.textSec }}>{user?.email}</p>
             </div>
           )}
         </div>
@@ -589,7 +591,9 @@ export default function DashboardShell(props: DashboardShellProps) {
                         aria-label={mobileOpen ? L.closeMenu : L.openMenu}
                         aria-expanded={mobileOpen}
                         aria-controls="dashboard-mobile-sidebar"
-                        className="md:hidden relative"
+                        /* 40 px de cible autour d'une icône de 20 : `-ml-2.5`
+                           garde l'icône alignée sur la marge de la page. */
+                        className="md:hidden relative -ml-2.5 w-10 h-10 grid place-items-center"
             style={{ color: t.textSec }}
           >
             <LayoutDashboard className="w-5 h-5" />
@@ -620,7 +624,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             <Link
               to={settingsPath}
               aria-label={L.accountAndSettings}
-              className="w-8 h-8 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              className="w-10 h-10 md:w-8 md:h-8 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               style={{ background: t.accentGrad }}
             >
               <span className="text-xs font-semibold" style={{ color: '#fff' }}>{initials}</span>
@@ -642,7 +646,16 @@ export default function DashboardShell(props: DashboardShellProps) {
             paddingBottom: 'calc(128px + env(safe-area-inset-bottom))',
           } : undefined}
         >
-          <Outlet />
+          {/* Un filet PAR PAGE : une page qui plante garde le menu et la barre
+              du bas autour d'elle, au lieu de tout emporter. Changer de page
+              efface l'erreur (`resetKey`). */}
+          <ErrorBoundary
+            scope={`page:${scope}`}
+            resetKey={location.pathname}
+            fallback={({ retry }) => <PageError onRetry={retry} />}
+          >
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
 

@@ -310,8 +310,8 @@ export default function ClientCalls() {
   const SortIcon = ({ k }: { k: SortKey }) => {
     if (sortKey !== k) return <ArrowUpDown size={12} className="text-[#A1A1A8]" aria-hidden="true" />;
     return sortDir === 'asc'
-      ? <ArrowUp size={12} className="text-[#7349fe]" aria-hidden="true" />
-      : <ArrowDown size={12} className="text-[#7349fe]" aria-hidden="true" />;
+      ? <ArrowUp size={12} className="text-[#8a6fff]" aria-hidden="true" />
+      : <ArrowDown size={12} className="text-[#8a6fff]" aria-hidden="true" />;
   };
 
   const totalCalls = overview?.calls?.total ?? 0;
@@ -376,7 +376,7 @@ export default function ClientCalls() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs text-[#7349fe] hover:underline flex items-center gap-1"
+                  className="text-xs text-[#8a6fff] hover:underline flex items-center gap-1"
                 >
                   <X size={12} aria-hidden="true" /> {t('calls.clearFilters')}
                 </button>
@@ -397,7 +397,7 @@ export default function ClientCalls() {
             <button
               type="button"
               onClick={() => setSearchParams({})}
-              className="inline-flex h-6 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 text-[11.5px] text-white hover:bg-white/[0.1] transition-colors"
+              className="inline-flex h-6 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 text-[12px] text-white hover:bg-white/[0.1] transition-colors"
             >
               <X size={11} aria-hidden="true" /> {t('calls.allCalls')}
             </button>
@@ -412,7 +412,7 @@ export default function ClientCalls() {
             disabled={calls.length === 0 || exporting}
             aria-label={t('calls.exportAria')}
             title={exportError ?? undefined}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#7349fe] bg-[#7349fe]/10 hover:bg-[#7349fe]/20 rounded-xl transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#8a6fff] bg-[#7349fe]/10 hover:bg-[#7349fe]/20 rounded-xl transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? t('calls.preparing') : exportError ? t('calls.retryExport') : t('calls.exportCsv')}
@@ -539,8 +539,8 @@ export default function ClientCalls() {
                       aria-hidden="true"
                     >
                       {call.isLead
-                        ? <Users size={14} className="text-white/45" />
-                        : <Phone size={14} className="text-white/45" />
+                        ? <Users size={14} className="text-white/55" />
+                        : <Phone size={14} className="text-white/55" />
                       }
                     </div>
                     <div className="min-w-0">
@@ -548,11 +548,11 @@ export default function ClientCalls() {
                         {call.callerName || call.callerNumber || t('common.unknown')}
                       </p>
                       {call.callerName && call.callerNumber && (
-                        <p className="text-[11px] text-[#A1A1A8]">{call.callerNumber}</p>
+                        <p className="text-[12px] text-[#A1A1A8]">{call.callerNumber}</p>
                       )}
                     </div>
                     {call.isLead && (
-                      <span className="text-[11px] font-medium text-[#b9a8ff] bg-[#7a5fff]/[0.12] px-2 py-0.5 rounded-full flex-shrink-0">
+                      <span className="text-[12px] font-medium text-[#b9a8ff] bg-[#7a5fff]/[0.12] px-2 py-0.5 rounded-full flex-shrink-0">
                         Lead
                       </span>
                     )}
@@ -568,7 +568,7 @@ export default function ClientCalls() {
                     />
                   </span>
                   <span className="text-xs text-[#A1A1A8]">{formatDateTime(call.createdAt, locale)}</span>
-                  <ChevronRight size={14} className="text-white/20 group-hover:text-[#7349fe] transition-colors" aria-hidden="true" />
+                  <ChevronRight size={14} className="text-white/55 group-hover:text-[#8a6fff] transition-colors" aria-hidden="true" />
                 </div>
 
                 {/* Mobile */}
@@ -581,15 +581,15 @@ export default function ClientCalls() {
                       aria-hidden="true"
                     >
                       {call.isLead
-                        ? <Users size={16} className="text-white/45" />
-                        : <Phone size={16} className="text-white/45" />
+                        ? <Users size={16} className="text-white/55" />
+                        : <Phone size={16} className="text-white/55" />
                       }
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-[#F5F5F7] truncate">
                         {call.callerName || call.callerNumber || t('common.unknown')}
                       </p>
-                      <p className="text-[11px] text-[#A1A1A8]">
+                      <p className="text-[12px] text-[#A1A1A8]">
                         {call.status === 'in-progress'
                           ? <span className="text-[#E8E8EC]">{t('calls.live')}</span>
                           : formatDuration(call.durationSeconds)}
@@ -600,7 +600,7 @@ export default function ClientCalls() {
                       <SentimentBadge
                         sentiment={call.status === 'in-progress' ? 'in-progress' : call.sentiment}
                       />
-                      <ChevronRight size={14} className="text-white/20" aria-hidden="true" />
+                      <ChevronRight size={14} className="text-white/55" aria-hidden="true" />
                     </div>
                   </div>
                 </div>
@@ -636,8 +636,8 @@ export default function ClientCalls() {
                     aria-hidden="true"
                   >
                     {selectedCall.isLead
-                      ? <Users size={22} className="text-white/45" />
-                      : <Phone size={22} className="text-white/45" />
+                      ? <Users size={22} className="text-white/55" />
+                      : <Phone size={22} className="text-white/55" />
                     }
                   </div>
                   <div>
@@ -659,7 +659,7 @@ export default function ClientCalls() {
                     { label: t('calls.result'), value: outcomeLabel(t, selectedCall.outcome) },
                   ].map((m) => (
                     <div key={m.label} className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3">
-                      <p className="text-[11px] text-[#A1A1A8] mb-1">{m.label}</p>
+                      <p className="text-[12px] text-[#A1A1A8] mb-1">{m.label}</p>
                       {/* Plus de `capitalize`: les libellés sont désormais des
                         phrases françaises, et la règle les rendait
                         « Rendez-Vous Pris ». */}
@@ -667,7 +667,7 @@ export default function ClientCalls() {
                     </div>
                   ))}
                   <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3">
-                    <p className="text-[11px] text-[#A1A1A8] mb-1">{t('calls.sentiment')}</p>
+                    <p className="text-[12px] text-[#A1A1A8] mb-1">{t('calls.sentiment')}</p>
                     <SentimentBadge sentiment={selectedCall.sentiment} />
                   </div>
                 </div>
@@ -772,8 +772,8 @@ export default function ClientCalls() {
                                on lit un compte rendu, on ne rejoue pas la
                                conversation. Deux couleurs suffisent à savoir
                                qui parle sans relire l'étiquette. */
-                            <span className={`mr-2 text-[11px] font-medium ${
- line.who === 'agent' ? 'text-[#7349fe]' : 'text-[#A1A1A8]'
+                            <span className={`mr-2 text-[12px] font-medium ${
+ line.who === 'agent' ? 'text-[#8a6fff]' : 'text-[#A1A1A8]'
                             }`}>
                               {line.who === 'agent' ? t('calls.ai') : t('calls.col.caller')}
                             </span>

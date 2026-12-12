@@ -63,7 +63,7 @@ function previewUrl(id: string, isFr: boolean) {
    l'oreille, ce qui est la bonne façon de s'en apercevoir. */
 const SPOKEN: Record<string, { fr: string; en: string }> = {
   marie:   { fr: 'Bonjour, merci d’appeler ! Comment puis-je vous aider aujourd’hui ?', en: 'Hello, thanks for calling! How can I help you today?' },
-  camille: { fr: 'Bonjour et bienvenue. Je vous écoute, en quoi puis-je vous être utile ?', en: 'Good day and welcome. I’m listening. How may I assist you?' },
+  camille: { fr: 'Bonjour et bienvenue. Je vous écoute, en quoi puis-je vous être utile ?', en: 'Good day and welcome. I’m listening. How may I help you?' },
   lea:     { fr: 'Salut ! Super de vous avoir au téléphone, dites-moi tout !', en: 'Hi there! Great to have you on the line, tell me everything!' },
   sofia:   { fr: 'Bonjour, ravie de vous entendre. Comment puis-je vous aider ?', en: 'Hi, lovely to hear from you. How can I help?' },
 };
@@ -98,7 +98,7 @@ function VoicePreviewButton({
       }
       /* Pastille de 32px visuels, mais une zone tactile de 44px étendue par
          un pseudo-élément: le doigt n'a pas à viser le glyphe. */
-      className={`relative w-8 h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-q2-ink text-q2-canvas ring-2 ring-q2-canvas hover:bg-q2-indigo transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo after:absolute after:-inset-1.5 after:content-[''] ${className}`}
+      className={`relative w-10 h-10 sm:w-8 sm:h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-q2-ink text-q2-canvas ring-2 ring-q2-canvas hover:bg-q2-indigo transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo after:absolute after:-inset-1.5 after:content-[''] ${className}`}
     >
       {speaking ? (
         <Square size={10} fill="currentColor" aria-hidden="true" />

@@ -23,8 +23,9 @@ export const t = {
 
   // ── Text ─────────────────────────────────────────────────────────────────
   text:     'oklch(95% 0 0)',
-  textSec:  'oklch(65% 0 0)',
-  textTer:  'oklch(42% 0 0)',
+  textSec:  'oklch(72% 0 0)',
+  /* 60 % et pas 42 % : sous le seuil AA (voir pro-theme). */
+  textTer:  'oklch(60% 0 0)',
   textMuted:'oklch(28% 0 0)',
 
   // ── Brand — mauve #7349fe ─────────────────────────────────────────────
@@ -106,10 +107,10 @@ export const tooltipStyle = {
 export const cx = {
   h1: 'text-lg font-semibold tracking-tight',
   h2: 'text-[11px] font-semibold uppercase tracking-[0.08em]',
-  h3: 'text-[10px] font-medium uppercase tracking-[0.1em]',
+  h3: 'text-[11px] font-medium uppercase tracking-[0.1em]',
   body: 'text-[13px] leading-relaxed',
-  caption: 'text-[11px]',
-  mono: 'font-mono text-[11px] tabular-nums',
+  caption: 'text-[12px]',
+  mono: 'font-mono text-[12px] tabular-nums',
 
   // Les classes de commandes (boutons) prennent la gélule: la référence est
   // le bouton « Connexion » du menu mobile du site (NavV2, `rounded-full`).
@@ -119,7 +120,7 @@ export const cx = {
   btnGhost: 'px-3 py-1.5 rounded-full text-[13px] font-medium transition-colors duration-150 hover:bg-white/[0.06]',
   btnIcon: 'p-2 rounded-full transition-colors duration-150 hover:bg-white/[0.05]',
 
-  th: 'px-4 py-3 text-left text-[10px] font-medium uppercase tracking-wider',
+  th: 'px-4 py-3 text-left text-[11px] font-medium uppercase tracking-wider',
   td: 'px-4 py-3 text-[13px]',
   tr: 'border-b border-white/[0.04] hover:bg-white/[0.016] transition-colors pro-table-row',
 

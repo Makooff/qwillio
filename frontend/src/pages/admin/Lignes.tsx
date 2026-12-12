@@ -116,7 +116,7 @@ export default function Lignes() {
                         <p className="text-[13.5px] font-medium truncate" style={{ color: pro.text }}>
                           {l.businessName}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px]" style={{ color: pro.textSec }}>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-[12px]" style={{ color: pro.textSec }}>
                           <Phone size={11} />
                           {l.vapiPhoneNumber || 'aucun numéro'}
                           <span style={{ color: pro.textTer }}>
@@ -130,7 +130,7 @@ export default function Lignes() {
                     {l.phoneSetupReason && (
                       /* La raison TECHNIQUE, telle quelle. C'est elle qui évite
                          d'ouvrir les journaux pour savoir ce qui bloque. */
-                      <p className="mt-1.5 text-[11.5px] leading-relaxed" style={{ color: pro.textTer }}>
+                      <p className="mt-1.5 text-[12px] leading-relaxed" style={{ color: pro.textTer }}>
                         {l.phoneSetupReason}
                       </p>
                     )}

@@ -34,7 +34,7 @@ export function integrationBadge(entry: Pick<IntegrationEntry, 'connected' | 'tr
     return { label: pt('int.badge.connected', lang), cls: 'text-[#4ade80] bg-[#4ade80]/10', icon: Check };
   }
   if (entry.transport === 'native') {
-    return { label: pt('int.badge.available', lang), cls: 'text-[#7349fe] bg-[#7349fe]/10', icon: Link2 };
+    return { label: pt('int.badge.available', lang), cls: 'text-[#8a6fff] bg-[#7349fe]/10', icon: Link2 };
   }
   if (entry.transport === 'relay') {
     return { label: pt('int.badge.relay', lang), cls: 'text-[#8B8BA7] bg-white/[0.04]', icon: Link2 };

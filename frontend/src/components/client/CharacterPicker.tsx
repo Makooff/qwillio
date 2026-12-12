@@ -66,7 +66,7 @@ export default function CharacterPicker({
         role="status"
         // See VoicePicker: the banner is useless where it cannot be seen.
         ref={el => el?.scrollIntoView({ block: 'nearest' })}
-        className="mb-2 rounded-lg px-3 py-2 text-[11px] leading-snug"
+        className="mb-2 rounded-lg px-3 py-2 text-[12px] leading-snug"
         style={{ background: 'rgba(221,147,252,0.10)', border: '1px solid rgba(221,147,252,0.30)', color: '#e7bafd' }}
       >
         {notice}
@@ -109,11 +109,11 @@ export default function CharacterPicker({
               <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <p className="text-[13px] font-semibold" style={{ color: sel ? '#7349fe' : '#F2F2F2' }}>{c.name}</p>
-                <span className="text-[10px] px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', color: '#9A9AA5' }}>
+                <span className="text-[12px] px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', color: '#9A9AA5' }}>
                   {ACCENT_LABEL[c.accent] || c.accent} · {c.gender === 'f' ? 'F' : (isFr ? 'H' : 'M')}
                 </span>
               </div>
-              <p className="text-[11px] mt-0.5" style={{ color: sel ? 'rgba(122,95,255,0.85)' : '#8B8BA7' }}>{tagline}</p>
+              <p className="text-[12px] mt-0.5" style={{ color: sel ? 'rgba(122,95,255,0.85)' : '#8B8BA7' }}>{tagline}</p>
               </div>
             </button>
             <button
@@ -132,7 +132,7 @@ export default function CharacterPicker({
     {debug && (
       // Only after a press, and only here: the grid is where people press ▶
       // first, and "no error, no sound" needs something to report.
-      <p className="mt-2 text-[10px] font-mono text-[#6D6D7A]">{debug}</p>
+      <p className="mt-2 text-[12px] font-mono text-[#6D6D7A]">{debug}</p>
     )}
     </>
   );

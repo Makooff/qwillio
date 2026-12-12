@@ -324,12 +324,12 @@ export default function AdminBilling() {
                   />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 10, fill: pro.textTer }}
+                    tick={{ fontSize: 12, fill: pro.textTer }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: pro.textTer }}
+                    tick={{ fontSize: 12, fill: pro.textTer }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v: number) => `${v}€`}
@@ -376,7 +376,7 @@ export default function AdminBilling() {
                     <p className="text-[13px] font-medium truncate" style={{ color: pro.text }}>
                       {c.businessName}
                     </p>
-                    <p className="text-[11.5px] truncate" style={{ color: pro.textTer }}>
+                    <p className="text-[12px] truncate" style={{ color: pro.textTer }}>
                       {c.contactEmail} · {Number(c.monthlyFee ?? 0).toFixed(0)}€/mois
                     </p>
                   </div>
@@ -403,7 +403,7 @@ export default function AdminBilling() {
           title="Abonnements"
           action={
             <span
-              className="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+              className="text-[12px] font-semibold px-2 py-0.5 rounded-full"
               style={{ background: 'rgba(255,255,255,0.06)', color: pro.textSec }}
             >
               {subscriptions.length}
@@ -438,14 +438,14 @@ export default function AdminBilling() {
                     <p className="text-[13px] font-medium truncate" style={{ color: pro.text }}>
                       {c.businessName}
                     </p>
-                    <p className="text-[11.5px] truncate" style={{ color: pro.textTer }}>
+                    <p className="text-[12px] truncate" style={{ color: pro.textTer }}>
                       {c.contactEmail || '—'} · Depuis {fmtDate(c.activationDate ?? c.createdAt)}
                     </p>
                   </div>
 
                   {/* Plan type */}
                   <div
-                    className="hidden md:flex items-center gap-1.5 flex-shrink-0 text-[11.5px]"
+                    className="hidden md:flex items-center gap-1.5 flex-shrink-0 text-[12px]"
                     style={{ color: pro.textSec }}
                   >
                     <CreditCard size={11} />
@@ -457,7 +457,7 @@ export default function AdminBilling() {
                     <p className="text-[13px] font-semibold tabular-nums" style={{ color: pro.text }}>
                       {Number(c.monthlyFee ?? 0).toFixed(0)}€
                     </p>
-                    <p className="text-[10.5px]" style={{ color: pro.textTer }}>/mois</p>
+                    <p className="text-[12px]" style={{ color: pro.textTer }}>/mois</p>
                   </div>
 
                   <Pill color={s.color}>{s.label}</Pill>

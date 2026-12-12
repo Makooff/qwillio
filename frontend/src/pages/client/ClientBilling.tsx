@@ -508,7 +508,7 @@ export default function ClientBilling() {
                     {annualMonthlyEquivalentEur(currentPlan.monthly).toLocaleString()}€
                   </span>
                   <span className="text-xs" style={{ color: t.textSec }}>{tr('bill.perMonth')}</span>
-                  <p className="text-[11px] mt-0.5" style={{ color: t.textSec }}>
+                  <p className="text-[12px] mt-0.5" style={{ color: t.textSec }}>
                     {tr('bill.billedYearly', { amount: num(annualTotalEur(currentPlan.monthly)) })}
                   </p>
                 </>
@@ -540,7 +540,7 @@ export default function ClientBilling() {
             />
           </div>
           {minutesPct > 80 && (
-            <p className="text-[11px] mt-1.5" style={{ color: t.warning }}>
+            <p className="text-[12px] mt-1.5" style={{ color: t.warning }}>
               ⚠ {tr('bill.quotaWarn', { pct: minutesPct })}
             </p>
           )}
@@ -557,7 +557,7 @@ export default function ClientBilling() {
             de nulle part ailleurs. */}
         {currentPlan.features.length > 0 && (
           <div className="mt-5 pt-5 border-t border-white/[0.06]">
-            <p className="text-[11px] font-medium mb-3" style={{ color: t.textSec }}>
+            <p className="text-[12px] font-medium mb-3" style={{ color: t.textSec }}>
               {tr('bill.includes')}
             </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
@@ -603,7 +603,7 @@ export default function ClientBilling() {
                 {période === 'monthly' ? tr('bill.monthly') : tr('bill.annual')}
                 {période === 'annual' && (
                   <span
-                    className="text-[11px] font-medium px-1.5 py-0.5 rounded-full"
+                    className="text-[12px] font-medium px-1.5 py-0.5 rounded-full"
                     style={billingChoice === 'annual'
                       ? { background: 'rgba(255,255,255,0.16)', color: '#fff' }
                       : { background: 'rgba(255,255,255,0.06)', color: t.textSec }}
@@ -636,7 +636,7 @@ export default function ClientBilling() {
                 {/* Badge */}
                 {isCurrent && (
                   <span
-                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-0.5 rounded-full text-white whitespace-nowrap"
+                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[12px] font-semibold px-3 py-0.5 rounded-full text-white whitespace-nowrap"
                     style={{ background: t.success }}
                   >
                     {tr('bill.current')}
@@ -647,7 +647,7 @@ export default function ClientBilling() {
                      mauve, fond transparent, texte mauve clair (AA sur fond
                      sombre). */
                   <span
-                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-0.5 rounded-full whitespace-nowrap border"
+                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[12px] font-semibold px-3 py-0.5 rounded-full whitespace-nowrap border"
                     style={{ background: 'transparent', borderColor: t.brand, color: t.brandHi }}
                   >
                     {tr('bill.recommended')}
@@ -667,11 +667,11 @@ export default function ClientBilling() {
                   {billingChoice === 'annual' && (
                     /* Le montant réellement prélevé, en une fois. L'équivalent
                        mensuel au-dessus aide à comparer, celui-ci engage. */
-                    <p className="text-[11px] mt-1" style={{ color: t.textSec }}>
+                    <p className="text-[12px] mt-1" style={{ color: t.textSec }}>
                       {tr('bill.billedYearly', { amount: num(annualTotalEur(plan.monthly)) })}
                     </p>
                   )}
-                  <p className="text-[11px] mt-1" style={{ color: t.textSec }}>
+                  <p className="text-[12px] mt-1" style={{ color: t.textSec }}>
                     {tr('bill.overage', { min: num(plan.minutes), rate: num(plan.overage, { minimumFractionDigits: 2 }) })}
                   </p>
                 </div>
@@ -745,7 +745,7 @@ export default function ClientBilling() {
             <table className="w-full text-sm">
               <thead>
                 <tr
-                  className="text-left text-[11px] border-b"
+                  className="text-left text-[12px] border-b"
                   style={{ color: t.textSec, borderColor: t.border }}
                 >
                   <th className="pb-3 pr-4 font-medium">{tr('bill.col.amount')}</th>

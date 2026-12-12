@@ -351,7 +351,9 @@ export function CircularCarousel({
               aria-selected={i === activeIndex}
               onClick={() => goTo(i)}
               className={cn(
-                'h-1.5 rounded-full transition-[width,background-color] duration-300',
+                /* Le point reste un trait de 6 px ; sa cible au doigt fait 24 × 40 px, la
+                   marge négative gardant l'espacement dessiné. */
+                'box-content h-1.5 py-[17px] px-[9px] -mx-[9px] bg-clip-content rounded-full transition-[width,background-color] duration-300',
                 i === activeIndex
                   ? 'w-6 bg-q2-ink/80'
                   : 'w-1.5 bg-q2-plate hover:bg-q2-faint',

@@ -198,8 +198,11 @@ export default function ClientOverview() {
       value: `${convRate}%`,
     },
     {
-      label: t('ov.kpi.calls'),
-      value: num(callsMonth),
+      /* « Aujourd'hui » et pas « Appels traités » : le total du mois est déjà le
+         grand chiffre juste en dessous, et il portait ici un écart « vs hier »,
+         c'est-à-dire un total de trente jours comparé à une seule journée. */
+      label: t('ov.kpi.callsToday'),
+      value: num(callsToday),
       delta: callsTodayPct > 0 ? { pct: callsTodayPct, dir: callsTodayDir } : undefined,
       deltaSuffix: t('ov.kpi.vsYesterday'),
     },
@@ -349,6 +352,67 @@ export default function ClientOverview() {
         <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] xl:divide-x divide-white/[0.06]">
         {/* Left column */}
         <div className="min-w-0 divide-y divide-white/[0.06] xl:pr-6">
+          {/* Activité récente EN TÊTE (04/12/2026) : c'est ce que le client
+              vient chercher en ouvrant l'accueil, qui a appelé et pour quoi.
+              Elle arrivait après la courbe, l'analyse et les minutes, donc
+              tout en bas au téléphone. */}
+          <section aria-label={t('ov.recentCalls')} className="pb-6 pt-1">
+            <div className="flex items-center justify-between mb-2">
+              <h2 className="text-[12px] font-medium text-white/55">{t('ov.recentActivity')}</h2>
+              <Link
+                to="/dashboard/calls"
+                className="text-[12px] font-medium text-white/55 hover:text-white/70 transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded py-3 -my-3"
+              >
+                {t('common.seeAll')} <ChevronRight size={12} />
+              </Link>
+            </div>
+            <div className="-mx-2">
+              {(calls as unknown[]).length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-white/55">
+                  <Phone size={28} className="opacity-40 mb-3" />
+                  <p className="text-[13px]">{t('ov.noCalls')}</p>
+                </div>
+              ) : (
+                <ul>
+                  {(calls as Record<string, unknown>[]).map((call, i) => (
+                    <li key={(call.id as string) || i}>
+                      <Link
+                        to={`/dashboard/calls?id=${call.id}`}
+                        className="flex items-center gap-3 px-2 py-3 rounded-lg hover:bg-white/[0.02] transition-colors border-b border-white/[0.04] last:border-b-0 group focus:outline-none focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-white/30"
+                      >
+                        <div className="w-8 h-8 rounded-full bg-white/[0.05] flex items-center justify-center flex-shrink-0">
+                          <Phone size={13} className="text-white/55" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[13px] font-medium text-white/90 truncate">
+                            {(call.callerName as string) || (call.callerNumber as string) || t('common.hiddenNumber')}
+                          </p>
+                          <p className="text-[12px] text-white/55">
+                            {/* Les champs sont ceux de la ligne `ClientCall`: `phoneNumber`
+                                et `duration` n'existent pas, la date tombait donc sur « — »
+                                et la durée ne s'affichait jamais. */}
+                            {(call.startedAt || call.createdAt)
+                              ? new Date((call.startedAt || call.createdAt) as string).toLocaleString(locale, {
+                                  day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+                                })
+                              : t('ov.noDate')}
+                            {call.durationSeconds ? ` · ${formatDuration(call.durationSeconds as number)}` : ''}
+                          </p>
+                        </div>
+                        {!!call.outcome && (
+                          <span className={`text-[12px] font-medium px-2.5 py-0.5 rounded-full flex-shrink-0 ${outcomePill(call.outcome as string)}`}>
+                            {outcomeLabel(t, call.outcome as string)}
+                          </span>
+                        )}
+                        <ChevronRight size={13} className="text-white/55 group-hover:text-white/50 transition-colors flex-shrink-0" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+
           <HeroTrendPanel
             value={num(callsMonth)}
             label={t('ov.callsThisMonth')}
@@ -388,64 +452,6 @@ export default function ClientOverview() {
               />
             </div>
           </div>
-
-          {/* Recent activity — frameless, rows split by lines */}
-          <section aria-label={t('ov.recentCalls')} className="py-6">
-            <div className="flex items-center justify-between mb-2">
-              <h2 className="text-[12px] font-medium text-white/55">{t('ov.recentActivity')}</h2>
-              <Link
-                to="/dashboard/calls"
-                className="text-[11.5px] font-medium text-white/55 hover:text-white/70 transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded"
-              >
-                {t('common.seeAll')} <ChevronRight size={12} />
-              </Link>
-            </div>
-            <div className="-mx-2">
-              {(calls as unknown[]).length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-white/30">
-                  <Phone size={28} className="opacity-40 mb-3" />
-                  <p className="text-[13px]">{t('ov.noCalls')}</p>
-                </div>
-              ) : (
-                <ul>
-                  {(calls as Record<string, unknown>[]).map((call, i) => (
-                    <li key={(call.id as string) || i}>
-                      <Link
-                        to={`/dashboard/calls?id=${call.id}`}
-                        className="flex items-center gap-3 px-2 py-3 rounded-lg hover:bg-white/[0.02] transition-colors border-b border-white/[0.04] last:border-b-0 group focus:outline-none focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-white/30"
-                      >
-                        <div className="w-8 h-8 rounded-full bg-white/[0.05] flex items-center justify-center flex-shrink-0">
-                          <Phone size={13} className="text-white/40" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-[13px] font-medium text-white/90 truncate">
-                            {(call.callerName as string) || (call.callerNumber as string) || t('common.hiddenNumber')}
-                          </p>
-                          <p className="text-[11px] text-white/30">
-                            {/* Les champs sont ceux de la ligne `ClientCall`: `phoneNumber`
-                                et `duration` n'existent pas, la date tombait donc sur « — »
-                                et la durée ne s'affichait jamais. */}
-                            {(call.startedAt || call.createdAt)
-                              ? new Date((call.startedAt || call.createdAt) as string).toLocaleString(locale, {
-                                  day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
-                                })
-                              : t('ov.noDate')}
-                            {call.durationSeconds ? ` · ${formatDuration(call.durationSeconds as number)}` : ''}
-                          </p>
-                        </div>
-                        {!!call.outcome && (
-                          <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full flex-shrink-0 ${outcomePill(call.outcome as string)}`}>
-                            {outcomeLabel(t, call.outcome as string)}
-                          </span>
-                        )}
-                        <ChevronRight size={13} className="text-white/20 group-hover:text-white/50 transition-colors flex-shrink-0" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
         </div>
 
         {/* Right rail — flat, divided by hairlines */}
@@ -489,9 +495,9 @@ export default function ClientOverview() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[13px] font-medium text-white/90">{label}</p>
-                    <p className="text-[11.5px] mt-0.5 text-white/55 truncate">{desc}</p>
+                    <p className="text-[12px] mt-0.5 text-white/55 truncate">{desc}</p>
                   </div>
-                  <ChevronRight size={13} className="shrink-0 text-white/20 group-hover:text-white/60 transition-colors" />
+                  <ChevronRight size={13} className="shrink-0 text-white/55 group-hover:text-white/60 transition-colors" />
                 </Link>
               ))}
             </div>
@@ -534,13 +540,13 @@ export default function ClientOverview() {
       <Reveal i={4}>
         <section className="pt-5 border-t border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <Headphones size={15} className="text-white/40 flex-shrink-0" />
+            <Headphones size={15} className="text-white/55 flex-shrink-0" />
             <p className="text-[12.5px] text-white/70 flex-1">
               {t('ov.helpLine')}
             </p>
             <Link
               to="/dashboard/support"
-              className="text-[12px] font-medium text-white/70 hover:text-white whitespace-nowrap transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded"
+              className="text-[12px] font-medium text-white/70 hover:text-white whitespace-nowrap transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded py-3 -my-3"
             >
               {t('ov.contactSupport')} <ChevronRight size={12} />
             </Link>
@@ -548,7 +554,7 @@ export default function ClientOverview() {
         </section>
       </Reveal>
 
-      <p className="text-center text-[10px] text-white/20 pb-2">
+      <p className="text-center text-[12px] text-white/55 pb-2">
         {t('ov.footer', { plan: planLabel, time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}
       </p>
     </div>
