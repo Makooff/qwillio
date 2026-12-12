@@ -44,7 +44,7 @@
  * rendu, pour éviter le flash. C'est la seule place où cette couleur se
  * décide. */
 body {
-  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  font-family: 'Outfit', 'Outfit Fallback', system-ui, -apple-system, sans-serif;
   /* HÉRITÉ, plus peint en dur.
    *
    * `#0a0a0a` venait de la palette V1 et écrasait le thème: en mode clair,
