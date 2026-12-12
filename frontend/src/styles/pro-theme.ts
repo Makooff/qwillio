@@ -19,7 +19,7 @@ export const pro = {
   // ── Text ─────────────────────────────────────────────────────────────────
   text:    'oklch(95% 0 0)',
   textSec: 'oklch(65% 0 0)',
-  textTer: 'oklch(42% 0 0)',
+  textTer: 'oklch(62% 0 0)', // 4,9:1 sur #161616 (WCAG AA texte courant); 42% tombait à 2,3:1
 
   // ── Accent — mauve #7349fe (PRIMARY) ──────────────────────────────────────
   accent:     '#7349fe',

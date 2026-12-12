@@ -187,9 +187,9 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
               ? <PartyPopper size={15} style={{ color: pro.ok }} />
               : <span className="w-1.5 h-1.5 rounded-full" style={{ background: pro.accent }} />
             }
-            <h3 className="text-[13px] font-semibold" style={{ color: pro.text }}>
+            <h2 className="text-[13px] font-semibold" style={{ color: pro.text }}>
               {allDone ? t('ob.ready') : t('ob.start')}
-            </h3>
+            </h2>
           </div>
           <p className="text-[11.5px] mt-0.5" style={{ color: pro.textSec }}>
             {t('ob.progress', { done: doneCount, total: steps.length })}

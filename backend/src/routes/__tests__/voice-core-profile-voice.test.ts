@@ -96,8 +96,7 @@ describe('profil voice-core : la voix du client', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     process.env.VOICE_CORE_API_KEY = CLE_FLEET;
-    db.client.findFirst.mockImplementation(async (args: { where?: { id?: string } }) =>
-      args?.where?.id ? { id: CLIENT_ID, businessType: 'restaurant', country: 'BE', agentLanguage: 'fr' } : { id: CLIENT_ID });
+    db.client.findFirst.mockResolvedValue({ id: CLIENT_ID, businessType: 'restaurant', country: 'BE', agentLanguage: 'fr' });
     db.clientPhoneNumber.findFirst.mockResolvedValue(null);
   });
   afterEach(() => { delete process.env.VOICE_CORE_API_KEY; });
@@ -117,6 +116,21 @@ describe('profil voice-core : la voix du client', () => {
     const res = await request(app).get(CHEMIN).set('x-api-key', 'mauvaise-cle');
     expect(res.status).toBe(401);
     expect(profiles.getClientProfile).not.toHaveBeenCalled();
+  });
+
+  it('au décroché: UNE seule lecture de la fiche client, le périmètre lu sur la ligne désignée par le numéro', async () => {
+    profiles.getClientProfile.mockResolvedValue(profilDeBase());
+    const { signRuntimeScope } = await import('../../services/voice/learning-runtime-scope');
+    const app = await appMontee();
+    const res = await request(app).get(CHEMIN).set('x-api-key', CLE_FLEET);
+    expect(res.status).toBe(200);
+    /* Une seconde requête sur le même id coûtait un aller-retour base de plus
+       pendant que l'appelant attend la sonnerie. */
+    expect(db.client.findFirst).toHaveBeenCalledTimes(1);
+    expect(db.client.findFirst.mock.calls[0][0].select).toEqual(
+      { id: true, businessType: true, country: true, agentLanguage: true });
+    expect(vi.mocked(signRuntimeScope).mock.calls[0][0]).toEqual(
+      { id: CLIENT_ID, businessType: 'restaurant', country: 'BE', agentLanguage: 'fr' });
   });
 
   it('un clone ElevenLabs sans provider part avec provider elevenlabs, cloned true', async () => {
