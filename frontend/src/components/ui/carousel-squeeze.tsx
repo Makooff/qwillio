@@ -512,6 +512,10 @@ function Picture({ slide }: { slide: SqueezeSlide }) {
         src={slide.image}
         alt={slide.imageAlt ?? ''}
         draggable={false}
+        /* Sous la ligne de flottaison sur toutes les pages qui l'utilisent:
+           sans `lazy`, les quatre photos (~165 ko) partaient avec le hero. */
+        loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
         className="absolute inset-y-0 left-1/2 h-full max-w-none -translate-x-1/2 object-cover"
         style={box}

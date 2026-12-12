@@ -89,6 +89,11 @@ export default defineConfig({
              lazy, il n'a rien a faire dans le paquet d'entree. */
           if (id.includes('node_modules/gsap'))
             return 'vendor-gsap';
+          /* Sentry est importe a la demande (lib/sentry.ts, apres le premier
+             rendu): sans son propre morceau, le fourre-tout le remettait dans
+             `vendor-misc`, preload, et l'import dynamique ne servait a rien. */
+          if (id.includes('node_modules/@sentry') || id.includes('node_modules/@sentry-internal'))
+            return 'vendor-sentry';
           if (id.includes('node_modules/'))
             return 'vendor-misc';
         },
