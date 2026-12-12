@@ -13,8 +13,8 @@ interface SEOProps {
 
 const BASE = 'Qwillio';
 const DEFAULT_DESC: Record<Lang, string> = {
-  fr: 'Qwillio répond à vos appels en français et en anglais, à toute heure. Prise de rendez-vous, qualification des demandes, transfert des urgences.',
-  en: 'Qwillio answers your calls in French and English, at any hour. Appointment booking, request qualification, urgent calls transferred.',
+  fr: 'Qwillio répond à vos appels en français, en néerlandais ou en anglais, à toute heure. Prise de rendez-vous, qualification des demandes, transfert des urgences.',
+  en: 'Qwillio answers your calls in French, Dutch or English, at any hour. Appointment booking, request qualification, urgent calls transferred.',
   nl: 'Qwillio neemt uw oproepen aan, dag en nacht. Afspraken inplannen, vragen noteren, dringende oproepen doorverbinden.',
 };
 /* PNG et non SVG: LinkedIn, Slack, WhatsApp et Teams n'affichent aucun aperçu
