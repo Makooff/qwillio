@@ -17,6 +17,8 @@ import EmptyState from '../../components/client-dashboard/EmptyState';
 import { formatDateTime } from '../../utils/format';
 import PageHeader from '../../components/dashboard/PageHeader';
 import SlideOver from '../../components/client-dashboard/SlideOver';
+import PhoneActions from '../../components/client-dashboard/PhoneActions';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import Button from '../../components/ui/Button';
 import { ds } from '../../styles/design-system';
 import { LEAD_STATUS_ORDER, leadStatusStyle, type LeadStatusKey } from '../../components/dashboard/leadStatus';
@@ -88,6 +90,9 @@ export default function ClientLeads() {
   const [sortDir, setSortDir] = useState<SortDir>('desc');
   const [contacts, setContacts] = useState<ContactLike[]>([]);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
+  /* Poste, vue tableau: fiche à côté de la liste. Le kanban garde la fiche
+     par-dessus, ses quatre colonnes ont besoin de toute la largeur. */
+  const { isDesktop, isMobile } = useBreakpoint();
   const [noteText, setNoteText] = useState('');
   const [savingNote, setSavingNote] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -356,6 +361,8 @@ export default function ClientLeads() {
 
       {loadError && <div role="alert" className="mb-4 text-sm text-red-400">{loadError} <button onClick={() => fetchLeads()}>{t('common.retry')}</button></div>}
       {contactsUnavailable && <div role="alert" className="mb-4 text-sm text-amber-400">{t('leads.crmDown')}</div>}
+      <div className={isDesktop && view === 'table' && selectedLead ? 'grid grid-cols-[minmax(0,1fr)_400px] gap-6 items-start' : undefined}>
+      <div className="min-w-0">
       {loading ? (
         <div role="status" aria-label={t('leads.loading')} aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -424,7 +431,7 @@ export default function ClientLeads() {
               const sc = leadStatusStyle(r.status);
               return (
                 <motion.div key={r.id} initial={{ opacity: 0, y: 6, x: 4 }} animate={{ opacity: 1, y: 0, x: 0 }} transition={{ delay: Math.min(idx * 0.02, 0.3), ease: [0.16, 1, 0.3, 1] }}
-                  className="border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02] cursor-pointer group transition-colors rounded-lg"
+                  className={`border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02] cursor-pointer group transition-colors rounded-lg ${isDesktop && r.lead && selectedLead?.id === r.lead.id ? 'bg-white/[0.04]' : ''}`}
                   /* Un appel ouvre son panneau (notes, statut, résumé). Une
                      fiche sans appel ouvre le détail CRM, qui est le seul
                      endroit où elle existe. */
@@ -469,13 +476,15 @@ export default function ClientLeads() {
                         <span className="text-xs font-medium text-white/90">{r.score}/10</span>
                       </div>
                     ) : <span aria-hidden="true" className="hidden sm:block" />}
-                    <div className="justify-self-start">
+                    <div className="justify-self-start hidden md:block">
                       {r.lead && <SentimentBadge sentiment={r.lead.sentiment} />}
                     </div>
                     {r.createdAt ? (
                       <span className="text-[10px] text-[#A1A1A8] hidden md:inline">{formatDateTime(r.createdAt, locale)}</span>
                     ) : <span aria-hidden="true" className="hidden md:block" />}
-                    <ChevronRight size={14} className="text-white/20 group-hover:text-[#7349fe] transition-colors" />
+                    {isMobile
+                      ? <PhoneActions compact number={r.phone} />
+                      : <ChevronRight size={14} className="text-white/20 group-hover:text-[#7349fe] transition-colors" />}
                   </div>
                 </motion.div>
               );
@@ -528,12 +537,13 @@ export default function ClientLeads() {
         </div>
       )}
 
+      </div>
       {/* Lead detail slide-over. Voile, panneau et clavier partagés avec la
           fiche d'appel (SlideOver) — le comportement Echap/Tab/défilement ne
           se copie plus entre les deux écrans. */}
       <AnimatePresence>
         {selectedLead && (
-          <SlideOver title={t('leads.details')} onClose={() => setSelectedLead(null)}>
+          <SlideOver key={isDesktop && view === 'table' ? 'inline' : 'overlay'} variant={isDesktop && view === 'table' ? 'inline' : 'overlay'} title={t('leads.details')} onClose={() => setSelectedLead(null)}>
             <div className="p-6 space-y-5">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-amber-400/10 flex items-center justify-center">
@@ -545,7 +555,9 @@ export default function ClientLeads() {
                   </div>
                 </div>
 
-                <div className="flex gap-2">
+                <PhoneActions number={selectedLead.phoneCollected || selectedLead.callerNumber} />
+
+                <div className="flex flex-wrap gap-2">
                   {(selectedLead.callerNumber || selectedLead.phoneCollected) && <Button variant="subtle" size="sm" onClick={() => navigate(`/dashboard/calls?phone=${encodeURIComponent(selectedLead.callerNumber || selectedLead.phoneCollected)}`)}>
                     {t('leads.history', { n: selectedLead.callCount ?? 1 })}
                   </Button>}
@@ -643,6 +655,7 @@ export default function ClientLeads() {
           </SlideOver>
         )}
       </AnimatePresence>
+      </div>
       <ToastContainer toasts={toast.toasts} remove={toast.remove} />
     </div>
   );

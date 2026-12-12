@@ -17,6 +17,8 @@ import EmptyState from '../../components/client-dashboard/EmptyState';
 import LiveCalls from '../../components/client-dashboard/LiveCalls';
 import TransferFunnel from '../../components/client-dashboard/TransferFunnel';
 import RecordingPlayer from '../../components/client-dashboard/RecordingPlayer';
+import PhoneActions from '../../components/client-dashboard/PhoneActions';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { formatDuration, formatDateTime } from '../../utils/format';
 import { downloadServerCsv } from '../../utils/download-csv';
 import CallerErasure from '../../components/client/CallerErasure';
@@ -144,6 +146,10 @@ export default function ClientCalls() {
      sentiment, résultat et résumé — sans la fermer ni actualiser à la main. */
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedCall = selectedId ? calls.find(c => rowKey(c) === selectedId) ?? null : null;
+  /* Poste: la fiche s'ouvre À CÔTÉ de la liste (vue scindée), et une autre
+     ligne cliquée la remplace. Téléphone et tablette: fiche par-dessus. */
+  const { isDesktop } = useBreakpoint();
+  const split = isDesktop && !!selectedCall;
 
   /* L'ADRESSE DE LA LISTE, calculée une fois pour toutes.
      Elle servait deux fois dans `fetchCalls` (lecture + cache), et elle sert
@@ -437,6 +443,8 @@ export default function ClientCalls() {
 
       <TransferFunnel />
 
+      <div className={split ? 'grid grid-cols-[minmax(0,1fr)_400px] gap-6 items-start' : undefined} data-testid="calls-layout">
+      <div className="min-w-0">
       {/* Content */}
       {loading ? (
         <div role="status" aria-label={t('calls.loading')} aria-busy="true">
@@ -507,7 +515,8 @@ export default function ClientCalls() {
                 initial={{ opacity: 0, y: 6, x: 4 }}
                 animate={{ opacity: 1, y: 0, x: 0 }}
                 transition={{ delay: Math.min(idx * 0.02, 0.3), ease: [0.16, 1, 0.3, 1] }}
-                className="border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02] cursor-pointer transition-colors group rounded-lg"
+                aria-current={selectedId === rowKey(call) ? 'true' : undefined}
+                className={`border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02] cursor-pointer transition-colors group rounded-lg ${selectedId === rowKey(call) && isDesktop ? 'bg-white/[0.04]' : ''}`}
                 onClick={() => setSelectedId(rowKey(call))}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelectedId(rowKey(call)); }}
                 tabIndex={0}
@@ -604,12 +613,13 @@ export default function ClientCalls() {
         </>
       )}
 
+      </div>
       {/* Slide-over detail panel. Le voile, le panneau, Echap, le verrou du
           défilement et le piège à Tab vivent dans le SlideOver partagé avec
           la fiche lead — un seul comportement clavier pour les deux. */}
       <AnimatePresence>
         {selectedCall && (
-          <SlideOver title={t('calls.details')} onClose={() => setSelectedId(null)}>
+          <SlideOver key={isDesktop ? 'inline' : 'overlay'} variant={isDesktop ? 'inline' : 'overlay'} title={t('calls.details')} onClose={() => setSelectedId(null)}>
             <div className="p-6 space-y-5">
                 <div className="flex items-center gap-4">
                   <div
@@ -632,6 +642,8 @@ export default function ClientCalls() {
                     </p>
                   </div>
                 </div>
+
+                <PhoneActions number={selectedCall.callerNumber} />
 
                 <div className="grid grid-cols-2 gap-3">
                   {[
@@ -777,6 +789,7 @@ export default function ClientCalls() {
           </SlideOver>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

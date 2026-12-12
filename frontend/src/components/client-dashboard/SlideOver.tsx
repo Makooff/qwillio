@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { usePortalT } from '../../locales/portal';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import { X } from '../icons';
 
 interface SlideOverProps {
@@ -9,6 +10,14 @@ interface SlideOverProps {
   children: React.ReactNode;
   /** Nom accessible du panneau; par défaut le titre. */
   ariaLabel?: string;
+  /**
+   * `inline`: la fiche se pose À CÔTÉ de la liste (vue scindée du poste), sans
+   * voile, sans verrou de défilement ni piège à Tab: la liste reste vivante,
+   * un clic sur une autre ligne change simplement la fiche.
+   * `overlay` (défaut): panneau par-dessus la page; sur téléphone, il monte du
+   * bas et occupe tout l'écran, comme une page d'application.
+   */
+  variant?: 'overlay' | 'inline';
 }
 
 /**
@@ -29,8 +38,53 @@ interface SlideOverProps {
  * le panneau et revient au déclencheur à la fermeture, et la navigation Tab
  * reste dans le panneau.
  */
-export default function SlideOver({ title, onClose, children, ariaLabel }: SlideOverProps) {
+export default function SlideOver(props: SlideOverProps) {
+  return props.variant === 'inline' ? <InlinePanel {...props} /> : <OverlayPanel {...props} />;
+}
+
+function InlinePanel({ title, onClose, children, ariaLabel }: SlideOverProps) {
   const { t } = usePortalT();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (e.key === 'Escape' && tag !== 'INPUT' && tag !== 'TEXTAREA') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <motion.div
+      role="region"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      aria-label={ariaLabel ?? title}
+      data-testid="detail-inline"
+      className="sticky top-0 self-start max-h-[calc(100dvh-64px)] overflow-y-auto rounded-2xl border border-white/[0.07] bg-white/[0.02]"
+    >
+      <div className="sticky top-0 z-10 bg-[#111113] border-b border-white/[0.07] px-5 py-3.5 flex items-center justify-between">
+        <h2 className="text-[15px] font-semibold text-[#F5F5F7]">{title}</h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={t('ui.closePanel')}
+          className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center hover:bg-white/[0.10] transition-colors text-[#A1A1A8] hover:text-[#F5F5F7] active:scale-[0.97]"
+        >
+          <X size={16} aria-hidden="true" />
+        </button>
+      </div>
+      {children}
+    </motion.div>
+  );
+}
+
+function OverlayPanel({ title, onClose, children, ariaLabel }: SlideOverProps) {
+  const { t } = usePortalT();
+  const { isMobile } = useBreakpoint();
+  const reduce = useReducedMotion();
+  const from = reduce ? { opacity: 0 } : isMobile ? { y: '100%' } : { x: '100%' };
+  const to = reduce ? { opacity: 1 } : isMobile ? { y: 0 } : { x: 0 };
   const panel = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const closeRef = useRef(onClose);
@@ -70,24 +124,30 @@ export default function SlideOver({ title, onClose, children, ariaLabel }: Slide
         aria-hidden="true"
       />
       <motion.div
-        initial={{ x: '100%' }}
-        animate={{ x: 0 }}
-        exit={{ x: '100%' }}
-        transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+        initial={from}
+        animate={to}
+        exit={from}
+        transition={isMobile ? { duration: 0.32, ease: [0.32, 0.72, 0, 1] } : { type: 'spring', damping: 30, stiffness: 300 }}
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel ?? title}
-        className="fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#131313]/65 backdrop-blur-xl border-l border-white/[0.07] shadow-2xl z-50 overflow-y-auto"
+        className={isMobile
+          ? 'fixed inset-0 bg-[#131313] z-[65] overflow-y-auto overscroll-contain'
+          : 'fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#131313]/65 backdrop-blur-xl border-l border-white/[0.07] shadow-2xl z-50 overflow-y-auto'}
+        style={isMobile ? { paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}
       >
-        <div className="sticky top-0 z-10 bg-[#131313]/65 backdrop-blur-xl border-b border-white/[0.07] px-6 py-4 flex items-center justify-between">
+        <div
+          className={`sticky top-0 z-10 border-b border-white/[0.07] px-6 py-4 flex items-center justify-between ${isMobile ? 'bg-[#131313]' : 'bg-[#131313]/65 backdrop-blur-xl'}`}
+          style={isMobile ? { paddingTop: 'calc(env(safe-area-inset-top) + 12px)' } : undefined}
+        >
           <h2 className="text-base font-semibold text-[#F5F5F7]">{title}</h2>
           <button
             ref={closeButton}
             type="button"
             onClick={onClose}
             aria-label={t('ui.closePanel')}
-            className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center hover:bg-white/[0.10] transition-colors text-[#A1A1A8] hover:text-[#F5F5F7] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+            className="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-white/[0.06] flex items-center justify-center hover:bg-white/[0.10] transition-colors text-[#A1A1A8] hover:text-[#F5F5F7] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
           >
             <X size={16} aria-hidden="true" />
           </button>
