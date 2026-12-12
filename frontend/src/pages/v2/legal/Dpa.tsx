@@ -89,8 +89,8 @@ export default function Dpa() {
       eyebrow={t(C.eyebrow)}
       title={<SerifWord>{t(C.title)}</SerifWord>}
       lead={t(C.lead)}
-      updatedISO="2026-12-05"
-      updatedLabel={pick({ fr: '5 décembre 2026', nl: '5 december 2026', en: 'December 5, 2026' }, lang)}
+      updatedISO="2026-12-07"
+      updatedLabel={pick({ fr: '7 décembre 2026', nl: '7 december 2026', en: 'December 7, 2026' }, lang)}
       sections={sections}
     >
       <LegalSection id="roles" title={t(C.sRoles)}>
@@ -103,7 +103,7 @@ export default function Dpa() {
         <LegalList items={C.commit.map(t)} />
         <LegalP className="mt-6">
           {t(C.see)}
-          <Link to="/privacy#sub-processors" className={LEGAL_LINK}>{t(C.subLink)}</Link>.
+          <Link to="/sous-traitants" className={LEGAL_LINK}>{t(C.subLink)}</Link>.
         </LegalP>
       </LegalSection>
       <LegalSection id="request" title={t(C.sRequest)} last>
