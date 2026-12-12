@@ -243,3 +243,106 @@ export class NotificationCenterService {
 }
 
 export const notificationCenter = new NotificationCenterService();
+
+function tr(l: EmailLang, fr: string, nl: string, en: string): string {
+  return l === 'fr' ? fr : l === 'nl' ? nl : en;
+}
+
+async function clientFacts(clientId: string) {
+  return prisma.client.findUnique({
+    where: { id: clientId },
+    select: {
+      id: true, userId: true, contactEmail: true, contactPhone: true, vapiConfig: true,
+      agentLanguage: true, country: true, businessName: true,
+    },
+  });
+}
+
+/**
+ * Un APPELANT a annulé son rendez-vous au téléphone. Le portail n'appelle pas
+ * ceci: le gérant qui annule lui-même n'a pas à en être prévenu.
+ */
+export async function notifyCallerCancellation(
+  clientId: string,
+  booking: { customerName: string; bookingDate: Date; bookingTime: string | null },
+): Promise<void> {
+  try {
+    const client = await clientFacts(clientId);
+    if (!client) return;
+    const day = booking.bookingDate.toISOString().slice(0, 10);
+    const when = `${day}${booking.bookingTime ? ` ${booking.bookingTime}` : ''}`;
+    const { brandWrap, brandTitle, brandText, brandButton } = await import('./email-template');
+    const { frontendBaseUrl } = await import('../utils/urls');
+    const url = `${frontendBaseUrl()}/dashboard/bookings`;
+    await notificationCenter.dispatch(client, 'cancellation', {
+      data: { customerName: booking.customerName, date: day, time: booking.bookingTime },
+      link: '/dashboard/bookings',
+      email: l => ({
+        subject: tr(l, `Rendez-vous annulé : ${booking.customerName}, ${when}`,
+          `Afspraak geannuleerd: ${booking.customerName}, ${when}`,
+          `Appointment cancelled: ${booking.customerName}, ${when}`),
+        html: brandWrap({
+          lang: l,
+          title: tr(l, 'Rendez-vous annulé', 'Afspraak geannuleerd', 'Appointment cancelled'),
+          body: [
+            brandTitle(tr(l, 'Un rendez-vous a été annulé par téléphone', 'Een afspraak werd telefonisch geannuleerd', 'An appointment was cancelled by phone')),
+            brandText(tr(l,
+              `${booking.customerName} a annulé son rendez-vous du ${when}. Le créneau est de nouveau libre.`,
+              `${booking.customerName} heeft de afspraak van ${when} geannuleerd. Het tijdslot is weer vrij.`,
+              `${booking.customerName} cancelled the appointment on ${when}. The slot is free again.`)),
+            brandButton(tr(l, 'Voir les rendez-vous', 'Afspraken bekijken', 'View appointments'), url),
+          ].join(''),
+        }),
+      }),
+      sms: l => tr(l,
+        `Qwillio - ${client.businessName}\nRDV annulé : ${booking.customerName}, ${when}`,
+        `Qwillio - ${client.businessName}\nAfspraak geannuleerd: ${booking.customerName}, ${when}`,
+        `Qwillio - ${client.businessName}\nAppointment cancelled: ${booking.customerName}, ${when}`),
+    });
+  } catch (err) {
+    logger.warn(`[Notify] annulation non signalée: ${(err as Error).message}`);
+  }
+}
+
+/**
+ * L'agent a promis un rappel sans prendre le message: le filet
+ * (`promise-rescue.ts`) a reconstruit le lead. C'est l'alerte qu'on ne rate
+ * pas: quelqu'un attend un appel.
+ */
+export async function notifyCallbackPromise(
+  clientId: string,
+  lead: { name: string | null; phone?: string | null; reason: string },
+  opts: { skipChannels?: boolean } = {},
+): Promise<void> {
+  try {
+    const client = await clientFacts(clientId);
+    if (!client) return;
+    const who = lead.name || lead.phone || '?';
+    const { brandWrap, brandTitle, brandText, brandButton } = await import('./email-template');
+    const { frontendBaseUrl } = await import('../utils/urls');
+    const url = `${frontendBaseUrl()}/dashboard/leads`;
+    await notificationCenter.dispatch(client, 'callbackPromise', {
+      data: { name: lead.name, phone: lead.phone ?? null, reason: lead.reason.slice(0, 200) },
+      link: '/dashboard/leads',
+      skipChannels: opts.skipChannels ? () => ({ email: true, sms: true }) : undefined,
+      email: l => ({
+        subject: tr(l, `Rappel promis à ${who}`, `Terugbellen beloofd aan ${who}`, `Callback promised to ${who}`),
+        html: brandWrap({
+          lang: l,
+          title: tr(l, 'Rappel promis', 'Terugbellen beloofd', 'Callback promised'),
+          body: [
+            brandTitle(tr(l, 'Un appelant attend votre rappel', 'Een beller wacht op uw oproep', 'A caller is waiting for your call')),
+            brandText(`${who}${lead.phone && lead.name ? ` (${lead.phone})` : ''} : ${lead.reason.slice(0, 300)}`),
+            brandButton(tr(l, 'Voir le lead', 'Lead bekijken', 'View the lead'), url),
+          ].join(''),
+        }),
+      }),
+      sms: l => tr(l,
+        `Qwillio - ${client.businessName}\nRappel promis : ${who}${lead.phone && lead.name ? ` ${lead.phone}` : ''}`,
+        `Qwillio - ${client.businessName}\nTerugbellen beloofd: ${who}${lead.phone && lead.name ? ` ${lead.phone}` : ''}`,
+        `Qwillio - ${client.businessName}\nCallback promised: ${who}${lead.phone && lead.name ? ` ${lead.phone}` : ''}`),
+    });
+  } catch (err) {
+    logger.warn(`[Notify] promesse de rappel non signalée: ${(err as Error).message}`);
+  }
+}

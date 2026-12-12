@@ -1545,6 +1545,11 @@ class ToolRuntimeService {
        qu'il venait d'annuler. C'est le doublon du 12/09/2026 (6trigesies)
        retourné, et il se ferme au même endroit. */
     callSessionStore.markCancelled(vapiCallId, target.id);
+    if (!outcome.alreadyCancelled) {
+      void import('../notification-center.service')
+        .then(m => m.notifyCallerCancellation(profile.clientId, outcome))
+        .catch(() => undefined);
+    }
     /* Le créneau rendu au public: la spéculation d'agenda le tient encore pour
        pris sinon, et l'appelant suivant s'entendrait refuser une heure libre. */
     availabilitySpeculator.invalidate(profile.clientId, target.bookingDate);

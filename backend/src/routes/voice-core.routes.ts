@@ -1080,6 +1080,10 @@ router.post('/bookings/:id/cancel', voiceCoreIdempotency, async (req, res) => {
        et un rejeu sur une ligne déjà annulée rend ok sans rien réécrire. */
     const outcome = await annulerReservation(String(clientId), String(req.params.id));
     if (!outcome.ok) return res.status(404).json({ error: 'unknown_booking' });
+    if (!outcome.alreadyCancelled) {
+      const { notifyCallerCancellation } = await import('../services/notification-center.service');
+      void notifyCallerCancellation(String(clientId), outcome);
+    }
     return res.json({ ok: true, ...(outcome.calendarSync ? { calendarSync: outcome.calendarSync } : {}), ...(outcome.calendarSync === 'retained' ? { retryable: true, warning: 'calendar_sync_pending' } : {}) });
   } catch (error) {
     logger.error('[voice-core] annulation refusée:', error);
