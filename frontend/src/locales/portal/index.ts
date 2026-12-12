@@ -35,6 +35,7 @@ import { leads } from './leads';
 import { widgets } from './widgets';
 import { calls } from './calls';
 import { overview } from './overview';
+import { notify } from './notify';
 
 export type PortalLang = 'fr' | 'nl' | 'en';
 export type PortalEntry = { fr: string; nl: string; en: string };
@@ -48,6 +49,7 @@ export const portalStrings = {
   ...account,
   ...security,
   ...team,
+  ...notify,
   ...invitation,
   ...overview,
   ...calls,

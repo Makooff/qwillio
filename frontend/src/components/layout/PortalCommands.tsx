@@ -5,6 +5,7 @@ import { Search, Phone, CornerDownLeft } from '../icons';
 import api from '../../services/api';
 import { usePortalT } from '../../locales/portal';
 import type { PortalNavEntry } from './portalNav';
+import { OPEN_SHORTCUTS_EVENT } from '../client/HelpMenu';
 
 /**
  * Le clavier du portail: palette de commandes (Ctrl/Cmd+K), « g » puis une
@@ -38,6 +39,12 @@ export default function PortalCommands({ entries }: { entries: PortalNavEntry[] 
     setHelpOpen(false);
     navigate(path);
   }, [navigate]);
+
+  useEffect(() => {
+    const open = () => { setPaletteOpen(false); setHelpOpen(true); };
+    window.addEventListener(OPEN_SHORTCUTS_EVENT, open);
+    return () => window.removeEventListener(OPEN_SHORTCUTS_EVENT, open);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -5,6 +5,8 @@ import { env } from '../config/env';
 import { emailService } from './email.service';
 import { smsService } from './sms.service';
 import { brandWrap, brandTitle, brandText, brandList, brandButton, brandSmall } from './email-template';
+import { notificationCenter, inboxUsers } from './notification-center.service';
+import { eventForCall } from './notification-prefs';
 
 /**
  * « Une notification à chaque appel pris. »
@@ -67,6 +69,8 @@ interface NotifiableCall {
 
 interface NotifiableClient {
   id: string;
+  /** Le propriétaire: sans lui, seuls les membres de l'équipe sont joints. */
+  userId?: string | null;
   businessName: string;
   contactName: string | null;
   contactEmail: string | null;
@@ -244,29 +248,80 @@ class CallNotificationService {
     // Le spam ne réveille personne. C'est la raison d'être du bouclier.
     if (call.isSpam) return none;
 
-    const prefs = readPrefs(client);
-    if (prefs.channel === 'off') return none;
-    if (prefs.leadsAndBookingsOnly && !call.isLead && !call.bookingRequested) return none;
-
     const l = emailLocale(client);
     const link = `${env.FRONTEND_URL?.split(',')[0] || 'https://qwillio.com'}/dashboard/calls`;
-    const wantsSms = prefs.channel === 'sms' || prefs.channel === 'both';
-    const wantsEmail = prefs.channel === 'email' || prefs.channel === 'both';
+    const event = eventForCall(call);
 
-    const sms = wantsSms ? await this.sendSms(client, call, prefs, l, link) : false;
-    const email = wantsEmail ? await this.sendEmail(client, call, l, link) : false;
-    return { sms, email };
+    /* Chaque membre a SES préférences (`notification-prefs.ts`). Le
+       propriétaire garde une exception: un `callNotify` posé à la main (canal,
+       plafond) reste prioritaire pour lui, comme avant. */
+    const recipients = await notificationCenter.recipients({
+      id: client.id,
+      userId: client.userId ?? null,
+      contactEmail: client.contactEmail,
+      contactPhone: client.contactPhone,
+      vapiConfig: client.vapiConfig,
+    }).catch(err => {
+      logger.warn(`[CallNotify] destinataires illisibles: ${(err as Error).message}`);
+      return [];
+    });
+
+    if (event !== 'call' && recipients.length > 0) {
+      await notificationCenter.recordInbox(
+        client.id,
+        inboxUsers(recipients),
+        event,
+        {
+          caller: call.callerName || call.callerNumber || null,
+          callId: call.id,
+          outcome: call.outcome,
+          bookingRequested: call.bookingRequested,
+          bookingConfirmed: !!call.bookingConfirmed,
+        },
+        '/dashboard/calls',
+      );
+    }
+
+    const legacy = readPrefs(client);
+    const manualOverride = !!(client.vapiConfig as { callNotify?: unknown } | null | undefined)?.callNotify;
+    let anySms = false;
+    let anyEmail = false;
+
+    /* Fiche sans propriétaire résolu (anciens comptes, tests): le contact de la
+       fiche reste joint selon l'ancienne règle, pour ne rien perdre. */
+    type Target = { isOwner: boolean; email: string | null; phone: string | null; prefs: (typeof recipients)[number]['prefs'] | null };
+    const targets: Target[] = recipients.length > 0
+      ? recipients
+      : [{ isOwner: true, email: client.contactEmail, phone: client.contactPhone, prefs: null }];
+
+    for (const r of targets) {
+      let wantsSms: boolean;
+      let wantsEmail: boolean;
+      if (r.isOwner && (manualOverride || !r.prefs)) {
+        if (legacy.channel === 'off') continue;
+        if (legacy.leadsAndBookingsOnly && !call.isLead && !call.bookingRequested) continue;
+        wantsSms = legacy.channel === 'sms' || legacy.channel === 'both';
+        wantsEmail = legacy.channel === 'email' || legacy.channel === 'both';
+      } else if (r.prefs) {
+        wantsSms = r.prefs[event].sms;
+        wantsEmail = r.prefs[event].email;
+      } else {
+        continue;
+      }
+      if (wantsSms && r.phone && await this.sendSms(client, r.phone, call, legacy, l, link)) anySms = true;
+      if (wantsEmail && r.email && await this.sendEmail(client, r.email, call, l, link)) anyEmail = true;
+    }
+    return { sms: anySms, email: anyEmail };
   }
 
   private async sendSms(
     client: NotifiableClient,
+    to: string,
     call: NotifiableCall,
     prefs: CallNotifyPrefs,
     l: EmailLang,
     link: string,
   ): Promise<boolean> {
-    if (!client.contactPhone) return false;
-
     /* Plafond quotidien: compté sur les SMS RÉELLEMENT envoyés de ce type, pas
        sur les appels reçus. Un jour d'affluence coûterait sinon autant en
        Twilio qu'en minutes de voix. */
@@ -310,24 +365,24 @@ class CallNotificationService {
     const body = prefix + fitSummary(prefix, summary, suffix) + suffix;
 
     try {
-      const r = await smsService.sendSMS(client.contactPhone, body, {
+      const r = await smsService.sendSMS(to, body, {
         messageType: 'call_notification',
         clientId: client.id,
       });
       return r.success;
     } catch (error) {
-      logger.warn(`[CallNotify] SMS à ${client.contactPhone} échoué:`, error);
+      logger.warn(`[CallNotify] SMS à ${to} échoué:`, error);
       return false;
     }
   }
 
   private async sendEmail(
     client: NotifiableClient,
+    to: string,
     call: NotifiableCall,
     l: EmailLang,
     link: string,
   ): Promise<boolean> {
-    if (!client.contactEmail) return false;
 
     const who = call.callerName || call.callerNumber || tr(l, 'Numéro masqué', 'Verborgen nummer', 'Unknown number');
     const facts = [
@@ -362,7 +417,7 @@ class CallNotificationService {
 
     try {
       await emailService.send({
-        to: client.contactEmail,
+        to,
         subject: tr(l,
           `${who} vient d’appeler ${client.businessName}`,
           `${who} belde net naar ${client.businessName}`,
@@ -372,7 +427,7 @@ class CallNotificationService {
       });
       return true;
     } catch (error) {
-      logger.warn(`[CallNotify] courriel à ${client.contactEmail} échoué:`, error);
+      logger.warn(`[CallNotify] courriel à ${to} échoué:`, error);
       return false;
     }
   }
