@@ -94,6 +94,9 @@ async function audit(browser, { path, name, auth }, theme) {
   }, [theme, Boolean(auth)]);
   await mockApi(page, auth);
   await page.goto(BASE + path, { waitUntil: 'networkidle' }).catch(() => {});
+  // Le premier rendu d'un build froid peut arriver après networkidle: on attend
+  // le contenu (un <main> et un titre) plutôt qu'une durée fixe.
+  await page.waitForSelector('main h1, main h2, h1', { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(800);
   await page.addScriptTag({ content: AXE_SOURCE });
   const result = await page.evaluate(async () => {
@@ -157,7 +160,7 @@ async function main() {
   } else {
     for (const r of reports) {
       const total = r.violations.reduce((n, v) => n + v.count, 0);
-      console.log(`\n${r.page} [${r.theme}] ${r.path} lang=${r.lang} -> ${r.violations.length} règles, ${total} nœuds`);
+      console.log(`\n${r.page} [${r.theme}] ${r.path} -> ${new URL(r.url).pathname} lang=${r.lang} -> ${r.violations.length} règles, ${total} nœuds`);
       for (const v of r.violations) {
         console.log(`  - ${v.impact} ${v.id} (${v.count}): ${v.help}`);
         for (const n of v.nodes.slice(0, 3)) console.log(`      ${n.target}`);
