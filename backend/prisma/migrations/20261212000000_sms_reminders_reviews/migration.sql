@@ -54,3 +54,45 @@ CREATE INDEX IF NOT EXISTS "review_requests_client_id_phone_created_at_idx" ON "
 CREATE INDEX IF NOT EXISTS "review_requests_client_id_created_at_idx" ON "review_requests"("client_id", "created_at");
 ALTER TABLE "review_requests" ADD CONSTRAINT "review_requests_client_id_fkey"
   FOREIGN KEY ("client_id") REFERENCES "clients"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Même politique RLS, inerte, que 20261205000000_tenant_rls_policies (docs/RLS-RUNBOOK.md).
+DO $$
+DECLARE
+  t text;
+  rel regclass;
+  expr text;
+  tenant_tables text[] := ARRAY[
+    'sms_automation_settings',
+    'sms_opt_outs',
+    'review_requests'
+  ];
+BEGIN
+  FOREACH t IN ARRAY tenant_tables LOOP
+    rel := to_regclass(format('%I.%I', current_schema(), t));
+    IF rel IS NULL THEN
+      RAISE NOTICE 'tenant_rls: table % absente, ignorée', t;
+      CONTINUE;
+    END IF;
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_class c
+      WHERE c.oid = rel AND pg_has_role(current_user, c.relowner, 'MEMBER')
+    ) THEN
+      RAISE NOTICE 'tenant_rls: table % n''appartient pas à %, ignorée', t, current_user;
+      CONTINUE;
+    END IF;
+    expr := format(
+      '(current_user <> %L OR current_setting(''app.rls_bypass'', true) = ''on'' OR %s)',
+      'qwillio_app', 'client_id = NULLIF(current_setting(''app.client_id'', true), '''')::uuid'
+    );
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_policies
+      WHERE schemaname = current_schema() AND tablename = t AND policyname = 'tenant_isolation'
+    ) THEN
+      EXECUTE format(
+        'CREATE POLICY tenant_isolation ON %s AS PERMISSIVE FOR ALL USING %s WITH CHECK %s',
+        rel, expr, expr
+      );
+    END IF;
+    EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', rel);
+  END LOOP;
+END $$;
