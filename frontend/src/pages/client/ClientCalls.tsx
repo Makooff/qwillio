@@ -24,6 +24,7 @@ import { downloadServerCsv } from '../../utils/download-csv';
 import CallerErasure from '../../components/client/CallerErasure';
 import PageHeader from '../../components/dashboard/PageHeader';
 import { parseTranscript } from '../../utils/transcript';
+import LocationFilter from '../../components/client-dashboard/LocationFilter';
 import { usePortalT, type PortalI18n, type PortalKey } from '../../locales/portal';
 
 // ── Types ──────────────────────────────────────────────────────────────────
@@ -132,6 +133,7 @@ export default function ClientCalls() {
      calendrier des rendez-vous (15/09/2026). */
   const [searchParams, setSearchParams] = useSearchParams();
   const phoneParam = (searchParams.get('phone') ?? '').trim();
+  const locationParam = (searchParams.get('locationId') ?? '').trim();
   const [sentimentFilter, setSentimentFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -163,6 +165,7 @@ export default function ClientCalls() {
     if (dateFrom) params.set('startDate', dateFrom);
     if (dateTo) params.set('endDate', dateTo);
     if (phoneParam) params.set('phone', phoneParam);
+    if (locationParam) params.set('locationId', locationParam);
     if (query) params.set('q', query);
     return params;
   })()}`;
@@ -209,7 +212,7 @@ export default function ClientCalls() {
     } finally {
       setLoading(false);
     }
-  }, [sentimentFilter, dateFrom, dateTo, phoneParam, query, listKey]);
+  }, [sentimentFilter, dateFrom, dateTo, phoneParam, locationParam, query, listKey]);
 
   /* LA LISTE SE MET À JOUR VITE, y compris pour un appel en cours.
      L'abonnement RAPIDE (~2 s) ne couvre que la clé de la page AFFICHÉE et
@@ -249,6 +252,7 @@ export default function ClientCalls() {
         startDate: dateFrom || undefined,
         endDate: dateTo || undefined,
         phone: phoneParam || undefined,
+        locationId: locationParam || undefined,
         q: query || undefined,
       }, 'qwillio-appels.csv');
     } catch {
@@ -400,6 +404,8 @@ export default function ClientCalls() {
           </span>
         ) : t('calls.totalSub', { n: pagination.total })}
         action={
+          <div className="flex items-center gap-3">
+          <LocationFilter />
           <button
             type="button"
             onClick={() => { void handleExport(); }}
@@ -411,6 +417,7 @@ export default function ClientCalls() {
             <Download size={15} aria-hidden="true" />
             {exporting ? t('calls.preparing') : exportError ? t('calls.retryExport') : t('calls.exportCsv')}
           </button>
+          </div>
         }
         kpis={[
           { label: t('calls.kpi.total'), value: num(totalCalls), icon: Phone },
