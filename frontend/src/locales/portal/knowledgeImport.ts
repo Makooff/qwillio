@@ -1,0 +1,31 @@
+import type { PortalDict } from './index';
+
+/** L'import de la base de connaissances depuis le site ou un document. */
+export const knowledgeImport = {
+  'ki.title': { fr: 'Importer depuis votre site ou un document', nl: 'Importeren van uw website of een document', en: 'Import from your website or a document' },
+  'ki.hint': { fr: "Nous lisons votre site (jusqu'à 20 pages) ou votre PDF, et vous proposons ce que votre réceptionniste peut répondre. Rien n'est ajouté sans votre accord.", nl: 'Wij lezen uw website (tot 20 pagina’s) of uw pdf en stellen voor wat uw receptioniste kan antwoorden. Niets wordt toegevoegd zonder uw akkoord.', en: 'We read your website (up to 20 pages) or your PDF and suggest what your receptionist can answer. Nothing is added without your approval.' },
+  'ki.urlLabel': { fr: 'Adresse de votre site', nl: 'Adres van uw website', en: 'Your website address' },
+  'ki.urlPh': { fr: 'www.votre-commerce.be', nl: 'www.uw-zaak.be', en: 'www.your-business.com' },
+  'ki.readSite': { fr: 'Lire le site', nl: 'Website lezen', en: 'Read the site' },
+  'ki.or': { fr: 'ou', nl: 'of', en: 'or' },
+  'ki.pickFile': { fr: 'Choisir un PDF ou un Word', nl: 'Een pdf of Word kiezen', en: 'Choose a PDF or Word file' },
+  'ki.reading': { fr: 'Lecture en cours, cela peut prendre une minute…', nl: 'Bezig met lezen, dit kan een minuut duren…', en: 'Reading, this can take a minute…' },
+  'ki.pagesRead': { fr: '{n} page(s) lue(s)', nl: '{n} pagina(’s) gelezen', en: '{n} page(s) read' },
+  'ki.robots': { fr: '{n} page(s) ignorée(s) à la demande du site (robots.txt)', nl: '{n} pagina(’s) overgeslagen op vraag van de website (robots.txt)', en: '{n} page(s) skipped at the site’s request (robots.txt)' },
+  'ki.nothing': { fr: "Nous n'avons rien trouvé d'utilisable avec certitude. Rien n'a été proposé plutôt que de deviner.", nl: 'Wij hebben niets gevonden dat met zekerheid bruikbaar is. Liever niets voorstellen dan gokken.', en: 'We found nothing we could use with certainty. Nothing was suggested rather than guessing.' },
+  'ki.review': { fr: 'Relisez chaque proposition : cochez ce que vous gardez, corrigez au besoin.', nl: 'Lees elk voorstel na: vink aan wat u behoudt en pas aan waar nodig.', en: 'Review each suggestion: tick what you keep, edit if needed.' },
+  'ki.fields': { fr: 'Informations de votre métier', nl: 'Informatie over uw vak', en: 'Details for your trade' },
+  'ki.items': { fr: 'Services et tarifs', nl: 'Diensten en tarieven', en: 'Services and prices' },
+  'ki.faq': { fr: 'Questions fréquentes', nl: 'Veelgestelde vragen', en: 'Frequent questions' },
+  'ki.replaces': { fr: 'Remplace : {value}', nl: 'Vervangt: {value}', en: 'Replaces: {value}' },
+  'ki.source': { fr: 'Source', nl: 'Bron', en: 'Source' },
+  'ki.apply': { fr: 'Ajouter les {n} éléments retenus', nl: 'De {n} gekozen elementen toevoegen', en: 'Add the {n} selected items' },
+  'ki.discard': { fr: 'Tout rejeter', nl: 'Alles weigeren', en: 'Reject all' },
+  'ki.applied': { fr: 'Ajouté. Vous pouvez encore tout modifier ci-dessous.', nl: 'Toegevoegd. U kunt hieronder nog alles aanpassen.', en: 'Added. You can still edit everything below.' },
+  'ki.err.unsafe': { fr: 'Cette adresse ne peut pas être lue. Vérifiez qu’il s’agit bien de votre site public.', nl: 'Dit adres kan niet gelezen worden. Controleer of het uw openbare website is.', en: 'This address cannot be read. Check that it is your public website.' },
+  'ki.err.nothingRead': { fr: "Aucune page n'a pu être lue sur ce site.", nl: 'Er kon geen enkele pagina van deze website gelezen worden.', en: 'No page could be read on this site.' },
+  'ki.err.rate': { fr: "Trop d'imports cette heure-ci. Réessayez un peu plus tard.", nl: 'Te veel imports dit uur. Probeer het later opnieuw.', en: 'Too many imports this hour. Try again a little later.' },
+  'ki.err.type': { fr: 'Seuls les fichiers PDF et Word (.docx) sont acceptés.', nl: 'Alleen pdf- en Word-bestanden (.docx) worden aanvaard.', en: 'Only PDF and Word (.docx) files are accepted.' },
+  'ki.err.size': { fr: 'Le fichier dépasse 6 Mo.', nl: 'Het bestand is groter dan 6 MB.', en: 'The file is larger than 6 MB.' },
+  'ki.err.generic': { fr: "L'import n'a pas abouti. Réessayez dans un instant.", nl: 'Het importeren is niet gelukt. Probeer het zo meteen opnieuw.', en: 'The import did not go through. Try again in a moment.' },
+} satisfies PortalDict;

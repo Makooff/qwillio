@@ -1,4 +1,5 @@
 import { parseWeekHours, describeHours, DEFAULT_WEEK_HOURS, type WeekHours } from '../../utils/opening-hours';
+import { hasCalendar } from '../calendar-provider.service';
 import { prisma } from '../../config/database';
 import { clientLocale } from '../../utils/client-locale';
 import { callerLanguageSettings } from '../../utils/caller-languages';
@@ -372,6 +373,12 @@ class RealtimeContextService {
         superagentOption: true,
         onboardingData: true,
         googleCalendarRefreshToken: true,
+        // Un agenda connecté, quel qu'il soit (Google, Outlook, Calendly,
+        // Cal.com): `hasCalendar` est la seule lecture.
+        outlookRefreshToken: true,
+        calendarProvider: true,
+        calcomCredentials: true,
+        calendlyCredentials: true,
         vapiConfig: true,
       },
       }),
@@ -443,7 +450,7 @@ class RealtimeContextService {
       weekHours,
       closures: parseClosureRules(vapiConfig),
       bookingEnabled: onboarding.bookingEnabled !== false,
-      calendarConnected: Boolean(client.googleCalendarRefreshToken),
+      calendarConnected: hasCalendar(client),
       planType: client.planType,
       characterId: typeof vapiConfig.characterId === 'string' ? vapiConfig.characterId : null,
       customVoice: readCustomVoice(vapiConfig.customVoice),

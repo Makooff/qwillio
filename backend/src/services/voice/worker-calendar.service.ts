@@ -3,6 +3,7 @@ import { businessTimezone, zonedInstant } from '../../utils/zoned-time';
 import { resolveCalendar, type ResolvedCalendar } from '../calendar-provider.service';
 import { googleCalendarService } from '../google-calendar.service';
 import { outlookCalendarService } from '../outlook-calendar.service';
+import { activeBookingBackend, BookingBackendService, bookingBackendService } from '../booking-backends/booking-backend.service';
 
 const SLOT_MS = 30 * 60_000;
 type BusyInterval = { start: Date; end: Date };
@@ -53,7 +54,10 @@ function googleInstant(value: unknown): Date {
  */
 export class WorkerCalendarService {
   // Local injection seam: tests replace the provider transport, never global fetch.
-  constructor(private readonly request: typeof fetch = (...args) => fetch(...args)) {}
+  constructor(
+    private readonly request: typeof fetch = (...args) => fetch(...args),
+    private readonly backends: BookingBackendService = bookingBackendService,
+  ) {}
 
   async takenSlots(clientId: string, day: string): Promise<string[]> {
     const { start, end, nextDay } = dayBounds(day);
@@ -65,6 +69,7 @@ export class WorkerCalendarService {
         select: {
           googleCalendarRefreshToken: true, googleCalendarId: true,
           outlookRefreshToken: true, outlookCalendarId: true, calendarProvider: true,
+          calcomCredentials: true, calendlyCredentials: true,
           onboardingData: true, country: true, city: true, agentLanguage: true,
         },
       }),
@@ -87,16 +92,30 @@ export class WorkerCalendarService {
       }
     }
 
-    const target = resolveCalendar(client);
-    if (!target) return [...taken].sort(); // A calendar is optional; DB is not.
+    const backend = activeBookingBackend(client);
+    const target = backend ? null : resolveCalendar(client);
+    if (!target && !backend) return [...taken].sort(); // A calendar is optional; DB is not.
     const timezone = businessTimezone(client);
     const localStart = zonedInstant(day, '00:00', timezone);
     const localEnd = zonedInstant(nextDay, '00:00', timezone);
-    const busy = await this.readBusy(target, start, timezone, localStart, localEnd);
-
     const clock = new Intl.DateTimeFormat('en-GB', {
       timeZone: timezone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit',
     });
+
+    if (backend) {
+      /* Calendly and Cal.com answer with FREE start times, and only accept a
+         booking on one of them. A grid slot is free only when the provider
+         offers that exact start: a 9:30 inside a 9:00-10:00 slot would be
+         refused at booking time, after the caller heard it confirmed. */
+      const free = await this.backends.availableIntervals(client, backend, day, nextDay, localStart, localEnd, timezone);
+      const starts = new Set(free.map(interval => interval.start.getTime()));
+      for (let instant = localStart.getTime(); instant < localEnd.getTime(); instant += SLOT_MS) {
+        if (!starts.has(instant)) taken.add(clock.format(new Date(instant)));
+      }
+      return [...taken].sort();
+    }
+
+    const busy = await this.readBusy(target!, start, timezone, localStart, localEnd);
     // Walk real instants, not 48 assumed wall-clock slots: DST can remove or
     // repeat an hour. Either occupied occurrence blocks a repeated HH:MM label.
     for (let instant = localStart.getTime(); instant < localEnd.getTime(); instant += SLOT_MS) {

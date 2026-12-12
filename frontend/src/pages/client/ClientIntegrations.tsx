@@ -9,6 +9,7 @@ import {
   type IntegrationEntry, type IntegrationVerb,
 } from '../../components/client/integration-status';
 import { usePortalT, type PortalKey } from '../../locales/portal';
+import BookingEventTypePicker from '../../components/client/BookingEventTypePicker';
 
 /**
  * Les intégrations, rangées par ce qu'elles FONT.
@@ -61,6 +62,12 @@ const SECTIONS: { verb: Verb; icon: typeof PhoneCall; title: PortalKey; blurb: P
  */
 const GCAL = 'google-calendar';
 const OUTLOOK = 'outlook-calendar';
+/* Calendly et Cal.com: agendas de réservation, leurs identifiants vivent sur la
+   fiche client et passent par `/my-dashboard/integrations/*`, pas par la route
+   CRM générique (qui les refuse). */
+const CALENDLY = 'calendly';
+const CALCOM = 'cal-com';
+const BOOKING_BACKENDS = [CALENDLY, CALCOM];
 
 const badge = integrationBadge;
 
@@ -94,6 +101,20 @@ export default function ClientIntegrations() {
   };
 
   useEffect(load, []);
+
+  /* Retour du tour OAuth de Calendly: le serveur nous renvoie ici avec
+     `?calendly=connected|failed`. On le dit sur sa carte, puis on retire le
+     paramètre pour qu'un rechargement ne le répète pas. */
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const outcome = params.get('calendly');
+    if (!outcome) return;
+    if (outcome === 'connected') setTestOutcome({ id: CALENDLY, ok: true, text: t('bb.calendlyConnected') });
+    else setProblem({ id: CALENDLY, text: t('bb.calendlyFailed') });
+    params.delete('calendly');
+    const query = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (query ? `?${query}` : ''));
+  }, []);
 
   /** Le message du serveur, qui sait pourquoi il refuse, sinon un repli. */
   const serverSaid = (e: unknown, fallback: string): string => {
@@ -154,9 +175,45 @@ export default function ClientIntegrations() {
     }
   };
 
+  /** Calendly part chez Calendly; le retour arrive sur notre serveur, qui revient ici. */
+  const connectCalendly = async () => {
+    setSaving(true);
+    setProblem(null);
+    try {
+      const { data } = await api.get('/my-dashboard/integrations/calendly/auth-url');
+      window.location.href = data.url;
+    } catch (e: unknown) {
+      const code = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      setProblem({ id: CALENDLY, text: code === 'calendly_not_configured' ? t('bb.notConfigured') : t('bb.calendlyFailed') });
+      setSaving(false);
+    }
+  };
+
+  /** Cal.com: la clé est vérifiée par le serveur (il liste les types de rendez-vous) avant d'être enregistrée. */
+  const connectCalcom = async () => {
+    setSaving(true);
+    setProblem(null);
+    try {
+      await api.post('/my-dashboard/integrations/cal-com/connect', { apiKey: secret.trim() });
+      setEntries(list => list.map(e => (e.id === CALCOM ? { ...e, connected: true } : e)));
+      setOpening(null);
+      setSecret('');
+    } catch (e: unknown) {
+      const code = (e as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      setProblem({
+        id: CALCOM,
+        text: code === 'invalid_credentials' ? t('bb.invalidKey') : code === 'no_event_type' ? t('bb.noEventType') : t('int.connectFailed'),
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const connect = async (entry: Entry) => {
     if (entry.id === GCAL) return connectGoogleCalendar();
     if (entry.id === OUTLOOK) return connectOutlookCalendar();
+    if (entry.id === CALENDLY) return connectCalendly();
+    if (entry.id === CALCOM) return connectCalcom();
 
     setSaving(true);
     setProblem(null);
@@ -187,6 +244,7 @@ export default function ClientIntegrations() {
     try {
       if (entry.id === GCAL) await api.delete('/my-dashboard/integrations/google-calendar');
       else if (entry.id === OUTLOOK) await api.delete('/my-dashboard/integrations/outlook-calendar');
+      else if (BOOKING_BACKENDS.includes(entry.id)) await api.delete(`/my-dashboard/integrations/${entry.id}`);
       else await api.post(`/crm/integrations/${entry.id}/disconnect`);
     } catch {
       // Remettre l'état vrai plutôt que laisser croire à une déconnexion.
@@ -361,7 +419,7 @@ export default function ClientIntegrations() {
                             autoComplete={entry.setup === 'apiKey' ? 'off' : undefined}
                             value={secret}
                             onChange={e => setSecret(e.target.value)}
-                            placeholder={entry.setup === 'apiKey' ? 'pat-eu1-...' : 'https://hook.eu2.make.com/...'}
+                            placeholder={entry.id === CALCOM ? t('bb.calcomKeyPh') : entry.setup === 'apiKey' ? 'pat-eu1-...' : 'https://hook.eu2.make.com/...'}
                             className="flex-1 min-w-0 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-[#F5F5F7] placeholder-[#5c5c73] focus:border-q2-smoke-d focus:outline-none transition-colors"
                           />
                           <button
@@ -379,7 +437,12 @@ export default function ClientIntegrations() {
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
+                        {entry.id === CALCOM && <p className="text-[11.5px] text-[#8B8BA7]">{t('bb.calcomKeyHint')}</p>}
                       </div>
+                    )}
+
+                    {entry.connected && BOOKING_BACKENDS.includes(entry.id) && (
+                      <BookingEventTypePicker provider={entry.id as 'calendly' | 'cal-com'} />
                     )}
 
                     {err && <p className="mt-2 text-[12px] text-[#f87171]">{err}</p>}

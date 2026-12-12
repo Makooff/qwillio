@@ -462,6 +462,12 @@ model Client {
   /// à la déconnexion. Stocké plutôt que déduit : un client peut avoir les deux
   /// jetons et vouloir l'un ou l'autre, et deviner à sa place serait l'écraser.
   calendarProvider           String?                   @map("calendar_provider") @db.VarChar(20)
+  /// Calendly et Cal.com (`services/booking-backends/`), chiffrés en AES-256-GCM
+  /// (`utils/integration-secret.ts`, clé `INTEGRATION_ENCRYPTION_KEY`). Quand
+  /// `calendarProvider` vaut `calendly` ou `calcom`, Google et Outlook ne sont
+  /// plus écrits: le fournisseur pose lui-même dans l'agenda du client.
+  calendlyCredentials        String?                   @map("calendly_credentials")
+  calcomCredentials          String?                   @map("calcom_credentials")
   agentLanguage              String                    @default("en") @map("agent_language") @db.VarChar(10)
   agentName                  String?                   @map("agent_name") @db.VarChar(100)
   /// Durée de conservation des données d'appel (transcripts, enregistrements,

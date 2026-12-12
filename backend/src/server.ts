@@ -50,6 +50,7 @@ import myDashboardRoutes from './routes/my-dashboard.routes';
 import publicCharactersRoutes from './routes/public-characters.routes';
 import publicDemoRoutes from './routes/public-demo.routes';
 import publicNotificationsRoutes from './routes/public-notifications.routes';
+import bookingBackendOauthRoutes from './routes/booking-backend-oauth.routes';
 import trialRoutes from './routes/trial.routes';
 import agentRoutes from './routes/agent.routes';
 import crmRoutes from './routes/crm.routes';
@@ -179,6 +180,7 @@ app.get('/api/public/openapi.json', (_req, res) => { res.setHeader('Cache-Contro
 app.use('/api/public', publicCharactersRoutes);
 app.use('/api/public', publicDemoRoutes);
 app.use('/api/public', publicNotificationsRoutes);
+app.use('/api/public', bookingBackendOauthRoutes);
 app.use('/api/trial', trialRoutes);
 app.use('/api/agent', agentRoutes);
 app.use('/api/crm', crmRoutes);

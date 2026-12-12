@@ -4,8 +4,10 @@ import { spokenDate, spokenDateAloud, todayIso } from './clock';
 import { logger } from '../../config/logger';
 import { googleCalendarService } from '../google-calendar.service';
 import { outlookCalendarService } from '../outlook-calendar.service';
+import { activeBookingBackend, syncBookingToBackend } from '../booking-backends/booking-backend.service';
 import {
   resolveCalendar,
+  backendBookingInput,
   moveBookingEvent,
   storeEventRef,
   parseStoredEventRef,
@@ -1009,6 +1011,14 @@ class ToolRuntimeService {
          l'appelant l'entendait confirmer, et il n'apparaissait dans aucun
          agenda à lui. Le repli sur Google est conservé pour les comptes créés
          avant Outlook (voir calendar-provider.service.ts). */
+      /* Calendly / Cal.com: la réservation part chez eux, et ils écrivent
+         eux-mêmes dans l'agenda du client. */
+      const backend = activeBookingBackend(client);
+      if (client && backend) {
+        await syncBookingToBackend(client, backend, bookingId, booking => backendBookingInput(booking, client));
+        await this.markCalendarSynced(bookingId);
+        return true;
+      }
       const target = resolveCalendar(client);
       if (!target) {
         /* Pas de calendrier lié: il n'y a rien à synchroniser, et ce n'est pas

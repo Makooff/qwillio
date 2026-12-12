@@ -3,6 +3,11 @@ import { logger } from '../config/logger';
 import { googleCalendarService } from './google-calendar.service';
 import { outlookCalendarService } from './outlook-calendar.service';
 import { businessTimezone, zonedInstant, ymdOf } from '../utils/zoned-time';
+import {
+  activeBookingBackend, bookingBackendService, parseBackendRef, storedBackend,
+} from './booking-backends/booking-backend.service';
+import type { BackendBookingInput } from './booking-backends/types';
+import { toE164 } from '../utils/sms-e164';
 
 /**
  * ── QUEL AGENDA FAIT FOI ────────────────────────────────────────────────────
@@ -44,6 +49,10 @@ export interface ClientCalendarFields {
   googleCalendarId?: string | null;
   outlookRefreshToken?: string | null;
   outlookCalendarId?: string | null;
+  /** Calendly / Cal.com (`booking-backends/`): quand l'un d'eux est choisi, il
+   *  remplace Google et Outlook, qui ne sont plus écrits. */
+  calcomCredentials?: string | null;
+  calendlyCredentials?: string | null;
 }
 
 /**
@@ -54,6 +63,9 @@ export interface ClientCalendarFields {
  */
 export function resolveCalendar(client: ClientCalendarFields | null | undefined): ResolvedCalendar | null {
   if (!client) return null;
+  /* Calendly ou Cal.com choisi: ils écrivent eux-mêmes dans l'agenda du
+     client. Rendre Google ici poserait chaque rendez-vous deux fois. */
+  if (storedBackend(client)) return null;
 
   const stored = (client.calendarProvider || '').trim().toLowerCase();
   const google = client.googleCalendarRefreshToken
@@ -76,7 +88,36 @@ export function resolveCalendar(client: ClientCalendarFields | null | undefined)
 
 /** Vrai quand le client a au moins un agenda exploitable. */
 export function hasCalendar(client: ClientCalendarFields | null | undefined): boolean {
-  return resolveCalendar(client) !== null;
+  return resolveCalendar(client) !== null || activeBookingBackend(client) !== null;
+}
+
+/**
+ * Ce que Calendly et Cal.com reçoivent pour un rendez-vous.
+ *
+ * Les deux exigent une adresse électronique de l'invité, que l'appelant donne
+ * rarement au téléphone. On n'en invente pas: sans adresse de l'appelant, c'est
+ * l'adresse de contact du COMMERCE qui est posée, donc la confirmation part
+ * chez le gérant, et le nom et le numéro de l'appelant voyagent dans le nom et
+ * la note. Sans aucune des deux, la synchronisation échoue et reste en attente.
+ */
+export function backendBookingInput(
+  booking: BookingLike,
+  client: ClientCalendarFields & Record<string, unknown>,
+): BackendBookingInput {
+  const { startIso, timeZone } = bookingInstants(booking, client);
+  const email = (booking.customerEmail || (typeof client.contactEmail === 'string' ? client.contactEmail : '') || '').trim();
+  if (!email) throw new Error('booking backend needs an email (caller or business contact)');
+  const language = typeof client.agentLanguage === 'string' && ['fr', 'nl', 'en'].includes(client.agentLanguage)
+    ? client.agentLanguage : 'fr';
+  return {
+    startIso,
+    timeZone,
+    name: booking.customerName?.trim() || 'Client',
+    email,
+    phone: toE164(booking.customerPhone, typeof client.country === 'string' ? client.country : null),
+    notes: bookingDescription(booking),
+    language,
+  };
 }
 
 /**
@@ -226,7 +267,12 @@ export function bookingSubject(booking: BookingLike): string {
 export async function createBookingEvent(
   client: ClientCalendarFields & Record<string, unknown>,
   booking: BookingLike,
-): Promise<{ eventId: string; provider: CalendarProvider } | null> {
+): Promise<{ eventId: string; provider: CalendarProvider | 'calendly' | 'calcom' } | null> {
+  const backend = activeBookingBackend(client);
+  if (backend) {
+    const ref = await bookingBackendService.create(client, backend, backendBookingInput(booking, client));
+    return { eventId: ref, provider: backend };
+  }
   const target = resolveCalendar(client);
   if (!target) return null;
 
@@ -293,6 +339,10 @@ export async function deleteBookingEvent(
   client: ClientCalendarFields,
   event: StoredEventRef | string,
 ): Promise<DeleteEventOutcome> {
+  /* Une référence Calendly / Cal.com va chez SON fournisseur, jamais tentée
+     chez Google ou Outlook comme une référence legacy. */
+  const rawRef = typeof event === 'string' ? event : event.eventId;
+  if (parseBackendRef(rawRef)) return bookingBackendService.cancel(client, rawRef);
   const ref = typeof event === 'string' ? parseStoredEventRef(event) : event;
   const owner = (ref.provider || '').trim().toLowerCase();
 
@@ -419,6 +469,7 @@ export const calendarProviderService = {
   listUpcoming,
   calendarProviderLabel,
   calendarIntegrationId,
+  backendBookingInput,
   bookingInstants,
   bookingSubject,
   bookingDescription,

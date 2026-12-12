@@ -71,7 +71,7 @@ import { businessTimezone, zonedInstant, ymdOf, isValidTimeZone } from '../utils
  * `reportAssistantSyncFailure`, qui nomme le champ fautif sur Discord: c'est ce
  * qui empêche le refus de redevenir silencieux.
  */
-async function resyncAfterIntegrationChange(clientId: string): Promise<boolean> {
+export async function resyncAfterIntegrationChange(clientId: string): Promise<boolean> {
   try {
     const { realtimeContextService } = await import('../services/voice/realtime-context.service');
     await realtimeContextService.invalidateClient(clientId);
