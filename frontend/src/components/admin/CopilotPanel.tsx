@@ -63,6 +63,7 @@ const STORE_KEY = 'qwillio.admin.copilot';
 
 const SUGGESTIONS: { label: string; text: string; complete?: boolean }[] = [
   { label: 'Je fais quoi aujourd’hui ?', text: 'Je fais quoi aujourd’hui ? Donne-moi les priorités.', complete: true },
+  { label: 'Envoie-moi le post du jour', text: 'Envoie-moi le post à poster aujourd’hui.', complete: true },
   { label: 'Mail de présentation à…', text: 'Envoie un mail de présentation à ' },
   { label: 'Où en est le client…', text: 'Fais-moi le point sur le client ' },
   { label: 'Mon MRR et les impayés', text: 'Où en est la facturation ? MRR, impayés, essais qui finissent.', complete: true },

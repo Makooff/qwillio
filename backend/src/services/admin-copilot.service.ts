@@ -8,6 +8,7 @@ import { emailService } from './email.service';
 import { brandWrap, brandTitle, brandText } from './email-template';
 import { escapeHtml } from '../config/outreach-templates';
 import { callListService } from './call-list.service';
+import { socialPostsService, pickPost, brusselsToday, chooseAttachments } from './social-posts.service';
 import { OPS_TOOLS, OPS_TOOL_NAMES, runOpsTool, type CopilotPending } from './admin-copilot-ops';
 
 /**
@@ -216,6 +217,7 @@ export function copilotSystemPrompt(sender: OutreachSender, now = new Date(), op
     '- Point sur un client : get_client, puis résume en quelques lignes : forfait et statut, activité (appels, minutes, rendez-vous), ce qui cloche (essai qui finit, ligne ou transfert manquant, aucun appel), et la prochaine action à faire.',
     '- Tu peux aussi : noter un appel (log_call), changer un statut, gérer « À appeler », poser une note, fixer la prochaine action. Dis ce que tu as fait.',
     '- Tout ce que montre le tableau de bord admin est à ta portée : chiffres (dashboard), clients (list_clients), appels reçus par les clients (client_calls), appels du bot (prospect_calls), facturation (revenue), lignes (lines_status), erreurs serveur (server_errors). Lis avant de répondre, ne devine jamais un chiffre.',
+    '- Les posts réseaux sociaux vivent sur GitHub (contenus-a-publier). « Envoie-moi le post du jour » : send_social_post. « C’est quoi le post de demain / de jeudi ? » : social_post avec la date. Pas de post ce jour-là : dis-le et donne le suivant.',
     '- « Quoi de neuf », « je fais quoi aujourd’hui », « des urgences » : today_briefing, puis une liste courte par priorité (argent d’abord : paiements en échec et essais qui finissent ; puis rappels dus ; puis le reste) avec l’action que tu proposes pour chacun.',
     '- Avant d’appeler un prospect : prospect_brief, et sales_script s’il veut un script.',
     '- Allumer ou éteindre le bot, créer un client depuis un prospect, changer l’état d’une ligne, lancer une recherche de prospects : l’outil affiche un bouton « Confirmer ». Rien n’est fait avant son clic : dis « Confirme avec le bouton », jamais « c’est fait ».',
@@ -555,6 +557,70 @@ export async function runCopilotTool(name: string, args: any, ctx: ToolContext):
       }
       ctx.activity.push({ tool: name, label: `Mail envoyé à ${to}`, ok: true });
       return { ok: true, envoyeA: to };
+    }
+
+    case 'social_post':
+    case 'send_social_post': {
+      const date = str(a.date, 10) || brusselsToday();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { ok: false, error: 'Date illisible (AAAA-MM-JJ).' };
+      let entries;
+      try {
+        entries = await socialPostsService.calendar();
+      } catch (err) {
+        ctx.activity.push({ tool: name, label: 'Calendrier GitHub illisible', ok: false });
+        return { ok: false, error: `GitHub ne répond pas (${(err as Error).message}).` };
+      }
+      const { exact, previous, next } = pickPost(entries, date);
+      if (!exact) {
+        ctx.activity.push({ tool: name, label: `Pas de post le ${date}`, ok: true });
+        return {
+          ok: false, error: 'no_post_that_day', date,
+          precedent: previous ? { date: previous.date, heure: previous.time, titre: previous.title } : null,
+          suivant: next ? { date: next.date, heure: next.time, titre: next.title } : null,
+          note: 'Dis au fondateur qu’il n’y a pas de post ce jour-là et propose le suivant (ou le précédent s’il ne l’a pas publié).',
+        };
+      }
+      const post = await socialPostsService.load(exact).catch(() => null);
+      if (!post) {
+        ctx.activity.push({ tool: name, label: `Dossier du post ${exact.num} introuvable`, ok: false });
+        return { ok: false, error: 'Dossier introuvable sur GitHub.' };
+      }
+
+      if (name === 'social_post') {
+        ctx.activity.push({ tool: name, label: `Post du ${post.date} lu sur GitHub`, ok: true });
+        return {
+          ok: true, date: post.date, heure: post.time, type: post.kind, titre: post.title, dossier: post.folderUrl,
+          fichiers: post.files.map(f => f.name),
+          legendes: post.captions.map(c => ({ reseau: c.network, fichier: c.file, legende: c.caption.slice(0, 1500) })),
+        };
+      }
+
+      const to = ctx.operator?.email;
+      if (!to) return { ok: false, error: 'Adresse du fondateur inconnue.' };
+      const { attach, links } = chooseAttachments(post.files);
+      const subject = `À poster le ${post.date.split('-').reverse().join('/')} à ${post.time} : ${post.title}`;
+      const body = [
+        brandTitle(escapeHtml(post.title)),
+        brandText(escapeHtml(`${post.kind === 'vidéo' ? 'Vidéo' : 'Photo'} à publier à ${post.time}. Les fichiers sont en pièces jointes, les légendes ci-dessous sont prêtes à copier.`)),
+        ...post.captions.flatMap(c => [
+          brandText(`<strong>${escapeHtml(c.network)}</strong>${c.file ? `<br><span style="color:#8a867f">${escapeHtml(c.file)}</span>` : ''}`),
+          ...paragraphs(c.caption).map(brandText),
+        ]),
+        links.length ? brandText(`Les autres formats : ${links.map(f => `<a href="${escapeHtml(f.url)}">${escapeHtml(f.name)}</a>`).join(', ')}.`) : '',
+        brandText(`<a href="${escapeHtml(post.folderUrl)}">Ouvrir le dossier sur GitHub</a>`),
+      ].filter(Boolean).join('\n');
+      try {
+        await emailService.send({
+          to, subject, html: brandWrap({ title: subject, preheader: `${post.title}, à ${post.time}`, lang: 'fr', body }),
+          tags: [{ name: 'type', value: 'copilot_social' }],
+          attachments: attach.map(f => ({ filename: f.name, path: f.url })),
+        });
+      } catch {
+        ctx.activity.push({ tool: name, label: 'Post non envoyé', ok: false });
+        return { ok: false, error: 'send_failed' };
+      }
+      ctx.activity.push({ tool: name, label: `Post du ${post.date} envoyé à ${to}`, ok: true });
+      return { ok: true, envoyeA: to, titre: post.title, heure: post.time, piecesJointes: attach.map(f => f.name), liens: links.map(f => f.name) };
     }
 
     case 'log_call': {
