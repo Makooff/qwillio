@@ -82,6 +82,22 @@ router.post('/copilot', async (req: Request, res: Response) => {
   }
 });
 
+// Le clic « Confirmer » du fondateur sur un geste proposé par l'agent. Le jeton
+// est signé côté serveur : le modèle ne peut ni le fabriquer ni l'exécuter.
+router.post('/copilot/confirm', async (req: Request, res: Response) => {
+  const { readToken, executeConfirmed } = await import('../services/admin-copilot-ops');
+  const action = readToken(req.body?.token);
+  if (!action) return res.status(400).json({ ok: false, error: 'invalid_or_expired' });
+  try {
+    const result = await executeConfirmed(action.tool, action.args as Record<string, any>);
+    logger.info(`[AdminCopilot] action confirmée par ${(req as any).userId}: ${action.tool} → ${result.ok ? 'ok' : 'refus'}`);
+    res.status(result.ok ? 200 : 422).json(result);
+  } catch (err) {
+    logger.error('[AdminCopilot] confirm failed:', err);
+    res.status(500).json({ ok: false, message: 'L’action a échoué côté serveur.' });
+  }
+});
+
 router.post('/test-email', async (req: Request, res: Response) => {
   const to   = String(req.body?.to   || '').trim();
   const type = String(req.body?.type || 'welcome').trim();
