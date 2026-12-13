@@ -374,11 +374,9 @@ class BotLoop {
         if (sent > 0) {
           logger.info(`[CRON] ${sent} booking reminder(s) sent`);
         }
-        // Also check for no-shows
-        const noShows = await bookingReminderService.processNoShowFollowUps();
-        if (noShows > 0) {
-          logger.info(`[CRON] ${noShows} no-show follow-up(s) processed`);
-        }
+        // Plus de constat d'absence automatique (13/12/2026): le commerce
+        // clique « Absent », et la relance part à ce moment-là
+        // (`bookingReminderService.markNoShow`).
         const { processReviewRequests } = await import('../services/sms-automation/review-request.service');
         const reviews = await processReviewRequests();
         if (reviews > 0) {

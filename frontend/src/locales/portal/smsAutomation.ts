@@ -10,7 +10,7 @@ export const smsAutomation = {
   'sa.replies.on': { fr: 'Le client peut répondre 1 pour confirmer ou 2 pour annuler. Une annulation libère le créneau.', nl: 'De klant kan antwoorden met 1 om te bevestigen of 2 om te annuleren. Een annulering maakt het tijdslot vrij.', en: 'Customers can reply 1 to confirm or 2 to cancel. A cancellation frees the slot.' },
   'sa.replies.off': { fr: 'Les réponses 1 / 2 ne sont pas encore activées sur votre ligne : le rappel informe sans demander de réponse.', nl: 'Antwoorden met 1 / 2 zijn nog niet actief op uw lijn: de herinnering informeert zonder antwoord te vragen.', en: 'Replies 1 / 2 are not active on your line yet: the reminder informs without asking for a reply.' },
   'sa.reviews': { fr: 'Demande d’avis Google', nl: 'Vraag om een Google-review', en: 'Google review request' },
-  'sa.reviews.d': { fr: 'Un SMS après un rendez-vous marqué « venu » ou un appel satisfait, entre 9 h et 20 h.', nl: 'Eén sms na een afspraak gemarkeerd als ‘gekomen’ of een tevreden oproep, tussen 9 en 20 uur.', en: 'One text after an appointment marked “attended” or a satisfied call, between 9 am and 8 pm.' },
+  'sa.reviews.d': { fr: 'Un SMS trois heures après un rendez-vous (une heure s’il est marqué « venu ») ou après un appel satisfait, entre 9 h et 20 h. Marquez « absent » les personnes qui ne sont pas venues: elles ne recevront rien.', nl: 'Eén sms drie uur na een afspraak (één uur als ze als ‘gekomen’ gemarkeerd is) of na een tevreden oproep, tussen 9 en 20 uur. Markeer wie niet kwam als ‘afwezig’: die krijgt niets.', en: 'One text three hours after an appointment (one hour if marked “attended”) or after a satisfied call, between 9 am and 8 pm. Mark people who did not come as “no-show”: they get nothing.' },
   'sa.link': { fr: 'Lien vers vos avis Google', nl: 'Link naar uw Google-reviews', en: 'Link to your Google reviews' },
   'sa.link.ph': { fr: 'https://g.page/r/…/review', nl: 'https://g.page/r/…/review', en: 'https://g.page/r/…/review' },
   'sa.link.invalid': { fr: 'Le lien doit commencer par https://', nl: 'De link moet beginnen met https://', en: 'The link must start with https://' },
@@ -32,5 +32,8 @@ export const smsAutomation = {
   'sa.badge.confirmed': { fr: 'Confirmé par SMS', nl: 'Bevestigd per sms', en: 'Confirmed by text' },
   'sa.badge.attended': { fr: 'Venu', nl: 'Gekomen', en: 'Attended' },
   'sa.markAttended': { fr: 'Marquer comme venu', nl: 'Markeren als gekomen', en: 'Mark as attended' },
+  'sa.badge.noShow': { fr: 'Absent', nl: 'Afwezig', en: 'No-show' },
+  'sa.markNoShow': { fr: 'Marquer absent', nl: 'Markeren als afwezig', en: 'Mark as no-show' },
+  'sa.markNoShow.error': { fr: 'L’absence n’a pas pu être enregistrée.', nl: 'De afwezigheid kon niet opgeslagen worden.', en: 'The no-show could not be saved.' },
   'sa.markAttended.error': { fr: 'Le rendez-vous n’a pas pu être marqué.', nl: 'De afspraak kon niet gemarkeerd worden.', en: 'The appointment could not be marked.' },
 } satisfies PortalDict;

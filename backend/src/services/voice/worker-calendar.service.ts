@@ -49,6 +49,18 @@ function googleInstant(value: unknown): Date {
   return new Date(value);
 }
 
+/** Vrai quand [start, end) est entièrement couvert par l'union des plages. */
+export function coveredBy(interval: BusyInterval, spans: Array<{ start: number; end: number }>): boolean {
+  let cursor = interval.start.getTime();
+  const end = interval.end.getTime();
+  for (const span of [...spans].sort((a, b) => a.start - b.start)) {
+    if (span.start > cursor) break;
+    if (span.end > cursor) cursor = span.end;
+    if (cursor >= end) return true;
+  }
+  return cursor >= end;
+}
+
 /** Read-only adapter for the worker's 30-minute grid, independent of Vapi hours.
  * No availability cache: every read checks this client's currently active agenda.
  */
@@ -59,7 +71,24 @@ export class WorkerCalendarService {
     private readonly backends: BookingBackendService = bookingBackendService,
   ) {}
 
-  async takenSlots(clientId: string, day: string): Promise<string[]> {
+  /**
+   * Les créneaux PRIS ce jour-là, pour un site quand on le connaît.
+   *
+   * MULTI-SITES (13/12/2026): l'index anti-double-réservation porte le site
+   * (`client_bookings_slot_site_unique`), donc 10 h à Bruxelles ne prend plus
+   * 10 h à Liège. Avec `locationId`, seuls les rendez-vous de CE site et ceux
+   * sans site (pris avant les sites, ou depuis le portail) occupent la grille.
+   * Sans site, tout le client occupe la grille, comme avant: lire trop large
+   * fait proposer moins, jamais un créneau que la base refuserait.
+   *
+   * L'agenda connecté est le plus souvent UN seul agenda pour tous les sites,
+   * et chaque rendez-vous y pose son événement: sans correction, le 10 h de
+   * Bruxelles y bloquerait encore Liège. Une plage occupée ENTIÈREMENT
+   * couverte par des rendez-vous d'autres sites est donc écartée; dès qu'elle
+   * dépasse (une réunion du gérant, un congé), elle bloque, parce qu'on ne
+   * sait plus ce qu'elle contient.
+   */
+  async takenSlots(clientId: string, day: string, locationId?: string | null): Promise<string[]> {
     const { start, end, nextDay } = dayBounds(day);
     // Both reads are independent and the worker waits on this during a live
     // call: issue them together instead of paying two sequential round-trips.
@@ -79,12 +108,15 @@ export class WorkerCalendarService {
           clientId, status: 'confirmed', bookingTime: { not: null },
           bookingDate: { gte: start, lt: end },
         },
-        select: { bookingTime: true },
+        select: { bookingTime: true, locationId: true },
       }),
     ]);
     if (!client) throw new Error('Client not found');
+    const site = locationId || null;
+    const ours = site ? bookings.filter(b => !b.locationId || b.locationId === site) : bookings;
+    const others = site ? bookings.filter(b => b.locationId && b.locationId !== site) : [];
     const taken = new Set<string>();
-    for (const booking of bookings) {
+    for (const booking of ours) {
       const minutes = slotMinutes(booking.bookingTime);
       // Worker bookings last 30 minutes, including legacy unaligned starts.
       for (let slot = Math.floor(minutes / 30) * 30; slot < Math.min(minutes + 30, 1440); slot += 30) {
@@ -115,7 +147,14 @@ export class WorkerCalendarService {
       return [...taken].sort();
     }
 
-    const busy = await this.readBusy(target!, start, timezone, localStart, localEnd);
+    const allBusy = await this.readBusy(target!, start, timezone, localStart, localEnd);
+    const otherSpans = others.map(b => {
+      const from = zonedInstant(day, hhmm(slotMinutes(b.bookingTime)), timezone).getTime();
+      return { start: from, end: from + SLOT_MS };
+    });
+    const busy = otherSpans.length
+      ? allBusy.filter(interval => !coveredBy(interval, otherSpans))
+      : allBusy;
     // Walk real instants, not 48 assumed wall-clock slots: DST can remove or
     // repeat an hour. Either occupied occurrence blocks a repeated HH:MM label.
     for (let instant = localStart.getTime(); instant < localEnd.getTime(); instant += SLOT_MS) {

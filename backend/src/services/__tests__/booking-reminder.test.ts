@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 const h = vi.hoisted(() => ({
   findMany: vi.fn(),
+  findFirst: vi.fn(),
   updateMany: vi.fn(),
   sendEmail: vi.fn(),
   sendSms: vi.fn(),
@@ -15,7 +16,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock('../../config/database', () => ({
   prisma: {
-    clientBooking: { findMany: h.findMany, updateMany: h.updateMany, update: vi.fn() },
+    clientBooking: { findMany: h.findMany, findFirst: h.findFirst, updateMany: h.updateMany, update: vi.fn() },
     smsAutomationSettings: { findMany: h.settings },
     smsOptOut: { findUnique: h.optOut },
     callerMemory: { findFirst: h.callerMem },
@@ -183,23 +184,6 @@ describe('processBookingReminders — ce que la base est priée de filtrer', () 
     expect(h.sendSms.mock.calls[0][0]).toMatchObject({ clientId: 'c1' });
   });
 
-  it('passe le clientId au SMS de relance d’absence: attribution tenant', async () => {
-    /* L'absence constatée doit revenir au BON commerce dans `sms_log`; sans
-       clientId, l'envoi repartait anonyme et le numéro national n'était pas
-       convertible. */
-    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
-    await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(h.sendNoShowSms).toHaveBeenCalledOnce();
-    expect(h.sendNoShowSms.mock.calls[0][0]).toMatchObject({ clientId: 'c1' });
-  });
-
-  it('sélectionne aussi l’id du client dans la présélection no-show', async () => {
-    h.findMany.mockResolvedValue([]);
-    await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    const select = h.findMany.mock.calls[0][0].include.client.select;
-    expect(select.id).toBe(true);
-  });
-
   it('ratisse large sur le jour, parce que le fuseau se décide en mémoire', async () => {
     h.findMany.mockResolvedValue([]);
     const now = new Date('2026-07-01T16:30:00Z');
@@ -260,160 +244,87 @@ describe('processBookingReminders — deux instances, un seul rappel', () => {
  * client recevait un mail lui proposant de reprendre un rendez-vous qu'il
  * n'avait pas encore manqué. Le commerce, lui, voyait son créneau libéré.
  */
-describe('processNoShowFollowUps — ne déclarer absent que ce qui l\u2019est', () => {
-  it("ne déclare PAS absent un rendez-vous qui n'a pas encore eu lieu", async () => {
-    h.findMany.mockResolvedValue([booking({ bookingTime: '20:00' })]);
-    // 20 h à Bruxelles en juillet = 18:00 UTC. Il est 14:00 UTC: il reste 4 h.
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T14:00:00Z'));
-    expect(done).toBe(0);
-    expect(h.updateMany).not.toHaveBeenCalled();
-    expect(h.sendReschedule).not.toHaveBeenCalled();
-  });
-
-  it('déclare absent trois heures après l\u2019heure dite, et relance', async () => {
-    h.findMany.mockResolvedValue([booking()]); // 14:30 mural = 12:30 UTC
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(1);
-    expect(h.updateMany.mock.calls[0][0]).toMatchObject({
-      where: { id: 'b1', status: 'confirmed' },
-      data: { status: 'no_show' },
-    });
-    expect(h.sendReschedule).toHaveBeenCalledOnce();
-  });
-
-  it('attend le plancher de deux heures avant de constater quoi que ce soit', async () => {
-    h.findMany.mockResolvedValue([booking()]);
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T13:30:00Z'));
-    expect(done).toBe(0);
-    expect(h.updateMany).not.toHaveBeenCalled();
-  });
-
-  it('relance un client Solo exactement comme un client Pro', async () => {
-    /* Le filtre de forfait sautait aussi le passage en `no_show`: un commerce
-       en Solo lisait un taux d'absence de zéro qui n'a jamais été vrai. */
-    h.findMany.mockResolvedValue([booking({ client: { ...client, planType: 'solo' } })]);
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(1);
-    expect(h.sendReschedule).toHaveBeenCalledOnce();
-  });
-
-  it('ne fait rien quand une autre instance a déjà pris la ligne', async () => {
-    h.findMany.mockResolvedValue([booking()]);
-    h.updateMany.mockResolvedValue({ count: 0 });
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(0);
-    expect(h.sendReschedule).not.toHaveBeenCalled();
-  });
-
-  it('GARDE le statut absent même si le mail de relance échoue', async () => {
-    /* Contrairement aux rappels: `no_show` est un fait constaté, le mail n'est
-       qu'une courtoisie. Repasser le rendez-vous en « confirmé » pour un
-       incident Resend mentirait sur ce qui s'est passé. */
-    h.findMany.mockResolvedValue([booking()]);
-    h.sendReschedule.mockRejectedValue(new Error('resend down'));
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(1);
-    expect(h.updateMany).toHaveBeenCalledOnce();
-  });
-
-  it('passe une heure illisible au lieu de déclarer une absence', async () => {
-    h.findMany.mockResolvedValue([booking({ bookingTime: 'après-midi' })]);
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(0);
-    expect(h.updateMany).not.toHaveBeenCalled();
-  });
-});
-
 /**
- * LA RELANCE D'ABSENCE N'ÉTAIT JAMAIS LUE POUR UN CLIENT SANS COURRIEL.
- *
- * Le `where` exigeait `customerEmail: { not: null }`: un rendez-vous manqué
- * dont on n'avait que le numéro ne sortait jamais du `confirmed` — le client
- * n'était ni marqué absent (le taux affiché mentait) ni relancé. Le repli est
- * le canal TRANSACTIONNEL qui existe déjà pour ce même numéro: le SMS de
- * rappel 24 h part dessus sans porte de consentement distincte, et la
- * préférence WhatsApp / le STOP porteur / la disponibilité de l'expéditeur
- * sont gérés par `smsService.sendSMS`, seul point d'envoi.
- *
- * Ce qui reste VOLONTAIREMENT vrai: sans numéro ET sans courriel, aucune
- * relance ne part — on ne fabrique pas de livraison. Et l'échec du SMS ne
- * repasse PAS la ligne en « confirmé »: l'absence est un fait constaté, comme
- * pour le mail.
+ * « 1B » (13/12/2026): plus AUCUN constat d'absence automatique. Par défaut la
+ * personne est venue; le commerce clique « Absent », et la relance part à ce
+ * moment-là, une seule fois, et seulement dans les 24 h qui suivent l'heure
+ * dite.
  */
-describe('processNoShowFollowUps — repli SMS quand il n’y a pas de courriel', () => {
-  it('la présélection accepte un téléphone sans courriel', async () => {
-    h.findMany.mockResolvedValue([]);
-    await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    const where = h.findMany.mock.calls[0][0].where;
-    expect(where.customerEmail).toBeUndefined();
-    expect(where.OR).toEqual([
-      { customerEmail: { not: null } },
-      { customerPhone: { not: null } },
-    ]);
+describe('markNoShow — c’est le commerce qui constate l’absence', () => {
+  const at = new Date('2026-07-02T15:30:00Z'); // 14:30 Bruxelles = 12:30Z, +3 h
+
+  it('il n’existe plus de tâche qui déclare absent tout seul', () => {
+    expect((bookingReminderService as unknown as Record<string, unknown>).processNoShowFollowUps).toBeUndefined();
   });
 
-  it('relance par SMS un client qu’on n’a que par téléphone, et le déclare absent', async () => {
-    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(1);
-    expect(h.updateMany.mock.calls[0][0]).toMatchObject({
-      where: { id: 'b1', status: 'confirmed' },
+  it('marque absent, borné au commerce, et relance par courriel', async () => {
+    h.findFirst.mockResolvedValue({ ...booking(), status: 'confirmed' });
+    expect(await bookingReminderService.markNoShow('c1', 'b1', at)).toBe('marked');
+    expect(h.findFirst.mock.calls[0][0].where).toMatchObject({ id: 'b1', clientId: 'c1' });
+    expect(h.updateMany.mock.calls[0][0]).toEqual({
+      where: { id: 'b1', clientId: 'c1', status: { in: ['confirmed', 'completed'] } },
       data: { status: 'no_show' },
     });
-    expect(h.sendNoShowSms).toHaveBeenCalledOnce();
-    const smsArgs = h.sendNoShowSms.mock.calls[0][0] as Record<string, unknown>;
-    expect(smsArgs.customerPhone).toBe('+32470111222');
-    expect(smsArgs.customerName).toBe('Jean Dupont');
-    expect(smsArgs.businessName).toBe('Garage Leblanc');
-    expect(smsArgs.businessPhone).toBe('+322****0011');
-    /* UN SEUL canal: la relance ne part pas deux fois. */
-    expect(h.sendReschedule).not.toHaveBeenCalled();
-  });
-
-  it('quand courriel ET téléphone existent, le canal reste le courriel', async () => {
-    h.findMany.mockResolvedValue([booking()]);
-    await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
     expect(h.sendReschedule).toHaveBeenCalledOnce();
     expect(h.sendNoShowSms).not.toHaveBeenCalled();
   });
 
-  it('GARDE le statut absent quand le SMS échoue, sans se relancer', async () => {
-    /* Même doctrine que le mail: `no_show` est un fait constaté. Une seule
-       tentative est faite (pas de boucle de retry): le statut rend toute
-       seconde instance inerte, et un échec Twilio ne remet rien en jeu. */
-    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
-    h.sendNoShowSms.mockResolvedValue(false);
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(1);
-    /* Le claim initial et RIEN d'autre: pas de revert, pas de seconde tentative. */
-    expect(h.updateMany).toHaveBeenCalledOnce();
-    expect(h.sendNoShowSms).toHaveBeenCalledOnce();
+  it('défait un « venu » donné par erreur', async () => {
+    h.findFirst.mockResolvedValue({ ...booking(), status: 'completed' });
+    expect(await bookingReminderService.markNoShow('c1', 'b1', at)).toBe('marked');
   });
 
-  it('GARDE le statut absent quand l’envoi LÈVE (STOP porteur, Twilio en panne…)', async () => {
-    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
-    h.sendNoShowSms.mockRejectedValue(new Error('SMS send failed: STOP [Twilio 21610]'));
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(1);
-    expect(h.updateMany).toHaveBeenCalledOnce();
-    expect(h.sendNoShowSms).toHaveBeenCalledOnce();
+  it('refuse un rendez-vous qui n’a pas encore eu lieu', async () => {
+    h.findFirst.mockResolvedValue({ ...booking({ bookingTime: '20:00' }), status: 'confirmed' });
+    expect(await bookingReminderService.markNoShow('c1', 'b1', at)).toBe('not_yet');
+    expect(h.updateMany).not.toHaveBeenCalled();
   });
 
-  it('n’envoie rien quand une autre instance a déjà pris la ligne', async () => {
-    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
+  it('introuvable chez CE commerce', async () => {
+    h.findFirst.mockResolvedValue(null);
+    expect(await bookingReminderService.markNoShow('c2', 'b1', at)).toBe('not_found');
+  });
+
+  it('déjà absent: rien de plus, aucune seconde relance', async () => {
+    h.findFirst.mockResolvedValue({ ...booking(), status: 'no_show' });
+    expect(await bookingReminderService.markNoShow('c1', 'b1', at)).toBe('already');
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.sendReschedule).not.toHaveBeenCalled();
+  });
+
+  it('deux clics simultanés: une seule relance', async () => {
+    h.findFirst.mockResolvedValue({ ...booking(), status: 'confirmed' });
     h.updateMany.mockResolvedValue({ count: 0 });
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T15:30:00Z'));
-    expect(done).toBe(0);
-    expect(h.sendNoShowSms).not.toHaveBeenCalled();
+    expect(await bookingReminderService.markNoShow('c1', 'b1', at)).toBe('already');
+    expect(h.sendReschedule).not.toHaveBeenCalled();
   });
 
-  it('respecte la MÊME fenêtre de temps que la relance par courriel', async () => {
-    /* 90 minutes après l'heure dite: sous le plancher de deux heures, le
-       téléphone seul ne change rien au calendrier. */
-    h.findMany.mockResolvedValue([booking({ customerEmail: null })]);
-    const done = await bookingReminderService.processNoShowFollowUps(new Date('2026-07-02T14:00:00Z'));
-    expect(done).toBe(0);
-    expect(h.sendNoShowSms).not.toHaveBeenCalled();
+  it('relance par SMS quand il n’y a que le téléphone, avec le clientId', async () => {
+    h.findFirst.mockResolvedValue({ ...booking({ customerEmail: null }), status: 'confirmed' });
+    await bookingReminderService.markNoShow('c1', 'b1', at);
+    expect(h.sendNoShowSms).toHaveBeenCalledOnce();
+    expect(h.sendNoShowSms.mock.calls[0][0]).toMatchObject({
+      customerPhone: '+32470111222', businessName: 'Garage Leblanc', clientId: 'c1',
+    });
+  });
+
+  it('GARDE l’absence quand la relance échoue', async () => {
+    h.findFirst.mockResolvedValue({ ...booking({ customerEmail: null }), status: 'confirmed' });
+    h.sendNoShowSms.mockRejectedValue(new Error('SMS send failed: STOP [Twilio 21610]'));
+    expect(await bookingReminderService.markNoShow('c1', 'b1', at)).toBe('marked');
+    expect(h.updateMany).toHaveBeenCalledOnce();
+  });
+
+  it('au-delà de 24 h: marqué, mais aucune relance', async () => {
+    h.findFirst.mockResolvedValue({ ...booking(), status: 'confirmed' });
+    expect(await bookingReminderService.markNoShow('c1', 'b1', new Date('2026-07-04T12:00:00Z'))).toBe('marked');
+    expect(h.sendReschedule).not.toHaveBeenCalled();
+  });
+
+  it('heure illisible: le constat est permis, la relance non', async () => {
+    h.findFirst.mockResolvedValue({ ...booking({ bookingTime: 'après-midi' }), status: 'confirmed' });
+    expect(await bookingReminderService.markNoShow('c1', 'b1', at)).toBe('marked');
+    expect(h.sendReschedule).not.toHaveBeenCalled();
   });
 });
 

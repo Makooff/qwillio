@@ -2725,6 +2725,26 @@ filtre de transcription : après deux paroles distinctes de l'agent revenues en
 écho, l'appel est tenu pour un haut-parleur et les fragments courts sont écartés
 à leur tour. Avant cette preuve, rien ne change. `VC_SPEAKER_MODE=0` coupe.
 
+### 6terseptuagesies. Deux décisions du propriétaire (13/12/2026)
+- **Absences (« 1B »)** : par défaut, la personne est VENUE. Plus aucune tâche
+  ne passe un rendez-vous en `no_show` toute seule ; le commerce clique
+  « Absent » (`POST /my-dashboard/bookings/:id/no-show`,
+  `bookingReminderService.markNoShow`), et la relance « reprendre rendez-vous »
+  part à ce moment-là, dans les 24 h. La demande d'avis Google part 1 h après
+  un « venu », 3 h après un rendez-vous resté « confirmé »
+  (`ATTENDANCE_GRACE_MS`). Le prix assumé : un absent jamais signalé reçoit un
+  « merci pour votre visite ».
+- **Multi-sites (« 2B »)** : l'index anti-double-réservation porte le site,
+  `client_bookings_slot_site_unique` sur
+  `(client_id, COALESCE(location_id, uuid nul), booking_date, booking_time)`.
+  COALESCE et pas la colonne nue : deux NULL sont distincts dans un index
+  unique, la colonne nue aurait rouvert les doubles réservations à tout client
+  sans site. `takenSlots(clientId, jour, site)` lit la grille du site, et
+  écarte une plage d'agenda ENTIÈREMENT couverte par des rendez-vous d'autres
+  sites (un seul agenda Google pour tous les sites). Le worker envoie
+  `trunkNumber` et `room` (`platform.LIGNE_APPEL`) ; sans eux, tout le client
+  occupe la grille, comme avant. Le chemin Vapi lit toujours le client entier.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

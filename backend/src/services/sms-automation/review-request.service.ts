@@ -13,12 +13,15 @@ import { isOptedOut, optOutKey, settingsFor, validateReviewUrl } from './setting
 /**
  * DEMANDES D'AVIS GOOGLE, par SMS, une fois par client du commerce et par période.
  *
- * Deux déclencheurs, tous deux des FAITS en base, jamais une supposition:
- *  - un rendez-vous marqué « venu » par le commerce (`status: 'completed'`).
- *    Rien d'autre ne prouve qu'une personne est venue: la tâche d'absence
- *    passe en `no_show` tout rendez-vous encore « confirmé » deux heures après
- *    l'heure dite, et remercier « pour votre visite » quelqu'un qui n'est pas
- *    venu serait faux;
+ * Deux déclencheurs:
+ *  - un rendez-vous PASSÉ que le commerce n'a pas marqué « absent ». Décision
+ *    du 13/12/2026 (« 1B »): par défaut la personne est venue, le commerce
+ *    clique « Absent » quand elle ne l'est pas. Un rendez-vous marqué « venu »
+ *    part une heure après l'heure dite; un rendez-vous resté « confirmé »
+ *    attend TROIS heures (`ATTENDANCE_GRACE_MS`), le temps que le commerce
+ *    signale une absence. Le prix assumé: un absent jamais signalé reçoit un
+ *    « merci pour votre visite ». Avant, presque aucun commerce ne cliquait
+ *    « venu », et presque aucune demande d'avis ne partait;
  *  - un appel entrant jugé satisfait (`sentiment: 'positive'`), non spam.
  *
  * Les garde-fous, dans l'ordre: avis activé avec un lien https valide, STOP
@@ -27,6 +30,8 @@ import { isOptedOut, optOutKey, settingsFor, validateReviewUrl } from './setting
  * et 20 h dans le fuseau du commerce.
  */
 export const REVIEW_DELAY_MS = 60 * 60 * 1000;
+/** Rendez-vous resté « confirmé »: le temps laissé au commerce pour dire « absent ». */
+export const ATTENDANCE_GRACE_MS = 3 * 60 * 60 * 1000;
 const LOOKBACK_MS = 3 * 24 * 60 * 60 * 1000;
 const SEND_FROM_HOUR = 9;
 const SEND_UNTIL_HOUR = 20;
@@ -69,8 +74,8 @@ export async function processReviewRequests(now: Date = new Date()): Promise<num
 
   const [bookings, calls] = await Promise.all([
     prisma.clientBooking.findMany({
-      where: { clientId: { in: clientIds }, status: 'completed', customerPhone: { not: null }, bookingDate: { gte: since, lte: now } },
-      select: { id: true, clientId: true, customerName: true, customerPhone: true, bookingDate: true, bookingTime: true, client: { select: clientSelect } },
+      where: { clientId: { in: clientIds }, status: { in: ['completed', 'confirmed'] }, customerPhone: { not: null }, bookingDate: { gte: since, lte: now } },
+      select: { id: true, clientId: true, status: true, customerName: true, customerPhone: true, bookingDate: true, bookingTime: true, client: { select: clientSelect } },
       take: 200,
     }),
     prisma.clientCall.findMany({
@@ -91,7 +96,8 @@ export async function processReviewRequests(now: Date = new Date()): Promise<num
   for (const b of bookings) {
     const tz = businessTimezone(b.client);
     const start = bookingInstant(b, tz);
-    if (!start || now.getTime() - start.getTime() < REVIEW_DELAY_MS) continue;
+    const wait = b.status === 'completed' ? REVIEW_DELAY_MS : ATTENDANCE_GRACE_MS;
+    if (!start || now.getTime() - start.getTime() < wait) continue;
     clients.set(b.clientId, b.client);
     candidates.push({ clientId: b.clientId, phone: b.customerPhone!, firstName: firstNameOf(b.customerName), bookingId: b.id });
   }

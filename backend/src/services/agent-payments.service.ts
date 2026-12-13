@@ -424,7 +424,7 @@ export class AgentPaymentsService {
    *     `bookingDate` avait plus de 30 min. Or `bookingDate` porte le JOUR, posé
    *     à midi UTC, l'heure vivant à part (`bookingTime`): chaque rendez-vous de
    *     l'après-midi était déclaré manqué vers 12 h 30, avant d'avoir eu lieu,
-   *     et la relance soignée de `bookingReminderService.processNoShowFollowUps`
+   *     et la relance soignée (aujourd'hui `bookingReminderService.markNoShow`)
    *     (qui reconstruit l'instant réel dans le fuseau du commerce) ne trouvait
    *     plus rien à traiter.
    *  2. Elle créait un `invoiceItem` de 50 $ sur `client.stripeCustomerId`,
@@ -434,7 +434,7 @@ export class AgentPaymentsService {
    *     d'absence appartiennent au compte Stripe du commerce et à SON client,
    *     jamais au nôtre.
    *
-   * Le constat d'absence est porté par `processNoShowFollowUps`. Aucune
+   * Le constat d'absence est fait par le commerce (`markNoShow`). Aucune
    * facturation d'absence n'existe tant qu'un compte Stripe du commerce
    * (Connect) n'est pas branché.
    */

@@ -75,8 +75,6 @@ export function bookingInstant(
 }
 
 
-/** Avant ce délai APRÈS l'heure dite, l'absence n'est pas constatée. */
-const NO_SHOW_FLOOR_MS = 2 * 60 * 60 * 1000;
 /** Au-delà, le rendez-vous est trop vieux pour qu'une relance ait du sens. */
 const NO_SHOW_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -265,145 +263,102 @@ export class BookingReminderService {
   }
 
   // ═══════════════════════════════════════════════════════════
-  // PROCESS NO-SHOW FOLLOW-UPS - 2h after missed bookings
+  // ABSENCE: c'est le COMMERCE qui la constate (décision du 13/12/2026)
   // ═══════════════════════════════════════════════════════════
-  async processNoShowFollowUps(now: Date = new Date()): Promise<number> {
-    /* MÊME PRÉSÉLECTION LARGE QUE LES RAPPELS, ET POUR LA MÊME RAISON.
-       Le jour est à midi UTC, l'heure est murale: on ratisse ±36 h et on
-       tranche en mémoire, une fois l'instant reconstruit. */
-    const margin = 36 * 60 * 60 * 1000;
-
-    const potentialNoShows = await prisma.clientBooking.findMany({
-      where: {
-        bookingDate: {
-          gte: new Date(now.getTime() - margin),
-          lte: new Date(now.getTime() + margin),
-        },
-        status: 'confirmed', // Toujours confirmé = absence probable
-        /* COURRIEL OU TÉLÉPHONE: LA RELANCE SUIT LE CANAL QUI EXISTE.
-           L'ancien filtre `customerEmail: { not: null }` faisait pire que
-           manquer une relance: un rendez-vous manqué sans courriel ne
-           sortait JAMAIS du `confirmed` — ni marqué absent (le taux affiché
-           mentait), ni relancé. Le repli est le canal transactionnel déjà
-           utilisé pour le rappel 24 h sur CE numéro; et quand ni l'un ni
-           l'autre n'existe, la ligne n'est tout simplement pas relançable:
-           on ne fabrique pas de livraison. */
-        OR: [
-          { customerEmail: { not: null } },
-          { customerPhone: { not: null } },
-        ],
-        /* PLUS DE FILTRE DE FORFAIT, ET IL ÉTAIT DOUBLEMENT NUISIBLE.
-           Il vivait en mémoire, APRÈS le `take: 20`: vingt rendez-vous Solo
-           dans les dernières heures remplissaient le lot et aucun client Pro
-           n'était relancé. Et comme le `continue` sautait aussi le passage
-           en `no_show`, un rendez-vous manqué chez un client Solo restait
-           « confirmé » pour toujours: son taux d'absence affichait zéro. */
-      },
+  /**
+   * « 1B »: par défaut, une personne qui avait rendez-vous est VENUE. Le
+   * commerce clique « Absent » quand ce n'est pas le cas.
+   *
+   * Avant, une tâche horaire passait en `no_show` tout rendez-vous encore
+   * « confirmé » deux heures après l'heure dite. Comme presque aucun commerce
+   * ne clique « venu », presque tout le monde finissait « absent »: le taux
+   * d'absence affiché était faux, les clients venus recevaient un message
+   * « vous avez manqué votre rendez-vous », et aucune demande d'avis ne partait
+   * après une visite. Le défaut est donc inversé; plus rien ne déclare une
+   * absence tout seul.
+   *
+   * Ce qui ne change pas: la relance (courriel, sinon SMS) part au moment du
+   * constat, une seule fois, et seulement dans les 24 h qui suivent l'heure
+   * dite. Au-delà, proposer de « reprendre rendez-vous » n'a plus de sens. Le
+   * statut est réservé AVANT l'envoi, et un envoi raté ne le défait pas:
+   * l'absence est un fait constaté, le message n'est qu'une courtoisie.
+   */
+  async markNoShow(
+    clientId: string,
+    bookingId: string,
+    now: Date = new Date(),
+  ): Promise<'marked' | 'not_found' | 'not_yet' | 'already'> {
+    const booking = await prisma.clientBooking.findFirst({
+      where: { id: bookingId, clientId, status: { in: ['confirmed', 'completed', 'no_show'] } },
       include: {
         client: {
           select: {
-            /* Même raison que pour les rappels: l'id du client porte le pays,
-               l'expéditeur, la préférence WhatsApp et l'attribution dans
-               `sms_log` — et l'absence constatée DOIT être attribuée au bon
-               commerce, pas envoyée anonyme. */
-            id: true,
-            businessName: true,
-            planType: true,
-            contactPhone: true,
-            vapiPhoneNumber: true,
-            /* De quoi connaître le fuseau, donc l'heure réelle. */
-            onboardingData: true,
-            country: true,
-            city: true,
-            agentLanguage: true,
+            id: true, businessName: true, planType: true, contactPhone: true, vapiPhoneNumber: true,
+            onboardingData: true, country: true, city: true, agentLanguage: true,
           },
         },
       },
-      take: 20,
-      orderBy: { bookingDate: 'asc' },
     });
+    if (!booking) return 'not_found';
+    if (booking.status === 'no_show') return 'already';
 
-    let processed = 0;
+    /* On ne constate pas l'absence d'un rendez-vous qui n'a pas eu lieu. Une
+       heure illisible n'empêche pas le constat (le commerce sait ce qu'il a
+       vu), elle empêche seulement la relance, faute de savoir quand. */
+    const start = bookingInstant(booking, businessTimezone(booking.client));
+    if (start && start.getTime() > now.getTime()) return 'not_yet';
 
-    for (const booking of potentialNoShows) {
-      /* ON COMPARAIT MIDI À L'HEURE QU'IL EST, ET ON ACCUSAIT DES GENS À TORT.
-         La fenêtre lisait « il y a plus de deux heures » sur `bookingDate`,
-         qui porte le JOUR posé à midi UTC — pas sur le rendez-vous. Un
-         rendez-vous AUJOURD'HUI à 20 h basculait donc en `no_show` dès 14 h,
-         et son client recevait un mail lui proposant de reprendre un
-         rendez-vous qu'il n'avait pas encore manqué, six heures avant
-         l'heure dite. Le commerce, lui, voyait son créneau libéré.
-         La fenêtre porte maintenant sur l'instant réel. */
-      const start = bookingInstant(booking, businessTimezone(booking.client));
-      if (!start) {
-        logger.warn(`[NO-SHOW] ${booking.id}: heure illisible (${booking.bookingTime}), pas de relance`);
-        continue;
-      }
-      const elapsed = now.getTime() - start.getTime();
-      if (elapsed < NO_SHOW_FLOOR_MS || elapsed > NO_SHOW_WINDOW_MS) continue;
+    const claimed = await prisma.clientBooking.updateMany({
+      where: { id: booking.id, clientId, status: { in: ['confirmed', 'completed'] } },
+      data: { status: 'no_show' },
+    });
+    if (claimed.count === 0) return 'already';
 
+    if (start && now.getTime() - start.getTime() <= NO_SHOW_WINDOW_MS) {
+      await this.sendNoShowFollowUp(booking);
+    }
+    return 'marked';
+  }
+
+  private async sendNoShowFollowUp(booking: {
+    id: string; bookingDate: Date; bookingTime: string | null; customerName: string;
+    customerEmail: string | null; customerPhone: string | null; serviceType: string | null;
+    client: { id: string; businessName: string; contactPhone: string | null; vapiPhoneNumber: string | null;
+      agentLanguage: string | null; country: string | null };
+  }): Promise<void> {
+    if (booking.customerEmail) {
       try {
-        /* LE STATUT SERT DE RÉSERVATION: `updateMany` gardé sur `confirmed`.
-           Deux instances à la même minute, et le client reçoit deux fois le
-           même mail; la seconde ne compte aucune ligne et s'arrête.
-           On ne REND pas la ligne si le mail échoue, contrairement aux
-           rappels: `no_show` est un fait constaté, le mail n'est qu'une
-           courtoisie. Repasser le rendez-vous en « confirmé » pour un
-           incident Resend mentirait sur ce qui s'est passé. */
-        const claimed = await prisma.clientBooking.updateMany({
-          where: { id: booking.id, status: 'confirmed' },
-          data: { status: 'no_show' },
+        await emailService.sendRescheduleEmail({
+          to: booking.customerEmail,
+          customerName: booking.customerName,
+          businessName: booking.client.businessName,
+          originalDate: booking.bookingDate,
+          businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || '',
+          lang: emailLocale(booking.client),
         });
-        if (claimed.count === 0) continue;
-
-        if (booking.customerEmail) {
-          try {
-            await emailService.sendRescheduleEmail({
-              to: booking.customerEmail,
-              customerName: booking.customerName,
-              businessName: booking.client.businessName,
-              originalDate: booking.bookingDate,
-              businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || '',
-              lang: emailLocale(booking.client),
-            });
-          } catch (error) {
-            logger.error(`[NO-SHOW] ${booking.id} marqué absent, mail de relance non parti: ${(error as Error).message}`);
-          }
-        } else if (booking.customerPhone) {
-          /* REPLI SMS: MÊME DOCTRINE QUE LE MAIL. Le statut est déjà `no_show`
-             (réservé AVANT l'envoi par le `updateMany` ci-dessus): une seule
-             tentative, jamais de doubl entre deux instances, et un échec ne
-             repasse RIEN en « confirmé » — l'absence est un fait constaté.
-             L'envoi passe par `smsService.sendNoShowRescheduleSMS`, donc par
-             le seul point d'envoi: SMS_ENABLED, expéditeur, forme E.164,
-             préférence WhatsApp et refus porteur (STOP / 21610) y sont gérés. */
-          try {
-            const sent = await smsService.sendNoShowRescheduleSMS({
-              customerPhone: booking.customerPhone,
-              customerName: booking.customerName,
-              businessName: booking.client.businessName,
-              bookingDate: booking.bookingDate.toISOString(),
-              bookingTime: booking.bookingTime || null,
-              serviceType: booking.serviceType || null,
-              businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || null,
-              lang: await smsLangFor(booking.client, booking.customerPhone),
-              clientId: booking.client.id,
-            });
-            if (!sent) {
-              logger.error(`[NO-SHOW] ${booking.id} marqué absent, SMS de relance non parti (refusé en amont)`);
-            }
-          } catch (error) {
-            logger.error(`[NO-SHOW] ${booking.id} marqué absent, SMS de relance non parti: ${(error as Error).message}`);
-          }
-        }
-
-        processed++;
       } catch (error) {
-        logger.error(`Failed to process no-show for booking ${booking.id}:`, error);
+        logger.error(`[NO-SHOW] ${booking.id} marqué absent, mail de relance non parti: ${(error as Error).message}`);
+      }
+    } else if (booking.customerPhone) {
+      /* Le seul point d'envoi SMS gère SMS_ENABLED, l'expéditeur, l'E.164,
+         WhatsApp et le STOP porteur. */
+      try {
+        const sent = await smsService.sendNoShowRescheduleSMS({
+          customerPhone: booking.customerPhone,
+          customerName: booking.customerName,
+          businessName: booking.client.businessName,
+          bookingDate: booking.bookingDate.toISOString(),
+          bookingTime: booking.bookingTime || null,
+          serviceType: booking.serviceType || null,
+          businessPhone: booking.client.contactPhone || booking.client.vapiPhoneNumber || null,
+          lang: await smsLangFor(booking.client, booking.customerPhone),
+          clientId: booking.client.id,
+        });
+        if (!sent) logger.error(`[NO-SHOW] ${booking.id} marqué absent, SMS de relance non parti (refusé en amont)`);
+      } catch (error) {
+        logger.error(`[NO-SHOW] ${booking.id} marqué absent, SMS de relance non parti: ${(error as Error).message}`);
       }
     }
-
-    return processed;
   }
 }
 

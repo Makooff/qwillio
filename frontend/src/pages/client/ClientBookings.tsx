@@ -228,8 +228,24 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
     }
   };
 
-  /* « Venu » est le seul fait qui ouvre une demande d'avis après un
-     rendez-vous: rien d'autre ne dit que la personne est venue. */
+  /* Par défaut la personne est venue (13/12/2026): « Absent » est le geste
+     qui compte. Il ferme la demande d'avis et part la relance « reprendre
+     rendez-vous ». « Venu » sert à défaire une erreur, ou à envoyer la
+     demande d'avis plus tôt. */
+  const markNoShow = async (b: Booking) => {
+    setBusy(b.id);
+    setProblem(null);
+    try {
+      await api.post(`/my-dashboard/bookings/${b.id}/no-show`);
+      setBookings(list => list.map(x => (x.id === b.id ? { ...x, status: 'no_show' } : x)));
+    } catch (err) {
+      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
+      setProblem(msg || t('sa.markNoShow.error'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
   const markAttended = async (b: Booking) => {
     setBusy(b.id);
     setProblem(null);
@@ -313,6 +329,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
               <span className="truncate text-[14px] font-medium text-[#F5F5F7]">{b.customerName}</span>
               {b.status === 'completed' ? (
                 <span className="shrink-0 rounded-full border border-white/[0.1] px-2 py-px text-[10.5px] text-[#A1A1A8]">{t('sa.badge.attended')}</span>
+              ) : b.status === 'no_show' ? (
+                <span className="shrink-0 rounded-full border border-red-500/30 px-2 py-px text-[10.5px] text-red-400">{t('sa.badge.noShow')}</span>
               ) : b.smsConfirmedAt ? (
                 <span className="shrink-0 rounded-full border border-[#22C55E]/30 px-2 py-px text-[10.5px] text-[#22C55E]">{t('sa.badge.confirmed')}</span>
               ) : null}
@@ -407,6 +425,16 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                         {t('bk.seeLead')} <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
                     </>
+                  )}
+                  {b.status !== 'no_show' && new Date(b.bookingDate).getTime() <= Date.now() && (
+                    <button
+                      type="button"
+                      onClick={() => void markNoShow(b)}
+                      disabled={busy === b.id}
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.1] px-3 text-[12px] text-white/75 hover:bg-red-500/[0.08] hover:text-red-400 hover:border-red-500/30 transition-colors disabled:opacity-50 active:scale-[0.97]"
+                    >
+                      <X size={12} aria-hidden="true" /> {t('sa.markNoShow')}
+                    </button>
                   )}
                   {b.status !== 'completed' && new Date(b.bookingDate).getTime() <= Date.now() && (
                     <button

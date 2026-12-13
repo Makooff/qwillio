@@ -4,6 +4,7 @@ import { env } from '../config/env';
 import { getSettings, updateSettings, COOLDOWN_CHOICES } from '../services/sms-automation/settings';
 import { automationStats } from '../services/sms-automation/review-request.service';
 import { smsReadiness } from '../services/sms-ready';
+import { bookingReminderService } from '../services/booking-reminder.service';
 import { smsTemplates, type Lang } from '../services/sms-templates';
 import { reviewLink } from '../services/sms-automation/review-request.service';
 
@@ -53,7 +54,23 @@ export const smsAutomationController = {
     }
   },
 
-  /** POST /bookings/:id/attended — le commerce dit « venu ». Seul fait qui ouvre une demande d'avis après un rendez-vous. */
+  /**
+   * POST /bookings/:id/no-show — le commerce dit « absent ». Depuis le
+   * 13/12/2026, c'est le SEUL chemin vers `no_show`: par défaut la personne est
+   * venue. Ferme la demande d'avis et part la relance « reprendre rendez-vous ».
+   */
+  async markNoShow(req: any, res: Response) {
+    try {
+      const out = await bookingReminderService.markNoShow(req.clientId, String(req.params.id));
+      if (out === 'not_found') return res.status(404).json({ error: 'Réservation introuvable' });
+      if (out === 'not_yet') return res.status(409).json({ error: 'Ce rendez-vous n\'a pas encore eu lieu' });
+      res.json({ ok: true, status: 'no_show' });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  },
+
+  /** POST /bookings/:id/attended — le commerce dit « venu » (le défaut; utile pour défaire un « absent »). */
   async markAttended(req: any, res: Response) {
     try {
       const updated = await prisma.clientBooking.updateMany({

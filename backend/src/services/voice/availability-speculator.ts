@@ -254,9 +254,14 @@ class AvailabilitySpeculator {
      * L'index qui produit cette erreur est PARTIEL, et il est déclaré à la main
      * dans une migration parce que Prisma ne sait pas l'exprimer :
      *
-     *     CREATE UNIQUE INDEX "client_bookings_slot_unique"
-     *       ON "client_bookings" ("client_id", "booking_date", "booking_time")
+     *     CREATE UNIQUE INDEX "client_bookings_slot_site_unique"
+     *       ON "client_bookings" ("client_id", COALESCE("location_id", …),
+     *                             "booking_date", "booking_time")
      *       WHERE "status" = 'confirmed' AND "booking_time" IS NOT NULL;
+     *
+     * (Le site y entre le 13/12/2026. Ce chemin, celui de Vapi, ne connaît pas
+     * le site de l'appel et lit donc tout le client: plus large que l'index,
+     * il propose moins de créneaux, jamais un créneau que la base refuserait.)
      *
      * Notre requête doit donc filtrer sur EXACTEMENT ces deux conditions. Un
      * `status: { notIn: [...] }` raterait les lignes `pending`, `cancelled` et

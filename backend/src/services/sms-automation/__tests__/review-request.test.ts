@@ -89,9 +89,22 @@ describe('processReviewRequests', () => {
     expect(h.send).not.toHaveBeenCalled();
   });
 
-  it('ne lit que les rendez-vous marqués venus', async () => {
+  /* « 1B » (13/12/2026): venu par défaut, le commerce clique « Absent ». */
+  it('lit les rendez-vous venus ET ceux restés confirmés, jamais les absents', async () => {
     await processReviewRequests(afternoon);
-    expect(h.bookings.mock.calls[0][0].where.status).toBe('completed');
+    expect(h.bookings.mock.calls[0][0].where.status).toEqual({ in: ['completed', 'confirmed'] });
+  });
+
+  it('un rendez-vous resté confirmé attend trois heures, le temps de signaler une absence', async () => {
+    // 10:00 à Gand = 08:00Z. À 10:30Z, 2 h 30 se sont écoulées: trop tôt.
+    h.bookings.mockResolvedValue([{ ...booking, status: 'confirmed' }]);
+    expect(await processReviewRequests(new Date('2026-10-20T10:30:00Z'))).toBe(0);
+    expect(await processReviewRequests(new Date('2026-10-20T11:00:00Z'))).toBe(1);
+  });
+
+  it('un rendez-vous marqué venu part dès une heure', async () => {
+    h.bookings.mockResolvedValue([{ ...booking, status: 'completed' }]);
+    expect(await processReviewRequests(new Date('2026-10-20T09:00:00Z'))).toBe(1);
   });
 });
 
