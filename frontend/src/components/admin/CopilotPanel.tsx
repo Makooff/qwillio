@@ -64,6 +64,8 @@ const STORE_KEY = 'qwillio.admin.copilot';
 const SUGGESTIONS: { label: string; text: string; complete?: boolean }[] = [
   { label: 'Je fais quoi aujourd’hui ?', text: 'Je fais quoi aujourd’hui ? Donne-moi les priorités.', complete: true },
   { label: 'Envoie-moi le post du jour', text: 'Envoie-moi le post à poster aujourd’hui.', complete: true },
+  { label: 'Ajoute un nouveau contact', text: 'Ajoute ce nouveau contact et fais les recherches (colle son mail en dessous) :\n' },
+  { label: 'Fais des recherches sur…', text: 'Fais des recherches sur ' },
   { label: 'Mail de présentation à…', text: 'Envoie un mail de présentation à ' },
   { label: 'Où en est le client…', text: 'Fais-moi le point sur le client ' },
   { label: 'Mon MRR et les impayés', text: 'Où en est la facturation ? MRR, impayés, essais qui finissent.', complete: true },
@@ -269,7 +271,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
         onKeyDown={e => {
           if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(input); }
         }}
-        placeholder="Envoie un mail de présentation à…"
+        placeholder="Une demande, ou colle le mail d’un nouveau contact"
         className="flex-1 min-h-10 max-h-40 resize-none rounded-xl px-3 py-2.5 text-[14px] leading-snug outline-none transition-colors focus:border-white/30"
         style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text, fieldSizing: 'content' } as React.CSSProperties}
       />
