@@ -4,6 +4,7 @@ import { env } from '../config/env';
 import { PLANS } from '../config/plans';
 import { getErrors, markResolved } from '../utils/error-store';
 import { prospectWorkbenchService } from './prospect-workbench.service';
+import { socialPostsService, pickPost, brusselsToday } from './social-posts.service';
 
 /**
  * Ce que l'agent sait faire EN PLUS de la prospection : tout ce que le tableau
@@ -43,7 +44,7 @@ const LINE_STATES = ['none', 'shared', 'provisioning', 'pending_regulatory', 'ac
 
 export const OPS_TOOLS = [
   fn('today_briefing',
-    'Ce qui demande l’attention du fondateur AUJOURD’HUI : rappels dus, essais qui finissent, paiements en échec, clients sans appel, lignes en panne, erreurs serveur. '
+    'Ce qui demande l’attention du fondateur AUJOURD’HUI : rappels dus, essais qui finissent, paiements en échec, clients sans appel, lignes en panne, erreurs serveur, post réseaux du jour. '
       + 'À utiliser pour « quoi de neuf », « je fais quoi aujourd’hui », « des urgences ? ».'),
   fn('dashboard', 'Les chiffres du tableau de bord : clients actifs, essais, MRR, nouveaux clients, prospects, appels du bot et des clients, état du bot.'),
   fn('list_clients', 'Liste des clients filtrés, avec forfait, statut, fin d’essai, état de la ligne et appels sur 30 jours.',
@@ -344,6 +345,8 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
           },
         }).catch(() => 0),
       ]);
+      const posts = await socialPostsService.calendar().catch(() => null);
+      const todayPost = posts ? pickPost(posts, brusselsToday()) : null;
       const called = new Set((recentCallers as any[]).map(r => r.clientId));
       const silent = activeClients.filter(c => !called.has(c.id));
       const errors = getErrors().filter(e => !e.resolved);
@@ -356,6 +359,9 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
         clientsSansAppel7j: silent.slice(0, 10).map(c => ({ clientId: c.id, commerce: c.businessName })),
         lignesAReparer: lines,
         erreursServeur: errors.length,
+        postReseauxDuJour: todayPost?.exact
+          ? { heure: todayPost.exact.time, titre: todayPost.exact.title, note: 'send_social_post le lui envoie.' }
+          : todayPost?.next ? { aucunAujourdhui: true, prochain: { date: todayPost.next.date, titre: todayPost.next.title } } : null,
       };
     }
 

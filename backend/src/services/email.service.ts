@@ -72,7 +72,7 @@ export class EmailService {
   /* `from` est réservé aux appelants qui tiennent leur PROPRE liste fermée
      d'expéditeurs (la prospection manuelle). Sans lui, l'adresse de la
      plateforme s'applique, comme avant. */
-  async send(data: { to: string; subject: string; html: string; replyTo?: string; from?: string; tags?: { name: string; value: string }[]; lang?: Lang }) {
+  async send(data: { to: string; subject: string; html: string; replyTo?: string; from?: string; tags?: { name: string; value: string }[]; lang?: Lang; attachments?: { filename: string; path?: string; content?: Buffer }[] }) {
     const html = this.injectUnsubscribeLink(data.html, data.to, data.lang);
     try {
       const result = await resend.emails.send({
@@ -83,6 +83,7 @@ export class EmailService {
         replyTo: data.replyTo ?? env.RESEND_REPLY_TO,
         headers: { 'List-Unsubscribe': `<${this.getUnsubscribeUrl(data.to)}>` },
         tags: data.tags,
+        ...(data.attachments?.length ? { attachments: data.attachments } : {}),
       });
       /* Resend ne lève pas sur un refus HTTP: elle le rend dans `error`.
          Le prendre pour un succès annonçait « envoyé » pour un e-mail qui ne

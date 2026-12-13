@@ -183,3 +183,44 @@ describe('la conversation', () => {
     expect(copilotSystemPrompt(sender)).toContain('N’invente jamais cet accord');
   });
 });
+
+describe('send_social_post', () => {
+  const CAL = '01  lundi 14 décembre 2026       19:00  photo p05  Les mains prises\n';
+  const POSTER = 'LUNDI\n\n============================================================\nLINKEDIN\nFichier : Publication avec linkedin.png.\n------------------------------------------------------------\nLes mains prises.\n\n#Belgique\n';
+
+  it('lit le post du jour sur GitHub et l’envoie au fondateur, fichiers joints depuis GitHub', async () => {
+    const fetchMock = vi.fn(async (url: string, init?: { method?: string }) => {
+      const text = (t: string) => ({ ok: true, text: async () => t, headers: new Headers() });
+      if (init?.method === 'HEAD') {
+        return url.endsWith('linkedin.png')
+          ? { ok: true, headers: new Headers({ 'content-length': '200000' }) }
+          : { ok: false, status: 404, headers: new Headers() };
+      }
+      if (url.endsWith('CALENDRIER.txt')) return text(CAL);
+      if (url.endsWith('README.md')) return text('| 01 | lundi | 19:00 | photo | [ouvrir](01_lun-14-dec_photo-mains-prises/) |');
+      if (url.endsWith('A-POSTER.txt')) return text(POSTER);
+      return { ok: false, status: 404 };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    m.emailSend.mockResolvedValue({ ok: true });
+    const c: ToolContext = { ...ctx(), operator: { email: 'fondateur@qwillio.com' } };
+
+    const out: any = await runCopilotTool('send_social_post', { date: '2026-12-14' }, c);
+    vi.unstubAllGlobals();
+
+    expect(out).toMatchObject({ ok: true, envoyeA: 'fondateur@qwillio.com', piecesJointes: ['linkedin.png'] });
+    const sent = m.emailSend.mock.calls[0][0];
+    expect(sent.to).toBe('fondateur@qwillio.com');
+    expect(sent.subject).toBe('À poster le 14/12/2026 à 19:00 : Les mains prises');
+    expect(sent.html).toContain('Les mains prises.');
+    expect(sent.attachments).toEqual([{ filename: 'linkedin.png', path: expect.stringContaining('raw.githubusercontent.com') }]);
+  });
+
+  it('sans post ce jour-là, n’envoie rien et donne le suivant', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, text: async () => CAL })));
+    const out: any = await runCopilotTool('send_social_post', { date: '2026-12-13' }, { ...ctx(), operator: { email: 'f@q.com' } });
+    vi.unstubAllGlobals();
+    expect(out).toMatchObject({ ok: false, error: 'no_post_that_day', suivant: { date: '2026-12-14' } });
+    expect(m.emailSend).not.toHaveBeenCalled();
+  });
+});
