@@ -41,7 +41,7 @@ describe('Agent admin', () => {
   it('un brouillon s’ouvre dans la fiche d’envoi habituelle', async () => {
     apiMock.post.mockResolvedValue({ data: { reply: 'Prêt. J’envoie ?', drafts: [draft('draft')], activity: [] } });
     render(<CopilotPanel open onClose={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Qui j’appelle aujourd’hui ?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Je fais quoi aujourd’hui ?' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Relire et envoyer' }));
     await waitFor(() => expect(apiMock.get).toHaveBeenCalledWith('/prospects/outreach/templates'));
   });
@@ -49,7 +49,38 @@ describe('Agent admin', () => {
   it('dit la panne au lieu de rester muet', async () => {
     apiMock.post.mockRejectedValue(new Error('502'));
     render(<CopilotPanel open onClose={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Où en est le pipeline ?' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mon MRR et les impayés' }));
     expect(await screen.findByText(/ne répond pas/)).toBeInTheDocument();
+  });
+
+  it('un geste qui engage attend le clic Confirmer, et c’est ce clic qui l’exécute', async () => {
+    apiMock.post.mockImplementation((url: string) => url === '/admin/copilot'
+      ? Promise.resolve({ data: {
+        reply: 'Confirme avec le bouton.', drafts: [], activity: [],
+        pending: [{ tool: 'bot_control', label: 'Allumer le bot d’appels', details: ['État actuel : éteint'], token: 'tok.sig' }],
+      } })
+      : Promise.resolve({ data: { ok: true, message: 'Bot allumé.' } }));
+    render(<CopilotPanel open onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Je fais quoi aujourd’hui ?' }));
+
+    expect(await screen.findByText('Allumer le bot d’appels')).toBeInTheDocument();
+    expect(apiMock.post).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirmer' }));
+    await waitFor(() => expect(apiMock.post).toHaveBeenCalledWith('/admin/copilot/confirm', { token: 'tok.sig' }));
+    expect(await screen.findByText('Fait : Bot allumé.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirmer' })).toBeNull();
+  });
+
+  it('Annuler n’envoie rien au serveur', async () => {
+    apiMock.post.mockResolvedValue({ data: {
+      reply: 'Confirme avec le bouton.', drafts: [], activity: [],
+      pending: [{ tool: 'scrape_prospects', label: 'Chercher de nouveaux prospects', details: [], token: 't2' }],
+    } });
+    render(<CopilotPanel open onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Je fais quoi aujourd’hui ?' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Annuler' }));
+    expect(screen.getByText('Annulé.')).toBeInTheDocument();
+    expect(apiMock.post).toHaveBeenCalledTimes(1);
   });
 });

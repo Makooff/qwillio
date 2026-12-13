@@ -16,6 +16,8 @@ import { ArrowUp, Check, Mail, MessageSquare, Plus, Sparkles, X } from '../icons
  * note, change un statut. Les refus d'envoi (désinscription, adresse en échec,
  * accord du destinataire) sont tenus par le serveur, pas par cet écran. Un
  * brouillon, quand il en prépare un, s'ouvre dans la fiche d'envoi habituelle.
+ * Les gestes qui engagent (bot, conversion, ligne, recherche payante) arrivent
+ * en carte « Confirmer » : c'est ce clic, pas le modèle, qui les exécute.
  */
 
 export interface CopilotDraft {
@@ -36,11 +38,23 @@ export interface CopilotDraft {
 
 interface Activity { tool: string; label: string; ok: boolean; prospectId?: string }
 
+/** Un geste que l'agent propose et que SEUL le clic du fondateur exécute. */
+export interface CopilotPending {
+  tool: string;
+  label: string;
+  details: string[];
+  token: string;
+  /** Ce que le clic a donné, une fois tranché. */
+  state?: 'done' | 'failed' | 'cancelled';
+  result?: string;
+}
+
 export interface CopilotTurn {
   role: 'user' | 'assistant';
   content: string;
   drafts?: CopilotDraft[];
   activity?: Activity[];
+  pending?: CopilotPending[];
   /** Vrai quand la réponse est un message d'erreur, pas une réponse du modèle. */
   failed?: boolean;
 }
@@ -48,12 +62,13 @@ export interface CopilotTurn {
 const STORE_KEY = 'qwillio.admin.copilot';
 
 const SUGGESTIONS: { label: string; text: string; complete?: boolean }[] = [
+  { label: 'Je fais quoi aujourd’hui ?', text: 'Je fais quoi aujourd’hui ? Donne-moi les priorités.', complete: true },
   { label: 'Mail de présentation à…', text: 'Envoie un mail de présentation à ' },
   { label: 'Où en est le client…', text: 'Fais-moi le point sur le client ' },
-  { label: 'Qui j’appelle aujourd’hui ?', text: 'Qui j’appelle aujourd’hui ? Classe-les par priorité.', complete: true },
+  { label: 'Mon MRR et les impayés', text: 'Où en est la facturation ? MRR, impayés, essais qui finissent.', complete: true },
+  { label: 'Appels reçus cette semaine', text: 'Résume les appels reçus par mes clients cette semaine, leads d’abord.', complete: true },
   { label: 'Envoie-moi la liste du jour', text: 'Envoie-moi par mail la liste des prospects à appeler aujourd’hui, avec leur numéro.', complete: true },
-  { label: 'Dentistes de Wavre avec e-mail', text: 'Montre-moi les dentistes de Wavre qui ont un e-mail.', complete: true },
-  { label: 'Où en est le pipeline ?', text: 'Où en est le pipeline ? Résume en 3 lignes.', complete: true },
+  { label: 'Trouve des prospects…', text: 'Trouve-moi de nouveaux prospects : ' },
 ];
 
 const PROBLEM: Record<string, string> = {
@@ -105,12 +120,57 @@ function DraftCard({ draft, onOpen }: { draft: CopilotDraft; onOpen: (d: Copilot
   );
 }
 
+/** Le geste proposé : ce qu'il fera, et le bouton qui le fait. */
+function PendingCard({ item, busy, onConfirm, onCancel }: {
+  item: CopilotPending; busy: boolean; onConfirm: () => void; onCancel: () => void;
+}) {
+  const settled = item.state === 'done' || item.state === 'failed' || item.state === 'cancelled';
+  return (
+    <div className="mt-3 rounded-2xl p-4" style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}` }}>
+      <p className="text-[14px] font-medium" style={{ color: pro.text }}>{item.label}</p>
+      {!!item.details.length && (
+        <ul className="mt-1.5 flex flex-col gap-0.5">
+          {item.details.map((d, i) => <li key={i} className="text-[12.5px]" style={{ color: pro.textSec }}>{d}</li>)}
+        </ul>
+      )}
+      {settled ? (
+        <p className="mt-3 flex items-center gap-1.5 text-[13px]" style={{ color: item.state === 'done' ? pro.ok : pro.textSec }}>
+          {item.state === 'done' ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <X className="w-3.5 h-3.5" aria-hidden="true" />}
+          {item.state === 'cancelled' ? 'Annulé.' : item.result}
+        </p>
+      ) : (
+        <div className="mt-3 flex gap-2">
+          <button
+            type="button"
+            onClick={onConfirm}
+            disabled={busy}
+            className="flex-1 h-10 rounded-xl text-[13.5px] font-medium transition-[transform,opacity] active:scale-[0.97] disabled:opacity-50"
+            style={{ background: '#fff', color: '#0a0a0a' }}
+          >
+            {busy ? 'En cours…' : 'Confirmer'}
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={busy}
+            className="h-10 px-4 rounded-xl text-[13.5px] transition-colors hover:bg-white/[0.08] disabled:opacity-50"
+            style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text }}
+          >
+            Annuler
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface Props { open: boolean; onClose: () => void }
 
 export default function CopilotPanel({ open, onClose }: Props) {
   const [turns, setTurns] = useState<CopilotTurn[]>(loadTurns);
   const [input, setInput] = useState('');
   const [pending, setPending] = useState(false);
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [outreach, setOutreach] = useState<{ target: OutreachTarget | null; channel: 'email' | 'sms'; preset: OutreachPreset } | null>(null);
   const { toasts, add: toast, remove } = useToast();
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -141,6 +201,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
         content: String(data?.reply ?? ''),
         drafts: Array.isArray(data?.drafts) ? data.drafts : [],
         activity: Array.isArray(data?.activity) ? data.activity : [],
+        pending: Array.isArray(data?.pending) ? data.pending : [],
       }]);
     } catch {
       setTurns(prev => [...prev, { role: 'assistant', content: 'L’assistant ne répond pas pour le moment. Réessaie dans un instant.', failed: true }]);
@@ -149,6 +210,32 @@ export default function CopilotPanel({ open, onClose }: Props) {
       inputRef.current?.focus();
     }
   }, [turns, pending]);
+
+  const settle = (token: string, patch: Partial<CopilotPending>) => {
+    setTurns(prev => prev.map(t => t.pending?.some(p => p.token === token)
+      ? { ...t, pending: t.pending.map(p => p.token === token ? { ...p, ...patch } : p) }
+      : t));
+  };
+
+  const confirm = async (item: CopilotPending) => {
+    if (confirming) return;
+    setConfirming(item.token);
+    try {
+      const { data } = await api.post('/admin/copilot/confirm', { token: item.token });
+      const message = String(data?.message ?? 'C’est fait.');
+      settle(item.token, { state: 'done', result: message });
+      setTurns(prev => [...prev, { role: 'assistant', content: `Fait : ${message}` }]);
+    } catch (err: any) {
+      const data = err?.response?.data;
+      const message = data?.error === 'invalid_or_expired'
+        ? 'Cette confirmation a expiré. Redemande-le à l’agent.'
+        : String(data?.message ?? 'L’action n’a pas abouti.');
+      settle(item.token, { state: 'failed', result: message });
+      toast(message, 'error');
+    } finally {
+      setConfirming(null);
+    }
+  };
 
   const openDraft = (draft: CopilotDraft) => {
     const target: OutreachTarget | null = draft.prospectId
@@ -203,7 +290,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
         open={open}
         onClose={onClose}
         title="Agent"
-        subtitle="Il cherche, fait le point, envoie et note à ta place."
+        subtitle="Tout ton admin, en une phrase."
         width="w-[460px]"
         footer={footer}
       >
@@ -214,8 +301,9 @@ export default function CopilotPanel({ open, onClose }: Props) {
                 <Sparkles className="w-4 h-4" aria-hidden="true" />
               </span>
               <p className="text-[14px] leading-relaxed" style={{ color: pro.textSec }}>
-                Dis-moi ce que tu veux faire, comme à un collègue. Je retrouve la fiche, je fais le point,
-                j’envoie le mail ou le SMS, je note l’appel. Je te demande avant d’écrire à quelqu’un dont il faut l’accord.
+                Dis-moi ce que tu veux faire, comme à un collègue. Clients, appels, facturation, lignes, prospects :
+                je lis, je fais le point, j’envoie, je note. Pour allumer le bot, créer un client ou lancer une
+                recherche, je te montre un bouton Confirmer et rien ne part avant ton clic.
               </p>
             </div>
             <ul className="flex flex-wrap gap-2" aria-label="Exemples de demandes">
@@ -264,6 +352,15 @@ export default function CopilotPanel({ open, onClose }: Props) {
                 )}
                 <p className="text-[14px] leading-relaxed whitespace-pre-wrap" style={{ color: turn.failed ? pro.textSec : pro.text }}>{turn.content}</p>
                 {turn.drafts?.map((d, j) => <DraftCard key={j} draft={d} onOpen={openDraft} />)}
+                {turn.pending?.map(p => (
+                  <PendingCard
+                    key={p.token}
+                    item={p}
+                    busy={confirming === p.token}
+                    onConfirm={() => void confirm(p)}
+                    onCancel={() => settle(p.token, { state: 'cancelled' })}
+                  />
+                ))}
               </div>
             ))}
             {pending && (

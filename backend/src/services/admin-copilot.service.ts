@@ -8,6 +8,7 @@ import { emailService } from './email.service';
 import { brandWrap, brandTitle, brandText } from './email-template';
 import { escapeHtml } from '../config/outreach-templates';
 import { callListService } from './call-list.service';
+import { OPS_TOOLS, OPS_TOOL_NAMES, runOpsTool, type CopilotPending } from './admin-copilot-ops';
 
 /**
  * L'assistant du tableau de bord admin : le fondateur écrit « envoie un mail
@@ -71,6 +72,8 @@ export interface CopilotResult {
   reply: string;
   drafts: CopilotDraft[];
   activity: CopilotActivity[];
+  /** Les gestes qui attendent le clic « Confirmer » du fondateur. */
+  pending: CopilotPending[];
 }
 
 /** Ce que l'agent doit savoir de celui qui lui parle. */
@@ -212,6 +215,11 @@ export function copilotSystemPrompt(sender: OutreachSender, now = new Date(), op
     `- email_me écrit au fondateur${operator.email ? ` (${operator.email})` : ''} : récap, liste du jour, synthèse d’un client, quand il le demande.`,
     '- Point sur un client : get_client, puis résume en quelques lignes : forfait et statut, activité (appels, minutes, rendez-vous), ce qui cloche (essai qui finit, ligne ou transfert manquant, aucun appel), et la prochaine action à faire.',
     '- Tu peux aussi : noter un appel (log_call), changer un statut, gérer « À appeler », poser une note, fixer la prochaine action. Dis ce que tu as fait.',
+    '- Tout ce que montre le tableau de bord admin est à ta portée : chiffres (dashboard), clients (list_clients), appels reçus par les clients (client_calls), appels du bot (prospect_calls), facturation (revenue), lignes (lines_status), erreurs serveur (server_errors). Lis avant de répondre, ne devine jamais un chiffre.',
+    '- « Quoi de neuf », « je fais quoi aujourd’hui », « des urgences » : today_briefing, puis une liste courte par priorité (argent d’abord : paiements en échec et essais qui finissent ; puis rappels dus ; puis le reste) avec l’action que tu proposes pour chacun.',
+    '- Avant d’appeler un prospect : prospect_brief, et sales_script s’il veut un script.',
+    '- Allumer ou éteindre le bot, créer un client depuis un prospect, changer l’état d’une ligne, lancer une recherche de prospects : l’outil affiche un bouton « Confirmer ». Rien n’est fait avant son clic : dis « Confirme avec le bouton », jamais « c’est fait ».',
+    '- Ce que tu ne fais pas : supprimer une fiche ou un client, rembourser, toucher un abonnement Stripe. Dis-lui de le faire depuis l’écran concerné.',
     '',
     'Écrire un mail de prospection :',
     '- Choisis le modèle qui correspond à la situation (appel manqué, après un échange, relance, apporteur…). Présentation à froid ou demande sur mesure : modèle « libre ».',
@@ -292,10 +300,16 @@ export interface ToolContext {
   operator?: CopilotOperator;
   drafts: CopilotDraft[];
   activity: CopilotActivity[];
+  pending?: CopilotPending[];
 }
 
 export async function runCopilotTool(name: string, args: any, ctx: ToolContext): Promise<unknown> {
   const a = args && typeof args === 'object' ? args : {};
+
+  if (OPS_TOOL_NAMES.has(name)) {
+    ctx.pending ??= [];
+    return runOpsTool(name, a, { activity: ctx.activity, pending: ctx.pending });
+  }
 
   switch (name) {
     case 'find_contacts': {
@@ -640,9 +654,9 @@ export async function copilotChat(
   complete: CompleteFn = openAiComplete,
   operator: CopilotOperator = { email: null },
 ): Promise<CopilotResult> {
-  const ctx: ToolContext = { sender, operator, drafts: [], activity: [] };
+  const ctx: ToolContext = { sender, operator, drafts: [], activity: [], pending: [] };
   if (complete === openAiComplete && !env.OPENAI_API_KEY) {
-    return { reply: "L'assistant n'est pas configuré : la clé OpenAI manque sur le serveur.", drafts: [], activity: [] };
+    return { reply: "L'assistant n'est pas configuré : la clé OpenAI manque sur le serveur.", drafts: [], activity: [], pending: [] };
   }
 
   const convo: any[] = [{ role: 'system', content: copilotSystemPrompt(sender, new Date(), operator) }, ...history];
@@ -673,5 +687,5 @@ export async function copilotChat(
     }
   }
 
-  return { reply: reply || "C'est fait.", drafts: ctx.drafts, activity: ctx.activity };
+  return { reply: reply || "C'est fait.", drafts: ctx.drafts, activity: ctx.activity, pending: ctx.pending ?? [] };
 }
