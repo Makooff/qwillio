@@ -6,19 +6,23 @@ import { logger } from '../../config/logger';
 import { smsService } from '../sms.service';
 import { smsTemplates } from '../sms-templates';
 import { emailLocale } from '../../utils/client-locale';
-import { businessTimezone } from '../../utils/zoned-time';
+import { businessTimezone, ymdOf } from '../../utils/zoned-time';
 import { bookingInstant } from '../booking-reminder.service';
+import { todayIso } from '../voice/clock';
 import { isOptedOut, optOutKey, settingsFor, validateReviewUrl } from './settings';
 
 /**
  * DEMANDES D'AVIS GOOGLE, par SMS, une fois par client du commerce et par période.
  *
- * Deux déclencheurs, tous deux des FAITS en base, jamais une supposition:
- *  - un rendez-vous marqué « venu » par le commerce (`status: 'completed'`).
- *    Rien d'autre ne prouve qu'une personne est venue: la tâche d'absence
- *    passe en `no_show` tout rendez-vous encore « confirmé » deux heures après
- *    l'heure dite, et remercier « pour votre visite » quelqu'un qui n'est pas
- *    venu serait faux;
+ * Deux déclencheurs:
+ *  - un rendez-vous PASSÉ que le commerce n'a pas marqué « absent ». Décision
+ *    du 13/12/2026 (« 1B »): par défaut la personne est venue, le commerce
+ *    signale une absence, et le récapitulatif du soir (`attendance-recap`) le
+ *    lui demande entre 19 h et 23 h. Un rendez-vous resté « confirmé » attend
+ *    donc le LENDEMAIN à 10 h (`REVIEW_NEXT_DAY_HOUR`), après ce récapitulatif:
+ *    partir trois heures après, c'était partir avant que le patron ait pu
+ *    répondre. Un rendez-vous marqué « venu » part une heure après l'heure
+ *    dite: le commerce a déjà dit ce qu'il fallait;
  *  - un appel entrant jugé satisfait (`sentiment: 'positive'`), non spam.
  *
  * Les garde-fous, dans l'ordre: avis activé avec un lien https valide, STOP
@@ -27,6 +31,8 @@ import { isOptedOut, optOutKey, settingsFor, validateReviewUrl } from './setting
  * et 20 h dans le fuseau du commerce.
  */
 export const REVIEW_DELAY_MS = 60 * 60 * 1000;
+/** Rendez-vous resté « confirmé »: la demande part le lendemain, à partir de cette heure du commerce. */
+export const REVIEW_NEXT_DAY_HOUR = 10;
 const LOOKBACK_MS = 3 * 24 * 60 * 60 * 1000;
 const SEND_FROM_HOUR = 9;
 const SEND_UNTIL_HOUR = 20;
@@ -69,8 +75,8 @@ export async function processReviewRequests(now: Date = new Date()): Promise<num
 
   const [bookings, calls] = await Promise.all([
     prisma.clientBooking.findMany({
-      where: { clientId: { in: clientIds }, status: 'completed', customerPhone: { not: null }, bookingDate: { gte: since, lte: now } },
-      select: { id: true, clientId: true, customerName: true, customerPhone: true, bookingDate: true, bookingTime: true, client: { select: clientSelect } },
+      where: { clientId: { in: clientIds }, status: { in: ['completed', 'confirmed'] }, customerPhone: { not: null }, bookingDate: { gte: since, lte: now } },
+      select: { id: true, clientId: true, status: true, customerName: true, customerPhone: true, bookingDate: true, bookingTime: true, client: { select: clientSelect } },
       take: 200,
     }),
     prisma.clientCall.findMany({
@@ -91,7 +97,7 @@ export async function processReviewRequests(now: Date = new Date()): Promise<num
   for (const b of bookings) {
     const tz = businessTimezone(b.client);
     const start = bookingInstant(b, tz);
-    if (!start || now.getTime() - start.getTime() < REVIEW_DELAY_MS) continue;
+    if (!start || !reviewDue(b, start, now, tz)) continue;
     clients.set(b.clientId, b.client);
     candidates.push({ clientId: b.clientId, phone: b.customerPhone!, firstName: firstNameOf(b.customerName), bookingId: b.id });
   }
@@ -114,6 +120,22 @@ export async function processReviewRequests(now: Date = new Date()): Promise<num
     }
   }
   return sent;
+}
+
+/**
+ * Un rendez-vous est-il mûr pour la demande d'avis ? « Venu » : une heure après
+ * l'heure dite. « Confirmé » (personne n'a rien signalé) : le lendemain, à
+ * partir de 10 h du commerce, pour laisser passer le récapitulatif du soir.
+ */
+export function reviewDue(
+  b: { status: string; bookingDate: Date },
+  start: Date,
+  now: Date,
+  timezone: string,
+): boolean {
+  if (b.status === 'completed') return now.getTime() - start.getTime() >= REVIEW_DELAY_MS;
+  if (now.getTime() <= start.getTime()) return false;
+  return todayIso(timezone, now) > ymdOf(b.bookingDate) && localHour(now, timezone) >= REVIEW_NEXT_DAY_HOUR;
 }
 
 function firstNameOf(name: string | null | undefined): string {
@@ -200,17 +222,24 @@ export interface SmsAutomationStats {
   cancelledBySms: number;
   reviewsSent: number;
   reviewsClicked: number;
+  recallsSent: number;
+  slotOffersSent: number;
+  followUpsSent: number;
 }
 
 /** Les compteurs du portail, lus en base sous le `clientId` du jeton. Rien d'estimé. */
 export async function automationStats(clientId: string, days = 30, now: Date = new Date()): Promise<SmsAutomationStats> {
   const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-  const [remindersSent, confirmedBySms, cancelledBySms, reviewsSent, reviewsClicked] = await Promise.all([
+  const sentKind = (kind: string) => prisma.automationSend.count({ where: { clientId, kind, status: 'sent', sentAt: { gte: since } } });
+  const [remindersSent, confirmedBySms, cancelledBySms, reviewsSent, reviewsClicked, recallsSent, slotOffersSent, followUpsSent] = await Promise.all([
     prisma.smsLog.count({ where: { clientId, messageType: 'booking_reminder', status: 'sent', createdAt: { gte: since } } }),
     prisma.clientBooking.count({ where: { clientId, smsReplyAction: 'confirmed', smsConfirmedAt: { gte: since } } }),
     prisma.clientBooking.count({ where: { clientId, smsReplyAction: 'cancelled', reminderSmsSentAt: { gte: since } } }),
     prisma.reviewRequest.count({ where: { clientId, status: 'sent', sentAt: { gte: since } } }),
     prisma.reviewRequest.count({ where: { clientId, status: 'sent', sentAt: { gte: since }, clickedAt: { not: null } } }),
+    sentKind('recall'),
+    sentKind('slot_offer'),
+    sentKind('follow_up'),
   ]);
-  return { days, remindersSent, confirmedBySms, cancelledBySms, reviewsSent, reviewsClicked };
+  return { days, remindersSent, confirmedBySms, cancelledBySms, reviewsSent, reviewsClicked, recallsSent, slotOffersSent, followUpsSent };
 }

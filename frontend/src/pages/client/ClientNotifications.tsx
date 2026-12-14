@@ -8,8 +8,8 @@ import { usePortalT, type PortalKey } from '../../locales/portal';
    événement, chaque colonne un canal. Le serveur fait la même lecture pour
    décider qui reçoit quoi (notification-center.service). */
 
-export const EVENTS = ['lead', 'booking', 'cancellation', 'callbackPromise', 'call', 'quota80', 'quota100', 'weeklySummary'] as const;
-export const EMAIL_ONLY = new Set<string>(['weeklySummary', 'quota80', 'quota100']);
+export const EVENTS = ['lead', 'booking', 'cancellation', 'callbackPromise', 'call', 'quota80', 'quota100', 'weeklySummary', 'monthlyReport', 'attendanceRecap'] as const;
+export const EMAIL_ONLY = new Set<string>(['weeklySummary', 'monthlyReport', 'quota80', 'quota100']);
 type Channel = { email: boolean; sms: boolean };
 type Prefs = Record<string, Channel>;
 

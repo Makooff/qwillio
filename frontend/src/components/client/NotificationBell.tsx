@@ -26,6 +26,8 @@ export function inboxTitle(i: InboxItem, t: PortalI18n['t'], date: PortalI18n['d
       return t('inbox.t.cancellation', { who, date: s('date') ? date(new Date(`${s('date')}T12:00:00`)) : '', time: s('time') });
     case 'quota80': case 'quota100':
       return t(`inbox.t.${i.type}` as PortalKey, { used: s('used'), quota: s('quota') });
+    case 'monthlyReport':
+      return t('inbox.t.monthlyReport', { calls: s('calls') || '0', bookings: s('bookings') || '0' });
     case 'weeklySummary':
       return t('inbox.t.weeklySummary', { calls: s('calls') || '0', leads: s('leads') || '0', bookings: s('bookings') || '0' });
     default:

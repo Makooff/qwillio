@@ -110,7 +110,7 @@ describe('HTTP calendar dates', () => {
   });
   it('accepts a real leap day and delegates to the existing calendar', async () => {
     const res = await request(await buildApp()).get('/api/voice-core/bookings/day').set('x-api-key', 'test-key').query({ clientId: 'c1', day: '2028-02-29' });
-    expect(res.status).toBe(200); expect(takenSlots).toHaveBeenCalledWith('c1', '2028-02-29');
+    expect(res.status).toBe(200); expect(takenSlots).toHaveBeenCalledWith('c1', '2028-02-29', null);
   });
 });
 

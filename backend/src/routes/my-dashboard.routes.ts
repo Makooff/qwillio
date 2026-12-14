@@ -96,6 +96,7 @@ router.get('/bookings', (req, res) => clientDashboardController.getMyBookings(re
 router.get('/bookings/:id/context', (req, res) => clientDashboardController.getMyBookingContext(req, res));
 router.post('/bookings/:id/cancel', (req, res) => clientDashboardController.cancelMyBooking(req, res));
 router.post('/bookings/:id/attended', (req, res) => smsAutomationController.markAttended(req, res));
+router.post('/bookings/:id/no-show', (req, res) => smsAutomationController.markNoShow(req, res));
 router.get('/sms-automation', (req, res) => smsAutomationController.get(req, res));
 router.put('/sms-automation', (req, res) => smsAutomationController.update(req, res));
 router.get('/leads', (req, res) => clientDashboardController.getMyLeads(req, res));

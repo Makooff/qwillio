@@ -32,7 +32,7 @@ import { processReviewRequests, resolveReviewClick } from '../review-request.ser
 
 const client = { id: 'c1', businessName: 'Salon Ann', country: 'BE', city: 'Gent', agentLanguage: 'nl', onboardingData: { timezone: 'Europe/Brussels' } };
 const prefs = { clientId: 'c1', remindersEnabled: true, reminderHour: 18, reviewsEnabled: true, reviewUrl: 'https://g.page/r/ann/review', reviewCooldownDays: 90 };
-const booking = { id: 'b1', clientId: 'c1', customerName: 'Ann Peeters', customerPhone: '0470111222', bookingDate: new Date('2026-10-20T12:00:00Z'), bookingTime: '10:00', client };
+const booking = { id: 'b1', clientId: 'c1', status: 'completed', customerName: 'Ann Peeters', customerPhone: '0470111222', bookingDate: new Date('2026-10-20T12:00:00Z'), bookingTime: '10:00', client };
 const afternoon = new Date('2026-10-20T13:00:00Z'); // 15 h à Gand
 
 beforeEach(() => {
@@ -89,9 +89,31 @@ describe('processReviewRequests', () => {
     expect(h.send).not.toHaveBeenCalled();
   });
 
-  it('ne lit que les rendez-vous marqués venus', async () => {
+  /* « 1B » (13/12/2026): venu par défaut, le commerce clique « Absent ». */
+  it('lit les rendez-vous venus ET ceux restés confirmés, jamais les absents', async () => {
     await processReviewRequests(afternoon);
-    expect(h.bookings.mock.calls[0][0].where.status).toBe('completed');
+    expect(h.bookings.mock.calls[0][0].where.status).toEqual({ in: ['completed', 'confirmed'] });
+  });
+
+  /* 14/12/2026: le récapitulatif du soir demande les absences entre 19 h et
+     23 h; un rendez-vous resté confirmé attend donc le LENDEMAIN 10 h. */
+  it('un rendez-vous resté confirmé n\'a pas de demande le jour même', async () => {
+    h.bookings.mockResolvedValue([{ ...booking, status: 'confirmed' }]);
+    // 15 h puis 19 h 30 à Gand, le jour du rendez-vous.
+    expect(await processReviewRequests(new Date('2026-10-20T13:00:00Z'))).toBe(0);
+    expect(await processReviewRequests(new Date('2026-10-20T17:30:00Z'))).toBe(0);
+  });
+
+  it('un rendez-vous resté confirmé part le lendemain à partir de 10 h', async () => {
+    h.bookings.mockResolvedValue([{ ...booking, status: 'confirmed' }]);
+    // 9 h 30 à Gand le lendemain: trop tôt. 10 h 30: c'est parti.
+    expect(await processReviewRequests(new Date('2026-10-21T07:30:00Z'))).toBe(0);
+    expect(await processReviewRequests(new Date('2026-10-21T08:30:00Z'))).toBe(1);
+  });
+
+  it('un rendez-vous marqué venu part dès une heure', async () => {
+    h.bookings.mockResolvedValue([{ ...booking, status: 'completed' }]);
+    expect(await processReviewRequests(new Date('2026-10-20T09:00:00Z'))).toBe(1);
   });
 });
 

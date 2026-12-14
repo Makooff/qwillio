@@ -2725,6 +2725,73 @@ filtre de transcription : après deux paroles distinctes de l'agent revenues en
 écho, l'appel est tenu pour un haut-parleur et les fragments courts sont écartés
 à leur tour. Avant cette preuve, rien ne change. `VC_SPEAKER_MODE=0` coupe.
 
+### 6terseptuagesies. Deux décisions du propriétaire (13/12/2026)
+- **Absences (« 1B »)** : par défaut, la personne est VENUE. Plus aucune tâche
+  ne passe un rendez-vous en `no_show` toute seule ; le commerce clique
+  « Absent » (`POST /my-dashboard/bookings/:id/no-show`,
+  `bookingReminderService.markNoShow`), et la relance « reprendre rendez-vous »
+  part à ce moment-là, dans les 24 h. La demande d'avis Google part 1 h après
+  un « venu », 3 h après un rendez-vous resté « confirmé »
+  (`ATTENDANCE_GRACE_MS`). Le prix assumé : un absent jamais signalé reçoit un
+  « merci pour votre visite ».
+- **Multi-sites (« 2B »)** : l'index anti-double-réservation porte le site,
+  `client_bookings_slot_site_unique` sur
+  `(client_id, COALESCE(location_id, uuid nul), booking_date, booking_time)`.
+  COALESCE et pas la colonne nue : deux NULL sont distincts dans un index
+  unique, la colonne nue aurait rouvert les doubles réservations à tout client
+  sans site. `takenSlots(clientId, jour, site)` lit la grille du site, et
+  écarte une plage d'agenda ENTIÈREMENT couverte par des rendez-vous d'autres
+  sites (un seul agenda Google pour tous les sites). Le worker envoie
+  `trunkNumber` et `room` (`platform.LIGNE_APPEL`) ; sans eux, tout le client
+  occupe la grille, comme avant. Le chemin Vapi lit toujours le client entier.
+
+### 6quaterseptuagesies. Le système va chercher le patron (14/12/2026)
+Suite de 1B : un bouton dans le portail ne suffisait pas, le patron n'ouvre
+pas son portail tous les soirs. `services/sms-automation/attendance-recap.service.ts`
+envoie, entre 19 h et 23 h du commerce et seulement s'il y a eu des
+rendez-vous, un courriel (et un SMS si la préférence `attendanceRecap` le
+dit, par défaut comme les rendez-vous) avec la liste du jour et UN lien vers
+`/api/public/attendance`, une page sans connexion, signée par HMAC du client
+et du jour, valable sept jours. Une ligne `attendance_recaps` (unique client +
+jour) empêche le second envoi. **La page ne marque rien à l'ouverture** : les
+antivirus de messagerie ouvrent tous les liens, donc le geste est un bouton
+(POST) qui revient en 303, et un test le garde. « Finalement venu » corrige
+une erreur. La demande d'avis d'un rendez-vous resté « confirmé » part le
+LENDEMAIN à partir de 10 h (`REVIEW_NEXT_DAY_HOUR`), après le récapitulatif ;
+« venu » reste à une heure.
+
+### 6quinquiesseptuagesies. Remplir l'agenda sans le patron (14/12/2026)
+Quatre automatisations de plus, toutes éteintes par défaut, réglées dans la
+section SMS du portail (`SmsAutomationSettings`), et une alerte côté admin.
+- **Rappel de retour** (`recall.service.ts`) : quand le DERNIER rendez-vous d'un
+  numéro a `recallWeeks` semaines (sinon le défaut du métier,
+  `RECALL_WEEKS_BY_NICHE` : dentiste 26, salon 6, garage 52…) et qu'aucun
+  rendez-vous plus récent n'existe. Un métier sans rythme connu (restaurant,
+  avocat) doit choisir un délai, sinon le PUT refuse (`recall_weeks_required`) :
+  allumé sans délai, il n'enverrait jamais rien, en silence.
+- **Créneau libéré** (`slot-offer.service.ts`), branché dans `cancelBooking`
+  (portail, agent, SMS « 2 », réconciliation d'agenda, une seule porte) : les
+  trois rendez-vous suivants du même site reçoivent la proposition d'avancer.
+  Le SMS ne déplace RIEN, il dit d'appeler ; c'est l'agent qui relit l'agenda et
+  déplace. Réserver par SMS sur une place offerte à trois ferait trois
+  rendez-vous au même créneau.
+- **Relance d'appel sans rendez-vous** (`follow-up.service.ts`) : le lendemain,
+  seulement si aucun lead n'a été pris (un lead est une promesse de rappel, et
+  « rappelez-nous » la contredirait) et si aucun rendez-vous du numéro n'a bougé
+  depuis l'appel (une personne qui a annulé ne veut pas qu'on lui écrive).
+- Les trois passent par `claimAndSend` : STOP, délai par numéro, ligne réclamée
+  sous index unique AVANT l'envoi (`automation_sends`), statut réel après.
+- **Bilan du mois** (`monthly-report.service.ts`, le 1er à 8 h UTC) : ne répète
+  pas la semaine. Il compte les appels décrochés HORS des heures d'ouverture
+  (ceux qu'une messagerie aurait pris), ce que les automatisations ont rattrapé,
+  et la tendance contre le mois d'avant. Aucun montant en euros : on ne connaît
+  pas le panier du commerce.
+- **Clients en danger** (`client-health.service.ts`) : une ligne qui recevait
+  (3 appels ou plus dans le mois) et ne reçoit plus depuis 4 jours, ou un client
+  inscrit depuis 7 jours sans un appel. Discord au palier de 4, 7 et 14 jours, et
+  la liste sur la page admin « Lignes ». Un renvoi coupé ne casse rien chez nous :
+  c'est le seul endroit où il se voit avant le départ du client.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).
@@ -2733,9 +2800,13 @@ filtre de transcription : après deux paroles distinctes de l'agent revenues en
 - Vidéo de fond du hero (`/hero-loop.mp4`) : absente, le hero s'en passe proprement.
 - Région Render : l'API tourne désormais à Francfort (`qwillio-eu`, voir plus haut). Le site ne promet toujours pas d'hébergement UE : vérifier la région de la base Neon avant de réécrire la promesse.
 - CRM : **corrigé**, les appels remplissent bien les contacts, et les pages sont reliées au menu. Seul le **pipeline** reste alimenté à la main (« Nouvelle affaire ») : rien ne crée d'affaire automatiquement, et c'est assumé tant qu'on ne sait pas à quelle condition un lead en mérite une.
-- **RLS Postgres : toujours absente.** L'isolation entre clients est applicative,
-  75 `req.clientId` posés à la main dans les WHERE. C'est le point qui tombe au
-  premier questionnaire de sécurité d'un client entreprise.
+- **RLS Postgres : posée, pas encore allumée.** Chaque table à `client_id` a sa
+  politique (`tenant-rls-policies.test.ts` refuse une table qui n'en a pas), et
+  `config/tenant-rls.ts` pose le contexte par requête. Elle reste INERTE tant que
+  `TENANT_RLS` ne vaut pas `enforce` et que le rôle `qwillio_app` n'existe pas :
+  les gestes sont dans `docs/RLS-RUNBOOK.md`, à faire par le propriétaire, d'abord
+  en `TENANT_RLS=log`. Tant que ce n'est pas fait, l'isolation reste applicative
+  et c'est le point qui tombe au premier questionnaire de sécurité.
   Depuis le 09/09, un test **lit le source** du contrôleur client et impose deux
   règles : une table ordinaire porte toujours un `clientId` dans le WHERE d'une
   écriture, et une **racine** de locataire (`client`, `user`) n'est jamais

@@ -59,7 +59,7 @@ describe('workerCalendarService.takenSlots', () => {
     expect(mocks.bookings).toHaveBeenCalledWith({
       where: { clientId: 'tenant-a', status: 'confirmed', bookingTime: { not: null },
         bookingDate: { gte: new Date('2026-07-15T00:00:00Z'), lt: new Date('2026-07-16T00:00:00Z') } },
-      select: { bookingTime: true },
+      select: { bookingTime: true, locationId: true },
     });
   });
 
@@ -222,5 +222,48 @@ describe('workerCalendarService.takenSlots', () => {
     const { service } = fixture();
     mocks.bookings.mockResolvedValue([{ bookingTime: '9:15' }]);
     expect(await service.takenSlots('a', '2026-07-15')).toEqual(['09:00', '09:30']);
+  });
+
+  describe('multi-sites (13/12/2026): la grille suit le site de l\'appel', () => {
+    const rows = [
+      { bookingTime: '10:00', locationId: 'site-bxl' },
+      { bookingTime: '11:00', locationId: 'site-liege' },
+      { bookingTime: '15:00', locationId: null },
+    ];
+
+    it('un site ne voit que ses rendez-vous et ceux sans site', async () => {
+      const { service } = fixture();
+      mocks.client.mockResolvedValue(client());
+      mocks.bookings.mockResolvedValue(rows);
+      expect(await service.takenSlots('a', '2026-07-15', 'site-liege')).toEqual(['11:00', '15:00']);
+    });
+
+    it('sans site, tout le client occupe la grille, comme avant', async () => {
+      const { service } = fixture();
+      mocks.client.mockResolvedValue(client());
+      mocks.bookings.mockResolvedValue(rows);
+      expect(await service.takenSlots('a', '2026-07-15')).toEqual(['10:00', '11:00', '15:00']);
+    });
+
+    it('l\'événement agenda d\'un autre site ne bloque pas, une plage qui le dépasse si', async () => {
+      const { service, respondBusy } = fixture();
+      mocks.client.mockResolvedValue(google());
+      mocks.bookings.mockResolvedValue(rows);
+      // 10:00 Bruxelles = 08:00Z (été). Le second événement (12:00-13:00 local)
+      // n'est le rendez-vous de personne: il bloque.
+      respondBusy([
+        busy('2026-07-15T08:00:00Z', '2026-07-15T08:30:00Z'),
+        busy('2026-07-15T10:00:00Z', '2026-07-15T11:00:00Z'),
+      ]);
+      expect(await service.takenSlots('a', '2026-07-15', 'site-liege')).toEqual(['11:00', '12:00', '12:30', '15:00']);
+    });
+
+    it('une plage qui déborde un rendez-vous d\'un autre site bloque tout son temps', async () => {
+      const { service, respondBusy } = fixture();
+      mocks.client.mockResolvedValue(google());
+      mocks.bookings.mockResolvedValue(rows);
+      respondBusy([busy('2026-07-15T08:00:00Z', '2026-07-15T09:00:00Z')]);
+      expect(await service.takenSlots('a', '2026-07-15', 'site-liege')).toEqual(['10:00', '10:30', '11:00', '15:00']);
+    });
   });
 });

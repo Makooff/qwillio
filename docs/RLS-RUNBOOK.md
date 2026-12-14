@@ -71,6 +71,8 @@ relit le schéma et échoue si l'une d'elles n'a pas sa politique dans une migra
 | `knowledge_gaps` | `KnowledgeGap` | |
 | `business_knowledge` | `BusinessKnowledge` | |
 | `greeting_audio` | `GreetingAudio` | |
+| `attendance_recaps` | `AttendanceRecap` | récapitulatif du soir, écrit en contexte système (cron) |
+| `automation_sends` | `AutomationSend` | SMS automatiques (rappel de retour, créneau libéré, relance), cron et annulation |
 
 **Hors périmètre de cette première passe**, et pourquoi :
 - `clients` (la racine, clé `id`) et `users` (portée utilisateur) : ce sont les tables

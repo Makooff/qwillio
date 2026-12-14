@@ -544,6 +544,8 @@ model Client {
   chatConversations          ChatConversation[]
   chatMessages               ChatMessage[]
   reviewRequests             ReviewRequest[]
+  attendanceRecaps           AttendanceRecap[]
+  automationSends            AutomationSend[]
   syncConflicts              SyncConflict[]
   syncLogs                   SyncLog[]
 
@@ -2533,6 +2535,14 @@ model SmsAutomationSettings {
   reviewUrl          String?  @map("review_url") @db.VarChar(500)
   /// Une demande d'avis au plus par numéro sur cette période.
   reviewCooldownDays Int      @default(90) @map("review_cooldown_days")
+  /// Rappel de retour (« il est temps de revenir ») après le dernier rendez-vous.
+  recallEnabled      Boolean  @default(false) @map("recall_enabled")
+  /// Semaines après le dernier rendez-vous. Null = le défaut du métier.
+  recallWeeks        Int?     @map("recall_weeks")
+  /// Un créneau libéré par une annulation est proposé aux clients qui ont un rendez-vous plus tard.
+  slotOffersEnabled  Boolean  @default(false) @map("slot_offers_enabled")
+  /// Le lendemain d'un appel qui voulait un rendez-vous et n'en a pas eu.
+  followUpEnabled    Boolean  @default(false) @map("follow_up_enabled")
   createdAt          DateTime @default(now()) @map("created_at")
   updatedAt          DateTime @default(now()) @updatedAt @map("updated_at")
   client             Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
@@ -2638,6 +2648,22 @@ model ReviewRequest {
   @@map("review_requests")
 }
 
+/// Le récapitulatif du soir envoyé au commerce (« quelqu'un n'est pas venu ? »).
+/// Une ligne par client et par jour du commerce: c'est elle qui empêche un
+/// second envoi quand le cron repasse à 20 h 30.
+model AttendanceRecap {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  /// `YYYY-MM-DD` dans le fuseau du commerce.
+  day       String   @db.VarChar(10)
+  bookings  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, day])
+  @@map("attendance_recaps")
+}
+
 /// UN SITE d'un client multi-sites (Enterprise, « Multi-sites & numéros
 /// multiples »). Couche de SURCHARGE sur la fiche client, comme
 /// `ClientPhoneNumber`: chaque champ nul vaut « celui du client ». Le site est
@@ -2707,4 +2733,26 @@ model PortalNotification {
   @@index([userId, clientId, readAt])
   @@index([clientId, type, createdAt])
   @@map("portal_notifications")
+}
+
+/// Un SMS automatique parti (ou réclamé) : rappel de retour, créneau libéré,
+/// relance d'appel sans rendez-vous. L'index unique empêche le second envoi
+/// pour la même cause et le même numéro, même sur deux instances.
+model AutomationSend {
+  id        String    @id @default(uuid()) @db.Uuid
+  clientId  String    @map("client_id") @db.Uuid
+  /// 'recall' | 'slot_offer' | 'follow_up'
+  kind      String    @db.VarChar(20)
+  /// Ce qui a causé l'envoi : rendez-vous d'origine, rendez-vous annulé, appel.
+  refId     String    @map("ref_id") @db.VarChar(64)
+  /// Chiffres seuls (même clé que l'opposition STOP).
+  phone     String    @db.VarChar(50)
+  status    String    @default("pending") @db.VarChar(20)
+  sentAt    DateTime? @map("sent_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+  client    Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, kind, refId, phone])
+  @@index([clientId, kind, phone, createdAt])
+  @@map("automation_sends")
 }

@@ -224,6 +224,39 @@ export const smsTemplates = {
   },
 
   /**
+   * Rappel de retour, quelques semaines après le dernier rendez-vous. C'est une
+   * sollicitation : la ligne STOP est obligatoire. Sans ligne à rappeler, le
+   * SMS ne part pas (l'appelant n'aurait rien à faire du message).
+   */
+  recall: (d: { firstName: string; businessName: string; businessPhone: string; lang: Lang }) => {
+    const hi = d.firstName ? ` ${d.firstName}` : '';
+    if (d.lang === 'nl') return `Dag${hi}, het is alweer even geleden sinds uw laatste bezoek aan ${d.businessName}. Tijd voor een nieuwe afspraak? Bel ${d.businessPhone}. ${STOP.nl}`;
+    if (d.lang === 'fr') return `Bonjour${hi}, votre dernier rendez-vous chez ${d.businessName} date déjà d'un moment. Envie de reprendre rendez-vous ? Appelez le ${d.businessPhone}. ${STOP.fr}`;
+    return `Hi${hi}, it has been a while since your last visit to ${d.businessName}. Time for a new appointment? Call ${d.businessPhone}. ${STOP.en}`;
+  },
+
+  /**
+   * Un créneau libéré par une annulation, proposé à un client qui a un rendez-vous
+   * plus tard. Rien n'est déplacé par ce SMS : c'est l'appel qui déplace, après
+   * avoir revérifié que la place est toujours libre.
+   */
+  slotOffer: (d: { firstName: string; businessName: string; businessPhone: string; date: string | Date; time: string; lang: Lang }) => {
+    const hi = d.firstName ? ` ${d.firstName}` : '';
+    const day = bookingDate(d.date, d.lang);
+    if (d.lang === 'nl') return `Dag${hi}, er is een plaats vrijgekomen bij ${d.businessName}: ${day} om ${d.time}, vroeger dan uw afspraak. Wilt u vervroegen? Bel ${d.businessPhone}, wie eerst belt krijgt de plaats. ${STOP.nl}`;
+    if (d.lang === 'fr') return `Bonjour${hi}, une place s'est libérée chez ${d.businessName} : ${day} à ${d.time}, plus tôt que votre rendez-vous. Pour avancer le vôtre, appelez le ${d.businessPhone}, premier arrivé, premier servi. ${STOP.fr}`;
+    return `Hi${hi}, a slot just opened at ${d.businessName}: ${day} at ${d.time}, earlier than your appointment. To move yours forward, call ${d.businessPhone}, first come, first served. ${STOP.en}`;
+  },
+
+  /** Le lendemain d'un appel qui voulait un rendez-vous et n'en a pas eu. */
+  callFollowUp: (d: { firstName: string; businessName: string; businessPhone: string; lang: Lang }) => {
+    const hi = d.firstName ? ` ${d.firstName}` : '';
+    if (d.lang === 'nl') return `Dag${hi}, bedankt voor uw oproep naar ${d.businessName}. Wenst u nog altijd een afspraak? Bel ${d.businessPhone}, we zoeken samen een moment. ${STOP.nl}`;
+    if (d.lang === 'fr') return `Bonjour${hi}, merci pour votre appel chez ${d.businessName}. Vous souhaitez toujours un rendez-vous ? Appelez le ${d.businessPhone}, nous trouverons un créneau ensemble. ${STOP.fr}`;
+    return `Hi${hi}, thank you for calling ${d.businessName}. Still looking for an appointment? Call ${d.businessPhone} and we will find a time together. ${STOP.en}`;
+  },
+
+  /**
    * No-show follow-up: the missed appointment, and how to rebook. Sent over
    * the SAME transactional channel as the booking SMS to the caller's own
    * number — no marketing line, no opt-out footer (transactional, exactly

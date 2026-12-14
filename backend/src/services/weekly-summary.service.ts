@@ -172,14 +172,14 @@ export class WeeklySummaryService {
     return sent;
   }
 
-  /** Coupe le récapitulatif pour CE membre, depuis le lien du courriel. */
+  /** Coupe les récapitulatifs (semaine ET bilan du mois) pour CE membre, depuis le lien du courriel. */
   async unsubscribe(clientId: string, userId: string): Promise<boolean> {
     const member = await prisma.client.findFirst({
       where: { id: clientId, OR: [{ userId }, { members: { some: { userId } } }] },
       select: { id: true },
     });
     if (!member) return false;
-    await notificationCenter.updatePrefs(clientId, userId, { prefs: { weeklySummary: { email: false } } });
+    await notificationCenter.updatePrefs(clientId, userId, { prefs: { weeklySummary: { email: false }, monthlyReport: { email: false } } });
     return true;
   }
 }

@@ -159,5 +159,14 @@ export async function cancelBooking(clientId: string, bookingId: string): Promis
 
   void outboundWebhookService.emitBooking(clientId, 'booking.cancelled', booking.id);
 
+  /* Le créneau libéré est proposé aux clients qui attendent plus tard (si le
+     commerce l'a allumé). Jamais attendu : l'annulation répond tout de suite,
+     au portail comme à l'appelant, et un échec d'envoi ne la défait pas.
+     Import dynamique : le service d'envoi tire le rappel de rendez-vous, qui
+     ne doit pas entrer dans le graphe de chaque appelant de ce fichier. */
+  void import('./sms-automation/slot-offer.service')
+    .then((m) => m.offerFreedSlot(clientId, booking.id))
+    .catch((error) => logger.warn(`[BookingCancel] créneau libéré non proposé: ${(error as Error).message}`));
+
   return { ok: true, alreadyCancelled: false, ...common, calendarSync };
 }

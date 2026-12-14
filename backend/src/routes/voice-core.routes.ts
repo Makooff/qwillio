@@ -962,7 +962,11 @@ router.get('/bookings/day', async (req, res) => {
       for (let m = 0; m < 1440; m += 30) toutes.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
       return res.json({ slots: toutes, closed: { message: ferme.message ?? null, until: ferme.to } });
     }
-    const slots = await workerCalendarService.takenSlots(clientId, dateEnJour(jour));
+    /* Le SITE de l'appel (multi-sites): le worker envoie `room` ou
+       `trunkNumber` quand il les a. Sans site lisible, tout le client occupe
+       la grille, comme avant. Un site illisible ne fait pas tomber la lecture. */
+    const site = await siteDuRendezVous(clientId, req.query as Record<string, unknown>).catch(() => null);
+    const slots = await workerCalendarService.takenSlots(clientId, dateEnJour(jour), site?.id ?? null);
     return res.json({ slots });
   } catch (error) {
     logger.error('[voice-core] créneaux illisibles:', error);
