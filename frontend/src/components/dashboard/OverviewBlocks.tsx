@@ -83,7 +83,7 @@ export function KpiSplit({ items }: { items: KpiCell[] }) {
        de « Total appels », contre le bord de la page (retour utilisateur, et
        le bandeau latéral en accent est banni par la charte). La cellule 3, la
        seule que cette règle devait rattraper, garde le sien. */
-    ? 'grid-cols-2 sm:grid-cols-4 [&>*:nth-child(2n+1)]:border-l-0 sm:[&>*:nth-child(2n+1):not(:first-child)]:border-l [&>*:nth-child(3)]:pl-0 sm:[&>*:nth-child(3)]:pl-6'
+    ? 'grid-cols-2 sm:grid-cols-4 [&>*:nth-child(2n+1)]:!border-l-0 sm:[&>*:nth-child(2n+1):not(:first-child)]:!border-l [&>*:nth-child(3)]:pl-0 sm:[&>*:nth-child(3)]:pl-6'
     : 'grid-cols-3';
   return (
     <div className={`grid ${cols} gap-y-4 divide-x divide-white/[0.06]`}>

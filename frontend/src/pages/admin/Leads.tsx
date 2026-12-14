@@ -87,6 +87,12 @@ interface Script {
   objectionHandlers: Record<string, string>; rawFull: string;
 }
 
+interface Interpreted {
+  city: { name: string; country: 'BE' | 'FR' } | null;
+  niche: { key: string; label: string } | null;
+  phone: boolean;
+}
+
 type PillColor = 'neutral' | 'ok' | 'warn' | 'bad' | 'info' | 'accent';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -176,7 +182,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-const selectCls = 'h-9 px-3 rounded-xl text-[12.5px] outline-none transition-colors';
+const selectCls = 'h-10 sm:h-9 px-3 rounded-xl text-[12.5px] outline-none transition-colors';
 const selectStyle = { background: pro.panel, color: pro.text, border: `1px solid ${pro.border}` };
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
@@ -196,6 +202,10 @@ export default function AdminLeads() {
   const [sort, setSort] = useState('priorityScore:desc');
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
+  /* Ce que la case a compris (commune, métier, numéro) : c'est le serveur qui
+     le lit, pour que la liste et la proposition de recherche Google Maps
+     disent la même chose. */
+  const [interpreted, setInterpreted] = useState<Interpreted | null>(null);
 
   // Data
   const [leads, setLeads] = useState<Lead[]>([]);
@@ -262,6 +272,7 @@ export default function AdminLeads() {
       const { data } = await api.get(`/prospects?${params}`);
       setLeads(data?.data ?? []);
       setTotal(data?.pagination?.total ?? 0);
+      setInterpreted(data?.interpreted ?? null);
     } catch {
       toast('Impossible de charger les prospects', 'error');
     } finally {
@@ -451,28 +462,41 @@ export default function AdminLeads() {
       : cs.length >= MAX_SCRAPE_CITIES ? cs : [...cs, city]));
   };
 
-  const runScrape = async () => {
-    if (scrapeCities.length === 0) return;
+  const startScrape = async (sector: string, cities: string[], keyword = '') => {
+    if (cities.length === 0) return;
     setScraping(true);
     try {
       await api.post('/prospecting/trigger/custom-scrape', {
-        niches: [scrapeSector],
-        cities: scrapeCities,
-        extraQueries: scrapeKeyword.trim() ? [scrapeKeyword.trim()] : [],
+        niches: [sector],
+        cities,
+        extraQueries: keyword.trim() ? [keyword.trim()] : [],
       });
       toast('Recherche lancée. Les fiches arrivent ici dans une à deux minutes.');
       setScrapeOpen(false);
       /* La liste se règle d'avance sur ce qui vient d'être demandé : sinon les
          nouvelles fiches se noient dans tout le stock, et il faut retrouver
          à la main le métier et la commune qu'on vient de choisir. */
-      setNiche(scrapeSector);
-      setSearch(scrapeCities.length === 1 ? scrapeCities[0] : '');
+      setNiche(sector);
+      setSearch(cities.length === 1 ? cities[0] : '');
       setSort('createdAt:desc');
-    } catch {
-      toast('Le scraping a échoué', 'error');
+    } catch (err: any) {
+      toast(err?.response?.data?.error || 'Le scraping a échoué', 'error');
     } finally {
       setScraping(false);
     }
+  };
+
+  const runScrape = () => startScrape(scrapeSector, scrapeCities, scrapeKeyword);
+
+  /** Ouvre la recherche Google Maps déjà remplie avec ce que la case a compris. */
+  const openScrape = () => {
+    if (interpreted?.niche && NICHES.some(n => n.value === interpreted.niche!.key)) setScrapeSector(interpreted.niche.key);
+    else if (niche) setScrapeSector(niche);
+    if (interpreted?.city) {
+      setScrapeCountry(interpreted.city.country);
+      setScrapeCities([interpreted.city.name]);
+    }
+    setScrapeOpen(true);
   };
 
   const submitConvert = async () => {
@@ -532,23 +556,25 @@ export default function AdminLeads() {
         }
       />
 
-      {/* One box over the leads already collected: instant, and it costs nothing. */}
+      {/* UNE case : commune, métier, nom ou numéro. Le reste vit dans Filtres. */}
       <div className="relative">
         <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: pro.textTer }} />
         <input
           type="search"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="Nom, ville, téléphone…"
+          placeholder="Ville, métier, nom ou numéro"
           aria-label="Rechercher un business"
-          className="w-full h-14 pl-12 pr-12 rounded-2xl text-[15px] outline-none transition-colors"
+          enterKeyHint="search"
+          autoComplete="off"
+          className="w-full h-14 pl-12 pr-12 rounded-2xl text-[15px] outline-none focus-visible:outline-none transition-colors focus:border-white/25 [&::-webkit-search-cancel-button]:appearance-none"
           style={{ background: pro.panel, color: pro.text, border: `1px solid ${pro.border}` }}
         />
         {search && (
           <button
             onClick={() => setSearch('')}
             aria-label="Effacer"
-            className="absolute right-4 top-1/2 -translate-y-1/2"
+            className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center"
             style={{ color: pro.textTer }}
           >
             <X size={16} />
@@ -556,80 +582,98 @@ export default function AdminLeads() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[12.5px]" style={{ color: pro.textSec }}>
+      {/* Ce que la case a compris, et la recherche Google Maps qui va avec. */}
+      {debounced && interpreted && (interpreted.city || interpreted.niche || interpreted.phone) && (
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 -mt-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-[12px]" style={{ color: pro.textSec }}>
+            <span style={{ color: pro.textTer }}>Compris :</span>
+            {interpreted.phone && <Pill color="neutral">Numéro</Pill>}
+            {interpreted.niche && <Pill color="neutral">{interpreted.niche.label}</Pill>}
+            {interpreted.city && <Pill color="neutral">{interpreted.city.name}</Pill>}
+          </div>
+          {(interpreted.city || interpreted.niche) && (
+            <button
+              type="button"
+              onClick={() => (interpreted.city && interpreted.niche
+                ? void startScrape(interpreted.niche.key, [interpreted.city.name])
+                : openScrape())}
+              disabled={scraping}
+              className="sm:ml-auto inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-50"
+              style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text }}
+            >
+              {scraping ? <Loader2 size={13} className="animate-spin" /> : <Zap size={13} />}
+              {interpreted.city && interpreted.niche
+                ? `Chercher sur Google Maps : ${interpreted.niche.label}, ${interpreted.city.name}`
+                : interpreted.city ? `Chercher sur Google Maps à ${interpreted.city.name}…` : `Chercher sur Google Maps : ${interpreted.niche!.label}…`}
+            </button>
+          )}
+        </div>
+      )}
+
+      <div className="flex items-center gap-2">
+        <span className="text-[12.5px] tabular-nums" style={{ color: pro.textSec }}>
           {loading ? 'Recherche…' : `${total.toLocaleString('fr-BE')} business`}
         </span>
-        <span style={{ color: pro.textTer }}>·</span>
         <button
           onClick={() => setShowFilters(v => !v)}
-          className="inline-flex items-center gap-1.5 text-[12.5px] transition-colors"
-          style={{ color: showFilters || activeFilterCount ? pro.text : pro.textSec }}
+          aria-expanded={showFilters}
+          className="ml-auto inline-flex items-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl text-[12.5px] transition-colors"
+          style={{
+            color: showFilters || activeFilterCount ? pro.text : pro.textSec,
+            background: showFilters ? 'rgba(255,255,255,0.06)' : 'transparent',
+            border: `1px solid ${pro.border}`,
+          }}
         >
           <SlidersHorizontal size={13} />
           Filtres{activeFilterCount ? ` (${activeFilterCount})` : ''}
         </button>
-        <span style={{ color: pro.textTer }}>·</span>
-        <select
-          value={sort}
-          onChange={e => setSort(e.target.value)}
-          aria-label="Trier"
-          className="text-[12.5px] bg-transparent outline-none cursor-pointer"
-          style={{ color: pro.textSec }}
-        >
-          {SORTS.map(s => <option key={s.value} value={s.value} style={{ background: pro.bg }}>{s.label}</option>)}
-        </select>
-
-        {/* En étroit, les actions prennent leur ligne : à côté du compteur et du
-            tri, le bouton principal passait sous le bord de l'écran. */}
-        <div className="w-full sm:w-auto sm:ml-auto flex items-center gap-2">
-          <GhostBtn onClick={saveCurrentSearch} disabled={savingSearch}>
-            <Bookmark size={13} /> <span className="sr-only sm:not-sr-only">Sauvegarder</span>
-          </GhostBtn>
-          <div className="flex-1 sm:flex-none [&>button]:w-full [&>button]:justify-center">
-            <PrimaryBtn onClick={() => setScrapeOpen(true)}>
-              <Zap size={13} /> Chercher de nouveaux business
-            </PrimaryBtn>
-          </div>
-        </div>
+        <PrimaryBtn onClick={openScrape}>
+          <Zap size={13} /> <span className="sm:hidden">Nouveaux</span><span className="hidden sm:inline">Chercher de nouveaux business</span>
+        </PrimaryBtn>
       </div>
-
-      {saved.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          {saved.map(s => (
-            <span key={s.id} className="inline-flex items-center rounded-xl overflow-hidden"
-                  style={{ border: `1px solid ${pro.border}`, background: pro.panel }}>
-              <button onClick={() => applySaved(s)} className="h-8 pl-3 pr-2 text-[12px]" style={{ color: pro.textSec }}>
-                {s.name}
-              </button>
-              <button onClick={() => deleteSaved(s)} aria-label={`Supprimer ${s.name}`} className="h-8 pr-2.5" style={{ color: pro.textTer }}>
-                <Trash2 size={12} />
-              </button>
-            </span>
-          ))}
-        </div>
-      )}
 
       {showFilters && (
         <Card>
-          <div className="flex flex-wrap items-center gap-2 p-4">
-            <select value={niche} onChange={e => setNiche(e.target.value)} className={selectCls} style={selectStyle} aria-label="Niche">
-              <option value="">Toutes les niches</option>
-              {NICHES.map(n => <option key={n.value} value={n.value}>{n.label}</option>)}
-            </select>
-            <select value={minInterest} onChange={e => setMinInterest(e.target.value)} className={selectCls} style={selectStyle} aria-label="Intérêt minimum">
-              <option value="">Tout intérêt</option>
-              <option value="5">Intérêt 5+</option>
-              <option value="7">Intérêt 7+</option>
-              <option value="8">Intérêt 8+</option>
-            </select>
+          <div className="flex flex-col gap-4 p-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select value={niche} onChange={e => setNiche(e.target.value)} className={selectCls} style={selectStyle} aria-label="Niche">
+                <option value="">Toutes les niches</option>
+                {NICHES.map(n => <option key={n.value} value={n.value}>{n.label}</option>)}
+              </select>
+              <select value={minInterest} onChange={e => setMinInterest(e.target.value)} className={selectCls} style={selectStyle} aria-label="Intérêt minimum">
+                <option value="">Tout intérêt</option>
+                <option value="5">Intérêt 5+</option>
+                <option value="7">Intérêt 7+</option>
+                <option value="8">Intérêt 8+</option>
+              </select>
+              <select value={sort} onChange={e => setSort(e.target.value)} className={selectCls} style={selectStyle} aria-label="Trier">
+                {SORTS.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
+              </select>
+            </div>
             <div className="flex flex-wrap items-center gap-2">
               {STATUSES.map(s => (
                 <Chip key={s.value} active={status === s.value} onClick={() => setStatus(s.value)}>{s.label}</Chip>
               ))}
+              <Chip active={favOnly} onClick={() => setFavOnly(v => !v)}>★ Favoris</Chip>
+              <Chip active={phoneOnly} onClick={() => setPhoneOnly(v => !v)}>Avec numéro</Chip>
             </div>
-            <Chip active={favOnly} onClick={() => setFavOnly(v => !v)}>★ Favoris</Chip>
-            <Chip active={phoneOnly} onClick={() => setPhoneOnly(v => !v)}>Avec numéro</Chip>
+            <div className="flex flex-wrap items-center gap-2 pt-3" style={{ borderTop: `1px solid ${pro.border}` }}>
+              <span className="text-[12px] mr-1" style={{ color: pro.textTer }}>Recherches gardées</span>
+              {saved.map(s => (
+                <span key={s.id} className="inline-flex items-center rounded-xl overflow-hidden"
+                      style={{ border: `1px solid ${pro.border}`, background: pro.panel }}>
+                  <button onClick={() => applySaved(s)} className="h-8 pl-3 pr-2 text-[12px]" style={{ color: pro.textSec }}>
+                    {s.name}
+                  </button>
+                  <button onClick={() => deleteSaved(s)} aria-label={`Supprimer ${s.name}`} className="h-8 pr-2.5" style={{ color: pro.textTer }}>
+                    <Trash2 size={12} />
+                  </button>
+                </span>
+              ))}
+              <GhostBtn size="sm" onClick={saveCurrentSearch} disabled={savingSearch}>
+                <Bookmark size={12} /> Garder celle-ci
+              </GhostBtn>
+            </div>
           </div>
         </Card>
       )}
@@ -660,7 +704,7 @@ export default function AdminLeads() {
         ) : leads.length === 0 ? (
           <div className="py-20 text-center">
             <p className="text-[14px]" style={{ color: pro.textSec }}>Aucun business ne correspond.</p>
-            <button onClick={() => setScrapeOpen(true)} className="mt-3 text-[13px]" style={{ color: pro.accentHi }}>
+            <button onClick={openScrape} className="mt-3 text-[13px]" style={{ color: pro.accentHi }}>
               Chercher de nouveaux business
             </button>
           </div>
