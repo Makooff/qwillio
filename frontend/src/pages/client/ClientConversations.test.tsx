@@ -87,6 +87,25 @@ describe('ClientConversations', () => {
     expect(await screen.findByText('Enregistré.')).toBeInTheDocument();
   });
 
+  it('page de réservation: interrupteur fermé sans agenda, lien affiché une fois allumée', async () => {
+    const url = 'https://qwillio.com/reserver/qw_abcdefghijklmnop';
+    get.mockImplementation((u: string) => u === '/my-dashboard/chat/settings'
+      ? Promise.resolve({ data: { ...settings, bookingPageEnabled: false, bookingPageUrl: url, bookingReady: false } })
+      : Promise.resolve({ data: { conversations: [] } }));
+    const first = mount();
+    expect(await screen.findByRole('switch', { name: 'Page de réservation en ligne' })).toBeDisabled();
+    first.unmount();
+
+    get.mockImplementation((u: string) => u === '/my-dashboard/chat/settings'
+      ? Promise.resolve({ data: { ...settings, bookingPageEnabled: false, bookingPageUrl: url, bookingReady: true } })
+      : Promise.resolve({ data: { conversations: [] } }));
+    put.mockResolvedValue({ data: { ...settings, bookingPageEnabled: true, bookingPageUrl: url, bookingReady: true } });
+    mount();
+    fireEvent.click(await screen.findByRole('switch', { name: 'Page de réservation en ligne' }));
+    await waitFor(() => expect(put).toHaveBeenCalledWith('/my-dashboard/chat/settings', { bookingPageEnabled: true }));
+    expect(await screen.findByTestId('booking-page-url')).toHaveTextContent(url);
+  });
+
   it('runs the preview through the engine in the portal language', async () => {
     const { useLang } = await import('../../stores/langStore');
     useLang.setState({ lang: 'nl' });

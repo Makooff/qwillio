@@ -2792,6 +2792,24 @@ section SMS du portail (`SmsAutomationSettings`), et une alerte côté admin.
   la liste sur la page admin « Lignes ». Un renvoi coupé ne casse rien chez nous :
   c'est le seul endroit où il se voit avant le départ du client.
 
+### 6sexiesseptuagesies. La page de réservation en ligne (14/12/2026)
+`/reserver/<publicKey>` : le lien que le commerce met sur Google, Instagram ou
+son site. La clé est celle du widget de chat (`chat_channel_settings`), elle
+DÉSIGNE sans autoriser ; ce qui ouvre la page, c'est `bookingPageEnabled`
+(éteint par défaut), un abonnement actif ou en essai, et un agenda connecté
+avec la prise de rendez-vous allumée. Les trois refus rendent le même 404 :
+la page ne dit pas à un inconnu pourquoi. Elle n'a aucune règle à elle : les
+créneaux viennent de `availableSlots`, l'écriture de `createWrittenBooking`
+(le chemin du chat), donc mêmes horaires, mêmes fermetures, et Postgres reste
+le seul juge du doublon entre le téléphone et la page. Gardes : horizon de
+60 jours, prénom ET nom (`nameProblem`), téléphone obligatoire (confirmation
+et rappel SMS), service pris dans la liste du commerce seulement, pot de miel,
+5 réservations par heure et par IP, 60 par jour et par commerce. La ligne porte
+« Réservé en ligne. » en demandes particulières, et le gérant est prévenu par
+l'événement `booking` (cloche, courriel ou SMS selon ses préférences).
+Multi-sites : la page réserve pour le client entier (`locationId` nul), comme
+avant 2B ; choisir le site sur la page reste à faire.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).
