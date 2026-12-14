@@ -91,3 +91,14 @@ describe('Agent admin', () => {
     expect(apiMock.post).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('RichText', () => {
+  it('rend les puces et le gras en nœuds, sans interpréter de HTML', async () => {
+    const { RichText } = await import('./CopilotPanel');
+    const { container } = render(<RichText color="#fff" text={'Priorités :\n- **Dupont** à rappeler\n- <img src=x onerror=alert(1)>'} />);
+    expect(container.querySelectorAll('li')).toHaveLength(2);
+    expect(container.querySelector('strong')?.textContent).toBe('Dupont');
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.textContent).toContain('<img src=x onerror=alert(1)>');
+  });
+});

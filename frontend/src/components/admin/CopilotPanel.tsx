@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import api from '../../services/api';
 import { pro } from '../../styles/pro-theme';
 import SlideSheet from '../ui/SlideSheet';
 import ToastContainer from '../ui/Toast';
 import { useToast } from '../../hooks/useToast';
 import OutreachSheet, { loadSender, type OutreachPreset, type OutreachTarget } from './OutreachSheet';
-import { ArrowUp, Check, Mail, MessageSquare, Plus, Sparkles, X } from '../icons';
+import { ArrowUp, Calendar, Check, ChevronRight, CreditCard, Mail, MessageSquare, Phone, RotateCcw, Search, Sparkles, UserPlus, Users, X } from '../icons';
+import LoadingDots from '../ui/LoadingDots';
 
 /**
  * L'agent du tableau de bord admin.
@@ -61,18 +63,91 @@ export interface CopilotTurn {
 
 const STORE_KEY = 'qwillio.admin.copilot';
 
-const SUGGESTIONS: { label: string; text: string; complete?: boolean }[] = [
-  { label: 'Je fais quoi aujourd’hui ?', text: 'Je fais quoi aujourd’hui ? Donne-moi les priorités.', complete: true },
-  { label: 'Envoie-moi le post du jour', text: 'Envoie-moi le post à poster aujourd’hui.', complete: true },
-  { label: 'Ajoute un nouveau contact', text: 'Ajoute ce nouveau contact et fais les recherches (colle son mail en dessous) :\n' },
-  { label: 'Fais des recherches sur…', text: 'Fais des recherches sur ' },
-  { label: 'Mail de présentation à…', text: 'Envoie un mail de présentation à ' },
-  { label: 'Où en est le client…', text: 'Fais-moi le point sur le client ' },
-  { label: 'Mon MRR et les impayés', text: 'Où en est la facturation ? MRR, impayés, essais qui finissent.', complete: true },
-  { label: 'Appels reçus cette semaine', text: 'Résume les appels reçus par mes clients cette semaine, leads d’abord.', complete: true },
-  { label: 'Envoie-moi la liste du jour', text: 'Envoie-moi par mail la liste des prospects à appeler aujourd’hui, avec leur numéro.', complete: true },
-  { label: 'Trouve des prospects…', text: 'Trouve-moi de nouveaux prospects : ' },
+type Suggestion = { label: string; text: string; icon: typeof Sparkles; complete?: boolean };
+
+/* Trois familles, dans l'ordre où la journée les pose. Une suggestion
+   « complète » part telle quelle ; les autres remplissent la saisie et
+   attendent le nom. */
+const SUGGESTION_GROUPS: { title: string; items: Suggestion[] }[] = [
+  { title: 'Aujourd’hui', items: [
+    { label: 'Je fais quoi aujourd’hui ?', text: 'Je fais quoi aujourd’hui ? Donne-moi les priorités.', icon: Calendar, complete: true },
+    { label: 'Envoie-moi le post du jour', text: 'Envoie-moi le post à poster aujourd’hui.', icon: Sparkles, complete: true },
+    { label: 'Envoie-moi la liste du jour', text: 'Envoie-moi par mail la liste des prospects à appeler aujourd’hui, avec leur numéro.', icon: Phone, complete: true },
+  ] },
+  { title: 'Prospects', items: [
+    { label: 'Ajoute un nouveau contact', text: 'Ajoute ce nouveau contact et fais les recherches (colle son mail en dessous) :\n', icon: UserPlus },
+    { label: 'Fais des recherches sur…', text: 'Fais des recherches sur ', icon: Search },
+    { label: 'Mail de présentation à…', text: 'Envoie un mail de présentation à ', icon: Mail },
+    { label: 'Trouve des prospects…', text: 'Trouve-moi de nouveaux prospects : ', icon: Users },
+  ] },
+  { title: 'Clients', items: [
+    { label: 'Où en est le client…', text: 'Fais-moi le point sur le client ', icon: Users },
+    { label: 'Mon MRR et les impayés', text: 'Où en est la facturation ? MRR, impayés, essais qui finissent.', icon: CreditCard, complete: true },
+    { label: 'Appels reçus cette semaine', text: 'Résume les appels reçus par mes clients cette semaine, leads d’abord.', icon: MessageSquare, complete: true },
+  ] },
 ];
+
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+/** L'avatar de l'agent : une marque, pas un bouton. */
+function AgentMark({ size = 32 }: { size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="shrink-0 grid place-items-center rounded-full"
+      style={{
+        width: size, height: size,
+        background: `linear-gradient(135deg, ${pro.accent}, ${pro.violet})`,
+        color: '#fff',
+        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.25)',
+      }}
+    >
+      <Sparkles style={{ width: size * 0.45, height: size * 0.45 }} />
+    </span>
+  );
+}
+
+/** **gras** dans une ligne, en nœuds React : jamais de HTML injecté. */
+function inline(text: string): ReactNode[] {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.startsWith('**') && part.endsWith('**') && part.length > 4
+      ? <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>
+      : <Fragment key={i}>{part}</Fragment>);
+}
+
+/** Paragraphes et listes à puces, tels que le modèle les écrit. */
+export function RichText({ text, color }: { text: string; color: string }) {
+  const blocks: ReactNode[] = [];
+  let bullets: string[] = [];
+  let para: string[] = [];
+  const flushPara = () => {
+    if (!para.length) return;
+    blocks.push(<p key={blocks.length} className="whitespace-pre-wrap">{inline(para.join('\n'))}</p>);
+    para = [];
+  };
+  const flushList = () => {
+    if (!bullets.length) return;
+    blocks.push(
+      <ul key={blocks.length} className="flex flex-col gap-1">
+        {bullets.map((b, i) => (
+          <li key={i} className="flex gap-2">
+            <span aria-hidden="true" className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full" style={{ background: pro.textTer }} />
+            <span className="min-w-0">{inline(b)}</span>
+          </li>
+        ))}
+      </ul>,
+    );
+    bullets = [];
+  };
+  for (const line of text.split('\n')) {
+    const m = /^\s*(?:[-•*]|\d+[.)])\s+(.*)$/.exec(line);
+    if (m) { flushPara(); bullets.push(m[1]); }
+    else if (!line.trim()) { flushPara(); flushList(); }
+    else { flushList(); para.push(line); }
+  }
+  flushPara(); flushList();
+  return <div className="flex flex-col gap-2.5 text-[14px] leading-relaxed break-words" style={{ color }}>{blocks}</div>;
+}
 
 const PROBLEM: Record<string, string> = {
   missing_recipient: 'Pas de destinataire sur la fiche.',
@@ -253,7 +328,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
     setOutreach({ target, channel: draft.channel, preset: { templateId: draft.templateId, vars: draft.vars, to: draft.to } });
   };
 
-  const suggest = (s: typeof SUGGESTIONS[number]) => {
+  const suggest = (s: Suggestion) => {
     if (s.complete) { void ask(s.text); return; }
     setInput(s.text);
     window.requestAnimationFrame(() => {
@@ -262,120 +337,178 @@ export default function CopilotPanel({ open, onClose }: Props) {
     });
   };
 
+  const reduce = useReducedMotion();
+  const enter = reduce
+    ? { initial: false as const }
+    : { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.2, ease: EASE } };
+
   const footer = (
     <form
-      className="flex w-full items-end gap-2"
+      className="w-full"
       onSubmit={e => { e.preventDefault(); void ask(input); }}
     >
-      <label htmlFor="copilot-input" className="sr-only">Votre demande</label>
-      <textarea
-        id="copilot-input"
-        ref={inputRef}
-        value={input}
-        rows={1}
-        onChange={e => setInput(e.target.value)}
-        onKeyDown={e => {
-          if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(input); }
-        }}
-        placeholder="Une demande, ou colle le mail d’un nouveau contact"
-        className="flex-1 min-h-10 max-h-40 resize-none rounded-xl px-3 py-2.5 text-[14px] leading-snug outline-none transition-colors focus:border-white/30"
-        style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text, fieldSizing: 'content' } as React.CSSProperties}
-      />
-      <button
-        type="submit"
-        disabled={!input.trim() || pending}
-        aria-label="Envoyer la demande"
-        className="w-10 h-10 shrink-0 grid place-items-center rounded-xl transition-[transform,opacity] active:scale-[0.97] disabled:opacity-40"
-        style={{ background: '#fff', color: '#0a0a0a' }}
+      <div
+        className="flex items-end gap-2 rounded-2xl p-1.5 pl-3.5 transition-colors focus-within:border-white/25"
+        style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}` }}
       >
-        <ArrowUp className="w-4 h-4" />
-      </button>
+        <label htmlFor="copilot-input" className="sr-only">Votre demande</label>
+        <textarea
+          id="copilot-input"
+          ref={inputRef}
+          value={input}
+          rows={1}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={e => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void ask(input); }
+          }}
+          placeholder="Une demande, ou colle le mail d’un nouveau contact"
+          className="flex-1 min-h-9 max-h-40 resize-none bg-transparent py-2 text-[14px] leading-snug outline-none focus-visible:outline-none placeholder:text-white/35"
+          style={{ color: pro.text, fieldSizing: 'content' } as React.CSSProperties}
+        />
+        <button
+          type="submit"
+          disabled={!input.trim() || pending}
+          aria-label="Envoyer la demande"
+          className="w-9 h-9 shrink-0 grid place-items-center rounded-xl transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-30"
+          style={{ background: '#fff', color: '#0a0a0a' }}
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      </div>
+      <p className="mt-2 hidden sm:block text-[11.5px]" style={{ color: pro.textTer }}>
+        Entrée pour envoyer, Maj+Entrée pour aller à la ligne.
+      </p>
     </form>
   );
+
+  const newConversation = turns.length > 0 ? (
+    <button
+      type="button"
+      onClick={() => setTurns([])}
+      aria-label="Nouvelle conversation"
+      title="Nouvelle conversation"
+      className="w-8 h-8 grid place-items-center rounded-lg transition-colors hover:bg-white/[0.06] active:scale-[0.97]"
+      style={{ color: pro.textSec }}
+    >
+      <RotateCcw className="w-4 h-4" aria-hidden="true" />
+    </button>
+  ) : null;
 
   return (
     <>
       <SlideSheet
         open={open}
         onClose={onClose}
-        title="Agent"
-        subtitle="Tout ton admin, en une phrase."
-        width="w-[460px]"
+        title="Agent Qwillio"
+        subtitle={pending ? 'Je regarde…' : 'Prospects, clients, appels, facturation.'}
+        width="w-[480px]"
         footer={footer}
+        leading={<AgentMark size={36} />}
+        headerAction={newConversation}
       >
         {turns.length === 0 ? (
-          <div className="flex flex-col gap-5">
-            <div className="flex items-start gap-3">
-              <span className="w-9 h-9 shrink-0 grid place-items-center rounded-xl" style={{ background: 'rgba(255,255,255,0.06)', color: pro.text }}>
-                <Sparkles className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <p className="text-[14px] leading-relaxed" style={{ color: pro.textSec }}>
-                Dis-moi ce que tu veux faire, comme à un collègue. Clients, appels, facturation, lignes, prospects :
-                je lis, je fais le point, j’envoie, je note. Pour allumer le bot, créer un client ou lancer une
-                recherche, je te montre un bouton Confirmer et rien ne part avant ton clic.
+          <div className="flex flex-col gap-6">
+            <div>
+              <p className="text-[20px] font-semibold tracking-[-0.01em]" style={{ color: pro.text }}>
+                Qu’est-ce qu’on fait ?
+              </p>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed" style={{ color: pro.textSec }}>
+                Écris comme à un collègue. Je lis, je fais le point, j’envoie, je note. Pour allumer un bot,
+                créer un client ou lancer une recherche payante, je te montre un bouton Confirmer.
               </p>
             </div>
-            <ul className="flex flex-wrap gap-2" aria-label="Exemples de demandes">
-              {SUGGESTIONS.map(s => (
-                <li key={s.label}>
-                  <button
-                    type="button"
-                    onClick={() => suggest(s)}
-                    className="h-10 px-3.5 rounded-full text-[13px] transition-colors hover:bg-white/[0.08] active:scale-[0.97]"
-                    style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text }}
-                  >
-                    {s.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {SUGGESTION_GROUPS.map(group => (
+              <section key={group.title} aria-label={group.title}>
+                <h3 className="mb-1.5 px-1 text-[11.5px] font-medium uppercase tracking-[0.06em]" style={{ color: pro.textTer }}>
+                  {group.title}
+                </h3>
+                <ul className="flex flex-col rounded-2xl overflow-hidden" style={{ border: `1px solid ${pro.border}` }}>
+                  {group.items.map((s, i) => {
+                    const Icon = s.icon;
+                    return (
+                      <li key={s.label} style={i ? { borderTop: `1px solid ${pro.border}` } : undefined}>
+                        <button
+                          type="button"
+                          onClick={() => suggest(s)}
+                          className="group flex w-full items-center gap-3 px-3.5 h-11 text-left text-[13.5px] transition-colors hover:bg-white/[0.04] active:bg-white/[0.06]"
+                          style={{ color: pro.text }}
+                        >
+                          <Icon className="w-4 h-4 shrink-0" style={{ color: pro.textSec }} aria-hidden="true" />
+                          <span className="flex-1 truncate">{s.label}</span>
+                          <ChevronRight
+                            className="w-4 h-4 shrink-0 transition-transform duration-150 [@media(hover:hover)]:group-hover:translate-x-0.5"
+                            style={{ color: pro.textTer }}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
           </div>
         ) : (
           <div className="flex flex-col gap-5" aria-live="polite">
-            <div className="flex justify-end -mt-2 -mb-2">
-              <button
-                type="button"
-                onClick={() => setTurns([])}
-                className="inline-flex items-center gap-1.5 h-10 px-2 text-[12.5px] rounded-lg transition-colors hover:bg-white/[0.06]"
-                style={{ color: pro.textSec }}
-              >
-                <Plus className="w-3.5 h-3.5" aria-hidden="true" /> Nouvelle conversation
-              </button>
-            </div>
             {turns.map((turn, i) => turn.role === 'user' ? (
-              <div key={i} className="self-end max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap"
-                style={{ background: 'rgba(255,255,255,0.08)', color: pro.text }}>
+              <motion.div
+                key={i}
+                {...enter}
+                className="self-end max-w-[85%] rounded-[20px] rounded-br-md px-3.5 py-2.5 text-[14px] leading-relaxed whitespace-pre-wrap break-words"
+                style={{ background: 'rgba(255,255,255,0.09)', color: pro.text }}
+              >
                 {turn.content}
-              </div>
+              </motion.div>
             ) : (
-              <div key={i} className="max-w-full">
-                {!!turn.activity?.length && (
-                  <ul className="mb-2 flex flex-col gap-1">
-                    {turn.activity.map((a, j) => (
-                      <li key={j} className="flex items-center gap-1.5 text-[12px]" style={{ color: pro.textTer }}>
-                        {a.ok ? <Check className="w-3 h-3" aria-hidden="true" /> : <X className="w-3 h-3" aria-hidden="true" />}
-                        {a.label}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p className="text-[14px] leading-relaxed whitespace-pre-wrap" style={{ color: turn.failed ? pro.textSec : pro.text }}>{turn.content}</p>
-                {turn.drafts?.map((d, j) => <DraftCard key={j} draft={d} onOpen={openDraft} />)}
-                {turn.pending?.map(p => (
-                  <PendingCard
-                    key={p.token}
-                    item={p}
-                    busy={confirming === p.token}
-                    onConfirm={() => void confirm(p)}
-                    onCancel={() => settle(p.token, { state: 'cancelled' })}
-                  />
-                ))}
-              </div>
+              <motion.div key={i} {...enter} className="flex gap-2.5 max-w-full">
+                <span className="pt-0.5"><AgentMark size={24} /></span>
+                <div className="min-w-0 flex-1">
+                  {!!turn.activity?.length && (
+                    <ul className="mb-2 flex flex-wrap gap-1.5" aria-label="Ce que l’agent a fait">
+                      {turn.activity.map((a, j) => (
+                        <li
+                          key={j}
+                          className="inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px]"
+                          style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: a.ok ? pro.textSec : pro.bad }}
+                        >
+                          {a.ok ? <Check className="w-3 h-3 shrink-0" aria-hidden="true" /> : <X className="w-3 h-3 shrink-0" aria-hidden="true" />}
+                          <span className="truncate">{a.label}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {turn.failed ? (
+                    <div
+                      className="rounded-2xl px-3.5 py-2.5 text-[13.5px] leading-relaxed"
+                      style={{ background: 'rgba(255,255,255,0.03)', border: `1px solid ${pro.border}`, color: pro.textSec }}
+                      role="alert"
+                    >
+                      {turn.content}
+                    </div>
+                  ) : (
+                    <RichText text={turn.content} color={pro.text} />
+                  )}
+                  {turn.drafts?.map((d, j) => <DraftCard key={j} draft={d} onOpen={openDraft} />)}
+                  {turn.pending?.map(p => (
+                    <PendingCard
+                      key={p.token}
+                      item={p}
+                      busy={confirming === p.token}
+                      onConfirm={() => void confirm(p)}
+                      onCancel={() => settle(p.token, { state: 'cancelled' })}
+                    />
+                  ))}
+                </div>
+              </motion.div>
             ))}
             {pending && (
-              <p className="text-[13px] animate-pulse motion-reduce:animate-none" style={{ color: pro.textSec }} role="status">
-                Je regarde…
-              </p>
+              <div className="flex items-center gap-2.5" role="status">
+                <AgentMark size={24} />
+                <span className="inline-flex items-center rounded-full px-2.5 py-1" style={{ background: 'rgba(255,255,255,0.05)', color: pro.textSec }}>
+                  <LoadingDots size={20} aria-hidden="true" />
+                  <span className="sr-only">Je regarde…</span>
+                </span>
+              </div>
             )}
             <div ref={endRef} />
           </div>
