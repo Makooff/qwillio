@@ -26,6 +26,7 @@ export const NOTIFY_EVENTS = [
   'quota80',
   'quota100',
   'weeklySummary',
+  'attendanceRecap',
 ] as const;
 
 export type NotifyEvent = (typeof NOTIFY_EVENTS)[number];
@@ -62,6 +63,7 @@ export function defaultPrefs(isOwner: boolean, legacy?: LegacyToggles | null): N
       quota80: both(false, false),
       quota100: both(false, false),
       weeklySummary: both(false, false),
+      attendanceRecap: both(false, false),
     };
   }
   const l = legacy ?? {};
@@ -82,6 +84,10 @@ export function defaultPrefs(isOwner: boolean, legacy?: LegacyToggles | null): N
     quota80: both(quota, false),
     quota100: both(quota, false),
     weeklySummary: both(l.notifWeekly !== false, false),
+    /* Le récapitulatif du soir (« quelqu'un n'est pas venu ? ») suit les
+       canaux des rendez-vous: c'est lui qui fait signaler les absences sans
+       ouvrir le portail. */
+    attendanceRecap: both(email, sms),
   };
 }
 

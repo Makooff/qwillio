@@ -19,6 +19,7 @@ export const notify = {
   'notify.ev.quota80': { fr: 'Forfait utilisé à 80 %', nl: 'Formule voor 80 % gebruikt', en: 'Plan 80% used' },
   'notify.ev.quota100': { fr: 'Forfait épuisé', nl: 'Formule opgebruikt', en: 'Plan used up' },
   'notify.ev.weeklySummary': { fr: 'Résumé de la semaine (lundi)', nl: 'Weekoverzicht (maandag)', en: 'Weekly summary (Monday)' },
+  'notify.ev.attendanceRecap': { fr: 'Récapitulatif du soir : qui n’est pas venu ?', nl: 'Avondoverzicht: wie is niet gekomen?', en: 'Evening recap: who did not show up?' },
   'notify.emailOnly': { fr: 'E-mail uniquement', nl: 'Alleen e-mail', en: 'Email only' },
   'notify.smsPhone': { fr: 'Numéro pour les SMS', nl: 'Nummer voor sms', en: 'Number for SMS' },
   'notify.smsPhoneHint': { fr: 'Vide: {phone}', nl: 'Leeg: {phone}', en: 'Empty: {phone}' },

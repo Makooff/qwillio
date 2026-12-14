@@ -2745,6 +2745,21 @@ filtre de transcription : après deux paroles distinctes de l'agent revenues en
   `trunkNumber` et `room` (`platform.LIGNE_APPEL`) ; sans eux, tout le client
   occupe la grille, comme avant. Le chemin Vapi lit toujours le client entier.
 
+### 6quaterseptuagesies. Le système va chercher le patron (14/12/2026)
+Suite de 1B : un bouton dans le portail ne suffisait pas, le patron n'ouvre
+pas son portail tous les soirs. `services/sms-automation/attendance-recap.service.ts`
+envoie, entre 19 h et 23 h du commerce et seulement s'il y a eu des
+rendez-vous, un courriel (et un SMS si la préférence `attendanceRecap` le
+dit, par défaut comme les rendez-vous) avec la liste du jour et UN lien vers
+`/api/public/attendance`, une page sans connexion, signée par HMAC du client
+et du jour, valable sept jours. Une ligne `attendance_recaps` (unique client +
+jour) empêche le second envoi. **La page ne marque rien à l'ouverture** : les
+antivirus de messagerie ouvrent tous les liens, donc le geste est un bouton
+(POST) qui revient en 303, et un test le garde. « Finalement venu » corrige
+une erreur. La demande d'avis d'un rendez-vous resté « confirmé » part le
+LENDEMAIN à partir de 10 h (`REVIEW_NEXT_DAY_HOUR`), après le récapitulatif ;
+« venu » reste à une heure.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

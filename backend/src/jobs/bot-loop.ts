@@ -377,6 +377,14 @@ class BotLoop {
         // Plus de constat d'absence automatique (13/12/2026): le commerce
         // clique « Absent », et la relance part à ce moment-là
         // (`bookingReminderService.markNoShow`).
+        // Le récapitulatif du soir AVANT les avis: « quelqu'un n'est pas venu ? »
+        // entre 19 h et 23 h du commerce, et les demandes d'avis des rendez-vous
+        // non signalés attendent le lendemain 10 h.
+        const { processAttendanceRecaps } = await import('../services/sms-automation/attendance-recap.service');
+        const recaps = await processAttendanceRecaps();
+        if (recaps > 0) {
+          logger.info(`[CRON] ${recaps} attendance recap(s) sent`);
+        }
         const { processReviewRequests } = await import('../services/sms-automation/review-request.service');
         const reviews = await processReviewRequests();
         if (reviews > 0) {

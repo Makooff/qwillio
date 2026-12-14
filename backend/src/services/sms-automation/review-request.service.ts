@@ -6,8 +6,9 @@ import { logger } from '../../config/logger';
 import { smsService } from '../sms.service';
 import { smsTemplates } from '../sms-templates';
 import { emailLocale } from '../../utils/client-locale';
-import { businessTimezone } from '../../utils/zoned-time';
+import { businessTimezone, ymdOf } from '../../utils/zoned-time';
 import { bookingInstant } from '../booking-reminder.service';
+import { todayIso } from '../voice/clock';
 import { isOptedOut, optOutKey, settingsFor, validateReviewUrl } from './settings';
 
 /**
@@ -16,12 +17,12 @@ import { isOptedOut, optOutKey, settingsFor, validateReviewUrl } from './setting
  * Deux déclencheurs:
  *  - un rendez-vous PASSÉ que le commerce n'a pas marqué « absent ». Décision
  *    du 13/12/2026 (« 1B »): par défaut la personne est venue, le commerce
- *    clique « Absent » quand elle ne l'est pas. Un rendez-vous marqué « venu »
- *    part une heure après l'heure dite; un rendez-vous resté « confirmé »
- *    attend TROIS heures (`ATTENDANCE_GRACE_MS`), le temps que le commerce
- *    signale une absence. Le prix assumé: un absent jamais signalé reçoit un
- *    « merci pour votre visite ». Avant, presque aucun commerce ne cliquait
- *    « venu », et presque aucune demande d'avis ne partait;
+ *    signale une absence, et le récapitulatif du soir (`attendance-recap`) le
+ *    lui demande entre 19 h et 23 h. Un rendez-vous resté « confirmé » attend
+ *    donc le LENDEMAIN à 10 h (`REVIEW_NEXT_DAY_HOUR`), après ce récapitulatif:
+ *    partir trois heures après, c'était partir avant que le patron ait pu
+ *    répondre. Un rendez-vous marqué « venu » part une heure après l'heure
+ *    dite: le commerce a déjà dit ce qu'il fallait;
  *  - un appel entrant jugé satisfait (`sentiment: 'positive'`), non spam.
  *
  * Les garde-fous, dans l'ordre: avis activé avec un lien https valide, STOP
@@ -30,8 +31,8 @@ import { isOptedOut, optOutKey, settingsFor, validateReviewUrl } from './setting
  * et 20 h dans le fuseau du commerce.
  */
 export const REVIEW_DELAY_MS = 60 * 60 * 1000;
-/** Rendez-vous resté « confirmé »: le temps laissé au commerce pour dire « absent ». */
-export const ATTENDANCE_GRACE_MS = 3 * 60 * 60 * 1000;
+/** Rendez-vous resté « confirmé »: la demande part le lendemain, à partir de cette heure du commerce. */
+export const REVIEW_NEXT_DAY_HOUR = 10;
 const LOOKBACK_MS = 3 * 24 * 60 * 60 * 1000;
 const SEND_FROM_HOUR = 9;
 const SEND_UNTIL_HOUR = 20;
@@ -96,8 +97,7 @@ export async function processReviewRequests(now: Date = new Date()): Promise<num
   for (const b of bookings) {
     const tz = businessTimezone(b.client);
     const start = bookingInstant(b, tz);
-    const wait = b.status === 'completed' ? REVIEW_DELAY_MS : ATTENDANCE_GRACE_MS;
-    if (!start || now.getTime() - start.getTime() < wait) continue;
+    if (!start || !reviewDue(b, start, now, tz)) continue;
     clients.set(b.clientId, b.client);
     candidates.push({ clientId: b.clientId, phone: b.customerPhone!, firstName: firstNameOf(b.customerName), bookingId: b.id });
   }
@@ -120,6 +120,22 @@ export async function processReviewRequests(now: Date = new Date()): Promise<num
     }
   }
   return sent;
+}
+
+/**
+ * Un rendez-vous est-il mûr pour la demande d'avis ? « Venu » : une heure après
+ * l'heure dite. « Confirmé » (personne n'a rien signalé) : le lendemain, à
+ * partir de 10 h du commerce, pour laisser passer le récapitulatif du soir.
+ */
+export function reviewDue(
+  b: { status: string; bookingDate: Date },
+  start: Date,
+  now: Date,
+  timezone: string,
+): boolean {
+  if (b.status === 'completed') return now.getTime() - start.getTime() >= REVIEW_DELAY_MS;
+  if (now.getTime() <= start.getTime()) return false;
+  return todayIso(timezone, now) > ymdOf(b.bookingDate) && localHour(now, timezone) >= REVIEW_NEXT_DAY_HOUR;
 }
 
 function firstNameOf(name: string | null | undefined): string {
