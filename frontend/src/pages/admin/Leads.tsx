@@ -28,6 +28,15 @@ import { SCRAPE_CITY_GROUPS, MAX_SCRAPE_CITIES } from './scrape-cities';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
+interface PlaceCandidate {
+  placeId: string;
+  nom: string;
+  adresse: string | null;
+  note: number | null;
+  avis: number | null;
+  ferme: boolean;
+}
+
 interface Lead {
   id: string;
   businessName: string;
@@ -226,6 +235,11 @@ export default function AdminLeads() {
   const [scrapeKeyword, setScrapeKeyword] = useState('');
   const [scraping, setScraping] = useState(false);
   const [bulkAdding, setBulkAdding] = useState(false);
+
+  // Recherche Google par NOM : un commerce connu par son nom n'est trouvable
+  // ni dans la base (pas encore ajouté) ni par la recherche métier + commune.
+  const [gLookup, setGLookup] = useState<{ q: string; loading: boolean; error: string; items: PlaceCandidate[] } | null>(null);
+  const [gAdding, setGAdding] = useState<string | null>(null);
 
   // Panels
   const [brief, setBrief] = useState<Brief | null>(null);
@@ -486,6 +500,33 @@ export default function AdminLeads() {
     }
   };
 
+  const lookupGoogle = async (q: string) => {
+    setGLookup({ q, loading: true, error: '', items: [] });
+    try {
+      const { data } = await api.get('/prospects/google-lookup', { params: { q } });
+      setGLookup({ q, loading: false, error: '', items: data?.candidats ?? [] });
+    } catch (err: any) {
+      setGLookup({ q, loading: false, error: err?.response?.data?.error || 'Google ne répond pas pour le moment.', items: [] });
+    }
+  };
+
+  const addFromGoogle = async (c: PlaceCandidate) => {
+    setGAdding(c.placeId);
+    try {
+      const { data } = await api.post('/prospects/from-google', { placeId: c.placeId });
+      toast(data?.dejaExistant ? `${data.commerce} existait déjà : fiche complétée.` : `${data.commerce} ajouté.`, 'success');
+      setGLookup(null);
+      // Sans numéro, le filtre « avec numéro » le cacherait aussitôt.
+      if (!data?.telephone) setPhoneOnly(false);
+      setSearch(data?.commerce ?? c.nom);
+      void load();
+    } catch (err: any) {
+      toast(err?.response?.data?.error || 'Ajout impossible', 'error');
+    } finally {
+      setGAdding(null);
+    }
+  };
+
   const runScrape = () => startScrape(scrapeSector, scrapeCities, scrapeKeyword);
 
   /** Ouvre la recherche Google Maps déjà remplie avec ce que la case a compris. */
@@ -702,10 +743,47 @@ export default function AdminLeads() {
         {loading ? (
           <div className="py-20 text-center"><Loader2 size={20} className=" mx-auto" style={{ color: pro.textTer }} /></div>
         ) : leads.length === 0 ? (
-          <div className="py-20 text-center">
-            <p className="text-[14px]" style={{ color: pro.textSec }}>Aucun business ne correspond.</p>
-            <button onClick={openScrape} className="mt-3 text-[13px]" style={{ color: pro.accentHi }}>
-              Chercher de nouveaux business
+          <div className="py-16 px-4 text-center">
+            <p className="text-[14px]" style={{ color: pro.textSec }}>
+              {debounced ? `Aucune fiche « ${debounced} » dans vos prospects.` : 'Aucun business ne correspond.'}
+            </p>
+            {debounced.length >= 2 && (
+              <div className="mt-4 flex justify-center">
+                <PrimaryBtn onClick={() => void lookupGoogle(debounced)} disabled={gLookup?.loading}>
+                  {gLookup?.loading ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
+                  Chercher « {debounced} » sur Google
+                </PrimaryBtn>
+              </div>
+            )}
+            {gLookup && !gLookup.loading && gLookup.q === debounced && (
+              <div className="mt-5 max-w-xl mx-auto text-left">
+                {gLookup.error ? (
+                  <p className="text-[13px] text-center" style={{ color: pro.bad }}>{gLookup.error}</p>
+                ) : gLookup.items.length === 0 ? (
+                  <p className="text-[13px] text-center" style={{ color: pro.textSec }}>Google ne trouve rien sous ce nom. Ajoutez la ville pour préciser.</p>
+                ) : (
+                  <ul className="rounded-xl overflow-hidden" style={{ border: `1px solid ${pro.border}` }}>
+                    {gLookup.items.map(c => (
+                      <li key={c.placeId} className="flex items-center gap-3 px-3.5 py-3 border-b last:border-0" style={{ borderColor: pro.border }}>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[13.5px] font-medium truncate" style={{ color: pro.text }}>
+                            {c.nom}{c.ferme && <span style={{ color: pro.bad }}> · fermé définitivement</span>}
+                          </p>
+                          <p className="text-[12px] truncate" style={{ color: pro.textTer }}>
+                            {[c.adresse, c.note != null ? `${c.note.toLocaleString('fr-BE')} ★ (${c.avis ?? 0})` : null].filter(Boolean).join(' · ')}
+                          </p>
+                        </div>
+                        <GhostBtn onClick={() => void addFromGoogle(c)} disabled={gAdding !== null}>
+                          {gAdding === c.placeId ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />} Ajouter
+                        </GhostBtn>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+            <button onClick={openScrape} className="mt-5 text-[13px]" style={{ color: pro.accentHi }}>
+              Chercher par métier et commune
             </button>
           </div>
         ) : (
