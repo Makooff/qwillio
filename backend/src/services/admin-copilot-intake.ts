@@ -329,19 +329,17 @@ export const defaultResearchDeps: ResearchDeps = {
   get placesKey() { return env.GOOGLE_PLACES_API_KEY; },
 };
 
-async function searchPlace(query: string, name: string, deps: ResearchDeps): Promise<PlaceFindings | null> {
-  if (!deps.placesKey) return null;
+const PLACE_FIELDS = 'place_id,name,formatted_address,international_phone_number,website,rating,user_ratings_total,opening_hours,types,url,business_status';
+
+/** La fiche complète d'un lieu Google, ou null si Google ne la rend pas. */
+export async function placeDetails(placeId: string, name: string, deps: ResearchDeps, fallback?: any): Promise<PlaceFindings | null> {
+  if (!deps.placesKey || !placeId) return null;
   const key = encodeURIComponent(deps.placesKey);
-  const search = await deps.fetchJson(
-    `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(query)}&language=fr&key=${key}`,
-  );
-  const first = search?.results?.[0];
-  if (!first?.place_id) return null;
-  const fields = 'place_id,name,formatted_address,international_phone_number,website,rating,user_ratings_total,opening_hours,types,url,business_status';
   const details = await deps.fetchJson(
-    `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(first.place_id)}&fields=${fields}&language=fr&key=${key}`,
+    `https://maps.googleapis.com/maps/api/place/details/json?place_id=${encodeURIComponent(placeId)}&fields=${PLACE_FIELDS}&language=fr&key=${key}`,
   );
-  const r = details?.result ?? first;
+  const r = details?.result ?? fallback;
+  if (!r?.name) return null;
   return {
     nom: r.name,
     adresse: r.formatted_address ?? null,
@@ -352,10 +350,117 @@ async function searchPlace(query: string, name: string, deps: ResearchDeps): Pro
     horaires: Array.isArray(r.opening_hours?.weekday_text) ? r.opening_hours.weekday_text.slice(0, 7) : [],
     ouvert: r.business_status ?? null,
     lienMaps: r.url ?? null,
-    placeId: r.place_id ?? first.place_id,
+    placeId: r.place_id ?? placeId,
     types: Array.isArray(r.types) ? r.types.slice(0, 6) : [],
     correspond: sameBusiness(name, r.name || ''),
   };
+}
+
+async function searchPlace(query: string, name: string, deps: ResearchDeps): Promise<PlaceFindings | null> {
+  if (!deps.placesKey) return null;
+  const key = encodeURIComponent(deps.placesKey);
+  const search = await deps.fetchJson(
+    `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(query)}&language=fr&key=${key}`,
+  );
+  const first = search?.results?.[0];
+  if (!first?.place_id) return null;
+  return placeDetails(first.place_id, name, deps, first);
+}
+
+// ── Recherche Google par NOM ─────────────────────────────────────────────────
+// La page Prospection ne cherche que dans les fiches déjà en base, et la
+// recherche Google Maps en lot part d'un métier et d'une commune : un commerce
+// connu par son nom (« RENOBIM ») n'était trouvable par aucun des deux.
+
+export interface PlaceCandidate {
+  placeId: string;
+  nom: string;
+  adresse: string | null;
+  note: number | null;
+  avis: number | null;
+  ferme: boolean;
+}
+
+export const LOOKUP_MAX = 6;
+
+/** Ce que Google Maps trouve pour ce nom, sans rien écrire. */
+export async function lookupPlaces(query: string, deps: ResearchDeps = defaultResearchDeps): Promise<{ ok: true; candidats: PlaceCandidate[] } | { ok: false; error: string }> {
+  const q = query.trim().slice(0, 200);
+  if (q.length < 2) return { ok: false, error: 'Tapez au moins deux caractères.' };
+  if (!deps.placesKey) return { ok: false, error: 'Recherche Google indisponible (GOOGLE_PLACES_API_KEY absente).' };
+  const key = encodeURIComponent(deps.placesKey);
+  const data = await deps.fetchJson(
+    `https://maps.googleapis.com/maps/api/place/textsearch/json?query=${encodeURIComponent(q)}&language=fr&region=be&key=${key}`,
+  );
+  if (data?.status && data.status !== 'OK' && data.status !== 'ZERO_RESULTS') {
+    return { ok: false, error: `Google a refusé la recherche (${data.status}${data.error_message ? ` : ${data.error_message}` : ''}).` };
+  }
+  const results: any[] = Array.isArray(data?.results) ? data.results : [];
+  return {
+    ok: true,
+    candidats: results.filter(r => r?.place_id && r?.name).slice(0, LOOKUP_MAX).map(r => ({
+      placeId: r.place_id,
+      nom: r.name,
+      adresse: r.formatted_address ?? null,
+      note: typeof r.rating === 'number' ? r.rating : null,
+      avis: typeof r.user_ratings_total === 'number' ? r.user_ratings_total : null,
+      ferme: r.business_status === 'CLOSED_PERMANENTLY',
+    })),
+  };
+}
+
+const COUNTRY_NAMES: Record<string, string> = {
+  belgique: 'BE', belgium: 'BE', belgie: 'BE', 'belgië': 'BE', france: 'FR', luxembourg: 'LU', suisse: 'CH', switzerland: 'CH',
+};
+
+/** « Rue X 1, 1000 Bruxelles, Belgique » → commune et pays. */
+export function placeLocality(address: string | null): { city: string | null; country: string | null } {
+  if (!address) return { city: null, country: null };
+  const parts = address.split(',').map(s => s.trim()).filter(Boolean);
+  const last = parts[parts.length - 1]?.toLowerCase() ?? '';
+  const country = COUNTRY_NAMES[last] ?? null;
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const m = parts[i].match(/^(?:[A-Z]-)?\d{4,5}\s+(.+)$/);
+    if (m) return { city: m[1].trim().slice(0, 100), country };
+  }
+  return { city: null, country };
+}
+
+/** Crée (ou complète) la fiche d'un commerce choisi parmi les résultats Google. */
+export async function addProspectFromPlace(placeId: string, ctx: IntakeContext, deps: ResearchDeps = defaultResearchDeps) {
+  if (!placeId || typeof placeId !== 'string' || placeId.length > 300) return { ok: false as const, error: 'Fiche Google illisible.' };
+  if (!deps.placesKey) return { ok: false as const, error: 'Recherche Google indisponible (GOOGLE_PLACES_API_KEY absente).' };
+  const place = await placeDetails(placeId, '', deps);
+  if (!place) return { ok: false as const, error: 'Google ne rend plus cette fiche.' };
+  const { city, country } = placeLocality(place.adresse);
+  const out: any = await createProspect({
+    businessName: place.nom,
+    phone: place.telephone,
+    website: place.site,
+    city,
+    country,
+    source: 'Google Maps (recherche par nom)',
+  }, ctx);
+  if (!out.ok) return out;
+
+  // Champs Google : remplir ce qui est vide, jamais écraser.
+  const current = await prisma.prospect.findUnique({
+    where: { id: out.prospectId },
+    select: { address: true, googleRating: true, googleReviewsCount: true, googlePlaceId: true },
+  }).catch(() => null);
+  if (current) {
+    const fill: Record<string, unknown> = {};
+    if (!current.address && place.adresse) fill.address = place.adresse;
+    if (current.googleRating == null && place.note != null) fill.googleRating = place.note;
+    if (current.googleReviewsCount == null && place.avis != null) fill.googleReviewsCount = place.avis;
+    if (place.types.length) fill.googleTypes = place.types;
+    if (Object.keys(fill).length) await prisma.prospect.update({ where: { id: out.prospectId }, data: fill as any }).catch(() => undefined);
+    // Identifiant unique : un autre prospect peut déjà le porter.
+    if (!current.googlePlaceId) {
+      await prisma.prospect.update({ where: { id: out.prospectId }, data: { googlePlaceId: place.placeId } }).catch(() => undefined);
+    }
+  }
+  return { ...out, telephone: place.telephone };
 }
 
 /** Les accroches qu'un appel ou un mail peut prendre, tirées de ce qui a été trouvé. */

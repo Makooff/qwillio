@@ -153,6 +153,35 @@ router.post('/', async (req: AuthRequest, res: Response) => {
     return res.status(500).json({ error: 'Ajout impossible pour le moment.' });
   }
 });
+/** Cherche un commerce sur Google Maps par son NOM, sans rien écrire. */
+router.get('/google-lookup', async (req: AuthRequest, res: Response) => {
+  const { lookupPlaces } = await import('../services/admin-copilot-intake');
+  try {
+    const out = await lookupPlaces(String(req.query.q ?? ''));
+    if (!out.ok) return res.status(400).json({ error: out.error });
+    return res.json(out);
+  } catch (err) {
+    logger.error('[Prospects] recherche Google par nom en échec:', err);
+    return res.status(502).json({ error: 'Google ne répond pas pour le moment.' });
+  }
+});
+
+/** Ajoute le commerce choisi parmi les résultats Google, puis lance les recherches. */
+router.post('/from-google', async (req: AuthRequest, res: Response) => {
+  const { addProspectFromPlace, researchProspect } = await import('../services/admin-copilot-intake');
+  try {
+    const out: any = await addProspectFromPlace(String(req.body?.placeId ?? ''), { activity: [] });
+    if (!out.ok) return res.status(400).json({ error: out.error });
+    setImmediate(() => {
+      researchProspect(out.prospectId, { activity: [] })
+        .catch(err => logger.warn(`[Prospects] recherches en échec pour ${out.prospectId}: ${(err as Error).message}`));
+    });
+    return res.status(out.dejaExistant ? 200 : 201).json(out);
+  } catch (err) {
+    logger.error('[Prospects] ajout depuis Google en échec:', err);
+    return res.status(500).json({ error: 'Ajout impossible pour le moment.' });
+  }
+});
 router.get('/stats', (req, res) => prospectsController.getStats(req, res));
 router.get('/:id', (req, res) => prospectsController.getById(req, res));
 router.put('/:id', (req, res) => prospectsController.update(req, res));
