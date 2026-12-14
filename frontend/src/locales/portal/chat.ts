@@ -53,6 +53,19 @@ export const chat = {
   },
   'chat.copy': { fr: 'Copier', nl: 'Kopiëren', en: 'Copy' },
   'chat.copied': { fr: 'Copié', nl: 'Gekopieerd', en: 'Copied' },
+  'chat.page.title': { fr: 'Page de réservation en ligne', nl: 'Online boekingspagina', en: 'Online booking page' },
+  'chat.page.d': {
+    fr: 'Un lien à mettre sur Google, Instagram ou votre site : vos clients choisissent un créneau libre de votre agenda, sans appeler. Mêmes horaires et même agenda que votre réceptionniste.',
+    nl: 'Een link voor Google, Instagram of uw website: uw klanten kiezen een vrij moment in uw agenda, zonder te bellen. Dezelfde openingsuren en agenda als uw receptionist.',
+    en: 'A link for Google, Instagram or your website: your customers pick a free slot in your agenda without calling. Same hours and agenda as your receptionist.',
+  },
+  'chat.page.noCalendar': {
+    fr: 'Connectez d’abord votre agenda et activez la prise de rendez-vous : sans agenda, la page ne pourrait rien réserver.',
+    nl: 'Koppel eerst uw agenda en zet het maken van afspraken aan: zonder agenda kan de pagina niets boeken.',
+    en: 'Connect your agenda and turn on booking first: without an agenda, the page could not book anything.',
+  },
+  'chat.page.link': { fr: 'Votre lien', nl: 'Uw link', en: 'Your link' },
+  'chat.page.open': { fr: 'Ouvrir', nl: 'Openen', en: 'Open' },
   'chat.preview': { fr: 'Essayer', nl: 'Uitproberen', en: 'Try it' },
   'chat.preview.d': {
     fr: 'Les réponses viennent du vrai moteur. Ici, rien n’est réservé ni enregistré.',

@@ -4,6 +4,8 @@ import { env } from '../config/env';
 import { logger } from '../config/logger';
 import { smsReadiness } from '../services/sms-ready';
 import { respond } from '../services/chat/chat-engine.service';
+import { frontendBaseUrl } from '../utils/urls';
+import { realtimeContextService } from '../services/voice/realtime-context.service';
 import { brandColorOf, ensureSettings, normaliseDomains, pageLang, SlidingLimiter } from '../services/chat/chat-widget.service';
 
 /**
@@ -24,8 +26,17 @@ async function smsLineOf(clientId: string): Promise<string | null> {
   return line?.number ?? null;
 }
 
-function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | null) {
+/** La page de réservation n'a de sens qu'avec un agenda où écrire. */
+async function canBookOnline(clientId: string): Promise<boolean> {
+  const profile = await realtimeContextService.getClientProfile(clientId).catch(() => null);
+  return Boolean(profile?.bookingEnabled && profile?.calendarConnected);
+}
+
+function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | null, bookingReady: boolean) {
   return {
+    bookingPageEnabled: s.bookingPageEnabled,
+    bookingPageUrl: `${frontendBaseUrl()}/reserver/${s.publicKey}`,
+    bookingReady,
     publicKey: s.publicKey,
     widgetEnabled: s.widgetEnabled,
     allowedDomains: s.allowedDomains,
@@ -40,8 +51,10 @@ function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | n
 export const chatPortalController = {
   async getSettings(req: any, res: Response) {
     try {
-      const [settings, smsLine] = await Promise.all([ensureSettings(req.clientId), smsLineOf(req.clientId)]);
-      res.json(view(settings, smsLine));
+      const [settings, smsLine, bookingReady] = await Promise.all([
+        ensureSettings(req.clientId), smsLineOf(req.clientId), canBookOnline(req.clientId),
+      ]);
+      res.json(view(settings, smsLine, bookingReady));
     } catch (error) {
       logger.error('[chat-portal] réglages illisibles:', error);
       res.status(500).json({ error: 'chat_settings_failed' });
@@ -52,8 +65,14 @@ export const chatPortalController = {
     try {
       const body = req.body ?? {};
       await ensureSettings(req.clientId);
-      const smsLine = await smsLineOf(req.clientId);
+      const [smsLine, bookingReady] = await Promise.all([smsLineOf(req.clientId), canBookOnline(req.clientId)]);
       const data: Record<string, unknown> = {};
+      if (typeof body.bookingPageEnabled === 'boolean') {
+        /* Allumée sans agenda, la page refuserait tout visiteur: mieux vaut le
+           dire au gérant ici que laisser un lien mort sur son Instagram. */
+        if (body.bookingPageEnabled && !bookingReady) return res.status(409).json({ error: 'no_calendar' });
+        data.bookingPageEnabled = body.bookingPageEnabled;
+      }
       if (typeof body.widgetEnabled === 'boolean') data.widgetEnabled = body.widgetEnabled;
       if (body.allowedDomains !== undefined) data.allowedDomains = normaliseDomains(body.allowedDomains);
       if (body.brandColor !== undefined) {
@@ -67,7 +86,7 @@ export const chatPortalController = {
         data.smsAutoReplyEnabled = body.smsAutoReplyEnabled;
       }
       const updated = await prisma.chatChannelSettings.update({ where: { clientId: req.clientId }, data });
-      res.json(view(updated, smsLine));
+      res.json(view(updated, smsLine, bookingReady));
     } catch (error) {
       logger.error('[chat-portal] réglages non enregistrés:', error);
       res.status(500).json({ error: 'chat_settings_failed' });

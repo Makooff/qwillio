@@ -16,6 +16,9 @@ export interface ChatSettings {
   smsLine: string | null;
   smsReady: boolean;
   scriptUrl: string;
+  bookingPageEnabled?: boolean;
+  bookingPageUrl?: string;
+  bookingReady?: boolean;
 }
 
 export function widgetSnippet(s: Pick<ChatSettings, 'scriptUrl' | 'publicKey'>): string {
@@ -127,7 +130,7 @@ export default function ChatChannelsSection() {
   const [color, setColor] = useState('#7A5FFF');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<'snippet' | 'link' | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -155,20 +158,25 @@ export default function ChatChannelsSection() {
       setColor(data.brandColor);
       setStatus({ kind: 'ok', text: t('chat.saved') });
     } catch (err: any) {
-      setStatus({ kind: 'error', text: err?.response?.status === 403 ? t('chat.managerOnly') : t('chat.error') });
+      const code = err?.response?.status;
+      const reason = err?.response?.data?.error;
+      setStatus({
+        kind: 'error',
+        text: code === 403 ? t('chat.managerOnly') : reason === 'no_calendar' ? t('chat.page.noCalendar') : t('chat.error'),
+      });
     } finally {
       setBusy(false);
     }
   };
 
   const snippet = widgetSnippet(s);
-  const copy = async () => {
+  const copy = async (text: string = snippet, which: 'snippet' | 'link' = 'snippet') => {
     try {
-      await navigator.clipboard.writeText(snippet);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      await navigator.clipboard.writeText(text);
+      setCopied(which);
+      window.setTimeout(() => setCopied(null), 1600);
     } catch {
-      setCopied(false);
+      setCopied(null);
     }
   };
 
@@ -223,14 +231,47 @@ export default function ChatChannelsSection() {
             {snippet}
           </code>
           <button type="button" className={buttonCls} onClick={() => void copy()}>
-            {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
-            {copied ? t('chat.copied') : t('chat.copy')}
+            {copied === 'snippet' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+            {copied === 'snippet' ? t('chat.copied') : t('chat.copy')}
           </button>
         </div>
 
         <p className="mt-5 text-[12px] text-q2-fog">{t('chat.preview.d')}</p>
         <PreviewChat color={color} />
       </div>
+
+      {s.bookingPageUrl && (
+        <div className="px-4 py-4">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[14px] text-q2-mist">{t('chat.page.title')}</p>
+              <p className="mt-0.5 text-[12px] text-q2-fog">{t('chat.page.d')}</p>
+              {!s.bookingReady && <p className="mt-1 text-[12px] text-q2-fog">{t('chat.page.noCalendar')}</p>}
+            </div>
+            <Switch
+              checked={Boolean(s.bookingPageEnabled)}
+              label={t('chat.page.title')}
+              disabled={busy || (!s.bookingReady && !s.bookingPageEnabled)}
+              onChange={(v) => void save({ bookingPageEnabled: v })}
+            />
+          </div>
+          {s.bookingPageEnabled && (
+            <>
+              <p className="mt-4 text-[13px] text-q2-mist">{t('chat.page.link')}</p>
+              <div className="mt-1.5 flex flex-wrap items-stretch gap-2">
+                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-white/[0.07] bg-q2-obsidian px-3 py-2 text-[12px] text-q2-mist" data-testid="booking-page-url">
+                  {s.bookingPageUrl}
+                </code>
+                <button type="button" className={buttonCls} onClick={() => void copy(s.bookingPageUrl!, 'link')}>
+                  {copied === 'link' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                  {copied === 'link' ? t('chat.copied') : t('chat.copy')}
+                </button>
+                <a className={buttonCls} href={s.bookingPageUrl} target="_blank" rel="noreferrer">{t('chat.page.open')}</a>
+              </div>
+            </>
+          )}
+        </div>
+      )}
 
       <div className="px-4 py-4">
         <div className="flex items-start justify-between gap-4">

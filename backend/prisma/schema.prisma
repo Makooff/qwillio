@@ -2576,6 +2576,8 @@ model ChatChannelSettings {
   allowedDomains      String[] @default([]) @map("allowed_domains")
   brandColor          String?  @map("brand_color") @db.VarChar(9)
   smsAutoReplyEnabled Boolean  @default(false) @map("sms_auto_reply_enabled")
+  /// Page publique de réservation (/reserver/<publicKey>): éteinte par défaut.
+  bookingPageEnabled  Boolean  @default(false) @map("booking_page_enabled")
   createdAt           DateTime @default(now()) @map("created_at")
   updatedAt           DateTime @updatedAt @map("updated_at")
   client              Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
