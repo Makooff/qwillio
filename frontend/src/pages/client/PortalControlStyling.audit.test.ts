@@ -42,13 +42,11 @@ const CONTROL_PAGES = [
   'pages/client/CrmDeals.tsx',
   'pages/client/CrmActivities.tsx',
   'pages/client/CrmContactDetail.tsx',
-  'pages/admin/Calls.tsx',
   'pages/admin/Leads.tsx',
   'pages/admin/Billing.tsx',
   'pages/admin/AdminSettings.tsx',
   'pages/admin/VoiceLab.tsx',
   'pages/admin/Lignes.tsx',
-  'pages/admin/Agents.tsx',
   'pages/admin/Agency.tsx',
   'pages/admin/agents/ListProductAgents.tsx',
   'pages/admin/NotFound.tsx',
@@ -112,8 +110,6 @@ const INLINE_PURPLE_WASH_ON_CONTROL =
 describe('portail secondaire + admin routé — pas de lavage mauve inline sur les contrôles', () => {
   const INLINE_PAGES = [
     'pages/admin/Agency.tsx',
-    'pages/admin/Agents.tsx',
-    'pages/admin/Calls.tsx',
     'pages/admin/Leads.tsx',
     'pages/admin/Billing.tsx',
     'pages/admin/AdminSettings.tsx',

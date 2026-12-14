@@ -4,7 +4,6 @@ import { stripe } from '../config/stripe';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
 import { stripeService } from '../services/stripe.service';
-import { vapiService } from '../services/vapi.service';
 import { clientCallService } from '../services/client-call.service';
 import { smsService } from '../services/sms.service';
 import { emailService } from '../services/email.service';
@@ -12,7 +11,6 @@ import { discordService } from '../services/discord.service';
 import { extractEmailFromText, isValidEmail, normalizeEmail } from '../utils/validators';
 import { detectLanguage } from '../config/vapi-templates';
 import { storeError } from '../utils/error-store';
-import { closerAgentService } from '../services/closer-agent.service';
 import { routeReminderReply } from '../services/sms-automation/reminder-reply-router';
 import { routeChatSms } from '../services/chat/sms-auto-reply.service';
 import { callSessionStore } from '../services/voice/call-session.store';
@@ -51,36 +49,6 @@ export class WebhooksController {
         case 'invoice.paid': {
           const invoiceObj = event.data.object as { subscription?: string; customer?: string };
           await stripeService.handleInvoicePaid(invoiceObj);
-
-          // Backpropagate reward to all agent actions for the paying prospect
-          setImmediate(async () => {
-            try {
-              // Find prospect linked via Client.stripeCustomerId → Client.prospectId
-              const stripeCustomerId = invoiceObj.customer;
-              let prospectId: string | null = null;
-
-              if (stripeCustomerId) {
-                const client = await prisma.client.findFirst({
-                  where: { stripeCustomerId },
-                  select: { prospectId: true },
-                });
-                prospectId = client?.prospectId ?? null;
-              }
-
-              if (prospectId) {
-                const { agentMemoryService } = await import('../services/agent-memory.service');
-                const actions = await prisma.agentAction.findMany({
-                  where: { prospectId, outcome: null },
-                });
-                await Promise.all(
-                  actions.map(a => agentMemoryService.updateOutcome(a.id, 'converted', 1.0))
-                );
-                logger.info(`[Stripe] Backpropagated reward to ${actions.length} agent actions for prospect ${prospectId}`);
-              }
-            } catch (err) {
-              logger.error('[Stripe] Reward backpropagation failed:', err);
-            }
-          });
           break;
         }
         case 'invoice.payment_failed':
@@ -206,8 +174,19 @@ export class WebhooksController {
             break;
           }
 
+          // La prospection par appels IA est retiree: il ne reste qu'a clore
+          // la ligne d'appel, sans analyse commerciale ni relance.
           if (callId) {
-            await vapiService.handleCallCompleted(callId, transcript, duration, recordingUrl);
+            await prisma.call.updateMany({
+              where: { vapiCallId: callId },
+              data: {
+                status: 'completed',
+                endedAt: new Date(),
+                durationSeconds: duration,
+                transcript: transcript || undefined,
+                recordingUrl: recordingUrl || undefined,
+              },
+            });
           }
           break;
         }
@@ -482,20 +461,13 @@ export class WebhooksController {
 
       logger.info(`Email updated for ${prospect.businessName}: ${prospect.email} → ${normalized}`);
     } else {
-      // No email found in reply — store raw + let AI closer respond
+      // No email found in reply — store raw for a human to read
       await prisma.prospect.update({
         where: { id: prospect.id },
         data: { emailSmsReplyRaw: body },
       });
 
-      logger.info(`Inbound SMS from ${prospect.businessName}: "${body}" — routing to closer agent`);
-
-      // AI closer responds in background (non-blocking)
-      closerAgentService.handleInboundReply({
-        prospectId: prospect.id,
-        fromPhone: phone,
-        message: body,
-      }).catch(err => logger.error('[Webhook] Closer agent reply failed:', err));
+      logger.info(`Inbound SMS from ${prospect.businessName}: "${body}" (stored, no automatic reply)`);
     }
 
     // Return empty TwiML response

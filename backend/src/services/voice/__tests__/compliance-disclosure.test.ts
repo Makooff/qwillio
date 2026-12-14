@@ -109,9 +109,7 @@ describe('aucun script de déni d\'IA ne survit dans le dépôt', () => {
   // existé (« non, je suis réelle »), il ne doit pas pouvoir revenir par un
   // simple revert de prompt.
   const sources = [
-    '../../vapi.service.ts',
     '../../../config/vapi-templates.ts',
-    '../../../config/niche-scripts.ts',
     '../system-prompt.ts',
   ].map(rel => readFileSync(join(__dirname, rel), 'utf8'));
 

@@ -40,7 +40,6 @@ import { openApiSpec } from './openapi/qwillio-openapi';
 import prospectsRoutes from './routes/prospects.routes';
 import clientsRoutes from './routes/clients.routes';
 import dashboardRoutes from './routes/dashboard.routes';
-import botRoutes from './routes/bot.routes';
 import campaignsRoutes from './routes/campaigns.routes';
 import webhooksRoutes from './routes/webhooks.routes';
 import clientPortalRoutes from './routes/client-portal.routes';
@@ -65,7 +64,6 @@ import voiceCoreRoutes, { assurerRepriseInbox } from './routes/voice-core.routes
 import autofixRoutes from './routes/autofix.routes';
 import learningRoutes from './routes/learning.routes';
 import closerRoutes from './routes/closer.routes';
-import aiAgentsRoutes from './routes/ai-agents.routes';
 import agencyRoutes from './routes/agency.routes';
 import affiliateRoutes from './routes/affiliate.routes';
 import teamRoutes from './routes/team.routes';
@@ -171,7 +169,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/prospects', prospectsRoutes);
 app.use('/api/clients', clientsRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/bot', botRoutes);
 app.use('/api/campaigns', campaignsRoutes);
 app.use('/api/webhooks', webhooksRoutes);
 app.use('/api/client-portal', clientPortalRoutes);
@@ -200,7 +197,6 @@ app.use('/api/voice-core', voiceCoreRoutes);
 app.use('/api/autofix', autofixRoutes);
 app.use('/api/learning', learningRoutes);
 app.use('/api/closer', closerRoutes);
-app.use('/api/ai-agents', aiAgentsRoutes);
 app.use('/api/agency', agencyRoutes);
 app.use('/api/affiliate', affiliateRoutes);
 // Équipe d'un client: membres, rôles, invitations (acceptation publique).
@@ -744,9 +740,6 @@ async function startServer() {
 
     logger.info('');
     logger.info('  Endpoints:');
-    logger.info('  POST /api/bot/start      → Start bot loop');
-    logger.info('  POST /api/bot/stop       → Stop bot loop');
-    logger.info('  GET  /api/bot/status      → Bot status');
     logger.info('  GET  /api/dashboard/stats → Dashboard');
     logger.info('  GET  /api/prospects       → Prospects list');
     logger.info('  GET  /api/clients         → Clients list');

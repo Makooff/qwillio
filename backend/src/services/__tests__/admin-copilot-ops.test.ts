@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 /**
  * Les outils « tableau de bord » de l'agent.
  *
- * Ce qui compte : un geste qui engage (bot, conversion, ligne, recherche
+ * Ce qui compte : un geste qui engage (conversion, ligne, recherche
  * payante) ne s'exécute JAMAIS sur la parole du modèle. L'outil rend un jeton
  * signé, et seul ce jeton, présenté une fois, avant expiration, sans
  * modification, déclenche l'action.
@@ -36,41 +36,46 @@ const ctx = (): OpsContext => ({ activity: [], pending: [] });
 
 beforeEach(() => {
   vi.clearAllMocks();
-  m.botFindFirst.mockResolvedValue({ id: 'b1', isActive: false, callsToday: 3, callsQuotaDaily: 50 });
+  m.clientFindUnique.mockResolvedValue({ id: 'c1', businessName: 'Cabinet Dupont', phoneSetupState: 'pending', vapiPhoneNumber: null });
+  m.clientUpdateMany.mockResolvedValue({ count: 1 });
 });
 
 describe('les gestes qui engagent', () => {
-  it('bot_control ne touche à rien : il propose un bouton Confirmer', async () => {
+  it('set_line_state ne touche à rien : il propose un bouton Confirmer', async () => {
     const c = ctx();
-    const out: any = await runOpsTool('bot_control', { action: 'start' }, c);
+    const out: any = await runOpsTool('set_line_state', { clientId: 'c1', state: 'active', number: '+32460000000' }, c);
 
-    expect(m.botUpdate).not.toHaveBeenCalled();
-    expect(m.botCreate).not.toHaveBeenCalled();
+    expect(m.clientUpdateMany).not.toHaveBeenCalled();
     expect(out.statut).toBe('en_attente_de_confirmation');
     expect(c.pending).toHaveLength(1);
-    expect(c.pending[0]).toMatchObject({ tool: 'bot_control', label: 'Allumer le bot d’appels' });
+    expect(c.pending[0]).toMatchObject({ tool: 'set_line_state', label: 'Ligne de Cabinet Dupont : active' });
   });
 
   it('le jeton rendu exécute l’action, une seule fois', async () => {
     const c = ctx();
-    await runOpsTool('bot_control', { action: 'start' }, c);
+    await runOpsTool('set_line_state', { clientId: 'c1', state: 'active', number: '+32460000000' }, c);
     const action = readToken(c.pending[0].token);
-    expect(action).toEqual({ tool: 'bot_control', args: { action: 'start' } });
+    expect(action).toEqual({ tool: 'set_line_state', args: { clientId: 'c1', state: 'active', number: '+32460000000' } });
 
     const done = await executeConfirmed(action!.tool, action!.args);
     expect(done.ok).toBe(true);
-    expect(m.botUpdate).toHaveBeenCalledWith({ where: { id: 'b1' }, data: { isActive: true } });
+    expect(m.clientUpdateMany).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'c1' } }));
 
     expect(readToken(c.pending[0].token)).toBeNull();
   });
 
+  it('l’agent ne sait plus allumer de bot d’appels', () => {
+    expect(OPS_TOOLS.map(t => t.function.name)).not.toContain('bot_control');
+    expect(OPS_TOOLS.map(t => t.function.name)).not.toContain('prospect_calls');
+  });
+
   it('refuse un jeton modifié, périmé ou visant un outil libre', () => {
-    const token = issueToken('bot_control', { action: 'stop' });
+    const token = issueToken('set_line_state', { clientId: 'c1', state: 'paused' });
     const [payload, mac] = token.split('.');
-    const forged = Buffer.from(JSON.stringify({ tool: 'bot_control', args: { action: 'start' }, exp: Date.now() + 60_000 })).toString('base64url');
+    const forged = Buffer.from(JSON.stringify({ tool: 'set_line_state', args: { clientId: 'c2', state: 'active' }, exp: Date.now() + 60_000 })).toString('base64url');
 
     expect(readToken(`${forged}.${mac}`)).toBeNull();
-    expect(readToken(issueToken('bot_control', { action: 'stop' }, Date.now() - 31 * 60_000))).toBeNull();
+    expect(readToken(issueToken('set_line_state', { clientId: 'c1', state: 'paused' }, Date.now() - 31 * 60_000))).toBeNull();
     expect(readToken(issueToken('update_prospect', { prospectId: 'p1' }))).toBeNull();
     expect(readToken('n’importe quoi')).toBeNull();
     expect(readToken(`${payload}.${mac}`, Date.now(), false)).not.toBeNull();
@@ -123,6 +128,6 @@ describe('les outils directs', () => {
   it('chaque outil déclaré a un nom unique', () => {
     const names = OPS_TOOLS.map(t => t.function.name);
     expect(new Set(names).size).toBe(names.length);
-    expect(names).toEqual(expect.arrayContaining(['today_briefing', 'dashboard', 'list_clients', 'revenue', 'bot_control', 'scrape_prospects']));
+    expect(names).toEqual(expect.arrayContaining(['today_briefing', 'dashboard', 'list_clients', 'revenue', 'set_line_state', 'scrape_prospects']));
   });
 });

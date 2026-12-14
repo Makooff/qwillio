@@ -534,109 +534,12 @@ router.post('/voices/cartesia', async (_req: Request, res: Response) => {
   }
 });
 
-// ─── Bot config (used by AdminSettings page) ─────────────
-// GET  /api/admin/bot-config  — returns AdminConfig + BotStatus + env defaults
-router.get('/bot-config', async (_req: Request, res: Response) => {
-  try {
-    const [adminCfg, bot] = await Promise.all([
-      prisma.adminConfig.findFirst().catch(() => null),
-      prisma.botStatus.findFirst({ select: { callsQuotaDaily: true } }),
-    ]);
-    res.json({
-      // Call scheduling
-      startHour:           adminCfg?.callWindowStart ?? env.AUTOMATION_START_HOUR,
-      endHour:             adminCfg?.callWindowEnd ?? env.AUTOMATION_END_HOUR,
-      callsPerDay:         bot?.callsQuotaDaily ?? adminCfg?.callsPerDay ?? env.CALLS_PER_DAY,
-      callIntervalSeconds: (adminCfg?.callIntervalMinutes ?? env.CALL_INTERVAL_MINUTES) * 60,
-      activeDays:          env.AUTOMATION_DAYS,
-      maxCallDuration:     (adminCfg?.maxCallDurationMin ?? 10) * 60,
-      retryDelay:          3600,
-      maxRetries:          3,
-      // Prospecting
-      prospectionQuotaPerDay: adminCfg?.prospectionQuotaPerDay ?? env.PROSPECTION_DAILY_QUOTA,
-      minPriorityScore:       adminCfg?.minPriorityScore ?? env.MIN_PRIORITY_SCORE,
-      targetCities:           adminCfg?.targetCities ?? env.PROSPECTION_CITIES,
-      targetNiches:           adminCfg?.targetNiches ?? [],
-      apifyTargetCities:      adminCfg?.apifyTargetCities ?? [],
-      // VAPI voice settings
-      vapiModel:              env.VAPI_MODEL,
-      vapiVoiceId:            adminCfg?.vapiVoiceId ?? env.VAPI_VOICE_ID,
-      vapiStability:          env.VAPI_STABILITY,
-      vapiSimilarityBoost:    env.VAPI_SIMILARITY_BOOST,
-      vapiStyle:              env.VAPI_STYLE,
-      vapiLatency:            env.VAPI_OPTIMIZE_LATENCY,
-      vapiInterruptionMs:     env.VAPI_INTERRUPTION_THRESHOLD,
-      vapiSilenceTimeout:     adminCfg?.silenceTimeoutSeconds ?? env.VAPI_SILENCE_TIMEOUT,
-      vapiMaxDuration:        env.VAPI_MAX_DURATION,
-      // Env-level settings (read-only info)
-      smsEnabled:             env.SMS_ENABLED,
-      prospectionRadius:      env.PROSPECTION_RADIUS_METERS,
-      timezone:               env.TZ,
-      resendFrom:             env.RESEND_FROM_EMAIL,
-      resendReplyTo:          env.RESEND_REPLY_TO,
-      jwtExpiresIn:           env.JWT_EXPIRES_IN,
-      bcryptRounds:           env.BCRYPT_ROUNDS,
-    });
-  } catch (err: any) {
-    logger.error('[API] bot-config GET failed:', err);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// POST /api/admin/bot-config  — persists to AdminConfig + BotStatus
-router.post('/bot-config', async (req: Request, res: Response) => {
-  try {
-    const body = req.body as Record<string, any>;
-
-    // Update BotStatus.callsQuotaDaily
-    if (body.callsPerDay !== undefined) {
-      const bot = await prisma.botStatus.findFirst({ select: { id: true } });
-      if (bot) {
-        await prisma.botStatus.update({
-          where: { id: bot.id },
-          data: { callsQuotaDaily: Math.min(Math.max(Number(body.callsPerDay), 1), 500) },
-        });
-      }
-    }
-
-    // Upsert AdminConfig with all supported fields
-    const cfgData: Record<string, any> = {};
-    if (body.callsPerDay !== undefined)           cfgData.callsPerDay = Math.min(Math.max(Number(body.callsPerDay), 1), 500);
-    if (body.startHour !== undefined)              cfgData.callWindowStart = Math.min(Math.max(Number(body.startHour), 0), 23);
-    if (body.endHour !== undefined)                cfgData.callWindowEnd = Math.min(Math.max(Number(body.endHour), 0), 23);
-    if (body.callIntervalSeconds !== undefined)    cfgData.callIntervalMinutes = Math.max(1, Math.round(Number(body.callIntervalSeconds) / 60));
-    if (body.maxCallDuration !== undefined)        cfgData.maxCallDurationMin = Math.max(1, Math.round(Number(body.maxCallDuration) / 60));
-    if (body.prospectionQuotaPerDay !== undefined) cfgData.prospectionQuotaPerDay = Math.max(1, Number(body.prospectionQuotaPerDay));
-    if (body.minPriorityScore !== undefined)       cfgData.minPriorityScore = Math.max(0, Number(body.minPriorityScore));
-    if (body.vapiSilenceTimeout !== undefined)     cfgData.silenceTimeoutSeconds = Math.max(5, Number(body.vapiSilenceTimeout));
-    if (body.targetCities && Array.isArray(body.targetCities))       cfgData.targetCities = body.targetCities;
-    if (body.targetNiches && Array.isArray(body.targetNiches))       cfgData.targetNiches = body.targetNiches;
-    if (body.apifyTargetCities && Array.isArray(body.apifyTargetCities)) cfgData.apifyTargetCities = body.apifyTargetCities;
-
-    if (Object.keys(cfgData).length > 0) {
-      const existing = await prisma.adminConfig.findFirst({ select: { id: true } });
-      if (existing) {
-        await prisma.adminConfig.update({ where: { id: existing.id }, data: cfgData });
-      } else {
-        await prisma.adminConfig.create({ data: cfgData });
-      }
-    }
-
-    logger.info(`[API] bot-config saved: ${JSON.stringify(Object.keys(cfgData))}`);
-    res.json({ success: true });
-  } catch (err: any) {
-    logger.error('[API] bot-config POST failed:', err);
-    res.status(500).json({ error: err.message });
-  }
-});
-
 const EMPTY_DASHBOARD = {
   prospects: { total: 0, newThisMonth: 0, byStatus: {} as Record<string, number> },
   clients: { totalActive: 0, newThisMonth: 0, byPlan: {} as Record<string, number> },
   revenue: { mrr: 0, setupFeesThisMonth: 0, totalThisMonth: 0 },
   conversion: { prospectToClient: 0, quoteAcceptanceRate: 0 },
   calls: { today: 0, thisWeek: 0, successRate: 0 },
-  bot: { isActive: false, callsToday: 0, callsQuota: 50 },
   prospectsReadyToCall: 0,
   activity: [] as any[],
 };
@@ -752,50 +655,6 @@ router.post('/clients/:id/extend-trial', async (req: Request, res: Response) => 
   } catch (err: any) {
     logger.error('[API] Extend trial error:', err);
     res.status(500).json({ error: 'Prolongation impossible.' });
-  }
-});
-
-router.get('/calls', async (req: Request, res: Response) => {
-  try {
-    const page = Math.max(1, parseInt(req.query['page'] as string) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query['limit'] as string) || 30));
-    const skip = (page - 1) * limit;
-    const statusFilter = req.query['status'] as string | undefined;
-    const search = req.query['search'] as string | undefined;
-    const dateFrom = req.query['dateFrom'] as string | undefined;
-    const dateTo = req.query['dateTo'] as string | undefined;
-
-    const where: Record<string, unknown> = {};
-    if (statusFilter && statusFilter !== 'all') where['status'] = statusFilter;
-    if (dateFrom || dateTo) {
-      where['createdAt'] = {
-        ...(dateFrom ? { gte: new Date(`${dateFrom}T00:00:00.000Z`) } : {}),
-        ...(dateTo ? { lte: new Date(`${dateTo}T23:59:59.999Z`) } : {}),
-      };
-    }
-    if (search) {
-      where['OR'] = [
-        { phoneNumber: { contains: search, mode: 'insensitive' } },
-        { prospect: { businessName: { contains: search, mode: 'insensitive' } } },
-      ];
-    }
-
-    const [calls, total] = await Promise.all([
-      prisma.call.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
-        include: {
-          prospect: { select: { businessName: true, contactName: true, phone: true, niche: true } },
-        },
-      }),
-      prisma.call.count({ where }),
-    ]);
-    res.json({ calls, total, page, limit });
-  } catch (err: any) {
-    logger.error('[API] Calls list error:', err);
-    res.json({ calls: [], total: 0, page: 1, limit: 30 });
   }
 });
 
@@ -982,90 +841,6 @@ router.get('/system', async (_req: Request, res: Response) => {
   } catch (err: any) {
     logger.error('[API] System error:', err);
     res.json({ db: 'error', error: err.message });
-  }
-});
-
-router.post('/bot/start', async (_req: Request, res: Response) => {
-  try {
-    const existing = await prisma.botStatus.findFirst();
-    const bot = existing
-      ? await prisma.botStatus.update({ where: { id: existing.id }, data: { isActive: true } })
-      : await prisma.botStatus.create({ data: { isActive: true, callsQuotaDaily: 50, callsToday: 0 } });
-    res.json({ success: true, message: 'Bot started', bot });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-router.post('/bot/reset-quota', async (_req: Request, res: Response) => {
-  try {
-    const existing = await prisma.botStatus.findFirst();
-    if (existing) {
-      await prisma.botStatus.update({ where: { id: existing.id }, data: { callsToday: 0 } });
-    }
-    // Also clean up orphan queued calls with no vapiCallId (failed VAPI attempts)
-    const cleaned = await prisma.call.deleteMany({
-      where: { status: 'queued', vapiCallId: null },
-    });
-    res.json({ success: true, message: `Quota reset to 0. Cleaned ${cleaned.count} orphan queued calls.` });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-router.post('/bot/stop', async (_req: Request, res: Response) => {
-  try {
-    const existing = await prisma.botStatus.findFirst();
-    const bot = existing
-      ? await prisma.botStatus.update({ where: { id: existing.id }, data: { isActive: false } })
-      : await prisma.botStatus.create({ data: { isActive: false, callsQuotaDaily: 50, callsToday: 0 } });
-    res.json({ success: true, message: 'Bot stopped', bot });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// ─── AI endpoints ──────────────────────────────────────────
-
-// GET /api/admin/ai/insights
-router.get('/ai/insights', async (_req: Request, res: Response) => {
-  try {
-    const insights = await prisma.nicheInsight.findMany({
-      orderBy: { updatedAt: 'desc' },
-      take: 50,
-    });
-    res.json({ insights });
-  } catch (e) {
-    logger.error('[API] AI insights error:', e);
-    res.json({ insights: [] });
-  }
-});
-
-// GET /api/admin/ai/scripts
-router.get('/ai/scripts', async (_req: Request, res: Response) => {
-  try {
-    const scripts = await prisma.scriptMutation.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
-    res.json({ scripts });
-  } catch (e) {
-    logger.error('[API] AI scripts error:', e);
-    res.json({ scripts: [] });
-  }
-});
-
-// GET /api/admin/ai/decisions
-router.get('/ai/decisions', async (_req: Request, res: Response) => {
-  try {
-    const decisions = await prisma.aiDecision.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
-    res.json({ decisions });
-  } catch (e) {
-    logger.error('[API] AI decisions error:', e);
-    res.json({ decisions: [] });
   }
 });
 

@@ -1,5 +1,8 @@
 /**
- * Follow-Up Sequences Service — Part 6 of the prospecting spec
+ * Relances de la closeuse: SMS et e-mails qu'elle programme a la main.
+ * Plus aucune sequence n'est declenchee par un appel de prospection IA.
+ *
+ * Historique: Follow-Up Sequences Service — Part 6 of the prospecting spec
  * Handles:
  *   - Post-call SMS (score >= 5, immediately after call)
  *   - Post-voicemail SMS (2h after attempt 3)
@@ -26,102 +29,9 @@ const ESSAI_JOURS = PLANS.solo.trialDays;
 import { emailService } from './email.service';
 import { resend } from '../config/resend';
 import { discordService } from './discord.service';
-import { NICHE_SEND_TIMES } from '../config/followup-sequence';
-import { closerAgentService } from './closer-agent.service';
-
-// ─── Niche → preferred send hour (local time) ─────────────
-// Merges the canonical NICHE_SEND_TIMES with additional alias mappings
-const NICHE_SEND_HOUR: Record<string, number> = {
-  ...NICHE_SEND_TIMES,
-  home_services: 8,
-  electrician: 8,
-  dentist: 9,
-  hair_salon: 10,
-  law_firm: 11,
-  lawyer: 11,
-  auto_garage: 8,
-  boutique_hotel: 14,
-};
-
-// ─── Email sequence subjects ───────────────────────────────
-const EMAIL_SEQUENCE: Array<{ dayOffset: number; subject: string; bodyKey: string }> = [
-  { dayOffset: 0, subject: `Start your free ${ESSAI_JOURS}-day trial: Qwillio`, bodyKey: 'demo' },
-  { dayOffset: 3, subject: 'How {{niche}} businesses like yours use Qwillio', bodyKey: 'case_study' },
-  { dayOffset: 7, subject: `Last chance: ${ESSAI_JOURS}-day trial for {{business_name}}`, bodyKey: 'last_chance' },
-];
-
 export class FollowUpSequencesService {
-  /** Called immediately after a completed call with interest score */
-  async triggerPostCallSequence(
-    prospectId: string,
-    interestScore: number,
-    attemptNumber: number,
-    detectionResult: string,
-  ): Promise<void> {
-    const prospect = await prisma.prospect.findUnique({
-      where: { id: prospectId },
-      select: {
-        id: true,
-        businessName: true,
-        phone: true,
-        email: true,
-        contactName: true,
-        niche: true,
-        businessType: true,
-        city: true,
-        timezone: true,
-        smsOptedOut: true,
-        emailUnsubscribed: true,
-      },
-    });
-
-    if (!prospect) return;
-
-    const niche = prospect.niche ?? prospect.businessType ?? 'home_services';
-    const lang = prospect.phone ? detectLanguage(prospect.phone) : 'en';
-    const registrationUrl = `${env.FRONTEND_URL?.split(',')[0]}/register`;
-    const firstName = prospect.contactName?.split(' ')[0] ?? (lang === 'fr' ? 'à vous' : 'there');
-    const agentName = getAgentName(lang);
-
-    // ─── Post-call SMS (score >= 5) ───────────────────────
-    if (interestScore >= 5 && prospect.phone && !prospect.smsOptedOut) {
-      const smsBody = smsTemplates.welcome({ firstName, agentName, registrationLink: registrationUrl, lang });
-
-      await this.scheduleOrSend('sms', prospect.id, 1, new Date(), smsBody, prospect.phone);
-    }
-
-    // ─── Post-voicemail SMS (attempt 3, 2h delay) ─────────
-    if (
-      attemptNumber === 3 &&
-      detectionResult === 'voicemail' &&
-      prospect.phone &&
-      !prospect.smsOptedOut
-    ) {
-      const smsBody = smsTemplates.voicemail({ niche, registrationLink: registrationUrl, lang });
-
-      const sendAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
-      await this.scheduleOrSend('sms_voicemail', prospect.id, 3, sendAt, smsBody, prospect.phone);
-    }
-
-    // ─── Email sequence (score >= 5) ──────────────────────
-    if (interestScore >= 5 && prospect.email && !prospect.emailUnsubscribed) {
-      const tz = prospect.timezone ?? 'America/Chicago';
-      const sendHour = NICHE_SEND_HOUR[niche] ?? 9;
-
-      for (const seq of EMAIL_SEQUENCE) {
-        const scheduledAt = this.buildSendTime(seq.dayOffset, sendHour, tz);
-        await this.scheduleOrSend('email', prospect.id, seq.dayOffset + 1, scheduledAt, seq.subject, prospect.email);
-      }
-    }
-  }
-
-  /** Process all pending follow-ups that are due (legacy + AI closer) */
+  /** Envoie les relances programmees a la main par la closeuse. */
   async processDue(): Promise<number> {
-    // Run AI closer steps first (they have priority)
-    const closerSent = await closerAgentService.processDueCloserSteps().catch(err => {
-      logger.error('[FollowUp] Closer agent processDue failed:', err);
-      return 0;
-    });
     const now = new Date();
     const due = await prisma.followUpSequence.findMany({
       where: {
@@ -204,58 +114,7 @@ export class FollowUpSequencesService {
       logger.info(`[FollowUp] Sent ${sent} legacy follow-up(s)`);
     }
 
-    return sent + closerSent;
-  }
-
-  /** Schedule or immediately send a follow-up */
-  private async scheduleOrSend(
-    type: string,
-    prospectId: string,
-    step: number,
-    scheduledAt: Date,
-    content: string,
-    recipient: string,
-  ): Promise<void> {
-    // Avoid duplicate steps
-    const existing = await prisma.followUpSequence.findFirst({
-      where: { prospectId, type, step },
-    });
-    if (existing) return;
-
-    await prisma.followUpSequence.create({
-      data: { prospectId, type, step, scheduledAt },
-    });
-  }
-
-  /** Compute send time: N days from now at the given local hour */
-  private buildSendTime(dayOffset: number, localHour: number, timezone: string): Date {
-    const now = new Date();
-    const target = new Date(now);
-    target.setDate(target.getDate() + dayOffset);
-
-    // Set local hour in prospect timezone
-    const tzOffset = this.getTimezoneOffsetHours(timezone);
-    target.setUTCHours(localHour - tzOffset, 0, 0, 0);
-
-    // If dayOffset is 0 and the time has passed, send in 15 min
-    if (dayOffset === 0 && target <= now) {
-      return new Date(Date.now() + 15 * 60 * 1000);
-    }
-
-    return target;
-  }
-
-  private getTimezoneOffsetHours(timezone: string): number {
-    const offsets: Record<string, number> = {
-      'America/New_York': -5,
-      'America/Chicago': -6,
-      'America/Denver': -7,
-      'America/Los_Angeles': -8,
-      'America/Phoenix': -7,
-      'America/Anchorage': -9,
-      'Pacific/Honolulu': -10,
-    };
-    return offsets[timezone] ?? -6;
+    return sent;
   }
 
   private buildEmailSubject(step: number, businessName: string, niche: string, lang: 'en' | 'fr'): string {

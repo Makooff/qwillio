@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, LayoutDashboard, Users, Phone, Settings, Bot, Zap, FileText, ListChecks, FlaskConical, PhoneForwarded } from '../icons';
+import { Search, X, LayoutDashboard, Users, Settings, Bot, Zap, FileText, ListChecks, FlaskConical, PhoneForwarded } from '../icons';
 
 /* Les pages qui EXISTENT, avec le nom du menu. La palette envoyait vers
    « Prospecting », « System », « Monitor », « Logs »…, sept entrées qui
@@ -9,7 +9,6 @@ const COMMANDS = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard, shortcut: 'G O' },
   { label: 'Leads (recherche de prospects)', path: '/admin/leads', icon: Zap, shortcut: 'G L' },
   { label: 'À appeler', path: '/admin/call-list', icon: ListChecks },
-  { label: 'Appels', path: '/admin/calls', icon: Phone, shortcut: 'G A' },
   { label: 'Clients', path: '/admin/clients', icon: Users, shortcut: 'G C' },
   { label: 'Facturation', path: '/admin/billing', icon: FileText },
   { label: "Banc d'essai", path: '/admin/lab', icon: FlaskConical, shortcut: 'G E' },

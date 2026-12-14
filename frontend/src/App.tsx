@@ -23,7 +23,6 @@ const Home = lazy(() => import('./pages/v2/Home'));
 // Admin pages (lazy loaded)
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const AdminClients = lazy(() => import('./pages/Clients'));
-const AdminCalls = lazy(() => import('./pages/admin/Calls'));
 const AdminLeads = lazy(() => import('./pages/admin/Leads'));
 const AdminCallList = lazy(() => import('./pages/admin/CallList'));
 const AdminBilling = lazy(() => import('./pages/admin/Billing'));
@@ -159,7 +158,6 @@ function marketingRoutes() {
 }
 
 // AI Agents admin pages (lazy loaded)
-const Agents = lazy(() => import('./pages/admin/Agents'));
 const ListProductAgents = lazy(() => import('./pages/admin/agents/ListProductAgents'));
 const AdminAgentEmail = lazy(() => import('./pages/admin/agents/AdminAgentEmail'));
 const AdminAgentAccounting = lazy(() => import('./pages/admin/agents/AdminAgentAccounting'));
@@ -554,7 +552,7 @@ export default function App() {
           <Route index element={<Suspense fallback={<Spinner />}><Dashboard /></Suspense>} />
           <Route path="clients" element={<Suspense fallback={<Spinner />}><AdminClients /></Suspense>} />
           <Route path="settings" element={<Suspense fallback={<Spinner />}><AdminSettings /></Suspense>} />
-          <Route path="calls" element={<Suspense fallback={<Spinner />}><AdminCalls /></Suspense>} />
+          <Route path="calls" element={<Navigate to="/admin" replace />} />
           <Route path="leads" element={<Suspense fallback={<Spinner />}><AdminLeads /></Suspense>} />
           <Route path="call-list" element={<Suspense fallback={<Spinner />}><AdminCallList /></Suspense>} />
           <Route path="billing" element={<Suspense fallback={<Spinner />}><AdminBilling /></Suspense>} />
@@ -579,7 +577,7 @@ export default function App() {
               elle affiche la raison TECHNIQUE, celle qui nomme les variables
               d'environnement et l'existence des autres clients. */}
           <Route path="lignes" element={<Suspense fallback={<Spinner />}><Lignes /></Suspense>} />
-          <Route path="learning-agents" element={<Suspense fallback={<Spinner />}><Agents /></Suspense>} />
+          <Route path="learning-agents" element={<Navigate to="/admin" replace />} />
           <Route path="agency" element={<Suspense fallback={<Spinner />}><Agency /></Suspense>} />
           {/* Old routes → redirect to new locations */}
           <Route path="prospects" element={<Navigate to="/admin/leads" replace />} />
