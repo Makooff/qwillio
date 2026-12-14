@@ -715,27 +715,28 @@ export function upstreamReason(err: unknown): string | null {
   if (status === 0) return 'OpenAI est injoignable depuis le serveur. Réessaie dans un instant.';
   if (status === 401) return 'OpenAI refuse la clé (401). Vérifie OPENAI_API_KEY sur Render.';
   if (code === 'insufficient_quota') return 'Le crédit OpenAI est épuisé. Recharge-le sur platform.openai.com (Billing), puis réessaie.';
-  if (status === 429) return 'OpenAI limite les demandes (429). Réessaie dans une minute.';
+  if (status === 429) return `OpenAI limite les demandes par minute sur ce compte, même après un nouvel essai et le modèle léger. Réessaie dans une minute. Détail : ${detail.slice(0, 160)}`;
   if (code === 'model_not_found' || status === 404) return `Le modèle demandé n’existe pas pour cette clé. Vérifie ADMIN_COPILOT_MODEL (${detail.slice(0, 120)}).`;
   return `OpenAI a refusé la demande (${status}${code ? `, ${code}` : ''}) : ${detail.slice(0, 200)}`;
 }
 
-const openAiComplete: CompleteFn = async (messages, tools) => {
+/** Un essai, sur UN modèle. `retryAfterMs` vient de l'en-tête d'OpenAI quand il le donne. */
+async function callOpenAi(model: string, messages: any[], tools: any[]): Promise<{ message: any } | { error: CopilotUpstreamError; retryAfterMs: number | null }> {
   let res: Response;
   try {
     res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.OPENAI_API_KEY}` },
-      body: JSON.stringify({ model: process.env.ADMIN_COPILOT_MODEL || 'gpt-4o', messages, tools, tool_choice: 'auto', temperature: 0.3, max_tokens: 1200 }),
+      body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', temperature: 0.3, max_tokens: 1200 }),
       signal: AbortSignal.timeout(60_000),
     });
   } catch (err) {
     logger.error('[AdminCopilot] OpenAI call failed:', err);
-    throw new CopilotUpstreamError(0, 'network', (err as Error).message || 'network');
+    return { error: new CopilotUpstreamError(0, 'network', (err as Error).message || 'network'), retryAfterMs: null };
   }
   if (!res.ok) {
     const text = await res.text().catch(() => '');
-    logger.error(`[AdminCopilot] OpenAI ${res.status}: ${text.slice(0, 500)}`);
+    logger.error(`[AdminCopilot] OpenAI ${res.status} (${model}): ${text.slice(0, 500)}`);
     let code = '';
     let detail = text.slice(0, 300);
     try {
@@ -743,11 +744,44 @@ const openAiComplete: CompleteFn = async (messages, tools) => {
       code = body?.error?.code || body?.error?.type || '';
       detail = body?.error?.message || detail;
     } catch { /* corps non JSON : le texte brut suffit */ }
-    throw new CopilotUpstreamError(res.status, String(code), String(detail));
+    const ra = Number(res.headers.get('retry-after'));
+    return { error: new CopilotUpstreamError(res.status, String(code), String(detail)), retryAfterMs: Number.isFinite(ra) && ra > 0 ? ra * 1000 : null };
   }
   const data: any = await res.json();
-  return data?.choices?.[0]?.message ?? null;
-};
+  return { message: data?.choices?.[0]?.message ?? null };
+}
+
+type Attempt = (model: string) => Promise<{ message: any } | { error: CopilotUpstreamError; retryAfterMs: number | null }>;
+
+/**
+ * Un 429 qui n'est PAS un crédit épuisé est une limite par minute : le compte
+ * OpenAI plafonne les jetons par minute, et une demande de l'agent (tous les
+ * outils, l'historique) pèse lourd sur `gpt-4o`. On attend ce qu'OpenAI
+ * demande (borné à 8 s), on réessaie une fois, puis on passe au modèle léger,
+ * dont la limite est bien plus haute. Le crédit épuisé, lui, ne se réessaie pas.
+ */
+export async function completeWithRetry(
+  attempt: Attempt, primary: string, fallback: string, sleep: (ms: number) => Promise<void> = ms => new Promise(r => setTimeout(r, ms)),
+): Promise<any> {
+  const rateLimited = (e: CopilotUpstreamError) => e.status === 429 && e.code !== 'insufficient_quota';
+  let out = await attempt(primary);
+  if ('error' in out && rateLimited(out.error)) {
+    await sleep(Math.min(out.retryAfterMs ?? 3000, 8000));
+    out = await attempt(primary);
+  }
+  if ('error' in out && rateLimited(out.error) && fallback && fallback !== primary) {
+    logger.warn(`[AdminCopilot] ${primary} limité par minute, repli sur ${fallback}`);
+    out = await attempt(fallback);
+  }
+  if ('error' in out) throw out.error;
+  return out.message;
+}
+
+const openAiComplete: CompleteFn = (messages, tools) => completeWithRetry(
+  model => callOpenAi(model, messages as any[], tools as any[]),
+  process.env.ADMIN_COPILOT_MODEL || 'gpt-4o',
+  process.env.ADMIN_COPILOT_FALLBACK_MODEL || 'gpt-4o-mini',
+);
 
 export function cleanHistory(messages: unknown): CopilotMessage[] {
   if (!Array.isArray(messages)) return [];

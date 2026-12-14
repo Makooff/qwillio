@@ -191,3 +191,23 @@ describe('un refus d’OpenAI se dit avec sa cause', () => {
     expect(upstreamReason(new Error('autre'))).toBeNull();
   });
 });
+
+describe('limite par minute d’OpenAI', async () => {
+  const { completeWithRetry, CopilotUpstreamError } = await import('../admin-copilot.service');
+  const limited = () => ({ error: new CopilotUpstreamError(429, 'rate_limit_exceeded', 'TPM'), retryAfterMs: 2000 });
+  const noSleep = vi.fn(async () => {});
+
+  it('attend, réessaie, puis passe au modèle léger', async () => {
+    const calls: string[] = [];
+    const attempt = vi.fn(async (m: string) => { calls.push(m); return m === 'gpt-4o-mini' ? { message: { content: 'ok' } } : limited(); });
+    await expect(completeWithRetry(attempt, 'gpt-4o', 'gpt-4o-mini', noSleep)).resolves.toEqual({ content: 'ok' });
+    expect(calls).toEqual(['gpt-4o', 'gpt-4o', 'gpt-4o-mini']);
+    expect(noSleep).toHaveBeenCalledWith(2000);
+  });
+
+  it('ne réessaie pas un crédit épuisé', async () => {
+    const attempt = vi.fn(async () => ({ error: new CopilotUpstreamError(429, 'insufficient_quota', 'quota'), retryAfterMs: null }));
+    await expect(completeWithRetry(attempt, 'gpt-4o', 'gpt-4o-mini', noSleep)).rejects.toMatchObject({ code: 'insufficient_quota' });
+    expect(attempt).toHaveBeenCalledTimes(1);
+  });
+});

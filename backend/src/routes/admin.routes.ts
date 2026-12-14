@@ -10,6 +10,7 @@ import { env } from '../config/env';
 import { getErrors, markResolved } from '../utils/error-store';
 import { getPlan } from '../config/plans';
 import { adminClientsService } from '../services/admin-clients.service';
+import { listClients, clientOverview, updateClient, addClientNote, extendTrial } from '../services/admin-client-control';
 import { emailService } from '../services/email.service';
 import { smsService } from '../services/sms.service';
 import { smsTemplates } from '../services/sms-templates';
@@ -675,20 +676,82 @@ router.get('/prospects', async (_req: Request, res: Response) => {
   }
 });
 
-router.get('/clients', async (_req: Request, res: Response) => {
+/**
+ * GET /api/admin/today — ce qui demande l'attention aujourd'hui, et les
+ * chiffres du jour. Les MÊMES lectures que l'agent (`today_briefing`,
+ * `dashboard`) : l'accueil et l'agent ne peuvent pas se contredire.
+ */
+router.get('/today', async (_req: Request, res: Response) => {
   try {
-    const clients = await prisma.client.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-      select: {
-        id: true, businessName: true, contactName: true, contactEmail: true, contactPhone: true,
-        planType: true, subscriptionStatus: true, setupFee: true, monthlyFee: true, createdAt: true,
-      }
-    });
-    res.json(clients);
+    const { runOpsTool } = await import('../services/admin-copilot-ops');
+    const ctx = { activity: [], pending: [] };
+    const [briefing, numbers] = await Promise.all([
+      runOpsTool('today_briefing', {}, ctx),
+      runOpsTool('dashboard', {}, ctx),
+    ]);
+    res.json({ briefing, numbers });
+  } catch (err: any) {
+    logger.error('[API] Today error:', err);
+    res.status(500).json({ error: 'Le point du jour est indisponible.' });
+  }
+});
+
+/** GET /api/admin/clients?search=&status= — la liste, avec l'activité des 30 derniers jours. */
+router.get('/clients', async (req: Request, res: Response) => {
+  try {
+    res.json(await listClients({
+      search: typeof req.query.search === 'string' ? req.query.search : undefined,
+      status: typeof req.query.status === 'string' ? req.query.status : undefined,
+    }));
   } catch (err: any) {
     logger.error('[API] Clients list error:', err);
-    res.json([]);
+    res.status(500).json({ error: 'Liste des clients indisponible.' });
+  }
+});
+
+/** GET /api/admin/clients/:id/overview — la fiche complète d'un client. */
+router.get('/clients/:id/overview', async (req: Request, res: Response) => {
+  try {
+    const out = await clientOverview(req.params.id as string);
+    if (!out) return res.status(404).json({ error: 'Client introuvable.' });
+    res.json(out);
+  } catch (err: any) {
+    logger.error('[API] Client overview error:', err);
+    res.status(500).json({ error: 'Fiche indisponible.' });
+  }
+});
+
+/** PATCH /api/admin/clients/:id — les champs sûrs seulement (voir admin-client-control). */
+router.patch('/clients/:id', async (req: Request, res: Response) => {
+  try {
+    const out = await updateClient(req.params.id as string, req.body ?? {});
+    if (!out.ok) return res.status(out.status).json({ error: out.error });
+    res.json(out);
+  } catch (err: any) {
+    logger.error('[API] Client update error:', err);
+    res.status(500).json({ error: 'Modification impossible.' });
+  }
+});
+
+router.post('/clients/:id/notes', async (req: Request, res: Response) => {
+  try {
+    const out = await addClientNote(req.params.id as string, req.body?.note);
+    if (!out.ok) return res.status(out.status).json({ error: out.error });
+    res.json(out);
+  } catch (err: any) {
+    logger.error('[API] Client note error:', err);
+    res.status(500).json({ error: 'Note non enregistrée.' });
+  }
+});
+
+router.post('/clients/:id/extend-trial', async (req: Request, res: Response) => {
+  try {
+    const out = await extendTrial(req.params.id as string, req.body?.days);
+    if (!out.ok) return res.status(out.status).json({ error: out.error });
+    res.json(out);
+  } catch (err: any) {
+    logger.error('[API] Extend trial error:', err);
+    res.status(500).json({ error: 'Prolongation impossible.' });
   }
 });
 
