@@ -138,7 +138,8 @@ export async function findDuplicate(input: { businessName?: string; email?: stri
   ) ?? null;
 }
 
-async function createProspect(a: any, ctx: IntakeContext) {
+/** Crée la fiche, ou complète celle qui existe déjà. Partagé par l'agent et le formulaire « Ajouter ». */
+export async function createProspect(a: any, ctx: IntakeContext) {
   const businessName = str(a.businessName, 300);
   if (!businessName) return { ok: false, error: 'Il me faut au moins un nom (commerce ou personne).' };
   const email = str(a.email, 255).toLowerCase() || null;

@@ -128,6 +128,31 @@ router.get('/call-list/stats', async (req: AuthRequest, res: Response) => {
 // ─── Prospects ────────────────────────────────────────────
 
 router.get('/', (req, res) => prospectsController.list(req, res));
+
+/**
+ * Ajout à la main (formulaire « Ajouter » de Prospection). Même chemin que
+ * l'agent : un doublon (mail, numéro, site ou nom connu) complète la fiche
+ * existante au lieu d'en créer une seconde. `research` lance les recherches
+ * (site, fiche Google) après la réponse, pour ne pas faire attendre l'écran.
+ */
+router.post('/', async (req: AuthRequest, res: Response) => {
+  const { createProspect, researchProspect } = await import('../services/admin-copilot-intake');
+  try {
+    const { research, ...fields } = (req.body ?? {}) as Record<string, unknown>;
+    const out: any = await createProspect({ source: 'ajout manuel', ...fields }, { activity: [] });
+    if (!out.ok) return res.status(400).json({ error: out.error });
+    if (research === true) {
+      setImmediate(() => {
+        researchProspect(out.prospectId, { activity: [] })
+          .catch(err => logger.warn(`[Prospects] recherches en échec pour ${out.prospectId}: ${(err as Error).message}`));
+      });
+    }
+    return res.status(out.dejaExistant ? 200 : 201).json(out);
+  } catch (err) {
+    logger.error('[Prospects] ajout manuel en échec:', err);
+    return res.status(500).json({ error: 'Ajout impossible pour le moment.' });
+  }
+});
 router.get('/stats', (req, res) => prospectsController.getStats(req, res));
 router.get('/:id', (req, res) => prospectsController.getById(req, res));
 router.put('/:id', (req, res) => prospectsController.update(req, res));

@@ -53,6 +53,13 @@ describe('Agent admin', () => {
     expect(await screen.findByText(/ne répond pas/)).toBeInTheDocument();
   });
 
+  it('affiche la cause donnée par le serveur (ex. crédit OpenAI épuisé)', async () => {
+    apiMock.post.mockRejectedValue({ response: { status: 502, data: { error: 'copilot_unavailable', reason: 'Le crédit OpenAI est épuisé.' } } });
+    render(<CopilotPanel open onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mon MRR et les impayés' }));
+    expect(await screen.findByText('Le crédit OpenAI est épuisé.')).toBeInTheDocument();
+  });
+
   it('un geste qui engage attend le clic Confirmer, et c’est ce clic qui l’exécute', async () => {
     apiMock.post.mockImplementation((url: string) => url === '/admin/copilot'
       ? Promise.resolve({ data: {
@@ -82,5 +89,16 @@ describe('Agent admin', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Annuler' }));
     expect(screen.getByText('Annulé.')).toBeInTheDocument();
     expect(apiMock.post).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('RichText', () => {
+  it('rend les puces et le gras en nœuds, sans interpréter de HTML', async () => {
+    const { RichText } = await import('./CopilotPanel');
+    const { container } = render(<RichText color="#fff" text={'Priorités :\n- **Dupont** à rappeler\n- <img src=x onerror=alert(1)>'} />);
+    expect(container.querySelectorAll('li')).toHaveLength(2);
+    expect(container.querySelector('strong')?.textContent).toBe('Dupont');
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.textContent).toContain('<img src=x onerror=alert(1)>');
   });
 });

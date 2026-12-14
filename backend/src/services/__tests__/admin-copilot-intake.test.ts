@@ -180,3 +180,14 @@ describe('le modèle voit tous les outils qu’on sait exécuter', () => {
     }
   });
 });
+
+describe('un refus d’OpenAI se dit avec sa cause', () => {
+  it('traduit les refus courants en geste à faire', async () => {
+    const { CopilotUpstreamError, upstreamReason } = await import('../admin-copilot.service');
+    expect(upstreamReason(new CopilotUpstreamError(429, 'insufficient_quota', 'You exceeded your current quota'))).toMatch(/crédit OpenAI est épuisé/);
+    expect(upstreamReason(new CopilotUpstreamError(401, 'invalid_api_key', 'bad key'))).toMatch(/OPENAI_API_KEY/);
+    expect(upstreamReason(new CopilotUpstreamError(404, 'model_not_found', 'no gpt-x'))).toMatch(/ADMIN_COPILOT_MODEL/);
+    expect(upstreamReason(new CopilotUpstreamError(400, 'invalid_request_error', 'Invalid schema for function x'))).toMatch(/Invalid schema/);
+    expect(upstreamReason(new Error('autre'))).toBeNull();
+  });
+});

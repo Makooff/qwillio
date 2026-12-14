@@ -107,22 +107,12 @@ export default function Layout() {
       pageTitles={PAGE_TITLES}
       pageTitleFallback="Admin"
       mobileNav={MOBILE_NAV}
+      navAction={{ icon: Sparkles, label: 'Agent', open: agentOpen, onOpen: () => setAgentOpen(true), hint: '⌘J' }}
       showHelp={false}
       userFallbackName="Admin"
       userFallbackInitials="AD"
       topBarExtras={
         <>
-        <button
-          type="button"
-          onClick={() => setAgentOpen(true)}
-          className="h-10 md:h-8 px-3 inline-flex items-center gap-1.5 rounded-xl text-[13px] font-medium transition-[transform,background-color] hover:bg-white/[0.1] active:scale-[0.97]"
-          style={{ background: 'rgba(255,255,255,0.06)', color: t.text }}
-          title="Agent (⌘J)"
-          aria-label="Ouvrir l’agent"
-        >
-          <Sparkles className="w-4 h-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Agent</span>
-        </button>
         <a
           href="/"
           target="_blank"

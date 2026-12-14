@@ -231,3 +231,36 @@ describe('la barre du bas — icônes seules, centrées', () => {
     }
   });
 });
+
+describe('le geste de navigation (l’agent)', () => {
+  it('est un onglet de la barre du bas ET une ligne de la barre latérale, qui ouvrent la fenêtre', () => {
+    const onOpen = vi.fn();
+    const { getByTestId, container } = render(
+      <MemoryRouter>
+        <DashboardShell
+          primaryNav={[{ path: '/admin', icon: LayoutDashboard, label: 'Dashboard', exact: true }]}
+          pageTitles={{ '/': 'Admin' }}
+          mobileNav={[{ path: '/admin', icon: LayoutDashboard, label: 'Home', exact: true }]}
+          navAction={{ icon: LayoutDashboard, label: 'Agent', open: false, onOpen, hint: '⌘J' }}
+          scope="test"
+          userFallbackName="Admin"
+          userFallbackInitials="AD"
+        />
+      </MemoryRouter>,
+    );
+    const tab = getByTestId('mobile-tab-bar').querySelector<HTMLButtonElement>('button[aria-label="Agent"]');
+    expect(tab).not.toBeNull();
+    expect(tab).toHaveAttribute('aria-haspopup', 'dialog');
+    fireEvent.click(tab!);
+
+    const side = [...container.querySelectorAll('aside button')].find(b => b.textContent?.includes('Agent'));
+    expect(side).toBeTruthy();
+    fireEvent.click(side!);
+    expect(onOpen).toHaveBeenCalledTimes(2);
+  });
+
+  it('n’apparaît pas sur un portail qui n’en déclare pas', () => {
+    const { getByTestId } = mount();
+    expect(getByTestId('mobile-tab-bar').querySelector('button[aria-haspopup="dialog"]')).toBeNull();
+  });
+});

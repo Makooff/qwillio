@@ -76,6 +76,21 @@ export interface DashboardShellProps {
   moreNav?: MoreNav;
   /** Sur poste, un bouton replie la barre latérale en colonne d'icônes. */
   collapsible?: boolean;
+  /**
+   * Un geste qui n'est pas une page (l'agent admin): un onglet de la barre du
+   * bas sur téléphone, et la première ligne de la barre latérale sur poste.
+   * Il ouvre une fenêtre au lieu de naviguer.
+   */
+  navAction?: NavAction;
+}
+
+export interface NavAction {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  open: boolean;
+  onOpen: () => void;
+  /** Le raccourci affiché sur poste, ex. « ⌘J ». */
+  hint?: string;
 }
 
 export interface MoreNav {
@@ -118,7 +133,7 @@ export default function DashboardShell(props: DashboardShellProps) {
     pageTitles, pageTitleFallback = 'Qwillio',
     mobileNav, brandSuffix, scope,
     userFallbackName, userFallbackInitials,
-    topBarExtras, overlay, showHelp = true, moreNav, collapsible = false,
+    topBarExtras, overlay, showHelp = true, moreNav, collapsible = false, navAction,
   } = props;
   const L: ShellLabels = { ...DEFAULT_SHELL_LABELS, ...props.shellLabels };
 
@@ -335,6 +350,22 @@ export default function DashboardShell(props: DashboardShellProps) {
       <nav className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide min-h-0 pb-2">
         {/* Plus de surtitre « MENU » au-dessus d'un groupe unique: il nommait
             ce que la colonne est déjà, en capitales espacées. */}
+        {navAction && (
+          <button
+            type="button"
+            onClick={() => { setMobileOpen(false); navAction.onOpen(); }}
+            aria-haspopup="dialog"
+            aria-expanded={navAction.open}
+            title={collapsed ? navAction.label : undefined}
+            className={`w-full mb-2 flex items-center gap-3 px-3 py-2 rounded-[10px] text-[13px] font-medium transition-[transform,background-color] hover:bg-white/[0.08] active:scale-[0.97]
+              ${collapsed ? 'justify-center' : ''}`}
+            style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${t.border}`, color: t.text }}
+          >
+            <navAction.icon className="w-[18px] h-[18px] flex-shrink-0" />
+            {!collapsed && <span className="flex-1 text-left">{navAction.label}</span>}
+            {!collapsed && navAction.hint && <kbd className="text-[11px] font-sans" style={{ color: t.textTer }}>{navAction.hint}</kbd>}
+          </button>
+        )}
         <div className="space-y-0.5">
           {primaryNav.map(item => <SidebarLink key={item.path} item={item} />)}
         </div>
@@ -666,6 +697,7 @@ export default function DashboardShell(props: DashboardShellProps) {
         scope={scope}
         onTap={scrollToTop}
         more={moreNav ? { label: moreNav.label, open: moreOpen, onOpen: () => setMoreOpen(true) } : undefined}
+        action={navAction}
       />
 
       {moreNav && (
@@ -686,10 +718,11 @@ export default function DashboardShell(props: DashboardShellProps) {
 }
 
 function MobileBottomNav({
-  items, pathname, scope, onTap, more,
+  items, pathname, scope, onTap, more, action,
 }: {
   items: NavItem[]; pathname: string; scope: string; onTap?: () => void;
   more?: { label: string; open: boolean; onOpen: () => void };
+  action?: NavAction;
 }) {
   /* Le fragment ne fait pas partie du chemin.
      Une entrée peut viser un panneau (`/dashboard/receptionist#identite`), et
@@ -705,7 +738,7 @@ function MobileBottomNav({
   });
   /* « Plus » est actif quand aucun onglet ne l'est (on est sur une page de la
      feuille) ou quand la feuille est ouverte. */
-  const slots = items.length + (more ? 1 : 0);
+  const slots = items.length + (more ? 1 : 0) + (action ? 1 : 0);
   const bubbleIdx = more && (more.open || activeIdx < 0) ? items.length : activeIdx;
   const itemPct = 100 / slots;
   const showBubble = bubbleIdx >= 0;
@@ -811,6 +844,26 @@ function MobileBottomNav({
             style={{ color: bubbleIdx === items.length ? '#fff' : 'rgba(255,255,255,0.40)' }}
           >
             <MoreHorizontal className="relative z-10 w-[22px] h-[22px]" />
+          </button>
+        )}
+        {/* Le geste (l'agent) en DERNIER: il ouvre une fenêtre, il ne
+            déplace pas la bulle, qui reste sur la page où l'on est. Une
+            pastille pleine le distingue des onglets qui naviguent. */}
+        {action && (
+          <button
+            type="button"
+            onClick={action.onOpen}
+            aria-label={action.label}
+            aria-haspopup="dialog"
+            aria-expanded={action.open}
+            className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
+          >
+            <span
+              className="relative z-10 w-10 h-10 grid place-items-center rounded-full"
+              style={{ background: '#fff', color: '#0a0a0a' }}
+            >
+              <action.icon className="w-[20px] h-[20px]" />
+            </span>
           </button>
         )}
       </div>

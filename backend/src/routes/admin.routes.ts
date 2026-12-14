@@ -78,7 +78,8 @@ router.post('/copilot', async (req: Request, res: Response) => {
     res.json(await copilotChat(history, sender, undefined, { email: operatorUser?.email ?? null, userId: operatorId ?? null }));
   } catch (err) {
     logger.error('[AdminCopilot] chat failed:', err);
-    res.status(502).json({ error: 'copilot_unavailable' });
+    const { upstreamReason } = await import('../services/admin-copilot.service');
+    res.status(502).json({ error: 'copilot_unavailable', reason: upstreamReason(err) });
   }
 });
 

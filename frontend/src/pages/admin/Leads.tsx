@@ -15,6 +15,7 @@ import Pagination from '../../components/ui/Pagination';
 import SlideSheet from '../../components/ui/SlideSheet';
 import Modal from '../../components/ui/Modal';
 import OutreachSheet, { type OutreachChannel } from '../../components/admin/OutreachSheet';
+import AddProspectSheet from '../../components/admin/AddProspectSheet';
 import { SCRAPE_CITY_GROUPS, MAX_SCRAPE_CITIES } from './scrape-cities';
 
 /**
@@ -208,6 +209,7 @@ export default function AdminLeads() {
 
   // Scraping
   const [scrapeOpen, setScrapeOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const [scrapeSector, setScrapeSector] = useState('financial');
   const [scrapeCountry, setScrapeCountry] = useState<'BE' | 'FR'>('BE');
   const [scrapeCities, setScrapeCities] = useState<string[]>([]);
@@ -518,6 +520,9 @@ export default function AdminLeads() {
                 ne garde que son icône pour laisser le titre respirer. */}
             <GhostBtn size="sm" onClick={() => navigate('/admin/call-list')}>
               <ListChecks size={12} /> <span className="sr-only sm:not-sr-only">À appeler</span>
+            </GhostBtn>
+            <GhostBtn size="sm" onClick={() => setAddOpen(true)}>
+              <Plus size={12} /> <span className="sr-only sm:not-sr-only">Ajouter</span>
             </GhostBtn>
             <GhostBtn size="sm" onClick={() => setOutreach({ lead: null, channel: 'email' })}>
               <Send size={12} /> <span className="sr-only sm:not-sr-only">Envoi libre</span>
@@ -894,6 +899,22 @@ export default function AdminLeads() {
           </div>
         )}
       </SlideSheet>
+
+      {/* ── Ajout manuel ── */}
+      <AddProspectSheet
+        open={addOpen}
+        onClose={() => setAddOpen(false)}
+        onAdded={(r, researching) => {
+          toast(
+            r.dejaExistant
+              ? `${r.commerce} existait déjà : fiche complétée.`
+              : `${r.commerce} ajouté${researching ? ', recherches en cours' : ''}.`,
+            'success',
+          );
+          setSearch(r.commerce);
+          void load();
+        }}
+      />
 
       {/* ── Mail et SMS ── */}
       <OutreachSheet
