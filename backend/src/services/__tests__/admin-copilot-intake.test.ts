@@ -185,6 +185,10 @@ describe('un refus d’OpenAI se dit avec sa cause', () => {
   it('traduit les refus courants en geste à faire', async () => {
     const { CopilotUpstreamError, upstreamReason } = await import('../admin-copilot.service');
     expect(upstreamReason(new CopilotUpstreamError(429, 'insufficient_quota', 'You exceeded your current quota'))).toMatch(/crédit OpenAI est épuisé/);
+    // Relevé réel : crédit à zéro rendu sous un autre code, annoncé à tort comme une limite par minute.
+    const noCredit = new CopilotUpstreamError(429, 'rate_limit_exceeded', 'You have no credits remaining. Add credits to continue using the API at https://platform.openai.com/settings/organization/billing');
+    expect(upstreamReason(noCredit)).toMatch(/crédit OpenAI est épuisé/);
+    expect(upstreamReason(noCredit)).not.toMatch(/par minute/);
     expect(upstreamReason(new CopilotUpstreamError(401, 'invalid_api_key', 'bad key'))).toMatch(/OPENAI_API_KEY/);
     expect(upstreamReason(new CopilotUpstreamError(404, 'model_not_found', 'no gpt-x'))).toMatch(/ADMIN_COPILOT_MODEL/);
     expect(upstreamReason(new CopilotUpstreamError(400, 'invalid_request_error', 'Invalid schema for function x'))).toMatch(/Invalid schema/);
@@ -208,6 +212,9 @@ describe('limite par minute d’OpenAI', async () => {
   it('ne réessaie pas un crédit épuisé', async () => {
     const attempt = vi.fn(async () => ({ error: new CopilotUpstreamError(429, 'insufficient_quota', 'quota'), retryAfterMs: null }));
     await expect(completeWithRetry(attempt, 'gpt-4o', 'gpt-4o-mini', noSleep)).rejects.toMatchObject({ code: 'insufficient_quota' });
+    const noCredit = vi.fn(async () => ({ error: new CopilotUpstreamError(429, 'rate_limit_exceeded', 'You have no credits remaining.'), retryAfterMs: null }));
+    await expect(completeWithRetry(noCredit, 'gpt-4o', 'gpt-4o-mini', noSleep)).rejects.toBeInstanceOf(CopilotUpstreamError);
+    expect(noCredit).toHaveBeenCalledTimes(1);
     expect(attempt).toHaveBeenCalledTimes(1);
   });
 });
