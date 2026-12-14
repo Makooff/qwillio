@@ -708,13 +708,26 @@ export class CopilotUpstreamError extends Error {
   }
 }
 
+/**
+ * Crédit épuisé, et non limite par minute. Les deux arrivent en 429, et le
+ * code ne suffit pas : OpenAI a déjà rendu « You have no credits remaining »
+ * sous un autre code qu'`insufficient_quota`, et l'agent annonçait alors une
+ * limite par minute en conseillant de réessayer, ce qui ne pouvait rien
+ * changer. Le message d'OpenAI tranche aussi.
+ */
+const CREDIT_CODES = new Set(['insufficient_quota', 'billing_hard_limit_reached', 'billing_not_active']);
+export function outOfCredit(e: CopilotUpstreamError): boolean {
+  if (CREDIT_CODES.has(e.code)) return true;
+  return e.status === 429 && /no credits|credit balance|quota|billing/i.test(e.detail);
+}
+
 /** La cause en une phrase, et le geste qui répare. Route admin seulement. */
 export function upstreamReason(err: unknown): string | null {
   if (!(err instanceof CopilotUpstreamError)) return null;
   const { status, code, detail } = err;
   if (status === 0) return 'OpenAI est injoignable depuis le serveur. Réessaie dans un instant.';
   if (status === 401) return 'OpenAI refuse la clé (401). Vérifie OPENAI_API_KEY sur Render.';
-  if (code === 'insufficient_quota') return 'Le crédit OpenAI est épuisé. Recharge-le sur platform.openai.com (Billing), puis réessaie.';
+  if (outOfCredit(err)) return 'Le crédit OpenAI est épuisé : réessayer ne changera rien. Recharge-le sur platform.openai.com (Settings, Billing), puis réessaie.';
   if (status === 429) return `OpenAI limite les demandes par minute sur ce compte, même après un nouvel essai et le modèle léger. Réessaie dans une minute. Détail : ${detail.slice(0, 160)}`;
   if (code === 'model_not_found' || status === 404) return `Le modèle demandé n’existe pas pour cette clé. Vérifie ADMIN_COPILOT_MODEL (${detail.slice(0, 120)}).`;
   return `OpenAI a refusé la demande (${status}${code ? `, ${code}` : ''}) : ${detail.slice(0, 200)}`;
@@ -763,7 +776,7 @@ type Attempt = (model: string) => Promise<{ message: any } | { error: CopilotUps
 export async function completeWithRetry(
   attempt: Attempt, primary: string, fallback: string, sleep: (ms: number) => Promise<void> = ms => new Promise(r => setTimeout(r, ms)),
 ): Promise<any> {
-  const rateLimited = (e: CopilotUpstreamError) => e.status === 429 && e.code !== 'insufficient_quota';
+  const rateLimited = (e: CopilotUpstreamError) => e.status === 429 && !outOfCredit(e);
   let out = await attempt(primary);
   if ('error' in out && rateLimited(out.error)) {
     await sleep(Math.min(out.retryAfterMs ?? 3000, 8000));
