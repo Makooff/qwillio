@@ -56,6 +56,8 @@ export class ProspectsController {
           city: parsed.city ? { name: parsed.city.name, country: parsed.city.country } : null,
           niche: parsed.niche ? { key: parsed.niche.key, label: parsed.niche.label } : null,
           phone: Boolean(parsed.phoneDigits),
+          // Des mots qui ne sont ni commune ni métier : un nom, que l'écran cherche aussi sur Google.
+          rest: parsed.terms.length > 0,
         } : null,
         pagination: {
           total,

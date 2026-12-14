@@ -100,6 +100,7 @@ interface Interpreted {
   city: { name: string; country: 'BE' | 'FR' } | null;
   niche: { key: string; label: string } | null;
   phone: boolean;
+  rest?: boolean;
 }
 
 type PillColor = 'neutral' | 'ok' | 'warn' | 'bad' | 'info' | 'accent';
@@ -501,13 +502,35 @@ export default function AdminLeads() {
   };
 
   const lookupGoogle = async (q: string) => {
-    setGLookup({ q, loading: true, error: '', items: [] });
+    setGLookup(cur => ({ q, loading: true, error: '', items: cur?.q === q ? cur.items : [] }));
     try {
       const { data } = await api.get('/prospects/google-lookup', { params: { q } });
-      setGLookup({ q, loading: false, error: '', items: data?.candidats ?? [] });
+      const items: PlaceCandidate[] = data?.candidats ?? [];
+      gCache.current.set(q.toLowerCase(), items);
+      setGLookup(cur => (cur && cur.q !== q ? cur : { q, loading: false, error: '', items }));
     } catch (err: any) {
-      setGLookup({ q, loading: false, error: err?.response?.data?.error || 'Google ne répond pas pour le moment.', items: [] });
+      setGLookup(cur => (cur && cur.q !== q ? cur : { q, loading: false, error: err?.response?.data?.error || 'Google ne répond pas pour le moment.', items: [] }));
     }
+  };
+
+  /* La case cherche AUSSI sur Google, sans bouton : taper un nom suffit pour
+     le trouver et l'ajouter. Pas pour un numéro ni pour une simple commune ou
+     un métier, que la base couvre et que la recherche en lot sert mieux. */
+  const gCache = useRef(new Map<string, PlaceCandidate[]>());
+  useEffect(() => {
+    const q = debounced;
+    const onlyFilters = interpreted && (interpreted.phone || (!interpreted.rest && (interpreted.city || interpreted.niche)));
+    if (q.length < 3 || onlyFilters) { setGLookup(null); return; }
+    const cached = gCache.current.get(q.toLowerCase());
+    if (cached) { setGLookup({ q, loading: false, error: '', items: cached }); return; }
+    const id = setTimeout(() => { void lookupGoogle(q); }, 450);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced, interpreted]);
+
+  const knownPlace = (c: PlaceCandidate) => {
+    const n = c.nom.trim().toLowerCase();
+    return leads.some(l => l.businessName?.trim().toLowerCase() === n);
   };
 
   const addFromGoogle = async (c: PlaceCandidate) => {
@@ -623,31 +646,13 @@ export default function AdminLeads() {
         )}
       </div>
 
-      {/* Ce que la case a compris, et la recherche Google Maps qui va avec. */}
+      {/* Ce que la case a compris. */}
       {debounced && interpreted && (interpreted.city || interpreted.niche || interpreted.phone) && (
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 -mt-2">
-          <div className="flex flex-wrap items-center gap-1.5 text-[12px]" style={{ color: pro.textSec }}>
-            <span style={{ color: pro.textTer }}>Compris :</span>
-            {interpreted.phone && <Pill color="neutral">Numéro</Pill>}
-            {interpreted.niche && <Pill color="neutral">{interpreted.niche.label}</Pill>}
-            {interpreted.city && <Pill color="neutral">{interpreted.city.name}</Pill>}
-          </div>
-          {(interpreted.city || interpreted.niche) && (
-            <button
-              type="button"
-              onClick={() => (interpreted.city && interpreted.niche
-                ? void startScrape(interpreted.niche.key, [interpreted.city.name])
-                : openScrape())}
-              disabled={scraping}
-              className="sm:ml-auto inline-flex items-center justify-center gap-1.5 h-10 sm:h-9 px-3.5 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-50"
-              style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text }}
-            >
-              {scraping ? <Loader2 size={13} className="animate-spin" /> : <Zap size={13} />}
-              {interpreted.city && interpreted.niche
-                ? `Chercher sur Google Maps : ${interpreted.niche.label}, ${interpreted.city.name}`
-                : interpreted.city ? `Chercher sur Google Maps à ${interpreted.city.name}…` : `Chercher sur Google Maps : ${interpreted.niche!.label}…`}
-            </button>
-          )}
+        <div className="flex flex-wrap items-center gap-1.5 -mt-2 text-[12px]" style={{ color: pro.textSec }}>
+          <span style={{ color: pro.textTer }}>Compris :</span>
+          {interpreted.phone && <Pill color="neutral">Numéro</Pill>}
+          {interpreted.niche && <Pill color="neutral">{interpreted.niche.label}</Pill>}
+          {interpreted.city && <Pill color="neutral">{interpreted.city.name}</Pill>}
         </div>
       )}
 
@@ -668,9 +673,6 @@ export default function AdminLeads() {
           <SlidersHorizontal size={13} />
           Filtres{activeFilterCount ? ` (${activeFilterCount})` : ''}
         </button>
-        <PrimaryBtn onClick={openScrape}>
-          <Zap size={13} /> <span className="sm:hidden">Nouveaux</span><span className="hidden sm:inline">Chercher de nouveaux business</span>
-        </PrimaryBtn>
       </div>
 
       {showFilters && (
@@ -697,6 +699,12 @@ export default function AdminLeads() {
               ))}
               <Chip active={favOnly} onClick={() => setFavOnly(v => !v)}>★ Favoris</Chip>
               <Chip active={phoneOnly} onClick={() => setPhoneOnly(v => !v)}>Avec numéro</Chip>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-3" style={{ borderTop: `1px solid ${pro.border}` }}>
+              <span className="text-[12px] mr-1" style={{ color: pro.textTer }}>Recherche en lot</span>
+              <GhostBtn size="sm" onClick={openScrape} disabled={scraping}>
+                {scraping ? <Loader2 size={12} className="animate-spin" /> : <Zap size={12} />} Google Maps par métier et commune
+              </GhostBtn>
             </div>
             <div className="flex flex-wrap items-center gap-2 pt-3" style={{ borderTop: `1px solid ${pro.border}` }}>
               <span className="text-[12px] mr-1" style={{ color: pro.textTer }}>Recherches gardées</span>
@@ -743,48 +751,10 @@ export default function AdminLeads() {
         {loading ? (
           <div className="py-20 text-center"><Loader2 size={20} className=" mx-auto" style={{ color: pro.textTer }} /></div>
         ) : leads.length === 0 ? (
-          <div className="py-16 px-4 text-center">
+          <div className="py-12 px-4 text-center">
             <p className="text-[14px]" style={{ color: pro.textSec }}>
               {debounced ? `Aucune fiche « ${debounced} » dans vos prospects.` : 'Aucun business ne correspond.'}
             </p>
-            {debounced.length >= 2 && (
-              <div className="mt-4 flex justify-center">
-                <PrimaryBtn onClick={() => void lookupGoogle(debounced)} disabled={gLookup?.loading}>
-                  {gLookup?.loading ? <Loader2 size={13} className="animate-spin" /> : <Search size={13} />}
-                  Chercher « {debounced} » sur Google
-                </PrimaryBtn>
-              </div>
-            )}
-            {gLookup && !gLookup.loading && gLookup.q === debounced && (
-              <div className="mt-5 max-w-xl mx-auto text-left">
-                {gLookup.error ? (
-                  <p className="text-[13px] text-center" style={{ color: pro.bad }}>{gLookup.error}</p>
-                ) : gLookup.items.length === 0 ? (
-                  <p className="text-[13px] text-center" style={{ color: pro.textSec }}>Google ne trouve rien sous ce nom. Ajoutez la ville pour préciser.</p>
-                ) : (
-                  <ul className="rounded-xl overflow-hidden" style={{ border: `1px solid ${pro.border}` }}>
-                    {gLookup.items.map(c => (
-                      <li key={c.placeId} className="flex items-center gap-3 px-3.5 py-3 border-b last:border-0" style={{ borderColor: pro.border }}>
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[13.5px] font-medium truncate" style={{ color: pro.text }}>
-                            {c.nom}{c.ferme && <span style={{ color: pro.bad }}> · fermé définitivement</span>}
-                          </p>
-                          <p className="text-[12px] truncate" style={{ color: pro.textTer }}>
-                            {[c.adresse, c.note != null ? `${c.note.toLocaleString('fr-BE')} ★ (${c.avis ?? 0})` : null].filter(Boolean).join(' · ')}
-                          </p>
-                        </div>
-                        <GhostBtn onClick={() => void addFromGoogle(c)} disabled={gAdding !== null}>
-                          {gAdding === c.placeId ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />} Ajouter
-                        </GhostBtn>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-            <button onClick={openScrape} className="mt-5 text-[13px]" style={{ color: pro.accentHi }}>
-              Chercher par métier et commune
-            </button>
           </div>
         ) : (
           <ul>
@@ -894,6 +864,46 @@ export default function AdminLeads() {
           </ul>
         )}
       </Card>
+
+      {/* Sur Google : ce que la case trouve hors de la base, ajoutable d'un geste. */}
+      {gLookup && gLookup.q === debounced && (
+        <Card>
+          <div className="flex items-center gap-2 px-4 pt-3.5 pb-2">
+            <span className="text-[12.5px] font-medium" style={{ color: pro.text }}>Sur Google</span>
+            {gLookup.loading && <Loader2 size={13} className="animate-spin" style={{ color: pro.textTer }} />}
+          </div>
+          {gLookup.error ? (
+            <p className="px-4 pb-4 text-[13px]" style={{ color: pro.bad }}>{gLookup.error}</p>
+          ) : !gLookup.loading && gLookup.items.length === 0 ? (
+            <p className="px-4 pb-4 text-[13px]" style={{ color: pro.textSec }}>Rien sous ce nom. Ajoutez la ville pour préciser.</p>
+          ) : (
+            <ul>
+              {gLookup.items.map(c => {
+                const known = knownPlace(c);
+                return (
+                  <li key={c.placeId} className="flex items-center gap-3 px-4 py-3 border-t" style={{ borderColor: pro.border }}>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[13.5px] font-medium truncate" style={{ color: pro.text }}>
+                        {c.nom}{c.ferme && <span style={{ color: pro.bad }}> · fermé définitivement</span>}
+                      </p>
+                      <p className="text-[12px] truncate" style={{ color: pro.textTer }}>
+                        {[c.adresse, c.note != null ? `${c.note.toLocaleString('fr-BE')} ★ (${c.avis ?? 0})` : null].filter(Boolean).join(' · ')}
+                      </p>
+                    </div>
+                    {known ? (
+                      <span className="text-[12px] shrink-0" style={{ color: pro.textTer }}>Déjà dans vos prospects</span>
+                    ) : (
+                      <GhostBtn onClick={() => void addFromGoogle(c)} disabled={gAdding !== null}>
+                        {gAdding === c.placeId ? <Loader2 size={13} className="animate-spin" /> : <Plus size={13} />} Ajouter
+                      </GhostBtn>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Card>
+      )}
 
       {total > LIMIT && (
         <Pagination page={page} total={total} limit={LIMIT} onChange={setPage} />
@@ -1052,7 +1062,7 @@ export default function AdminLeads() {
       <Modal
         open={scrapeOpen}
         onClose={() => setScrapeOpen(false)}
-        title="Chercher de nouveaux business"
+        title="Recherche en lot sur Google Maps"
         subtitle="Interroge Google Maps. Facturé à la requête, contrairement à la recherche ci-dessus."
         footer={
           <div className="flex items-center justify-end gap-2">
