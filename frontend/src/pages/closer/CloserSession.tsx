@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   Phone, SkipForward, Check, X, Clock, PartyPopper, Send,
   ChevronRight, Building2, Mail, MessageSquare, List,
-  ArrowLeft, ArrowRight, MapPin, Bot, PhoneOff, User,
+  ArrowLeft, ArrowRight, MapPin, PhoneOff, User,
   LucideIcon,
 } from '../../components/icons';
 import api from '../../services/api';
@@ -474,8 +474,6 @@ function InfoStep({ p, onStart: _, onError }: { p: Prospect; onStart: () => void
                    value={[p.city, p.state].filter(Boolean).join(', ') || '—'} />
           <InfoRow icon={Building2} label="Secteur"
                    value={p.niche || p.sector || '—'} />
-          <InfoRow icon={Bot} label="Bot"
-                   value={`${p.callAttempts ?? 0} tentative${(p.callAttempts ?? 0) > 1 ? 's' : ''}${p.lastCallDate ? ` · ${fmtDate(p.lastCallDate)}` : ''}`} />
         </div>
 
         {(p.address || p.postalCode) && (
@@ -491,7 +489,7 @@ function InfoStep({ p, onStart: _, onError }: { p: Prospect; onStart: () => void
           <details className="rounded-xl" style={{ border: `1px solid ${pro.border}` }}>
             <summary className="px-3 py-2.5 text-[12px] font-medium cursor-pointer"
                      style={{ color: pro.textSec }}>
-              Voir transcript du dernier appel bot
+              Voir la transcription de l’ancien appel IA
             </summary>
             <pre className="text-[11.5px] whitespace-pre-wrap font-mono leading-relaxed p-3 max-h-[260px] overflow-auto"
                  style={{ background: pro.bg, color: pro.textSec, borderTop: `1px solid ${pro.border}` }}>

@@ -18,7 +18,7 @@ import LoadingDots from '../ui/LoadingDots';
  * note, change un statut. Les refus d'envoi (désinscription, adresse en échec,
  * accord du destinataire) sont tenus par le serveur, pas par cet écran. Un
  * brouillon, quand il en prépare un, s'ouvre dans la fiche d'envoi habituelle.
- * Les gestes qui engagent (bot, conversion, ligne, recherche payante) arrivent
+ * Les gestes qui engagent (conversion, ligne, recherche payante) arrivent
  * en carte « Confirmer » : c'est ce clic, pas le modèle, qui les exécute.
  */
 
@@ -413,7 +413,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
                 Qu’est-ce qu’on fait ?
               </p>
               <p className="mt-1.5 text-[13.5px] leading-relaxed" style={{ color: pro.textSec }}>
-                Écris comme à un collègue. Je lis, je fais le point, j’envoie, je note. Pour allumer un bot,
+                Écris comme à un collègue. Je lis, je fais le point, j’envoie, je note. Pour changer une ligne,
                 créer un client ou lancer une recherche payante, je te montre un bouton Confirmer.
               </p>
             </div>

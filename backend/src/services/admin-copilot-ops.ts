@@ -9,10 +9,10 @@ import { socialPostsService, pickPost, brusselsToday } from './social-posts.serv
 /**
  * Ce que l'agent sait faire EN PLUS de la prospection : tout ce que le tableau
  * de bord admin montre (chiffres, clients, appels, facturation, lignes,
- * erreurs, bot) et ce qu'il fait (bot, lignes, conversion, recherche de
+ * erreurs) et ce qu'il fait (lignes, conversion, recherche de
  * prospects), plus un « quoi faire aujourd'hui » qu'aucun écran ne donne.
  *
- * Les gestes qui engagent (allumer le bot qui appelle des inconnus, payer une
+ * Les gestes qui engagent (payer une
  * recherche Apify, créer un client, déclarer une ligne active) ne partent pas
  * sur la parole du modèle. L'outil rend une ACTION EN ATTENTE signée, l'écran
  * affiche un bouton « Confirmer », et c'est le clic du fondateur qui l'exécute
@@ -37,7 +37,7 @@ const fn = (name: string, description: string, properties: Record<string, any> =
 });
 
 /** Les gestes qui attendent le clic du fondateur. */
-export const CONFIRMED_TOOLS = new Set(['bot_control', 'convert_prospect', 'set_line_state', 'scrape_prospects']);
+export const CONFIRMED_TOOLS = new Set(['convert_prospect', 'set_line_state', 'scrape_prospects']);
 
 const CLIENT_STATUSES = ['active', 'trialing', 'past_due', 'canceled', 'incomplete', 'unpaid', 'paused'];
 const LINE_STATES = ['none', 'shared', 'provisioning', 'pending_regulatory', 'active', 'failed'];
@@ -46,7 +46,7 @@ export const OPS_TOOLS = [
   fn('today_briefing',
     'Ce qui demande l’attention du fondateur AUJOURD’HUI : rappels dus, essais qui finissent, paiements en échec, clients sans appel, lignes en panne, erreurs serveur, post réseaux du jour. '
       + 'À utiliser pour « quoi de neuf », « je fais quoi aujourd’hui », « des urgences ? ».'),
-  fn('dashboard', 'Les chiffres du tableau de bord : clients actifs, essais, MRR, nouveaux clients, prospects, appels du bot et des clients, état du bot.'),
+  fn('dashboard', 'Les chiffres du tableau de bord : clients actifs, essais, MRR, nouveaux clients, prospects, appels reçus par les clients.'),
   fn('list_clients', 'Liste des clients filtrés, avec forfait, statut, fin d’essai, état de la ligne et appels sur 30 jours.',
     {
       status: { type: 'string', description: CLIENT_STATUSES.join(' | ') },
@@ -59,12 +59,6 @@ export const OPS_TOOLS = [
       clientId: { type: 'string', description: 'Un client précis, sinon tous.' },
       days: { type: 'number', description: 'Fenêtre en jours (défaut 7).' },
       leadsOnly: { type: 'boolean' },
-      limit: { type: 'number' },
-    }),
-  fn('prospect_calls', 'Les appels PASSÉS par le bot de prospection (issue, intérêt, résumé).',
-    {
-      days: { type: 'number', description: 'Fenêtre en jours (défaut 7).' },
-      minInterest: { type: 'number', description: 'Intérêt minimum, de 0 à 10.' },
       limit: { type: 'number' },
     }),
   fn('revenue', 'La facturation : MRR, clients payants par forfait, essais en cours, paiements en échec.'),
@@ -87,8 +81,6 @@ export const OPS_TOOLS = [
     ['prospectId']),
   fn('add_client_note', 'Ajoute une note datée à la fiche d’un client (elle s’ajoute, n’efface rien).',
     { clientId: { type: 'string' }, note: { type: 'string' } }, ['clientId', 'note']),
-  fn('bot_control', 'Allume ou éteint le bot d’appels de prospection. Affiche un bouton Confirmer au fondateur, rien ne change avant son clic.',
-    { action: { type: 'string', enum: ['start', 'stop'] } }, ['action']),
   fn('convert_prospect', 'Transforme un prospect en client (crée la fiche client). Affiche un bouton Confirmer, rien n’est créé avant le clic.',
     {
       prospectId: { type: 'string' },
@@ -183,19 +175,6 @@ type Prepared = { ok: true; args: Record<string, unknown>; label: string; detail
 
 async function prepare(name: string, a: any): Promise<Prepared> {
   switch (name) {
-    case 'bot_control': {
-      const action = a.action === 'start' ? 'start' : a.action === 'stop' ? 'stop' : null;
-      if (!action) return { ok: false, error: 'Action inconnue (start ou stop).' };
-      const bot = await prisma.botStatus.findFirst();
-      return {
-        ok: true, args: { action },
-        label: action === 'start' ? 'Allumer le bot d’appels' : 'Éteindre le bot d’appels',
-        details: [
-          `État actuel : ${bot?.isActive ? 'allumé' : 'éteint'}`,
-          `Appels aujourd’hui : ${bot?.callsToday ?? 0} / ${bot?.callsQuotaDaily ?? 50}`,
-        ],
-      };
-    }
     case 'convert_prospect': {
       const p = await prisma.prospect.findUnique({
         where: { id: str(a.prospectId, 64) },
@@ -251,13 +230,6 @@ async function prepare(name: string, a: any): Promise<Prepared> {
 /** Exécute une action CONFIRMÉE par le clic du fondateur. */
 export async function executeConfirmed(tool: string, a: Record<string, any>): Promise<{ ok: boolean; message: string; clientId?: string }> {
   switch (tool) {
-    case 'bot_control': {
-      const isActive = a.action === 'start';
-      const existing = await prisma.botStatus.findFirst();
-      if (existing) await prisma.botStatus.update({ where: { id: existing.id }, data: { isActive } });
-      else await prisma.botStatus.create({ data: { isActive, callsQuotaDaily: 50, callsToday: 0 } });
-      return { ok: true, message: isActive ? 'Bot allumé.' : 'Bot éteint.' };
-    }
     case 'convert_prospect': {
       const result: any = await prospectWorkbenchService.convert(String(a.prospectId), {
         planType: a.planType, contactEmail: a.contactEmail, contactName: a.contactName,
@@ -368,26 +340,20 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
     case 'dashboard': {
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
-      const [active, trialing, mrr, newClients, prospects, newProspects, botCallsToday, botCalls7, hot7, clientCallsToday, clientCalls30, bot] = await Promise.all([
+      const [active, trialing, mrr, newClients, prospects, newProspects, clientCallsToday, clientCalls30] = await Promise.all([
         prisma.client.count({ where: { subscriptionStatus: 'active' } }),
         prisma.client.count({ where: { subscriptionStatus: 'trialing' } }),
         prisma.client.aggregate({ where: { subscriptionStatus: 'active' }, _sum: { monthlyFee: true } }),
         prisma.client.count({ where: { createdAt: { gte: monthStart } } }),
         prisma.prospect.count(),
         prisma.prospect.count({ where: { createdAt: { gte: monthStart } } }),
-        prisma.call.count({ where: { createdAt: { gte: today } } }),
-        prisma.call.count({ where: { createdAt: { gte: daysAgo(7) } } }),
-        prisma.call.count({ where: { createdAt: { gte: daysAgo(7) }, interestLevel: { gte: 7 } } }),
         prisma.clientCall.count({ where: { createdAt: { gte: today } } }),
         prisma.clientCall.count({ where: { createdAt: { gte: daysAgo(30) } } }),
-        prisma.botStatus.findFirst(),
       ]);
       ctx.activity.push({ tool: name, label: 'Tableau de bord lu', ok: true });
       return {
         clientsActifs: active, essaisEnCours: trialing, mrrEur: Number(mrr._sum.monthlyFee ?? 0),
         nouveauxClientsCeMois: newClients, prospects, nouveauxProspectsCeMois: newProspects,
-        bot: { allume: Boolean(bot?.isActive), appelsAujourdhui: bot?.callsToday ?? 0, quota: bot?.callsQuotaDaily ?? 50 },
-        appelsBotAujourdhui: botCallsToday, appelsBot7j: botCalls7, leadsChauds7j: hot7,
         appelsRecusParLesClientsAujourdhui: clientCallsToday, appelsRecusParLesClients30j: clientCalls30,
       };
     }
@@ -448,26 +414,6 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
           appelant: r.callerName ?? r.callerNumber, duree: r.durationSeconds, issue: r.outcome,
           lead: r.isLead || undefined, rdv: r.bookingRequested ? day(r.bookingDate) ?? 'demandé' : undefined,
           resume: r.summary?.slice(0, 240) ?? null,
-        })),
-      };
-    }
-
-    case 'prospect_calls': {
-      const where: any = { createdAt: { gte: daysAgo(clampInt(a.days, 7, 1, 90)) } };
-      if (a.minInterest != null) where.interestLevel = { gte: clampInt(a.minInterest, 0, 0, 10) };
-      const rows = await prisma.call.findMany({
-        where, orderBy: { createdAt: 'desc' }, take: clampInt(a.limit, 15, 1, 40),
-        select: {
-          createdAt: true, status: true, outcome: true, interestLevel: true, durationSeconds: true, summary: true,
-          prospect: { select: { id: true, businessName: true, city: true } },
-        },
-      });
-      ctx.activity.push({ tool: name, label: `${rows.length} appel(s) du bot lus`, ok: true });
-      return {
-        appels: rows.map(r => ({
-          le: r.createdAt.toISOString().slice(0, 16).replace('T', ' '), prospectId: r.prospect?.id,
-          commerce: r.prospect?.businessName, ville: r.prospect?.city, statut: r.status, issue: r.outcome,
-          interet: r.interestLevel, duree: r.durationSeconds, resume: r.summary?.slice(0, 240) ?? null,
         })),
       };
     }

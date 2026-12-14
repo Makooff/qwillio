@@ -167,7 +167,7 @@ describe('le modèle voit tous les outils qu’on sait exécuter', () => {
     expect(new Set(names).size).toBe(names.length);
     expect(names).toEqual(expect.arrayContaining([
       'create_prospect', 'research_prospect', 'social_post', 'send_social_post',
-      'today_briefing', 'dashboard', 'list_clients', 'bot_control', 'convert_prospect',
+      'today_briefing', 'dashboard', 'list_clients', 'convert_prospect',
     ]));
   });
 

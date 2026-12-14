@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Users, Phone, Zap, Settings, ExternalLink, FlaskConical, PhoneForwarded, ListChecks, Sparkles,
+  LayoutDashboard, Users, Zap, Settings, ExternalLink, FlaskConical, PhoneForwarded, ListChecks, Sparkles,
 } from '../icons';
 import { t } from '../../styles/admin-theme';
 import CommandPalette from '../ui/CommandPalette';
@@ -13,7 +13,6 @@ const PRIMARY_NAV: NavItem[] = [
   { path: '/admin/leads',    icon: Zap,             label: 'Leads' },
   /* La file de travail du fondateur: les fiches choisies dans Leads. */
   { path: '/admin/call-list', icon: ListChecks,     label: 'À appeler' },
-  { path: '/admin/calls',    icon: Phone,           label: 'Appels' },
   { path: '/admin/clients',  icon: Users,           label: 'Clients' },
   { path: '/admin/lab',      icon: FlaskConical,    label: 'Banc d\'essai' },
   /* Ne se lit que quand quelque chose cloche, mais doit se lire SANS qu'on
@@ -29,7 +28,7 @@ const MOBILE_NAV: NavItem[] = [
   { icon: LayoutDashboard, label: 'Home',       path: '/admin',           exact: true },
   { icon: Zap,             label: 'Leads',      path: '/admin/leads' },
   { icon: ListChecks,      label: 'À appeler',  path: '/admin/call-list' },
-  { icon: Phone,           label: 'Appels',     path: '/admin/calls' },
+  { icon: PhoneForwarded,  label: 'Lignes',     path: '/admin/lignes' },
   { icon: Users,           label: 'Clients',    path: '/admin/clients' },
 ];
 
@@ -37,7 +36,6 @@ const PAGE_TITLES: Record<string, string> = {
   '/admin':          'Dashboard',
   '/admin/leads':    'Leads',
   '/admin/call-list': 'À appeler',
-  '/admin/calls':    'Appels',
   '/admin/clients':  'Clients',
   '/admin/lab':      "Banc d'essai",
   '/admin/lignes':   'Lignes entrantes',
@@ -85,7 +83,7 @@ export default function Layout() {
       if (lastKey === 'g') {
         const shortcuts: Record<string, string> = {
           o: '/admin', c: '/admin/clients', l: '/admin/leads',
-          p: '/admin/agents', a: '/admin/calls', b: '/admin/settings',
+          p: '/admin/agents', b: '/admin/settings',
           // `g` puis `e` pour « essai »: `l` et `b` sont déjà pris.
           e: '/admin/lab',
         };
