@@ -810,6 +810,21 @@ router.put('/lignes/:clientId', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * GET /api/admin/clients/at-risk — les lignes qui se sont tues ou n'ont jamais
+ * parlé (`client-health.service.ts`). Un renvoi coupé ne casse rien chez nous :
+ * c'est le seul endroit où il se voit avant le départ du client.
+ */
+router.get('/clients/at-risk', async (_req: Request, res: Response) => {
+  try {
+    const { atRiskClients } = await import('../services/client-health.service');
+    res.json({ clients: await atRiskClients() });
+  } catch (err: any) {
+    logger.error('[API] At-risk clients error:', err);
+    res.status(500).json({ error: 'Failed to load at-risk clients' });
+  }
+});
+
 router.get('/lignes', async (_req: Request, res: Response) => {
   try {
     const clients = await prisma.client.findMany({

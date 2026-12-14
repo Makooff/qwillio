@@ -1,7 +1,8 @@
 import { Response } from 'express';
 import { prisma } from '../config/database';
 import { env } from '../config/env';
-import { getSettings, updateSettings, COOLDOWN_CHOICES } from '../services/sms-automation/settings';
+import { getSettings, updateSettings, COOLDOWN_CHOICES, RECALL_WEEK_CHOICES, RECALL_WEEKS_BY_NICHE } from '../services/sms-automation/settings';
+import { resolveNiche } from '../config/niches';
 import { automationStats } from '../services/sms-automation/review-request.service';
 import { smsReadiness } from '../services/sms-ready';
 import { bookingReminderService } from '../services/booking-reminder.service';
@@ -11,13 +12,23 @@ import { reviewLink } from '../services/sms-automation/review-request.service';
 const SAMPLE_NAME: Record<Lang, string> = { fr: 'Marie', nl: 'An', en: 'Sarah' };
 
 /** Les aperçus sortent des VRAIS gabarits, ceux que l'envoi utilise: l'écran ne peut pas mentir sur le texte. */
-function previews(businessName: string, askReply: boolean) {
+function previews(businessName: string, askReply: boolean, businessPhone: string) {
   const langs: Lang[] = ['fr', 'nl', 'en'];
   const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  const out = { reminder: {} as Record<Lang, string>, review: {} as Record<Lang, string> };
+  const out = {
+    reminder: {} as Record<Lang, string>,
+    review: {} as Record<Lang, string>,
+    recall: {} as Record<Lang, string>,
+    slotOffer: {} as Record<Lang, string>,
+    followUp: {} as Record<Lang, string>,
+  };
   for (const lang of langs) {
-    out.reminder[lang] = smsTemplates.bookingReminder({ firstName: SAMPLE_NAME[lang], businessName, time: '10:30', service: null, lang, date: tomorrow, askReply });
-    out.review[lang] = smsTemplates.reviewRequest({ firstName: SAMPLE_NAME[lang], businessName, link: reviewLink('exemple'), lang });
+    const firstName = SAMPLE_NAME[lang];
+    out.reminder[lang] = smsTemplates.bookingReminder({ firstName, businessName, time: '10:30', service: null, lang, date: tomorrow, askReply });
+    out.review[lang] = smsTemplates.reviewRequest({ firstName, businessName, link: reviewLink('exemple'), lang });
+    out.recall[lang] = smsTemplates.recall({ firstName, businessName, businessPhone, lang });
+    out.slotOffer[lang] = smsTemplates.slotOffer({ firstName, businessName, businessPhone, date: tomorrow, time: '10:30', lang });
+    out.followUp[lang] = smsTemplates.callFollowUp({ firstName, businessName, businessPhone, lang });
   }
   return out;
 }
@@ -29,13 +40,22 @@ export const smsAutomationController = {
       const [settings, stats, client] = await Promise.all([
         getSettings(req.clientId),
         automationStats(req.clientId),
-        prisma.client.findUnique({ where: { id: req.clientId }, select: { businessName: true } }),
+        prisma.client.findUnique({
+          where: { id: req.clientId },
+          select: { businessName: true, businessType: true, contactPhone: true, vapiPhoneNumber: true },
+        }),
       ]);
+      const businessPhone = client?.contactPhone || client?.vapiPhoneNumber || '';
       res.json({
-        previews: previews(client?.businessName || 'Qwillio', env.SMS_REMINDER_REPLIES),
+        previews: previews(client?.businessName || 'Qwillio', env.SMS_REMINDER_REPLIES, businessPhone || '…'),
         settings,
         stats,
         cooldownChoices: COOLDOWN_CHOICES,
+        recallWeekChoices: RECALL_WEEK_CHOICES,
+        /* Null : le métier n'a pas de rythme de retour connu, le commerce doit en choisir un. */
+        recallDefaultWeeks: RECALL_WEEKS_BY_NICHE[resolveNiche(client?.businessType)],
+        /* Sans ligne à rappeler, les trois SMS qui disent « appelez le … » ne partent pas. */
+        hasBusinessPhone: !!businessPhone,
         smsReady: smsReadiness().ok,
         repliesEnabled: env.SMS_REMINDER_REPLIES,
       });

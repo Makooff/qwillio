@@ -27,6 +27,7 @@ export const NOTIFY_EVENTS = [
   'quota100',
   'weeklySummary',
   'attendanceRecap',
+  'monthlyReport',
 ] as const;
 
 export type NotifyEvent = (typeof NOTIFY_EVENTS)[number];
@@ -39,7 +40,7 @@ export interface ChannelChoice {
 export type NotificationPrefs = Record<NotifyEvent, ChannelChoice>;
 
 /** Les événements qui n'ont pas de version SMS: un récapitulatif chiffré ne tient pas dans un SMS. */
-export const EMAIL_ONLY_EVENTS: ReadonlySet<NotifyEvent> = new Set(['weeklySummary', 'quota80', 'quota100']);
+export const EMAIL_ONLY_EVENTS: ReadonlySet<NotifyEvent> = new Set(['weeklySummary', 'monthlyReport', 'quota80', 'quota100']);
 
 export interface LegacyToggles {
   notifEmail?: boolean;
@@ -64,6 +65,7 @@ export function defaultPrefs(isOwner: boolean, legacy?: LegacyToggles | null): N
       quota100: both(false, false),
       weeklySummary: both(false, false),
       attendanceRecap: both(false, false),
+      monthlyReport: both(false, false),
     };
   }
   const l = legacy ?? {};
@@ -88,6 +90,9 @@ export function defaultPrefs(isOwner: boolean, legacy?: LegacyToggles | null): N
        canaux des rendez-vous: c'est lui qui fait signaler les absences sans
        ouvrir le portail. */
     attendanceRecap: both(email, sms),
+    /* Le bilan du mois suit le récapitulatif de la semaine : celui qui a
+       décoché l'un ne veut pas recevoir l'autre. */
+    monthlyReport: both(l.notifWeekly !== false, false),
   };
 }
 

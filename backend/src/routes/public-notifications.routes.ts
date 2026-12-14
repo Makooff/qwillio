@@ -30,7 +30,7 @@ router.get('/notifications/weekly-unsubscribe', limiter, async (req, res) => {
   try {
     await weeklySummaryService.unsubscribe(c, u);
     return res.type('html').send(PAGE('Désinscription confirmée / Uitschrijving bevestigd / Unsubscribed',
-      'Vous ne recevrez plus le récapitulatif hebdomadaire. / U ontvangt het weekoverzicht niet meer. / You will no longer receive the weekly summary.'));
+      'Vous ne recevrez plus les récapitulatifs de la semaine et du mois. / U ontvangt de week- en maandoverzichten niet meer. / You will no longer receive the weekly and monthly summaries.'));
   } catch (error) {
     logger.warn(`[WeeklySummary] désinscription refusée: ${(error as Error).message}`);
     return res.status(500).type('html').send(PAGE('Erreur / Fout / Error', 'Réessayez plus tard. / Probeer later opnieuw. / Please try again later.'));

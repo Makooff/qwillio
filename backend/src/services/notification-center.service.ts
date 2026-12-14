@@ -48,7 +48,7 @@ function legacyOf(vapiConfig: unknown): LegacyToggles | null {
 
 /** Les cloches qui méritent une ligne. « Autres appels » n'en a pas: vingt appels de renseignement noieraient les leads. */
 const INBOX_EVENTS: ReadonlySet<NotifyEvent> = new Set([
-  'lead', 'booking', 'cancellation', 'callbackPromise', 'quota80', 'quota100', 'weeklySummary',
+  'lead', 'booking', 'cancellation', 'callbackPromise', 'quota80', 'quota100', 'weeklySummary', 'monthlyReport',
 ]);
 
 export function inboxUsers(recipients: NotifyRecipient[]): string[] {

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
-import { usePortalT, type PortalLang } from '../../locales/portal';
+import { usePortalT, type PortalLang, type PortalKey } from '../../locales/portal';
 
 /**
  * Rappels la veille et demandes d'avis Google (Paramètres).
@@ -15,6 +15,10 @@ export interface SmsAutomationSettings {
   reviewsEnabled: boolean;
   reviewUrl: string | null;
   reviewCooldownDays: number;
+  recallEnabled: boolean;
+  recallWeeks: number | null;
+  slotOffersEnabled: boolean;
+  followUpEnabled: boolean;
 }
 
 export interface SmsAutomationStats {
@@ -24,6 +28,9 @@ export interface SmsAutomationStats {
   cancelledBySms: number;
   reviewsSent: number;
   reviewsClicked: number;
+  recallsSent?: number;
+  slotOffersSent?: number;
+  followUpsSent?: number;
 }
 
 interface Payload {
@@ -32,8 +39,24 @@ interface Payload {
   cooldownChoices: number[];
   smsReady: boolean;
   repliesEnabled: boolean;
-  previews: { reminder: Record<PortalLang, string>; review: Record<PortalLang, string> };
+  recallWeekChoices?: number[];
+  recallDefaultWeeks?: number | null;
+  hasBusinessPhone?: boolean;
+  previews: {
+    reminder: Record<PortalLang, string>;
+    review: Record<PortalLang, string>;
+    recall?: Record<PortalLang, string>;
+    slotOffer?: Record<PortalLang, string>;
+    followUp?: Record<PortalLang, string>;
+  };
 }
+
+const ERRORS: Record<string, PortalKey> = {
+  invalid_review_url: 'sa.link.invalid',
+  review_url_required: 'sa.link.required',
+  recall_weeks_required: 'sa.recall.weeksRequired',
+  invalid_recall_weeks: 'sa.error',
+};
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 const LANGS: PortalLang[] = ['fr', 'nl', 'en'];
@@ -129,7 +152,7 @@ export default function SmsAutomationSection() {
       setStatus({ kind: 'ok', text: t('sa.saved') });
     } catch (err: any) {
       const code = err?.response?.data?.error;
-      setStatus({ kind: 'error', text: code === 'invalid_review_url' ? t('sa.link.invalid') : code === 'review_url_required' ? t('sa.link.required') : t('sa.error') });
+      setStatus({ kind: 'error', text: t(ERRORS[code] ?? 'sa.error') });
     } finally {
       setBusy(false);
     }
@@ -143,7 +166,12 @@ export default function SmsAutomationSection() {
     [t('sa.stat.cancelled'), st.cancelledBySms],
     [t('sa.stat.reviews'), st.reviewsSent],
     [t('sa.stat.clicked'), st.reviewsClicked],
+    [t('sa.stat.recalls'), st.recallsSent ?? 0],
+    [t('sa.stat.slotOffers'), st.slotOffersSent ?? 0],
+    [t('sa.stat.followUps'), st.followUpsSent ?? 0],
   ];
+  const weekChoices = data.recallWeekChoices ?? [4, 6, 8, 12, 26, 52];
+  const defaultWeeks = data.recallDefaultWeeks ?? null;
 
   return (
     <div className="divide-y divide-white/[0.07]">
@@ -222,6 +250,59 @@ export default function SmsAutomationSection() {
       </div>
 
       <div className="px-4 py-4">
+        <p className="text-[12px] uppercase tracking-wide text-q2-fog">{t('sa.growth')}</p>
+        <p className="mt-1 text-[12px] text-q2-fog">{t('sa.growth.d')}</p>
+        {data.hasBusinessPhone === false && <p className="mt-2 text-[12px] text-q2-fog">{t('sa.growth.noPhone')}</p>}
+      </div>
+
+      <div className="px-4 py-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[14px] text-q2-mist">{t('sa.recall')}</p>
+            <p className="mt-0.5 text-[12px] text-q2-fog">{t('sa.recall.d')}</p>
+          </div>
+          <Switch checked={s.recallEnabled} label={t('sa.recall')} disabled={busy} onChange={(v) => void save({ recallEnabled: v })} />
+        </div>
+        <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-q2-mist">
+          {t('sa.recall.after')}
+          <select
+            className={fieldCls}
+            value={s.recallWeeks ?? ''}
+            disabled={busy}
+            onChange={(e) => void save({ recallWeeks: e.target.value === '' ? null : Number(e.target.value) })}
+          >
+            <option value="">
+              {defaultWeeks ? t('sa.recall.default', { n: defaultWeeks }) : t('sa.recall.choose')}
+            </option>
+            {weekChoices.map((w) => <option key={w} value={w}>{t('sa.weeks', { n: w })}</option>)}
+          </select>
+        </label>
+        {s.recallEnabled && data.previews.recall && <Preview texts={data.previews.recall} />}
+      </div>
+
+      <div className="px-4 py-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[14px] text-q2-mist">{t('sa.slotOffers')}</p>
+            <p className="mt-0.5 text-[12px] text-q2-fog">{t('sa.slotOffers.d')}</p>
+          </div>
+          <Switch checked={s.slotOffersEnabled} label={t('sa.slotOffers')} disabled={busy} onChange={(v) => void save({ slotOffersEnabled: v })} />
+        </div>
+        {s.slotOffersEnabled && data.previews.slotOffer && <Preview texts={data.previews.slotOffer} />}
+      </div>
+
+      <div className="px-4 py-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[14px] text-q2-mist">{t('sa.followUp')}</p>
+            <p className="mt-0.5 text-[12px] text-q2-fog">{t('sa.followUp.d')}</p>
+          </div>
+          <Switch checked={s.followUpEnabled} label={t('sa.followUp')} disabled={busy} onChange={(v) => void save({ followUpEnabled: v })} />
+        </div>
+        {s.followUpEnabled && data.previews.followUp && <Preview texts={data.previews.followUp} />}
+      </div>
+
+      <div className="px-4 py-4">
         <p className="mb-2 text-[12px] text-q2-fog">{t('sa.stats')}</p>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
           {counts.map(([label, n]) => (
@@ -263,6 +344,9 @@ export function SmsAutomationStrip() {
     [t('sa.stat.cancelled'), stats.cancelledBySms],
     [t('sa.stat.reviews'), stats.reviewsSent],
     [t('sa.stat.clicked'), stats.reviewsClicked],
+    [t('sa.stat.recalls'), stats.recallsSent ?? 0],
+    [t('sa.stat.slotOffers'), stats.slotOffersSent ?? 0],
+    [t('sa.stat.followUps'), stats.followUpsSent ?? 0],
   ];
   if (items.every(([, n]) => n === 0)) return null;
 

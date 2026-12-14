@@ -222,17 +222,24 @@ export interface SmsAutomationStats {
   cancelledBySms: number;
   reviewsSent: number;
   reviewsClicked: number;
+  recallsSent: number;
+  slotOffersSent: number;
+  followUpsSent: number;
 }
 
 /** Les compteurs du portail, lus en base sous le `clientId` du jeton. Rien d'estimé. */
 export async function automationStats(clientId: string, days = 30, now: Date = new Date()): Promise<SmsAutomationStats> {
   const since = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
-  const [remindersSent, confirmedBySms, cancelledBySms, reviewsSent, reviewsClicked] = await Promise.all([
+  const sentKind = (kind: string) => prisma.automationSend.count({ where: { clientId, kind, status: 'sent', sentAt: { gte: since } } });
+  const [remindersSent, confirmedBySms, cancelledBySms, reviewsSent, reviewsClicked, recallsSent, slotOffersSent, followUpsSent] = await Promise.all([
     prisma.smsLog.count({ where: { clientId, messageType: 'booking_reminder', status: 'sent', createdAt: { gte: since } } }),
     prisma.clientBooking.count({ where: { clientId, smsReplyAction: 'confirmed', smsConfirmedAt: { gte: since } } }),
     prisma.clientBooking.count({ where: { clientId, smsReplyAction: 'cancelled', reminderSmsSentAt: { gte: since } } }),
     prisma.reviewRequest.count({ where: { clientId, status: 'sent', sentAt: { gte: since } } }),
     prisma.reviewRequest.count({ where: { clientId, status: 'sent', sentAt: { gte: since }, clickedAt: { not: null } } }),
+    sentKind('recall'),
+    sentKind('slot_offer'),
+    sentKind('follow_up'),
   ]);
-  return { days, remindersSent, confirmedBySms, cancelledBySms, reviewsSent, reviewsClicked };
+  return { days, remindersSent, confirmedBySms, cancelledBySms, reviewsSent, reviewsClicked, recallsSent, slotOffersSent, followUpsSent };
 }

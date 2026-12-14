@@ -390,6 +390,15 @@ class BotLoop {
         if (reviews > 0) {
           logger.info(`[CRON] ${reviews} review request(s) sent`);
         }
+        // Les SMS que le commerce allume lui-même (éteints par défaut) :
+        // rappel de retour et relance d'un appel sans rendez-vous. Chacun
+        // isolé : l'échec de l'un n'empêche pas l'autre.
+        const { processRecalls } = await import('../services/sms-automation/recall.service');
+        const recalls = await processRecalls().catch((e) => { logger.error('[CRON] Recalls failed:', e); return 0; });
+        if (recalls > 0) logger.info(`[CRON] ${recalls} recall SMS sent`);
+        const { processCallFollowUps } = await import('../services/sms-automation/follow-up.service');
+        const followUps = await processCallFollowUps().catch((e) => { logger.error('[CRON] Call follow-ups failed:', e); return 0; });
+        if (followUps > 0) logger.info(`[CRON] ${followUps} call follow-up SMS sent`);
       } catch (error) {
         logger.error('[CRON] Booking reminders failed:', error);
       }
@@ -963,14 +972,22 @@ class BotLoop {
           },
           select: { id: true, businessName: true, forwardingStatus: true, forwardingVerifiedAt: true },
         });
-        if (!clients.length) return;
         for (const client of clients) {
           const declared = client.forwardingStatus === 'verified' ? 'déclaré par le client' : 'non déclaré';
           logger.warn(`[CRON] renvoi non prouvé — ${client.businessName} (${declared}, aucun appel renvoyé depuis 7 jours)`);
         }
-        logger.info(`[CRON] ${clients.length} client(s) sans preuve de renvoi`);
+        if (clients.length) logger.info(`[CRON] ${clients.length} client(s) sans preuve de renvoi`);
       } catch (error) {
         logger.error('[CRON] Forwarding verification error:', error);
+      }
+      /* Ce qui se VOIT, et que le constat ci-dessus ne fait que supposer : une
+         ligne qui recevait et ne reçoit plus, ou qui n'a jamais reçu. Discord,
+         au palier de 4, 7 et 14 jours, pas chaque matin. */
+      try {
+        const { alertAtRiskClients } = await import('../services/client-health.service');
+        await alertAtRiskClients();
+      } catch (error) {
+        logger.error('[CRON] At-risk clients alert error:', error);
       }
     }), { timezone: env.TZ || 'America/New_York' });
 
@@ -1027,8 +1044,14 @@ class BotLoop {
       await weeklySummaryService.sendAll().catch(e => logger.error('[Cron] Weekly summary failed', e));
     }), { timezone: 'UTC' });
 
-    // The "monthly report" cron re-sent the same weekly digest on the 1st:
-    // removed, the weekly summary is idempotent over six days anyway.
+    // The old "monthly report" cron re-sent the same weekly digest on the 1st
+    // and was removed. The monthly report below says what the week cannot:
+    // calls answered outside opening hours, what the SMS automations caught,
+    // and the trend against the previous month (`monthly-report.service.ts`).
+    cron.schedule('0 8 1 * *', () => jobGuard.run('monthly-report', async () => {
+      const { monthlyReportService } = await import('../services/monthly-report.service');
+      await monthlyReportService.sendAll().catch(e => logger.error('[Cron] Monthly report failed', e));
+    }), { timezone: 'UTC' });
 
     // ═══════════════════════════════════════════════════════════
     // QUOTA ALERTS — Hourly, notifies clients at 80% / 95% / 100%
