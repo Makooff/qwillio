@@ -701,23 +701,52 @@ export async function runCopilotTool(name: string, args: any, ctx: ToolContext):
 
 // ── La conversation ──────────────────────────────────────────────────────────
 
+/** Un refus d'OpenAI, avec ce qu'il en dit : c'est ce que le fondateur doit lire. */
+export class CopilotUpstreamError extends Error {
+  constructor(public status: number, public code: string, public detail: string) {
+    super(`OpenAI ${status} ${code}: ${detail}`);
+  }
+}
+
+/** La cause en une phrase, et le geste qui répare. Route admin seulement. */
+export function upstreamReason(err: unknown): string | null {
+  if (!(err instanceof CopilotUpstreamError)) return null;
+  const { status, code, detail } = err;
+  if (status === 0) return 'OpenAI est injoignable depuis le serveur. Réessaie dans un instant.';
+  if (status === 401) return 'OpenAI refuse la clé (401). Vérifie OPENAI_API_KEY sur Render.';
+  if (code === 'insufficient_quota') return 'Le crédit OpenAI est épuisé. Recharge-le sur platform.openai.com (Billing), puis réessaie.';
+  if (status === 429) return 'OpenAI limite les demandes (429). Réessaie dans une minute.';
+  if (code === 'model_not_found' || status === 404) return `Le modèle demandé n’existe pas pour cette clé. Vérifie ADMIN_COPILOT_MODEL (${detail.slice(0, 120)}).`;
+  return `OpenAI a refusé la demande (${status}${code ? `, ${code}` : ''}) : ${detail.slice(0, 200)}`;
+}
+
 const openAiComplete: CompleteFn = async (messages, tools) => {
+  let res: Response;
   try {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.OPENAI_API_KEY}` },
       body: JSON.stringify({ model: process.env.ADMIN_COPILOT_MODEL || 'gpt-4o', messages, tools, tool_choice: 'auto', temperature: 0.3, max_tokens: 1200 }),
+      signal: AbortSignal.timeout(60_000),
     });
-    if (!res.ok) {
-      logger.error(`[AdminCopilot] OpenAI ${res.status}: ${(await res.text()).slice(0, 300)}`);
-      return null;
-    }
-    const data: any = await res.json();
-    return data?.choices?.[0]?.message ?? null;
   } catch (err) {
     logger.error('[AdminCopilot] OpenAI call failed:', err);
-    return null;
+    throw new CopilotUpstreamError(0, 'network', (err as Error).message || 'network');
   }
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    logger.error(`[AdminCopilot] OpenAI ${res.status}: ${text.slice(0, 500)}`);
+    let code = '';
+    let detail = text.slice(0, 300);
+    try {
+      const body = JSON.parse(text);
+      code = body?.error?.code || body?.error?.type || '';
+      detail = body?.error?.message || detail;
+    } catch { /* corps non JSON : le texte brut suffit */ }
+    throw new CopilotUpstreamError(res.status, String(code), String(detail));
+  }
+  const data: any = await res.json();
+  return data?.choices?.[0]?.message ?? null;
 };
 
 export function cleanHistory(messages: unknown): CopilotMessage[] {

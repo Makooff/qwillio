@@ -206,8 +206,14 @@ export default function CopilotPanel({ open, onClose }: Props) {
         activity: Array.isArray(data?.activity) ? data.activity : [],
         pending: Array.isArray(data?.pending) ? data.pending : [],
       }]);
-    } catch {
-      setTurns(prev => [...prev, { role: 'assistant', content: 'L’assistant ne répond pas pour le moment. Réessaie dans un instant.', failed: true }]);
+    } catch (err: any) {
+      /* La cause d'abord : « ne répond pas » ne dit pas s'il faut attendre,
+         recharger le crédit OpenAI ou corriger une clé. */
+      const reason = typeof err?.response?.data?.reason === 'string' ? err.response.data.reason : null;
+      const content = reason
+        ?? (err?.response ? 'L’assistant ne répond pas pour le moment. Réessaie dans un instant.'
+          : 'Le serveur ne répond pas (réseau, ou serveur en train de démarrer). Réessaie dans une minute.');
+      setTurns(prev => [...prev, { role: 'assistant', content, failed: true }]);
     } finally {
       setPending(false);
       inputRef.current?.focus();

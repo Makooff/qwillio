@@ -53,6 +53,13 @@ describe('Agent admin', () => {
     expect(await screen.findByText(/ne répond pas/)).toBeInTheDocument();
   });
 
+  it('affiche la cause donnée par le serveur (ex. crédit OpenAI épuisé)', async () => {
+    apiMock.post.mockRejectedValue({ response: { status: 502, data: { error: 'copilot_unavailable', reason: 'Le crédit OpenAI est épuisé.' } } });
+    render(<CopilotPanel open onClose={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Mon MRR et les impayés' }));
+    expect(await screen.findByText('Le crédit OpenAI est épuisé.')).toBeInTheDocument();
+  });
+
   it('un geste qui engage attend le clic Confirmer, et c’est ce clic qui l’exécute', async () => {
     apiMock.post.mockImplementation((url: string) => url === '/admin/copilot'
       ? Promise.resolve({ data: {
