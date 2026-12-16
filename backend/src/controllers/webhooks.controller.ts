@@ -18,6 +18,7 @@ import { inboundRoutingService } from '../services/voice/inbound-routing.service
 import { realtimeOrchestratorService } from '../services/voice/realtime-orchestrator.service';
 import { isVapiWebhookAuthorized } from '../utils/vapi-webhook-auth';
 import { reportRejectedWebhook } from '../services/voice/vapi-error';
+import { outreachLogService } from '../services/outreach-log.service';
 
 export class WebhooksController {
   async stripeWebhook(req: Request, res: Response) {
@@ -480,6 +481,19 @@ export class WebhooksController {
   async resendEmailEvent(req: Request, res: Response) {
     const event = req.body;
     const eventType = event.type;
+
+    /* Une RÉPONSE : `to` y est notre propre adresse, pas celle du prospect,
+       donc elle ne doit surtout pas passer par la suite (qui chercherait un
+       prospect nommé hello@qwillio.com). */
+    if (eventType === 'email.received') {
+      await outreachLogService.recordInbound(event.data ?? {});
+      res.json({ received: true });
+      return;
+    }
+
+    // Le fil des envois du tableau de bord : délivré, ouvert, rejeté…
+    await outreachLogService.applyDeliveryEvent(eventType, event.data?.email_id);
+
     const email = event.data?.to?.[0] || event.data?.email;
 
     logger.info(`Resend event: ${eventType} for ${email}`);

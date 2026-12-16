@@ -78,7 +78,7 @@ const C = {
 } satisfies Record<string, Copy>;
 
 const FACTS: Copy[] = [
-  { fr: 'API hébergée à Francfort (Allemagne), audio des appels en Allemagne, ligne téléphonique via l’Irlande.', nl: 'API gehost in Frankfurt (Duitsland), audio van gesprekken in Duitsland, telefoonlijn via Ierland.', en: 'API hosted in Frankfurt (Germany), call audio in Germany, phone line through Ireland.' },
+  { fr: 'API et base de données hébergées à Francfort (Allemagne), audio des appels en Allemagne, ligne téléphonique via l’Irlande.', nl: 'API en database gehost in Frankfurt (Duitsland), audio van gesprekken in Duitsland, telefoonlijn via Ierland.', en: 'API and database hosted in Frankfurt (Germany), call audio in Germany, phone line through Ireland.' },
   { fr: 'L’agent annonce qu’il est une IA au premier mot de chaque appel.', nl: 'De agent meldt vanaf het eerste woord van elk gesprek dat hij een AI is.', en: 'The agent says it is an AI in the first words of every call.' },
   { fr: 'Enregistrements effacés automatiquement, 90 jours par défaut, durée réglable par vous.', nl: 'Opnames automatisch gewist, standaard na 90 dagen, termijn door u instelbaar.', en: 'Recordings erased automatically, after 90 days by default, period set by you.' },
   { fr: 'Aucun cookie publicitaire ni de mesure d’audience sur le site.', nl: 'Geen advertentie- of analysecookies op de site.', en: 'No advertising or audience-measurement cookies on the site.' },

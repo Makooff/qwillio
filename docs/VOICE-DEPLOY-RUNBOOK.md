@@ -71,7 +71,7 @@ Timed out trying to acquire a postgres advisory lock (SELECT pg_advisory_lock(72
 
 Prisma prend un verrou consultatif avant d'appliquer, pour empêcher deux
 migrations simultanées. Ces verrous sont liés à une session PostgreSQL, et l'URL
-de production passe par le pooler Neon (`...-pooler.c-5.us-east-1.aws.neon.tech`)
+de production passe par le pooler Neon (`...-pooler.<...>.eu-central-1.aws.neon.tech`, Francfort depuis la migration UE)
 qui peut servir une connexion différente d'une requête à l'autre.
 
 C'est arrivé deux fois pendant la réparation, et la simple relance a suffi. Rien

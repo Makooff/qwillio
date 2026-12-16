@@ -63,8 +63,8 @@ const SECTORS: Record<string, Sector> = {
       {
         titleFr: 'Conforme RGPD',
         titleEn: 'GDPR compliant',
-        bodyFr: "L'enregistrement, lorsqu'il est activé, est annoncé au décrochage, rien n'est vendu ni utilisé pour entraîner un modèle externe sans votre accord, et tout s'efface sur demande.",
-        bodyEn: 'You handle your clients\' data. When enabled, recording is announced at pickup, nothing is sold or used to train an external model without your consent, and everything is erased on request.',
+        bodyFr: "Données hébergées en Europe, à Francfort. L'enregistrement, lorsqu'il est activé, est annoncé au décrochage, rien n'est vendu ni utilisé pour entraîner un modèle externe sans votre accord, et tout s'efface sur demande.",
+        bodyEn: 'You handle your clients\' data: it is stored in Europe, in Frankfurt. When enabled, recording is announced at pickup, nothing is sold or used to train an external model without your consent, and everything is erased on request.',
       },
       {
         titleFr: 'Un revenu récurrent en plus',
@@ -179,8 +179,8 @@ const SECTORS: Record<string, Sector> = {
       {
         titleFr: 'Conforme RGPD',
         titleEn: 'GDPR compliant',
-        bodyFr: "Enregistrement, lorsqu'il est activé, annoncé au décrochage, aucune donnée vendue ni utilisée pour entraîner un modèle externe sans votre accord, effacement sur demande.",
-        bodyEn: 'When enabled, recording is announced at pickup, no data sold or used to train an external model without your consent, erasure on request.',
+        bodyFr: "Données hébergées en Europe, à Francfort. Enregistrement, lorsqu'il est activé, annoncé au décrochage, aucune donnée vendue ni utilisée pour entraîner un modèle externe sans votre accord, effacement sur demande.",
+        bodyEn: 'Data stored in Europe, in Frankfurt. When enabled, recording is announced at pickup, no data sold or used to train an external model without your consent, erasure on request.',
       },
     ],
     plan: 'pro',

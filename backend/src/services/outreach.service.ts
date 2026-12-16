@@ -5,6 +5,7 @@ import { smsService } from './sms.service';
 import { smsReadiness } from './sms-ready';
 import { toE164 } from '../utils/sms-e164';
 import { phoneForms } from '../utils/phone-forms';
+import { outreachLogService } from './outreach-log.service';
 import {
   OUTREACH_SENDERS, OUTREACH_TEMPLATES, OutreachError, addressKind, defaultSenderKey, findTemplate, fromHeader,
   isEmail, renderOutreach, resolveSenderAddress,
@@ -167,8 +168,9 @@ class OutreachService {
 
     if (rendered.channel === 'email') {
       const expediteur = resolveSenderAddress(req.templateId, req.fromKey);
+      let providerId: string | null = null;
       try {
-        await emailService.send({
+        const sent = await emailService.send({
           to: target.to,
           subject: rendered.subject,
           html: rendered.html,
@@ -178,10 +180,22 @@ class OutreachService {
           replyTo: expediteur.address,
           tags: [{ name: 'type', value: 'outreach' }, { name: 'template', value: req.templateId }, { name: 'from', value: expediteur.key }],
         });
+        providerId = (sent as { id?: string } | undefined)?.id ?? null;
       } catch (error) {
         logger.warn(`[Outreach] mail « ${req.templateId} » non parti: ${(error as Error).message}`);
+        await outreachLogService.recordOutbound({
+          prospectId: target.prospectId, channel: 'email', to: target.to, from: expediteur.address,
+          subject: rendered.subject, templateId: req.templateId, status: 'failed', error: (error as Error).message,
+        });
         return { ok: false, error: 'send_failed' };
       }
+      /* L'identifiant Resend est ce qui relie les événements (délivré, ouvert,
+         rejeté) à cette ligne. */
+      await outreachLogService.recordOutbound({
+        prospectId: target.prospectId, channel: 'email', to: target.to, from: expediteur.address,
+        subject: rendered.subject, templateId: req.templateId, providerId,
+        excerpt: rendered.text,
+      });
       await this.markTouched(target.prospectId);
       return { ok: true, channel: 'email', to: target.to, from: expediteur.address };
     }
@@ -194,8 +208,16 @@ class OutreachService {
       prospectId: target.prospectId ?? undefined,
     });
     if (!result.success) {
+      await outreachLogService.recordOutbound({
+        prospectId: target.prospectId, channel: 'sms', to: target.to, from: 'SMS', templateId: req.templateId,
+        excerpt: rendered.body, status: 'failed', error: result.error ?? null,
+      });
       return { ok: false, error: 'send_failed', detail: result.error };
     }
+    await outreachLogService.recordOutbound({
+      prospectId: target.prospectId, channel: 'sms', to: target.to, from: 'SMS', templateId: req.templateId,
+      excerpt: rendered.body, providerId: result.messageId ? `sms:${result.messageId}` : null,
+    });
     await this.markTouched(target.prospectId);
     return { ok: true, channel: 'sms', to: target.to, segments: rendered.segments };
   }

@@ -242,6 +242,7 @@ model Prospect {
   quotes                Quote[]
   smsLogs               SmsLog[]
   linkedInOutreach      LinkedInOutreach[]
+  outreachMessages      OutreachMessage[]
 
   @@index([status])
   @@index([businessType])
@@ -687,6 +688,34 @@ model SmsLog {
   @@index([messageType])
   @@index([createdAt])
   @@map("sms_logs")
+}
+
+/// Le fil des échanges de prospection vu depuis le tableau de bord admin :
+/// chaque mail ou SMS envoyé à la main (direction « out », statut suivi par
+/// les événements Resend) et chaque réponse reçue par Resend (« in »).
+/// Sans cette table, un mail parti ne laissait AUCUNE trace dans l'app.
+model OutreachMessage {
+  id          String    @id @default(uuid()) @db.Uuid
+  prospectId  String?   @map("prospect_id") @db.Uuid
+  channel     String    @db.VarChar(10)
+  direction   String    @db.VarChar(5)
+  toAddress   String    @map("to_address") @db.VarChar(255)
+  fromAddress String    @map("from_address") @db.VarChar(255)
+  subject     String?   @db.VarChar(500)
+  templateId  String?   @map("template_id") @db.VarChar(60)
+  providerId  String?   @unique @map("provider_id") @db.VarChar(100)
+  status      String    @default("sent") @db.VarChar(20)
+  excerpt     String?
+  error       String?   @db.VarChar(500)
+  deliveredAt DateTime? @map("delivered_at")
+  openedAt    DateTime? @map("opened_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  prospect    Prospect? @relation(fields: [prospectId], references: [id], onDelete: SetNull)
+
+  @@index([prospectId, createdAt])
+  @@index([createdAt])
+  @@map("outreach_messages")
 }
 
 model AnalyticsDaily {
