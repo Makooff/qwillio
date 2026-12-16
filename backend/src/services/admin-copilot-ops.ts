@@ -286,7 +286,7 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
     case 'today_briefing': {
       const now = new Date();
       const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999);
-      const [callbacks, nextActions, trials, pastDue, activeClients, recentCallers, lines] = await Promise.all([
+      const [callbacks, nextActions, trials, pastDue, activeClients, recentCallers, lines, replies] = await Promise.all([
         prisma.prospectCallLog.findMany({
           where: { callbackAt: { lte: endOfDay }, prospect: { callListAt: { not: null } } },
           orderBy: { callbackAt: 'asc' }, take: 15,
@@ -316,6 +316,13 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
             OR: [{ phoneSetupState: 'failed' }, { phoneSetupState: 'shared', subscriptionStatus: 'active' }],
           },
         }).catch(() => 0),
+        // Les réponses de prospects des deux derniers jours : un prospect qui
+        // répond est le contact le plus chaud de la journée.
+        prisma.outreachMessage.findMany({
+          where: { direction: 'in', createdAt: { gte: daysAgo(2) } },
+          orderBy: { createdAt: 'desc' }, take: 10,
+          select: { createdAt: true, fromAddress: true, subject: true, excerpt: true, prospect: { select: { id: true, businessName: true } } },
+        }).catch(() => []),
       ]);
       const posts = await socialPostsService.calendar().catch(() => null);
       const todayPost = posts ? pickPost(posts, brusselsToday()) : null;
@@ -327,6 +334,10 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
         rappelsDus: callbacks.map(c => ({ prospectId: c.prospect.id, commerce: c.prospect.businessName, telephone: c.prospect.phone, le: day(c.callbackAt), note: c.note })),
         prochainesActionsDues: nextActions.map(p => ({ prospectId: p.id, commerce: p.businessName, action: p.nextAction, le: day(p.nextActionDate) })),
         essaisQuiFinissent: trials.map(c => ({ clientId: c.id, commerce: c.businessName, fin: day(c.trialEndDate), forfait: c.planType })),
+        reponsesDeProspects: replies.map(r => ({
+          prospectId: r.prospect?.id ?? null, commerce: r.prospect?.businessName ?? r.fromAddress,
+          le: day(r.createdAt), objet: r.subject, extrait: (r.excerpt ?? '').slice(0, 200),
+        })),
         paiementsEnEchec: pastDue.map(c => ({ clientId: c.id, commerce: c.businessName, statut: c.subscriptionStatus, email: c.contactEmail })),
         clientsSansAppel7j: silent.slice(0, 10).map(c => ({ clientId: c.id, commerce: c.businessName })),
         lignesAReparer: lines,
