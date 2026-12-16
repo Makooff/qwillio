@@ -106,9 +106,9 @@ export default function Pricing() {
          portail l'annonce déjà ainsi. La transcription et le sentiment
          rejoignent la liste pour la même raison. */
       features: tr(
-        [`${minFr(PLAN_MINUTES.solo)} minutes incluses par mois`, 'IA 24/7 en français, néerlandais ou anglais (une langue par ligne)', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Conforme RGPD', 'Support email'],
-        [`${minEn(PLAN_MINUTES.solo)} minutes included per month`, '24/7 AI in French, Dutch or English (one language per line)', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'GDPR compliant', 'Email support'],
-        [`${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen per maand`, 'AI 24/7 in het Nederlands, Frans of Engels (één taal per lijn)', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'AVG-conform', 'Support per e-mail'],
+        [`${minFr(PLAN_MINUTES.solo)} minutes incluses par mois`, 'IA 24/7 en français, néerlandais ou anglais (une langue par ligne)', 'Prise de RDV + agenda', 'Rappel auto la veille du RDV', 'Transfert des urgences', 'Transcription + sentiment', 'Bouclier anti-spam inclus', 'Conforme RGPD, données en Europe', 'Support email'],
+        [`${minEn(PLAN_MINUTES.solo)} minutes included per month`, '24/7 AI in French, Dutch or English (one language per line)', 'Booking + calendar sync', 'Automatic day-before reminder', 'Urgency transfer', 'Transcript + sentiment', 'Spam shield included', 'GDPR compliant, data in Europe', 'Email support'],
+        [`${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen per maand`, 'AI 24/7 in het Nederlands, Frans of Engels (één taal per lijn)', 'Afspraken + agenda', 'Automatische herinnering de dag voor de afspraak', 'Dringende oproepen doorverbinden', 'Transcriptie + sentiment', 'Spamfilter inbegrepen', 'AVG-conform, gegevens in Europa', 'Support per e-mail'],
       ),
       cta: tr('Commencer', 'Start', 'Starten'),
       popular: false,

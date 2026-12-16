@@ -43,12 +43,13 @@ export const COMPANY: CompanyIdentity = {
 };
 
 /**
- * La région de la base de données Neon. Le dépôt ne permet PAS de la lire
- * (`docs/MIGRATION-UE-RUNBOOK.md`), et un ancien runbook nommait us-east-1.
- * Tant qu'elle vaut `null`, aucune page n'annonce d'hébergement européen des
- * données. TODO(owner): poser la région réelle (ex. 'aws-eu-central-1').
+ * La région de la base de données Neon, lue par le propriétaire dans la
+ * console Neon (projet `qwillio-eu`, « AWS Europe Central 1 (Frankfurt) ») et
+ * confirmée sur la `DATABASE_URL` de Render (`eu-central-1`) le 16/12/2026.
+ * La même chaîne sert les trois langues, et `trust.ts` y lit `eu-` pour
+ * classer le transfert : remettre `null` retire toute promesse européenne.
  */
-export const DATABASE_REGION: string | null = null;
+export const DATABASE_REGION: string | null = 'Frankfurt (AWS eu-central-1)';
 
 /** Ce que l'on sait des régions d'hébergement, et d'où on le sait (CLAUDE.md). */
 export const HOSTING = {

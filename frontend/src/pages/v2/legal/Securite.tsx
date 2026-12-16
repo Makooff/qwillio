@@ -40,9 +40,9 @@ const C = {
   sSub: { fr: 'Sous-traitants', nl: 'Subverwerkers', en: 'Sub-processors' },
   sDisclosure: { fr: 'Signaler une faille', nl: 'Een lek melden', en: 'Report a vulnerability' },
   hostingIntro: {
-    fr: 'Les briques qui traitent un appel tournent en Europe, à l’exception de certains modèles listés parmi les sous-traitants.',
-    nl: 'De onderdelen die een gesprek verwerken draaien in Europa, met uitzondering van enkele modellen die bij de subverwerkers staan vermeld.',
-    en: 'The components that handle a call run in Europe, except some models listed among the sub-processors.',
+    fr: 'Vos données sont stockées en Europe, à Francfort, et les briques qui traitent un appel y tournent aussi, à l’exception de certains modèles listés parmi les sous-traitants.',
+    nl: 'Uw gegevens worden in Europa opgeslagen, in Frankfurt, en de onderdelen die een gesprek verwerken draaien daar ook, met uitzondering van enkele modellen die bij de subverwerkers staan vermeld.',
+    en: 'Your data is stored in Europe, in Frankfurt, and the components that handle a call run there too, except some models listed among the sub-processors.',
   },
   colPart: { fr: 'Élément', nl: 'Onderdeel', en: 'Component' },
   colWhere: { fr: 'Où', nl: 'Waar', en: 'Where' },

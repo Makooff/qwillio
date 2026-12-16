@@ -113,9 +113,11 @@ appelant → numéro Twilio (mobile belge 04xx)
 **Hébergement** : l'API de production est `qwillio-eu` sur Render à **Francfort**
 (`render.yaml` à la racine, URL par défaut du front
 `https://qwillio-eu.onrender.com`), à côté du worker et de LiveKit.
-`backend/render.yaml` (Oregon) est l'ancien blueprint. Avant de réannoncer
-« hébergement UE » sur le site, vérifier aussi la région de la base Neon
-(`docs/MIGRATION-UE-RUNBOOK.md`).
+`backend/render.yaml` (Oregon) est l'ancien blueprint. La base Neon est
+aussi à Francfort (projet `qwillio-eu`, `eu-central-1`, lu dans la console et
+sur la `DATABASE_URL` de Render le 16/12/2026) : le site annonce donc des
+données hébergées en Europe, depuis `DATABASE_REGION` (`config/company.ts`).
+Remettre cette constante à `null` retire la promesse de toutes les pages.
 
 **Coûts** : les chiffres « Vapi = 76 % de la facture » (6quinquesexagesies) et
 `config/voice-economics.ts` décrivent la chaîne Vapi. Le coût à la minute du
@@ -2816,7 +2818,7 @@ avant 2B ; choisir le site sur la page reste à faire.
 - Géométrie de l'arc du carrousel en 390 px : le compteur ne domine plus, mais l'anneau entier n'a pas été vu à cette largeur.
 - Le flou de la nav sur iOS est corrigé mais **ne peut être validé que sur un vrai iPhone**.
 - Vidéo de fond du hero (`/hero-loop.mp4`) : absente, le hero s'en passe proprement.
-- Région Render : l'API tourne désormais à Francfort (`qwillio-eu`, voir plus haut). Le site ne promet toujours pas d'hébergement UE : vérifier la région de la base Neon avant de réécrire la promesse.
+- Région : l'API ET la base tournent à Francfort (vérifié le 16/12/2026), et le site l'annonce depuis `DATABASE_REGION`.
 - CRM : **corrigé**, les appels remplissent bien les contacts, et les pages sont reliées au menu. Seul le **pipeline** reste alimenté à la main (« Nouvelle affaire ») : rien ne crée d'affaire automatiquement, et c'est assumé tant qu'on ne sait pas à quelle condition un lead en mérite une.
 - **RLS Postgres : posée, pas encore allumée.** Chaque table à `client_id` a sa
   politique (`tenant-rls-policies.test.ts` refuse une table qui n'en a pas), et
@@ -2857,9 +2859,8 @@ Trois lots livrés (PR #118). Ce qu'il faut en retenir pour ne pas défaire le t
   est une liste séparée par des virgules, et `/client-portal/:id` n'existe pas.
 - **Plus aucune donnée inventée dans le portail.** La courbe de l'aperçu trace
   `dailyCalls`, et affiche un état vide plutôt qu'une progression écrite en dur.
-- **Le site ne promet plus d'hébergement UE.** Écrit quand Render était en Oregon ;
-  l'API est depuis passée à Francfort (`qwillio-eu`). Vérifier la base Neon avant
-  de réécrire la promesse.
+- **Hébergement UE : de nouveau annoncé (16/12/2026)**, une fois l'API ET la base
+  Neon vérifiées à Francfort. La promesse se lit sur `DATABASE_REGION`.
 - **Compte de démonstration** : `npm run db:seed:demo` (refuse de tourner en
   production). C'est ce qui donne un tableau de bord peuplé pour une démonstration.
 
