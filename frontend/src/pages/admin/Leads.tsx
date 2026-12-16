@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   RefreshCw, Search, X, Zap, Star, SlidersHorizontal, Bookmark,
-  ClipboardList, Palette, Phone, Loader2, Copy, Check, UserPlus, Trash2, Mail, MessageSquare, Send, Plus, ListChecks,
+  ClipboardList, Palette, Phone, Loader2, Copy, Check, UserPlus, Trash2, Mail, MessageSquare, Send, Plus, ListChecks, Inbox,
 } from '../../components/icons';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -16,6 +16,7 @@ import SlideSheet from '../../components/ui/SlideSheet';
 import Modal from '../../components/ui/Modal';
 import OutreachSheet, { type OutreachChannel } from '../../components/admin/OutreachSheet';
 import AddProspectSheet from '../../components/admin/AddProspectSheet';
+import OutreachThread from '../../components/admin/OutreachThread';
 import { SCRAPE_CITY_GROUPS, MAX_SCRAPE_CITIES } from './scrape-cities';
 
 /**
@@ -245,6 +246,10 @@ export default function AdminLeads() {
   // Panels
   const [brief, setBrief] = useState<Brief | null>(null);
   const [briefLoading, setBriefLoading] = useState(false);
+  // Le fil des échanges : rechargé après chaque envoi.
+  const [threadKey, setThreadKey] = useState(0);
+  const [threadOpen, setThreadOpen] = useState(false);
+  const [threadDirection, setThreadDirection] = useState<'all' | 'in'>('all');
   const [script, setScript] = useState<Script | null>(null);
   const [scriptFor, setScriptFor] = useState<Lead | null>(null);
   const [scriptLoading, setScriptLoading] = useState(false);
@@ -378,6 +383,7 @@ export default function AdminLeads() {
   /** Un message parti est un contact : la ligne le montre sans attendre le rechargement. */
   const onOutreachSent = ({ prospectId, channel, to }: { prospectId: string | null; channel: OutreachChannel; to: string }) => {
     toast(`${channel === 'email' ? 'Mail envoyé' : 'SMS envoyé'} à ${to}`);
+    setThreadKey(k => k + 1);
     if (!prospectId) return;
     setLeads(ls => ls.map(l => (l.id === prospectId
       ? { ...l, status: l.status === 'new' ? 'contacted' : l.status, lastContactDate: new Date().toISOString() }
@@ -611,6 +617,9 @@ export default function AdminLeads() {
             </GhostBtn>
             <GhostBtn size="sm" onClick={() => setAddOpen(true)}>
               <Plus size={12} /> <span className="sr-only sm:not-sr-only">Ajouter</span>
+            </GhostBtn>
+            <GhostBtn size="sm" onClick={() => setThreadOpen(true)}>
+              <Inbox size={12} /> <span className="sr-only sm:not-sr-only">Échanges</span>
             </GhostBtn>
             <GhostBtn size="sm" onClick={() => setOutreach({ lead: null, channel: 'email' })}>
               <Send size={12} /> <span className="sr-only sm:not-sr-only">Envoi libre</span>
@@ -966,6 +975,13 @@ export default function AdminLeads() {
               </div>
             )}
 
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>
+                Échanges
+              </p>
+              <OutreachThread prospectId={brief.id} refreshKey={threadKey} limit={20} />
+            </div>
+
             <div className="flex items-center gap-2 pt-2">
               {telHref(brief.phone) && (
                 <a href={telHref(brief.phone)!}
@@ -980,6 +996,41 @@ export default function AdminLeads() {
             </div>
           </div>
         )}
+      </SlideSheet>
+
+      {/* ── Échanges : tous les envois et les réponses ── */}
+      <SlideSheet
+        open={threadOpen}
+        onClose={() => setThreadOpen(false)}
+        title="Échanges"
+        subtitle="Mails et SMS envoyés, et les réponses reçues"
+      >
+        <div className="space-y-4">
+          <div className="flex gap-2" role="group" aria-label="Filtrer les échanges">
+            {([['all', 'Tout'], ['in', 'Réponses']] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setThreadDirection(value)}
+                aria-pressed={threadDirection === value}
+                className="h-8 px-3.5 rounded-full text-[12.5px] font-medium transition-colors"
+                style={threadDirection === value
+                  ? { background: pro.accentDim, color: pro.accentHi, border: `1px solid ${pro.accentHi}` }
+                  : { background: 'transparent', color: pro.textSec, border: `1px solid ${pro.border}` }}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {threadOpen && (
+            <OutreachThread
+              direction={threadDirection === 'in' ? 'in' : null}
+              refreshKey={threadKey}
+              showProspect
+              limit={100}
+            />
+          )}
+        </div>
       </SlideSheet>
 
       {/* ── Script ── */}

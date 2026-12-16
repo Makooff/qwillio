@@ -4,6 +4,7 @@ import { authMiddleware, adminMiddleware, AuthRequest } from '../middleware/auth
 import { prospectWorkbenchService, savedSearchService } from '../services/prospect-workbench.service';
 import { logger } from '../config/logger';
 import { outreachService, type OutreachRequest } from '../services/outreach.service';
+import { outreachLogService } from '../services/outreach-log.service';
 import { callListService } from '../services/call-list.service';
 
 const router = Router();
@@ -87,6 +88,20 @@ router.post('/outreach/preview', async (req: AuthRequest, res: Response) => {
   } catch (err: any) {
     logger.error('[prospects] outreach preview failed', err);
     res.status(500).json({ error: 'preview_failed' });
+  }
+});
+
+// Le fil des échanges : envois manuels (avec leur statut Resend) et réponses.
+router.get('/outreach/messages', async (req: AuthRequest, res: Response) => {
+  try {
+    const prospectId = typeof req.query.prospectId === 'string' && /^[0-9a-f-]{36}$/i.test(req.query.prospectId)
+      ? req.query.prospectId : null;
+    const direction = req.query.direction === 'in' || req.query.direction === 'out' ? req.query.direction : null;
+    const limit = Number(req.query.limit) || 50;
+    res.json(await outreachLogService.list({ prospectId, direction, limit }));
+  } catch (err: any) {
+    logger.error('[prospects] outreach messages failed', err);
+    res.status(500).json({ error: 'messages_failed' });
   }
 });
 

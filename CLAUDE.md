@@ -2812,6 +2812,25 @@ l'événement `booking` (cloche, courriel ou SMS selon ses préférences).
 Multi-sites : la page réserve pour le client entier (`locationId` nul), comme
 avant 2B ; choisir le site sur la page reste à faire.
 
+### 6septiesseptuagesies. Les mails de prospection laissent une trace (16/12/2026)
+Un mail envoyé depuis la fiche d'un lead partait chez Resend et ne laissait
+RIEN dans l'app. La table `outreach_messages` porte désormais chaque envoi
+manuel (mail et SMS, réussi ou refusé) avec l'identifiant Resend, et les
+événements `email.delivered / opened / clicked / bounced / complained` la font
+avancer (`nextStatus` : jamais de recul, rejet final). Une réponse arrive par
+l'événement `email.received` (le corps est relu sur `GET /emails/receiving/:id`,
+le webhook n'en porte que les métadonnées) et se relie au lead par l'adresse
+de l'expéditeur. Elle s'affiche comme du TEXTE, jamais en HTML, et ne change
+pas le statut du lead (une réponse peut être un refus). Prospection → bouton
+« Échanges », et la section « Échanges » de chaque fiche.
+**Les réponses n'arrivent que si Resend les reçoit** : `replyTo` reste l'alias
+de la boîte principale (hello@…), donc il faut soit transférer cette boîte vers
+une adresse d'un sous-domaine dont Resend assure la réception (MX sur
+`reply.qwillio.com`, jamais sur `qwillio.com`, qui casserait la vraie boîte),
+soit changer `replyTo`, ce qui déplace l'endroit où les prospects répondent :
+décision du propriétaire. Et le webhook Resend doit être abonné à ces six
+événements plus `email.received`.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

@@ -6,12 +6,14 @@ const prismaMock = vi.hoisted(() => ({
 const emailMock = vi.hoisted(() => ({ send: vi.fn() }));
 const smsMock = vi.hoisted(() => ({ sendSMS: vi.fn() }));
 const readyMock = vi.hoisted(() => ({ smsReadiness: vi.fn() }));
+const logMock = vi.hoisted(() => ({ recordOutbound: vi.fn() }));
 
 vi.mock('../../config/database', () => ({ prisma: prismaMock }));
 vi.mock('../../config/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() } }));
 vi.mock('../email.service', () => ({ emailService: emailMock }));
 vi.mock('../sms.service', () => ({ smsService: smsMock }));
 vi.mock('../sms-ready', () => readyMock);
+vi.mock('../outreach-log.service', () => ({ outreachLogService: logMock }));
 
 import { outreachService } from '../outreach.service';
 
@@ -26,7 +28,7 @@ beforeEach(() => {
   prismaMock.prospect.findUnique.mockResolvedValue(prospect);
   prismaMock.prospect.findMany.mockResolvedValue([]);
   prismaMock.prospect.update.mockResolvedValue({});
-  emailMock.send.mockResolvedValue({ ok: true });
+  emailMock.send.mockResolvedValue({ ok: true, id: 'res_1' });
   smsMock.sendSMS.mockResolvedValue({ success: true });
   readyMock.smsReadiness.mockReturnValue({ ok: true, missing: [] });
 });
@@ -150,5 +152,23 @@ describe('les garde-fous de forme', () => {
     const p = await outreachService.preview({ channel: 'email', templateId: 'dernier', sender });
     expect(p.ok).toBe(true);
     if (p.ok) expect(p.recipient.problem).toBe('missing_recipient');
+  });
+});
+
+describe('le fil des échanges', () => {
+  it('consigne le mail parti avec l\'identifiant Resend, qui relie ensuite délivré / ouvert', async () => {
+    await outreachService.send({ channel: 'email', templateId: 'appel_manque', prospectId: 'p1', vars: { heure: '9 h' }, sender });
+    expect(logMock.recordOutbound).toHaveBeenCalledWith(expect.objectContaining({
+      prospectId: 'p1', channel: 'email', to: 'info@plomberie.be', from: 'hello@qwillio.com',
+      subject: 'Appel manqué à 9 h', providerId: 'res_1',
+    }));
+    expect(logMock.recordOutbound.mock.calls[0][0].status).toBeUndefined();
+  });
+
+  it('consigne un mail refusé comme échec, pour que le tableau de bord le montre', async () => {
+    emailMock.send.mockRejectedValue(new Error('email_send_failed'));
+    const r = await outreachService.send({ channel: 'email', templateId: 'appel_manque', prospectId: 'p1', vars: { heure: '9 h' }, sender });
+    expect(r).toMatchObject({ ok: false, error: 'send_failed' });
+    expect(logMock.recordOutbound).toHaveBeenCalledWith(expect.objectContaining({ status: 'failed', channel: 'email' }));
   });
 });
