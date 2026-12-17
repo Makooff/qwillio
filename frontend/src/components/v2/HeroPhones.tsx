@@ -97,7 +97,12 @@ function LiveCall({ scene, ms }: { scene: Scene; ms: number }) {
   );
 }
 
-export default function HeroPhones({ lang, className = '' }: { lang: Lang; className?: string }) {
+export default function HeroPhones({ lang, className = '', frameClassName = 'max-w-[520px] lg:mx-0' }: {
+  lang: Lang;
+  className?: string;
+  /** Largeur du duo de téléphones; l'aperçu « Signal » les veut plus grands et centrés. */
+  frameClassName?: string;
+}) {
   const scenes = SCENES[lang];
   const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const reduce = useReducedMotion();
@@ -135,7 +140,7 @@ export default function HeroPhones({ lang, className = '' }: { lang: Lang; class
         'Illustration: a day of calls. Qwillio puts an emergency through to the plumber, moves a physio appointment, takes a message at the accountants, answers a question at the restaurant and notes a quote request at the garage.',
         'Illustratie: een dag vol oproepen. Qwillio verbindt een noodgeval door naar de loodgieter, verplaatst een afspraak bij de kinesist, neemt een bericht aan voor het boekhoudkantoor, beantwoordt een vraag in het restaurant en noteert een offerteaanvraag voor de garage.',
       )}>
-      <div className="relative mx-auto flex w-full max-w-[520px] items-start justify-center gap-[7%] lg:mx-0" style={{ perspective: 1600 }}>
+      <div className={`relative mx-auto flex w-full items-start justify-center gap-[7%] ${frameClassName}`} style={{ perspective: 1600 }}>
         {/* la rotation sur une enveloppe, le flottement dessous: Framer écrit `transform` en ligne */}
         <div className="w-[44%] mt-[8%]" style={{ transform: 'rotateY(14deg) rotateX(4deg) rotateZ(-3deg)', transformStyle: 'preserve-3d' }}>
           <motion.div {...float(6.5, 0)}>
