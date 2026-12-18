@@ -22,14 +22,14 @@ import { pick } from '../../lib/locale';
 const EASE = [0.16, 1, 0.3, 1] as const;
 /* q2-deep: le texte indigo de l'illustration fait 4,3:1 sur blanc en #7A5FFF, 5,1:1 ici. */
 const INDIGO = '#7349FE';
-const WORD_MS = 115;
+export const WORD_MS = 115;
 const GAP_MS = 550;     // le silence entre la question et la réponse
 const HOLD_MS = 1500;   // la notification posée, avant l'appel suivant
 const STACK = 4;        // notifications visibles en même temps
 
-type Scene = { biz: string; who: string; caller: string; agent: string; title: string; desc: string };
+export type Scene = { biz: string; who: string; caller: string; agent: string; title: string; desc: string };
 
-const SCENES: Record<Lang, Scene[]> = {
+export const SCENES: Record<Lang, Scene[]> = {
   fr: [
     { biz: 'Plomberie Dubois', who: 'Anne Peeters', caller: 'J’ai une fuite sous l’évier, l’eau coule partout !', agent: 'Je vous passe M. Dubois tout de suite, je lui résume la situation.', title: 'Urgence transférée', desc: 'Anne Peeters · fuite sous l’évier' },
     { biz: 'Kiné Lemaire', who: 'Marc Janssens', caller: 'Je ne peux pas venir mardi, on peut décaler ?', agent: 'Bien sûr. Jeudi à 17 h 30, ça vous convient ?', title: 'Rendez-vous déplacé', desc: 'Marc Janssens · mar. 9:00 → jeu. 17:30' },
@@ -55,14 +55,14 @@ const SCENES: Record<Lang, Scene[]> = {
 
 const words = (s: string) => s.split(' ').length;
 /** Quand la réponse commence, quand la notification tombe, quand l'appel suivant démarre. */
-function timing(s: Scene) {
+export function timing(s: Scene) {
   const agentAt = words(s.caller) * WORD_MS + GAP_MS;
   const doneAt = agentAt + words(s.agent) * WORD_MS + 350;
   return { agentAt, doneAt, total: doneAt + HOLD_MS };
 }
 
 const WALL = '/ios-kit/wallpaper.webp';
-const typed = (text: string, ms: number) => {
+export const typed = (text: string, ms: number) => {
   if (ms < 0) return '';
   const w = text.split(' ');
   return w.slice(0, Math.min(w.length, Math.floor(ms / WORD_MS) + 1)).join(' ');

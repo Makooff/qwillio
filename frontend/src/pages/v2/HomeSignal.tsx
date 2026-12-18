@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react';
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, Play } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
@@ -11,6 +11,9 @@ import TryVoiceButton from '../../components/v2/TryVoiceButton';
 import MeshBackdrop from '../../components/v2/signal/MeshBackdrop';
 import AsciiCursor from '../../components/v2/signal/AsciiCursor';
 import NicheTicker from '../../components/v2/signal/NicheTicker';
+
+/* three.js pèse lourd : il ne se charge que sur cette page, et seulement quand on y arrive */
+const Phones3D = lazy(() => import('../../components/v2/signal/Phones3D'));
 import { formatEuro, pick } from '../../lib/locale';
 import { PLAN_MINUTES, PLAN_MONTHLY_EUR, TRIAL_DAYS, formatMinutes, type PlanId } from './pricing-plans';
 
@@ -21,51 +24,35 @@ import { PLAN_MINUTES, PLAN_MONTHLY_EUR, TRIAL_DAYS, formatMinutes, type PlanId 
  *   2. une grille de caractères qui suit le curseur au pixel (AsciiCursor) ;
  *   3. une rangée de métiers qui change case par case (NicheTicker) ;
  *   4. au défilement, le ciel tombe dans le noir, la barre de navigation
- *      s'inverse et le produit (les deux iPhones, agrandis, qui suivent le
- *      curseur) monte au premier plan ;
+ *      s'inverse et le produit (deux iPhones en vraie 3D, qui se tournent
+ *      vers le curseur) monte au premier plan ;
  *   5. « Démarrer » : trois forfaits sur fond noir.
  * Rien de l'accueil actuel n'est touché : cette page se compare à côté.
  */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Les deux téléphones penchent vers le curseur, avec un ressort, jamais d'un coup. */
-function TiltingPhones({ lang }: { lang: Lang }) {
+/** Les deux iPhones 3D : ils grandissent en montant au défilement ; sans WebGL, la version dessinée reprend. */
+function PhoneStage({ lang }: { lang: Lang }) {
   const reduce = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const rotY = useSpring(useTransform(mx, [-1, 1], [-9, 9]), { stiffness: 90, damping: 18, mass: 0.6 });
-  const rotX = useSpring(useTransform(my, [-1, 1], [7, -7]), { stiffness: 90, damping: 18, mass: 0.6 });
-  const shiftX = useSpring(useTransform(mx, [-1, 1], [-14, 14]), { stiffness: 70, damping: 20 });
-
-  /* la montée au défilement : le produit grandit en arrivant, comme la fenêtre de la référence */
-  const { scrollYProgress } = useScroll({ target: stageRef, offset: ['start end', 'start 0.25'] });
-  const scale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0.86, 1]);
-  const lift = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [60, 0]);
-
-  useEffect(() => {
-    if (reduce) return;
-    if (typeof matchMedia !== 'undefined' && !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    const onMove = (e: PointerEvent) => {
-      mx.set((e.clientX / window.innerWidth) * 2 - 1);
-      my.set((e.clientY / window.innerHeight) * 2 - 1);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [reduce, mx, my]);
+  const [failed, setFailed] = useState(false);
+  const onFail = useCallback(() => setFailed(true), []);
+  const { scrollYProgress } = useScroll({ target: stageRef, offset: ['start end', 'start 0.2'] });
+  const scale = useTransform(scrollYProgress, [0, 1], reduce ? [1, 1] : [0.88, 1]);
+  const lift = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [70, 0]);
 
   return (
-    <div ref={stageRef} className="relative mx-auto w-full max-w-[1100px] px-5" style={{ perspective: 1800 }}>
-      <motion.div style={{ scale, y: lift, rotateX: rotX, rotateY: rotY, x: shiftX, transformStyle: 'preserve-3d' }}>
-        <HeroPhones lang={lang} frameClassName="max-w-[860px]" />
+    <div ref={stageRef} className="relative mx-auto w-full max-w-[1280px] px-2 sm:px-5">
+      <motion.div style={{ scale, y: lift }}>
+        {failed ? (
+          <HeroPhones lang={lang} frameClassName="max-w-[860px]" />
+        ) : (
+          <Suspense fallback={<div className="h-[clamp(560px,64vw,920px)]" />}>
+            <Phones3D lang={lang} onFail={onFail} className="h-[clamp(560px,64vw,920px)] w-full" />
+          </Suspense>
+        )}
       </motion.div>
-      {/* l'ombre portée suit le geste à l'opposé, c'est elle qui fait croire au relief */}
-      <motion.div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-[18%] -bottom-6 h-16 rounded-[50%] bg-black/50 blur-2xl"
-        style={{ x: useTransform(shiftX, (v) => -v * 1.4) }}
-      />
     </div>
   );
 }
@@ -76,6 +63,7 @@ export default function HomeSignal() {
   useSEO({ title: tr('Qwillio, aperçu Signal', 'Qwillio, Signal preview', 'Qwillio, Signal-voorbeeld'), noindex: true });
   const skyRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  useEffect(() => { void import('../../components/v2/signal/Phones3D'); }, []);
 
   const enter = (i: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, ease: EASE, delay: 0.08 + i * 0.07 } };
@@ -100,8 +88,7 @@ export default function HomeSignal() {
         <AsciiCursor targetRef={skyRef} />
 
         <section className="relative flex min-h-[88svh] flex-col items-center px-5 pt-[calc(4rem+6svh)] text-center sm:pt-[calc(4rem+11svh)]">
-          <motion.img {...enter(0)} src="/app-icon.svg" alt="" width={64} height={64} className="h-16 w-16 rounded-[18px] shadow-[0_10px_30px_-12px_rgba(46,51,209,0.55)]" />
-          <motion.h1 {...enter(1)} className="mt-7 max-w-[15ch] text-[clamp(2.6rem,6vw,4.6rem)] font-medium leading-[1.02] tracking-[-0.035em] text-q2-ink">
+          <motion.h1 {...enter(1)} className="max-w-[15ch] text-[clamp(2.6rem,6vw,4.6rem)] font-medium leading-[1.02] tracking-[-0.035em] text-q2-ink">
             {tr('Chaque appel décroché, à toute heure', 'Every call answered, at any hour', 'Elke oproep opgenomen, op elk uur')}
           </motion.h1>
           <motion.p {...enter(2)} className="mt-5 max-w-[46ch] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-q2-graphite">
@@ -128,7 +115,7 @@ export default function HomeSignal() {
         </section>
 
         <section aria-label={tr('Une journée d’appels', 'A day of calls', 'Een dag vol oproepen')} className="relative pb-28 pt-2">
-          <TiltingPhones lang={lang} />
+          <PhoneStage lang={lang} />
         </section>
       </div>
 
