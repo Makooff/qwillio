@@ -4,7 +4,6 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { Lang } from '../../../i18n';
 import { pick } from '../../../lib/locale';
 import { SCENES, WORD_MS, timing, type Scene } from '../HeroPhones';
-import { isScrolling } from './scrollActivity';
 import { prefersReducedMotion } from '../motion/reducedMotion';
 import { HIDDEN, PX_H, PX_W, paintCall, paintLock, type LockItem, type Reveal } from './phone-screens';
 
@@ -445,9 +444,7 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     const frame = (t: number) => {
       const dt = Math.min(64, t - last);
       last = t;
-      /* chaque repeinte d'écran renvoie 6 Mo à la carte graphique : pendant un
-         défilement l'horloge des scènes attend, les téléphones, eux, continuent */
-      if (!isScrolling(t)) paint(dt);
+      paint(dt);
 
       if (introStart < 0) introStart = t;
       const intro = reduced ? 1 : EASE_OUT(Math.min(1, (t - introStart) / INTRO_MS));
@@ -484,10 +481,7 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
       cancelAnimationFrame(raf);
       if (visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
     };
-    /* la scène ne tourne que quand les téléphones se montrent vraiment : sous le
-       hero, le haut du canevas affleurait au bas de l'écran, et deux contextes
-       WebGL (le ciel et eux) se partageaient chaque image pour une bande vide */
-    const io = new IntersectionObserver(([e]) => { visible = e.intersectionRatio >= 0.12; run(); }, { threshold: [0, 0.12, 0.3] });
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { rootMargin: '120px' });
     io.observe(host);
     const onVis = () => run();
     document.addEventListener('visibilitychange', onVis);

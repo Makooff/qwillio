@@ -58,9 +58,9 @@ export default function NicheTicker({ lang }: { lang: Lang }) {
               <motion.span
                 key={`${g}-${slot}`}
                 className="absolute inset-0 flex items-center justify-center whitespace-nowrap text-[clamp(1.05rem,1.6vw,1.4rem)] font-semibold tracking-[-0.02em] text-white/90"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE, delay: slot * 0.07 + 0.12 } }}
-                exit={{ opacity: 0, y: -8, transition: { duration: 0.35, ease: EASE, delay: slot * 0.07 } }}
+                initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
+                animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: EASE, delay: slot * 0.07 + 0.12 } }}
+                exit={{ opacity: 0, y: -8, filter: 'blur(6px)', transition: { duration: 0.35, ease: EASE, delay: slot * 0.07 } }}
               >
                 {groups[g][slot]}
               </motion.span>
