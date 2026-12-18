@@ -55,6 +55,21 @@ clips whose page says "Free License" go into this playlist.
 - Asset: https://assets.mixkit.co/videos/4766/4766-720.mp4 (1280x720, 12.4 s, 3.6 MB, downloaded 2026-12-18).
 - Derivative: trimmed t=2–10 s, same encoding. Result: 641 KB mp4, 27 KB webp.
 
+## Re-encode in high quality (2026-12-18)
+
+The derivatives above were 1280x720 at CRF 27 (0.6 to 1.5 Mb/s): blocky and
+soft once stretched to a desktop hero. Every clip, the café included, is now
+re-cut from the Mixkit **1080p** asset (`<id>-1080.mp4`, same pages, same Free
+License) with the same in and out points, in two files:
+
+- `<name>.mp4`: 1920x1080, H.264 High, CRF 21, preset slow, no audio,
+  faststart (2.9 to 6 MB). Served when the screen is at least 1024 px wide.
+- `<name>-720.mp4`: 1280x720, CRF 23 (1 to 2.3 MB). Served to narrower screens.
+- Posters: WebP frame at t=2 s, quality 78 (the café keeps its existing
+  poster and `srcset`, which the page uses as its LCP image).
+
+Slow or data-saving connections still get the poster only.
+
 ## Playback notes
 - One `<video>` with a single `<source>` per active clip (`key={clip.src}`) so
   only the current clip downloads; `onEnded` advances and wraps around.

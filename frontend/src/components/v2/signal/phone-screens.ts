@@ -99,39 +99,32 @@ const easeOut = (t: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
  */
 export function paintCall(
   ctx: CanvasRenderingContext2D, scene: Scene, caller: Reveal, agent: Reveal, seconds: number,
+  labels: readonly string[] = ['haut-parleur', 'FaceTime', 'silence', 'ajouter', 'fin', 'clavier'],
 ) {
-  /* l'écran d'appel d'iOS : fond sombre et flou (l'affiche du contact), nom en
-     haut, durée dessous, commandes rondes translucides en bas */
-  const bg = ctx.createLinearGradient(0, 0, PX_W * 0.4, PX_H);
-  bg.addColorStop(0, '#2b2d42');
-  bg.addColorStop(0.55, '#17182a');
-  bg.addColorStop(1, '#0b0b14');
-  ctx.fillStyle = bg;
+  /* l'écran d'appel d'iOS, au gabarit du kit du site (InCallScreen, IosKit.tsx) :
+     fond noir du système, pastille verte autour de l'heure, durée en gris
+     au-dessus du nom en 36 pt, touches rondes de 78 pt en #333 avec leur
+     libellé. Mêmes cotes que le kit, mises à l'échelle de ce canevas plus haut. */
+  ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, PX_W, PX_H);
-  const halo = ctx.createRadialGradient(PX_W * 0.2, PX_H * 0.08, 0, PX_W * 0.2, PX_H * 0.08, PX_W * 0.9);
-  halo.addColorStop(0, 'rgba(115,73,254,0.35)');
-  halo.addColorStop(1, 'rgba(115,73,254,0)');
-  ctx.fillStyle = halo;
-  ctx.fillRect(0, 0, PX_W, PX_H);
-  /* en appel, iOS entoure l'heure d'une pastille verte */
   ctx.fillStyle = '#30D158';
-  rrect(ctx, 34 * S, 19 * S, 56 * S, 24 * S, 12 * S);
+  rrect(ctx, 35 * S, 20 * S, 54 * S, 22 * S, 11 * S);
   ctx.fill();
   statusBar(ctx, '#fff');
 
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = 'rgba(235,235,245,0.6)';
-  font(ctx, 15, 500);
-  ctx.fillText(`Qwillio · ${scene.biz}`, PX_W / 2, 104 * S);
-  ctx.fillStyle = '#fff';
-  font(ctx, 34, 400);
-  ctx.fillText(scene.who, PX_W / 2, 142 * S);
-  ctx.fillStyle = 'rgba(235,235,245,0.6)';
-  font(ctx, 17, 400);
+  font(ctx, 18, 400);
   const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
   const ss = String(Math.floor(seconds % 60)).padStart(2, '0');
-  ctx.fillText(`${mm}:${ss}`, PX_W / 2, 174 * S);
+  ctx.fillText(`${mm}:${ss}`, PX_W / 2, 116 * S);
+  ctx.fillStyle = '#fff';
+  font(ctx, 36, 400);
+  ctx.fillText(scene.who, PX_W / 2, 158 * S);
+  ctx.fillStyle = 'rgba(235,235,245,0.6)';
+  font(ctx, 15, 400);
+  ctx.fillText(`Qwillio · ${scene.biz}`, PX_W / 2, 192 * S);
 
   /* les bulles, posées depuis le bas : la dernière réplique reste au-dessus des boutons */
   font(ctx, 22, 400);
@@ -158,7 +151,7 @@ export function paintCall(
       h: before.h + (now.h - before.h) * g,
     };
   });
-  let y = (PT_H - 300) * S;
+  let y = 494 * S;
   for (let i = sized.length - 1; i >= 0; i--) {
     const b = sized[i];
     const e = easeOut(b.r.enter);
@@ -175,7 +168,7 @@ export function paintCall(
     ctx.translate(ox, oy);
     ctx.scale(k, k);
     ctx.translate(-ox, -oy + (1 - e) * 10 * S);
-    ctx.fillStyle = b.agent ? INDIGO : 'rgba(255,255,255,0.16)';
+    ctx.fillStyle = b.agent ? INDIGO : '#262628';
     rrect(ctx, x, top, b.w, b.h, 23 * S);
     ctx.fill();
     ctx.fillStyle = '#fff';
@@ -197,22 +190,27 @@ export function paintCall(
   }
 
   /* les commandes d'appel, disposition d'iOS : haut-parleur, FaceTime, silence,
-     puis plus, raccrocher, clavier */
+     puis ajouter, raccrocher, clavier */
   const keys: Array<{ x: number; y: number; draw: string }> = [
-    { x: 95, y: PT_H - 232, draw: 'speaker' },
-    { x: 215, y: PT_H - 232, draw: 'video' },
-    { x: 335, y: PT_H - 232, draw: 'mute' },
-    { x: 95, y: PT_H - 122, draw: 'more' },
-    { x: 215, y: PT_H - 122, draw: 'end' },
-    { x: 335, y: PT_H - 122, draw: 'keypad' },
+    { x: 113, y: 553, draw: 'speaker' },
+    { x: 215, y: 553, draw: 'video' },
+    { x: 317, y: 553, draw: 'mute' },
+    { x: 113, y: 681, draw: 'more' },
+    { x: 215, y: 681, draw: 'end' },
+    { x: 317, y: 681, draw: 'keypad' },
   ];
-  for (const k of keys) {
+  keys.forEach((k, n) => {
     const cx = k.x * S;
     const cy = k.y * S;
-    ctx.fillStyle = k.draw === 'end' ? '#FF3B30' : 'rgba(255,255,255,0.17)';
+    ctx.fillStyle = k.draw === 'end' ? '#FF3B30' : '#333';
     ctx.beginPath();
-    ctx.arc(cx, cy, 38 * S, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 39 * S, 0, Math.PI * 2);
     ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    font(ctx, 13, 400);
+    ctx.fillText(labels[n] ?? '', cx, cy + 55 * S);
     ctx.strokeStyle = '#fff';
     ctx.fillStyle = '#fff';
     ctx.lineWidth = 3 * S;
@@ -264,11 +262,14 @@ export function paintCall(
       ctx.closePath();
       ctx.fill();
     } else if (k.draw === 'more') {
-      for (const dx of [-10, 0, 10]) {
-        ctx.beginPath();
-        ctx.arc(cx + dx * S, cy, 2.8 * S, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      /* « ajouter », un plus comme dans le kit */
+      ctx.lineWidth = 3 * S;
+      ctx.beginPath();
+      ctx.moveTo(cx - 11 * S, cy);
+      ctx.lineTo(cx + 11 * S, cy);
+      ctx.moveTo(cx, cy - 11 * S);
+      ctx.lineTo(cx, cy + 11 * S);
+      ctx.stroke();
     } else {
       for (let r = -1; r <= 1; r++) {
         for (let c = -1; c <= 1; c++) {
@@ -278,7 +279,7 @@ export function paintCall(
         }
       }
     }
-  }
+  });
   homeIndicator(ctx, '#fff');
 }
 
@@ -310,21 +311,23 @@ export function paintLock(
   ctx.fillRect(0, 0, PX_W, PX_H * 0.45);
 
   statusBar(ctx, '#fff', '');
-  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  /* gabarit du kit (LockScreen) : date en 22 pt, heure en 100 pt, graisse
+     moyenne, légèrement transparentes comme la teinte du fond d'écran d'iOS */
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  font(ctx, 21, 600);
-  ctx.fillText(date, PX_W / 2, 112 * S);
-  ctx.fillStyle = '#fff';
-  font(ctx, 104, 700);
-  ctx.fillText('14:32', PX_W / 2, 194 * S);
+  font(ctx, 22, 500);
+  ctx.fillText(date, PX_W / 2, 110 * S);
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  font(ctx, 100, 500);
+  ctx.fillText('14:32', PX_W / 2, 182 * S);
 
   /* la pile, comme depuis iOS 16 : posée en BAS de l'écran au-dessus de la
      lampe et de l'appareil photo, la plus récente en haut de la pile */
   const h = 78 * S;
   const step = h + 8 * S;
   const ease = easeOut(enter);
-  const bottom = (PT_H - 128) * S;
+  const bottom = (PT_H - 150) * S;
   /* la nouvelle se glisse en haut ; les autres sont déjà à leur place, la pile
      grandit vers le haut au rythme de son arrivée */
   let y = bottom - items.length * step + (1 - ease) * step;
@@ -339,8 +342,8 @@ export function paintLock(
       ctx.scale(k, k);
       ctx.translate(-PX_W / 2, -(y + h / 2));
     }
-    /* le matériau des notifications : clair et légèrement translucide */
-    ctx.fillStyle = 'rgba(246,246,248,0.78)';
+    /* opaque comme le kit du site : translucide sur le fond sombre, elle virait au gris */
+    ctx.fillStyle = '#F6F6F8';
     rrect(ctx, x, y, w, h, 22 * S);
     ctx.fill();
     if (icon && icon.naturalWidth) {

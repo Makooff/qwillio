@@ -9,14 +9,15 @@ import { prefersReducedMotion } from './motion/reducedMotion';
 export const CLIPS = [
   {
     src: '/marketing/service-cafe.mp4',
+    src720: '/marketing/service-cafe-720.mp4',
     poster: '/marketing/service-cafe.webp',
     srcSet: '/marketing/service-cafe-828.webp 828w, /marketing/service-cafe-1280.webp 1280w, /marketing/service-cafe.webp 1920w',
   },
-  { src: '/marketing/sector-dentist.mp4', poster: '/marketing/sector-dentist.webp' },
-  { src: '/marketing/sector-salon.mp4', poster: '/marketing/sector-salon.webp' },
-  { src: '/marketing/sector-garage.mp4', poster: '/marketing/sector-garage.webp' },
-  { src: '/marketing/sector-bakery.mp4', poster: '/marketing/sector-bakery.webp' },
-  { src: '/marketing/sector-clinic.mp4', poster: '/marketing/sector-clinic.webp' },
+  { src: '/marketing/sector-dentist.mp4', src720: '/marketing/sector-dentist-720.mp4', poster: '/marketing/sector-dentist.webp' },
+  { src: '/marketing/sector-salon.mp4', src720: '/marketing/sector-salon-720.mp4', poster: '/marketing/sector-salon.webp' },
+  { src: '/marketing/sector-garage.mp4', src720: '/marketing/sector-garage-720.mp4', poster: '/marketing/sector-garage.webp' },
+  { src: '/marketing/sector-bakery.mp4', src720: '/marketing/sector-bakery-720.mp4', poster: '/marketing/sector-bakery.webp' },
+  { src: '/marketing/sector-clinic.mp4', src720: '/marketing/sector-clinic-720.mp4', poster: '/marketing/sector-clinic.webp' },
 ] as const;
 const MAX_ERRORS = CLIPS.length + 1;
 
@@ -33,6 +34,11 @@ export default function HospitalityBackdrop({ dark = false }: { dark?: boolean }
   /* Les clips pesent 0,8 a 5 Mo. Sur une connexion lente ou en mode
      economie de donnees, le poster suffit: la video n'ajoute que du decor. */
   const [lean] = useState(isLeanConnection);
+  /* plein écran sur un ordinateur, la 720p se voyait floue et tramée : la
+     1080p (CRF 21) va aux écrans larges, une 720p plus légère aux téléphones,
+     où la vidéo est de toute façon petite et derrière un voile */
+  const [wide] = useState(() => typeof window === 'undefined' || !window.matchMedia
+    || window.matchMedia('(min-width: 1024px)').matches);
   const [index, setIndex] = useState(0);
   const [errorCount, setErrorCount] = useState(0);
   const failed = errorCount >= MAX_ERRORS;
@@ -85,7 +91,7 @@ export default function HospitalityBackdrop({ dark = false }: { dark?: boolean }
             onError={onError}
             className="absolute inset-0 h-full w-full object-cover object-[60%_center]"
           >
-            <source src={clip.src} type="video/mp4" />
+            <source src={wide ? clip.src : clip.src720} type="video/mp4" />
           </video>
         )}
       </div>

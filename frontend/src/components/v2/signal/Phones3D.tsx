@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import type { Lang } from '../../../i18n';
 import { pick } from '../../../lib/locale';
 import { SCENES, WORD_MS, timing, type Scene } from '../HeroPhones';
+import { isScrolling } from './scrollActivity';
 import { prefersReducedMotion } from '../motion/reducedMotion';
 import { HIDDEN, PX_H, PX_W, paintCall, paintLock, type LockItem, type Reveal } from './phone-screens';
 
@@ -97,9 +98,11 @@ function glareTexture() {
   const grad = g.createLinearGradient(0, 0, 256, 512);
   grad.addColorStop(0.0, 'rgba(255,255,255,0)');
   grad.addColorStop(0.34, 'rgba(255,255,255,0)');
-  grad.addColorStop(0.43, 'rgba(255,255,255,0.10)');
-  grad.addColorStop(0.47, 'rgba(255,255,255,0.13)');
-  grad.addColorStop(0.56, 'rgba(255,255,255,0.03)');
+  /* à peine visible : plus fort, il délavait l'écran au lieu de le faire
+     paraître sous verre (retour du 18/12, « la lumière reflète trop ») */
+  grad.addColorStop(0.43, 'rgba(255,255,255,0.035)');
+  grad.addColorStop(0.47, 'rgba(255,255,255,0.05)');
+  grad.addColorStop(0.56, 'rgba(255,255,255,0.01)');
   grad.addColorStop(0.7, 'rgba(255,255,255,0)');
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
@@ -177,7 +180,7 @@ function buildPhone(finish: Finish, screen: THREE.Texture, env: THREE.Texture, g
   const sheen = new THREE.Mesh(
     flatShape(W - 0.05, H - 0.05, R - 0.025),
     new THREE.MeshStandardMaterial({
-      color: '#000', roughness: 0.04, metalness: 0, envMap: env, envMapIntensity: 0.4,
+      color: '#000', roughness: 0.04, metalness: 0, envMap: env, envMapIntensity: 0.1,
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     }),
   );
@@ -267,7 +270,10 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     }
     const reduced = prefersReducedMotion();
     const fine = typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    /* 1,5 et non 2 : le canevas couvre presque toute la largeur de la page, et en
+       densité 2 il calculait quatre fois plus de pixels pour une netteté que les
+       matériaux flous du métal et du verre ne montrent pas */
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
@@ -362,6 +368,11 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     load('/app-icon.svg', (i) => { icon = i; });
 
     const scenes = SCENES[lang];
+    /* les libellés des touches de l'app Téléphone, dans la langue de la page */
+    const keyLabels = pick(lang,
+      ['haut-parleur', 'FaceTime', 'silence', 'ajouter', 'fin', 'clavier'],
+      ['speaker', 'FaceTime', 'mute', 'add', 'end', 'keypad'],
+      ['luidspreker', 'FaceTime', 'stil', 'voeg toe', 'beëindig', 'toetsen']);
     const date = pick(lang, 'mardi 24 novembre', 'Tuesday 24 November', 'dinsdag 24 november');
     const now = pick(lang, 'maintenant', 'now', 'nu');
     const ago = (n: number) => pick(lang, `il y a ${n} min`, `${n}m ago`, `${n} min geleden`);
@@ -386,7 +397,7 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
       const moving = caller.tail < 1 || caller.enter < 1 || agent.tail < 1 || (agent.words > 0 && agent.enter < 1);
       const callKey = `${k}|${caller.words}|${agent.words}|${secs}`;
       if (moving || callKey !== lastCall) {
-        paintCall(callScreen.ctx, cur, caller, agent, secs);
+        paintCall(callScreen.ctx, cur, caller, agent, secs, keyLabels);
         callScreen.t.needsUpdate = true;
         lastCall = callKey;
       }
@@ -434,7 +445,9 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     const frame = (t: number) => {
       const dt = Math.min(64, t - last);
       last = t;
-      paint(dt);
+      /* chaque repeinte d'écran renvoie 6 Mo à la carte graphique : pendant un
+         défilement l'horloge des scènes attend, les téléphones, eux, continuent */
+      if (!isScrolling(t)) paint(dt);
 
       if (introStart < 0) introStart = t;
       const intro = reduced ? 1 : EASE_OUT(Math.min(1, (t - introStart) / INTRO_MS));
