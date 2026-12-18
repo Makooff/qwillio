@@ -2822,7 +2822,9 @@ l'événement `email.received` (le corps est relu sur `GET /emails/receiving/:id
 le webhook n'en porte que les métadonnées) et se relie au lead par l'adresse
 de l'expéditeur. Elle s'affiche comme du TEXTE, jamais en HTML, et ne change
 pas le statut du lead (une réponse peut être un refus). Prospection → bouton
-« Échanges », et la section « Échanges » de chaque fiche.
+« Échanges », la section « Échanges » de chaque fiche, et l’agent admin
+(`outreach_messages`, les échanges dans `get_prospect`, les réponses des deux
+derniers jours dans `today_briefing`).
 **Les réponses n'arrivent que si Resend les reçoit** : `replyTo` reste l'alias
 de la boîte principale (hello@…), donc il faut soit transférer cette boîte vers
 une adresse d'un sous-domaine dont Resend assure la réception (MX sur
