@@ -44,12 +44,13 @@ vi.mock('../prospect-enrichment.service', () => ({
   prospectEnrichmentService: { enrichProspect },
 }));
 
-import { prospectWorkbenchService } from '../prospect-workbench.service';
+import { prospectWorkbenchService, SALES_SCRIPT_VERSION } from '../prospect-workbench.service';
 
 const SCRIPT = {
   intro: 'Bonjour', painPoint: 'p', pitch: 'q', cta: 'r',
   objectionHandlers: {}, rawFull: 'full',
 };
+const VERSIONED = { ...SCRIPT, version: SALES_SCRIPT_VERSION };
 
 const PROSPECT = {
   id: 'p1',
@@ -101,12 +102,23 @@ describe('sales script', () => {
   });
 
   it('is kept, so re-reading it before the call is free', async () => {
-    prospectFindUnique.mockResolvedValue({ ...PROSPECT, salesScript: SCRIPT });
+    prospectFindUnique.mockResolvedValue({ ...PROSPECT, salesScript: VERSIONED });
 
     const result = await prospectWorkbenchService.script('p1');
 
     expect(result).toMatchObject({ cached: true });
     expect(generateScript).not.toHaveBeenCalled();
+  });
+
+  // Un script écrit avant la stratégie de découverte n'a pas de version: il
+  // est régénéré une fois, puis gardé comme les autres.
+  it('regenerates once a script written before the current sales strategy', async () => {
+    prospectFindUnique.mockResolvedValue({ ...PROSPECT, salesScript: SCRIPT });
+
+    const result = await prospectWorkbenchService.script('p1');
+
+    expect(result).toMatchObject({ cached: false });
+    expect(generateScript).toHaveBeenCalledOnce();
   });
 
   it('regenerates on explicit refresh', async () => {
@@ -122,7 +134,7 @@ describe('sales script', () => {
     await prospectWorkbenchService.script('p1');
 
     const data = prospectUpdate.mock.calls[0][0].data;
-    expect(data.salesScript).toEqual(SCRIPT);
+    expect(data.salesScript).toEqual(VERSIONED);
     expect(data.salesScriptAt).toBeInstanceOf(Date);
   });
 
@@ -132,7 +144,7 @@ describe('sales script', () => {
 
     const result = await prospectWorkbenchService.script('p1');
 
-    expect(result?.script).toEqual(SCRIPT);
+    expect(result?.script).toEqual(VERSIONED);
   });
 });
 
