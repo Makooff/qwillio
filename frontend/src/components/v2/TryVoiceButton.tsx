@@ -58,7 +58,8 @@ export default function TryVoiceButton({
      littéral: c'est ce qui rend l'agrandissement continu, et ça reste juste en
      thème sombre, où la carte n'est pas blanche. */
   /* Décision utilisateur (2026-10): plus de fond mauve — le chromatic devient
-     canvas bordé de mauve, comme les PillLink chromatic du site.
+     canvas bordé de gris (18/12/2026: plus de contour mauve), comme les
+     PillLink chromatic du site.
      `primary` (2026-10, retour utilisateur sur /receptionist): le rendu du
      PillLink primary de l'accueil, encre sur canvas — blanc en thème sombre,
      presque noir en thème clair. */
@@ -66,7 +67,7 @@ export default function TryVoiceButton({
     variant === 'primary'
       ? 'bg-q2-ink'
       : variant === 'chromatic'
-        ? 'bg-q2-canvas border border-q2-indigo'
+        ? 'bg-q2-canvas border border-q2-faint/50'
         : variant === 'onDark'
           ? 'bg-white'
           : 'bg-q2-canvas border border-q2-plate';

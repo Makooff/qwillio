@@ -73,7 +73,7 @@ export default function SignalHero() {
   return (
     <>
       {/* ── LE CIEL : hero + montée du produit, sur un seul fond ── */}
-      <div ref={skyRef} className="relative -mt-16 overflow-hidden bg-[linear-gradient(160deg,#cbc6ff_0%,#f2f2ff_35%,#948df9_70%,#2e33d1_100%)]">
+      <div ref={skyRef} className="relative -mt-16 overflow-hidden bg-[linear-gradient(28deg,#0b1a69_0%,#5b6ae6_22%,#d9e1fb_50%,#9493f8_72%,#7271f3_100%)]">
         <div className="absolute inset-0">
           <MeshBackdrop />
         </div>

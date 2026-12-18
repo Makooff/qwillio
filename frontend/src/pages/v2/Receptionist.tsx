@@ -7,6 +7,7 @@ import {
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
+import HospitalityBackdrop from '../../components/v2/HospitalityBackdrop';
 import HeroAgenda from '../../components/v2/HeroAgenda';
 import ProductIllustration from '../../components/v2/ProductIllustration';
 import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
@@ -249,11 +250,21 @@ export default function Receptionist() {
         aria-label={isFr ? 'Réceptionniste IA Qwillio' : 'Qwillio AI receptionist'}
         className="relative -mt-16 !pt-32 md:!pt-40 overflow-hidden"
       >
-        {/* Fond papier, sans la vidéo de l’accueil (demande utilisateur: les deux heros se ressemblaient trop). */}
+        {/* Les vidéos des métiers en fond (demande utilisateur, 18/12/2026). Elles
+            avaient quitté cette page parce qu'elles doublaient celles de l'accueil ;
+            l'accueil est passé au ciel « Signal », elles reviennent ici seules. Un
+            voile aux couleurs du fond, plein à gauche, garde le texte lisible dans
+            les deux thèmes ; il s'ouvre à droite, là où la vidéo se voit. */}
+        <HospitalityBackdrop />
         <div
           className="absolute inset-0 pointer-events-none"
           aria-hidden="true"
-          style={{ background: 'linear-gradient(180deg, rgb(var(--q2-canvas)) 0%, rgb(var(--q2-band)) 14%, rgb(var(--q2-band)) 58%, rgb(var(--q2-canvas)) 100%)' }}
+          style={{ background: 'linear-gradient(90deg, rgb(var(--q2-canvas) / 0.94) 0%, rgb(var(--q2-canvas) / 0.86) 38%, rgb(var(--q2-canvas) / 0.45) 70%, rgb(var(--q2-canvas) / 0.2) 100%)' }}
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          aria-hidden="true"
+          style={{ background: 'linear-gradient(180deg, rgb(var(--q2-canvas) / 0.7) 0%, rgb(var(--q2-canvas) / 0) 22%, rgb(var(--q2-canvas) / 0) 70%, rgb(var(--q2-canvas)) 100%)' }}
         />
         {/* L'iPhone EN FOND du hero (demande utilisateur): grand, à droite, coupé par
             le bas de la section, derrière le texte. Sur téléphone il passe sous le
