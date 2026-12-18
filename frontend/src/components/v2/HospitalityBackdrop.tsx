@@ -2,17 +2,21 @@ import { useCallback, useEffect, useState } from 'react';
 import { prefersReducedMotion } from './motion/reducedMotion';
 
 /** Licensed illustrative sector footage (Mixkit Free License), not customer
- * endorsements. Three distinct businesses rotate; parents keep their contrast
+ * endorsements. Six trades rotate, alternating care, trade and food so two
+ * neighbouring clips never look alike; parents keep their contrast
  * treatments. Only the active clip has a source; each clip plays once and the
- * playlist wraps around. */
-const CLIPS = [
+ * playlist wraps around. Sources: public/marketing/SECTOR-VIDEO-SOURCES.md. */
+export const CLIPS = [
   {
     src: '/marketing/service-cafe.mp4',
     poster: '/marketing/service-cafe.webp',
     srcSet: '/marketing/service-cafe-828.webp 828w, /marketing/service-cafe-1280.webp 1280w, /marketing/service-cafe.webp 1920w',
   },
+  { src: '/marketing/sector-dentist.mp4', poster: '/marketing/sector-dentist.webp' },
   { src: '/marketing/sector-salon.mp4', poster: '/marketing/sector-salon.webp' },
+  { src: '/marketing/sector-garage.mp4', poster: '/marketing/sector-garage.webp' },
   { src: '/marketing/sector-bakery.mp4', poster: '/marketing/sector-bakery.webp' },
+  { src: '/marketing/sector-clinic.mp4', poster: '/marketing/sector-clinic.webp' },
 ] as const;
 const MAX_ERRORS = CLIPS.length + 1;
 
