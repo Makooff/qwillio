@@ -1,0 +1,401 @@
+import { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import type { Lang } from '../../../i18n';
+import { pick } from '../../../lib/locale';
+import { SCENES, timing, typed, type Scene } from '../HeroPhones';
+import { prefersReducedMotion } from '../motion/reducedMotion';
+import { PX_H, PX_W, paintCall, paintLock, type LockItem } from './phone-screens';
+
+/**
+ * Deux iPhones « Pro Max » en vraie 3D, modélisés dans le code (aucun fichier
+ * de modèle à télécharger) aux proportions du grand format : 77,6 × 163 ×
+ * 8,25 mm, coins de 12,5 mm.
+ *   - cadre métal poli, verre noir réfléchissant, Dynamic Island, boutons
+ *     latéraux (Action, volume, alimentation, commande de l'appareil photo) ;
+ *   - au dos, le plateau photo pleine largeur, trois objectifs, flash, LiDAR ;
+ *   - un environnement de studio (RoomEnvironment) pour que le métal et le
+ *     verre aient quelque chose à refléter : c'est ce qui fait « réel ».
+ * Les écrans sont des canevas 2D (phone-screens.ts) qui rejouent les scènes
+ * de HeroPhones : l'appel s'écrit mot à mot à gauche, l'issue tombe en
+ * notification à droite.
+ *
+ * Les téléphones se tournent vers le curseur, amortis, et entrent en pivotant
+ * la première fois qu'ils sont vus. Hors champ ou onglet caché, rien ne tourne.
+ */
+
+/* unités : 1 = 10 mm */
+const W = 7.76;
+const H = 16.3;
+const D = 0.825;
+const R = 1.25;
+const BEZEL = 0.15;
+const BEVEL = 0.075;
+
+const EASE_OUT = (t: number) => 1 - Math.pow(1 - t, 4);
+
+function roundedRect(w: number, h: number, r: number) {
+  const s = new THREE.Shape();
+  const x = -w / 2;
+  const y = -h / 2;
+  s.moveTo(x + r, y);
+  s.lineTo(x + w - r, y);
+  s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+  s.lineTo(x + w, y + h - r);
+  s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+  s.lineTo(x + r, y + h);
+  s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+  s.lineTo(x, y + r);
+  s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+  return s;
+}
+
+/** Une forme plate dont les UV couvrent exactement 0..1, pour y poser l'écran. */
+function flatShape(w: number, h: number, r: number) {
+  const g = new THREE.ShapeGeometry(roundedRect(w, h, r), 32);
+  const pos = g.attributes.position;
+  const uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    uv.setXY(i, pos.getX(i) / w + 0.5, pos.getY(i) / h + 0.5);
+  }
+  return g;
+}
+
+type Finish = { frame: string; back: string };
+/* deux finitions, pour que le duo ne ressemble pas à une copie */
+const FINISHES: Finish[] = [
+  { frame: '#3a3f55', back: '#2c3147' },   // bleu nuit
+  { frame: '#c9c9cf', back: '#dcdce0' },   // argent
+];
+
+function buildPhone(finish: Finish, screen: THREE.Texture, env: THREE.Texture) {
+  const phone = new THREE.Group();
+
+  const frameMat = new THREE.MeshPhysicalMaterial({
+    color: finish.frame, metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 1.25,
+  });
+  const backMat = new THREE.MeshPhysicalMaterial({
+    color: finish.back, metalness: 0.35, roughness: 0.48, clearcoat: 0.4, clearcoatRoughness: 0.5, envMapIntensity: 0.9,
+  });
+
+  /* le corps : un rectangle arrondi extrudé, chanfreiné sur ses deux faces */
+  const body = new THREE.ExtrudeGeometry(roundedRect(W - BEVEL * 2, H - BEVEL * 2, R - BEVEL), {
+    depth: D - BEVEL * 2, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: BEVEL, bevelSegments: 8, curveSegments: 48,
+  });
+  body.translate(0, 0, -(D - BEVEL * 2) / 2);
+  phone.add(new THREE.Mesh(body, [backMat, frameMat]));
+
+  /* la face avant : verre noir, puis l'écran, puis un reflet ajouté par-dessus */
+  const front = D / 2;
+  const glass = new THREE.Mesh(
+    flatShape(W - 0.05, H - 0.05, R - 0.025),
+    new THREE.MeshPhysicalMaterial({ color: '#050507', roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1 }),
+  );
+  glass.position.z = front + 0.002;
+  phone.add(glass);
+
+  const display = new THREE.Mesh(
+    flatShape(W - BEZEL * 2, H - BEZEL * 2, R - BEZEL),
+    new THREE.MeshBasicMaterial({ map: screen, toneMapped: false }),
+  );
+  display.position.z = front + 0.004;
+  phone.add(display);
+
+  /* Dynamic Island */
+  const island = new THREE.Mesh(
+    flatShape(2.0, 0.6, 0.3),
+    new THREE.MeshPhysicalMaterial({ color: '#000', roughness: 0.15, clearcoat: 1, envMapIntensity: 0.6 }),
+  );
+  island.position.set(0, H / 2 - BEZEL - 0.62, front + 0.006);
+  phone.add(island);
+
+  /* le reflet du verre : additif, il n'assombrit jamais l'écran, il y ajoute la lumière du studio */
+  const sheen = new THREE.Mesh(
+    flatShape(W - 0.05, H - 0.05, R - 0.025),
+    new THREE.MeshStandardMaterial({
+      color: '#000', roughness: 0.02, metalness: 0, envMap: env, envMapIntensity: 0.55,
+      transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+    }),
+  );
+  sheen.position.z = front + 0.008;
+  phone.add(sheen);
+
+  /* boutons latéraux : des pilules couchées dans le cadre */
+  const button = (side: -1 | 1, y: number, len: number, mat: THREE.Material = frameMat) => {
+    const g = new THREE.CapsuleGeometry(0.055, len, 6, 16);
+    const m = new THREE.Mesh(g, mat);
+    m.scale.set(1, 1, 1.9);
+    m.position.set(side * (W / 2 + 0.012), y, 0);
+    phone.add(m);
+  };
+  button(-1, 4.9, 0.55);                 // Action
+  button(-1, 3.65, 1.05);                // volume +
+  button(-1, 2.35, 1.05);                // volume -
+  button(1, 3.2, 1.65);                  // alimentation
+  button(1, -1.6, 0.9, new THREE.MeshPhysicalMaterial({ color: '#1b1d24', roughness: 0.1, clearcoat: 1, metalness: 0.2 })); // commande photo
+
+  /* le dos : plateau photo pleine largeur */
+  const back = -D / 2;
+  const plateauH = 3.35;
+  const plateau = new THREE.ExtrudeGeometry(roundedRect(W - 0.3, plateauH, R - 0.15), {
+    depth: 0.06, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 4, curveSegments: 32,
+  });
+  const plateauMesh = new THREE.Mesh(plateau, [backMat, frameMat]);
+  plateauMesh.position.set(0, H / 2 - 0.15 - plateauH / 2, back - 0.1);
+  phone.add(plateauMesh);
+
+  const lensRing = new THREE.MeshPhysicalMaterial({ color: '#2a2c33', metalness: 1, roughness: 0.25, envMapIntensity: 1.2 });
+  const lensGlass = new THREE.MeshPhysicalMaterial({ color: '#05060c', roughness: 0.02, clearcoat: 1, iridescence: 0.6, iridescenceIOR: 1.6, envMapIntensity: 1.4 });
+  const lensZ = back - 0.16;
+  const lensY = H / 2 - 0.15 - plateauH / 2;
+  const lens = (x: number, y: number) => {
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.64, 0.16, 48), lensRing);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.set(x, y, lensZ);
+    phone.add(ring);
+    const g = new THREE.Mesh(new THREE.CircleGeometry(0.44, 48), lensGlass);
+    g.rotation.y = Math.PI;
+    g.position.set(x, y, lensZ - 0.081);
+    phone.add(g);
+  };
+  /* vu de dos, le bloc est à gauche : il est donc à +x dans le repère du téléphone */
+  lens(2.55, lensY + 0.75);
+  lens(2.55, lensY - 0.75);
+  lens(1.3, lensY);
+  const dot = (x: number, y: number, r: number, color: string) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(r, 32), new THREE.MeshPhysicalMaterial({ color, roughness: 0.2, clearcoat: 1 }));
+    m.rotation.y = Math.PI;
+    m.position.set(x, y, back - 0.165);
+    phone.add(m);
+  };
+  dot(0.35, lensY + 0.7, 0.2, '#e8e2cf');   // flash
+  dot(0.35, lensY - 0.7, 0.18, '#0b0c10');  // LiDAR
+
+  return phone;
+}
+
+export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang; onFail?: () => void; className?: string }) {
+  const hostRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    } catch {
+      onFail?.();
+      return;
+    }
+    const reduced = prefersReducedMotion();
+    const fine = typeof matchMedia !== 'undefined' && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.style.width = '100%';
+    renderer.domElement.style.height = '100%';
+    host.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+    scene.environment = env;
+
+    const camera = new THREE.PerspectiveCamera(26, 1, 1, 200);
+    camera.position.set(0, 0, 46);
+
+    /* une lumière de face et un liseré mauve derrière : le contour du cadre se détache du noir */
+    const key = new THREE.DirectionalLight('#ffffff', 1.4);
+    key.position.set(-6, 10, 18);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight('#9a7bff', 2.6);
+    rim.position.set(10, 4, -14);
+    scene.add(rim);
+    const rim2 = new THREE.DirectionalLight('#5b6cff', 1.6);
+    rim2.position.set(-12, -6, -10);
+    scene.add(rim2);
+
+    /* les deux écrans */
+    const makeScreen = () => {
+      const c = document.createElement('canvas');
+      c.width = PX_W;
+      c.height = PX_H;
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      return { c, ctx: c.getContext('2d')!, t };
+    };
+    const callScreen = makeScreen();
+    const lockScreen = makeScreen();
+
+    const left = buildPhone(FINISHES[0], callScreen.t, env);
+    const right = buildPhone(FINISHES[1], lockScreen.t, env);
+    const rig = new THREE.Group();
+    const leftPivot = new THREE.Group();
+    const rightPivot = new THREE.Group();
+    leftPivot.add(left);
+    rightPivot.add(right);
+    rig.add(leftPivot, rightPivot);
+    scene.add(rig);
+
+    const layout = (aspect: number) => {
+      /* sur un écran étroit les téléphones se rapprochent et se chevauchent un peu */
+      const spread = aspect < 0.9 ? 3.4 : 5.1;
+      leftPivot.position.set(-spread, 0.55, 0);
+      rightPivot.position.set(spread, -0.55, -0.6);
+      camera.position.z = aspect < 0.9 ? 54 : 46;
+    };
+
+    /* images de l'écran verrouillé */
+    let wallpaper: HTMLImageElement | null = null;
+    let icon: HTMLImageElement | null = null;
+    let lockDirty = true;
+    const load = (src: string, set: (i: HTMLImageElement) => void) => {
+      const i = new Image();
+      i.decoding = 'async';
+      i.onload = () => { set(i); lockDirty = true; };
+      i.src = src;
+    };
+    load('/ios-kit/wallpaper.webp', (i) => { wallpaper = i; });
+    load('/app-icon.svg', (i) => { icon = i; });
+
+    const scenes = SCENES[lang];
+    const date = pick(lang, 'mardi 24 novembre', 'Tuesday 24 November', 'dinsdag 24 november');
+    const now = pick(lang, 'maintenant', 'now', 'nu');
+    const ago = (n: number) => pick(lang, `il y a ${n} min`, `${n}m ago`, `${n} min geleden`);
+
+    /* l'horloge des scènes, comme HeroPhones : un appel, sa notification, le suivant */
+    let k = 0;
+    let ms = reduced ? 1e6 : 0;
+    let lastCall = '';
+    let lastLockKey = '';
+    let notifEnter = 1;
+    const paint = (dt: number) => {
+      if (!reduced) {
+        ms += dt;
+        if (ms >= timing(scenes[k % scenes.length]).total) { k += 1; ms = 0; }
+      }
+      const cur: Scene = scenes[k % scenes.length];
+      const t = timing(cur);
+      const caller = typed(cur.caller, ms);
+      const agent = typed(cur.agent, ms - t.agentAt);
+      const secs = 14 + Math.floor(ms / 1000);
+      const callKey = `${k}|${caller}|${agent}|${secs}`;
+      if (callKey !== lastCall) {
+        paintCall(callScreen.ctx, cur, caller, agent, secs);
+        callScreen.t.needsUpdate = true;
+        lastCall = callKey;
+      }
+      const count = reduced ? scenes.length : (k % scenes.length) + (ms >= t.doneAt ? 1 : 0);
+      const items: LockItem[] = scenes.slice(0, count).reverse().slice(0, 4).map((sc, pos) => ({
+        top: sc.biz, title: sc.title, desc: sc.desc, time: pos === 0 ? now : ago(pos * 4),
+      }));
+      const lockKey = `${Math.floor(k / scenes.length)}|${count}`;
+      if (lockKey !== lastLockKey) { notifEnter = reduced ? 1 : 0; lastLockKey = lockKey; lockDirty = true; }
+      if (notifEnter < 1) { notifEnter = Math.min(1, notifEnter + dt / 450); lockDirty = true; }
+      if (lockDirty) {
+        paintLock(lockScreen.ctx, { date, items, wallpaper, icon, enter: notifEnter });
+        lockScreen.t.needsUpdate = true;
+        lockDirty = false;
+      }
+    };
+
+    /* le curseur, lu sur toute la fenêtre : les téléphones regardent là où il est */
+    const target = { x: 0, y: 0 };
+    const look = { x: 0, y: 0 };
+    const onMove = (e: PointerEvent) => {
+      target.x = (e.clientX / window.innerWidth) * 2 - 1;
+      target.y = (e.clientY / window.innerHeight) * 2 - 1;
+    };
+    if (fine && !reduced) window.addEventListener('pointermove', onMove, { passive: true });
+
+    const resize = () => {
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      layout(camera.aspect);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(host);
+
+    let visible = false;
+    let raf = 0;
+    let last = performance.now();
+    let introStart = -1;
+    const INTRO_MS = 1600;
+    const frame = (t: number) => {
+      const dt = Math.min(64, t - last);
+      last = t;
+      paint(dt);
+
+      if (introStart < 0) introStart = t;
+      const intro = reduced ? 1 : EASE_OUT(Math.min(1, (t - introStart) / INTRO_MS));
+
+      /* amorti critique : réactif sans jamais sauter, même sur un geste brusque */
+      const a = 1 - Math.exp(-dt / 140);
+      look.x += (target.x - look.x) * a;
+      look.y += (target.y - look.y) * a;
+      const idle = reduced ? 0 : t / 1000;
+      const sway = fine ? 0 : Math.sin(idle * 0.5) * 0.35;
+
+      rig.rotation.y = (look.x + sway) * 0.42;
+      rig.rotation.x = look.y * 0.22;
+      leftPivot.rotation.set(0.04, 0.3 + (1 - intro) * -1.6, -0.035);
+      rightPivot.rotation.set(0.04, -0.3 + (1 - intro) * 1.6, 0.035);
+      left.position.y = Math.sin(idle * 0.95) * 0.18;
+      right.position.y = Math.sin(idle * 0.85 + 1.4) * 0.18;
+      rig.position.y = (1 - intro) * -2;
+
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame(frame);
+    };
+    const run = () => {
+      cancelAnimationFrame(raf);
+      if (visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
+    };
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { rootMargin: '120px' });
+    io.observe(host);
+    const onVis = () => run();
+    document.addEventListener('visibilitychange', onVis);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      ro.disconnect();
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pointermove', onMove);
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.geometry) m.geometry.dispose();
+        const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+        mats.forEach((mat) => mat.dispose());
+      });
+      callScreen.t.dispose();
+      lockScreen.t.dispose();
+      env.dispose();
+      pmrem.dispose();
+      renderer.dispose();
+      renderer.domElement.remove();
+    };
+  }, [lang, onFail]);
+
+  return (
+    <div
+      ref={hostRef}
+      className={className}
+      role="img"
+      aria-label={pick(
+        lang,
+        'Deux iPhones en 3D : à gauche, Qwillio répond à un appel mot à mot ; à droite, l’issue de chaque appel arrive en notification chez le gérant.',
+        'Two 3D iPhones: on the left, Qwillio answers a call word by word; on the right, the outcome of each call lands as a notification on the owner’s phone.',
+        'Twee 3D-iPhones: links beantwoordt Qwillio een oproep woord voor woord; rechts komt de uitkomst van elke oproep als melding binnen bij de zaakvoerder.',
+      )}
+    />
+  );
+}

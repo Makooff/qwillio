@@ -22,14 +22,14 @@ import { pick } from '../../lib/locale';
 const EASE = [0.16, 1, 0.3, 1] as const;
 /* q2-deep: le texte indigo de l'illustration fait 4,3:1 sur blanc en #7A5FFF, 5,1:1 ici. */
 const INDIGO = '#7349FE';
-const WORD_MS = 115;
+export const WORD_MS = 115;
 const GAP_MS = 550;     // le silence entre la question et la réponse
 const HOLD_MS = 1500;   // la notification posée, avant l'appel suivant
 const STACK = 4;        // notifications visibles en même temps
 
-type Scene = { biz: string; who: string; caller: string; agent: string; title: string; desc: string };
+export type Scene = { biz: string; who: string; caller: string; agent: string; title: string; desc: string };
 
-const SCENES: Record<Lang, Scene[]> = {
+export const SCENES: Record<Lang, Scene[]> = {
   fr: [
     { biz: 'Plomberie Dubois', who: 'Anne Peeters', caller: 'J’ai une fuite sous l’évier, l’eau coule partout !', agent: 'Je vous passe M. Dubois tout de suite, je lui résume la situation.', title: 'Urgence transférée', desc: 'Anne Peeters · fuite sous l’évier' },
     { biz: 'Kiné Lemaire', who: 'Marc Janssens', caller: 'Je ne peux pas venir mardi, on peut décaler ?', agent: 'Bien sûr. Jeudi à 17 h 30, ça vous convient ?', title: 'Rendez-vous déplacé', desc: 'Marc Janssens · mar. 9:00 → jeu. 17:30' },
@@ -55,14 +55,14 @@ const SCENES: Record<Lang, Scene[]> = {
 
 const words = (s: string) => s.split(' ').length;
 /** Quand la réponse commence, quand la notification tombe, quand l'appel suivant démarre. */
-function timing(s: Scene) {
+export function timing(s: Scene) {
   const agentAt = words(s.caller) * WORD_MS + GAP_MS;
   const doneAt = agentAt + words(s.agent) * WORD_MS + 350;
   return { agentAt, doneAt, total: doneAt + HOLD_MS };
 }
 
 const WALL = '/ios-kit/wallpaper.webp';
-const typed = (text: string, ms: number) => {
+export const typed = (text: string, ms: number) => {
   if (ms < 0) return '';
   const w = text.split(' ');
   return w.slice(0, Math.min(w.length, Math.floor(ms / WORD_MS) + 1)).join(' ');
@@ -97,7 +97,12 @@ function LiveCall({ scene, ms }: { scene: Scene; ms: number }) {
   );
 }
 
-export default function HeroPhones({ lang, className = '' }: { lang: Lang; className?: string }) {
+export default function HeroPhones({ lang, className = '', frameClassName = 'max-w-[520px] lg:mx-0' }: {
+  lang: Lang;
+  className?: string;
+  /** Largeur du duo de téléphones; l'aperçu « Signal » les veut plus grands et centrés. */
+  frameClassName?: string;
+}) {
   const scenes = SCENES[lang];
   const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const reduce = useReducedMotion();
@@ -135,7 +140,7 @@ export default function HeroPhones({ lang, className = '' }: { lang: Lang; class
         'Illustration: a day of calls. Qwillio puts an emergency through to the plumber, moves a physio appointment, takes a message at the accountants, answers a question at the restaurant and notes a quote request at the garage.',
         'Illustratie: een dag vol oproepen. Qwillio verbindt een noodgeval door naar de loodgieter, verplaatst een afspraak bij de kinesist, neemt een bericht aan voor het boekhoudkantoor, beantwoordt een vraag in het restaurant en noteert een offerteaanvraag voor de garage.',
       )}>
-      <div className="relative mx-auto flex w-full max-w-[520px] items-start justify-center gap-[7%] lg:mx-0" style={{ perspective: 1600 }}>
+      <div className={`relative mx-auto flex w-full items-start justify-center gap-[7%] ${frameClassName}`} style={{ perspective: 1600 }}>
         {/* la rotation sur une enveloppe, le flottement dessous: Framer écrit `transform` en ligne */}
         <div className="w-[44%] mt-[8%]" style={{ transform: 'rotateY(14deg) rotateX(4deg) rotateZ(-3deg)', transformStyle: 'preserve-3d' }}>
           <motion.div {...float(6.5, 0)}>
