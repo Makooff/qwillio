@@ -33,13 +33,13 @@ const TXT = {
   fr: {
     month: 'Novembre', days: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], title: 'jeudi 26 novembre 2026',
     lines: { call: '« Un créneau jeudi, vers midi ? »', scan: 'Je regarde l’agenda…', write: '« Jeudi à midi, c’est noté. »' },
-    caller: 'Julie Martin', service: 'Coupe brushing', added: 'Rendez-vous ajouté', addedDesc: 'Julie Martin · jeudi 26 · 12:00', now: 'maintenant',
+    caller: 'Julie Martin', service: 'Coupe brushing', tabs: ['Aujourd’hui', 'Calendriers', 'Boîte de réception'], added: 'Rendez-vous ajouté', addedDesc: 'Julie Martin · jeudi 26 · 12:00', now: 'maintenant',
     events: [['Coupe', 'Marc Dubois'], ['Couleur', 'Sarah Leroy'], ['Mèches', 'Inès Haddad'], ['Barbe', 'Tom Lemaire']],
   },
   en: {
     month: 'November', days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], title: 'Thursday 26 November 2026',
     lines: { call: '"Anything Thursday around noon?"', scan: 'Checking the calendar…', write: '"Thursday at noon, you’re booked."' },
-    caller: 'Julie Martin', service: 'Cut and blow-dry', added: 'Appointment added', addedDesc: 'Julie Martin · Thu 26 · 12:00', now: 'now',
+    caller: 'Julie Martin', service: 'Cut and blow-dry', tabs: ['Today', 'Calendars', 'Inbox'], added: 'Appointment added', addedDesc: 'Julie Martin · Thu 26 · 12:00', now: 'now',
     events: [['Cut', 'Marc Dubois'], ['Colour', 'Sarah Leroy'], ['Highlights', 'Inès Haddad'], ['Beard', 'Tom Lemaire']],
   },
 };
@@ -55,14 +55,21 @@ const BOOKED: { from: number; to: number; color: string }[] = [
 ];
 const SLOT = { from: 12, to: 13 }; // haut dans la journée: en fond de hero, le bas du téléphone est coupé
 
+/* un événement de la vue Jour d'iOS : fond teinté, filet plein de la couleur du
+   calendrier sur le bord gauche, titre en gras dans une version foncée de la teinte */
 function EventBlock({ from, to, color, title, sub }: { from: number; to: number; color: string; title: string; sub: string }) {
+  const ink = `color-mix(in srgb, ${color} 72%, #000)`;
   return (
-    <div style={{ position: 'absolute', left: 64, right: 10, top: y(from) + 1, height: (to - from) * ROW - 2, borderRadius: 6, background: `color-mix(in srgb, ${color} 16%, #fff)`, padding: '5px 9px', ...sf }}>
-      <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '17px', color }}>{title}</div>
-      <div style={{ fontSize: 12, lineHeight: '16px', color, opacity: 0.8 }}>{sub}</div>
+    <div style={{ position: 'absolute', left: 64, right: 10, top: y(from) + 1, height: (to - from) * ROW - 2, borderRadius: 5, background: `color-mix(in srgb, ${color} 18%, #fff)`, padding: '4px 8px 4px 11px', overflow: 'hidden', ...sf }}>
+      <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3.5, background: color }} />
+      <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '16px', letterSpacing: -0.08, color: ink }}>{title}</div>
+      <div style={{ fontSize: 12, lineHeight: '15px', color: ink, opacity: 0.85 }}>{sub}</div>
     </div>
   );
 }
+
+/* l'heure de la barre d'état (16:42), en vue Jour : la ligne rouge de l'heure courante */
+const NOW = 16 + 42 / 60;
 
 /** L'app Calendrier, vue Jour. */
 function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
@@ -109,12 +116,23 @@ function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
         )}
         {written && (
           <motion.div key="event" initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0 round 6px)' }} animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0 round 6px)' }} exit={{ opacity: 0, transition: { duration: 0.35 } }} transition={{ duration: 0.7, ease: EASE }}
-            style={{ position: 'absolute', left: 64, right: 10, top: y(SLOT.from) + 1, height: (SLOT.to - SLOT.from) * ROW - 2, borderRadius: 6, background: INDIGO, padding: '5px 9px', color: '#fff' }}>
-            <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '17px' }}>{L.caller}</div>
-            <div style={{ fontSize: 12, lineHeight: '16px', opacity: 0.85 }}>{L.service} · 12:00</div>
+            /* l'événement tout juste créé est sélectionné : iOS le montre plein, texte blanc */
+            style={{ position: 'absolute', left: 64, right: 10, top: y(SLOT.from) + 1, height: (SLOT.to - SLOT.from) * ROW - 2, borderRadius: 5, background: INDIGO, padding: '4px 8px 4px 11px', color: '#fff', overflow: 'hidden' }}>
+            <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3.5, background: 'color-mix(in srgb, #7A5FFF 70%, #000)' }} />
+            <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '16px', letterSpacing: -0.08 }}>{L.caller}</div>
+            <div style={{ fontSize: 12, lineHeight: '15px', opacity: 0.9 }}>{L.service} · 12:00</div>
           </motion.div>
         )}
       </AnimatePresence>
+      {/* l'heure courante : pastille rouge dans la colonne des heures, ligne rouge sur la journée */}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: y(NOW) - 8, height: 16, display: 'flex', alignItems: 'center' }}>
+        <span style={{ marginLeft: 12, width: 44, textAlign: 'center', fontSize: 11, fontWeight: 600, lineHeight: '15px', color: '#fff', background: RED, borderRadius: 8, fontVariantNumeric: 'tabular-nums' }}>16:42</span>
+        <span style={{ flex: 1, height: 1.5, background: RED }} />
+      </div>
+      {/* la barre d'onglets du bas de l'app Calendrier */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 83, background: 'rgba(249,249,249,0.94)', borderTop: '0.5px solid rgba(60,60,67,0.29)', display: 'flex', justifyContent: 'space-between', padding: '12px 18px 0', fontSize: 17, letterSpacing: -0.4, color: RED }}>
+        {L.tabs.map((t) => <span key={t}>{t}</span>)}
+      </div>
       <div style={{ position: 'absolute', left: '50%', bottom: 8, width: 134, height: 5, marginLeft: -67, borderRadius: 100, background: '#000' }} />
     </div>
   );

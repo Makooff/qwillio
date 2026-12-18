@@ -64,9 +64,10 @@ export function Notification({ kind, title, desc, time, top }: { kind: 'phone' |
       <AppIcon kind={kind} />
       <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
         {top && <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '18px', letterSpacing: -0.078, color: 'rgba(0,0,0,0.55)' }}>{top}</div>}
-        <div style={{ fontSize: 16, fontWeight: 600, lineHeight: '20px', letterSpacing: -0.5, color: '#000', paddingRight: 70 }}>{title}</div>
-        <div style={{ fontSize: 13, lineHeight: '18px', letterSpacing: -0.078, color: '#000' }}>{desc}</div>
-        <div style={{ position: 'absolute', right: 4, top: 0, fontSize: 13, lineHeight: '18px', letterSpacing: -0.078, color: 'rgba(0,0,0,0.5)' }}>{time}</div>
+        {/* gabarit des notifications d'iOS 17 : titre et corps en 15 pt, l'heure en 13 pt secondaire */}
+        <div style={{ fontSize: 15, fontWeight: 600, lineHeight: '20px', letterSpacing: -0.24, color: '#000', paddingRight: 70 }}>{title}</div>
+        <div style={{ fontSize: 15, lineHeight: '20px', letterSpacing: -0.24, color: '#000' }}>{desc}</div>
+        <div style={{ position: 'absolute', right: 0, top: 1, fontSize: 13, lineHeight: '18px', letterSpacing: -0.078, color: 'rgba(60,60,67,0.6)' }}>{time}</div>
       </div>
     </div>
   );
@@ -120,7 +121,12 @@ export function Device({ children, scale }: { children: React.ReactNode; scale: 
   return (
     <div style={{ width: (W + b * 2) * scale, height: (H + b * 2) * scale, position: 'relative' }}>
       <div style={{ position: 'absolute', inset: 0, transformOrigin: '0 0', transform: `scale(${scale})`, width: W + b * 2, height: H + b * 2 }}>
-        <div style={{ position: 'absolute', inset: 0, borderRadius: 68, background: '#0B0B0C', boxShadow: 'inset 0 0 0 1.5px #5A5A60, inset 0 0 0 3px #1A1A1C, 0 40px 80px -20px rgba(40,20,80,0.35), 0 18px 36px -12px rgba(0,0,0,0.25)' }} />
+        {/* boutons latéraux et bande de métal : mêmes cotes que le kit du site */}
+        {[[-2, 150, 32], [-2, 210, 62], [-2, 290, 62], [W + b * 2 - 1, 240, 96]].map(([x, top, h], k) => (
+          <div key={k} style={{ position: 'absolute', left: x, top, width: 3, height: h, borderRadius: 2, background: 'linear-gradient(90deg,#3c3c42,#8a8a92 50%,#3c3c42)' }} />
+        ))}
+        <div style={{ position: 'absolute', inset: 0, borderRadius: 68, background: 'linear-gradient(145deg,#9a9aa2 0%,#4a4a50 22%,#2a2a2e 50%,#55555c 78%,#8e8e96 100%)', boxShadow: '0 40px 80px -20px rgba(40,20,80,0.35), 0 18px 36px -12px rgba(0,0,0,0.25)' }} />
+        <div style={{ position: 'absolute', inset: 2.5, borderRadius: 65.5, background: '#0B0B0C', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06)' }} />
         <div style={{ position: 'absolute', left: b, top: b, width: W, height: H, borderRadius: 55, overflow: 'hidden' }}>{children}</div>
       </div>
     </div>
