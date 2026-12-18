@@ -20,7 +20,6 @@ import ConfirmEmailChange from './pages/v2/auth/ConfirmEmailChange';
 // restent dans pages/ pour rollback, seules les routes pointent vers v2/.
 const Landing = lazy(() => import('./pages/v2/Receptionist'));
 const Home = lazy(() => import('./pages/v2/Home'));
-const HomeSignal = lazy(() => import('./pages/v2/HomeSignal'));
 // Admin pages (lazy loaded)
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const AdminClients = lazy(() => import('./pages/Clients'));
@@ -438,8 +437,8 @@ export default function App() {
         {/* Marketing pages exist three times: /fr/..., /nl/..., and the
             un-prefixed URL, which sends a French or Dutch reader to the
             prefixed page and serves the English one. Old links never 404. */}
-        {/* Aperçu de l'accueil « Signal », à comparer avant de remplacer l'accueil (noindex). */}
-        <Route path="/apercu/accueil" element={<HomeSignal />} />
+        {/* L'aperçu « Signal » est devenu l'accueil le 18/12/2026 : l'ancien lien y mène. */}
+        <Route path="/apercu/accueil" element={<Navigate to="/" replace />} />
         <Route element={<LocaleGate />}>
           <Route path="/" element={<PublicOrDashboard />} />
           {marketingRoutes()}
