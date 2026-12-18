@@ -70,8 +70,9 @@ function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
   return (
     <div style={{ position: 'relative', width: W, height: H, background: '#fff', overflow: 'hidden', ...sf }}>
       <StatusBar time="16:42" />
-      {/* barre de navigation */}
-      <div style={{ position: 'absolute', left: 10, right: 16, top: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: RED }}>
+      {/* barre de navigation : elle s'efface sous l'île ouverte, dont les coins
+          arrondis laissaient dépasser le chevron rouge */}
+      <div style={{ position: 'absolute', left: 10, right: 16, top: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: RED, opacity: step === 'done' ? 1 : 0, transition: 'opacity 300ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
         <span style={{ fontSize: 17, letterSpacing: -0.4, display: 'flex', alignItems: 'center', gap: 4 }}>
           <svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" stroke={RED} strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
           {L.month}
@@ -119,12 +120,14 @@ function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
   );
 }
 
-/** L'île dynamique pendant l'appel: elle s'ouvre et dit ce qui se passe au téléphone. */
+/** L'île dynamique pendant l'appel: elle s'ouvre et dit ce qui se passe au téléphone.
+ *  Ouverte, elle s'arrête à 103 pt, au-dessus des initiales de la semaine (108 pt) :
+ *  à 104 de haut elle les coupait à moitié. */
 function CallIsland({ open, line, agent, sec }: { open: boolean; line: string; agent: boolean; sec: number }) {
   return (
     <motion.div
       initial={false}
-      animate={open ? { width: 373, height: 104, borderRadius: 46 } : { width: 125, height: 37, borderRadius: 100 }}
+      animate={open ? { width: 373, height: 92, borderRadius: 42 } : { width: 125, height: 37, borderRadius: 100 }}
       transition={{ type: 'spring', stiffness: 260, damping: 28 }}
       style={{ position: 'absolute', top: 11, left: '50%', x: '-50%', background: '#000', overflow: 'hidden', ...sf }}
     >
