@@ -3,9 +3,9 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import type { Lang } from '../../../i18n';
 import { pick } from '../../../lib/locale';
-import { SCENES, timing, typed, type Scene } from '../HeroPhones';
+import { SCENES, WORD_MS, timing, type Scene } from '../HeroPhones';
 import { prefersReducedMotion } from '../motion/reducedMotion';
-import { PX_H, PX_W, paintCall, paintLock, type LockItem } from './phone-screens';
+import { HIDDEN, PX_H, PX_W, paintCall, paintLock, type LockItem, type Reveal } from './phone-screens';
 
 /**
  * Deux iPhones « Pro Max » en vraie 3D, modélisés dans le code (aucun fichier
@@ -23,6 +23,21 @@ import { PX_H, PX_W, paintCall, paintLock, type LockItem } from './phone-screens
  * Les téléphones se tournent vers le curseur, amortis, et entrent en pivotant
  * la première fois qu'ils sont vus. Hors champ ou onglet caché, rien ne tourne.
  */
+
+/* ce qu'une réplique montre `ms` après son début : même cadence que HeroPhones,
+   mais le dernier mot arrive en fondu (WORD_FADE) au lieu d'apparaître d'un coup */
+const WORD_FADE = 170;
+const BUBBLE_IN = 280;
+function reveal(text: string, ms: number): Reveal {
+  if (ms < 0) return HIDDEN;
+  const total = text.split(' ').length;
+  const words = Math.min(total, Math.floor(ms / WORD_MS) + 1);
+  return {
+    words,
+    tail: Math.min(1, (ms - (words - 1) * WORD_MS) / WORD_FADE),
+    enter: Math.min(1, ms / BUBBLE_IN),
+  };
+}
 
 /* unités : 1 = 10 mm */
 const W = 7.76;
@@ -64,18 +79,65 @@ function flatShape(w: number, h: number, r: number) {
 type Finish = { frame: string; back: string };
 /* deux finitions, pour que le duo ne ressemble pas à une copie */
 const FINISHES: Finish[] = [
-  { frame: '#3a3f55', back: '#2c3147' },   // bleu nuit
-  { frame: '#c9c9cf', back: '#dcdce0' },   // argent
+  { frame: '#4a5068', back: '#2f3548' },   // bleu nuit
+  { frame: '#d6d6db', back: '#e2e2e6' },   // argent
 ];
 
-function buildPhone(finish: Finish, screen: THREE.Texture, env: THREE.Texture) {
+/**
+ * Le reflet du verre : une large bande diagonale très douce, peinte une fois.
+ * Elle est posée sur un plan additif dont on fait glisser les UV quand le
+ * téléphone tourne : la lumière du studio passe sur l'écran au lieu d'y
+ * rester collée, et c'est ce glissement que l'œil lit comme « du verre ».
+ */
+function glareTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 512;
+  const g = c.getContext('2d')!;
+  const grad = g.createLinearGradient(0, 0, 256, 512);
+  grad.addColorStop(0.0, 'rgba(255,255,255,0)');
+  grad.addColorStop(0.34, 'rgba(255,255,255,0)');
+  grad.addColorStop(0.43, 'rgba(255,255,255,0.10)');
+  grad.addColorStop(0.47, 'rgba(255,255,255,0.13)');
+  grad.addColorStop(0.56, 'rgba(255,255,255,0.03)');
+  grad.addColorStop(0.7, 'rgba(255,255,255,0)');
+  grad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 256, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = THREE.ClampToEdgeWrapping;
+  t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
+}
+
+/** L'ombre portée : un rectangle arrondi flou, peint une fois, posé derrière le téléphone. */
+function shadowTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 448;
+  const g = c.getContext('2d')!;
+  g.filter = 'blur(26px)';
+  g.fillStyle = 'rgba(0,0,0,1)';
+  const pad = 60;
+  g.beginPath();
+  g.roundRect(pad, pad, 256 - pad * 2, 448 - pad * 2, 30);
+  g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function buildPhone(finish: Finish, screen: THREE.Texture, env: THREE.Texture, glare: THREE.Texture) {
   const phone = new THREE.Group();
 
+  /* titane brossé : métal, mais pas miroir, et sans vernis par-dessus */
   const frameMat = new THREE.MeshPhysicalMaterial({
-    color: finish.frame, metalness: 1, roughness: 0.22, clearcoat: 0.6, clearcoatRoughness: 0.15, envMapIntensity: 1.25,
+    color: finish.frame, metalness: 1, roughness: 0.34, envMapIntensity: 1.5,
   });
+  /* le dos en verre dépoli : il diffuse la lumière au lieu de la refléter */
   const backMat = new THREE.MeshPhysicalMaterial({
-    color: finish.back, metalness: 0.35, roughness: 0.48, clearcoat: 0.4, clearcoatRoughness: 0.5, envMapIntensity: 0.9,
+    color: finish.back, metalness: 0.1, roughness: 0.62, clearcoat: 0.3, clearcoatRoughness: 0.7, envMapIntensity: 0.8,
   });
 
   /* le corps : un rectangle arrondi extrudé, chanfreiné sur ses deux faces */
@@ -96,7 +158,9 @@ function buildPhone(finish: Finish, screen: THREE.Texture, env: THREE.Texture) {
 
   const display = new THREE.Mesh(
     flatShape(W - BEZEL * 2, H - BEZEL * 2, R - BEZEL),
-    new THREE.MeshBasicMaterial({ map: screen, toneMapped: false }),
+    /* un écran n'est jamais blanc pur : légèrement en dessous, il se lit comme
+       une dalle allumée derrière un verre plutôt qu'un autocollant */
+    new THREE.MeshBasicMaterial({ map: screen, toneMapped: false, color: new THREE.Color(0.93, 0.93, 0.94) }),
   );
   display.position.z = front + 0.004;
   phone.add(display);
@@ -113,12 +177,26 @@ function buildPhone(finish: Finish, screen: THREE.Texture, env: THREE.Texture) {
   const sheen = new THREE.Mesh(
     flatShape(W - 0.05, H - 0.05, R - 0.025),
     new THREE.MeshStandardMaterial({
-      color: '#000', roughness: 0.02, metalness: 0, envMap: env, envMapIntensity: 0.55,
+      color: '#000', roughness: 0.04, metalness: 0, envMap: env, envMapIntensity: 0.4,
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
     }),
   );
   sheen.position.z = front + 0.008;
   phone.add(sheen);
+
+  /* la bande de lumière qui glisse sur le verre (voir glareTexture) */
+  const glareMap = glare.clone();
+  glareMap.needsUpdate = true;
+  glareMap.repeat.set(0.5, 0.5);
+  const glareMesh = new THREE.Mesh(
+    flatShape(W - 0.05, H - 0.05, R - 0.025),
+    new THREE.MeshBasicMaterial({
+      map: glareMap, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    }),
+  );
+  glareMesh.position.z = front + 0.01;
+  phone.add(glareMesh);
+  phone.userData.glare = glareMap;
 
   /* boutons latéraux : des pilules couchées dans le cadre */
   const button = (side: -1 | 1, y: number, len: number, mat: THREE.Material = frameMat) => {
@@ -206,14 +284,22 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     const camera = new THREE.PerspectiveCamera(26, 1, 1, 200);
     camera.position.set(0, 0, 46);
 
-    /* une lumière de face et un liseré mauve derrière : le contour du cadre se détache du noir */
-    const key = new THREE.DirectionalLight('#ffffff', 1.4);
-    key.position.set(-6, 10, 18);
+    /* un éclairage de studio produit : une grande lumière douce en haut à gauche,
+       un débouché froid à droite, et deux liserés derrière, teintés du ciel
+       mais assez faibles pour que le titane reste du titane */
+    const key = new THREE.DirectionalLight('#fff6ee', 1.15);
+    key.position.set(-8, 12, 16);
     scene.add(key);
-    const rim = new THREE.DirectionalLight('#9a7bff', 2.6);
+    const fill = new THREE.DirectionalLight('#dfe6ff', 0.45);
+    fill.position.set(12, -2, 10);
+    scene.add(fill);
+    const top = new THREE.DirectionalLight('#ffffff', 0.8);
+    top.position.set(0, 20, 2);
+    scene.add(top);
+    const rim = new THREE.DirectionalLight('#b8a6ff', 1.5);
     rim.position.set(10, 4, -14);
     scene.add(rim);
-    const rim2 = new THREE.DirectionalLight('#5b6cff', 1.6);
+    const rim2 = new THREE.DirectionalLight('#8a96ff', 0.9);
     rim2.position.set(-12, -6, -10);
     scene.add(rim2);
 
@@ -230,13 +316,27 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     const callScreen = makeScreen();
     const lockScreen = makeScreen();
 
-    const left = buildPhone(FINISHES[0], callScreen.t, env);
-    const right = buildPhone(FINISHES[1], lockScreen.t, env);
+    const glare = glareTexture();
+    const left = buildPhone(FINISHES[0], callScreen.t, env, glare);
+    const right = buildPhone(FINISHES[1], lockScreen.t, env, glare);
     const rig = new THREE.Group();
     const leftPivot = new THREE.Group();
     const rightPivot = new THREE.Group();
-    leftPivot.add(left);
-    rightPivot.add(right);
+    /* l'ombre suit le pivot mais pas la flottaison : quand le téléphone monte,
+       elle reste en place et s'éclaircit, comme une vraie ombre portée */
+    const shadowTex = shadowTexture();
+    const makeShadow = () => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(W * 1.55, H * 1.45),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.5, depthWrite: false, color: '#0b0a26' }),
+      );
+      m.position.set(0.9, -1.1, -3.2);
+      return m;
+    };
+    const leftShadow = makeShadow();
+    const rightShadow = makeShadow();
+    leftPivot.add(leftShadow, left);
+    rightPivot.add(rightShadow, right);
     rig.add(leftPivot, rightPivot);
     scene.add(rig);
 
@@ -279,11 +379,13 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
       }
       const cur: Scene = scenes[k % scenes.length];
       const t = timing(cur);
-      const caller = typed(cur.caller, ms);
-      const agent = typed(cur.agent, ms - t.agentAt);
+      const caller = reduced ? { words: 99, tail: 1, enter: 1 } : reveal(cur.caller, ms);
+      const agent = reduced ? { words: 99, tail: 1, enter: 1 } : reveal(cur.agent, ms - t.agentAt);
       const secs = 14 + Math.floor(ms / 1000);
-      const callKey = `${k}|${caller}|${agent}|${secs}`;
-      if (callKey !== lastCall) {
+      /* pendant un fondu, l'écran est repeint à chaque image ; au repos, seulement quand il change */
+      const moving = caller.tail < 1 || caller.enter < 1 || agent.tail < 1 || (agent.words > 0 && agent.enter < 1);
+      const callKey = `${k}|${caller.words}|${agent.words}|${secs}`;
+      if (moving || callKey !== lastCall) {
         paintCall(callScreen.ctx, cur, caller, agent, secs);
         callScreen.t.needsUpdate = true;
         lastCall = callKey;
@@ -294,7 +396,7 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
       }));
       const lockKey = `${Math.floor(k / scenes.length)}|${count}`;
       if (lockKey !== lastLockKey) { notifEnter = reduced ? 1 : 0; lastLockKey = lockKey; lockDirty = true; }
-      if (notifEnter < 1) { notifEnter = Math.min(1, notifEnter + dt / 450); lockDirty = true; }
+      if (notifEnter < 1) { notifEnter = Math.min(1, notifEnter + dt / 560); lockDirty = true; }
       if (lockDirty) {
         paintLock(lockScreen.ctx, { date, items, wallpaper, icon, enter: notifEnter });
         lockScreen.t.needsUpdate = true;
@@ -350,7 +452,17 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
       rightPivot.rotation.set(0.04, -0.3 + (1 - intro) * 1.6, 0.035);
       left.position.y = Math.sin(idle * 0.95) * 0.18;
       right.position.y = Math.sin(idle * 0.85 + 1.4) * 0.18;
+      (leftShadow.material as THREE.MeshBasicMaterial).opacity = 0.5 * intro - left.position.y * 0.12;
+      (rightShadow.material as THREE.MeshBasicMaterial).opacity = 0.5 * intro - right.position.y * 0.12;
       rig.position.y = (1 - intro) * -2;
+
+      /* le reflet glisse avec l'angle du téléphone face à la caméra */
+      for (const [ph, pivot] of [[left, leftPivot], [right, rightPivot]] as const) {
+        const g = ph.userData.glare as THREE.Texture;
+        const yaw = rig.rotation.y + pivot.rotation.y;
+        const pitch = rig.rotation.x + pivot.rotation.x;
+        g.offset.set(0.25 - yaw * 0.32, 0.25 + pitch * 0.4 + ph.position.y * 0.02);
+      }
 
       renderer.render(scene, camera);
       raf = requestAnimationFrame(frame);
@@ -377,6 +489,10 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
         mats.forEach((mat) => mat.dispose());
       });
       callScreen.t.dispose();
+      glare.dispose();
+      shadowTex.dispose();
+      (left.userData.glare as THREE.Texture).dispose();
+      (right.userData.glare as THREE.Texture).dispose();
       lockScreen.t.dispose();
       env.dispose();
       pmrem.dispose();

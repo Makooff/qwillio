@@ -44,7 +44,9 @@ export default function NicheTicker({ lang }: { lang: Lang }) {
 
   return (
     <div>
-      <p className="text-center text-sm text-q2-graphite">
+      {/* posée sur le bas marine du ciel, sombre dans les DEUX thèmes : le texte reste
+          clair quel que soit le thème (en encre, il disparaissait en mode clair) */}
+      <p className="text-center text-sm text-white/75">
         {pick(lang, 'Pensée pour tous les métiers qui décrochent', 'Built for every business that picks up the phone', 'Gemaakt voor elk bedrijf dat de telefoon opneemt')}
       </p>
       {/* la liste complète pour un lecteur d'écran, pas trois tours animés */}
@@ -55,7 +57,7 @@ export default function NicheTicker({ lang }: { lang: Lang }) {
             <AnimatePresence initial={false} mode="popLayout">
               <motion.span
                 key={`${g}-${slot}`}
-                className="absolute inset-0 flex items-center justify-center whitespace-nowrap text-[clamp(1.05rem,1.6vw,1.4rem)] font-semibold tracking-[-0.02em] text-q2-ink/[0.86]"
+                className="absolute inset-0 flex items-center justify-center whitespace-nowrap text-[clamp(1.05rem,1.6vw,1.4rem)] font-semibold tracking-[-0.02em] text-white/90"
                 initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: EASE, delay: slot * 0.07 + 0.12 } }}
                 exit={{ opacity: 0, y: -8, filter: 'blur(6px)', transition: { duration: 0.35, ease: EASE, delay: slot * 0.07 } }}
