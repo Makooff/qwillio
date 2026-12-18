@@ -2,25 +2,32 @@ import { useEffect, useRef, type RefObject } from 'react';
 import { prefersReducedMotion } from '../motion/reducedMotion';
 
 /**
- * Le sillage du curseur : une grille de caractères qui s'allume autour du
- * pointeur, le suit au pixel près et s'éteint derrière lui.
+ * Le sillage du curseur, relevé image par image sur la référence : une bande
+ * ÉTROITE de petits caractères (quatre rangées quand on balaie à
+ * l'horizontale, trois colonnes à la verticale) qui suit le pointeur avec un
+ * léger retard et reste longtemps derrière lui avant de s'éteindre.
  *
- * Chaque cellule porte une intensité. Le pointeur la remonte sur tout le
- * SEGMENT parcouru depuis l'image précédente (pas seulement au point
- * d'arrivée), sinon un geste rapide laisserait des trous dans la traînée.
- * L'intensité choisit le caractère, du plus plein au plus fin : `o`, `>`,
- * `-`, `_`, `.`. Puis tout décroît d'une image à l'autre.
+ * Le pinceau ne suit pas le pointeur lui-même mais un point qui le rattrape
+ * (un pas de 22 % par image) : c'est ce qui donne la tête en retard d'une
+ * cinquantaine de pixels, et le trait qui continue de se dessiner une fraction
+ * de seconde après l'arrêt de la souris. Chaque cellule garde le MAXIMUM de ce
+ * qu'elle a reçu, pas une somme : un passage lent ne sature pas, un passage
+ * rapide ne laisse pas de trous. L'intensité choisit le caractère : `o` à la
+ * tête, `>` juste derrière (quel que soit le sens), puis `-` et `_` dans la
+ * queue qui s'éteint en deux secondes environ.
  *
  * La boucle ne tourne que tant qu'il reste quelque chose d'allumé : immobile,
  * la souris ne coûte rien. Rien sur un écran tactile ni en mouvement réduit.
  */
 
-const CELL_W = 11;
-const CELL_H = 14;
-const RADIUS = 78;          // portée du pinceau, en pixels CSS
-const DECAY = 0.935;        // par image à 60 i/s : ~0,9 s pour s'éteindre
-const STEP = 5;             // un tampon tous les 5 px le long du geste
-const GLYPHS: Array<[number, string]> = [[0.78, 'o'], [0.56, '>'], [0.36, '-'], [0.2, '_'], [0.07, '.']];
+const CELL_W = 10;
+const CELL_H = 13;
+const RADIUS_X = 17;        // demi-largeur du pinceau, en pixels CSS
+const RADIUS_Y = 25;        // demi-hauteur : la bande fait quatre rangées
+const FOLLOW = 0.22;        // part de l'écart rattrapée à chaque image (60 i/s)
+const DECAY = 0.976;        // par image à 60 i/s : ~2 s pour s'éteindre
+const STEP = 4;             // un tampon tous les 4 px le long du geste
+const GLYPHS: Array<[number, string]> = [[0.7, 'o'], [0.42, '>'], [0.2, '-'], [0.07, '_']];
 
 export default function AsciiCursor({ targetRef, color = '255,255,255' }: {
   /** La zone qui écoute le pointeur ; le canevas la recouvre. */
@@ -57,72 +64,77 @@ export default function AsciiCursor({ targetRef, color = '255,255,255' }: {
     };
     resize();
 
-    /* un tampon : intensité décroissante avec la distance, sur la grille */
-    const stamp = (x: number, y: number, power: number) => {
-      const c0 = Math.max(0, Math.floor((x - RADIUS) / CELL_W));
-      const c1 = Math.min(cols - 1, Math.ceil((x + RADIUS) / CELL_W));
-      const r0 = Math.max(0, Math.floor((y - RADIUS) / CELL_H));
-      const r1 = Math.min(rows - 1, Math.ceil((y + RADIUS) / CELL_H));
+    /* un tampon elliptique : plein au centre, nul au bord, gardé au maximum */
+    const stamp = (x: number, y: number) => {
+      const c0 = Math.max(0, Math.floor((x - RADIUS_X) / CELL_W));
+      const c1 = Math.min(cols - 1, Math.ceil((x + RADIUS_X) / CELL_W));
+      const r0 = Math.max(0, Math.floor((y - RADIUS_Y) / CELL_H));
+      const r1 = Math.min(rows - 1, Math.ceil((y + RADIUS_Y) / CELL_H));
       for (let r = r0; r <= r1; r++) {
-        const cy = r * CELL_H + CELL_H / 2;
+        const dy = (r * CELL_H + CELL_H / 2 - y) / RADIUS_Y;
         for (let c = c0; c <= c1; c++) {
-          const cx = c * CELL_W + CELL_W / 2;
-          const d = Math.hypot(cx - x, (cy - y) * 1.15) / RADIUS;
+          const dx = (c * CELL_W + CELL_W / 2 - x) / RADIUS_X;
+          const d = Math.sqrt(dx * dx + dy * dy);
           if (d >= 1) continue;
           const i = r * cols + c;
-          const add = Math.pow(1 - d, 1.6) * power;
-          field[i] = Math.min(1, field[i] + add);
+          const v = Math.pow(1 - d, 0.7);
+          if (v > field[i]) field[i] = v;
         }
       }
     };
 
-    let last: { x: number; y: number } | null = null;
-    let pending: { x: number; y: number } | null = null;
+    /* le pointeur réel, et le point qui le rattrape (c'est lui qui peint) */
+    let pointer: { x: number; y: number } | null = null;
+    let pen: { x: number; y: number } | null = null;
     let raf = 0;
     let running = false;
+    let lastT = 0;
 
-    const frame = () => {
-      if (pending) {
-        const to = pending;
-        pending = null;
-        if (last) {
-          const dist = Math.hypot(to.x - last.x, to.y - last.y);
+    const frame = (now: number) => {
+      const dt = lastT ? Math.min(3, (now - lastT) / (1000 / 60)) : 1;
+      lastT = now;
+      let chasing = false;
+      if (pointer) {
+        if (!pen) { pen = { ...pointer }; stamp(pen.x, pen.y); }
+        const k = 1 - Math.pow(1 - FOLLOW, dt);
+        const nx = pen.x + (pointer.x - pen.x) * k;
+        const ny = pen.y + (pointer.y - pen.y) * k;
+        const dist = Math.hypot(nx - pen.x, ny - pen.y);
+        if (dist > 0.3) {
+          chasing = true;
           const n = Math.max(1, Math.ceil(dist / STEP));
-          /* plus le geste est rapide, plus chaque tampon est léger : la traînée
-             garde la même densité au lieu de saturer quand on balaie vite */
-          const power = Math.min(0.5, 0.9 / n + 0.12);
-          for (let k = 1; k <= n; k++) {
-            const t = k / n;
-            stamp(last.x + (to.x - last.x) * t, last.y + (to.y - last.y) * t, power);
+          for (let s = 1; s <= n; s++) {
+            const t = s / n;
+            stamp(pen.x + (nx - pen.x) * t, pen.y + (ny - pen.y) * t);
           }
-        } else {
-          stamp(to.x, to.y, 0.35);
         }
-        last = to;
+        pen.x = nx;
+        pen.y = ny;
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.font = '400 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      const decay = Math.pow(DECAY, dt);
       let alive = false;
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
           const i = r * cols + c;
           const v = field[i];
-          if (v < 0.02) { field[i] = 0; continue; }
+          if (v < 0.04) { field[i] = 0; continue; }
           alive = true;
-          field[i] = v * DECAY;
+          field[i] = v * decay;
           let glyph = '';
           for (const [min, g] of GLYPHS) { if (v >= min) { glyph = g; break; } }
           if (!glyph) continue;
-          ctx.fillStyle = `rgba(${color},${Math.min(0.95, 0.25 + v * 0.75).toFixed(3)})`;
+          ctx.fillStyle = `rgba(${color},${Math.min(0.85, 0.35 + v * 0.5).toFixed(3)})`;
           ctx.fillText(glyph, c * CELL_W + CELL_W / 2, r * CELL_H + CELL_H / 2);
         }
       }
-      if (alive || pending) raf = requestAnimationFrame(frame);
-      else { running = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
+      if (alive || chasing) raf = requestAnimationFrame(frame);
+      else { running = false; lastT = 0; ctx.clearRect(0, 0, canvas.width, canvas.height); }
     };
     const wake = () => {
       if (running) return;
@@ -135,16 +147,17 @@ export default function AsciiCursor({ targetRef, color = '255,255,255' }: {
       const rect = target.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      if (x < 0 || y < 0 || x > rect.width || y > rect.height) { last = null; return; }
-      pending = { x, y };
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) { pointer = null; pen = null; return; }
+      pointer = { x, y };
       wake();
     };
-    const onLeave = () => { last = null; };
+    /* hors de la zone, ou au défilement (la page glisse sous un pointeur
+       immobile) : on repart d'un point neuf plutôt que de tracer un trait
+       jusqu'à l'ancienne position */
+    const onLeave = () => { pointer = null; pen = null; };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
-    /* au défilement, la page glisse sous un pointeur immobile : on repart d'un
-       point neuf plutôt que de tracer un trait jusqu'à l'ancienne position */
     window.addEventListener('scroll', onLeave, { passive: true });
     const ro = new ResizeObserver(resize);
     ro.observe(target);
