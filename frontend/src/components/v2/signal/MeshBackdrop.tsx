@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isScrolling } from './scrollActivity';
 import { prefersReducedMotion } from '../motion/reducedMotion';
 
 /**
@@ -169,7 +170,9 @@ export default function MeshBackdrop({ className = '' }: { className?: string })
     const uDark = gl.getUniformLocation(prog, 'uDark');
     const uView = gl.getUniformLocation(prog, 'uView');
 
-    const SCALE = 0.5;
+    /* le ciel est flou par nature : tramé au tiers de la taille d'affichage puis
+       étiré, il ne perd rien de visible, et coûte moitié moins qu'à 0,5 */
+    const SCALE = 0.35;
     const resize = () => {
       const w = Math.max(1, Math.round(canvas.clientWidth * SCALE));
       const h = Math.max(1, Math.round(canvas.clientHeight * SCALE));
@@ -205,8 +208,12 @@ export default function MeshBackdrop({ className = '' }: { className?: string })
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!shown) { shown = true; canvas.style.opacity = '1'; }
     };
+    /* il se déforme lentement : 30 images par seconde suffisent, et pendant un
+       défilement il attend (voir scrollActivity) pour laisser la carte graphique
+       au navigateur */
+    let lastDraw = 0;
     const loop = (now: number) => {
-      draw(now);
+      if (now - lastDraw >= 32 && !isScrolling(now)) { lastDraw = now; draw(now); }
       raf = requestAnimationFrame(loop);
     };
     const start = () => {

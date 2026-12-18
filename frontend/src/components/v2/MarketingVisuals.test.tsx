@@ -6,8 +6,10 @@ import { useLang } from '../../stores/langStore';
 
 const preview = vi.hoisted(() => ({ toggle: vi.fn(), stop: vi.fn(), prefetch: vi.fn() }));
 vi.mock('../client/useVoicePreview', () => ({ useVoicePreview: () => ({ playing: null, notice: null, line: null, ...preview }) }));
-function matchMedia(reduced: boolean) {
-  vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: reduced, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+function matchMedia(reduced: boolean, wide = true) {
+  vi.stubGlobal('matchMedia', vi.fn((q: string) => ({
+    matches: q.includes('min-width') ? wide : reduced, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+  })));
 }
 beforeEach(() => { useLang.setState({ lang: 'fr' }); matchMedia(false); vi.clearAllMocks(); });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
@@ -33,6 +35,15 @@ describe('Marketing hospitality footage', () => {
       expect(container.querySelector('img')?.getAttribute('src')).toBe(clip.poster);
       fireEvent.ended(video());
     }
+  });
+  it('serves the 1080p clips on a wide screen and the lighter 720p on a phone', () => {
+    const wide = render(<HospitalityBackdrop />);
+    expect(wide.container.querySelector('video source')?.getAttribute('src')).toBe('/marketing/service-cafe.mp4');
+    cleanup();
+    matchMedia(false, false);
+    const { container } = render(<HospitalityBackdrop />);
+    expect(container.querySelector('video source')?.getAttribute('src')).toBe('/marketing/service-cafe-720.mp4');
+    for (const clip of CLIPS) expect(clip.src720).toBe(clip.src.replace('.mp4', '-720.mp4'));
   });
   it('mounts only the active clip source and skips to the next clip on error', () => {
     const { container } = render(<HospitalityBackdrop />);
