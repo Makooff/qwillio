@@ -4,7 +4,7 @@ import { useLang } from '../../stores/langStore';
 import { useSEO } from '../../hooks/useSEO';
 import { BLOG_ARTICLES } from '../../content/blogArticles';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import RevealV2 from '../../components/v2/RevealV2';
 import { pick } from '../../lib/locale';
 
@@ -59,15 +59,15 @@ export default function Blog() {
             <Display>
               {tr(
                 <>
-                  Actualités &amp; <SerifWord>ressources</SerifWord>
+                  Actualités &amp; ressources
                 </>
               ,
                 <>
-                  News &amp; <SerifWord>resources</SerifWord>
+                  News &amp; resources
                 </>
               ,
 <>
-                  Nieuws en <SerifWord>bronnen</SerifWord>
+                  Nieuws en bronnen
                 </>,
 )}
             </Display>

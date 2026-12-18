@@ -3,7 +3,7 @@ import { ArrowRight } from '../../components/icons';
 import { useLang } from '../../stores/langStore';
 import { useSEO } from '../../hooks/useSEO';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import FaqAccordion from '../../components/v2/FaqAccordion';
@@ -212,15 +212,15 @@ export default function Faq() {
             <Display>
               {tr(
                 <>
-                  Questions <SerifWord>fréquentes</SerifWord>
+                  Questions fréquentes
                 </>
               ,
                 <>
-                  Frequently asked <SerifWord>questions</SerifWord>
+                  Frequently asked questions
                 </>
               ,
 <>
-                  Veelgestelde <SerifWord>vragen</SerifWord>
+                  Veelgestelde vragen
                 </>,
 )}
             </Display>

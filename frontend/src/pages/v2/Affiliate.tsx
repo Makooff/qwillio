@@ -2,7 +2,7 @@ import { ArrowRight, Share2, Wallet, UserPlus, type LucideIcon } from '../../com
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import FaqAccordion, { type FaqEntry } from '../../components/v2/FaqAccordion';
@@ -110,13 +110,13 @@ export default function Affiliate() {
                 <>
                   30&nbsp;% de commission.
                   <br />
-                  <SerifWord>À vie.</SerifWord>
+                  À vie.
                 </>
               ) : (
                 <>
                   30% commission.
                   <br />
-                  <SerifWord>For life.</SerifWord>
+                  For life.
                 </>
               )}
             </Display>
@@ -186,11 +186,11 @@ export default function Affiliate() {
             <H2 id="tiers-heading" onDark className="max-w-[640px]">
               {isFr ? (
                 <>
-                  Un taux unique. <SerifWord>Sans palier.</SerifWord>
+                  Un taux unique. Sans palier.
                 </>
               ) : (
                 <>
-                  One flat rate. <SerifWord>No tiers.</SerifWord>
+                  One flat rate. No tiers.
                 </>
               )}
             </H2>
@@ -241,13 +241,13 @@ export default function Affiliate() {
                 <>
                   Prêt à recommander
                   <br />
-                  <SerifWord>Qwillio&nbsp;?</SerifWord>
+                  Qwillio&nbsp;?
                 </>
               ) : (
                 <>
                   Ready to refer
                   <br />
-                  <SerifWord>Qwillio?</SerifWord>
+                  Qwillio?
                 </>
               )}
             </Display>

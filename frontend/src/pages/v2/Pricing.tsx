@@ -4,7 +4,7 @@ import { Check, ChevronDown, ArrowRight, X } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink, PillButton } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
@@ -428,15 +428,15 @@ export default function Pricing() {
                 <span id="pricing-heading">
                   {tr(
                     <>
-                      Un prix. <SerifWord>Tout compris.</SerifWord>
+                      Un prix. Tout compris.
                     </>
                   ,
                     <>
-                      One price. <SerifWord>Everything included.</SerifWord>
+                      One price. Everything included.
                     </>
                   ,
 <>
-                      Eén prijs. <SerifWord>Alles inbegrepen.</SerifWord>
+                      Eén prijs. Alles inbegrepen.
                     </>,
 )}
                 </span>
@@ -618,15 +618,15 @@ export default function Pricing() {
               <H2 id="roi-heading">
                 {tr(
                   <>
-                    Comparez avec un <SerifWord>mi-temps</SerifWord>
+                    Comparez avec un mi-temps
                   </>
                 ,
                   <>
-                    Compare with a <SerifWord>part-time hire</SerifWord>
+                    Compare with a part-time hire
                   </>
                 ,
 <>
-                    Vergelijk met een <SerifWord>halftijdse kracht</SerifWord>
+                    Vergelijk met een halftijdse kracht
                   </>,
 )}
               </H2>
@@ -861,15 +861,15 @@ export default function Pricing() {
             <Display as="h2" onDark>
               {tr(
                 <>
-                  Prêt à <SerifWord>économiser du temps&nbsp;?</SerifWord>
+                  Prêt à économiser du temps&nbsp;?
                 </>
               ,
                 <>
-                  Ready to <SerifWord>save time?</SerifWord>
+                  Ready to save time?
                 </>
               ,
 <>
-                  Klaar om <SerifWord>tijd te besparen?</SerifWord>
+                  Klaar om tijd te besparen?
                 </>,
 )}
             </Display>

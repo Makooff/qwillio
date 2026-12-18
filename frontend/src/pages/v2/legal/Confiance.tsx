@@ -3,7 +3,7 @@ import { ArrowUpRight } from '../../../components/icons';
 import { useSEO } from '../../../hooks/useSEO';
 import { useLang } from '../../../stores/langStore';
 import PublicShell from '../../../components/v2/PublicShell';
-import { Container, Display, Eyebrow, SerifWord } from '../../../components/v2/Primitives';
+import { Container, Display, Eyebrow } from '../../../components/v2/Primitives';
 import RevealV2 from '../../../components/v2/RevealV2';
 import { localizedPath } from '../../../lib/locale-routing';
 import { COMPANY, DATABASE_REGION, STATUS_URL, pick, type Copy } from '../../../config/company';
@@ -105,7 +105,7 @@ export default function Confiance() {
         <Container>
           <RevealV2 as="header" className="mb-14 md:mb-20 max-w-[860px]">
             <Eyebrow tone="indigo" className="mb-6">{t(C.eyebrow)}</Eyebrow>
-            <Display className="mb-6"><SerifWord>{t(C.title)}</SerifWord></Display>
+            <Display className="mb-6">{t(C.title)}</Display>
             <p className="q2-lead text-q2-body max-w-[560px] q2-body-text">{t(C.lead)}</p>
           </RevealV2>
 

@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from '../../../components/icons';
 import { useSEO } from '../../../hooks/useSEO';
 import { useLang } from '../../../stores/langStore';
-import { SerifWord } from '../../../components/v2/Primitives';
 import LegalShell, {
   LEGAL_LINK,
   LegalCloser,
@@ -238,13 +237,13 @@ export default function Privacy() {
       eyebrow={tr('Politique', 'Policy', 'Beleid')}
       title={tr(
         <>
-          Politique de <SerifWord>confidentialité</SerifWord>
+          Politique de confidentialité
         </>,
         <>
-          Privacy <SerifWord>policy</SerifWord>
+          Privacy policy
         </>,
         <>
-          <SerifWord>Privacybeleid</SerifWord>
+          Privacybeleid
         </>,
       )}
       lead={tr(

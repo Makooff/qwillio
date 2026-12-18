@@ -6,7 +6,7 @@ import {
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import TryVoiceButton from '../../components/v2/TryVoiceButton';
@@ -189,9 +189,9 @@ export default function HowItWorks() {
             </Eyebrow>
             <Display id="hiw-title">
               {tr(
-                <>De l’inscription au <SerifWord>premier appel</SerifWord></>,
-                <>From sign-up to the <SerifWord>first call</SerifWord></>,
-                <>Van inschrijving tot <SerifWord>eerste oproep</SerifWord></>,
+                <>De l’inscription au premier appel</>,
+                <>From sign-up to the first call</>,
+                <>Van inschrijving tot eerste oproep</>,
               )}
             </Display>
           </RevealV2>
@@ -254,9 +254,9 @@ export default function HowItWorks() {
             </Eyebrow>
             <H2 id="hiw-during" onDark className="max-w-[380px]">
               {tr(
-                <>Ce qu’elle fait, <SerifWord>en direct</SerifWord></>,
-                <>What she does, <SerifWord>live</SerifWord></>,
-                <>Wat ze doet, <SerifWord>live</SerifWord></>,
+                <>Ce qu’elle fait, en direct</>,
+                <>What she does, live</>,
+                <>Wat ze doet, live</>,
               )}
             </H2>
             <p className="mt-6 text-q2-fog text-[15px] leading-relaxed max-w-[360px] q2-body-text">
@@ -328,9 +328,9 @@ export default function HowItWorks() {
           <RevealV2>
             <Display as="h2" id="hiw-cta" onDark>
               {tr(
-                <>Essayez-la <SerifWord>{TRIAL_DAYS} jours</SerifWord></>,
-                <>Try her for <SerifWord>{TRIAL_DAYS} days</SerifWord></>,
-                <>Test haar <SerifWord>{TRIAL_DAYS} dagen</SerifWord></>,
+                <>Essayez-la {TRIAL_DAYS} jours</>,
+                <>Try her for {TRIAL_DAYS} days</>,
+                <>Test haar {TRIAL_DAYS} dagen</>,
               )}
             </Display>
           </RevealV2>

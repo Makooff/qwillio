@@ -3,7 +3,7 @@ import { Mail, Phone, MapPin, Send, CheckCircle2, type LucideIcon } from '../../
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display } from '../../components/v2/Primitives';
 import { PillButton } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
@@ -131,15 +131,15 @@ export default function Contact() {
             <Display>
               {tr(
                 <>
-                  <SerifWord>Parlons.</SerifWord> Aux humains, pas aux bots.
+                  Parlons. Aux humains, pas aux bots.
                 </>
               ,
                 <>
-                  <SerifWord>Let's talk.</SerifWord> Humans, not bots.
+                  Let's talk. Humans, not bots.
                 </>
               ,
 <>
-                  <SerifWord>Laten we praten.</SerifWord> Met mensen, niet met bots.
+                  Laten we praten. Met mensen, niet met bots.
                 </>,
 )}
             </Display>

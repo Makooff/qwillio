@@ -2,7 +2,7 @@ import { ArrowRight } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import { pick, type Copy } from '../../config/company';
 
@@ -36,7 +36,7 @@ export default function NotFound() {
           <div className="max-w-[760px]">
           <Eyebrow tone="indigo" className="mb-6">{t(C.eyebrow)}</Eyebrow>
           <Display className="mb-6">
-            {t(C.title1)} <SerifWord>{t(C.title2)}</SerifWord>
+            {t(C.title1)} {t(C.title2)}
           </Display>
           <Lead className="mb-10">{t(C.lead)}</Lead>
           <div className="flex flex-wrap gap-3">

@@ -38,10 +38,10 @@
 
 .qms-mac-stage { min-width: 0; margin: 0; }
 .qms-device-mac { display: block; width: 100%; overflow: hidden; border-radius: 14px; background: rgb(var(--q2-canvas)); }
-.qms-device-mac > img { display: block; width: 100%; height: auto; }
-.qms-mockup-credit { margin-top: 10px; color: var(--qms-sub); font-size: 11px; line-height: 1.5; }
-.qms-mockup-credit a { text-decoration: underline; text-underline-offset: 3px; }
-.qms-mockup-credit a:focus-visible { outline: 2px solid var(--qms-accent); outline-offset: 3px; }
+.qms-device-mac > img { display: block; width: 100%; height: auto; transform: scale(1.3); transform-origin: 38% 42%; }
+/* zoom léger, centré sur l'écran du portable (retour du 18/12/2026) : le cadre
+   coupe le fond gris, l'écran se lit mieux. Le crédit CC BY du mockup a quitté
+   la légende pour les mentions légales. */
 
 .qms-media { position: relative; isolation: isolate; overflow: hidden; border-radius: 22px; min-width: 0; height: 325px; display: grid; align-items: center; padding: clamp(18px,2.2vw,28px); background: var(--q2-carbon); }
 .qms-media-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }

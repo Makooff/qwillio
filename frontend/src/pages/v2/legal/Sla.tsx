@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useSEO } from '../../../hooks/useSEO';
 import { useLang } from '../../../stores/langStore';
-import { SerifWord } from '../../../components/v2/Primitives';
 import LegalShell, {
   LEGAL_LINK,
   LegalP,
@@ -110,13 +109,13 @@ export default function Sla() {
       eyebrow={tr('Engagement', 'Commitment', 'Verbintenis')}
       title={tr(
         <>
-          Engagement de niveau de <SerifWord>service</SerifWord>
+          Engagement de niveau de service
         </>,
         <>
-          Service Level <SerifWord>Agreement</SerifWord>
+          Service Level Agreement
         </>,
         <>
-          Service level <SerifWord>agreement</SerifWord>
+          Service level agreement
         </>,
       )}
       lead={tr(

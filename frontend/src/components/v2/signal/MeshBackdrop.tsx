@@ -194,11 +194,16 @@ export default function MeshBackdrop({ className = '' }: { className?: string })
     const offset = 37 + Math.random() * 40;
     let raf = 0;
     let visible = true;
+    /* le canevas naît transparent et se fond par-dessus le ciel CSS après sa
+       première image : sans ça il remplaçait le dégradé d'un coup, et
+       l'arrivée sur la page avait l'air de buguer */
+    let shown = false;
     const draw = (now: number) => {
       darkShown += (dark - darkShown) * 0.08;
       gl.uniform1f(uDark, darkShown);
       gl.uniform1f(uTime, offset + now / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (!shown) { shown = true; canvas.style.opacity = '1'; }
     };
     const loop = (now: number) => {
       draw(now);
@@ -248,7 +253,8 @@ export default function MeshBackdrop({ className = '' }: { className?: string })
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none block h-full w-full ${className}`}
+      style={{ opacity: 0 }}
+      className={`pointer-events-none block h-full w-full transition-opacity duration-[900ms] ease-out motion-reduce:transition-none ${className}`}
     />
   );
 }

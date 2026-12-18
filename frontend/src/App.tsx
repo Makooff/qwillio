@@ -15,6 +15,7 @@ import Register from './pages/v2/auth/Register';
 import ForgotPassword from './pages/v2/auth/ForgotPassword';
 import ResetPassword from './pages/v2/auth/ResetPassword';
 import ConfirmEmail from './pages/v2/auth/ConfirmEmail';
+import { skyFallback } from './components/v2/signal/skyFallback';
 import ConfirmEmailChange from './pages/v2/auth/ConfirmEmailChange';
 // Marketing V2 « Papier & Signal » (DA/v2-direction.md). Les pages V1
 // restent dans pages/ pour rollback, seules les routes pointent vers v2/.
@@ -221,6 +222,13 @@ function Spinner() {
   return <div style={{ minHeight: '100dvh', background: '#0a0a0a' }} aria-hidden="true" />;
 }
 
+/* L'attente de la route d'accueil peint déjà le ciel du hero : avec le fond
+   noir des autres routes, l'arrivée sur le site passait par un écran noir
+   d'une demi-seconde avant le ciel (retour du 18/12/2026). */
+function HomeSpinner() {
+  return <div style={{ minHeight: '100dvh', background: skyFallback() }} aria-hidden="true" />;
+}
+
 function PublicSpinner() {
   // Marketing V2 loads on the cream canvas: a dark flash here would break the
   // register, so the fallback matches --q2-canvas.
@@ -359,7 +367,7 @@ function VerifyEmailRoute({ children }: { children: React.ReactNode }) {
 
 function PublicOrDashboard() {
   const { user, isLoading } = useAuthStore();
-  if (isLoading) return <Spinner />;
+  if (isLoading) return <HomeSpinner />;
   if (user) {
     if (!user.onboardingCompleted) return <Navigate to={signupStep(user)} />;
     return <Navigate to={homeRoute(user)} />;
@@ -367,7 +375,7 @@ function PublicOrDashboard() {
   // Launched from the home screen, someone has already chosen Qwillio: send
   // them to sign-in rather than to the marketing page they installed from.
   if (isStandaloneApp()) return <Navigate to="/login" replace />;
-  return <Suspense fallback={<Spinner />}><Home /></Suspense>;
+  return <Suspense fallback={<HomeSpinner />}><Home /></Suspense>;
 }
 
 /**

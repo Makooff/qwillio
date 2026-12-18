@@ -287,7 +287,7 @@ export function LegalCloser({ children }: { children: ReactNode }) {
   const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   return (
     <div className="mt-20 pt-8 border-t border-q2-plate text-[13px] text-q2-body flex flex-wrap items-baseline gap-x-4 gap-y-1 print:hidden">
-      <span className="q2-serif-word">{tr('Fin du document.', 'End of document.', 'Einde van het document.')}</span>
+      <span>{tr('Fin du document.', 'End of document.', 'Einde van het document.')}</span>
       <span>{children}</span>
     </div>
   );

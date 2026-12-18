@@ -9,6 +9,7 @@ import TryVoiceButton from '../TryVoiceButton';
 import MeshBackdrop from './MeshBackdrop';
 import AsciiCursor from './AsciiCursor';
 import NicheTicker from './NicheTicker';
+import { SKY_FALLBACK_DARK, skyFallback } from './skyFallback';
 
 /* three.js pèse lourd : il ne se charge que sur cette page, et seulement quand on y arrive */
 const Phones3D = lazy(() => import('./Phones3D'));
@@ -59,6 +60,8 @@ export default function SignalHero() {
   const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const skyRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
+  const [sky] = useState(skyFallback);
+  const dark = sky === SKY_FALLBACK_DARK;
   useEffect(() => { void import('./Phones3D'); }, []);
 
   const enter = (i: number) =>
@@ -73,7 +76,10 @@ export default function SignalHero() {
   return (
     <>
       {/* ── LE CIEL : hero + montée du produit, sur un seul fond ── */}
-      <div ref={skyRef} className="relative -mt-16 overflow-hidden bg-[linear-gradient(28deg,#0b1a69_0%,#5b6ae6_22%,#d9e1fb_50%,#9493f8_72%,#7271f3_100%)]">
+      <div ref={skyRef} className="relative -mt-16 overflow-hidden" style={{ background: dark ? '#0d0b2f' : '#2a2470' }}>
+        {/* le ciel en CSS, le même que l'écran d'attente de la route : la page
+            arrive sans saut, puis le shader se fond par-dessus */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[100svh]" style={{ background: sky }} />
         <div className="absolute inset-0">
           <MeshBackdrop />
         </div>
