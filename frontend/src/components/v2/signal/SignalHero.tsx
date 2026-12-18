@@ -1,25 +1,23 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Play } from '../../components/icons';
-import { useSEO } from '../../hooks/useSEO';
-import { useLang } from '../../stores/langStore';
-import type { Lang } from '../../i18n';
-import PublicShell from '../../components/v2/PublicShell';
-import HeroPhones from '../../components/v2/HeroPhones';
-import { PillLink } from '../../components/v2/Button';
-import TryVoiceButton from '../../components/v2/TryVoiceButton';
-import MeshBackdrop from '../../components/v2/signal/MeshBackdrop';
-import AsciiCursor from '../../components/v2/signal/AsciiCursor';
-import NicheTicker from '../../components/v2/signal/NicheTicker';
+import { ArrowRight, Play } from '../../icons';
+import { useLang } from '../../../stores/langStore';
+import type { Lang } from '../../../i18n';
+import HeroPhones from '../HeroPhones';
+import { PillLink } from '../Button';
+import TryVoiceButton from '../TryVoiceButton';
+import MeshBackdrop from './MeshBackdrop';
+import AsciiCursor from './AsciiCursor';
+import NicheTicker from './NicheTicker';
 
 /* three.js pèse lourd : il ne se charge que sur cette page, et seulement quand on y arrive */
-const Phones3D = lazy(() => import('../../components/v2/signal/Phones3D'));
-import { formatEuro, pick } from '../../lib/locale';
-import { PLAN_MINUTES, PLAN_MONTHLY_EUR, TRIAL_DAYS, formatMinutes, type PlanId } from './pricing-plans';
+const Phones3D = lazy(() => import('./Phones3D'));
+import { formatEuro, pick } from '../../../lib/locale';
+import { PLAN_MINUTES, PLAN_MONTHLY_EUR, TRIAL_DAYS, formatMinutes, type PlanId } from '../../../pages/v2/pricing-plans';
 
 /**
- * Accueil « Signal », version d'essai (non référencée, non liée au menu).
- * Construite sur le modèle d'une page de référence fournie par le propriétaire :
+ * Le haut de l'accueil « Signal » (validé le 18/12/2026 en remplacement de
+ * l'ancien hero), construit sur une page de référence fournie par le propriétaire :
  *   1. un ciel lavande et indigo qui se déforme lentement (MeshBackdrop) ;
  *   2. une grille de caractères qui suit le curseur au pixel (AsciiCursor) ;
  *   3. une rangée de métiers qui change case par case (NicheTicker) ;
@@ -27,7 +25,6 @@ import { PLAN_MINUTES, PLAN_MONTHLY_EUR, TRIAL_DAYS, formatMinutes, type PlanId 
  *      s'inverse et le produit (deux iPhones en vraie 3D, qui se tournent
  *      vers le curseur) monte au premier plan ;
  *   5. « Démarrer » : trois forfaits sur fond noir.
- * Rien de l'accueil actuel n'est touché : cette page se compare à côté.
  */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -57,13 +54,12 @@ function PhoneStage({ lang }: { lang: Lang }) {
   );
 }
 
-export default function HomeSignal() {
+export default function SignalHero() {
   const { lang } = useLang();
   const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
-  useSEO({ title: tr('Qwillio, aperçu Signal', 'Qwillio, Signal preview', 'Qwillio, Signal-voorbeeld'), noindex: true });
   const skyRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  useEffect(() => { void import('../../components/v2/signal/Phones3D'); }, []);
+  useEffect(() => { void import('./Phones3D'); }, []);
 
   const enter = (i: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, ease: EASE, delay: 0.08 + i * 0.07 } };
@@ -75,7 +71,7 @@ export default function HomeSignal() {
   ];
 
   return (
-    <PublicShell>
+    <>
       {/* ── LE CIEL : hero + montée du produit, sur un seul fond ── */}
       <div ref={skyRef} className="relative -mt-16 overflow-hidden bg-[linear-gradient(160deg,#cbc6ff_0%,#f2f2ff_35%,#948df9_70%,#2e33d1_100%)]">
         <div className="absolute inset-0">
@@ -88,14 +84,14 @@ export default function HomeSignal() {
         <AsciiCursor targetRef={skyRef} />
 
         <section className="relative flex min-h-[88svh] flex-col items-center px-5 pt-[calc(4rem+6svh)] text-center sm:pt-[calc(4rem+11svh)]">
-          <motion.h1 {...enter(1)} className="max-w-[15ch] text-[clamp(2.6rem,6vw,4.6rem)] font-medium leading-[1.02] tracking-[-0.035em] text-q2-ink">
+          <motion.h1 id="hero-heading" {...enter(1)} className="max-w-[15ch] text-[clamp(2.6rem,6vw,4.6rem)] font-medium leading-[1.02] tracking-[-0.035em] text-q2-ink">
             {tr('Chaque appel décroché, à toute heure', 'Every call answered, at any hour', 'Elke oproep opgenomen, op elk uur')}
           </motion.h1>
-          <motion.p {...enter(2)} className="mt-5 max-w-[46ch] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-q2-graphite">
+          <motion.p data-hero-lead {...enter(2)} className="mt-5 max-w-[46ch] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-q2-graphite">
             {tr(
-              'Elle répond, réserve dans votre agenda, vous passe les urgences et vous résume chaque appel. Pour tous les métiers.',
-              'She answers, books into your calendar, puts urgent calls through and sums up every call. For every trade.',
-              'Ze neemt op, boekt in uw agenda, verbindt dringende oproepen door en vat elke oproep samen. Voor elk beroep.',
+              'Elle répond, réserve dans votre agenda connecté, vous passe les urgences et vous résume chaque appel. Pour tous les métiers.',
+              'She answers, books into your connected calendar, puts urgent calls through and sums up every call. For every trade.',
+              'Ze neemt op, boekt in uw gekoppelde agenda, verbindt dringende oproepen door en vat elke oproep samen. Voor elk beroep.',
             )}
           </motion.p>
           <motion.div {...enter(3)} className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -152,6 +148,6 @@ export default function HomeSignal() {
           </ul>
         </div>
       </section>
-    </PublicShell>
+    </>
   );
 }

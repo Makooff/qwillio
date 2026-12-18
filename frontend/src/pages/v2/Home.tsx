@@ -5,19 +5,16 @@ import { Link, useNavigate } from 'react-router-dom';
 
 
 import {
-  ArrowRight, Play, CalendarCheck, MessageSquare,
-  Camera, Mic2, Sparkles, Users, Clock, Headphones, MessageCircle, PhoneForwarded,
+  ArrowRight, CalendarCheck, MessageSquare,
+  Camera, Mic2, Users, Clock, Headphones, MessageCircle, PhoneForwarded,
 } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import HeroBackdrop from '../../components/v2/HospitalityBackdrop';
-import HeroPhones from '../../components/v2/HeroPhones';
-import Atmosphere from '../../components/v2/AtmosphereFocus';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import SignalHero from '../../components/v2/signal/SignalHero';
+import { Container, Section, Eyebrow, Display, H2, SerifWord } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
-import TryVoiceButton from '../../components/v2/TryVoiceButton';
 
 import CircularReceptionists from '../../components/v2/CircularReceptionists';
 import { BenefitsGrid, LaunchSteps, EcosystemMosaic } from '../../components/v2/MarketingSections';
@@ -241,207 +238,8 @@ export default function Home() {
 
   return (
     <PublicShell>
-      {/* ── HERO, un réceptionniste qui agit, pas qui note ── */}
-      {/* Le hero remonte sous la nav fixe (-mt-16 annule la bande réservée par
-          PublicShell, le padding la rend au contenu) : le fond pixel-blush vit
-          jusqu'au bord haut de la page et le voile flou de la nav fond dedans,
-          sans carré blanc. */}
-      <Section aria-labelledby="hero-heading" className="relative -mt-16 !pt-32 md:!pt-40 overflow-hidden">
-        {/* Voile lilas du hero: fini le blanc plat, le fond respire vers le canvas.
-            Il démarre sur le canvas exact, puis s'ouvre: la barre de nav
-            transparente n'a plus d'arête visible sous elle. */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          aria-hidden="true"
-          style={{
-            background:
-              'linear-gradient(180deg, rgb(var(--q2-canvas)) 0%, rgb(var(--q2-band)) 14%, rgb(var(--q2-band)) 58%, rgb(var(--q2-canvas)) 100%)',
-          }}
-        />
-        {/* Vidéo de fond (demande utilisateur). Muette, en boucle, sans
-            contrôles : c'est une texture, pas un média. Elle passe sous un
-            voile crème pour que le titre garde son contraste, et disparaît en
-            reduced-motion, où le dégradé ci-dessus suffit. */}
-        {new URLSearchParams(window.location.search).get('design') === 'atmosphere' ? <Atmosphere /> : <HeroBackdrop dark />}
-        {/* Les blobs « pixel blush » ne dérivent plus par-dessus le décor
-            (retour utilisateur: « enlève les dégradés de mauve »). C'était la
-            seule couleur de marque posée en filtre sur la vidéo, et elle
-            teintait une image que l'on veut voir telle quelle. */}
-
-        {/* Plus de vignette PEINTE ici (retour utilisateur: « les dégradés
-            sont trop visibles »). Elle posait la couleur du canvas par-dessus
-            le décor, et cet aplat devait tomber pile sur le fond de la page:
-            au moindre écart, sa bordure se voyait, sur les flancs comme dans
-            la marge.
-            Le fondu est désormais un MASQUE porté par la couche du décor
-            (voir `HeroBackdrop`): la photo devient transparente sur ses
-            bords, donc c'est la page qui reparaît, exactement de sa couleur.
-            Aucun raccord à réussir, et rien à redéfinir par thème. */}
-
-        {/* LE VOILE NEUTRE DU TEXTE (demande utilisateur, après mesure).
-            Les teintes de marque retirées, le titre tombait à 1,50:1 et le
-            paragraphe à 1,54:1 sur la nouvelle séquence, très en dessous des
-            4,5:1 exigés: la brume claire passe juste derrière eux.
-            Ce voile est NEUTRE et il ne couvre que la zone du texte: un noir
-            translucide qui s'éteint vers la droite et vers le bas, donc la
-            moitié droite de l'image reste intacte, et le centre aussi.
-            En `rgba` noir plutôt qu'en jeton de thème: ce n'est pas une couleur
-            de la marque ni du fond, c'est une OMBRE, et elle doit rester la
-            même dans les deux thèmes puisque le texte, lui, ne change pas de
-            couleur sur cette image.
-            Sous le conteneur du texte (`z-0` contre `z-10`) et au-dessus du
-            décor: il assombrit l'image, jamais le texte. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0"
-          style={{
-            background:
-              /* Deux dégradés superposés, et chacun a son rôle: l'oblique
-                 protège la colonne de texte et lâche la moitié droite de
-                 l'image; le vertical rattrape le HAUT, où le ciel est le plus
-                 clair et où se pose le surtitre — mesuré à 3,22:1 avec le seul
-                 oblique, sous le seuil. */
-              'linear-gradient(180deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.16) 30%, transparent 55%),' +
-              'linear-gradient(105deg, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.52) 26%, rgba(0,0,0,0.28) 48%, rgba(0,0,0,0.06) 66%, transparent 80%)',
-          }}
-        />
-
-        <Container className="relative z-10 [&>*]:min-w-0">
-          <RevealV2>
-            <div className="max-w-[1120px]">
-              {/* `onDark`: le surtitre se lit maintenant sur le voile, pas sur
-                  la page. L'indigo plein y tombait à 1,52:1; `q2-lift` est le
-                  cran clair du même mauve, prévu pour exactement ce cas, et il
-                  garde la couleur de marque au lieu de la remplacer par du
-                  blanc. La primitive portait déjà la variante, il n'y avait
-                  qu'à la demander. */}
-              <Eyebrow tone="indigo" onDark className="mb-4 sm:mb-6">
-                {/* « nouvelle génération » ne veut rien dire et vieillira: dans
-                    six mois, il faudra ecrire « derniere generation », puis on
-                    ne saura plus quoi dire. Le surtitre porte un fait que le
-                    produit tient reellement (francais et anglais, 24 heures sur
-                    24) et qui reste vrai. */}
-                {tr('Accueil téléphonique IA, en français ou en néerlandais', 'AI phone answering, in French, Dutch or English', 'Telefonisch onthaal met AI, in het Nederlands of het Frans')}
-              </Eyebrow>
-              {/* Taille BORNÉE pour ce titre, et pour lui seul (demande
-                  utilisateur: « que ça tienne en deux lignes »). `q2-display`
-                  sert sur toutes les pages de la V2, alors que la contrainte
-                  vient d'une phrase précise: la version française fait 57
-                  signes et tombait sur QUATRE lignes en 1440 px. La mesure du
-                  bloc passe donc de 860 à 1120 px, et le corps plafonne plus
-                  bas que le barème commun.
-                  Le `!` n'est pas de la paresse: `.q2-display` est déclarée
-                  dans v2.css, donc APRÈS les utilitaires Tailwind dans la
-                  feuille finale. À spécificité égale, c'est elle qui gagnait, et
-                  la taille écrite ici n'avait aucun effet. */}
-              {/* BLANC FIXE, et non un jeton de thème. Le texte se lit sur le
-                  voile neutre, qui est sombre dans les deux thèmes: un jeton
-                  suivrait le thème et deviendrait sombre sur sombre en clair,
-                  exactement le piège documenté dans CLAUDE.md. C'est le même
-                  raisonnement que le registre « drenched », noir partout. */}
-              <Display
-                className="mb-5 sm:mb-7 !text-[clamp(2.2rem,4.6vw,4rem)] !text-white"
-                id="hero-heading"
-              >
-                {/* UNE PHRASE PAR LIGNE, et la coupure est ÉCRITE, pas espérée
-                    (demande utilisateur: « met « elle » et l'autre « elle » à
-                    l'autre ligne »). Un `<br/>` ferait la même chose à cette
-                    largeur et se romprait à la première autre: le titre garde
-                    alors deux lignes ici et en fait trois ailleurs. Deux blocs
-                    donnent DEUX LIGNES quoi qu'il arrive, chacun libre de se
-                    replier sur un téléphone étroit sans mélanger les deux
-                    phrases.
-
-                    L'ESPACE ENTRE LES DEUX BLOCS. Deux elements de bloc sont
-                    peints l'un sous l'autre, mais leurs textes se touchent dans
-                    le DOM: le titre valait « messages.Elle » pour un lecteur
-                    d'ecran comme pour l'indexation. Un espace en fin de premier
-                    bloc retablit la phrase (« messages. Elle ») sans rien
-                    changer au rendu, la fin de ligne etant invisible. */}
-                {tr(
-                  <>
-                    <span className="block">Votre téléphone, tenu. </span>
-                    <span className="block">
-                      Même quand <SerifWord>vous ne pouvez pas.</SerifWord>
-                    </span>
-                  </>
-                ,
-                  <>
-                    <span className="block">Your phone, covered. </span>
-                    <span className="block">
-                      Even when <SerifWord>you can’t be.</SerifWord>
-                    </span>
-                  </>
-                ,
-                  <>
-                    <span className="block">Uw telefoon, opgenomen. </span>
-                    <span className="block">
-                      Ook als <SerifWord>u het niet kunt.</SerifWord>
-                    </span>
-                  </>,
-)}
-              </Display>
-              {/* Blanc retenu à 88 %: assez pour rester sous le titre dans la
-                  hiérarchie, assez pour tenir le seuil sur le voile. Fixe lui
-                  aussi, et pour la même raison que le titre.
-                  L'ancien réglage cherchait le contraste en FONÇANT le texte
-                  (`q2-graphite`), ce qui marchait tant que le fond restait
-                  clair. Le voile a inversé le problème: on ne fonce plus le
-                  texte, on éclaircit, et c'est le voile qui fait le noir. */}
-              {/* Sur ordinateur, les iPhones passent À DROITE du paragraphe et des
-                  boutons (demande utilisateur), sous le titre qui garde toute la
-                  largeur; sur téléphone ils restent sous le hero. */}
-              <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,460px)] lg:items-start lg:gap-10">
-              <div>
-              <Lead className="max-w-[500px] mb-7 sm:mb-10 q2-body-text !text-white/[0.88]">
-                {tr('Elle répond aux questions, réserve dans votre agenda connecté, vous passe les urgences et vous résume chaque appel. Dès 99 € par mois.', 'She answers questions, books into your connected calendar, puts urgent calls through and sums up every call for you. From €99 a month.', `Ze beantwoordt vragen, boekt in uw gekoppelde agenda, verbindt dringende oproepen met u door en vat elke oproep voor u samen. Vanaf ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand.`)}
-              </Lead>
-
-              <div className="flex flex-wrap items-center gap-3 mb-2 sm:mb-4">
-                <PillLink to="/register" variant="primary" size="lg">
-                  {tr('Essayer 7 jours', 'Try it for 7 days', '7 dagen gratis proberen')}
-                  <ArrowRight size={15} aria-hidden="true" />
-                </PillLink>
-                {/* Plus de page a visiter: la carte d'essai nait de ce
-                    bouton. Un formulaire avant d'entendre la voix etait un
-                    peage que personne ne franchit pour une demonstration. */}
-                <TryVoiceButton variant="outline">
-                  <Play size={13} fill="currentColor" aria-hidden="true" />
-                  {tr('L’entendre décrocher', 'Hear her answer', 'Luister hoe ze opneemt')}
-                </TryVoiceButton>
-              </div>
-
-              {/* Les quatre familles de métiers (stratégie du 23/11): le hero dit
-                  « tout le téléphone », ce rang laisse chacun trouver le sien.
-                  Blanc fixe pour la même raison que le titre: il se lit sur le
-                  voile sombre dans les deux thèmes. */}
-              <nav aria-label={tr('Qwillio par métier', 'Qwillio by trade', 'Qwillio per beroep')} className="mt-6 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-sm text-white/[0.72]">
-                <span className="mr-1">{tr('Pour les', 'For', 'Voor')}</span>
-                {(tr(
-[['/plombier', 'artisans'], ['/kine', 'métiers de la santé'], ['/fiduciaire', 'fiduciaires et cabinets'], ['/restaurant', 'commerces et restaurants']],
-[['/plombier', 'trades'], ['/kine', 'health practices'], ['/fiduciaire', 'accountants and firms'], ['/restaurant', 'shops and restaurants']],
-[['/plombier', 'vakmensen'], ['/kine', 'zorgverleners'], ['/fiduciaire', 'boekhouders en kantoren'], ['/restaurant', 'winkels en restaurants']],
-)
-                ).map(([to, label]) => (
-                  <Link key={to} to={to} className="rounded-full border border-white/[0.22] px-3 py-2.5 sm:py-1 text-white/[0.88] transition-colors duration-200 hover:border-white/[0.5] hover:text-white">
-                    {label}
-                  </Link>
-                ))}
-              </nav>
-              </div>
-              <HeroPhones lang={lang} className="hidden lg:block lg:mt-2" />
-              </div>
-
-            </div>
-          </RevealV2>
-
-          {/* Deux iPhones animés (demande utilisateur): vous êtes déjà en ligne,
-              Qwillio prend le deuxième appel, la réservation tombe. Dessinés en
-              DOM, donc transparents partout, iPhone compris. Sur téléphone, ils
-              referment le hero; sur ordinateur, ils sont à droite, plus haut. */}
-          <HeroPhones lang={lang} className="mt-12 sm:mt-16 lg:hidden" />
-        </Container>
-      </Section>
+      {/* ── HERO « Signal » : ciel animé, sillage de caractères au curseur, iPhones 3D, forfaits ── */}
+      <SignalHero />
 
       {/* ── PENDANT L'APPEL, scène au scroll: titre épinglé, actes qui s'allument ── */}
       {/* Une seule forme par section, éparpillées sur toute la page plutôt

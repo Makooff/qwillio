@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import home from './Home.tsx?raw';
+import signalHero from '../../components/v2/signal/SignalHero.tsx?raw';
 import receptionist from './Receptionist.tsx?raw';
 import faq from './Faq.tsx?raw';
 import pricing from './Pricing.tsx?raw';
@@ -11,7 +12,9 @@ import voices from '../../components/v2/CircularReceptionists.tsx?raw';
 // not establish acoustic immunity, delivery guarantees or production uptime.
 describe('Marketing promises match supported product paths', () => {
   it('keeps the hero calendar-dependent without an unconditional SMS promise', () => {
-    const hero = home.match(/<Lead\b[^>]*>[\s\S]*?<\/Lead>/)?.[0];
+    /* le hero vit dans SignalHero depuis le 18/12/2026 ; l'accueil le monte */
+    expect(home).toContain('<SignalHero />');
+    const hero = signalHero.match(/<motion\.p data-hero-lead[^>]*>[\s\S]*?<\/motion\.p>/)?.[0];
     expect(hero).toBeDefined();
     expect(hero).toContain('agenda connecté');
     expect(hero).toContain('connected calendar');

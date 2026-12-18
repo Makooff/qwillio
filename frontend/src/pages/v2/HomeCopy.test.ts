@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import source from './Home.tsx?raw';
+import signalHero from '../../components/v2/signal/SignalHero.tsx?raw';
 import shell from '../../components/v2/PublicShell.tsx?raw';
 import footer from '../../components/v2/FooterV2.tsx?raw';
 
 describe('Homepage — original identity with explanatory illustrations', () => {
   it('replaces landscape and screenshots while keeping navigation and demo flows', () => {
-    expect(source).toContain('<HeroBackdrop dark />');
-    expect(source).toContain('<HeroPhones lang={lang}');
+    /* le hero « Signal » (18/12/2026) : ciel animé et iPhones 3D, les
+       téléphones dessinés restant le repli sans WebGL */
+    expect(source).toContain('<SignalHero />');
+    expect(signalHero).toContain('<MeshBackdrop />');
+    expect(signalHero).toContain('<Phones3D lang={lang}');
+    expect(signalHero).toContain('<HeroPhones lang={lang}');
     expect(source).not.toContain('<ProductIllustration kind="overview"');
     expect(source).toContain('<BenefitsGrid lang={lang} />');
     expect(source).toContain('<LaunchSteps lang={lang} />');
@@ -16,7 +21,7 @@ describe('Homepage — original identity with explanatory illustrations', () => 
 
     expect(source).not.toContain('<HeroPhone3D');
     expect(source).toContain('<SqueezeCarousel');
-    expect(source).toContain('<TryVoiceButton variant="outline">');
+    expect(signalHero).toContain('<TryVoiceButton variant="outline">');
     expect(source).not.toContain('home-marketing.css');
     expect(shell).not.toContain('qm-public-light');
   });
