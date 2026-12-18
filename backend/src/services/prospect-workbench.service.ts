@@ -21,7 +21,7 @@ interface WebsiteSignals {
   painPoints?: string[];
 }
 
-const SALES_SCRIPT_VERSION = 'founder-discovery-v2';
+export const SALES_SCRIPT_VERSION = 'founder-discovery-v2';
 
 const FRENCH_COUNTRIES = ['FR', 'BE', 'LU', 'MC', 'CH'];
 
