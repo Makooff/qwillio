@@ -80,7 +80,10 @@ export default function SignalHero() {
         {/* le ciel en CSS, le même que l'écran d'attente de la route : la page
             arrive sans saut, puis le shader se fond par-dessus */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[100svh]" style={{ background: sky }} />
-        <div className="absolute inset-0">
+        {/* le shader s'arrête là où le fondu devient noir opaque (72svh + 48 % du
+            reste, soit ~37svh + 48 % du conteneur) : en dessous il calculait,
+            à chaque image, des pixels que personne ne voyait */}
+        <div className="absolute inset-x-0 top-0 h-[calc(38svh+49%)]">
           <MeshBackdrop />
         </div>
         {/* le ciel tombe dans le noir sous le hero */}

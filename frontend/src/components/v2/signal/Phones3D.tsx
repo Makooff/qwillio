@@ -484,7 +484,10 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
       cancelAnimationFrame(raf);
       if (visible && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
     };
-    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; run(); }, { rootMargin: '120px' });
+    /* la scène ne tourne que quand les téléphones se montrent vraiment : sous le
+       hero, le haut du canevas affleurait au bas de l'écran, et deux contextes
+       WebGL (le ciel et eux) se partageaient chaque image pour une bande vide */
+    const io = new IntersectionObserver(([e]) => { visible = e.intersectionRatio >= 0.12; run(); }, { threshold: [0, 0.12, 0.3] });
     io.observe(host);
     const onVis = () => run();
     document.addEventListener('visibilitychange', onVis);
