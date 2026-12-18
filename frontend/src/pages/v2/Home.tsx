@@ -12,7 +12,7 @@ import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
 import SignalHero from '../../components/v2/signal/SignalHero';
-import { Container, Section, Eyebrow, Display, H2, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2 } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 
@@ -263,15 +263,15 @@ export default function Home() {
                   <TextReveal>
                     {tr(
                       <>
-                        Chaque appel a <SerifWord>une suite</SerifWord>
+                        Chaque appel a une suite
                       </>
                     ,
                       <>
-                        Every call <SerifWord>goes somewhere</SerifWord>
+                        Every call goes somewhere
                       </>
                     ,
                       <>
-                        Elke oproep krijgt <SerifWord>een vervolg</SerifWord>
+                        Elke oproep krijgt een vervolg
                       </>,
 )}
                   </TextReveal>
@@ -333,15 +333,15 @@ export default function Home() {
               <TextReveal>
                 {tr(
                   <>
-                    Choisissez qui <SerifWord>décroche</SerifWord>
+                    Choisissez qui décroche
                   </>
                 ,
                   <>
-                    Choose who <SerifWord>answers</SerifWord>
+                    Choose who answers
                   </>
                 ,
                   <>
-                    Kies wie <SerifWord>opneemt</SerifWord>
+                    Kies wie opneemt
                   </>,
 )}
               </TextReveal>
@@ -377,15 +377,15 @@ export default function Home() {
                 <TextReveal>
                   {tr(
                     <>
-                      Parlez-lui comme à <SerifWord>quelqu'un</SerifWord>
+                      Parlez-lui comme à quelqu'un
                     </>
                   ,
                     <>
-                      Talk to her like a <SerifWord>person</SerifWord>
+                      Talk to her like a person
                     </>
                   ,
                     <>
-                      Praat met haar zoals met <SerifWord>iemand</SerifWord>
+                      Praat met haar zoals met iemand
                     </>,
 )}
                 </TextReveal>
@@ -507,15 +507,15 @@ export default function Home() {
                   <TextReveal>
                     {tr(
                       <>
-                        Configurez-la en lui <SerifWord>parlant</SerifWord>
+                        Configurez-la en lui parlant
                       </>
                     ,
                       <>
-                        Set her up by <SerifWord>talking</SerifWord>
+                        Set her up by talking
                       </>
                     ,
                       <>
-                        Stel haar in door met haar te <SerifWord>praten</SerifWord>
+                        Stel haar in door met haar te praten
                       </>,
 )}
                   </TextReveal>
@@ -584,15 +584,15 @@ export default function Home() {
               <TextReveal>
                 {tr(
                   <>
-                    Il y a plus à voir <SerifWord>par ici</SerifWord>
+                    Il y a plus à voir par ici
                   </>
                 ,
                   <>
-                    There is more to see <SerifWord>over here</SerifWord>
+                    There is more to see over here
                   </>
                 ,
                   <>
-                    Er valt hier <SerifWord>meer te zien</SerifWord>
+                    Er valt hier meer te zien
                   </>,
 )}
               </TextReveal>
@@ -648,15 +648,15 @@ export default function Home() {
                 <TextReveal>
                   {tr(
                     <>
-                      Votre prochaine cliente appelle <SerifWord>ce soir</SerifWord>
+                      Votre prochaine cliente appelle ce soir
                     </>
                   ,
                     <>
-                      Your next customer calls <SerifWord>tonight</SerifWord>
+                      Your next customer calls tonight
                     </>
                   ,
                     <>
-                      Uw volgende klant belt <SerifWord>vanavond</SerifWord>
+                      Uw volgende klant belt vanavond
                     </>,
 )}
                 </TextReveal>

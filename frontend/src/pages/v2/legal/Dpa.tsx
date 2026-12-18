@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useSEO } from '../../../hooks/useSEO';
 import { useLang } from '../../../stores/langStore';
-import { SerifWord } from '../../../components/v2/Primitives';
 import { PillLink } from '../../../components/v2/Button';
 import LegalShell, {
   LEGAL_LINK,
@@ -87,7 +86,7 @@ export default function Dpa() {
   return (
     <LegalShell
       eyebrow={t(C.eyebrow)}
-      title={<SerifWord>{t(C.title)}</SerifWord>}
+      title={t(C.title)}
       lead={t(C.lead)}
       updatedISO="2026-12-07"
       updatedLabel={pick({ fr: '7 décembre 2026', nl: '7 december 2026', en: 'December 7, 2026' }, lang)}

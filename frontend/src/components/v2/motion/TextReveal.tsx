@@ -10,8 +10,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 /* Révélation de titre au scroll via GSAP SplitText: les mots montent depuis
    un masque de ligne (yPercent 110 -> 0), la signature des sites référence.
    Le découpage attend document.fonts.ready (sinon les lignes se calculent
-   sur la mauvaise fonte), respecte les éléments imbriqués (SerifWord reste
-   une unité), et se révert proprement au démontage. Statique si
+   sur la mauvaise fonte), respecte les éléments imbriqués (un élément
+   imbriqué reste une unité), et se révert proprement au démontage. Statique si
    reduced-motion. API inchangée: children, delay, stagger, className. */
 
 interface TextRevealProps {

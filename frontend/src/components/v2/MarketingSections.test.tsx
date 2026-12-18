@@ -32,7 +32,7 @@ describe('Separate visual marketing sections', () => {
     expect(container.querySelector('.qms-device-mac img')).toHaveAttribute('src', '/marketing/macbook-figma-safari.webp');
     expect(container.querySelector('.qms-mac-display')).toBeNull();
     expect(screen.getByRole('img', { name: /MacBook Pro.*Safari/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Mr.Mockup' })).toHaveAttribute('href', 'https://www.figma.com/community/file/1176558805861554548/macbook-pro-mockups');
+    expect(screen.queryByRole('link', { name: 'Mr.Mockup' })).toBeNull();
     expect(container.querySelector('.qms-benefit-life img')).toHaveAttribute('src', '/marketing/owner-phone.webp');
     expect(container.querySelectorAll('.qms-benefits .qms-paper')).toHaveLength(0);
     expect(container.textContent).toContain('Votre quota est réservé aux vrais appels');

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import ScreenShot from './ScreenShot';
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -478,21 +477,27 @@ export default function NavV2() {
     },
   ];
 
-  /* Aperçu: une vraie capture du dashboard, pas une illustration */
+  /* Aperçu: le portable du site (le portail dans Safari), le même visuel que
+     la section « Elle connaît votre façon de travailler » (demande du
+     18/12/2026), recadré sur l'écran. */
+  const darkMedia = theme === 'system' ? '(prefers-color-scheme: dark)' : theme === 'dark' ? 'all' : 'not all';
   const productAside = (
     <div ref={asideRef} className="q2-glow hidden sm:flex flex-col rounded-2xl bg-q2-band p-3">
-      <div className="rounded-xl overflow-hidden border border-q2-graphite-d bg-q2-carbon">
-        {/* Du BALISAGE, plus une capture: réduite à la vignette du menu, une
-            liste d'appels de 1600 px devenait une trame grise. Trois lignes
-            suffisent ici, l'aperçu n'a pas à raconter la page entière. */}
-        <ScreenShot
-          name="appels"
-          alt={tr('La liste des appels dans le portail.', 'The call list in the portal.', 'De lijst met oproepen in het portaal.')}
+      <picture className="block aspect-[4/3] overflow-hidden rounded-xl bg-q2-canvas">
+        <source srcSet="/marketing/macbook-figma-safari-dark.webp" media={darkMedia} />
+        <img
+          src="/marketing/macbook-figma-safari.webp"
+          alt={tr('Le portail Qwillio sur un MacBook, données de démonstration.', 'The Qwillio portal on a MacBook, demonstration data.', 'Het Qwillio-portaal op een MacBook, demogegevens.')}
+          loading="lazy"
+          decoding="async"
+          width={2400}
+          height={1600}
+          className="h-full w-full object-cover object-[40%_45%] scale-[1.35] origin-[40%_45%]"
         />
-      </div>
+      </picture>
       <p className="q2-eyebrow text-q2-graphite mt-3">{tr('Appels', 'Calls', 'Oproepen')}</p>
       <p className="mt-1 text-[12px] leading-snug text-q2-body q2-body-text">
-        {tr('Chaque appel arrive ici, avec son issue, sa durée et son transcript.', 'Every call lands here, with its outcome, duration and transcript.', 'Elke oproep komt hier binnen, met het resultaat, de duur en de transcriptie.')}
+        {tr('Chaque appel arrive dans votre portail, avec son issue, sa durée et son transcript.', 'Every call lands in your portal, with its outcome, duration and transcript.', 'Elke oproep komt binnen in uw portaal, met het resultaat, de duur en de transcriptie.')}
       </p>
     </div>
   );

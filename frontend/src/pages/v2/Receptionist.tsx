@@ -10,7 +10,7 @@ import PublicShell from '../../components/v2/PublicShell';
 import HospitalityBackdrop from '../../components/v2/HospitalityBackdrop';
 import HeroAgenda from '../../components/v2/HeroAgenda';
 import ProductIllustration from '../../components/v2/ProductIllustration';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 
@@ -253,18 +253,19 @@ export default function Receptionist() {
         {/* Les vidéos des métiers en fond (demande utilisateur, 18/12/2026). Elles
             avaient quitté cette page parce qu'elles doublaient celles de l'accueil ;
             l'accueil est passé au ciel « Signal », elles reviennent ici seules. Un
-            voile aux couleurs du fond, plein à gauche, garde le texte lisible dans
-            les deux thèmes ; il s'ouvre à droite, là où la vidéo se voit. */}
+            voile aux couleurs du fond garde le texte lisible dans les deux thèmes ;
+            il reste léger (la vidéo doit se voir derrière le texte, retour du
+            18/12) et s'ouvre entièrement à droite. */}
         <HospitalityBackdrop />
         <div
           className="absolute inset-0 pointer-events-none"
           aria-hidden="true"
-          style={{ background: 'linear-gradient(90deg, rgb(var(--q2-canvas) / 0.94) 0%, rgb(var(--q2-canvas) / 0.86) 38%, rgb(var(--q2-canvas) / 0.45) 70%, rgb(var(--q2-canvas) / 0.2) 100%)' }}
+          style={{ background: 'linear-gradient(90deg, rgb(var(--q2-canvas) / 0.78) 0%, rgb(var(--q2-canvas) / 0.6) 34%, rgb(var(--q2-canvas) / 0.18) 62%, rgb(var(--q2-canvas) / 0) 85%)' }}
         />
         <div
           className="absolute inset-0 pointer-events-none"
           aria-hidden="true"
-          style={{ background: 'linear-gradient(180deg, rgb(var(--q2-canvas) / 0.7) 0%, rgb(var(--q2-canvas) / 0) 22%, rgb(var(--q2-canvas) / 0) 70%, rgb(var(--q2-canvas)) 100%)' }}
+          style={{ background: 'linear-gradient(180deg, rgb(var(--q2-canvas) / 0.45) 0%, rgb(var(--q2-canvas) / 0) 18%, rgb(var(--q2-canvas) / 0) 78%, rgb(var(--q2-canvas)) 100%)' }}
         />
         {/* L'iPhone EN FOND du hero (demande utilisateur): grand, à droite, coupé par
             le bas de la section, derrière le texte. Sur téléphone il passe sous le
@@ -278,7 +279,7 @@ export default function Receptionist() {
         <div className="pointer-events-none absolute right-[-36%] top-36 w-[86%] max-w-[460px] sm:right-[-6%] sm:w-[60%] lg:hidden">
           <HeroAgenda isFr={isFr} fill />
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 lg:hidden" style={{ background: 'linear-gradient(90deg, rgb(var(--q2-band) / 0.96) 0%, rgb(var(--q2-band) / 0.88) 50%, rgb(var(--q2-band) / 0.45) 100%)' }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 lg:hidden" style={{ background: 'linear-gradient(90deg, rgb(var(--q2-canvas) / 0.82) 0%, rgb(var(--q2-canvas) / 0.68) 50%, rgb(var(--q2-canvas) / 0.3) 100%)' }} />
         <Container className="relative">
           <RevealV2>
             <div className="lg:max-w-[600px]">
@@ -288,11 +289,11 @@ export default function Receptionist() {
               <Display className="mb-5 sm:mb-7 !text-[clamp(2rem,4.6vw,3.9rem)]">
                 {isFr ? (
                   <>
-                    Votre agenda se remplit <SerifWord>pendant l’appel</SerifWord>
+                    Votre agenda se remplit pendant l’appel
                   </>
                 ) : (
                   <>
-                    Your calendar fills up <SerifWord>during the call</SerifWord>
+                    Your calendar fills up during the call
                   </>
                 )}
               </Display>
@@ -349,11 +350,11 @@ export default function Receptionist() {
                 <H2 id="pillars-heading" className="max-w-[560px]">
                   {isFr ? (
                     <>
-                      La conversation avance, <SerifWord>le travail aussi</SerifWord>
+                      La conversation avance, le travail aussi
                     </>
                   ) : (
                     <>
-                      The conversation moves, <SerifWord>so does the work</SerifWord>
+                      The conversation moves, so does the work
                     </>
                   )}
                 </H2>
@@ -448,11 +449,11 @@ export default function Receptionist() {
             <H2 id="config-heading" onDark className="max-w-[520px]">
               {isFr ? (
                 <>
-                  Dites-lui ce qui change, <SerifWord>il change</SerifWord>
+                  Dites-lui ce qui change, il change
                 </>
               ) : (
                 <>
-                  Tell it what changed, <SerifWord>it changes</SerifWord>
+                  Tell it what changed, it changes
                 </>
               )}
             </H2>
@@ -504,11 +505,11 @@ export default function Receptionist() {
               <TextReveal>
                 {isFr ? (
                   <>
-                    Choisissez qui <SerifWord>décroche</SerifWord>
+                    Choisissez qui décroche
                   </>
                 ) : (
                   <>
-                    Choose who <SerifWord>answers</SerifWord>
+                    Choose who answers
                   </>
                 )}
               </TextReveal>
@@ -535,11 +536,11 @@ export default function Receptionist() {
             <H2 id="knowledge-heading" className="max-w-[460px]">
               {isFr ? (
                 <>
-                  Il répond avec vos mots, <SerifWord>pas les nôtres</SerifWord>
+                  Il répond avec vos mots, pas les nôtres
                 </>
               ) : (
                 <>
-                  It answers in your words, <SerifWord>not ours</SerifWord>
+                  It answers in your words, not ours
                 </>
               )}
             </H2>
@@ -566,11 +567,11 @@ export default function Receptionist() {
             <H2 id="after-heading" className="max-w-[520px] mb-7 sm:mb-10">
               {isFr ? (
                 <>
-                  Ce qui vous revient, <SerifWord>et ce qui est cadré</SerifWord>
+                  Ce qui vous revient, et ce qui est cadré
                 </>
               ) : (
                 <>
-                  What comes back to you, <SerifWord>and what is fenced in</SerifWord>
+                  What comes back to you, and what is fenced in
                 </>
               )}
             </H2>
@@ -608,11 +609,11 @@ export default function Receptionist() {
             <Display as="h2" onDark>
               {isFr ? (
                 <>
-                  Votre ligne sonne déjà. <SerifWord>Autant qu’on décroche.</SerifWord>
+                  Votre ligne sonne déjà. Autant qu’on décroche.
                 </>
               ) : (
                 <>
-                  Your line is already ringing. <SerifWord>Someone may as well answer.</SerifWord>
+                  Your line is already ringing. Someone may as well answer.
                 </>
               )}
             </Display>

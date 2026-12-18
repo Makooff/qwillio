@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import HospitalityBackdrop, { isLeanConnection } from './HospitalityBackdrop';
+import HospitalityBackdrop, { CLIPS, isLeanConnection } from './HospitalityBackdrop';
 import CircularReceptionists from './CircularReceptionists';
 import { useLang } from '../../stores/langStore';
 
@@ -13,33 +13,39 @@ beforeEach(() => { useLang.setState({ lang: 'fr' }); matchMedia(false); vi.clear
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe('Marketing hospitality footage', () => {
-  it('rotates three licensed sector clips and keeps a still fallback', () => {
+  it('rotates every licensed trade clip, not only food and hair, and keeps a still fallback', () => {
+    expect(CLIPS.map((c) => c.src)).toEqual([
+      '/marketing/service-cafe.mp4',
+      '/marketing/sector-dentist.mp4',
+      '/marketing/sector-salon.mp4',
+      '/marketing/sector-garage.mp4',
+      '/marketing/sector-bakery.mp4',
+      '/marketing/sector-clinic.mp4',
+    ]);
     const { container } = render(<HospitalityBackdrop dark />);
     const video = () => container.querySelector('video')!;
     expect(video().muted).toBe(true);
     expect(video().loop).toBe(false);
     expect(video().getAttribute('playsinline')).not.toBeNull();
-    expect(video().querySelector('source')?.getAttribute('src')).toBe('/marketing/service-cafe.mp4');
-    fireEvent.ended(video());
-    expect(video().querySelector('source')?.getAttribute('src')).toBe('/marketing/sector-salon.mp4');
-    expect(container.querySelector('img')?.getAttribute('src')).toBe('/marketing/sector-salon.webp');
-    fireEvent.ended(video());
-    expect(video().querySelector('source')?.getAttribute('src')).toBe('/marketing/sector-bakery.mp4');
-    fireEvent.ended(video());
-    expect(video().querySelector('source')?.getAttribute('src')).toBe('/marketing/service-cafe.mp4');
+    for (let i = 0; i <= CLIPS.length; i += 1) {
+      const clip = CLIPS[i % CLIPS.length];
+      expect(video().querySelector('source')?.getAttribute('src')).toBe(clip.src);
+      expect(container.querySelector('img')?.getAttribute('src')).toBe(clip.poster);
+      fireEvent.ended(video());
+    }
   });
   it('mounts only the active clip source and skips to the next clip on error', () => {
     const { container } = render(<HospitalityBackdrop />);
     const sources = container.querySelectorAll('video source');
     expect(sources).toHaveLength(1);
     fireEvent.error(container.querySelector('video')!);
-    expect(container.querySelector('video source')?.getAttribute('src')).toBe('/marketing/sector-salon.mp4');
+    expect(container.querySelector('video source')?.getAttribute('src')).toBe(CLIPS[1].src);
   });
   it('stops after bounded errors and falls back to the poster only', () => {
     const { container } = render(<HospitalityBackdrop />);
-    for (let i = 0; i < 4; i += 1) fireEvent.error(container.querySelector('video')!);
+    for (let i = 0; i < CLIPS.length + 1; i += 1) fireEvent.error(container.querySelector('video')!);
     expect(container.querySelector('video')).toBeNull();
-    expect(container.querySelector('img')?.getAttribute('src')).toBe('/marketing/sector-salon.webp');
+    expect(container.querySelector('img')?.getAttribute('src')).toBe(CLIPS[(CLIPS.length + 1) % CLIPS.length].poster);
   });
   it('does not mount autoplay video for reduced-motion users', () => {
     matchMedia(true);
@@ -78,7 +84,7 @@ describe('Marketing hospitality footage', () => {
     expect(container.querySelector('video')?.controls).toBe(false);
     expect(container.querySelector('video')?.autoplay).toBe(true);
     fireEvent.ended(container.querySelector('video')!);
-    expect(container.querySelector('video source')?.getAttribute('src')).toBe('/marketing/sector-salon.mp4');
+    expect(container.querySelector('video source')?.getAttribute('src')).toBe(CLIPS[1].src);
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

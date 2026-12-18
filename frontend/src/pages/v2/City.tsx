@@ -4,7 +4,7 @@ import { ArrowRight, Phone, CalendarDays, ShieldCheck } from '../../components/i
 import { useLang } from '../../stores/langStore';
 import { useSEO } from '../../hooks/useSEO';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import LogoOrbs from '../../components/v2/LogoOrbs';
@@ -134,11 +134,11 @@ export default function City() {
             <Display className="mb-7">
               {isFr ? (
                 <>
-                  La réceptionniste IA pour les entreprises de <SerifWord>{name}</SerifWord>
+                  La réceptionniste IA pour les entreprises de {name}
                 </>
               ) : (
                 <>
-                  The AI receptionist for businesses in <SerifWord>{name}</SerifWord>
+                  The AI receptionist for businesses in {name}
                 </>
               )}
             </Display>

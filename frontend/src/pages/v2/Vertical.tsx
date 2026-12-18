@@ -3,7 +3,7 @@ import { ArrowRight, Check, Phone, CalendarDays, MessageSquare, Sparkles } from 
 import { useLang } from '../../stores/langStore';
 import { useSEO } from '../../hooks/useSEO';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import FaqAccordion, { type FaqEntry } from '../../components/v2/FaqAccordion';
@@ -544,15 +544,15 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
             <H2>
               {tr(
                 <>
-                  Un cas <SerifWord>concret</SerifWord>
+                  Un cas concret
                 </>
               ,
                 <>
-                  A concrete <SerifWord>scenario</SerifWord>
+                  A concrete scenario
                 </>
               ,
 <>
-                  Een <SerifWord>concreet</SerifWord> voorbeeld
+                  Een concreet voorbeeld
                 </>,
 )}
             </H2>

@@ -114,11 +114,6 @@ export function Lead({
   return <p className={`q2-lead ${onDark ? 'text-q2-mist' : 'text-q2-body'} ${className}`}>{children}</p>;
 }
 
-/* Le mot serif italic autorisé (un seul par titre, DA/typographie.md) */
-export function SerifWord({ children }: { children: ReactNode }) {
-  return <em className="q2-serif-word">{children}</em>;
-}
-
 export function Hairline({ onDark = false, className = '' }: { onDark?: boolean; className?: string }) {
   return (
     <hr

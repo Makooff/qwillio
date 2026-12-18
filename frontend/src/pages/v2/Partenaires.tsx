@@ -2,7 +2,7 @@ import { ArrowRight, Check } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import { PLAN_MONTHLY_EUR } from './Pricing';
@@ -128,13 +128,13 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
                 <>
                   15&nbsp;% récurrent.
                   <br />
-                  <SerifWord>À vie du client.</SerifWord>
+                  À vie du client.
                 </>
               ) : (
                 <>
                   {COMMISSION_PCT}% recurring.
                   <br />
-                  <SerifWord>For the customer's lifetime.</SerifWord>
+                  For the customer's lifetime.
                 </>
               )}
             </Display>
@@ -257,11 +257,11 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
             <Display as="h2" onDark className="!text-[clamp(2.2rem,4.5vw,3.6rem)] max-w-[640px]">
               {isFr ? (
                 <>
-                  Prêt à toucher une commission <SerifWord>récurrente&nbsp;?</SerifWord>
+                  Prêt à toucher une commission récurrente&nbsp;?
                 </>
               ) : (
                 <>
-                  Ready to earn a <SerifWord>recurring commission?</SerifWord>
+                  Ready to earn a recurring commission?
                 </>
               )}
             </Display>

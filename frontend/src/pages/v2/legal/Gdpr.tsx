@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight } from '../../../components/icons';
 import { useSEO } from '../../../hooks/useSEO';
 import { useLang } from '../../../stores/langStore';
-import { SerifWord } from '../../../components/v2/Primitives';
 import LegalShell, {
   LEGAL_LINK,
   LegalCloser,
@@ -220,13 +219,13 @@ export default function Gdpr() {
       eyebrow={tr('Règlement RGPD', 'GDPR regulation', 'AVG-verordening')}
       title={tr(
         <>
-          Vos droits <SerifWord>RGPD,</SerifWord> en clair.
+          Vos droits RGPD, en clair.
         </>,
         <>
-          Your GDPR <SerifWord>rights,</SerifWord> plainly.
+          Your GDPR rights, plainly.
         </>,
         <>
-          Uw <SerifWord>AVG-rechten,</SerifWord> helder uitgelegd.
+          Uw AVG-rechten, helder uitgelegd.
         </>,
       )}
       lead={tr(

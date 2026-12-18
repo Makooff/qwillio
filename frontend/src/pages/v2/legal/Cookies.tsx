@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useSEO } from '../../../hooks/useSEO';
 import { useLang } from '../../../stores/langStore';
-import { SerifWord } from '../../../components/v2/Primitives';
 import { PillButton } from '../../../components/v2/Button';
 import LegalShell, {
   LEGAL_LINK,
@@ -116,7 +115,7 @@ export default function Cookies() {
   return (
     <LegalShell
       eyebrow={t(C.eyebrow)}
-      title={<SerifWord>{t(C.title)}</SerifWord>}
+      title={t(C.title)}
       lead={t(C.lead)}
       updatedISO={updated.iso}
       updatedLabel={t(updated.label)}

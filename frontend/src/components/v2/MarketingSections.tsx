@@ -122,7 +122,6 @@ export function BenefitsGrid({ lang }: Props) {
           <div className="qms-story-copy">{feature(5)}</div>
           <figure className="qms-mac-stage">
             <picture className="qms-device-mac" data-figma-node="1:2"><source srcSet="/marketing/macbook-figma-safari-dark.webp" media={darkMedia} /><img src="/marketing/macbook-figma-safari.webp" alt={tr('MacBook Pro : le portail Qwillio et sa base de connaissances dans Safari maximisé, données de démonstration', 'MacBook Pro: Qwillio and its knowledge base in maximized Safari, demonstration data', 'MacBook Pro: het Qwillio-portaal met de kennisbank in Safari, demogegevens')} loading="lazy" decoding="async" width={2400} height={1600} /></picture>
-            <figcaption className="qms-mockup-credit">{tr('Mockup adapté de ', 'Mockup adapted from ', 'Mockup gebaseerd op ')}<a href="https://www.figma.com/community/file/1176558805861554548/macbook-pro-mockups" target="_blank" rel="noopener noreferrer">Mr.Mockup</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></figcaption>
           </figure>
         </article>
       </div>

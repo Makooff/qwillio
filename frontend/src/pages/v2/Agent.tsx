@@ -6,7 +6,7 @@ import {
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
@@ -207,11 +207,11 @@ export default function Agent() {
               <Display className="mb-7">
                 {isFr ? (
                   <>
-                    Quatre modules. <SerifWord>Un seul agent.</SerifWord>
+                    Quatre modules. Un seul agent.
                   </>
                 ) : (
                   <>
-                    Four modules. <SerifWord>One agent.</SerifWord>
+                    Four modules. One agent.
                   </>
                 )}
               </Display>
@@ -333,7 +333,7 @@ export default function Agent() {
               {isFr ? 'Tarif' : 'Pricing'}
             </Eyebrow>
             <H2 id="agent-pricing-heading" className="mb-5 max-w-[520px]">
-              197&nbsp;€ <SerifWord>{isFr ? 'par module, par mois.' : 'per module, per month.'}</SerifWord>
+              197&nbsp;€ {isFr ? 'par module, par mois.' : 'per module, per month.'}
             </H2>
             <p className="text-q2-body text-[15px] leading-relaxed max-w-[440px] q2-body-text">
               {isFr
@@ -379,11 +379,11 @@ export default function Agent() {
             <Display as="h2" onDark>
               {isFr ? (
                 <>
-                  Confiez votre business <SerifWord>à un seul agent</SerifWord>
+                  Confiez votre business à un seul agent
                 </>
               ) : (
                 <>
-                  Hand your business <SerifWord>to one agent</SerifWord>
+                  Hand your business to one agent
                 </>
               )}
             </Display>

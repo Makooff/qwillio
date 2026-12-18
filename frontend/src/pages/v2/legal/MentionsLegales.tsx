@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { useSEO } from '../../../hooks/useSEO';
 import { useLang } from '../../../stores/langStore';
-import { SerifWord } from '../../../components/v2/Primitives';
 import LegalShell, {
   LEGAL_LINK,
   LegalP,
@@ -43,6 +42,11 @@ const C = {
     nl: 'De teksten, beelden en het Qwillio-logo zijn beschermd. Elke reproductie zonder schriftelijke toestemming is verboden.',
     en: 'Qwillio’s text, visuals and logo are protected. Any reproduction without written permission is prohibited.',
   },
+  credits: {
+    fr: 'Le portable de la page d’accueil est adapté du mockup « MacBook Pro Mockups » de Mr.Mockup, sous licence CC BY 4.0. Les vidéos de commerces sont des images d’illustration sous licence libre Mixkit, pas des clients.',
+    nl: 'De laptop op de startpagina is gebaseerd op de mockup “MacBook Pro Mockups” van Mr.Mockup, onder licentie CC BY 4.0. De video’s van zaken zijn illustratiebeelden onder de vrije Mixkit-licentie, geen klanten.',
+    en: 'The laptop on the home page is adapted from the “MacBook Pro Mockups” mockup by Mr.Mockup, licensed under CC BY 4.0. The shop videos are illustrative footage under the free Mixkit license, not customers.',
+  },
   colField: { fr: 'Rubrique', nl: 'Rubriek', en: 'Field' },
   colValue: { fr: 'Valeur', nl: 'Waarde', en: 'Value' },
 } satisfies Record<string, Copy>;
@@ -66,7 +70,7 @@ export default function MentionsLegales() {
   return (
     <LegalShell
       eyebrow={t(C.eyebrow)}
-      title={<SerifWord>{t(C.title)}</SerifWord>}
+      title={t(C.title)}
       updatedISO="2026-12-05"
       updatedLabel={pick({ fr: '5 décembre 2026', nl: '5 december 2026', en: 'December 5, 2026' }, lang)}
       sections={sections}
@@ -91,6 +95,14 @@ export default function MentionsLegales() {
       </LegalSection>
       <LegalSection id="ip" title={t(C.sIp)} last>
         <LegalP>{t(C.ip)}</LegalP>
+        {/* Le crédit exigé par la licence CC BY 4.0 du mockup : il a quitté la
+            légende de l'image (retour du 18/12/2026), il vit ici. */}
+        <LegalP>
+          {t(C.credits)}{' '}
+          <a href="https://www.figma.com/community/file/1176558805861554548/macbook-pro-mockups" target="_blank" rel="noopener noreferrer" className={LEGAL_LINK}>Mr.Mockup</a>
+          {' · '}
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className={LEGAL_LINK}>CC BY 4.0</a>
+        </LegalP>
       </LegalSection>
     </LegalShell>
   );

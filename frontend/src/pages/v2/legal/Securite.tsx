@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { useSEO } from '../../../hooks/useSEO';
 import { useLang } from '../../../stores/langStore';
-import { SerifWord } from '../../../components/v2/Primitives';
 import LegalShell, {
   LEGAL_LINK,
   LegalCloser,
@@ -135,7 +134,7 @@ export default function Securite() {
   return (
     <LegalShell
       eyebrow={t(C.eyebrow)}
-      title={<SerifWord>{t(C.seoTitle)}</SerifWord>}
+      title={t(C.seoTitle)}
       lead={t(C.lead)}
       updatedISO="2026-12-05"
       updatedLabel={pick({ fr: '5 décembre 2026', nl: '5 december 2026', en: 'December 5, 2026' }, lang)}

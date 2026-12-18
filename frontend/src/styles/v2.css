@@ -229,12 +229,9 @@ html {
   font-variant-numeric: tabular-nums;
 }
 
-/* Un mot serif italic système par titre, en couleur pleine (DA/typographie.md) */
-.q2-serif-word {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 400;
-}
+/* Plus de mot en serif italique dans un titre (décision du 18/12/2026) : une
+   phrase garde une seule fonte, Outfit, du premier au dernier mot.
+   `type-single-face.test.ts` empêche la classe et le composant de revenir. */
 
 /* Surtitre en casse de phrase, à la taille d'un libellé. Il était en
    capitales espacées à 11 px: le registre de tous les gabarits, et le moins

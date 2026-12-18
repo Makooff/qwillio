@@ -3,7 +3,7 @@ import { ArrowRight, Heart, Compass, Zap, type LucideIcon } from '../../componen
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import { pick } from '../../lib/locale';
@@ -103,15 +103,15 @@ export default function About() {
             <Display>
               {tr(
                 <>
-                  Nous bâtissons l'IA <SerifWord>qui décroche</SerifWord>
+                  Nous bâtissons l'IA qui décroche
                 </>
               ,
                 <>
-                  Building the AI <SerifWord>that picks up</SerifWord>
+                  Building the AI that picks up
                 </>
               ,
 <>
-                  Wij bouwen de AI <SerifWord>die opneemt</SerifWord>
+                  Wij bouwen de AI die opneemt
                 </>,
 )}
             </Display>
@@ -163,17 +163,17 @@ export default function About() {
               {tr(
                 <>
                   « Un appel manqué est un client qui appelle ailleurs.{' '}
-                  <SerifWord>Le vôtre ne sonnera plus dans le vide.</SerifWord> »
+                  Le vôtre ne sonnera plus dans le vide. »
                 </>
               ,
                 <>
                   &ldquo;A missed call is a customer calling someone else.{' '}
-                  <SerifWord>Yours will stop ringing into nothing.</SerifWord>&rdquo;
+                  Yours will stop ringing into nothing.&rdquo;
                 </>
               ,
 <>
                   “Een gemiste oproep is een klant die elders belt.{' '}
-                  <SerifWord>Uw telefoon rinkelt niet langer in het niets.</SerifWord>”
+                  Uw telefoon rinkelt niet langer in het niets.”
                 </>,
 )}
             </blockquote>
@@ -267,15 +267,15 @@ export default function About() {
             <Display as="h2" onDark>
               {tr(
                 <>
-                  Une question&nbsp;? <SerifWord>Parlons.</SerifWord>
+                  Une question&nbsp;? Parlons.
                 </>
               ,
                 <>
-                  A question? <SerifWord>Let's talk.</SerifWord>
+                  A question? Let's talk.
                 </>
               ,
 <>
-                  Een vraag? <SerifWord>Laten we praten.</SerifWord>
+                  Een vraag? Laten we praten.
                 </>,
 )}
             </Display>
