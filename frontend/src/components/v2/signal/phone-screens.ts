@@ -1,4 +1,5 @@
 import type { Scene } from '../HeroPhones';
+import { IOS_GLYPHS, drawGlyph } from '../ios/ios-glyphs';
 
 /**
  * Les deux écrans des iPhones 3D, peints sur un canevas 2D qui devient la
@@ -218,74 +219,10 @@ export function paintCall(
     ctx.textBaseline = 'middle';
     font(ctx, 13, 400);
     ctx.fillText(labels[n] ?? '', cx, cy + 55 * S);
-    ctx.strokeStyle = '#fff';
-    ctx.fillStyle = '#fff';
-    ctx.lineWidth = 3 * S;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    if (k.draw === 'end') {
-      /* le combiné posé */
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(Math.PI * 0.75);
-      ctx.beginPath();
-      ctx.arc(0, 0, 12 * S, -0.35 * Math.PI, 0.35 * Math.PI);
-      ctx.lineWidth = 7 * S;
-      ctx.stroke();
-      ctx.restore();
-    } else if (k.draw === 'mute') {
-      rrect(ctx, cx - 5 * S, cy - 14 * S, 10 * S, 18 * S, 5 * S);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(cx, cy - 3 * S, 10 * S, 0.1 * Math.PI, 0.9 * Math.PI);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx, cy + 7 * S);
-      ctx.lineTo(cx, cy + 13 * S);
-      ctx.stroke();
-    } else if (k.draw === 'speaker') {
-      ctx.beginPath();
-      ctx.moveTo(cx - 13 * S, cy - 5 * S);
-      ctx.lineTo(cx - 7 * S, cy - 5 * S);
-      ctx.lineTo(cx, cy - 12 * S);
-      ctx.lineTo(cx, cy + 12 * S);
-      ctx.lineTo(cx - 7 * S, cy + 5 * S);
-      ctx.lineTo(cx - 13 * S, cy + 5 * S);
-      ctx.closePath();
-      ctx.fill();
-      for (const r of [7, 13]) {
-        ctx.beginPath();
-        ctx.arc(cx + 2 * S, cy, r * S, -0.28 * Math.PI, 0.28 * Math.PI);
-        ctx.stroke();
-      }
-    } else if (k.draw === 'video') {
-      rrect(ctx, cx - 15 * S, cy - 9 * S, 20 * S, 18 * S, 4 * S);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(cx + 7 * S, cy - 2 * S);
-      ctx.lineTo(cx + 15 * S, cy - 8 * S);
-      ctx.lineTo(cx + 15 * S, cy + 8 * S);
-      ctx.lineTo(cx + 7 * S, cy + 2 * S);
-      ctx.closePath();
-      ctx.fill();
-    } else if (k.draw === 'more') {
-      /* « ajouter », un plus comme dans le kit */
-      ctx.lineWidth = 3 * S;
-      ctx.beginPath();
-      ctx.moveTo(cx - 11 * S, cy);
-      ctx.lineTo(cx + 11 * S, cy);
-      ctx.moveTo(cx, cy - 11 * S);
-      ctx.lineTo(cx, cy + 11 * S);
-      ctx.stroke();
-    } else {
-      for (let r = -1; r <= 1; r++) {
-        for (let c = -1; c <= 1; c++) {
-          ctx.beginPath();
-          ctx.arc(cx + c * 9 * S, cy + r * 9 * S, 3 * S, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-    }
+    /* les glyphes d'iOS (voir ios/ios-glyphs), à la taille des SF Symbols dans une touche de 78 pt */
+    const glyph = { speaker: IOS_GLYPHS.speaker, video: IOS_GLYPHS.video, mute: IOS_GLYPHS.mute, more: IOS_GLYPHS.add, end: IOS_GLYPHS.phone, keypad: IOS_GLYPHS.keypad }[k.draw];
+    const size = k.draw === 'keypad' ? 34 : k.draw === 'more' ? 30 : 32;
+    if (glyph) drawGlyph(ctx, glyph, cx, cy, size * S, '#fff');
   });
   homeIndicator(ctx, '#fff');
 }
@@ -394,15 +331,8 @@ export function paintLock(
     ctx.arc(cx * S, (PT_H - 86) * S, 25 * S, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = '#fff';
-  rrect(ctx, (68 - 5) * S, (PT_H - 97) * S, 10 * S, 22 * S, 2.5 * S);
-  ctx.fill();
-  rrect(ctx, (PT_W - 68 - 12) * S, (PT_H - 94) * S, 24 * S, 17 * S, 4 * S);
-  ctx.fill();
-  ctx.fillStyle = 'rgba(30,30,40,0.9)';
-  ctx.beginPath();
-  ctx.arc((PT_W - 68) * S, (PT_H - 85.5) * S, 5 * S, 0, Math.PI * 2);
-  ctx.fill();
+  drawGlyph(ctx, IOS_GLYPHS.flashlight, 68 * S, (PT_H - 86) * S, 26 * S, '#fff');
+  drawGlyph(ctx, IOS_GLYPHS.camera, (PT_W - 68) * S, (PT_H - 86) * S, 25 * S, '#fff');
   homeIndicator(ctx, '#fff');
 }
 
