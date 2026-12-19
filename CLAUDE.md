@@ -2833,6 +2833,24 @@ soit changer `replyTo`, ce qui déplace l'endroit où les prospects répondent :
 décision du propriétaire. Et le webhook Resend doit être abonné à ces six
 événements plus `email.received`.
 
+### 6octiesseptuagesies. La démo du site décrochait sur le profil de repli (19/12/2026)
+« La démo marche mais n'est pas branchée sur les scripts, les prénoms et les
+voix. » Exact, et la cause était dans l'AUTRE dépôt : la plateforme signait une
+charge `qwillioWeb` (prénom, voix, métier, consignes, connaissance) dans le
+dispatch LiveKit, et le worker ne la lisait jamais. Le fichier
+`session_web.py` que nos commentaires citaient n'existait sur aucune branche
+de `qwillio-voice-core`. Sans numéro appelé, le worker prenait le profil de
+repli (« Léa », sa voix à lui, aucune consigne), pour la démo publique ET pour
+l'appel test du portail. Il est écrit : charge absente = appel téléphonique,
+charge malformée = refus (room fermée), et une session navigateur n'écrit
+RIEN (pas de `clientId`, pas d'agenda, pas de transfert, pas de compte rendu),
+quoi que dise la charge. La durée accordée est tenue par le worker.
+Côté plateforme, la démo core n'envoyait que « Ville : X » : elle porte
+maintenant le scénario du métier (`coreDemoNotes`), et renvoie le prénom
+CHOISI. L'appel test lit la ligne (prénom, accueil, consignes) comme le
+décroché réel. Le mode `setup` (assistant de configuration à la voix) n'est
+toujours pas servi par le worker : il décroche en réceptionniste.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

@@ -1397,12 +1397,23 @@ export class ClientDashboardController {
       const profile = await realtimeContextService.getClientProfile(req.clientId);
       if (!profile) return res.status(404).json({ error: 'Client not found' });
       const knowledge = profile.hasKnowledgeBase ? await businessMemoryService.all(req.clientId) : [];
+      /* LA LIGNE, comme au décroché réel (`/api/voice-core/context/by-number`) :
+         son prénom, son accueil et ses consignes priment sur ceux du client.
+         Sans elle, l'appel test faisait entendre au gérant un autre accueil
+         que celui que ses appelants entendent. La première ligne active fait
+         foi : un navigateur n'a pas composé de numéro. */
+      const ligne = await prisma.clientPhoneNumber.findFirst({
+        where: { clientId: req.clientId, isActive: true },
+        orderBy: { createdAt: 'asc' },
+        select: { agentName: true, greeting: true, instructions: true },
+      }).catch(() => null);
       const session = await issueWebSession({
         mode, setupMode: mode === 'setup' ? (req.query?.mode === 'onboarding' ? 'onboarding' : 'config') : undefined,
         profile: {
-          clientId: req.clientId, business: profile.businessName, agent: profile.agentName,
+          clientId: req.clientId, business: profile.businessName, agent: ligne?.agentName || profile.agentName,
           language: profile.language, businessType: profile.businessType,
-          notes: [profile.instructions, profile.knowledgeFields].filter(Boolean).join('\n'),
+          greeting: ligne?.greeting || '',
+          notes: [profile.instructions, ligne?.instructions, profile.knowledgeFields].filter(Boolean).join('\n'),
           openingHours: profile.weekHours as Record<string, unknown>, openingHoursSpoken: profile.openingHours || '',
           services: profile.services, voice: coreProfileVoice(profile),
         },
