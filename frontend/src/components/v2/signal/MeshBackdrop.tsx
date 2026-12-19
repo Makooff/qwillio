@@ -34,7 +34,9 @@ float noise(vec2 p){
 }
 float fbm(vec2 p){
   float v = 0.0, a = 0.5;
-  for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+  /* quatre octaves : la cinquième ne pesait que 3 % de la forme, sous le flou,
+     et coûtait un cinquième de chaque appel, appelé cinq fois par pixel */
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
   return v;
 }
 
@@ -205,8 +207,12 @@ export default function MeshBackdrop({ className = '' }: { className?: string })
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!shown) { shown = true; canvas.style.opacity = '1'; }
     };
+    /* le ciel dérive très lentement : une image sur deux ne se voit pas, et
+       laisse la moitié de la carte graphique au défilement. Il ne s'arrête
+       jamais pendant un défilement, il ralentit seulement sa cadence. */
+    let lastDraw = 0;
     const loop = (now: number) => {
-      draw(now);
+      if (now - lastDraw >= 30) { lastDraw = now; draw(now); }
       raf = requestAnimationFrame(loop);
     };
     const start = () => {
