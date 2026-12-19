@@ -418,9 +418,16 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     /* le curseur, lu sur toute la fenêtre : les téléphones regardent là où il est */
     const target = { x: 0, y: 0 };
     const look = { x: 0, y: 0 };
+    /* la dernière fois que le curseur a bougé, et que la page a défilé : les
+       téléphones ne tournent à pleine cadence que quand on les regarde bouger */
+    let lastInput = -Infinity;
+    let lastScroll = -Infinity;
+    const onScroll = () => { lastScroll = performance.now(); };
+    window.addEventListener('scroll', onScroll, { passive: true });
     const onMove = (e: PointerEvent) => {
       target.x = (e.clientX / window.innerWidth) * 2 - 1;
       target.y = (e.clientY / window.innerHeight) * 2 - 1;
+      lastInput = performance.now();
     };
     if (fine && !reduced) window.addEventListener('pointermove', onMove, { passive: true });
 
@@ -443,7 +450,17 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     let introStart = -1;
     let paintAcc = 30;
     const INTRO_MS = 1600;
+    /* cadence adaptative, mesurée le 19/12 : le reste de la page défile à 60 i/s,
+       seul le haut ralentit, là où le ciel et cette scène tournent ensemble.
+       Pleine cadence pendant l'entrée et quand le curseur les fait tourner ;
+       au repos (un balancement lent) et pendant un défilement, une image sur
+       deux suffit à l'œil et rend la moitié de la carte graphique à la page. */
+    let lastRender = -Infinity;
     const frame = (t: number) => {
+      const lively = t - lastInput < 700 || introStart < 0 || t - introStart < INTRO_MS;
+      const scrolling = t - lastScroll < 160;
+      if (t - lastRender < (lively && !scrolling ? 0 : 31)) { raf = requestAnimationFrame(frame); return; }
+      lastRender = t;
       const dt = Math.min(64, t - last);
       last = t;
       /* l'écran est une image de 1,7 Mpx renvoyée à la carte graphique à chaque
@@ -498,6 +515,7 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
       ro.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll);
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         if (m.geometry) m.geometry.dispose();
