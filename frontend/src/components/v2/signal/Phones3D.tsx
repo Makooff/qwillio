@@ -440,11 +440,16 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     let raf = 0;
     let last = performance.now();
     let introStart = -1;
+    let paintAcc = 30;
     const INTRO_MS = 1600;
     const frame = (t: number) => {
       const dt = Math.min(64, t - last);
       last = t;
-      paint(dt);
+      /* l'écran est une image de 1,7 Mpx renvoyée à la carte graphique à chaque
+         repeinte : pendant un fondu de mots, une sur deux suffit à l'œil, et
+         l'horloge garde le temps réel (dt cumulé) */
+      paintAcc += dt;
+      if (paintAcc >= 30) { paint(paintAcc); paintAcc = 0; }
 
       if (introStart < 0) introStart = t;
       const intro = reduced ? 1 : EASE_OUT(Math.min(1, (t - introStart) / INTRO_MS));
