@@ -99,9 +99,9 @@ function glareTexture() {
   grad.addColorStop(0.34, 'rgba(255,255,255,0)');
   /* à peine visible : plus fort, il délavait l'écran au lieu de le faire
      paraître sous verre (retour du 18/12, « la lumière reflète trop ») */
-  grad.addColorStop(0.43, 'rgba(255,255,255,0.035)');
-  grad.addColorStop(0.47, 'rgba(255,255,255,0.05)');
-  grad.addColorStop(0.56, 'rgba(255,255,255,0.01)');
+  grad.addColorStop(0.43, 'rgba(255,255,255,0.02)');
+  grad.addColorStop(0.47, 'rgba(255,255,255,0.03)');
+  grad.addColorStop(0.56, 'rgba(255,255,255,0.006)');
   grad.addColorStop(0.7, 'rgba(255,255,255,0)');
   grad.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grad;
@@ -135,7 +135,7 @@ function buildPhone(finish: Finish, screen: THREE.Texture, env: THREE.Texture, g
 
   /* titane brossé : métal, mais pas miroir, et sans vernis par-dessus */
   const frameMat = new THREE.MeshPhysicalMaterial({
-    color: finish.frame, metalness: 1, roughness: 0.34, envMapIntensity: 1.5,
+    color: finish.frame, metalness: 1, roughness: 0.38, envMapIntensity: 0.95,
   });
   /* le dos en verre dépoli : il diffuse la lumière au lieu de la refléter */
   const backMat = new THREE.MeshPhysicalMaterial({
@@ -162,7 +162,7 @@ function buildPhone(finish: Finish, screen: THREE.Texture, env: THREE.Texture, g
     flatShape(W - BEZEL * 2, H - BEZEL * 2, R - BEZEL),
     /* un écran n'est jamais blanc pur : légèrement en dessous, il se lit comme
        une dalle allumée derrière un verre plutôt qu'un autocollant */
-    new THREE.MeshBasicMaterial({ map: screen, toneMapped: false, color: new THREE.Color(0.93, 0.93, 0.94) }),
+    new THREE.MeshBasicMaterial({ map: screen, toneMapped: false, color: new THREE.Color(0.86, 0.86, 0.87) }),
   );
   display.position.z = front + 0.004;
   phone.add(display);
@@ -275,7 +275,8 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    /* sous 1 : le titane et l'écran étaient surexposés (« trop éclairés », 19/12) */
+    renderer.toneMappingExposure = 0.88;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -292,19 +293,19 @@ export default function Phones3D({ lang, onFail, className = '' }: { lang: Lang;
     /* un éclairage de studio produit : une grande lumière douce en haut à gauche,
        un débouché froid à droite, et deux liserés derrière, teintés du ciel
        mais assez faibles pour que le titane reste du titane */
-    const key = new THREE.DirectionalLight('#fff6ee', 1.15);
+    const key = new THREE.DirectionalLight('#fff6ee', 0.85);
     key.position.set(-8, 12, 16);
     scene.add(key);
     const fill = new THREE.DirectionalLight('#dfe6ff', 0.45);
     fill.position.set(12, -2, 10);
     scene.add(fill);
-    const top = new THREE.DirectionalLight('#ffffff', 0.8);
+    const top = new THREE.DirectionalLight('#ffffff', 0.45);
     top.position.set(0, 20, 2);
     scene.add(top);
-    const rim = new THREE.DirectionalLight('#b8a6ff', 1.5);
+    const rim = new THREE.DirectionalLight('#b8a6ff', 0.95);
     rim.position.set(10, 4, -14);
     scene.add(rim);
-    const rim2 = new THREE.DirectionalLight('#8a96ff', 0.9);
+    const rim2 = new THREE.DirectionalLight('#8a96ff', 0.55);
     rim2.position.set(-12, -6, -10);
     scene.add(rim2);
 

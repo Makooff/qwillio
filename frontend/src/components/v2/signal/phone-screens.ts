@@ -105,7 +105,13 @@ export function paintCall(
      fond noir du système, pastille verte autour de l'heure, durée en gris
      au-dessus du nom en 36 pt, touches rondes de 78 pt en #333 avec leur
      libellé. Mêmes cotes que le kit, mises à l'échelle de ce canevas plus haut. */
-  ctx.fillStyle = '#000';
+  /* le fond d'un appel sur iOS 17 : l'affiche du contact, sombre et floue,
+     qui descend vers le noir, jamais un noir plat */
+  const bg = ctx.createLinearGradient(0, 0, 0, PX_H);
+  bg.addColorStop(0, '#2b2d3a');
+  bg.addColorStop(0.45, '#15161d');
+  bg.addColorStop(1, '#050507');
+  ctx.fillStyle = bg;
   ctx.fillRect(0, 0, PX_W, PX_H);
   ctx.fillStyle = '#30D158';
   rrect(ctx, 35 * S, 20 * S, 54 * S, 22 * S, 11 * S);
@@ -202,7 +208,8 @@ export function paintCall(
   keys.forEach((k, n) => {
     const cx = k.x * S;
     const cy = k.y * S;
-    ctx.fillStyle = k.draw === 'end' ? '#FF3B30' : '#333';
+    /* les touches d'iOS 17 sont du verre dépoli posé sur le fond, pas un gris plein */
+    ctx.fillStyle = k.draw === 'end' ? '#FF3B30' : 'rgba(255,255,255,0.2)';
     ctx.beginPath();
     ctx.arc(cx, cy, 39 * S, 0, Math.PI * 2);
     ctx.fill();
@@ -303,6 +310,15 @@ export function paintLock(
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, PX_W, PX_H);
   }
+  /* iOS assombrit le fond d'écran verrouillé, et plus encore en bas, sous la
+     pile de notifications : sans ça l'écran brillait plus que tout le reste */
+  ctx.fillStyle = 'rgba(0,0,0,0.14)';
+  ctx.fillRect(0, 0, PX_W, PX_H);
+  const low = ctx.createLinearGradient(0, PX_H * 0.5, 0, PX_H);
+  low.addColorStop(0, 'rgba(0,0,0,0)');
+  low.addColorStop(1, 'rgba(0,0,0,0.38)');
+  ctx.fillStyle = low;
+  ctx.fillRect(0, PX_H * 0.5, PX_W, PX_H * 0.5);
   /* un voile en haut, pour que l'heure se lise sur n'importe quel fond */
   const veil = ctx.createLinearGradient(0, 0, 0, PX_H * 0.45);
   veil.addColorStop(0, 'rgba(0,0,0,0.28)');
