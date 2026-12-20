@@ -4,6 +4,7 @@ import { PhoneCall, PhoneOff, Loader2 } from '../icons';
 import api from '../../services/api';
 import CallOrb from '../ui/CallOrb';
 import { CoreLiveCallTransport, loadCoreSdk } from './CoreLiveCall';
+import { prepareCaptureSession } from './useVoicePreview';
 
 type CallState = 'idle' | 'connecting' | 'active' | 'ending';
 
@@ -759,6 +760,7 @@ export default function VapiLiveCall({
     }, 25000);
     try {
       // FIRST await: Safari iOS microphone permission stays inside the click.
+      prepareCaptureSession();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       if (!current()) { stream.getTracks().forEach(track => track.stop()); return; }
       micHoldRef.current = stream;

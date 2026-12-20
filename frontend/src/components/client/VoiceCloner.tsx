@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Mic, Square, Trash2, Upload, Loader2 } from '../icons';
 import api from '../../services/api';
+import { prepareCaptureSession } from './useVoicePreview';
 
 export interface CustomVoice {
   voiceId: string;
@@ -115,6 +116,7 @@ export default function VoiceCloner({
   const start = async () => {
     setError(null);
     try {
+      prepareCaptureSession();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const rec = new MediaRecorder(stream);
       chunksRef.current = [];

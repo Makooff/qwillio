@@ -38,6 +38,23 @@ function preferPlaybackSession(): void {
   try { session.type = 'playback'; } catch { /* not settable here */ }
 }
 
+/**
+ * Rend la page au réglage audio d'iOS AVANT toute demande de micro.
+ *
+ * `preferPlaybackSession` pose « playback » pour les aperçus de voix, et ce
+ * réglage reste posé sur la page. Un appel lancé ensuite (la démo du site, juste
+ * après avoir écouté les personnages) demande le micro dans une session
+ * « lecture seule », et Safari refuse : « AudioSession category is not
+ * compatible with audio capture ». « auto » laisse WebKit choisir, donc lecture
+ * ET enregistrement dès qu'un micro est ouvert. Synchrone : à appeler dans le
+ * geste, juste avant `getUserMedia`.
+ */
+export function prepareCaptureSession(): void {
+  const session = (navigator as unknown as { audioSession?: { type: string } }).audioSession;
+  if (!session) return;
+  try { session.type = 'auto'; } catch { /* not settable here */ }
+}
+
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 /**
