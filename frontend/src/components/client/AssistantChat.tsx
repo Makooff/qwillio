@@ -8,6 +8,7 @@ import {
 import api, { apiBaseUrl } from '../../services/api';
 import VapiLiveCall, { prewarmLiveCall } from './VapiLiveCall';
 import CallOrb from '../ui/CallOrb';
+import { prepareCaptureSession } from './useVoicePreview';
 
 const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -802,6 +803,7 @@ export default function AssistantChat({
       return;
     }
     try {
+      prepareCaptureSession();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
