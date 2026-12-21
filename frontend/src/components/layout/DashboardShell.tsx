@@ -91,6 +91,12 @@ export interface NavAction {
   onOpen: () => void;
   /** Le raccourci affiché sur poste, ex. « ⌘J ». */
   hint?: string;
+  /**
+   * Sur poste, une bulle flottante en bas à droite au lieu de la première
+   * ligne de la barre latérale (le chat du portail client, présent sur toutes
+   * les pages). Au téléphone rien ne change: c'est un onglet de la barre.
+   */
+  fab?: boolean;
 }
 
 export interface MoreNav {
@@ -350,7 +356,7 @@ export default function DashboardShell(props: DashboardShellProps) {
       <nav className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide min-h-0 pb-2">
         {/* Plus de surtitre « MENU » au-dessus d'un groupe unique: il nommait
             ce que la colonne est déjà, en capitales espacées. */}
-        {navAction && (
+        {navAction && !navAction.fab && (
           <button
             type="button"
             onClick={() => { setMobileOpen(false); navAction.onOpen(); }}
@@ -712,6 +718,22 @@ export default function DashboardShell(props: DashboardShellProps) {
         />
       )}
 
+      {/* La bulle du chat sur poste: en bas à droite, sur toutes les pages,
+          cachée tant que le panneau qu'elle ouvre est affiché. */}
+      {navAction?.fab && !navAction.open && (
+        <button
+          type="button"
+          onClick={navAction.onOpen}
+          aria-label={navAction.label}
+          aria-haspopup="dialog"
+          title={navAction.hint ? `${navAction.label} (${navAction.hint})` : navAction.label}
+          className="hidden md:grid fixed bottom-6 right-6 z-40 w-14 h-14 place-items-center rounded-full transition-transform duration-150 ease-out hover:scale-[1.04] active:scale-[0.97]"
+          style={{ background: '#F5F5F7', color: '#0a0a0a', boxShadow: '0 10px 30px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.3)' }}
+        >
+          <navAction.icon className="w-[22px] h-[22px]" />
+        </button>
+      )}
+
       {overlay}
     </div>
   );
@@ -739,7 +761,10 @@ function MobileBottomNav({
   /* « Plus » est actif quand aucun onglet ne l'est (on est sur une page de la
      feuille) ou quand la feuille est ouverte. */
   const slots = items.length + (more ? 1 : 0) + (action ? 1 : 0);
-  const bubbleIdx = more && (more.open || activeIdx < 0) ? items.length : activeIdx;
+  /* Le geste (le chat) passe AVANT « Plus »: la bulle de « Plus » se décale
+     donc d'une case quand il est là. */
+  const moreIdx = items.length + (action ? 1 : 0);
+  const bubbleIdx = more && (more.open || activeIdx < 0) ? moreIdx : activeIdx;
   const itemPct = 100 / slots;
   const showBubble = bubbleIdx >= 0;
   const reduceMotion = useReducedMotion();
@@ -833,21 +858,8 @@ function MobileBottomNav({
             </Link>
           );
         })}
-        {more && (
-          <button
-            type="button"
-            onClick={more.onOpen}
-            aria-label={more.label}
-            aria-haspopup="dialog"
-            aria-expanded={more.open}
-            className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
-            style={{ color: bubbleIdx === items.length ? '#fff' : 'rgba(255,255,255,0.40)' }}
-          >
-            <MoreHorizontal className="relative z-10 w-[22px] h-[22px]" />
-          </button>
-        )}
-        {/* Le geste (l'agent) en DERNIER: il ouvre une fenêtre, il ne
-            déplace pas la bulle, qui reste sur la page où l'on est. Une
+        {/* Le geste (l'agent, le chat) avant « Plus »: il ouvre une fenêtre,
+            il ne déplace pas la bulle, qui reste sur la page où l'on est. Une
             pastille pleine le distingue des onglets qui naviguent. */}
         {action && (
           <button
@@ -864,6 +876,19 @@ function MobileBottomNav({
             >
               <action.icon className="w-[20px] h-[20px]" />
             </span>
+          </button>
+        )}
+        {more && (
+          <button
+            type="button"
+            onClick={more.onOpen}
+            aria-label={more.label}
+            aria-haspopup="dialog"
+            aria-expanded={more.open}
+            className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
+            style={{ color: bubbleIdx === moreIdx ? '#fff' : 'rgba(255,255,255,0.40)' }}
+          >
+            <MoreHorizontal className="relative z-10 w-[22px] h-[22px]" />
           </button>
         )}
       </div>

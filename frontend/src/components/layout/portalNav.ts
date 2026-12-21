@@ -47,13 +47,14 @@ export const PORTAL_NAV: PortalNavEntry[] = [
      téléphone (l'agenda du lendemain), d'où l'onglet. */
   { path: '/dashboard/bookings', icon: Calendar, label: 'nav.bookings', group: 'main', tab: 3, shortcut: 'b' },
   { path: '/dashboard/analytics', icon: BarChart3, label: 'nav.analytics', group: 'main', capability: 'advancedAnalytics', shortcut: 'a' },
-  /* La seule entrée où l'on va pour AGIR sur l'agent, d'où l'onglet
-     (demande utilisateur, 7275d33): les leads passent dans la feuille « Plus ». */
-  { path: '/dashboard/receptionist', icon: Bot, label: 'nav.receptionist', tabLabel: 'nav.ai', group: 'main', tab: 4, shortcut: 'r' },
   { path: '/dashboard/crm/deals', icon: Target, label: 'nav.pipeline', group: 'main', capability: 'crm', shortcut: 'p' },
   { path: '/dashboard/crm/activities', icon: Activity, label: 'nav.activity', group: 'main', capability: 'crm' },
-  /* Réglages, du plus personnel au plus technique: moi, mes alertes, ma
-     sécurité, mon équipe, mon abonnement, puis l'organisation du commerce. */
+  /* Réglages. La réceptionniste EN TÊTE (21/12/2026): c'est ce que le client
+     vient régler le plus souvent. Le chat, lui, n'est plus une page: il
+     s'ouvre de partout (`ClientAssistantPanel`). Puis du plus personnel au
+     plus technique: moi, mes alertes, ma sécurité, mon équipe, mon
+     abonnement, puis l'organisation du commerce. */
+  { path: '/dashboard/receptionist', icon: Bot, label: 'nav.receptionistSettings', title: 'nav.receptionist', group: 'settings', shortcut: 'r' },
   { path: '/dashboard/account', icon: UserCircle, label: 'nav.account', group: 'settings', shortcut: 's' },
   { path: '/dashboard/notifications', icon: Bell, label: 'nav.notifications', group: 'settings' },
   { path: '/dashboard/security', icon: Shield, label: 'nav.security', group: 'settings' },

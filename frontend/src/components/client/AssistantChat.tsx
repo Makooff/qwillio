@@ -365,7 +365,12 @@ export default function AssistantChat({
   isFr = true, onConfigChanged, initialMode = 'config', lockMode = false, onCompleted,
   businessName, planLabel, isTrial = false, phone, quota, showHeader = true,
   setupComplete = true, onItemsExtracted, numberBadge, avatarUrl,
+  variant = 'page', onClose,
 }: {
+  /** `panel`: rempli dans le panneau global, sans bord ni hauteur propre. */
+  variant?: 'page' | 'panel';
+  /** Dans le panneau global, la croix qui le referme, posée dans l'entête. */
+  onClose?: () => void;
   isFr?: boolean;
   onConfigChanged?: () => void;
   /** Mode to open in. Defaults to config, the dashboard's use. */
@@ -916,8 +921,10 @@ export default function AssistantChat({
          permet aux cartes de messages, elles, de prendre le gris des rangées
          du hub juste en dessous: deux gris différents pour deux niveaux, au
          lieu de trois valeurs qui se disputaient la même profondeur. */
-      className={`rounded-2xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden flex flex-col ${
-        showHeader
+      className={`bg-[#0a0a0a] overflow-hidden flex flex-col ${
+        variant === 'panel'
+          ? 'h-full'
+          : `rounded-2xl border border-white/[0.08] ${showHeader
           /* Au TÉLÉPHONE: 68 px d'entête réservés en haut de `main`, 84 px pour
              la barre flottante (20 px de marge + 64 px de haut), 8 px de
              respiration. Le titre du groupe suivant tombe alors DERRIÈRE la
@@ -940,7 +947,7 @@ export default function AssistantChat({
              disponible, avec un plancher pour le paysage sur téléphone et un
              plafond pour que la ligne de saisie ne parte pas à un mètre du
              texte sur un grand écran. */
-          : 'h-[max(420px,min(72dvh,720px))]'
+          : 'h-[max(420px,min(72dvh,720px))]'}`
       }`}
     >
       {/* Header: who you are talking to, the AI number, and the live test call.
@@ -987,7 +994,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={copyPhone}
                 aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
-                className="hidden sm:flex items-center gap-2 h-9 pl-3 pr-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors active:scale-[0.97]"
+                className={`${variant === 'panel' ? 'hidden' : 'hidden sm:flex'} items-center gap-2 h-9 pl-3 pr-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors active:scale-[0.97]`}
               >
                 <span className="text-[12.5px] font-mono font-medium text-[#E5E5EA] tabular-nums">{phone}</span>
                 {copied
@@ -1005,6 +1012,16 @@ export default function AssistantChat({
                 l'appel, donc le SDK le demande lui-même à l'intérieur du geste,
                 sans qu'une sonde ait à tenir un flux à sa place. */}
             <VapiLiveCall variant="pill" isFr={isFr} onError={handleCallError} onActive={setTestCall} onLevel={handleTestLevel} />
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={isFr ? 'Fermer le chat' : 'Close the chat'}
+                className="w-9 h-9 grid place-items-center rounded-xl text-[#9A9AA5] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -1014,7 +1031,7 @@ export default function AssistantChat({
             type="button"
             onClick={copyPhone}
             aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
-            className="sm:hidden flex w-full items-center justify-between gap-2 h-9 px-3 rounded-xl border border-white/[0.08] bg-white/[0.03] active:scale-[0.99] transition-transform"
+            className={`${variant === 'panel' ? 'flex' : 'sm:hidden flex'} w-full items-center justify-between gap-2 h-9 px-3 rounded-xl border border-white/[0.08] bg-white/[0.03] active:scale-[0.99] transition-transform`}
           >
             <span className="text-[12.5px] font-mono font-medium text-[#E5E5EA] tabular-nums">{phone}</span>
             <span className="ml-auto flex items-center gap-2.5">
