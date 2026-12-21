@@ -18,6 +18,30 @@ interface Entry {
 
 const ENTRIES: Entry[] = [
   {
+    date: '2026-12-21',
+    fr: ['Un chat qui répond comme la réceptionniste', 'Le chat du site et les SMS répondent avec la même base de connaissances et le même agenda que la voix. En Pro, le visiteur peut joindre une photo, dicter son message et choisir une question en un geste.'],
+    en: ['A chat that answers like the receptionist', 'The website chat and text messages answer with the same knowledge base and agenda as the voice. On Pro, visitors can attach a photo, dictate and pick a question in one tap.'],
+    nl: ['Een chat die antwoordt zoals de receptionist', 'De websitechat en sms antwoorden met dezelfde kennisbank en agenda als de stem. In Pro kan de bezoeker een foto toevoegen, dicteren en met één tik een vraag kiezen.'],
+  },
+  {
+    date: '2026-12-14',
+    fr: ['L’agenda se remplit tout seul', 'Rappel de retour au bon moment selon le métier, créneau libéré proposé aux clients suivants, relance d’un appel resté sans rendez-vous, et un bilan du mois par courriel.'],
+    en: ['The agenda fills itself', 'Return reminders timed for each trade, freed slots offered to the next customers, a follow-up for calls that ended without a booking, and a monthly report by email.'],
+    nl: ['De agenda vult zichzelf', 'Terugkomherinnering op het juiste moment per vak, vrijgekomen plaatsen aangeboden aan volgende klanten, opvolging van oproepen zonder afspraak, en een maandrapport per e-mail.'],
+  },
+  {
+    date: '2026-12-14',
+    fr: ['Une page de réservation en ligne', 'Un lien à mettre sur Google, Instagram ou votre site : vos clients choisissent un créneau libre sans appeler, avec les mêmes horaires que la réceptionniste.'],
+    en: ['An online booking page', 'A link for Google, Instagram or your website: customers pick a free slot without calling, with the same hours as the receptionist.'],
+    nl: ['Een online boekingspagina', 'Een link voor Google, Instagram of uw website: klanten kiezen een vrij moment zonder te bellen, met dezelfde uren als de receptionist.'],
+  },
+  {
+    date: '2026-12-13',
+    fr: ['Les présences, en un clic le soir', 'Chaque soir, un récapitulatif des rendez-vous du jour arrive par courriel : un clic pour signaler une absence, et la relance part toute seule.'],
+    en: ['Attendance in one click each evening', 'Every evening, a summary of the day’s appointments arrives by email: one click to flag a no-show, and the follow-up goes out on its own.'],
+    nl: ['Aanwezigheid met één klik ’s avonds', 'Elke avond komt er een overzicht van de afspraken van de dag per e-mail: één klik om een afwezigheid te melden, en de opvolging vertrekt vanzelf.'],
+  },
+  {
     date: '2026-12-05',
     fr: ['Le site en néerlandais', 'Toutes les pages publiques existent en néerlandais, avec des adresses /fr et /nl.'],
     en: ['The site in Dutch', 'Every public page now exists in Dutch, with /fr and /nl addresses.'],
