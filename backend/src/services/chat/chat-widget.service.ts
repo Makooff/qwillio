@@ -1,6 +1,9 @@
 import crypto from 'crypto';
 import { prisma } from '../../config/database';
 import type { ChatLang } from './chat-engine.service';
+import { CHARACTERS, DEFAULT_CHARACTER_FR } from '../../config/voice-characters';
+import { defaultCharacterForNiche } from '../../config/niche-personas';
+import { resolveNiche } from '../../config/niches';
 
 /**
  * Les gardes du widget PUBLIC. La clé publique se lit dans le code de la
@@ -113,4 +116,18 @@ export async function ensureSettings(clientId: string) {
     update: {},
     create: { clientId, publicKey: newPublicKey() },
   });
+}
+
+/**
+ * Le portrait de l'agent, le même que dans le portail: le personnage choisi,
+ * sinon celui du métier, sinon celui par défaut. Un chemin servi par le site
+ * (`/characters/<id>.webp`), jamais une adresse venue du client.
+ */
+export function agentAvatarOf(client: { businessType?: string | null; vapiConfig?: unknown } | null): string | null {
+  const cfg = (client?.vapiConfig ?? {}) as { characterId?: unknown };
+  const id = typeof cfg.characterId === 'string' ? cfg.characterId : null;
+  const picked = id ? CHARACTERS[id] : undefined;
+  if (picked?.avatar) return picked.avatar;
+  const fallback = defaultCharacterForNiche(resolveNiche(client?.businessType ?? null)) ?? DEFAULT_CHARACTER_FR;
+  return CHARACTERS[fallback]?.avatar ?? null;
 }

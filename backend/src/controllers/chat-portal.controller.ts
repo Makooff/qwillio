@@ -6,7 +6,7 @@ import { smsReadiness } from '../services/sms-ready';
 import { respond } from '../services/chat/chat-engine.service';
 import { frontendBaseUrl } from '../utils/urls';
 import { realtimeContextService } from '../services/voice/realtime-context.service';
-import { brandColorOf, ensureSettings, normaliseDomains, pageLang, SlidingLimiter } from '../services/chat/chat-widget.service';
+import { agentAvatarOf, brandColorOf, ensureSettings, normaliseDomains, pageLang, SlidingLimiter } from '../services/chat/chat-widget.service';
 import { emailService } from '../services/email.service';
 import { installInstructionsEmail, suggestedDomain, widgetSnippet } from '../services/chat/install-instructions';
 
@@ -34,13 +34,13 @@ async function domainSuggestionOf(clientId: string): Promise<string | null> {
   }
 }
 /** Le nom affiché en tête de l'aperçu: celui que voit le visiteur sur le vrai chat. */
-async function identityOf(clientId: string): Promise<{ businessName: string; agentName: string | null }> {
+async function identityOf(clientId: string): Promise<{ businessName: string; agentName: string | null; avatar: string | null }> {
   try {
-    const c = await prisma.client.findUnique({ where: { id: clientId }, select: { businessName: true, vapiConfig: true } });
+    const c = await prisma.client.findUnique({ where: { id: clientId }, select: { businessName: true, businessType: true, vapiConfig: true } });
     const agent = (c?.vapiConfig as { agentName?: unknown } | null)?.agentName;
-    return { businessName: c?.businessName ?? '', agentName: typeof agent === 'string' && agent.trim() ? agent.slice(0, 60) : null };
+    return { businessName: c?.businessName ?? '', agentName: typeof agent === 'string' && agent.trim() ? agent.slice(0, 60) : null, avatar: agentAvatarOf(c) };
   } catch {
-    return { businessName: '', agentName: null };
+    return { businessName: '', agentName: null, avatar: null };
   }
 }
 

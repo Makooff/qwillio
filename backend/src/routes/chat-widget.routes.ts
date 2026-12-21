@@ -5,7 +5,7 @@ import { env } from '../config/env';
 import { narrowToTenant, tenantContextMiddleware } from '../config/tenant-rls';
 import { respond, MAX_VISITOR_CHARS } from '../services/chat/chat-engine.service';
 import {
-  SlidingLimiter, brandColorOf, originAllowed, pageLang, settingsByPublicKey, type WidgetSettings,
+  SlidingLimiter, agentAvatarOf, brandColorOf, originAllowed, pageLang, settingsByPublicKey, type WidgetSettings,
 } from '../services/chat/chat-widget.service';
 import { widgetScript } from '../services/chat/widget-script';
 import { planAllows } from '../config/plan-features';
@@ -90,7 +90,7 @@ router.get('/:key/config', resolveWidget, async (req: WidgetReq, res) => {
   const w = req.widget!;
   const client = await prisma.client.findUnique({
     where: { id: w.clientId },
-    select: { businessName: true, vapiConfig: true },
+    select: { businessName: true, businessType: true, vapiConfig: true },
   });
   const agentName = (client?.vapiConfig as { agentName?: unknown } | null)?.agentName;
   res.json({
@@ -98,6 +98,7 @@ router.get('/:key/config', resolveWidget, async (req: WidgetReq, res) => {
     color: brandColorOf(w.brandColor),
     businessName: client?.businessName ?? '',
     agentName: typeof agentName === 'string' ? agentName.slice(0, 60) : null,
+    avatar: agentAvatarOf(client),
     greeting: null,
     boost: Boolean(req.boost),
     lang: pageLang(req.query.lang),

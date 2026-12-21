@@ -27,6 +27,7 @@ export interface ChatSettings {
   suggestedDomain?: string | null;
   businessName?: string;
   agentName?: string | null;
+  avatar?: string | null;
 }
 
 export const GUIDE_PLATFORMS = ['wordpress', 'wix', 'shopify', 'squarespace', 'webflow', 'jimdo', 'other'] as const;
@@ -62,7 +63,7 @@ function Switch({ checked, label, onChange, disabled }: { checked: boolean; labe
   );
 }
 
-function PreviewChat({ color, businessName, agentName, boost }: { color: string; businessName: string; agentName: string | null; boost: boolean }) {
+function PreviewChat({ color, businessName, agentName, avatar, boost }: { color: string; businessName: string; agentName: string | null; avatar: string | null; boost: boolean }) {
   const { t, lang } = usePortalT();
   const greeting = (): ChatBotMessage[] => [{ role: 'a', text: t('chat.preview.hi') }];
   const [lines, setLines] = useState<ChatBotMessage[]>(greeting);
@@ -88,6 +89,7 @@ function PreviewChat({ color, businessName, agentName, boost }: { color: string;
     <div className="mx-auto mt-3 w-full max-w-[440px]">
       <ChatBotView
         businessName={businessName}
+        avatar={avatar}
         agentName={agentName}
         color={color}
         lang={lang}
@@ -156,7 +158,7 @@ export default function ChatChannelsSection() {
     setStatus(null);
     try {
       const { data } = await api.put<ChatSettings>('/my-dashboard/chat/settings', patch);
-      setS((prev) => ({ ...data, businessName: data.businessName ?? prev?.businessName, agentName: data.agentName ?? prev?.agentName }));
+      setS((prev) => ({ ...data, businessName: data.businessName ?? prev?.businessName, agentName: data.agentName ?? prev?.agentName, avatar: data.avatar ?? prev?.avatar }));
       if (data.allowedDomains.length) { setDomains(data.allowedDomains.join('\n')); setSuggested(false); }
       setColor(data.brandColor);
       setStatus({ kind: 'ok', text: t('chat.saved') });
@@ -227,7 +229,7 @@ export default function ChatChannelsSection() {
           <>
           <p className="mt-5 text-[13px] text-portal-ink">{t('chat.preview')}</p>
           <p className="mt-0.5 text-[12px] text-portal-ter">{t('chat.preview.d')}</p>
-          <PreviewChat color={color} businessName={s.businessName ?? ''} agentName={s.agentName ?? null} boost={boost} />
+          <PreviewChat color={color} businessName={s.businessName ?? ''} agentName={s.agentName ?? null} avatar={s.avatar ?? null} boost={boost} />
           <div className="mt-4 rounded-xl border border-white/[0.07] bg-q2-obsidian p-3.5">
             <p className="text-[13px] font-medium text-portal-ink">{t('chat.link')}</p>
             <p className="mt-0.5 text-[12px] text-portal-ter">{t('chat.link.d')}</p>
