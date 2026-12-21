@@ -79,20 +79,8 @@ const ERRORS: Record<string, { fr: string; nl: string; en: string }> = {
   fallback: { fr: 'La réservation n’a pas abouti. Réessayez ou appelez le commerce.', nl: 'De boeking is niet gelukt. Probeer opnieuw of bel de zaak.', en: 'The booking did not go through. Try again or call the business.' },
 };
 
-export function pickLang(param: string | null, browser: string | undefined): Lang {
-  const s = (param || browser || '').toLowerCase().slice(0, 2);
-  return s === 'nl' ? 'nl' : s === 'en' ? 'en' : 'fr';
-}
-
-/** Texte lisible sur la couleur du commerce: noir sur une couleur claire, blanc sinon. */
-export function inkOn(hex: string): string {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return '#ffffff';
-  const n = parseInt(m[1], 16);
-  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-  const l = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  return l > 0.4 ? '#1D1D1F' : '#ffffff';
-}
+export { pickLang, inkOn } from '../../utils/public-page';
+import { pickLang, inkOn } from '../../utils/public-page';
 
 /** Les heures par moment de la journée: avant midi, avant 17 h, le reste. */
 export function groupSlots(free: string[]): Array<{ part: 'morning' | 'afternoon' | 'evening'; slots: string[] }> {

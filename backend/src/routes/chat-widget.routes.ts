@@ -30,13 +30,31 @@ const router = Router();
 router.use(tenantContextMiddleware());
 router.use(express.json({ limit: '8kb' }));
 
+/**
+ * Les hôtes de Qwillio lui-même: c'est de là que sert le lien de chat hébergé
+ * (`/chat/:key`), celui qu'un commerce sans site, ou sans personne pour coller
+ * un script, partage tel quel. Lus sur `FRONTEND_URL` (la liste CORS), plus le
+ * domaine canonique. Le widget doit toujours être ALLUMÉ: le lien ne contourne
+ * que la liste des domaines du client, pas son choix d'ouvrir le chat.
+ */
+export function ownSiteHosts(): string[] {
+  const hosts = new Set<string>(['qwillio.com']);
+  for (const raw of String(env.FRONTEND_URL || '').split(',')) {
+    try {
+      const u = new URL(raw.trim());
+      if (u.protocol === 'https:' || u.hostname === 'localhost') hosts.add(u.hostname.toLowerCase());
+    } catch { /* entrée illisible: ignorée */ }
+  }
+  return Array.from(hosts);
+}
+
 async function resolveWidget(req: WidgetReq, res: Response, next: NextFunction) {
   res.setHeader('Vary', 'Origin');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   try {
     const settings = await settingsByPublicKey(String(req.params.key || ''));
     const origin = req.headers.origin;
-    if (!settings || !settings.widgetEnabled || !originAllowed(origin, settings.allowedDomains)) {
+    if (!settings || !settings.widgetEnabled || !originAllowed(origin, [...settings.allowedDomains, ...ownSiteHosts()])) {
       return res.status(403).json({ error: 'widget_unavailable' });
     }
     narrowToTenant(settings.clientId);

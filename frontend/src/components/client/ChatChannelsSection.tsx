@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import api from '../../services/api';
-import { usePortalT } from '../../locales/portal';
+import { usePortalT, type PortalKey } from '../../locales/portal';
 import { Copy, Check, Send, RefreshCw } from '../icons';
 
 /**
@@ -19,7 +19,15 @@ export interface ChatSettings {
   bookingPageEnabled?: boolean;
   bookingPageUrl?: string;
   bookingReady?: boolean;
+  chatLinkUrl?: string;
+  suggestedDomain?: string | null;
 }
+
+export const GUIDE_PLATFORMS = ['wordpress', 'wix', 'shopify', 'squarespace', 'webflow', 'jimdo', 'other'] as const;
+type Platform = typeof GUIDE_PLATFORMS[number];
+const PLATFORM_NAMES: Record<Exclude<Platform, 'other'>, string> = {
+  wordpress: 'WordPress', wix: 'Wix', shopify: 'Shopify', squarespace: 'Squarespace', webflow: 'Webflow', jimdo: 'Jimdo',
+};
 
 export function widgetSnippet(s: Pick<ChatSettings, 'scriptUrl' | 'publicKey'>): string {
   return `<script src="${s.scriptUrl}" data-key="${s.publicKey}" async></script>`;
@@ -123,14 +131,19 @@ function PreviewChat({ color }: { color: string }) {
 }
 
 export default function ChatChannelsSection() {
-  const { t } = usePortalT();
+  const { t, lang } = usePortalT();
   const [s, setS] = useState<ChatSettings | null>(null);
+  const [platform, setPlatform] = useState<Platform | null>(null);
+  const [webmaster, setWebmaster] = useState('');
+  const [sendState, setSendState] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [sending, setSending] = useState(false);
+  const [suggested, setSuggested] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [domains, setDomains] = useState('');
   const [color, setColor] = useState('#7A5FFF');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
-  const [copied, setCopied] = useState<'snippet' | 'link' | null>(null);
+  const [copied, setCopied] = useState<'snippet' | 'link' | 'chat' | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -138,7 +151,10 @@ export default function ChatChannelsSection() {
       .then(({ data }) => {
         if (!alive) return;
         setS(data);
-        setDomains(data.allowedDomains.join('\n'));
+        /* Le domaine d'office: celui du site déclaré ou d'un courriel pro, à valider d'un clic. */
+        const fill = data.allowedDomains.length === 0 && data.suggestedDomain;
+        setDomains(fill ? data.suggestedDomain! : data.allowedDomains.join('\n'));
+        setSuggested(Boolean(fill));
         setColor(data.brandColor);
       })
       .catch(() => alive && setLoadError(true));
@@ -154,7 +170,7 @@ export default function ChatChannelsSection() {
     try {
       const { data } = await api.put<ChatSettings>('/my-dashboard/chat/settings', patch);
       setS(data);
-      setDomains(data.allowedDomains.join('\n'));
+      if (data.allowedDomains.length) { setDomains(data.allowedDomains.join('\n')); setSuggested(false); }
       setColor(data.brandColor);
       setStatus({ kind: 'ok', text: t('chat.saved') });
     } catch (err: any) {
@@ -170,7 +186,30 @@ export default function ChatChannelsSection() {
   };
 
   const snippet = widgetSnippet(s);
-  const copy = async (text: string = snippet, which: 'snippet' | 'link' = 'snippet') => {
+  const domainList = () => domains.split(/[\s,]+/).filter(Boolean);
+
+  const sendInstructions = async () => {
+    const email = webmaster.trim();
+    if (!email || sending) return;
+    setSending(true);
+    setSendState(null);
+    try {
+      await api.post('/my-dashboard/chat/send-instructions', { email, lang });
+      setSendState({ kind: 'ok', text: t('chat.send.ok', { email }) });
+      setWebmaster('');
+    } catch (err: any) {
+      const code = err?.response?.status;
+      const reason = err?.response?.data?.error;
+      setSendState({
+        kind: 'error',
+        text: code === 403 ? t('chat.managerOnly') : reason === 'bad_email' ? t('chat.send.bad') : code === 429 ? t('chat.send.limit') : t('chat.send.error'),
+      });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const copy = async (text: string = snippet, which: 'snippet' | 'link' | 'chat' = 'snippet') => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(which);
@@ -188,8 +227,36 @@ export default function ChatChannelsSection() {
             <p className="text-[14px] text-q2-mist">{t('chat.widget')}</p>
             <p className="mt-0.5 text-[12px] text-q2-fog">{t('chat.widget.d')}</p>
           </div>
-          <Switch checked={s.widgetEnabled} label={t('chat.widget')} disabled={busy} onChange={(v) => void save({ widgetEnabled: v })} />
+          <Switch
+            checked={s.widgetEnabled}
+            label={t('chat.widget')}
+            disabled={busy}
+            /* Allumer avec un domaine proposé l'enregistre du même geste: c'est ce qui évite un chat allumé qui ne s'affiche nulle part. */
+            onChange={(v) => void save(v && s.allowedDomains.length === 0 && domainList().length ? { widgetEnabled: v, allowedDomains: domainList() } : { widgetEnabled: v })}
+          />
         </div>
+
+        <div className="mt-4 rounded-xl border border-white/[0.07] bg-q2-obsidian p-3.5">
+          <p className="text-[13px] font-medium text-q2-mist">{t('chat.link')}</p>
+          <p className="mt-0.5 text-[12px] text-q2-fog">{t('chat.link.d')}</p>
+          {s.widgetEnabled && s.chatLinkUrl ? (
+            <div className="mt-2.5 flex flex-wrap items-stretch gap-2">
+              <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-white/[0.07] bg-q2-carbon px-3 py-2 text-[12px] text-q2-mist" data-testid="chat-link-url">
+                {s.chatLinkUrl}
+              </code>
+              <button type="button" className={buttonCls} onClick={() => void copy(s.chatLinkUrl!, 'chat')}>
+                {copied === 'chat' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
+                {copied === 'chat' ? t('chat.copied') : t('chat.copy')}
+              </button>
+              <a className={buttonCls} href={s.chatLinkUrl} target="_blank" rel="noreferrer">{t('chat.open')}</a>
+            </div>
+          ) : (
+            <p className="mt-2 text-[12px] text-q2-fog">{t('chat.link.off')}</p>
+          )}
+        </div>
+
+        <p className="mt-6 text-[14px] text-q2-mist">{t('chat.onSite')}</p>
+        <p className="mt-0.5 text-[12px] text-q2-fog">{t('chat.onSite.d')}</p>
 
         <label className="mt-4 block text-[13px] text-q2-mist" htmlFor="chat-domains">{t('chat.domains')}</label>
         <p className="mt-0.5 text-[12px] text-q2-fog">{t('chat.domains.d')}</p>
@@ -199,8 +266,9 @@ export default function ChatChannelsSection() {
           className={`${fieldCls} mt-1.5 w-full font-mono`}
           value={domains}
           spellCheck={false}
-          onChange={(e) => setDomains(e.target.value)}
+          onChange={(e) => { setDomains(e.target.value); setSuggested(false); }}
         />
+        {suggested && <p className="mt-1 text-[12px] text-q2-fog" data-testid="chat-domain-suggested">{t('chat.domains.suggested')}</p>}
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-[13px] text-q2-mist">
             {t('chat.color')}
@@ -215,7 +283,7 @@ export default function ChatChannelsSection() {
             type="button"
             className={buttonCls}
             disabled={busy}
-            onClick={() => void save({ allowedDomains: domains.split(/[\s,]+/).filter(Boolean), brandColor: color })}
+            onClick={() => void save({ allowedDomains: domainList(), brandColor: color })}
           >
             {t('chat.save')}
           </button>
@@ -234,6 +302,51 @@ export default function ChatChannelsSection() {
             {copied === 'snippet' ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
             {copied === 'snippet' ? t('chat.copied') : t('chat.copy')}
           </button>
+        </div>
+
+        <p className="mt-5 text-[13px] text-q2-mist" id="chat-guide-label">{t('chat.guide')}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-labelledby="chat-guide-label">
+          {GUIDE_PLATFORMS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              aria-pressed={platform === p}
+              onClick={() => setPlatform(platform === p ? null : p)}
+              className={`rounded-full border px-3 py-1.5 text-[12px] transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-q2-lift ${
+                platform === p ? 'border-q2-mist bg-q2-mist text-q2-carbon' : 'border-white/[0.12] text-q2-mist hover:bg-white/[0.06]'
+              }`}
+            >
+              {p === 'other' ? t('chat.guide.otherName') : PLATFORM_NAMES[p]}
+            </button>
+          ))}
+        </div>
+        {platform && (
+          <p className="mt-2.5 rounded-xl border border-white/[0.07] bg-q2-obsidian px-3 py-2.5 text-[13px] leading-relaxed text-q2-mist" data-testid="chat-guide-steps">
+            {t(`chat.guide.${platform}` as PortalKey)}
+          </p>
+        )}
+
+        <div className="mt-5">
+          <label className="block text-[13px] text-q2-mist" htmlFor="chat-webmaster">{t('chat.send.title')}</label>
+          <p className="mt-0.5 text-[12px] text-q2-fog">{t('chat.send.d')}</p>
+          <form className="mt-1.5 flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void sendInstructions(); }}>
+            <input
+              id="chat-webmaster"
+              type="email"
+              autoComplete="off"
+              className={`${fieldCls} min-w-0 flex-1`}
+              placeholder={t('chat.send.ph')}
+              value={webmaster}
+              onChange={(e) => setWebmaster(e.target.value)}
+            />
+            <button type="submit" className={buttonCls} disabled={sending || !webmaster.trim()}>
+              <Send className="h-4 w-4" aria-hidden="true" />
+              {t('chat.send.cta')}
+            </button>
+          </form>
+          {sendState && (
+            <p role="status" className={`mt-1.5 text-[12px] ${sendState.kind === 'ok' ? 'text-q2-fog' : 'text-[#f2a7a7]'}`}>{sendState.text}</p>
+          )}
         </div>
 
         <p className="mt-5 text-[12px] text-q2-fog">{t('chat.preview.d')}</p>

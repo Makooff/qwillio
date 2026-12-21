@@ -12,7 +12,7 @@ vi.mock('../../config/database', () => ({
   },
 }));
 vi.mock('../../config/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock('../../config/env', () => ({ env: { API_BASE_URL: 'https://api.example.test' } }));
+vi.mock('../../config/env', () => ({ env: { API_BASE_URL: 'https://api.example.test', FRONTEND_URL: 'https://qwillio.com,https://qwillio-v2.vercel.app' } }));
 vi.mock('../../services/chat/chat-engine.service', () => ({ respond: h.respond, MAX_VISITOR_CHARS: 1000 }));
 
 import router, { serveWidgetScript, MAX_MESSAGES_PER_CONVERSATION } from '../chat-widget.routes';
@@ -70,6 +70,18 @@ describe('public widget routes', () => {
     expect(r.status).toBe(403);
     expect(r.headers['access-control-allow-origin']).toBeUndefined();
     expect(h.respond).not.toHaveBeenCalled();
+  });
+
+  it('serves the hosted chat link from Qwillio itself, never without the widget on', async () => {
+    h.settings.mockResolvedValue({ clientId: 'c1', widgetEnabled: true, allowedDomains: [], brandColor: null });
+    const own = await request(app).get(`/api/chat-widget/${KEY}/config`).set('Origin', 'https://qwillio.com');
+    expect(own.status).toBe(200);
+    expect(own.headers['access-control-allow-origin']).toBe('https://qwillio.com');
+    expect((await request(app).get(`/api/chat-widget/${KEY}/config`).set('Origin', 'https://qwillio-v2.vercel.app')).status).toBe(200);
+    expect((await request(app).get(`/api/chat-widget/${KEY}/config`).set('Origin', 'https://evil.vercel.app')).status).toBe(403);
+    expect((await request(app).get(`/api/chat-widget/${KEY}/config`).set('Origin', 'https://qwillio.com.evil.io')).status).toBe(403);
+    h.settings.mockResolvedValue({ clientId: 'c1', widgetEnabled: false, allowedDomains: [], brandColor: null });
+    expect((await request(app).get(`/api/chat-widget/${KEY}/config`).set('Origin', 'https://qwillio.com')).status).toBe(403);
   });
 
   it('answers a preflight', async () => {
