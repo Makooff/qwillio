@@ -5,6 +5,8 @@ import api from '../../services/api';
 import { usePortalT, type PortalKey } from '../../locales/portal';
 import { useAuthStore } from '../../stores/authStore';
 import AlertSettings from '../../components/client/settings/AlertSettings';
+import AccountTabs from '../../components/client/AccountTabs';
+import { Check } from '../../components/icons';
 
 /* Préférences de notification PAR MEMBRE: chaque ligne de la matrice est un
    événement, chaque colonne un canal. Le serveur fait la même lecture pour
@@ -17,16 +19,23 @@ type Prefs = Record<string, Channel>;
 
 const C = { panel: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.07)', text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#6B6B75' };
 
+/* Une case dessinée plutôt que la case native: celle d'iOS ne prend ni la
+   taille ni les couleurs du portail. 44 px de cible pour 22 px de case. */
 function Box({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
-    <input
-      type="checkbox"
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
       aria-label={label}
-      checked={checked}
       disabled={disabled}
-      onChange={e => onChange(e.target.checked)}
-      className="h-4 w-4 accent-[#F5F5F7] disabled:opacity-30"
-    />
+      onClick={() => onChange(!checked)}
+      className="inline-grid h-11 w-11 place-items-center rounded-full disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+    >
+      <span className={`grid h-[22px] w-[22px] place-items-center rounded-md border transition-colors ${checked ? 'border-[#F5F5F7] bg-[#F5F5F7]' : 'border-white/[0.2] bg-transparent'}`}>
+        {checked && <Check size={14} className="text-[#0B0B0D]" aria-hidden="true" />}
+      </span>
+    </button>
   );
 }
 
@@ -66,10 +75,11 @@ export default function ClientNotifications() {
   };
 
   return (
-    <div className="max-w-[760px] mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div className="max-w-[720px] space-y-6">
+      <AccountTabs />
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('notify.title')}</h1>
-        <p className="text-[13px] mt-1" style={{ color: C.textSec }}>{t('notify.subtitle')}</p>
+        <h1 className="sr-only">{t('notify.title')}</h1>
+        <p className="text-[13px]" style={{ color: C.textSec }}>{t('notify.subtitle')}</p>
       </div>
       {/* Toutes les notifications au même endroit: d'abord comment le commerce
           est prévenu (canal, urgence), puis qui reçoit quoi, événement par événement. */}
@@ -87,9 +97,9 @@ export default function ClientNotifications() {
             <table className="w-full text-[13px]">
               <thead>
                 <tr style={{ color: C.textTer }} className="text-[12px]">
-                  <th className="text-left font-medium px-5 py-3">{t('notify.col.event')}</th>
-                  <th className="font-medium px-3 py-3 w-20">{t('notify.col.email')}</th>
-                  <th className="font-medium px-3 py-3 w-20">{t('notify.col.sms')}</th>
+                  <th className="text-left font-medium px-4 py-3">{t('notify.col.event')}</th>
+                  <th className="font-medium px-1 py-3 w-16">{t('notify.col.email')}</th>
+                  <th className="font-medium px-1 py-3 w-16">{t('notify.col.sms')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -98,9 +108,9 @@ export default function ClientNotifications() {
                   const c = prefs[ev] ?? { email: false, sms: false };
                   return (
                     <tr key={ev} className="border-t" style={{ borderColor: C.border }}>
-                      <td className="px-5 py-3" style={{ color: C.text }}>{label}</td>
-                      <td className="px-3 py-3 text-center"><Box label={`${label}: ${t('notify.col.email')}`} checked={c.email} onChange={v => set(ev, 'email', v)} /></td>
-                      <td className="px-3 py-3 text-center">
+                      <td className="px-4 py-2" style={{ color: C.text }}>{label}</td>
+                      <td className="px-1 py-1 text-center"><Box label={`${label}: ${t('notify.col.email')}`} checked={c.email} onChange={v => set(ev, 'email', v)} /></td>
+                      <td className="px-1 py-1 text-center">
                         {EMAIL_ONLY.has(ev)
                           ? <span className="text-[11px]" style={{ color: C.textTer }}>{t('notify.emailOnly')}</span>
                           : <Box label={`${label}: ${t('notify.col.sms')}`} checked={c.sms} onChange={v => set(ev, 'sms', v)} />}

@@ -5,7 +5,7 @@ import {
   Activity, Power, Globe, User, Clock, Shield, Calendar,
   Volume2, Languages, Building2, Settings,
   CheckCircle2, XCircle,
-  BookOpen, Tag, HelpCircle, Clock3, Plus, X, CalendarDays,
+  BookOpen, Tag, HelpCircle, Clock3, Plus, X, CalendarDays, Megaphone,
 } from '../../components/icons';
 import api from '../../services/api';
 import { DAYS, DEFAULT_HOURS, type WeekHours } from '../../utils/week-hours';
@@ -20,6 +20,8 @@ import KnowledgeImport from '../../components/client/KnowledgeImport';
 import { type CustomVoice } from '../../components/client/VoiceCloner';
 import OwnNumber from '../../components/client/OwnNumber';
 import ClosuresPanel, { Switch } from '../../components/client/ClosuresPanel';
+import KnowledgeEntries from '../../components/client/KnowledgeEntries';
+import SmsAutomationSection from '../../components/client/SmsAutomationSection';
 import { HubGroup, HubRow, HubPanel } from '../../components/client/SettingsHub';
 import { transferAdvice, type ForwardingType } from '../../lib/forwarding-codes';
 import { Link, useNavigate } from 'react-router-dom';
@@ -66,6 +68,7 @@ interface KnowledgePresets {
   fields: { id: string; label: string; placeholder: string; multiline?: boolean }[];
   faq: FaqEntry[];
 }
+const timeCls = 'block h-10 w-[128px] min-w-0 appearance-none rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-center text-[14px] tabular-nums text-[#F5F5F7] [color-scheme:dark] focus:outline-none focus:border-white/[0.24] transition-colors';
 /* Le modèle d'horaires est partagé avec le parcours guidé (`utils/week-hours`). */
 
 /**
@@ -832,33 +835,40 @@ export default function ClientReceptionist() {
             {DAYS.map((d, di) => {
               const h = weekHours[d.k];
               return (
-                <div key={d.k} className="grid grid-cols-12 gap-2 items-center px-3 py-2.5">
-                  <span className="col-span-3 text-[13px] font-medium text-[#F2F2F2]">{dayName(di)}</span>
-                  <button
-                    type="button"
-                    onClick={() => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
-                    className="col-span-3 h-8 px-3 rounded-lg text-[12px] font-medium transition-colors"
-                    style={{
-                      background: h.open ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.08)',
-                      color:      h.open ? '#22C55E' : '#EF4444',
-                    }}
-                  >
-                    {h.open ? t('rc.kb.open') : t('rc.kb.closed')}
-                  </button>
-                  <input
-                    type="time"
-                    value={h.from}
-                    disabled={!h.open}
-                    onChange={e => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], from: e.target.value } }))}
-                    className={`${compactInputCls} col-span-3 disabled:opacity-30`}
+                /* Une ligne par jour: le nom et l'interrupteur, puis la plage
+                   (sous le nom sur téléphone, à côté sur poste). Les champs
+                   d'heure ont une largeur FIXE et `appearance-none`: en
+                   douze colonnes ils étaient coupés sur iPhone (« 09: »). */
+                <div key={d.k} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[110px_auto_1fr]">
+                  <span className="text-[13.5px] font-medium text-[#F5F5F7]">{dayName(di)}</span>
+                  <Switch
+                    checked={h.open}
+                    label={`${dayName(di)}: ${h.open ? t('rc.kb.open') : t('rc.kb.closed')}`}
+                    onChange={v => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: v } }))}
                   />
-                  <input
-                    type="time"
-                    value={h.to}
-                    disabled={!h.open}
-                    onChange={e => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], to: e.target.value } }))}
-                    className={`${compactInputCls} col-span-3 disabled:opacity-30`}
-                  />
+                  <div className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:justify-end">
+                    {h.open ? (
+                      <>
+                        <input
+                          type="time"
+                          aria-label={`${dayName(di)}: ${t('rc.kb.open')}`}
+                          value={h.from}
+                          onChange={e => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], from: e.target.value } }))}
+                          className={timeCls}
+                        />
+                        <span className="text-[#8E8E99]" aria-hidden="true">–</span>
+                        <input
+                          type="time"
+                          aria-label={`${dayName(di)}: ${t('rc.kb.closed')}`}
+                          value={h.to}
+                          onChange={e => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], to: e.target.value } }))}
+                          className={timeCls}
+                        />
+                      </>
+                    ) : (
+                      <span className="text-[13px] text-[#8E8E99]">{t('rc.kb.closed')}</span>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -984,6 +994,16 @@ export default function ClientReceptionist() {
           )}
         </div>
 
+        {/* Les fiches détaillées (personnel, règles, réponses longues): elles
+            vivaient dans Compte sous le même nom de « base de connaissance »
+            (21/12/2026). Un seul endroit répond désormais à « que sait mon
+            agent ? ». */}
+        <div className="mt-8 border-t border-white/[0.06] pt-6">
+          <p className="flex items-center gap-1.5 text-[12px] font-medium text-[#8E8E99] mb-3">
+            <BookOpen size={12} /> {t('rc.kb.entries')}
+          </p>
+          <KnowledgeEntries businessType={businessType} />
+        </div>
       </Section>
 
       {/* Fermetures et congés: c'était une page à part dans Paramètres,
@@ -1155,6 +1175,15 @@ export default function ClientReceptionist() {
         )}
       </Section>
       </div>
+
+      {/* Rappels de rendez-vous, demandes d'avis et relances: ce que la
+          réceptionniste ENVOIE après un appel. C'était une section de Compte,
+          loin de tout ce qui décrit son travail (21/12/2026). */}
+      <Section title={t('sa.section')} hint={t('rc.sec.sms.h')} id="rappels-avis" openId={openId} setOpenId={setOpenId} icon={Megaphone}>
+        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] overflow-hidden">
+          <SmsAutomationSection />
+        </div>
+      </Section>
 
       {/* La section « Coordonnées » est partie dans Paramètres, avec l'identité
           de l'entreprise: adresse, ville, code postal et téléphone de contact

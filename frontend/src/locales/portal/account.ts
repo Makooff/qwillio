@@ -7,7 +7,7 @@ export const account = {
   'acc.pw.error': { fr: 'Erreur lors du changement', nl: 'Wijzigen mislukt', en: 'Could not change the password' },
   'acc.planUnknown': { fr: 'Non défini', nl: 'Niet bepaald', en: 'Not set' },
   'acc.title': { fr: 'Paramètres du compte', nl: 'Accountinstellingen', en: 'Account settings' },
-  'acc.subtitle': { fr: 'Profil, sécurité, notifications, abonnement.', nl: 'Profiel, beveiliging, meldingen, abonnement.', en: 'Profile, security, notifications, subscription.' },
+  'acc.subtitle': { fr: 'Profil, entreprise et données.', nl: 'Profiel, bedrijf en gegevens.', en: 'Profile, business and data.' },
   'acc.userFallback': { fr: 'Utilisateur', nl: 'Gebruiker', en: 'User' },
   'acc.section.account': { fr: 'Compte', nl: 'Account', en: 'Account' },
   'acc.profile': { fr: 'Informations personnelles', nl: 'Persoonlijke gegevens', en: 'Personal details' },

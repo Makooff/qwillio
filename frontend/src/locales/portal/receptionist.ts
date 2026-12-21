@@ -56,6 +56,8 @@ export const receptionist = {
   'rc.sec.kb': { fr: 'Base de connaissances', nl: 'Kennisbank', en: 'Knowledge base' },
   'rc.sec.kb.h': { fr: 'Services, tarifs, horaires et FAQ', nl: 'Diensten, tarieven, openingsuren en FAQ', en: 'Services, rates, hours and FAQ' },
   'rc.sec.closures.h': { fr: 'Jours fermés et mode congé', nl: 'Gesloten dagen en verlofmodus', en: 'Closed days and holiday mode' },
+  'rc.sec.sms.h': { fr: 'Rappels, avis et relances par SMS', nl: 'Herinneringen, reviews en opvolging per sms', en: 'Reminders, reviews and follow-ups by text' },
+  'rc.kb.entries': { fr: 'Fiches détaillées', nl: 'Gedetailleerde fiches', en: 'Detailed entries' },
   'rc.kb.intro': { fr: "Ce que l'IA doit savoir pour répondre aux appelants : services, menu, tarifs, horaires, FAQ. Plus c'est précis, plus elle sera précise.", nl: 'Wat de AI moet weten om bellers te antwoorden: diensten, menu, tarieven, openingsuren, FAQ. Hoe nauwkeuriger, hoe nauwkeuriger zij antwoordt.', en: 'What the AI needs to know to answer callers: services, menu, rates, hours, FAQ. The more precise it is, the more precise she will be.' },
   'rc.kb.items': { fr: 'Services, menu, tarifs', nl: 'Diensten, menu, tarieven', en: 'Services, menu, rates' },
   'rc.kb.itemsOne': { fr: '1 élément', nl: '1 item', en: '1 item' },

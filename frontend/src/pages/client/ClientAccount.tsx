@@ -5,8 +5,8 @@ import ToastContainer from '../../components/ui/Toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   User, Check, LogOut, ChevronRight,
-  Sparkles, Shield, Globe,
-  Building2, MapPin, BookOpen, Clock, Plus, Pencil, Trash2, X, AlertTriangle,
+  Shield, Globe,
+  Building2, MapPin, Clock,
   ShieldCheck,
   LucideIcon,
 } from '../../components/icons';
@@ -15,9 +15,9 @@ import api from '../../services/api';
 import { fetchLive, invalidateLive } from '../../services/liveData';
 import { usePortalT, type PortalKey, type PortalLang } from '../../locales/portal';
 import { useLang } from '../../stores/langStore';
-import SmsAutomationSection from '../../components/client/SmsAutomationSection';
 import CallerLanguagesControl from '../../components/client/CallerLanguagesControl';
 import BusinessTimezone from '../../components/client/settings/BusinessTimezone';
+import AccountTabs from '../../components/client/AccountTabs';
 
 const C = {
   bg:       '#0A0A0C',
@@ -155,35 +155,6 @@ const BUSINESS_TYPES: { value: string; label: PortalKey }[] = [
 const selectCls =
   'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] focus:outline-none focus:border-q2-smoke-d transition-colors appearance-none';
 
-/**
- * Base de connaissance — ce que l'agent sait de l'entreprise.
- *
- * Les trois natures et les plafonds sont ceux du backend
- * (`business-knowledge.service.ts`), recopiés ici pour que le formulaire
- * refuse avant l'aller-retour réseau. Toute divergence se voit: le serveur
- * revalide et renvoie son propre message, qu'on affiche tel quel.
- */
-type KnowledgeKind = 'faq' | 'staff' | 'rule';
-
-interface KnowledgeEntry {
-  id: string;
-  kind: KnowledgeKind;
-  title: string;
-  content: string;
-  keywords: string[];
-  priority: number;
-  isActive: boolean;
-}
-
-const KIND_META: Record<KnowledgeKind, { label: PortalKey; hint: PortalKey; placeholder: PortalKey }> = {
-  faq:   { label: 'as.kind.faq',   hint: 'as.kind.faq.hint',   placeholder: 'as.kind.faq.ph' },
-  staff: { label: 'as.kind.staff', hint: 'as.kind.staff.hint', placeholder: 'as.kind.staff.ph' },
-  rule:  { label: 'as.kind.rule',  hint: 'as.kind.rule.hint',  placeholder: 'as.kind.rule.ph' },
-};
-
-const KNOWLEDGE_MAX_ENTRIES = 500;
-const KNOWLEDGE_MAX_TITLE = 300;
-const KNOWLEDGE_MAX_CONTENT = 4000;
 
 /** Bornes du backend (`data-retention.service.ts`). */
 const RETENTION_MIN = 30;
@@ -200,8 +171,6 @@ const RETENTION_PRESETS: { days: number; label: PortalKey }[] = [
   { days: 1825, label: 'as.ret.1825' },
 ];
 
-const emptyDraft = (): { id: string | null; kind: KnowledgeKind; title: string; content: string; keywords: string } =>
-  ({ id: null, kind: 'faq', title: '', content: '', keywords: '' });
 
 // ── Main page ────────────────────────────────────────────────────────────────
 
@@ -282,14 +251,6 @@ export default function ClientAccount() {
   const [bizSaved, setBizSaved] = useState(false);
   const [bizError, setBizError] = useState('');
 
-  // ── Base de connaissance ──────────────────────────────────────────────────
-  const [knowledge, setKnowledge] = useState<KnowledgeEntry[] | null>(null);
-  const [kbError, setKbError] = useState('');
-  const [kbBusy, setKbBusy] = useState(false);
-  const [draft, setDraft] = useState(emptyDraft());
-  const [draftOpen, setDraftOpen] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
-
   // ── Rétention ─────────────────────────────────────────────────────────────
   const [retentionDays, setRetentionDays] = useState<number | null>(null);
   const [retentionIsDefault, setRetentionIsDefault] = useState(true);
@@ -298,23 +259,6 @@ export default function ClientAccount() {
   const [retentionSaved, setRetentionSaved] = useState(false);
   const [retentionError, setRetentionError] = useState('');
 
-  /**
-   * Les deux blocs ne se chargent qu'à l'ouverture de leur tiroir.
-   *
-   * La page Paramètres s'ouvre des dizaines de fois par jour pour changer un
-   * mot de passe; aller chercher 500 entrées de base de connaissance à chaque
-   * fois serait payer le prix fort pour un écran qu'on n'a pas déplié.
-   */
-  const loadKnowledge = useCallback(async () => {
-    if (knowledge !== null) return;
-    try {
-      const { data } = await api.get('/my-dashboard/knowledge');
-      setKnowledge(Array.isArray(data?.entries) ? data.entries : []);
-    } catch {
-      setKbError(t('as.kbLoadFailed'));
-      setKnowledge([]);
-    }
-  }, [knowledge]);
 
   const loadRetention = useCallback(async () => {
     try {
@@ -327,82 +271,10 @@ export default function ClientAccount() {
     }
   }, []);
 
+
   /** Le serveur revalide tout: son message prime sur le nôtre. */
   const kbMessage = (e: any, fallback: string) =>
     e?.response?.data?.error ? String(e.response.data.error) : fallback;
-
-  const submitDraft = async () => {
-    const title = draft.title.trim();
-    const content = draft.content.trim();
-    if (!title || !content) {
-      setKbError(t('as.kbRequired'));
-      return;
-    }
-    setKbBusy(true);
-    setKbError('');
-    const payload = {
-      kind: draft.kind,
-      title,
-      content,
-      keywords: draft.keywords.split(',').map(k => k.trim()).filter(Boolean),
-    };
-    try {
-      if (draft.id) {
-        const { data } = await api.put(`/my-dashboard/knowledge/${draft.id}`, payload);
-        setKnowledge(list => (list ?? []).map(e => (e.id === draft.id ? { ...e, ...data } : e)));
-      } else {
-        const { data } = await api.post('/my-dashboard/knowledge', payload);
-        setKnowledge(list => [...(list ?? []), data]);
-      }
-      setDraft(emptyDraft());
-      setDraftOpen(false);
-      addToast(draft.id ? t('as.entryUpdated') : t('as.entryAdded'), 'success');
-    } catch (e: any) {
-      setKbError(kbMessage(e, t('as.saveFailedSoon')));
-    } finally {
-      setKbBusy(false);
-    }
-  };
-
-  const removeEntry = async (id: string) => {
-    setKbBusy(true);
-    setKbError('');
-    try {
-      await api.delete(`/my-dashboard/knowledge/${id}`);
-      setKnowledge(list => (list ?? []).filter(e => e.id !== id));
-      setConfirmDelete(null);
-      addToast(t('as.entryDeleted'), 'success');
-    } catch (e: any) {
-      setKbError(kbMessage(e, t('as.deleteFailed')));
-    } finally {
-      setKbBusy(false);
-    }
-  };
-
-  /**
-   * Amorce la base avec la FAQ du métier. Le serveur est idempotent par titre:
-   * réimporter n'ajoute que ce qui manque et ne réécrit jamais une réponse que
-   * le client a retouchée. On peut donc laisser le bouton toujours cliquable.
-   */
-  const importPreset = async () => {
-    setKbBusy(true);
-    setKbError('');
-    try {
-      const { data } = await api.post('/my-dashboard/knowledge/import-preset');
-      const imported = Number(data?.imported ?? 0);
-      if (imported > 0) {
-        const { data: fresh } = await api.get('/my-dashboard/knowledge');
-        setKnowledge(Array.isArray(fresh?.entries) ? fresh.entries : []);
-        addToast(imported > 1 ? t('as.importedN', { n: imported }) : t('as.imported1'), 'success');
-      } else {
-        addToast(t('as.nothingToImport'), 'info');
-      }
-    } catch (e: any) {
-      setKbError(kbMessage(e, t('as.importFailed')));
-    } finally {
-      setKbBusy(false);
-    }
-  };
 
   const saveRetention = async (days: number | null) => {
     setRetentionSaving(true);
@@ -606,12 +478,11 @@ export default function ClientAccount() {
   return (
     <div className="max-w-[720px] space-y-6">
       <ToastContainer toasts={toasts} remove={removeToast} />
+      <AccountTabs />
 
-      {/* ─── Header ─── */}
-      <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('acc.title')}</h1>
-        <p className="text-[12.5px] mt-0.5" style={{ color: C.textSec }}>{t('acc.subtitle')}</p>
-      </motion.div>
+      {/* Le titre est dans l'entête du portail et l'onglet: celui-ci sert
+          aux lecteurs d'écran. */}
+      <h1 className="sr-only">{t('acc.title')}</h1>
 
       {/* ─── Identity ─── */}
       <Card>
@@ -731,14 +602,6 @@ export default function ClientAccount() {
               <option value="en">English</option>
             </select>
           </div>
-        </Card>
-      </section>
-
-      {/* ─── Rappels et avis ─── */}
-      <section id="rappels-avis">
-        <SectionHead title={t('sa.section')} />
-        <Card>
-          <SmsAutomationSection />
         </Card>
       </section>
 
@@ -916,258 +779,6 @@ export default function ClientAccount() {
       <section>
         <SectionHead title={t('as.data')} />
         <Card>
-          {/* BASE DE CONNAISSANCE. Les routes existaient depuis la PR #133 sans
-              aucune porte d'entrée: le client restait devant la zone de texte
-              libre de Réceptionniste. Ici il saisit des entrées nommées, que
-              l'agent retrouve une par une au lieu d'avaler un bloc de 8000
-              caractères. */}
-          <Row
-            icon={BookOpen}
-            label={t('as.kb')}
-            hint={
-              knowledge === null
-                ? t('as.kbHint')
-                : knowledge.length === 0
-                  ? t('as.kbEmpty')
-                  : knowledge.length > 1 ? t('as.kbCountN', { n: knowledge.length }) : t('as.kbCount1')
-            }
-            onClick={() => { toggle('knowledge'); void loadKnowledge(); }}
-          />
-          <AnimatePresence initial={false}>
-            {open === 'knowledge' && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
-                <div className="p-5 space-y-4">
-                  <p className="text-[12px] leading-relaxed" style={{ color: C.textTer }}>
-                    {t('as.kbIntro')}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={importPreset}
-                      disabled={kbBusy || !businessType}
-                      className="px-3.5 h-9 text-[12.5px] font-medium rounded-full inline-flex items-center gap-2 disabled:opacity-40 transition-colors active:scale-[0.97]"
-                      style={{ background: C.text, color: '#0B0B0D' }}
-                    >
-                      <Sparkles size={13} />
-                      {t('as.kbImport')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => { setDraft(emptyDraft()); setDraftOpen(v => !v); setKbError(''); }}
-                      disabled={kbBusy || (knowledge?.length ?? 0) >= KNOWLEDGE_MAX_ENTRIES}
-                      className="px-3.5 h-9 text-[12.5px] font-medium rounded-full border inline-flex items-center gap-2 disabled:opacity-40 transition-colors active:scale-[0.97]"
-                      style={{ borderColor: C.border, color: C.text }}
-                    >
-                      <Plus size={13} />
-                      {t('as.add')}
-                    </button>
-                  </div>
-
-                  {!businessType && (
-                    <p className="text-[12px] flex items-start gap-1.5" style={{ color: C.textTer }}>
-                      <AlertTriangle size={13} className="mt-0.5 flex-shrink-0" />
-                      <span>
-                        {t('as.kbNeedTrade')}
-                      </span>
-                    </p>
-                  )}
-
-                  {kbError && <p className="text-[12px]" style={{ color: C.bad }}>{kbError}</p>}
-
-                  {/* Formulaire d'ajout / d'édition. */}
-                  <AnimatePresence initial={false}>
-                    {draftOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                        className="rounded-xl border p-4 space-y-3"
-                        style={{ borderColor: C.borderHi, background: 'rgba(255,255,255,0.02)' }}
-                      >
-                        <div>
-                          <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('as.kind')}</label>
-                          <select
-                            value={draft.kind}
-                            onChange={e => setDraft(d => ({ ...d, kind: e.target.value as KnowledgeKind }))}
-                            className={selectCls + ' mt-1.5'} style={{ borderColor: C.border }}
-                          >
-                            {(Object.keys(KIND_META) as KnowledgeKind[]).map(k => (
-                              <option key={k} value={k} style={{ background: C.bg }}>{t(KIND_META[k].label)}</option>
-                            ))}
-                          </select>
-                          <p className="text-[12px] mt-1.5" style={{ color: C.textTer }}>{t(KIND_META[draft.kind].hint)}</p>
-                        </div>
-                        <div>
-                          <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('as.entryTitle')}</label>
-                          <input
-                            type="text" value={draft.title} maxLength={KNOWLEDGE_MAX_TITLE}
-                            placeholder={t(KIND_META[draft.kind].placeholder)}
-                            onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
-                            className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }}
-                            onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
-                            onBlur={e => e.currentTarget.style.borderColor = C.border}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[12px] font-medium" style={{ color: C.textTer }}>
-                            {draft.kind === 'faq' ? t('as.answer') : t('as.detail')}
-                          </label>
-                          <textarea
-                            value={draft.content} rows={3} maxLength={KNOWLEDGE_MAX_CONTENT}
-                            onChange={e => setDraft(d => ({ ...d, content: e.target.value }))}
-                            className={inputCls + ' mt-1.5 resize-y'} style={{ borderColor: C.border }}
-                            onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
-                            onBlur={e => e.currentTarget.style.borderColor = C.border}
-                          />
-                          <p className="text-[12px] mt-1 text-right" style={{ color: C.textTer }}>
-                            {draft.content.length} / {KNOWLEDGE_MAX_CONTENT}
-                          </p>
-                        </div>
-                        <div>
-                          <label className="text-[12px] font-medium" style={{ color: C.textTer }}>
-                            {t('as.keywords')} <span className="normal-case tracking-normal">{t('as.keywordsNote')}</span>
-                          </label>
-                          <input
-                            type="text" value={draft.keywords}
-                            placeholder={t('as.keywordsPh')}
-                            onChange={e => setDraft(d => ({ ...d, keywords: e.target.value }))}
-                            className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }}
-                            onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
-                            onBlur={e => e.currentTarget.style.borderColor = C.border}
-                          />
-                          <p className="text-[12px] mt-1.5" style={{ color: C.textTer }}>
-                            {t('as.keywordsHint')}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2 pt-1">
-                          <button
-                            type="button" onClick={submitDraft} disabled={kbBusy}
-                            className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors active:scale-[0.97]"
-                            style={{ background: C.text, color: '#0B0B0D' }}
-                          >
-                            {kbBusy ? t('as.saving') : draft.id ? t('as.update') : t('as.add')}
-                          </button>
-                          <button
-                            type="button" onClick={() => { setDraftOpen(false); setDraft(emptyDraft()); setKbError(''); }}
-                            className="px-4 h-9 text-[12.5px] font-medium rounded-full border transition-colors active:scale-[0.97]"
-                            style={{ borderColor: C.border, color: C.textSec }}
-                          >
-                            {t('as.cancel')}
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* La liste. */}
-                  {knowledge === null ? (
-                    <p className="text-[12.5px]" style={{ color: C.textTer }}>{t('as.loading')}</p>
-                  ) : knowledge.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-5 text-center" style={{ borderColor: C.border }}>
-                      <p className="text-[12.5px]" style={{ color: C.textSec }}>{t('as.kbNone')}</p>
-                      <p className="text-[12px] mt-1" style={{ color: C.textTer }}>
-                        {t('as.kbNoneHint')}
-                      </p>
-                    </div>
-                  ) : (
-                    <ul className="space-y-2">
-                      {knowledge.map(entry => (
-                        <li
-                          key={entry.id}
-                          className="rounded-xl border p-3.5"
-                          style={{ borderColor: C.border, background: 'rgba(255,255,255,0.02)' }}
-                        >
-                          <div className="flex items-start gap-3">
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span
-                                  className="text-[12px] font-medium px-1.5 py-0.5 rounded"
-                                  style={{ background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }}
-                                >
-                                  {KIND_META[entry.kind] ? t(KIND_META[entry.kind].label) : entry.kind}
-                                </span>
-                                {!entry.isActive && (
-                                  <span className="text-[12px] " style={{ color: C.textTer }}>{t('as.inactive')}</span>
-                                )}
-                              </div>
-                              <p className="text-[13px] font-medium mt-1.5 break-words" style={{ color: C.text }}>{entry.title}</p>
-                              <p className="text-[12px] mt-1 leading-relaxed break-words" style={{ color: C.textSec }}>{entry.content}</p>
-                              {entry.keywords?.length > 0 && (
-                                <p className="text-[12px] mt-1.5" style={{ color: C.textTer }}>
-                                  {entry.keywords.join(' · ')}
-                                </p>
-                              )}
-                            </div>
-                            <div className="flex items-center gap-1 flex-shrink-0">
-                              <button
-                                type="button" aria-label={t('as.edit')}
-                                onClick={() => {
-                                  setDraft({
-                                    id: entry.id, kind: entry.kind, title: entry.title,
-                                    content: entry.content, keywords: (entry.keywords ?? []).join(', '),
-                                  });
-                                  setDraftOpen(true);
-                                  setKbError('');
-                                }}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/[0.06] transition-colors active:scale-[0.97]"
-                              >
-                                <Pencil size={13} style={{ color: C.textSec }} />
-                              </button>
-                              <button
-                                type="button" aria-label={t('as.delete')}
-                                onClick={() => setConfirmDelete(entry.id)}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-red-500/[0.10] transition-colors active:scale-[0.97]"
-                              >
-                                <Trash2 size={13} style={{ color: C.bad }} />
-                              </button>
-                            </div>
-                          </div>
-
-                          {/* Confirmation en place: une entrée effacée n'est pas
-                              récupérable, mais une modale pour trois lignes de
-                              FAQ serait disproportionnée. */}
-                          <AnimatePresence initial={false}>
-                            {confirmDelete === entry.id && (
-                              <motion.div
-                                initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
-                                transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                                className="flex items-center gap-2 mt-3 pt-3"
-                                style={{ borderTop: `1px solid ${C.border}` }}
-                              >
-                                <span className="text-[12px] flex-1" style={{ color: C.textSec }}>{t('as.deleteConfirm')}</span>
-                                <button
-                                  type="button" onClick={() => removeEntry(entry.id)} disabled={kbBusy}
-                                  className="px-3 h-8 text-[12px] font-medium rounded-lg disabled:opacity-50 transition-colors active:scale-[0.97]"
-                                  style={{ background: C.bad, color: '#FFF' }}
-                                >
-                                  {t('as.delete')}
-                                </button>
-                                <button
-                                  type="button" onClick={() => setConfirmDelete(null)}
-                                  className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/[0.06] transition-colors"
-                                  aria-label={t('as.cancel')}
-                                >
-                                  <X size={13} style={{ color: C.textSec }} />
-                                </button>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  {(knowledge?.length ?? 0) >= KNOWLEDGE_MAX_ENTRIES && (
-                    <p className="text-[12px]" style={{ color: C.textTer }}>
-                      {t('as.kbFull', { n: KNOWLEDGE_MAX_ENTRIES })}
-                    </p>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
           {/* Le réglage autorise l'audio des prochains appels ; il ne certifie pas
               qu'un enregistrement passé a été créé chez le fournisseur. */}
           <div className="flex items-start gap-3.5 px-4 py-4">

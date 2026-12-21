@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Phone, Users, BarChart3, CreditCard,
-  Headphones, UserCircle, Target, Activity, Link2, Calendar, Shield, UserPlus, Bell, MapPin, MessagesSquare,
+  Headphones, UserCircle, Target, Activity, Link2, Calendar, UserPlus, MapPin, MessagesSquare,
   type LucideIcon,
 } from '../icons';
 import type { PortalKey } from '../../locales/portal';
@@ -51,7 +51,8 @@ export const PORTAL_NAV: PortalNavEntry[] = [
   { path: '/dashboard/crm/activities', icon: Activity, label: 'nav.activity', group: 'main', capability: 'crm' },
   /* Réglages, en deux temps (21/12/2026, « on s'y perd »): ce que fait la
      réceptionniste (elle, puis les outils qu'elle utilise), puis le compte
-     (moi, mes alertes, ma sécurité, mon équipe, mon abonnement, mes sites).
+     (moi, mon équipe, mon abonnement, mes sites). Compte porte trois
+     onglets: profil et entreprise, notifications, sécurité (`AccountTabs`).
      Sortis du menu, parce qu'ils faisaient doublon: les Fermetures vivent
      dans la page Réceptionniste, sous les horaires qu'elles corrigent;
      l'Aide est le « ? » de l'entête, présent sur toutes les pages; la doc
@@ -59,9 +60,7 @@ export const PORTAL_NAV: PortalNavEntry[] = [
      besoin. Leurs adresses répondent toujours. */
   { path: '/dashboard/receptionist', icon: Headphones, label: 'nav.receptionistSettings', title: 'nav.receptionist', group: 'settings', shortcut: 'r' },
   { path: '/dashboard/integrations', icon: Link2, label: 'nav.integrations', group: 'settings' },
-  { path: '/dashboard/account', icon: UserCircle, label: 'nav.account', group: 'settings', shortcut: 's' },
-  { path: '/dashboard/notifications', icon: Bell, label: 'nav.notifications', group: 'settings' },
-  { path: '/dashboard/security', icon: Shield, label: 'nav.security', group: 'settings' },
+  { path: '/dashboard/account', icon: UserCircle, label: 'nav.account', group: 'settings', shortcut: 's', match: ['/dashboard/notifications', '/dashboard/security'] },
   { path: '/dashboard/team', icon: UserPlus, label: 'nav.team', group: 'settings' },
   { path: '/dashboard/billing', icon: CreditCard, label: 'nav.billing', group: 'settings' },
   { path: '/dashboard/sites', icon: MapPin, label: 'nav.sites', group: 'settings', capability: 'multiSite' },
@@ -70,6 +69,8 @@ export const PORTAL_NAV: PortalNavEntry[] = [
 /** Titres qui ne sont pas une entrée de menu (pages de détail ou de parcours). */
 export const EXTRA_TITLES: Record<string, PortalKey> = {
   '/dashboard/crm/:id': 'nav.contact',
+  '/dashboard/notifications': 'nav.notifications',
+  '/dashboard/security': 'nav.security',
   '/dashboard/support': 'nav.support',
   '/dashboard/developers': 'nav.developers',
 };

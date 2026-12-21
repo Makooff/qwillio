@@ -9,6 +9,7 @@ import { useAuthStore } from '../../stores/authStore';
 import api from '../../services/api';
 import PasswordChange from '../../components/client/settings/PasswordChange';
 import { pt, portalStrings, usePortalT, type PortalKey, type PortalLang } from '../../locales/portal';
+import AccountTabs from '../../components/client/AccountTabs';
 
 /* Sécurité du compte: mot de passe, double authentification, sessions et
    journal d'activité. Même langage visuel que Compte (ClientAccount.tsx). */
@@ -232,9 +233,10 @@ export default function ClientSecurity() {
 
   return (
     <div className="max-w-[720px] space-y-6">
+      <AccountTabs />
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('sec.title')}</h1>
-        <p className="text-[13px] mt-1" style={{ color: C.textSec }}>
+        <h1 className="sr-only">{t('sec.title')}</h1>
+        <p className="text-[13px]" style={{ color: C.textSec }}>
           {t('sec.subtitle')}
         </p>
       </div>
