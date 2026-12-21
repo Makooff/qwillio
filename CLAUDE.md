@@ -2950,6 +2950,15 @@ sur le portail Stripe.
   avec un numéro belge libre qui les attend en base. `npm run phone:assign`
   (simulation) puis `--confirm` leur donne leur ligne, en passant par la même
   fonction que l'inscription. `--email=` cible un seul compte.
+- **Les SMS entrants n'arrivaient nulle part (21/12/2026).** `phone:buy` et
+  `phone:adopt` réglaient la voix (trunk) et jamais l'adresse SMS du numéro :
+  Twilio recevait le SMS et ne le transmettait à personne, donc la conversation
+  SMS avec l'IA, les réponses « 1 / 2 » aux rappels et STOP étaient mortes sans
+  erreur. Un numéro acheté naît désormais avec `smsUrl`
+  (`config/twilio-sms-webhook.ts`, dérivée de `API_BASE_URL`, que la signature
+  Twilio exige), et `npm run phone:sms-webhook` (simulation) puis `--confirm`
+  la pose sur les numéros existants. Une adresse qui n'est pas la nôtre est
+  signalée et laissée en place.
 - **Une résiliation rend le numéro au lot**, elle ne le rend pas à Twilio : il est
   déjà payé et déjà couvert. Sans ce geste, chaque départ retirerait une ligne du
   stock pour toujours.

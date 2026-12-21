@@ -38,6 +38,7 @@
  * d'un défaut de code, elle part d'un geste explicite.
  */
 import { prisma } from '../config/database';
+import { smsWebhookFields } from '../config/twilio-sms-webhook';
 import { env } from '../config/env';
 import { twilioTrunkClient } from '../config/twilio-trunk';
 
@@ -226,6 +227,8 @@ async function main() {
         bundleSid: env.TWILIO_BE_BUNDLE_SID,
         addressSid: env.TWILIO_BE_ADDRESS_SID,
         friendlyName: 'Qwillio — stock',
+        // Les SMS reçus partent chez nous, sinon ils ne vont nulle part.
+        ...smsWebhookFields(),
       });
 
       let sipTrunkSid: string | null = null;
