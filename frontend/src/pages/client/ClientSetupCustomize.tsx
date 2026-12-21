@@ -67,8 +67,8 @@ const BUSINESS_TYPES = [
   { v: 'other',         l: 'Autre' },
 ];
 
-const inputCls = 'w-full px-4 py-3 text-[15px] rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors';
-const compactInputCls = 'h-10 px-3 text-[14px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-30';
+const inputCls = 'w-full px-4 py-3 text-[15px] rounded-xl border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors';
+const compactInputCls = 'h-10 px-3 text-[14px] rounded-lg border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-30';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 

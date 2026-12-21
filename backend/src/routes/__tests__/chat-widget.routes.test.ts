@@ -30,7 +30,7 @@ const nextIp = () => `10.0.0.${++ipSeq}`;
 beforeEach(() => {
   vi.clearAllMocks();
   h.settings.mockResolvedValue({ clientId: 'c1', widgetEnabled: true, allowedDomains: ['cabinet-lenoir.be'], brandColor: '#112233' });
-  h.client.mockResolvedValue({ businessName: 'Cabinet Lenoir', vapiConfig: { agentName: 'Marc' } });
+  h.client.mockResolvedValue({ businessName: 'Cabinet Lenoir', vapiConfig: { agentName: 'Marc' }, planType: 'pro' });
   h.convFind.mockResolvedValue(null);
   h.convCreate.mockResolvedValue({ id: '11111111-1111-1111-1111-111111111111', messageCount: 0 });
   h.respond.mockResolvedValue({ reply: 'Bonjour.', leadActivityId: null, bookingId: null, degraded: false });
@@ -70,6 +70,29 @@ describe('public widget routes', () => {
     expect(r.status).toBe(403);
     expect(r.headers['access-control-allow-origin']).toBeUndefined();
     expect(h.respond).not.toHaveBeenCalled();
+  });
+
+  it('stays closed below Starter, and only Pro and up get photos', async () => {
+    const O = 'https://cabinet-lenoir.be';
+    const IMG = 'data:image/jpeg;base64,AAAA';
+    h.client.mockResolvedValue({ businessName: 'Cabinet Lenoir', vapiConfig: null, planType: 'solo' });
+    expect((await request(app).get(`/api/chat-widget/${KEY}/config`).set('Origin', O)).status).toBe(403);
+
+    h.client.mockResolvedValue({ businessName: 'Cabinet Lenoir', vapiConfig: null, planType: 'starter' });
+    expect((await request(app).get(`/api/chat-widget/${KEY}/config`).set('Origin', O)).body.boost).toBe(false);
+    const refused = await request(app).post(`/api/chat-widget/${KEY}/messages`).set('Origin', O).set('X-Forwarded-For', nextIp())
+      .send({ visitorId: 'visitor1', text: 'Voici', image: IMG });
+    expect(refused.status).toBe(403);
+
+    h.client.mockResolvedValue({ businessName: 'Cabinet Lenoir', vapiConfig: null, planType: 'pro' });
+    expect((await request(app).get(`/api/chat-widget/${KEY}/config`).set('Origin', O)).body.boost).toBe(true);
+    const bad = await request(app).post(`/api/chat-widget/${KEY}/messages`).set('Origin', O).set('X-Forwarded-For', nextIp())
+      .send({ visitorId: 'visitor1', text: 'x', image: 'data:image/svg+xml;base64,AAAA' });
+    expect(bad.status).toBe(400);
+    const ok = await request(app).post(`/api/chat-widget/${KEY}/messages`).set('Origin', O).set('X-Forwarded-For', nextIp())
+      .send({ visitorId: 'visitor1', text: '', image: IMG });
+    expect(ok.status).toBe(200);
+    expect(h.respond).toHaveBeenCalledWith(expect.objectContaining({ image: IMG }));
   });
 
   it('serves the hosted chat link from Qwillio itself, never without the widget on', async () => {

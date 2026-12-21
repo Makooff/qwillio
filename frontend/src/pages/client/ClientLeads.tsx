@@ -237,10 +237,10 @@ export default function ClientLeads() {
   };
 
   const SortIcon = ({ k }: { k: SortKey }) => {
-    if (sortKey !== k) return <ArrowUpDown size={12} className="text-[#A1A1A8]" aria-hidden="true" />;
+    if (sortKey !== k) return <ArrowUpDown size={12} className="text-portal-sec" aria-hidden="true" />;
     return sortDir === 'asc'
-      ? <ArrowUp size={12} className="text-[#F5F5F7]" aria-hidden="true" />
-      : <ArrowDown size={12} className="text-[#F5F5F7]" aria-hidden="true" />;
+      ? <ArrowUp size={12} className="text-portal-ink" aria-hidden="true" />
+      : <ArrowDown size={12} className="text-portal-ink" aria-hidden="true" />;
   };
 
   const statCounts = {
@@ -277,19 +277,19 @@ export default function ClientLeads() {
             onClick={() => { void handleExport(); }}
             disabled={exporting}
             aria-label={t('leads.exportAria')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#F5F5F7] bg-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-portal-ink bg-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? t('leads.preparing') : t('leads.exportCsv')}
           </button>
           <div className="flex items-center gap-1 bg-white/[0.04] rounded-xl p-1">
             <button onClick={() => setView('table')} aria-label={t('leads.viewList')}
-              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'table' ? 'bg-[#F5F5F7] text-[#0B0B0D]' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'table' ? 'bg-[#F5F5F7] text-[#0B0B0D]' : 'text-portal-sec hover:text-portal-ink'}`}
             >
               <List size={14} />
             </button>
             <button onClick={() => setView('kanban')} aria-label={t('leads.viewKanban')}
-              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'kanban' ? 'bg-[#F5F5F7] text-[#0B0B0D]' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'kanban' ? 'bg-[#F5F5F7] text-[#0B0B0D]' : 'text-portal-sec hover:text-portal-ink'}`}
             >
               <Columns3 size={14} />
             </button>
@@ -330,7 +330,7 @@ export default function ClientLeads() {
           children: (
             <div className="space-y-4">
               <fieldset>
-                <legend className="text-xs text-[#A1A1A8] mb-1.5">{t('leads.pipelineStatus')}</legend>
+                <legend className="text-xs text-portal-sec mb-1.5">{t('leads.pipelineStatus')}</legend>
                 <div className="flex flex-wrap gap-1.5">
                   {(['', 'new', 'contacted', 'converted', 'lost'] as const).map((f) => {
                     const label = f === '' ? t('leads.allF') : stLabel(leadStatusStyle(f).key);
@@ -345,7 +345,7 @@ export default function ClientLeads() {
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                           active
                             ? 'bg-[#F5F5F7] text-[#0B0B0D]'
-                            : 'bg-white/[0.04] text-[#A1A1A8] hover:bg-white/[0.08]'
+                            : 'bg-white/[0.04] text-portal-sec hover:bg-white/[0.08]'
                         }`}
                       >
                         {sc && !active && (
@@ -393,28 +393,28 @@ export default function ClientLeads() {
               tombaient jamais au-dessus de leur contenu (retour utilisateur).
               « Tonalité » n'est pas triable, donc pas un bouton. */}
           <div
-            className="hidden md:grid grid-cols-[36px_minmax(0,1fr)_110px_76px_88px_150px_16px] items-center gap-3 px-5 py-2.5 text-xs text-[#A1A1A8] font-medium border-b border-white/[0.07] mb-1"
+            className="hidden md:grid grid-cols-[36px_minmax(0,1fr)_110px_76px_88px_150px_16px] items-center gap-3 px-5 py-2.5 text-xs text-portal-sec font-medium border-b border-white/[0.07] mb-1"
             role="row"
           >
             <span aria-hidden="true" />
             <button
               type="button"
               onClick={() => toggleSort('name')}
-              className="flex items-center gap-1 min-w-0 hover:text-[#F5F5F7] text-left"
+              className="flex items-center gap-1 min-w-0 hover:text-portal-ink text-left"
             >
               {t('leads.col.name')} <SortIcon k="name" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('status')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7] text-left"
+              className="flex items-center gap-1 hover:text-portal-ink text-left"
             >
               {t('leads.col.status')} <SortIcon k="status" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('score')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7] text-left"
+              className="flex items-center gap-1 hover:text-portal-ink text-left"
             >
               {t('leads.col.score')} <SortIcon k="score" />
             </button>
@@ -422,7 +422,7 @@ export default function ClientLeads() {
             <button
               type="button"
               onClick={() => toggleSort('createdAt')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7] text-left"
+              className="flex items-center gap-1 hover:text-portal-ink text-left"
             >
               {t('leads.col.date')} <SortIcon k="createdAt" />
             </button>
@@ -456,8 +456,8 @@ export default function ClientLeads() {
                     </div>
                     <div className="flex-1 min-w-0 md:flex md:items-center md:gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#F5F5F7] truncate">{shownName(r.name)}</p>
-                        <p className="text-[12px] text-[#A1A1A8] truncate">
+                        <p className="text-sm font-semibold text-portal-ink truncate">{shownName(r.name)}</p>
+                        <p className="text-[12px] text-portal-sec truncate">
                           {r.phone}
                           {r.email && ` · ${r.email}`}
                           {/* D'où vient la ligne: sans ça, une fiche saisie à la
@@ -467,7 +467,7 @@ export default function ClientLeads() {
                         </p>
                       </div>
                       {r.tags.slice(0, 2).map(t => (
-                        <span key={t} className="hidden lg:inline flex-shrink-0 text-[12px] px-2 py-0.5 rounded-md bg-white/[0.06] text-[#A1A1A8] font-medium">{t}</span>
+                        <span key={t} className="hidden lg:inline flex-shrink-0 text-[12px] px-2 py-0.5 rounded-md bg-white/[0.06] text-portal-sec font-medium">{t}</span>
                       ))}
                     </div>
                     <span className={`justify-self-start text-[12px] font-medium px-2 py-0.5 rounded-full ${sc.pill}`}>
@@ -475,19 +475,19 @@ export default function ClientLeads() {
                     </span>
                     {r.score != null ? (
                       <div className="hidden sm:flex items-center gap-1">
-                        <Star size={12} className="text-[#F5F5F7]" aria-hidden="true" />
-                        <span className="text-xs font-medium text-white/90">{r.score}/10</span>
+                        <Star size={12} className="text-portal-ink" aria-hidden="true" />
+                        <span className="text-xs font-medium text-portal-ink">{r.score}/10</span>
                       </div>
                     ) : <span aria-hidden="true" className="hidden sm:block" />}
                     <div className="justify-self-start hidden md:block">
                       {r.lead && <SentimentBadge sentiment={r.lead.sentiment} />}
                     </div>
                     {r.createdAt ? (
-                      <span className="text-[12px] text-[#A1A1A8] hidden md:inline">{formatDateTime(r.createdAt, locale)}</span>
+                      <span className="text-[12px] text-portal-sec hidden md:inline">{formatDateTime(r.createdAt, locale)}</span>
                     ) : <span aria-hidden="true" className="hidden md:block" />}
                     {isMobile
                       ? <PhoneActions compact number={r.phone} />
-                      : <ChevronRight size={14} className="text-white/55 group-hover:text-[#F5F5F7] transition-colors" />}
+                      : <ChevronRight size={14} className="text-portal-ter group-hover:text-portal-ink transition-colors" />}
                   </div>
                 </motion.div>
               );
@@ -508,8 +508,8 @@ export default function ClientLeads() {
               <div key={col.key}>
                 <div className="flex items-center gap-2 mb-3 px-1">
                   <div className="w-2.5 h-2.5 rounded-full" style={{ background: col.color }} />
-                  <span className="text-sm font-semibold text-[#F5F5F7]">{stLabel(col.key)}</span>
-                  <span className="text-xs text-[#A1A1A8] bg-white/[0.06] px-2 py-0.5 rounded-full">{items.length}</span>
+                  <span className="text-sm font-semibold text-portal-ink">{stLabel(col.key)}</span>
+                  <span className="text-xs text-portal-sec bg-white/[0.06] px-2 py-0.5 rounded-full">{items.length}</span>
                 </div>
                 <div className="space-y-2 min-h-[200px] rounded-xl bg-white/[0.02] border border-white/[0.04] p-2">
                   {items.map(r => (
@@ -520,18 +520,18 @@ export default function ClientLeads() {
                         else if (r.contactId) navigate(`/dashboard/crm/${r.contactId}`);
                       }}
                     >
-                      <p className="text-sm font-semibold text-[#F5F5F7] truncate mb-1">{shownName(r.name)}</p>
-                      <p className="text-[12px] text-[#A1A1A8] mb-2 truncate">{r.phone}</p>
+                      <p className="text-sm font-semibold text-portal-ink truncate mb-1">{shownName(r.name)}</p>
+                      <p className="text-[12px] text-portal-sec mb-2 truncate">{r.phone}</p>
                       <div className="flex items-center justify-between">
-                        {r.lead ? <SentimentBadge sentiment={r.lead.sentiment} /> : <span className="text-[12px] text-[#A1A1A8]">{t('leads.record')}</span>}
+                        {r.lead ? <SentimentBadge sentiment={r.lead.sentiment} /> : <span className="text-[12px] text-portal-sec">{t('leads.record')}</span>}
                         {r.score != null && (
-                          <span className="text-[12px] font-medium text-white/90">{r.score}/10</span>
+                          <span className="text-[12px] font-medium text-portal-ink">{r.score}/10</span>
                         )}
                       </div>
                     </motion.div>
                   ))}
                   {items.length === 0 && (
-                    <p className="text-xs text-[#A1A1A8] text-center py-8">{t('leads.nobodyHere')}</p>
+                    <p className="text-xs text-portal-sec text-center py-8">{t('leads.nobodyHere')}</p>
                   )}
                 </div>
               </div>
@@ -550,11 +550,11 @@ export default function ClientLeads() {
             <div className="p-6 space-y-5">
                 <div className="flex items-center gap-4">
                   <div className="w-12 h-12 rounded-xl bg-amber-400/10 flex items-center justify-center">
-                    <Users size={22} className="text-white/55" />
+                    <Users size={22} className="text-portal-ter" />
                   </div>
                   <div>
-                    <p className="text-base font-semibold text-[#F5F5F7]">{selectedLead.callerName || selectedLead.nameCollected || t('common.unknown')}</p>
-                    <p className="text-[12.5px] text-[#A1A1A8] mt-0.5">{formatDateTime(selectedLead.createdAt, locale)}</p>
+                    <p className="text-base font-semibold text-portal-ink">{selectedLead.callerName || selectedLead.nameCollected || t('common.unknown')}</p>
+                    <p className="text-[12.5px] text-portal-sec mt-0.5">{formatDateTime(selectedLead.createdAt, locale)}</p>
                   </div>
                 </div>
 
@@ -570,40 +570,40 @@ export default function ClientLeads() {
                 <div className="space-y-2">
                   {(selectedLead.callerNumber || selectedLead.phoneCollected) && (
                     <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] border border-white/[0.07] px-4 py-3">
-                      <Phone size={14} className="text-[#A1A1A8]" />
-                      <span className="text-sm text-[#F5F5F7]">{selectedLead.phoneCollected || selectedLead.callerNumber}</span>
+                      <Phone size={14} className="text-portal-sec" />
+                      <span className="text-sm text-portal-ink">{selectedLead.phoneCollected || selectedLead.callerNumber}</span>
                     </div>
                   )}
                   {selectedLead.emailCollected && (
                     <div className="flex items-center gap-3 rounded-xl bg-white/[0.04] border border-white/[0.07] px-4 py-3">
-                      <Mail size={14} className="text-[#A1A1A8]" />
-                      <span className="text-sm text-[#F5F5F7]">{selectedLead.emailCollected}</span>
+                      <Mail size={14} className="text-portal-sec" />
+                      <span className="text-sm text-portal-ink">{selectedLead.emailCollected}</span>
                     </div>
                   )}
                 </div>
 
                 {selectedLead.leadScore != null && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">{t('leads.score')}</p>
+                    <p className="text-xs text-portal-sec mb-2">{t('leads.score')}</p>
                     <div className="flex items-center gap-3">
                       <div className="flex-1 h-2.5 bg-white/[0.06] rounded-full overflow-hidden">
                         <div className="h-full bg-[#F5F5F7] rounded-full"
                           style={{ width: `${selectedLead.leadScore * 10}%` }}
                         />
                       </div>
-                      <span className="text-lg font-medium text-white/90">{selectedLead.leadScore}/10</span>
+                      <span className="text-lg font-medium text-portal-ink">{selectedLead.leadScore}/10</span>
                     </div>
                   </div>
                 )}
 
                 <div className="flex items-center gap-3">
-                  <span className="text-xs text-[#A1A1A8]">{t('leads.sentiment')}</span>
+                  <span className="text-xs text-portal-sec">{t('leads.sentiment')}</span>
                   <SentimentBadge sentiment={selectedLead.sentiment} />
                 </div>
 
                 {/* Pipeline status */}
                 <div>
-                  <p className="text-xs text-[#A1A1A8] mb-2">{t('leads.pipelineStatus')}</p>
+                  <p className="text-xs text-portal-sec mb-2">{t('leads.pipelineStatus')}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {KANBAN_COLS.map(col => {
                       const isActive = leadStatusOf(selectedLead) === col.key;
@@ -613,7 +613,7 @@ export default function ClientLeads() {
                           className={`px-3 py-2 text-xs font-medium rounded-xl border transition-colors ${
                             isActive
                               ? `${sc.pill} ${sc.border}`
-                              : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
+                              : 'bg-white/[0.04] border-white/[0.07] text-portal-sec hover:bg-white/[0.08]'
                           }`}
                         >
                           {stLabel(col.key)}
@@ -625,14 +625,14 @@ export default function ClientLeads() {
 
                 {selectedLead.summary && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">{t('leads.callSummary')}</p>
-                    <p className="text-sm text-[#F5F5F7] leading-relaxed bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">{selectedLead.summary}</p>
+                    <p className="text-xs text-portal-sec mb-2">{t('leads.callSummary')}</p>
+                    <p className="text-sm text-portal-ink leading-relaxed bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">{selectedLead.summary}</p>
                   </div>
                 )}
 
                 {/* Notes */}
                 <div>
-                  <p className="text-xs text-[#A1A1A8] mb-2 flex items-center gap-1">
+                  <p className="text-xs text-portal-sec mb-2 flex items-center gap-1">
                     <StickyNote size={12} /> {t('leads.notes')}
                   </p>
                   <textarea

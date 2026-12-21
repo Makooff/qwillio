@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Eye, EyeOff, Mail } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useSEO } from '../../../hooks/useSEO';
@@ -59,6 +59,9 @@ export default function Register() {
 
   const { register } = useAuthStore();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const nextParam = searchParams.get('next');
+  const safeNext = nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//') ? nextParam : null;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -73,6 +76,10 @@ export default function Register() {
       // Registration already handed out a JWT, so an unconfirmed account is
       // "logged in". Sending it to /subscribe would only get it bounced; the
       // guards own the routing from here.
+      /* `?next=` (espace affilié): le compte est déjà connecté par le jeton
+         de l'inscription, on y va directement, confirmé ou non: s'inscrire au
+         programme ne demande pas d'abonnement. */
+      if (safeNext) { navigate(safeNext); return; }
       if (user?.emailConfirmed) { navigate('/subscribe'); } else { setStep('activation'); }
     } catch (err: any) {
       const errData = err?.response?.data?.error;

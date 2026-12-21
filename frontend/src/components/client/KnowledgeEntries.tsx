@@ -15,12 +15,12 @@ import { usePortalT, type PortalKey } from '../../locales/portal';
 
 const C = {
   bg: '#0A0A0C', border: 'rgba(255,255,255,0.07)', borderHi: 'rgba(255,255,255,0.12)',
-  text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#8E8E99', bad: '#EF4444',
+  text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#A1A1A8', bad: '#EF4444',
 };
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] focus:outline-none focus:border-q2-smoke-d transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink focus:outline-none focus:border-q2-smoke-d transition-colors appearance-none';
 
 /**
  * Base de connaissance — ce que l'agent sait de l'entreprise.

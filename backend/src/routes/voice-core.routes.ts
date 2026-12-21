@@ -56,6 +56,34 @@ import { canonicalCallerNumber } from '../services/voice/caller-memory-policy';
 
 const router = Router();
 
+/** Délais des reprises (ms). Twilio finalise d'ordinaire en moins de 30 s;
+ *  la dernière reprise couvre un appel long ou une file chargée. */
+const RECORDING_RETRY_MS = [5_000, 15_000, 30_000, 60_000, 120_000];
+
+async function rattacherEnregistrementPlusTard(
+  clientId: string,
+  salle: string,
+  lire: () => Promise<{ sid: string; url: string } | null>,
+): Promise<void> {
+  for (const attente of RECORDING_RETRY_MS) {
+    await new Promise((r) => setTimeout(r, attente));
+    try {
+      const rec = await lire();
+      if (!rec?.url) continue;
+      // Ne remplace jamais une adresse déjà posée, et reste dans le locataire.
+      await prisma.clientCall.updateMany({
+        where: { clientId, vapiCallId: salle, recordingUrl: null },
+        data: { recordingUrl: rec.url },
+      });
+      logger.info(`[voice-core] enregistrement rattaché après coup à ${salle}`);
+      return;
+    } catch (e) {
+      logger.warn(`[voice-core] reprise d'enregistrement ${salle}: ${(e as Error).message}`);
+    }
+  }
+  logger.warn(`[voice-core] aucun enregistrement prêt pour ${salle} après ${RECORDING_RETRY_MS.length} reprises`);
+}
+
 import {persistCompletedVoiceMetadata} from '../services/voice/voice-core-metadata';
 import { signRuntimeScope } from '../services/voice/learning-runtime-scope';
 import { parseClosureRules, closureOn, upcomingClosures, todayIn } from '../utils/closures';
@@ -565,6 +593,23 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
       : sidRepli
         ? await twilioRecordingService.parSid(sidRepli)
         : null;
+
+    /* L'AUDIO N'EST PAS ENCORE PRÊT au moment où la fin d'appel arrive:
+       Twilio finalise un enregistrement quelques secondes après le
+       raccroché (statut « processing »). La lecture ci-dessus l'écartait et
+       personne ne repassait, donc un client qui avait activé
+       l'enregistrement n'avait JAMAIS de lecteur dans le portail (retour du
+       21/12). On repasse en arrière-plan, à intervalles croissants, et on
+       rattache l'audio à la fiche dès qu'il est prêt. */
+    if (!enregistrement && (twilioCallSid || sidRepli)) {
+      void rattacherEnregistrementPlusTard(
+        String(clientId),
+        salle,
+        () => twilioCallSid
+          ? twilioRecordingService.delAppel(String(twilioCallSid))
+          : twilioRecordingService.parSid(String(sidRepli)),
+      );
+    }
 
     const liveLead = captureLive
       ? {

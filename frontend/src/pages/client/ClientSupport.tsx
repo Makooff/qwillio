@@ -102,27 +102,27 @@ export default function ClientSupport() {
   return (
     <div>
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-        <h1 className="text-[22px] font-semibold text-[#F5F5F7] tracking-tight">{tr('sup.title')}</h1>
-        <p className="text-[12.5px] text-[#A1A1A8] mt-0.5">{tr('sup.subtitle')}</p>
+        <h1 className="max-md:sr-only text-[22px] font-semibold text-portal-ink tracking-tight">{tr('sup.title')}</h1>
+        <p className="text-[12.5px] text-portal-sec mt-0.5">{tr('sup.subtitle')}</p>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* FAQ */}
         <div className="lg:col-span-3">
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6">
-            <h2 className="text-sm font-semibold text-[#F5F5F7] mb-4 flex items-center gap-2">
-              <BookOpen size={16} className="text-[#F5F5F7]" />
+            <h2 className="text-sm font-semibold text-portal-ink mb-4 flex items-center gap-2">
+              <BookOpen size={16} className="text-portal-ink" />
               {tr('sup.faq')}
             </h2>
 
             <div className="relative mb-4">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A1A1A8]" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-portal-sec" />
               <input
                 type="text"
                 placeholder={tr('sup.searchPh')}
                 value={faqSearch}
                 onChange={e => setFaqSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-[#F5F5F7] placeholder:text-white/35 focus:outline-none focus:border-q2-smoke-d transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors"
               />
             </div>
 
@@ -132,7 +132,7 @@ export default function ClientSupport() {
                 onClick={() => setFaqCategory('all')}
                 aria-pressed={faqCategory === 'all'}
                 className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors ${
-                  faqCategory === 'all' ? 'border' : 'bg-white/[0.04] text-[#A1A1A8] hover:text-[#F5F5F7]'
+                  faqCategory === 'all' ? 'border' : 'bg-white/[0.04] text-portal-sec hover:text-portal-ink'
                 }`}
                 style={faqCategory === 'all' ? filterChipActive : undefined}
               >
@@ -145,7 +145,7 @@ export default function ClientSupport() {
                   onClick={() => setFaqCategory(c.id)}
                   aria-pressed={faqCategory === c.id}
                   className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                    faqCategory === c.id ? 'border' : 'bg-white/[0.04] text-[#A1A1A8] hover:text-[#F5F5F7]'
+                    faqCategory === c.id ? 'border' : 'bg-white/[0.04] text-portal-sec hover:text-portal-ink'
                   }`}
                   style={faqCategory === c.id ? filterChipActive : undefined}
                 >
@@ -162,18 +162,18 @@ export default function ClientSupport() {
                     type="button"
                     aria-expanded={openFaq === i}
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="w-full flex items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-[#F5F5F7] hover:bg-white/[0.04] transition-colors"
+                    className="w-full flex items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-portal-ink hover:bg-white/[0.04] transition-colors"
                   >
                     <span className="pr-4">{faq.q}</span>
                     {openFaq === i
-                      ? <ChevronUp size={15} className="text-[#A1A1A8] flex-shrink-0" />
-                      : <ChevronDown size={15} className="text-[#A1A1A8] flex-shrink-0" />}
+                      ? <ChevronUp size={15} className="text-portal-sec flex-shrink-0" />
+                      : <ChevronDown size={15} className="text-portal-sec flex-shrink-0" />}
                   </button>
                   <AnimatePresence>
                     {openFaq === i && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
                         <div className="px-4 pb-4 pt-0">
-                          <p className="text-sm text-[#A1A1A8] leading-relaxed">{faq.a}</p>
+                          <p className="text-sm text-portal-sec leading-relaxed">{faq.a}</p>
                         </div>
                       </motion.div>
                     )}
@@ -181,7 +181,7 @@ export default function ClientSupport() {
                 </div>
               ))}
               {filteredFaq.length === 0 && (
-                <p className="text-sm text-[#A1A1A8] text-center py-6">{tr('sup.noResult')}</p>
+                <p className="text-sm text-portal-sec text-center py-6">{tr('sup.noResult')}</p>
               )}
             </div>
           </div>
@@ -190,8 +190,8 @@ export default function ClientSupport() {
         {/* Contact form */}
         <div className="lg:col-span-2">
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6 sticky top-20">
-            <h2 className="text-sm font-semibold text-[#F5F5F7] mb-4 flex items-center gap-2">
-              <MessageCircle size={16} className="text-[#F5F5F7]" />
+            <h2 className="text-sm font-semibold text-portal-ink mb-4 flex items-center gap-2">
+              <MessageCircle size={16} className="text-portal-ink" />
               {tr('sup.contact')}
             </h2>
 
@@ -200,22 +200,22 @@ export default function ClientSupport() {
                 <div className="w-14 h-14 rounded-2xl bg-emerald-400/10 flex items-center justify-center mx-auto mb-4">
                   <Send size={26} className="text-emerald-400" />
                 </div>
-                <p className="text-base font-semibold text-[#F5F5F7] mb-1">{tr('sup.sent')}</p>
-                <p className="text-sm text-[#A1A1A8] mb-4">{tr('sup.reply24')}</p>
-                <button type="button" onClick={() => setSent(false)} className="text-sm text-[#F5F5F7] hover:underline">
+                <p className="text-base font-semibold text-portal-ink mb-1">{tr('sup.sent')}</p>
+                <p className="text-sm text-portal-sec mb-4">{tr('sup.reply24')}</p>
+                <button type="button" onClick={() => setSent(false)} className="text-sm text-portal-ink hover:underline">
                   {tr('sup.another')}
                 </button>
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block">{tr('sup.category')}</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block">{tr('sup.category')}</label>
                   <div className="grid grid-cols-2 gap-2">
                     {CATEGORIES.map(c => (
                       <button key={c.id} type="button" onClick={() => setCategory(c.id)}
                         aria-pressed={category === c.id}
                         className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-full border transition-colors ${
-                          category === c.id ? '' : 'border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.04]'
+                          category === c.id ? '' : 'border-white/[0.07] text-portal-sec hover:bg-white/[0.04]'
                         }`}
                         style={category === c.id ? categoryTileActive : undefined}
                       >
@@ -227,14 +227,14 @@ export default function ClientSupport() {
                 </div>
 
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block">{tr('sup.subject')}</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block">{tr('sup.subject')}</label>
                   <input type="text" value={subject} onChange={e => setSubject(e.target.value)}
                     required placeholder={tr('sup.subjectPh')}
                     className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block">{tr('sup.message')}</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block">{tr('sup.message')}</label>
                   <textarea value={message} onChange={e => setMessage(e.target.value)}
                     required rows={5} placeholder={tr('sup.messagePh')}
                     className={inputCls + ' resize-none'}

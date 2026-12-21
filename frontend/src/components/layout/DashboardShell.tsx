@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   LogOut, X, ChevronDown,
   Settings as SettingsIcon, LayoutDashboard,
-  HelpCircle, BookOpen, ShieldCheck, MoreHorizontal, ChevronLeft, ChevronRight, type LucideIcon,
+  HelpCircle, BookOpen, ShieldCheck, Menu, ChevronLeft, ChevronRight, type LucideIcon,
 } from '../icons';
 import { useAuthStore } from '../../stores/authStore';
 import { useBreakpoint } from '../../hooks/useBreakpoint';
@@ -382,42 +382,39 @@ export default function DashboardShell(props: DashboardShellProps) {
       {/* Tiroir mobile: épinglé ici, donc visible à toutes les hauteurs. */}
       {!inlineSettings && settingsSub && settingsSub.length > 0 && <SettingsGroup />}
 
-      {/* Help + Docs */}
+      {/* Aide, documentation et confidentialité: une RANGÉE d'icônes, pas
+          trois lignes de menu (21/12/2026). En trois lignes elles prenaient
+          la hauteur dont le menu a besoin, et Paramètres déplié passait sous
+          la ligne de flottaison sans le moindre indice. Le lien vers la
+          politique de confidentialité doit rester atteignable depuis
+          l'interface (exigence de Google pour l'accès OAuth): il reste là,
+          sur tous les écrans. */}
       {showHelp && !collapsed && (
-        <div className="flex-shrink-0 space-y-0.5 mb-1">
-          <a
-            href="mailto:support@qwillio.com"
-            className="flex items-center gap-3 px-3 py-2 rounded-[10px] transition-colors hover:bg-white/[0.03]"
-            style={{ color: t.textSec }}
-          >
-            <HelpCircle className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">{L.help}</span>
-          </a>
-          <a
-            href="https://qwillio.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 px-3 py-2 rounded-[10px] transition-colors hover:bg-white/[0.03]"
-            style={{ color: t.textSec }}
-          >
-            <BookOpen className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">{L.docs}</span>
-          </a>
-          {/* Google exige que la politique de confidentialite soit atteignable
-              DEPUIS l'interface qui demande l'acces aux donnees, pas seulement
-              depuis le site public. Le pied de page public la portait deja
-              (FooterV2), le portail connecte non: c'est le motif de rejet le
-              plus courant des dossiers de verification OAuth. Ce lien vit avec
-              « Aide » et « Documentation » plutot que dans un pied de page: la
-              barre laterale est visible sur tous les ecrans, un pied de page
-              ne l'est pas. */}
+        <div className="flex-shrink-0 flex items-center gap-1 px-1 pt-2">
+          {[
+            { href: 'mailto:support@qwillio.com', icon: HelpCircle, label: L.help, external: false },
+            { href: 'https://qwillio.com', icon: BookOpen, label: L.docs, external: true },
+          ].map(({ href, icon: Icon, label, external }) => (
+            <a
+              key={label}
+              href={href}
+              aria-label={label}
+              title={label}
+              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="grid h-9 w-9 place-items-center rounded-[10px] transition-colors hover:bg-white/[0.05]"
+              style={{ color: t.textSec }}
+            >
+              <Icon className="h-[18px] w-[18px]" />
+            </a>
+          ))}
           <Link
             to="/privacy"
-            className="flex items-center gap-3 px-3 py-2 rounded-[10px] transition-colors hover:bg-white/[0.03]"
+            aria-label={L.privacy}
+            title={L.privacy}
+            className="grid h-9 w-9 place-items-center rounded-[10px] transition-colors hover:bg-white/[0.05]"
             style={{ color: t.textSec }}
           >
-            <ShieldCheck className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">{L.privacy}</span>
+            <ShieldCheck className="h-[18px] w-[18px]" />
           </Link>
         </div>
       )}
@@ -854,7 +851,11 @@ function MobileBottomNav({
                  libellé vit dans `aria-label`, le lien garde un nom accessible.
                  La ligne est un centre unique: l'icône y est centrée en X ET
                  en Y, quel que soit l'état actif. */}
-              <item.icon className="relative z-10 w-[22px] h-[22px]" />
+              {/* Vue d'ensemble: la marque Qwillio en noir et blanc, à la
+                  place d'une grille générique (demande du propriétaire). */}
+              {item.path === '/dashboard'
+                ? <QwillioLogo mono size={30} className="relative z-10" />
+                : <item.icon className="relative z-10 w-[22px] h-[22px]" />}
             </Link>
           );
         })}
@@ -872,7 +873,15 @@ function MobileBottomNav({
           >
             <span
               className="relative z-10 w-10 h-10 grid place-items-center rounded-full"
-              style={{ background: '#fff', color: '#0a0a0a' }}
+              /* Moins blanche que la pastille pleine d'avant: une goutte claire
+                 et translucide, du même verre que la barre, qui reste le geste
+                 le plus visible sans éblouir sur fond noir. */
+              style={{
+                background: 'rgba(255,255,255,0.22)',
+                color: '#fff',
+                border: '1px solid rgba(255,255,255,0.30)',
+                boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.25)',
+              }}
             >
               <action.icon className="w-[20px] h-[20px]" />
             </span>
@@ -888,7 +897,7 @@ function MobileBottomNav({
             className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
             style={{ color: bubbleIdx === moreIdx ? '#fff' : 'rgba(255,255,255,0.40)' }}
           >
-            <MoreHorizontal className="relative z-10 w-[22px] h-[22px]" />
+            <Menu className="relative z-10 w-[22px] h-[22px]" />
           </button>
         )}
       </div>

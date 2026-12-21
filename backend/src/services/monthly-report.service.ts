@@ -1,3 +1,4 @@
+import { planAllows } from '../config/plan-features';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { emailService } from './email.service';
@@ -163,7 +164,9 @@ const DAY = 86_400_000;
 
 export class MonthlyReportService {
   async sendAll(now = new Date()): Promise<{ clients: number; emails: number }> {
-    const clients = await prisma.client.findMany({ where: { subscriptionStatus: { in: ['active', 'trialing'] } }, select: { id: true } });
+    const all = await prisma.client.findMany({ where: { subscriptionStatus: { in: ['active', 'trialing'] } }, select: { id: true, planType: true } });
+    /* Le bilan du mois suit les analytiques avancées: à partir de Pro. */
+    const clients = all.filter((c) => planAllows(c.planType, 'advancedAnalytics'));
     let emails = 0;
     for (const c of clients) {
       try {

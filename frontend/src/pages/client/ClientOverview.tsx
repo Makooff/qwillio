@@ -36,9 +36,9 @@ function outcomeLabel(t: PortalI18n['t'], outcome: string): string {
 /* Une seule issue porte l'accent: celle qui rapporte, le rendez-vous. Les
    autres restent dans le gris du texte, l'échec en rouge sourd. */
 function outcomePill(outcome: string): string {
-  if (outcome === 'booking_made' || outcome === 'lead_captured') return 'bg-white/[0.06] text-[#F5F5F7]';
+  if (outcome === 'booking_made' || outcome === 'lead_captured') return 'bg-white/[0.06] text-portal-ink';
   if (outcome === 'complaint' || outcome === 'missed') return 'bg-red-400/10 text-red-300/80';
-  return 'bg-white/[0.05] text-white/50';
+  return 'bg-white/[0.05] text-portal-ter';
 }
 
 function formatDuration(seconds: number): string {
@@ -261,7 +261,7 @@ export default function ClientOverview() {
       <div className="space-y-6" aria-busy="true">
         {paymentPending && (
           <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-3">
-            <p className="text-sm text-white/70">{t('ov.activating')}</p>
+            <p className="text-sm text-portal-sec">{t('ov.activating')}</p>
           </div>
         )}
         <div className="space-y-2"><Bone className="h-7 w-44" /><Bone className="h-4 w-40" /></div>
@@ -285,7 +285,7 @@ export default function ClientOverview() {
         <div className="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center mb-4">
           <AlertCircle className="w-5 h-5 text-red-400" />
         </div>
-        <p className="text-sm text-white/60 mb-4">{error}</p>
+        <p className="text-sm text-portal-ter mb-4">{error}</p>
         <button
           onClick={load}
           className="px-5 py-2 rounded-xl text-sm font-medium bg-white/[0.06] text-white hover:bg-white/[0.1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/25"
@@ -305,10 +305,10 @@ export default function ClientOverview() {
             {/* Le titre nomme la page, comme sur toutes les autres. Il disait
                 « Bonjour, Cabinet », c'est-à-dire le premier mot du nom de
                 compte, et changeait selon l'heure. */}
-            <h1 className="text-[22px] font-medium tracking-tight text-white/90">
+            <h1 className="max-md:sr-only text-[22px] font-medium tracking-tight text-portal-ink">
               {t('ov.title')}
             </h1>
-            <p className="text-[12.5px] mt-1 text-white/50">
+            <p className="text-[12.5px] md:mt-1 text-portal-ter">
               {new Date().toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' })}
               <span className="mx-1.5 text-white/20">·</span>
               <span className={isActive ? 'text-emerald-400' : isPaused ? 'text-amber-400' : 'text-red-400'}>
@@ -322,7 +322,7 @@ export default function ClientOverview() {
               première page du portail, c'est-à-dire au premier écran d'une
               démonstration. La période est fixe (l'aperçu serveur renvoie trente
               jours), alors elle est écrite, pas offerte au clic. */}
-          <p className="hidden md:block text-[12.5px] tabular-nums text-white/55">
+          <p className="hidden md:block text-[12.5px] tabular-nums text-portal-ter">
             {new Date(Date.now() - 29 * 864e5).toLocaleDateString(locale, { day: 'numeric', month: 'short' })}
             {' – '}
             {new Date().toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -358,17 +358,17 @@ export default function ClientOverview() {
               tout en bas au téléphone. */}
           <section aria-label={t('ov.recentCalls')} className="pb-6 pt-1">
             <div className="flex items-center justify-between mb-2">
-              <h2 className="text-[12px] font-medium text-white/55">{t('ov.recentActivity')}</h2>
+              <h2 className="text-[12px] font-medium text-portal-ter">{t('ov.recentActivity')}</h2>
               <Link
                 to="/dashboard/calls"
-                className="text-[12px] font-medium text-white/55 hover:text-white/70 transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded py-3 -my-3"
+                className="text-[12px] font-medium text-portal-ter hover:text-portal-sec transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded py-3 -my-3"
               >
                 {t('common.seeAll')} <ChevronRight size={12} />
               </Link>
             </div>
             <div className="-mx-2">
               {(calls as unknown[]).length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-white/55">
+                <div className="flex flex-col items-center justify-center py-12 text-portal-ter">
                   <Phone size={28} className="opacity-40 mb-3" />
                   <p className="text-[13px]">{t('ov.noCalls')}</p>
                 </div>
@@ -381,13 +381,13 @@ export default function ClientOverview() {
                         className="flex items-center gap-3 px-2 py-3 rounded-lg hover:bg-white/[0.02] transition-colors border-b border-white/[0.04] last:border-b-0 group focus:outline-none focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-white/30"
                       >
                         <div className="w-8 h-8 rounded-full bg-white/[0.05] flex items-center justify-center flex-shrink-0">
-                          <Phone size={13} className="text-white/55" />
+                          <Phone size={13} className="text-portal-ter" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[13px] font-medium text-white/90 truncate">
+                          <p className="text-[13px] font-medium text-portal-ink truncate">
                             {(call.callerName as string) || (call.callerNumber as string) || t('common.hiddenNumber')}
                           </p>
-                          <p className="text-[12px] text-white/55">
+                          <p className="text-[12px] text-portal-ter">
                             {/* Les champs sont ceux de la ligne `ClientCall`: `phoneNumber`
                                 et `duration` n'existent pas, la date tombait donc sur « — »
                                 et la durée ne s'affichait jamais. */}
@@ -404,7 +404,7 @@ export default function ClientOverview() {
                             {outcomeLabel(t, call.outcome as string)}
                           </span>
                         )}
-                        <ChevronRight size={13} className="text-white/55 group-hover:text-white/50 transition-colors flex-shrink-0" />
+                        <ChevronRight size={13} className="text-portal-ter group-hover:text-portal-ter transition-colors flex-shrink-0" />
                       </Link>
                     </li>
                   ))}
@@ -474,7 +474,7 @@ export default function ClientOverview() {
                   s'informe, sans quitter la colonne de droite. Tuiles empilées et
                   non sur trois colonnes: le rail fait 320 px. */}
               <section aria-label={t('ov.quickActions')} className="py-5">
-            <h2 className="text-[12px] font-medium text-white/55 mb-3">{t('ov.quickActions')}</h2>
+            <h2 className="text-[12px] font-medium text-portal-ter mb-3">{t('ov.quickActions')}</h2>
             <div className="grid grid-cols-1 divide-y divide-white/[0.06]">
               {[
                 { icon: PhoneForwarded, label: t('ov.qa.forwarding'), desc: t('ov.qa.forwardingDesc'), to: '/dashboard/setup/call-forwarding' },
@@ -491,13 +491,13 @@ export default function ClientOverview() {
                   className="group flex items-center gap-3 py-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/25 rounded-lg"
                 >
                   <div className="w-8 h-8 shrink-0 rounded-lg bg-white/[0.06] flex items-center justify-center">
-                    <Icon size={14} className="text-white/70" />
+                    <Icon size={14} className="text-portal-sec" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium text-white/90">{label}</p>
-                    <p className="text-[12px] mt-0.5 text-white/55 truncate">{desc}</p>
+                    <p className="text-[13px] font-medium text-portal-ink">{label}</p>
+                    <p className="text-[12px] mt-0.5 text-portal-ter truncate">{desc}</p>
                   </div>
-                  <ChevronRight size={13} className="shrink-0 text-white/55 group-hover:text-white/60 transition-colors" />
+                  <ChevronRight size={13} className="shrink-0 text-portal-ter group-hover:text-portal-ter transition-colors" />
                 </Link>
               ))}
             </div>
@@ -540,13 +540,13 @@ export default function ClientOverview() {
       <Reveal i={4}>
         <section className="pt-5 border-t border-white/[0.06]">
           <div className="flex items-center gap-3">
-            <Headphones size={15} className="text-white/55 flex-shrink-0" />
-            <p className="text-[12.5px] text-white/70 flex-1">
+            <Headphones size={15} className="text-portal-ter flex-shrink-0" />
+            <p className="text-[12.5px] text-portal-sec flex-1">
               {t('ov.helpLine')}
             </p>
             <Link
               to="/dashboard/support"
-              className="text-[12px] font-medium text-white/70 hover:text-white whitespace-nowrap transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded py-3 -my-3"
+              className="text-[12px] font-medium text-portal-sec hover:text-white whitespace-nowrap transition-colors flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded py-3 -my-3"
             >
               {t('ov.contactSupport')} <ChevronRight size={12} />
             </Link>
@@ -554,7 +554,7 @@ export default function ClientOverview() {
         </section>
       </Reveal>
 
-      <p className="text-center text-[12px] text-white/55 pb-2">
+      <p className="text-center text-[12px] text-portal-ter pb-2">
         {t('ov.footer', { plan: planLabel, time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) })}
       </p>
     </div>

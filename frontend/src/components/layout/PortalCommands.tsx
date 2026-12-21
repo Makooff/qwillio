@@ -184,7 +184,7 @@ export function CommandPalette({
             style={{ transformOrigin: 'top center' }}
           >
             <div className="flex items-center gap-3 px-4 h-14 border-b border-white/[0.07]">
-              <Search size={18} className="text-white/40 flex-shrink-0" aria-hidden="true" />
+              <Search size={18} className="text-portal-ter flex-shrink-0" aria-hidden="true" />
               <input
                 ref={input}
                 value={q}
@@ -195,23 +195,23 @@ export function CommandPalette({
                 aria-expanded="true"
                 aria-controls="portal-palette-list"
                 aria-activedescendant={items[cursor] ? `pp-${cursor}` : undefined}
-                className="flex-1 bg-transparent text-[15px] text-white placeholder:text-white/35 outline-none focus-visible:outline-none"
+                className="flex-1 bg-transparent text-[15px] text-white placeholder:text-portal-ter outline-none focus-visible:outline-none"
               />
-              <kbd className="text-[11px] text-white/40 border border-white/10 rounded px-1.5 py-0.5">Esc</kbd>
+              <kbd className="text-[11px] text-portal-ter border border-white/10 rounded px-1.5 py-0.5">Esc</kbd>
             </div>
             <ul id="portal-palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
-              {pages.length > 0 && <li role="presentation" className="px-3 pt-1 pb-1 text-[11px] font-medium text-white/40">{t('palette.pages')}</li>}
+              {pages.length > 0 && <li role="presentation" className="px-3 pt-1 pb-1 text-[11px] font-medium text-portal-ter">{t('palette.pages')}</li>}
               {items.map((item, i) => (
                 <PaletteRow key={item.id} index={i} active={i === cursor} item={item}
                   onHover={() => setCursor(i)} onPick={() => onGo(item.path)}
                   header={item.kind === 'caller' && i === pages.length ? t('palette.callers') : undefined} />
               ))}
-              {searching && <li role="presentation" className="px-3 py-2 text-[13px] text-white/40">{t('palette.searching')}</li>}
+              {searching && <li role="presentation" className="px-3 py-2 text-[13px] text-portal-ter">{t('palette.searching')}</li>}
               {!searching && items.length === 0 && (
                 <li role="presentation" className="px-3 py-6 text-center text-[13px] text-white/45">{t('palette.noResult', { q: q.trim() })}</li>
               )}
             </ul>
-            <div className="flex items-center gap-2 px-4 h-10 border-t border-white/[0.07] text-[11.5px] text-white/40">
+            <div className="flex items-center gap-2 px-4 h-10 border-t border-white/[0.07] text-[11.5px] text-portal-ter">
               <CornerDownLeft size={12} aria-hidden="true" /> {t('palette.hint')}
             </div>
           </motion.div>
@@ -230,18 +230,18 @@ function PaletteRow({
   const Icon = item.icon;
   return (
     <>
-      {header && <li role="presentation" className="px-3 pt-3 pb-1 text-[11px] font-medium text-white/40">{header}</li>}
+      {header && <li role="presentation" className="px-3 pt-3 pb-1 text-[11px] font-medium text-portal-ter">{header}</li>}
       <li
         id={`pp-${index}`}
         role="option"
         aria-selected={active}
         onMouseMove={onHover}
         onClick={onPick}
-        className={`flex items-center gap-3 h-10 px-3 rounded-lg cursor-pointer text-[14px] ${active ? 'bg-white/[0.07] text-white' : 'text-white/70'}`}
+        className={`flex items-center gap-3 h-10 px-3 rounded-lg cursor-pointer text-[14px] ${active ? 'bg-white/[0.07] text-white' : 'text-portal-sec'}`}
       >
-        <Icon size={16} className={active ? 'text-[#F5F5F7]' : 'text-white/40'} />
+        <Icon size={16} className={active ? 'text-portal-ink' : 'text-portal-ter'} />
         <span className="flex-1 truncate">{item.label}</span>
-        {item.sub && <span className="text-[12px] text-white/40 tabular-nums">{item.sub}</span>}
+        {item.sub && <span className="text-[12px] text-portal-ter tabular-nums">{item.sub}</span>}
       </li>
     </>
   );
@@ -266,12 +266,12 @@ export function ShortcutHelp({ open, onClose, entries }: { open: boolean; onClos
         <dl className="space-y-2">
           {rows.map(r => (
             <div key={r.label} className="flex items-center justify-between gap-4 text-[13.5px]">
-              <dt className="text-white/70">{r.label}</dt>
+              <dt className="text-portal-sec">{r.label}</dt>
               <dd className="flex items-center gap-1">
                 {r.keys.map((k, i) => (
                   <span key={i} className="flex items-center gap-1">
-                    {i > 0 && r.keys[0] === 'g' && <span className="text-[11px] text-white/35">{t('shortcuts.then')}</span>}
-                    <kbd className="min-w-[22px] text-center text-[11.5px] text-white/80 border border-white/15 rounded px-1.5 py-0.5">{k}</kbd>
+                    {i > 0 && r.keys[0] === 'g' && <span className="text-[11px] text-portal-ter">{t('shortcuts.then')}</span>}
+                    <kbd className="min-w-[22px] text-center text-[11.5px] text-portal-sec border border-white/15 rounded px-1.5 py-0.5">{k}</kbd>
                   </span>
                 ))}
               </dd>

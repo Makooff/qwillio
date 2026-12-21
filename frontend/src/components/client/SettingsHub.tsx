@@ -30,7 +30,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export function HubGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section className="mt-6 first:mt-0">
-      <p className="px-1 mb-2 text-[12px] font-medium text-[#8E8E99]">
+      <p className="px-1 mb-2 text-[12px] font-medium text-portal-sec">
         {label}
       </p>
       {/* Une seule carte, des filets entre les rangées: c'est ce qui distingue
@@ -65,14 +65,14 @@ export function HubRow({ title, hint, icon: Icon, right, onOpen }: HubRowProps) 
         className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
         style={{ background: 'rgba(255,255,255,0.05)' }}
       >
-        <Icon size={15} className="text-[#F5F5F7]" aria-hidden="true" />
+        <Icon size={15} className="text-portal-ink" aria-hidden="true" />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[14px] font-medium text-[#F5F5F7] truncate">{title}</span>
-        {hint && <span className="block text-[12px] text-[#8E8E99] truncate">{hint}</span>}
+        <span className="block text-[14px] font-medium text-portal-ink truncate">{title}</span>
+        {hint && <span className="block text-[12px] text-portal-sec truncate">{hint}</span>}
       </span>
       {right}
-      <ChevronRight size={15} className="text-[#8E8E99] flex-shrink-0" aria-hidden="true" />
+      <ChevronRight size={15} className="text-portal-sec flex-shrink-0" aria-hidden="true" />
     </button>
   );
 }
@@ -163,7 +163,7 @@ export function HubPanel({
                   type="button"
                   onClick={onClose}
                   aria-label="Fermer"
-                  className="absolute right-2 top-2 z-10 w-11 h-11 rounded-full grid place-items-center border border-q2-graphite-d bg-q2-obsidian text-q2-fog transition-colors duration-150 active:scale-[0.97] sm:hover:text-white sm:hover:border-q2-smoke-d focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                  className="absolute right-2 top-2 z-10 w-11 h-11 rounded-full grid place-items-center border border-q2-graphite-d bg-q2-obsidian text-portal-ter transition-colors duration-150 active:scale-[0.97] sm:hover:text-white sm:hover:border-q2-smoke-d focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 >
                   <X size={15} aria-hidden="true" />
                 </button>
@@ -179,13 +179,13 @@ export function HubPanel({
                     type="button"
                     onClick={onClose}
                     aria-label="Retour"
-                    className="w-10 h-10 -ml-1 rounded-xl grid place-items-center text-[#A1A1A8] transition-colors active:bg-white/[0.06] sm:hover:text-[#F5F5F7]"
+                    className="w-10 h-10 -ml-1 rounded-xl grid place-items-center text-portal-sec transition-colors active:bg-white/[0.06] sm:hover:text-portal-ink"
                   >
                     <ChevronLeft size={20} aria-hidden="true" />
                   </button>
                   <div className="min-w-0">
-                    <h2 className="text-[16px] font-semibold tracking-tight text-[#F5F5F7] truncate">{title}</h2>
-                    {hint && <p className="text-[12px] text-[#8E8E99] truncate">{hint}</p>}
+                    <h2 className="text-[16px] font-semibold tracking-tight text-portal-ink truncate">{title}</h2>
+                    {hint && <p className="text-[12px] text-portal-sec truncate">{hint}</p>}
                   </div>
                 </header>
 

@@ -1,3 +1,4 @@
+import { planAllows } from '../../config/plan-features';
 import { prisma } from '../../config/database';
 import { logger } from '../../config/logger';
 import { smsTemplates } from '../sms-templates';
@@ -53,7 +54,7 @@ export async function processCallFollowUps(now: Date = new Date()): Promise<numb
       client: {
         select: {
           id: true, businessName: true, country: true, city: true, agentLanguage: true, onboardingData: true,
-          contactPhone: true, vapiPhoneNumber: true,
+          contactPhone: true, vapiPhoneNumber: true, planType: true,
         },
       },
     },
@@ -65,6 +66,8 @@ export async function processCallFollowUps(now: Date = new Date()): Promise<numb
   for (const call of calls) {
     try {
       if (!settings.get(call.clientId)?.followUpEnabled) continue;
+      /* Automatisation de remplissage: vendue à partir de Pro. */
+      if (!planAllows((call.client as { planType?: string | null }).planType, 'growthAutomations')) continue;
       if (await followUpOne(call, now)) sent++;
     } catch (error) {
       logger.warn(`[FollowUp] appel ${call.id}: ${(error as Error).message}`);

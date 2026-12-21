@@ -88,7 +88,7 @@ type SortDir = 'asc' | 'desc';
    portail, pas un hex codé en dur. */
 const dateCls = [
   'px-3 py-1.5 text-xs rounded-lg outline-none transition-colors',
-  'bg-white/[0.04] border border-white/[0.08] text-white/90',
+  'bg-white/[0.04] border border-white/[0.08] text-portal-ink',
   'focus:border-white/[0.14]',
 ].join(' ');
 
@@ -148,6 +148,20 @@ export default function ClientCalls() {
      sentiment, résultat et résumé — sans la fermer ni actualiser à la main. */
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedCall = selectedId ? calls.find(c => rowKey(c) === selectedId) ?? null : null;
+  /* `?id=` vient de l'aperçu (« Activité récente »): l'appel cliqué s'ouvre
+     directement au lieu de laisser la liste seule. Le paramètre porte l'id de
+     la ligne, la fiche se repère par `rowKey`: on accepte les deux. Une fois
+     ouvert, il est retiré de l'adresse pour qu'un retour ne le rouvre pas. */
+  const idParam = (searchParams.get('id') ?? '').trim();
+  useEffect(() => {
+    if (!idParam || calls.length === 0) return;
+    const hit = calls.find(c => c.id === idParam || rowKey(c) === idParam);
+    if (!hit) return;
+    setSelectedId(rowKey(hit));
+    const next = new URLSearchParams(searchParams);
+    next.delete('id');
+    setSearchParams(next, { replace: true });
+  }, [idParam, calls]); // eslint-disable-line react-hooks/exhaustive-deps
   /* Poste: la fiche s'ouvre À CÔTÉ de la liste (vue scindée), et une autre
      ligne cliquée la remplace. Téléphone et tablette: fiche par-dessus. */
   const { isDesktop } = useBreakpoint();
@@ -308,10 +322,10 @@ export default function ClientCalls() {
   };
 
   const SortIcon = ({ k }: { k: SortKey }) => {
-    if (sortKey !== k) return <ArrowUpDown size={12} className="text-[#A1A1A8]" aria-hidden="true" />;
+    if (sortKey !== k) return <ArrowUpDown size={12} className="text-portal-sec" aria-hidden="true" />;
     return sortDir === 'asc'
-      ? <ArrowUp size={12} className="text-[#F5F5F7]" aria-hidden="true" />
-      : <ArrowDown size={12} className="text-[#F5F5F7]" aria-hidden="true" />;
+      ? <ArrowUp size={12} className="text-portal-ink" aria-hidden="true" />
+      : <ArrowDown size={12} className="text-portal-ink" aria-hidden="true" />;
   };
 
   const totalCalls = overview?.calls?.total ?? 0;
@@ -332,7 +346,7 @@ export default function ClientCalls() {
     <div className="space-y-4">
       <div className="flex flex-wrap gap-4">
                 <fieldset>
-                  <legend className="text-xs text-[#A1A1A8] mb-1.5">{t('calls.sentiment')}</legend>
+                  <legend className="text-xs text-portal-sec mb-1.5">{t('calls.sentiment')}</legend>
                   <div className="flex gap-1">
                     {(['', 'positive', 'neutral', 'negative'] as const).map((f) => (
                       <button
@@ -343,7 +357,7 @@ export default function ClientCalls() {
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                           sentimentFilter === f
                             ? 'bg-[#F5F5F7] text-[#0B0B0D]'
-                            : 'bg-white/[0.04] text-[#A1A1A8] hover:bg-white/[0.08]'
+                            : 'bg-white/[0.04] text-portal-sec hover:bg-white/[0.08]'
                         }`}
                       >
                         {t(f ? (`calls.f.${f}` as PortalKey) : 'calls.f.all')}
@@ -352,7 +366,7 @@ export default function ClientCalls() {
                   </div>
                 </fieldset>
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block" htmlFor="date-from">{t('calls.from')}</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block" htmlFor="date-from">{t('calls.from')}</label>
                   <input
                     id="date-from"
                     type="date"
@@ -362,7 +376,7 @@ export default function ClientCalls() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block" htmlFor="date-to">{t('calls.to')}</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block" htmlFor="date-to">{t('calls.to')}</label>
                   <input
                     id="date-to"
                     type="date"
@@ -376,7 +390,7 @@ export default function ClientCalls() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs text-[#F5F5F7] hover:underline flex items-center gap-1"
+                  className="text-xs text-portal-ink hover:underline flex items-center gap-1"
                 >
                   <X size={12} aria-hidden="true" /> {t('calls.clearFilters')}
                 </button>
@@ -412,7 +426,7 @@ export default function ClientCalls() {
             disabled={calls.length === 0 || exporting}
             aria-label={t('calls.exportAria')}
             title={exportError ?? undefined}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#F5F5F7] bg-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-portal-ink bg-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? t('calls.preparing') : exportError ? t('calls.retryExport') : t('calls.exportCsv')}
@@ -480,34 +494,34 @@ export default function ClientCalls() {
         <>
           {/* Table header — desktop */}
           <div
-            className="hidden md:grid grid-cols-[1fr_120px_100px_140px_32px] gap-3 px-5 py-2.5 text-xs text-[#A1A1A8] font-medium border-b border-white/[0.07] mb-1"
+            className="hidden md:grid grid-cols-[1fr_120px_100px_140px_32px] gap-3 px-5 py-2.5 text-xs text-portal-sec font-medium border-b border-white/[0.07] mb-1"
             role="row"
           >
             <button
               type="button"
               onClick={() => toggleSort('callerName')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7] text-left"
+              className="flex items-center gap-1 hover:text-portal-ink text-left"
             >
               {t('calls.col.caller')} <SortIcon k="callerName" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('durationSeconds')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7]"
+              className="flex items-center gap-1 hover:text-portal-ink"
             >
               {t('calls.col.duration')} <SortIcon k="durationSeconds" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('sentiment')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7]"
+              className="flex items-center gap-1 hover:text-portal-ink"
             >
               {t('calls.sentiment')} <SortIcon k="sentiment" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('createdAt')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7]"
+              className="flex items-center gap-1 hover:text-portal-ink"
             >
               {t('calls.col.date')} <SortIcon k="createdAt" />
             </button>
@@ -539,27 +553,27 @@ export default function ClientCalls() {
                       aria-hidden="true"
                     >
                       {call.isLead
-                        ? <Users size={14} className="text-white/55" />
-                        : <Phone size={14} className="text-white/55" />
+                        ? <Users size={14} className="text-portal-ter" />
+                        : <Phone size={14} className="text-portal-ter" />
                       }
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#F5F5F7] truncate">
+                      <p className="text-sm font-medium text-portal-ink truncate">
                         {call.callerName || call.callerNumber || t('common.unknown')}
                       </p>
                       {call.callerName && call.callerNumber && (
-                        <p className="text-[12px] text-[#A1A1A8]">{call.callerNumber}</p>
+                        <p className="text-[12px] text-portal-sec">{call.callerNumber}</p>
                       )}
                     </div>
                     {call.isLead && (
-                      <span className="text-[12px] font-medium text-[#F5F5F7] bg-white/[0.06] px-2 py-0.5 rounded-full flex-shrink-0">
+                      <span className="text-[12px] font-medium text-portal-ink bg-white/[0.06] px-2 py-0.5 rounded-full flex-shrink-0">
                         Lead
                       </span>
                     )}
                   </div>
-                  <span className="text-sm text-[#A1A1A8]">
+                  <span className="text-sm text-portal-sec">
                     {call.status === 'in-progress'
-                      ? <span className="text-[#E8E8EC]">{t('calls.live')}</span>
+                      ? <span className="text-portal-ink">{t('calls.live')}</span>
                       : formatDuration(call.durationSeconds)}
                   </span>
                   <span className="flex items-center">
@@ -567,8 +581,8 @@ export default function ClientCalls() {
                       sentiment={call.status === 'in-progress' ? 'in-progress' : call.sentiment}
                     />
                   </span>
-                  <span className="text-xs text-[#A1A1A8]">{formatDateTime(call.createdAt, locale)}</span>
-                  <ChevronRight size={14} className="text-white/55 group-hover:text-[#F5F5F7] transition-colors" aria-hidden="true" />
+                  <span className="text-xs text-portal-sec">{formatDateTime(call.createdAt, locale)}</span>
+                  <ChevronRight size={14} className="text-portal-ter group-hover:text-portal-ink transition-colors" aria-hidden="true" />
                 </div>
 
                 {/* Mobile */}
@@ -581,17 +595,17 @@ export default function ClientCalls() {
                       aria-hidden="true"
                     >
                       {call.isLead
-                        ? <Users size={16} className="text-white/55" />
-                        : <Phone size={16} className="text-white/55" />
+                        ? <Users size={16} className="text-portal-ter" />
+                        : <Phone size={16} className="text-portal-ter" />
                       }
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-[#F5F5F7] truncate">
+                      <p className="text-sm font-medium text-portal-ink truncate">
                         {call.callerName || call.callerNumber || t('common.unknown')}
                       </p>
-                      <p className="text-[12px] text-[#A1A1A8]">
+                      <p className="text-[12px] text-portal-sec">
                         {call.status === 'in-progress'
-                          ? <span className="text-[#E8E8EC]">{t('calls.live')}</span>
+                          ? <span className="text-portal-ink">{t('calls.live')}</span>
                           : formatDuration(call.durationSeconds)}
                         {' · '}{formatDateTime(call.createdAt, locale)}
                       </p>
@@ -600,7 +614,7 @@ export default function ClientCalls() {
                       <SentimentBadge
                         sentiment={call.status === 'in-progress' ? 'in-progress' : call.sentiment}
                       />
-                      <ChevronRight size={14} className="text-white/55" aria-hidden="true" />
+                      <ChevronRight size={14} className="text-portal-ter" aria-hidden="true" />
                     </div>
                   </div>
                 </div>
@@ -636,15 +650,15 @@ export default function ClientCalls() {
                     aria-hidden="true"
                   >
                     {selectedCall.isLead
-                      ? <Users size={22} className="text-white/55" />
-                      : <Phone size={22} className="text-white/55" />
+                      ? <Users size={22} className="text-portal-ter" />
+                      : <Phone size={22} className="text-portal-ter" />
                     }
                   </div>
                   <div>
-                    <p className="text-base font-semibold text-[#F5F5F7]">
+                    <p className="text-base font-semibold text-portal-ink">
                       {selectedCall.callerName || t('calls.unknownCaller')}
                     </p>
-                    <p className="text-[12.5px] text-[#A1A1A8] mt-0.5">
+                    <p className="text-[12.5px] text-portal-sec mt-0.5">
                       {selectedCall.callerNumber || t('calls.noNumber')}
                     </p>
                   </div>
@@ -659,15 +673,15 @@ export default function ClientCalls() {
                     { label: t('calls.result'), value: outcomeLabel(t, selectedCall.outcome) },
                   ].map((m) => (
                     <div key={m.label} className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3">
-                      <p className="text-[12px] text-[#A1A1A8] mb-1">{m.label}</p>
+                      <p className="text-[12px] text-portal-sec mb-1">{m.label}</p>
                       {/* Plus de `capitalize`: les libellés sont désormais des
                         phrases françaises, et la règle les rendait
                         « Rendez-Vous Pris ». */}
-                    <p className="text-sm font-medium text-[#F5F5F7]">{m.value}</p>
+                    <p className="text-sm font-medium text-portal-ink">{m.value}</p>
                     </div>
                   ))}
                   <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3">
-                    <p className="text-[12px] text-[#A1A1A8] mb-1">{t('calls.sentiment')}</p>
+                    <p className="text-[12px] text-portal-sec mb-1">{t('calls.sentiment')}</p>
                     <SentimentBadge sentiment={selectedCall.sentiment} />
                   </div>
                 </div>
@@ -675,7 +689,7 @@ export default function ClientCalls() {
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2">
                   {selectedCall.isLead && (
-                    <span className="text-xs font-medium text-[#F5F5F7] bg-white/[0.06] px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-medium text-portal-ink bg-white/[0.06] px-2.5 py-1 rounded-full">
                       {t('calls.qualifiedLead')}
                     </span>
                   )}
@@ -685,7 +699,7 @@ export default function ClientCalls() {
                     </span>
                   )}
                   {selectedCall.emailCollected && (
-                    <span className="text-xs text-[#A1A1A8] bg-white/[0.04] px-2.5 py-1 rounded-full">
+                    <span className="text-xs text-portal-sec bg-white/[0.04] px-2.5 py-1 rounded-full">
                       {selectedCall.emailCollected}
                     </span>
                   )}
@@ -694,7 +708,7 @@ export default function ClientCalls() {
                 {/* Lead score */}
                 {selectedCall.leadScore != null && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">{t('calls.leadScore')}</p>
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.leadScore')}</p>
                     <div className="flex items-center gap-3">
                       <div
                         role="progressbar"
@@ -709,7 +723,7 @@ export default function ClientCalls() {
                           style={{ width: `${selectedCall.leadScore * 10}%` }}
                         />
                       </div>
-                      <span className="text-sm font-medium text-white/90">{selectedCall.leadScore}/10</span>
+                      <span className="text-sm font-medium text-portal-ink">{selectedCall.leadScore}/10</span>
                     </div>
                   </div>
                 )}
@@ -717,8 +731,8 @@ export default function ClientCalls() {
                 {/* Summary */}
                 {selectedCall.summary && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">{t('calls.summary')}</p>
-                    <p className="text-sm text-[#F5F5F7] leading-relaxed bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.summary')}</p>
+                    <p className="text-sm text-portal-ink leading-relaxed bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">
                       {selectedCall.summary}
                     </p>
                   </div>
@@ -727,8 +741,8 @@ export default function ClientCalls() {
                 {/* Booking details */}
                 {selectedCall.bookingDetails && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">{t('calls.bookingDetails')}</p>
-                    <p className="text-sm text-[#F5F5F7] bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.bookingDetails')}</p>
+                    <p className="text-sm text-portal-ink bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">
                       {typeof selectedCall.bookingDetails === 'string'
                         ? selectedCall.bookingDetails
                         : JSON.stringify(selectedCall.bookingDetails, null, 2)}
@@ -739,7 +753,7 @@ export default function ClientCalls() {
                 {/* Recording */}
                 {selectedCall.recordingUrl && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">{t('calls.recording')}</p>
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.recording')}</p>
                     <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-4">
                       {/* Un seul bouton, la pilule blanche du site, qui
                           s'allonge au clic pour révéler la timeline et le
@@ -763,7 +777,7 @@ export default function ClientCalls() {
                     l'enregistrement hors de vue. */}
                 {selectedCall.transcript && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">{t('calls.transcript')}</p>
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.transcript')}</p>
                     <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-4 max-h-[220px] overflow-y-auto space-y-2">
                       {parseTranscript(selectedCall.transcript).map((line, i) => (
                         <p key={i} className="text-sm leading-relaxed">
@@ -773,12 +787,12 @@ export default function ClientCalls() {
                                conversation. Deux couleurs suffisent à savoir
                                qui parle sans relire l'étiquette. */
                             <span className={`mr-2 text-[12px] font-medium ${
- line.who === 'agent' ? 'text-[#F5F5F7]' : 'text-[#A1A1A8]'
+ line.who === 'agent' ? 'text-portal-ink' : 'text-portal-sec'
                             }`}>
                               {line.who === 'agent' ? t('calls.ai') : t('calls.col.caller')}
                             </span>
                           )}
-                          <span className="text-[#F5F5F7]">{line.text}</span>
+                          <span className="text-portal-ink">{line.text}</span>
                         </p>
                       ))}
                     </div>

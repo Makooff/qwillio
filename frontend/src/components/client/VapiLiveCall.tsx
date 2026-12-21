@@ -1059,7 +1059,7 @@ export default function VapiLiveCall({
       </span>
 
       <div className="flex-1 min-w-0">
-        <p className={`text-[13px] font-semibold ${onSite ? 'text-q2-ink' : 'text-[#F2F2F2]'}`}>
+        <p className={`text-[13px] font-semibold ${onSite ? 'text-q2-ink' : 'text-portal-ink'}`}>
           {active
             ? (isFr ? 'En ligne' : 'On the line')
             : state === 'connecting'
@@ -1082,7 +1082,7 @@ export default function VapiLiveCall({
             poussait la raison de Vapi hors de l'écran sur un téléphone. */}
         <p
           className={`text-[12px] ${onSite && !error ? 'text-q2-body' : ''}`}
-          style={error ? { color: '#dc2626' } : onSite ? undefined : { color: '#8B8BA7' }}
+          style={error ? { color: '#dc2626' } : onSite ? undefined : { color: '#A1A1A8' }}
         >
           {error
             ? error
@@ -1096,13 +1096,13 @@ export default function VapiLiveCall({
           <details className="mt-1">
             <summary
               className={`text-[12px] cursor-pointer ${onSite ? 'text-q2-faint' : ''}`}
-              style={onSite ? undefined : { color: '#8B8BA7' }}
+              style={onSite ? undefined : { color: '#A1A1A8' }}
             >
               {isFr ? 'Détails techniques' : 'Technical details'}
             </summary>
             <p
               className={`mt-1 text-[12px] break-all ${onSite ? 'text-q2-faint' : ''}`}
-              style={onSite ? undefined : { color: '#6E6E85' }}
+              style={onSite ? undefined : { color: '#8E8E93' }}
             >
               {payload}
             </p>

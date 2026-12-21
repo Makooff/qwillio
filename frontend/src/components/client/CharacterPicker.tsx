@@ -108,12 +108,12 @@ export default function CharacterPicker({
               )}
               <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <p className="text-[13px] font-semibold" style={{ color: sel ? '#F5F5F7' : '#F2F2F2' }}>{c.name}</p>
-                <span className="text-[12px] px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', color: '#9A9AA5' }}>
+                <p className="text-[13px] font-semibold" style={{ color: sel ? '#F5F5F7' : '#F5F5F7' }}>{c.name}</p>
+                <span className="text-[12px] px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', color: '#A1A1A8' }}>
                   {ACCENT_LABEL[c.accent] || c.accent} · {c.gender === 'f' ? 'F' : (isFr ? 'H' : 'M')}
                 </span>
               </div>
-              <p className="text-[12px] mt-0.5" style={{ color: sel ? 'rgba(245,245,247,0.85)' : '#8B8BA7' }}>{tagline}</p>
+              <p className="text-[12px] mt-0.5" style={{ color: sel ? 'rgba(245,245,247,0.85)' : '#A1A1A8' }}>{tagline}</p>
               </div>
             </button>
             <button
@@ -132,7 +132,7 @@ export default function CharacterPicker({
     {debug && (
       // Only after a press, and only here: the grid is where people press ▶
       // first, and "no error, no sound" needs something to report.
-      <p className="mt-2 text-[12px] font-mono text-[#6D6D7A]">{debug}</p>
+      <p className="mt-2 text-[12px] font-mono text-portal-ter">{debug}</p>
     )}
     </>
   );

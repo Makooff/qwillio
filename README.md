@@ -1,31 +1,54 @@
 # Qwillio
 
-## Tu cherches un contenu à poster ?
+Une réceptionniste IA pour les commerces et cabinets de Belgique et de France.
+Elle décroche le téléphone 24 h sur 24, répond aux questions, prend les
+rendez-vous dans l'agenda, note les demandes de rappel et prévient le gérant.
+Le même cerveau répond aussi par écrit : chat du site, lien de chat et SMS.
 
-**[Ouvrir les contenus à publier](contenus-a-publier/README.md)**
+La carte complète du projet (produit, forfaits, architecture, où se trouve
+quoi) est dans **[docs/PROJET.md](docs/PROJET.md)**. C'est la page à ouvrir
+pour s'y retrouver, que l'on soit le propriétaire ou un assistant.
 
-Les contenus sont rangés par **vidéo ou photo**, puis par **français, anglais ou néerlandais**. Les visuels sans texte et les vidéos qui mélangent les langues ont leur propre dossier.
+## En une minute
 
-[Présentations commerciales PDF](presentations/pdf/) · [Emails de vente](emails/vente/)
+| Question | Réponse |
+| --- | --- |
+| Le site | [qwillio.com](https://qwillio.com) (Vercel, dossier `frontend/`) |
+| L'API | `qwillio-eu` sur Render, à Francfort (dossier `backend/`) |
+| La base | Neon Postgres, à Francfort, via Prisma |
+| La voix | `qwillio-voice-core` (dépôt séparé, LiveKit), branché par `/api/voice-core/*` |
+| Les numéros | Mobiles belges Twilio, achetés d'avance (`npm run phone:stock`) |
+| Les paiements | Stripe (forfaits dans `backend/src/config/plans.ts`) |
+| Le design | « Papier & Signal », règles dans [DA/v2-direction.md](DA/v2-direction.md) |
+| Ce que le propriétaire doit faire | [docs/A-FAIRE-PROPRIETAIRE.md](docs/A-FAIRE-PROPRIETAIRE.md) |
 
-## Le reste du dépôt
+## Les dossiers
 
 | Dossier | À quoi il sert |
 | --- | --- |
-| [contenus-a-publier/](contenus-a-publier/) | Les médias et textes pour préparer les publications |
-| [presentations/](presentations/README.md) | Les présentations et documents commerciaux |
-| [emails/](emails/README.md) et [sms/](sms/README.md) | Les messages commerciaux et automatiques |
-| [contrats/](contrats/README.md) | Les contrats partenaires |
-| [DA/](DA/README.md) | Le logo, les couleurs et les règles de la marque |
-| [docs/](docs/README.md) | Les guides de travail et la documentation technique |
-| [frontend/](frontend/) | Le code du site et des espaces utilisateurs |
-| [backend/](backend/) | Le code du serveur et de la base de données |
-| [discord-bot/](discord-bot/) | Le bot Discord |
-| [remotion-ads/](remotion-ads/) | Le projet de montage de la publicité vidéo |
-| [scripts/](scripts/README.md) | Les outils techniques du dépôt |
+| [frontend/](frontend/) | Le site public, l'espace client, l'admin (React, Vite, Tailwind) |
+| [backend/](backend/) | L'API, les tâches planifiées, la base (Node, Express, Prisma) |
+| [docs/](docs/README.md) | Guides de travail, runbooks, plans de vente |
+| [DA/](DA/README.md) | Logo, couleurs, règles de la marque |
+| [contenus-a-publier/](contenus-a-publier/README.md) | Médias et textes pour les réseaux |
+| [presentations/](presentations/README.md), [emails/](emails/README.md), [sms/](sms/README.md) | Documents et messages commerciaux |
+| [contrats/](contrats/README.md) | Contrats partenaires |
+| [discord-bot/](discord-bot/), [remotion-ads/](remotion-ads/), [scripts/](scripts/README.md) | Outils annexes |
 
-Les fichiers `render.yaml`, `vercel.json` et les dossiers de code servent au fonctionnement et au déploiement de l'application. Pour préparer un post, commence par `contenus-a-publier/`.
+## Lancer en local
 
-## Documents anciens
+```bash
+cd backend && npm install && npm run dev     # API sur :3000
+cd frontend && npm install && npm run dev    # site sur :5173
+```
 
-Les anciens audits et comptes rendus sont dans les [archives](docs/archives/README.md). Le guide technique des assistants reste dans [CLAUDE.md](CLAUDE.md), les références produit dans [PRODUCT.md](PRODUCT.md) et [DESIGN.md](DESIGN.md).
+Tests : `npx vitest run` dans chacun des deux dossiers. Les secrets ne vivent
+jamais dans le dépôt : `.env.example` liste les variables, les valeurs sont sur
+Render et Vercel.
+
+## Pour les assistants
+
+Les règles de travail (design, tokens, pièges déjà payés) sont dans
+[CLAUDE.md](CLAUDE.md). Les références produit sont dans [PRODUCT.md](PRODUCT.md)
+et [DESIGN.md](DESIGN.md). Les anciens audits sont dans
+[docs/archives/](docs/archives/README.md).

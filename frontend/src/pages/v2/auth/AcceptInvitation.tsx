@@ -31,6 +31,8 @@ export default function AcceptInvitation() {
   const [error, setError] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
+  const [password2, setPassword2] = useState('');
+  const mismatch = password2.length > 0 && password2 !== password;
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -122,7 +124,25 @@ export default function AcceptInvitation() {
               />
               <p className="mt-1.5 text-[12px] text-q2-faint">{t('inv.pwHint', { n: NEW_PASSWORD_MIN })}</p>
             </div>
-            <button type="submit" disabled={loading || !name.trim() || password.length < NEW_PASSWORD_MIN} className={AUTH_SUBMIT}>
+            {/* Répéter le mot de passe: une faute de frappe ici, c'est un
+                compte qu'on ne rouvre qu'en passant par « mot de passe
+                oublié ». */}
+            <div>
+              <label htmlFor="invite-password2" className={AUTH_LABEL}>{t('inv.password2')}</label>
+              <input
+                id="invite-password2"
+                type="password"
+                value={password2}
+                onChange={(e) => setPassword2(e.target.value)}
+                autoComplete="new-password"
+                required
+                aria-invalid={mismatch || undefined}
+                aria-describedby={mismatch ? 'invite-password2-err' : undefined}
+                className={AUTH_FIELD}
+              />
+              {mismatch && <p id="invite-password2-err" role="alert" className="mt-1.5 text-[12px] text-red-400">{t('inv.pwMismatch')}</p>}
+            </div>
+            <button type="submit" disabled={loading || !name.trim() || password.length < NEW_PASSWORD_MIN || password !== password2} className={AUTH_SUBMIT}>
               {loading ? t('inv.creating') : t('inv.create')}
               {!loading && <ArrowRight size={16} aria-hidden="true" />}
             </button>

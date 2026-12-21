@@ -21,7 +21,7 @@ const TOOLTIP_STYLE = {
   border: '1px solid rgba(255,255,255,0.08)',
   borderRadius: 10,
   fontSize: 12,
-  color: '#F8F8FF',
+  color: '#F5F5F7',
   boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
 };
 
@@ -30,7 +30,7 @@ const TOOLTIP_STYLE = {
    neutre l'état le plus voyant du graphique. */
 const SENTIMENT_COLORS: Record<string, string> = {
   positive: '#6fbf95',
-  neutral: '#5c5c66',
+  neutral: '#8E8E93',
   negative: '#d77a74',
 };
 
@@ -144,23 +144,23 @@ export default function ClientAnalytics() {
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center px-6">
         <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${isNoProfile ? 'bg-white/[0.06]' : 'bg-red-500/10'}`}>
-          <BarChart3 size={26} className={isNoProfile ? 'text-[#F5F5F7]' : 'text-red-400'} />
+          <BarChart3 size={26} className={isNoProfile ? 'text-portal-ink' : 'text-red-400'} />
         </div>
-        <h2 className="text-lg font-semibold text-white/90 mb-1">
+        <h2 className="text-lg font-semibold text-portal-ink mb-1">
           {isNoProfile ? 'Compte en cours de configuration' : 'Impossible de charger les analytiques'}
         </h2>
-        <p className="text-sm text-white/50 mb-5 max-w-xs leading-relaxed">
+        <p className="text-sm text-portal-ter mb-5 max-w-xs leading-relaxed">
           {isNoProfile ? "Votre espace client est en cours d'activation." : (error ?? 'Vérifiez votre connexion.')}
         </p>
         <div className="flex gap-3">
           {isNoProfile && (
-            <a href="/dashboard/support" className="px-5 py-2.5 text-sm font-medium text-[#F5F5F7] bg-transparent border border-white/[0.14] rounded-full hover:bg-white/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
+            <a href="/dashboard/support" className="px-5 py-2.5 text-sm font-medium text-portal-ink bg-transparent border border-white/[0.14] rounded-full hover:bg-white/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
               Contacter le support
             </a>
           )}
           <button
             onClick={fetchData}
-            className="px-5 py-2.5 text-sm font-medium text-white/60 bg-white/[0.06] rounded-full hover:bg-white/[0.10] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+            className="px-5 py-2.5 text-sm font-medium text-portal-ter bg-white/[0.06] rounded-full hover:bg-white/[0.10] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
           >
             Réessayer
           </button>
@@ -222,7 +222,7 @@ export default function ClientAnalytics() {
   ];
 
   const emptyChart = (
-    <div className="h-full flex items-center justify-center text-white/55 text-sm">Pas encore de données</div>
+    <div className="h-full flex items-center justify-center text-portal-ter text-sm">Pas encore de données</div>
   );
 
   return (
@@ -244,7 +244,7 @@ export default function ClientAnalytics() {
                 onClick={() => setPeriod(d)}
                 aria-pressed={period === d}
                 className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
-                  period === d ? 'bg-white/[0.08] text-[#F5F5F7] border-white/[0.14]' : 'text-white/50 border-transparent hover:text-white/80'
+                  period === d ? 'bg-white/[0.08] text-portal-ink border-white/[0.14]' : 'text-portal-ter border-transparent hover:text-portal-sec'
                 }`}
               >
                 {d}j
@@ -256,10 +256,10 @@ export default function ClientAnalytics() {
 
       {/* Area chart – full width */}
       <section className="rounded-2xl border border-white/[0.06] bg-white/[0.04] p-6">
-        <h3 className="text-sm font-medium text-white/90 mb-0.5">Volume d'appels</h3>
+        <h3 className="text-sm font-medium text-portal-ink mb-0.5">Volume d'appels</h3>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <p className="text-xs text-white/55">Par jour, sur {period} jours</p>
-          <div className="flex items-center gap-4 text-[12px] text-white/50">
+          <p className="text-xs text-portal-ter">Par jour, sur {period} jours</p>
+          <div className="flex items-center gap-4 text-[12px] text-portal-ter">
             <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-3 rounded-full" style={{ background: ACCENT }} aria-hidden="true" />Appels</span>
             <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-3 rounded-full bg-white/45" aria-hidden="true" />Leads</span>
           </div>
@@ -296,15 +296,15 @@ export default function ClientAnalytics() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Sentiment donut */}
         <section className="rounded-2xl border border-white/[0.06] bg-white/[0.04] p-6">
-          <h3 className="text-sm font-medium text-white/90 mb-0.5">Sentiment</h3>
-          <p className="text-xs text-white/55 mb-4">Satisfaction des appelants</p>
+          <h3 className="text-sm font-medium text-portal-ink mb-0.5">Sentiment</h3>
+          <p className="text-xs text-portal-ter mb-4">Satisfaction des appelants</p>
           {sentimentPie.length > 0 ? (
             <div className="flex flex-col gap-4">
               {/* Une part se lit sur UNE barre empilée. L'anneau à trois
                   couleurs vives demandait de comparer des angles. */}
               <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
                 {sentimentPie.map((p) => (
-                  <span key={p.name} className="h-full" style={{ flexGrow: p.value, background: SENTIMENT_COLORS[p.name] ?? '#5c5c66' }} />
+                  <span key={p.name} className="h-full" style={{ flexGrow: p.value, background: SENTIMENT_COLORS[p.name] ?? '#8E8E93' }} />
                 ))}
               </div>
               <ul className="w-full space-y-2">
@@ -312,30 +312,30 @@ export default function ClientAnalytics() {
                   const total = sentimentPie.reduce((sum, p) => sum + p.value, 0);
                   return (
                     <li key={i} className="flex items-center gap-2.5">
-                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: SENTIMENT_COLORS[s.name] ?? '#5c5c66' }} />
-                      <span className="text-[12.5px] text-white/80 flex-1">{SENTIMENT_LABELS[s.name] ?? s.name}</span>
-                      <span className="text-[12px] tabular-nums text-white/55">{Math.round((s.value / total) * 100)}%</span>
-                      <span className="w-10 text-right text-[12px] font-medium tabular-nums text-white/70">{s.value}</span>
+                      <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: SENTIMENT_COLORS[s.name] ?? '#8E8E93' }} />
+                      <span className="text-[12.5px] text-portal-sec flex-1">{SENTIMENT_LABELS[s.name] ?? s.name}</span>
+                      <span className="text-[12px] tabular-nums text-portal-ter">{Math.round((s.value / total) * 100)}%</span>
+                      <span className="w-10 text-right text-[12px] font-medium tabular-nums text-portal-sec">{s.value}</span>
                     </li>
                   );
                 })}
               </ul>
               {summary.satisfactionScore !== undefined && (
                 <div className="w-full pt-3 border-t border-white/[0.06]">
-                  <p className="text-[12px] text-white/55 mb-0.5">Score de satisfaction</p>
-                  <p className="text-xl font-medium tabular-nums text-white/90">{summary.satisfactionScore}%</p>
+                  <p className="text-[12px] text-portal-ter mb-0.5">Score de satisfaction</p>
+                  <p className="text-xl font-medium tabular-nums text-portal-ink">{summary.satisfactionScore}%</p>
                 </div>
               )}
             </div>
           ) : (
-            <div className="h-40 flex items-center justify-center text-white/55 text-sm">Pas de données</div>
+            <div className="h-40 flex items-center justify-center text-portal-ter text-sm">Pas de données</div>
           )}
         </section>
 
         {/* Peak hours */}
         <section className="rounded-2xl border border-white/[0.06] bg-white/[0.04] p-6">
-          <h3 className="text-sm font-medium text-white/90 mb-0.5">Heures de pointe</h3>
-          <p className="text-xs text-white/55 mb-4">Quand vos appels arrivent</p>
+          <h3 className="text-sm font-medium text-portal-ink mb-0.5">Heures de pointe</h3>
+          <p className="text-xs text-portal-ter mb-4">Quand vos appels arrivent</p>
           <div className="h-48">
             {hourData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
@@ -357,8 +357,8 @@ export default function ClientAnalytics() {
 
         {/* Day distribution */}
         <section className="rounded-2xl border border-white/[0.06] bg-white/[0.04] p-6">
-          <h3 className="text-sm font-medium text-white/90 mb-0.5">Appels par jour</h3>
-          <p className="text-xs text-white/55 mb-4">Jours les plus chargés</p>
+          <h3 className="text-sm font-medium text-portal-ink mb-0.5">Appels par jour</h3>
+          <p className="text-xs text-portal-ter mb-4">Jours les plus chargés</p>
           <div className="h-48">
             {dayData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
@@ -381,7 +381,7 @@ export default function ClientAnalytics() {
 
       {/* Conversion funnel */}
       <section className="rounded-2xl border border-white/[0.06] bg-white/[0.04] p-6">
-        <h3 className="text-sm font-medium text-white/90 mb-4">Entonnoir de conversion</h3>
+        <h3 className="text-sm font-medium text-portal-ink mb-4">Entonnoir de conversion</h3>
         <div className="grid grid-cols-3 divide-x divide-white/[0.06]">
           {funnelData.map((f, i) => {
             const passPct = i < funnelData.length - 1 && f.value > 0
@@ -389,14 +389,14 @@ export default function ClientAnalytics() {
               : null;
             return (
               <div key={i} className="px-3 sm:px-6 py-1 first:pl-0 last:pr-0">
-                <p className="text-[20px] sm:text-[26px] font-medium tabular-nums text-white/90 leading-none">{f.value}</p>
-                <p className="text-[12px] text-white/55 mt-1.5 leading-tight">{f.stage}</p>
+                <p className="text-[20px] sm:text-[26px] font-medium tabular-nums text-portal-ink leading-none">{f.value}</p>
+                <p className="text-[12px] text-portal-ter mt-1.5 leading-tight">{f.stage}</p>
                 {passPct !== null && (
                   <div className="mt-3">
                     <div className="h-[3px] rounded-full bg-white/[0.08] overflow-hidden">
                       <div className="h-full rounded-full bg-white/70" style={{ width: `${Math.min(100, passPct)}%` }} />
                     </div>
-                    <p className="text-[12px] text-white/55 mt-1 tabular-nums">{passPct}%</p>
+                    <p className="text-[12px] text-portal-ter mt-1 tabular-nums">{passPct}%</p>
                   </div>
                 )}
               </div>
@@ -407,8 +407,8 @@ export default function ClientAnalytics() {
 
       {/* ROI calculator */}
       <section className="rounded-2xl border border-white/[0.06] bg-white/[0.04] p-6">
-        <h3 className="text-sm font-medium text-white/90 mb-4 flex items-center gap-2">
-          <Calculator size={15} className="text-white/55" />
+        <h3 className="text-sm font-medium text-portal-ink mb-4 flex items-center gap-2">
+          <Calculator size={15} className="text-portal-ter" />
           Calculateur ROI
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -419,16 +419,16 @@ export default function ClientAnalytics() {
               { label: "Valeur moy. d'un deal", value: avgDealValue, onChange: setAvgDealValue },
             ].map(({ label, value, onChange }) => (
               <div key={label}>
-                <label className="text-[12px] text-white/55 mb-1.5 block">{label}</label>
+                <label className="text-[12px] text-portal-ter mb-1.5 block">{label}</label>
                 <div className="flex items-center gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3">
                   {/* L'euro, pas le dollar: tous les forfaits sont en euros et
                       la clientèle est belge et française. */}
-                  <span className="text-[13px] text-white/55" aria-hidden="true">€</span>
+                  <span className="text-[13px] text-portal-ter" aria-hidden="true">€</span>
                   <input
                     type="number"
                     value={value}
                     onChange={e => onChange(Number(e.target.value))}
-                    className="flex-1 py-2.5 text-sm bg-transparent text-white/90 focus:outline-none"
+                    className="flex-1 py-2.5 text-sm bg-transparent text-portal-ink focus:outline-none"
                   />
                 </div>
               </div>
@@ -437,23 +437,23 @@ export default function ClientAnalytics() {
           {/* Middle metrics */}
           <div className="space-y-3">
             <div className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-4">
-              <p className="text-[12px] text-white/55 mb-1">Leads captés (Qwillio)</p>
-              <p className="text-xl font-medium tabular-nums text-white/90">{totalLeads}</p>
+              <p className="text-[12px] text-portal-ter mb-1">Leads captés (Qwillio)</p>
+              <p className="text-xl font-medium tabular-nums text-portal-ink">{totalLeads}</p>
             </div>
             <div className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-4">
-              <p className="text-[12px] text-white/55 mb-1">Équivalent coût manuel</p>
-              <p className="text-xl font-medium tabular-nums text-white/90">{leadsValue.toLocaleString('fr-FR')} €</p>
+              <p className="text-[12px] text-portal-ter mb-1">Équivalent coût manuel</p>
+              <p className="text-xl font-medium tabular-nums text-portal-ink">{leadsValue.toLocaleString('fr-FR')} €</p>
             </div>
           </div>
           {/* ROI result */}
           <div className="space-y-3">
             <div className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-4">
-              <p className="text-[12px] text-white/55 mb-1">Revenus potentiels</p>
-              <p className="text-xl font-medium tabular-nums text-white/90">{Math.round(potentialRevenue).toLocaleString('fr-FR')} €</p>
+              <p className="text-[12px] text-portal-ter mb-1">Revenus potentiels</p>
+              <p className="text-xl font-medium tabular-nums text-portal-ink">{Math.round(potentialRevenue).toLocaleString('fr-FR')} €</p>
             </div>
             {monthlyFee > 0 ? (
               <div className={`rounded-xl p-4 border ${roi >= 0 ? 'bg-emerald-400/[0.07] border-emerald-400/20' : 'bg-red-400/[0.07] border-red-400/20'}`}>
-                <p className="text-[12px] text-white/55 mb-1">
+                <p className="text-[12px] text-portal-ter mb-1">
                   ROI estimé · abonnement {monthlyFee.toLocaleString('fr-FR')} €/mois
                 </p>
                 <p className={`text-2xl font-medium ${roi >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
@@ -462,8 +462,8 @@ export default function ClientAnalytics() {
               </div>
             ) : (
               <div className="rounded-xl p-4 border border-white/[0.07] bg-white/[0.02]">
-                <p className="text-[12px] text-white/55 mb-1">ROI estimé</p>
-                <p className="text-[12px] text-white/55 leading-relaxed">
+                <p className="text-[12px] text-portal-ter mb-1">ROI estimé</p>
+                <p className="text-[12px] text-portal-ter leading-relaxed">
                   Disponible dès que votre abonnement est actif: le calcul se fait
                   sur son montant réel.
                 </p>

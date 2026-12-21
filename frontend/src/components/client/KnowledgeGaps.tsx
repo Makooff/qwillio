@@ -76,14 +76,14 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
   return (
     <div className="mb-6">
       <div className="flex items-center justify-between mb-2">
-        <label className="flex items-center gap-2 text-[12px] font-medium text-[#9A9AA5]">
+        <label className="flex items-center gap-2 text-[12px] font-medium text-portal-sec">
           <HelpCircle size={12} /> {t('gap.title')}
         </label>
-        <span className="text-[12px] text-[#8E8E99]">
+        <span className="text-[12px] text-portal-sec">
           {gaps.length > 1 ? t('gap.countN', { n: gaps.length }) : t('gap.count1')}
         </span>
       </div>
-      <p className="text-[12px] text-[#8E8E99] mb-3 leading-relaxed">
+      <p className="text-[12px] text-portal-sec mb-3 leading-relaxed">
         {t('gap.intro')}
       </p>
 
@@ -91,8 +91,8 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
         {gaps.map(gap => (
           <div key={gap.id} className="rounded-xl border border-white/[0.14] bg-white/[0.06] p-3">
             <div className="flex items-start justify-between gap-3">
-              <p className="text-[13px] font-medium text-[#F8F8FF] leading-snug">{gap.question}</p>
-              <span className="shrink-0 rounded-lg bg-white/[0.06] px-2 py-0.5 text-[12px] text-[#9A9AA5]">
+              <p className="text-[13px] font-medium text-portal-ink leading-snug">{gap.question}</p>
+              <span className="shrink-0 rounded-lg bg-white/[0.06] px-2 py-0.5 text-[12px] text-portal-sec">
                 {gap.askedCount}×
               </span>
             </div>
@@ -101,7 +101,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
               onChange={e => setDrafts(d => ({ ...d, [gap.id]: e.target.value }))}
               rows={2}
               placeholder={t('gap.answerPh')}
-              className="mt-2.5 w-full resize-y rounded-xl border border-white/[0.08] bg-q2-carbon px-4 py-2.5 text-sm leading-relaxed text-[#F8F8FF] placeholder-[#8E8E99] focus:border-q2-smoke-d focus:outline-none transition-colors"
+              className="mt-2.5 w-full resize-y rounded-xl border border-white/[0.08] bg-q2-carbon px-4 py-2.5 text-sm leading-relaxed text-portal-ink placeholder:text-portal-ter focus:border-q2-smoke-d focus:outline-none transition-colors"
             />
             <div className="mt-2 flex items-center gap-3">
               <button
@@ -116,7 +116,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
               <button
                 type="button"
                 onClick={() => dismiss(gap)}
-                className="inline-flex items-center gap-1.5 text-[12.5px] text-[#8E8E99] hover:text-[#F8F8FF] transition-colors"
+                className="inline-flex items-center gap-1.5 text-[12.5px] text-portal-sec hover:text-portal-ink transition-colors"
               >
                 <X size={13} />
                 {t('gap.dismiss')}

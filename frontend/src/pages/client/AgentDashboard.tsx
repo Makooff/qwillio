@@ -203,8 +203,8 @@ const STATUS_CONFIG: Record<ModuleStatus, { label: string; dotColor: string; lab
 const SURFACE  = 'oklch(8% 0 0)';
 const CARD_BG  = 'rgba(255,255,255,0.025)';
 const CARD_BORDER = 'rgba(255,255,255,0.07)';
-const TEXT_PRIMARY   = '#F2F2F2';
-const TEXT_SECONDARY = '#9A9AA5';
+const TEXT_PRIMARY   = '#F5F5F7';
+const TEXT_SECONDARY = '#A1A1A8';
 const INDIGO = 'oklch(85% 0 0)';
 const INDIGO_HOVER = 'oklch(85% 0 0)';
 

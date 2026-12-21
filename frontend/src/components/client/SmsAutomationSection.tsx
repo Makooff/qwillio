@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
 import { usePortalT, type PortalLang, type PortalKey } from '../../locales/portal';
+import { useAuthStore } from '../../stores/authStore';
+import { planAllows } from '../../lib/planCapabilities';
+import PlanLock from './PlanLock';
 
 /**
  * Rappels la veille et demandes d'avis Google (Paramètres).
@@ -71,7 +74,7 @@ export function isHttpsUrl(raw: string): boolean {
 }
 
 const fieldCls =
-  'rounded-xl border border-white/[0.12] bg-q2-carbon px-3 py-2 text-[13px] text-q2-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
+  'rounded-xl border border-white/[0.12] bg-q2-carbon px-3 py-2 text-[13px] text-portal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
 
 function Switch({ checked, label, onChange, disabled }: { checked: boolean; label: string; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
@@ -84,8 +87,8 @@ function Switch({ checked, label, onChange, disabled }: { checked: boolean; labe
       onClick={() => onChange(!checked)}
       className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-q2-mist bg-q2-mist' : 'border-q2-fog bg-q2-obsidian'}`}>
-        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-q2-fog'}`} />
+      <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-q2-obsidian'}`}>
+        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-portal-ter'}`} />
       </span>
     </button>
   );
@@ -97,7 +100,7 @@ function Preview({ texts }: { texts: Record<PortalLang, string> }) {
   return (
     <div className="mt-3 rounded-xl border border-white/[0.07] bg-q2-obsidian p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-[11px] uppercase tracking-wide text-q2-fog">{t('sa.preview')}</span>
+        <span className="text-[11px] uppercase tracking-wide text-portal-ter">{t('sa.preview')}</span>
         <div role="tablist" className="flex gap-1">
           {LANGS.map((l) => (
             <button
@@ -106,20 +109,24 @@ function Preview({ texts }: { texts: Record<PortalLang, string> }) {
               role="tab"
               aria-selected={shown === l}
               onClick={() => setShown(l)}
-              className={`rounded-lg px-2 py-0.5 text-[11px] uppercase transition-colors ${shown === l ? 'bg-white/[0.08] text-q2-mist' : 'text-q2-fog hover:text-q2-mist'}`}
+              className={`rounded-lg px-2 py-0.5 text-[11px] uppercase transition-colors ${shown === l ? 'bg-white/[0.08] text-portal-ink' : 'text-portal-ter hover:text-portal-ink'}`}
             >
               {l}
             </button>
           ))}
         </div>
       </div>
-      <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-q2-mist" data-testid="sms-preview">{texts[shown]}</p>
+      <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-portal-ink" data-testid="sms-preview">{texts[shown]}</p>
     </div>
   );
 }
 
 export default function SmsAutomationSection() {
   const { t } = usePortalT();
+  const { user } = useAuthStore();
+  const plan = (user as unknown as Record<string, unknown> | undefined)?.planType;
+  /* Forfait encore inconnu: on montre, le serveur tranche de toute façon. */
+  const growthAllowed = typeof plan !== 'string' || planAllows(plan, 'growthAutomations');
   const [data, setData] = useState<Payload | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [link, setLink] = useState('');
@@ -138,7 +145,7 @@ export default function SmsAutomationSection() {
     return () => { alive = false; };
   }, []);
 
-  if (loadError) return <p className="px-4 py-3 text-[13px] text-q2-fog">{t('sa.loadError')}</p>;
+  if (loadError) return <p className="px-4 py-3 text-[13px] text-portal-ter">{t('sa.loadError')}</p>;
   if (!data) return <div className="h-24 animate-pulse" aria-hidden="true" />;
 
   const s = data.settings;
@@ -175,19 +182,19 @@ export default function SmsAutomationSection() {
 
   return (
     <div className="divide-y divide-white/[0.07]">
-      {!data.smsReady && <p className="px-4 py-3 text-[12px] text-q2-fog">{t('sa.smsOff')}</p>}
+      {!data.smsReady && <p className="px-4 py-3 text-[12px] text-portal-ter">{t('sa.smsOff')}</p>}
 
       <div className="px-4 py-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[14px] text-q2-mist">{t('sa.reminders')}</p>
-            <p className="mt-0.5 text-[12px] text-q2-fog">{t('sa.reminders.d')}</p>
+            <p className="text-[14px] text-portal-ink">{t('sa.reminders')}</p>
+            <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.reminders.d')}</p>
           </div>
           <Switch checked={s.remindersEnabled} label={t('sa.reminders')} disabled={busy} onChange={(v) => void save({ remindersEnabled: v })} />
         </div>
         {s.remindersEnabled && (
           <>
-            <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-q2-mist">
+            <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-portal-ink">
               {t('sa.hour')}
               <select
                 className={fieldCls}
@@ -197,9 +204,9 @@ export default function SmsAutomationSection() {
               >
                 {HOURS.map((h) => <option key={h} value={h}>{`${String(h).padStart(2, '0')}:00`}</option>)}
               </select>
-              <span className="text-[12px] text-q2-fog">{t('sa.hour.d')}</span>
+              <span className="text-[12px] text-portal-ter">{t('sa.hour.d')}</span>
             </label>
-            <p className="mt-2 text-[12px] text-q2-fog">{data.repliesEnabled ? t('sa.replies.on') : t('sa.replies.off')}</p>
+            <p className="mt-2 text-[12px] text-portal-ter">{data.repliesEnabled ? t('sa.replies.on') : t('sa.replies.off')}</p>
             <Preview texts={data.previews.reminder} />
           </>
         )}
@@ -208,12 +215,12 @@ export default function SmsAutomationSection() {
       <div className="px-4 py-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[14px] text-q2-mist">{t('sa.reviews')}</p>
-            <p className="mt-0.5 text-[12px] text-q2-fog">{t('sa.reviews.d')}</p>
+            <p className="text-[14px] text-portal-ink">{t('sa.reviews')}</p>
+            <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.reviews.d')}</p>
           </div>
           <Switch checked={s.reviewsEnabled} label={t('sa.reviews')} disabled={busy} onChange={(v) => void save({ reviewsEnabled: v })} />
         </div>
-        <label className="mt-3 block text-[13px] text-q2-mist" htmlFor="sa-review-url">{t('sa.link')}</label>
+        <label className="mt-3 block text-[13px] text-portal-ink" htmlFor="sa-review-url">{t('sa.link')}</label>
         <div className="mt-1.5 flex flex-wrap gap-2">
           <input
             id="sa-review-url"
@@ -229,13 +236,13 @@ export default function SmsAutomationSection() {
             type="button"
             disabled={busy || linkInvalid || link.trim() === (s.reviewUrl ?? '')}
             onClick={() => void save({ reviewUrl: link.trim() || null })}
-            className="rounded-xl border border-white/[0.12] px-4 py-2 text-[13px] text-q2-mist transition-colors hover:bg-white/[0.06] active:scale-[0.97] disabled:opacity-50"
+            className="rounded-xl border border-white/[0.12] px-4 py-2 text-[13px] text-portal-ink transition-colors hover:bg-white/[0.06] active:scale-[0.97] disabled:opacity-50"
           >
             {t('sa.save')}
           </button>
         </div>
         {linkInvalid && <p className="mt-1.5 text-[12px] text-[#EF4444]">{t('sa.link.invalid')}</p>}
-        <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-q2-mist">
+        <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-portal-ink">
           {t('sa.cooldown')}
           <select
             className={fieldCls}
@@ -250,72 +257,78 @@ export default function SmsAutomationSection() {
       </div>
 
       <div className="px-4 py-4">
-        <p className="text-[12px] uppercase tracking-wide text-q2-fog">{t('sa.growth')}</p>
-        <p className="mt-1 text-[12px] text-q2-fog">{t('sa.growth.d')}</p>
-        {data.hasBusinessPhone === false && <p className="mt-2 text-[12px] text-q2-fog">{t('sa.growth.noPhone')}</p>}
+        <p className="text-[12px] uppercase tracking-wide text-portal-ter">{t('sa.growth')}</p>
+        <p className="mt-1 text-[12px] text-portal-ter">{t('sa.growth.d')}</p>
+        {data.hasBusinessPhone === false && <p className="mt-2 text-[12px] text-portal-ter">{t('sa.growth.noPhone')}</p>}
       </div>
 
-      <div className="px-4 py-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[14px] text-q2-mist">{t('sa.recall')}</p>
-            <p className="mt-0.5 text-[12px] text-q2-fog">{t('sa.recall.d')}</p>
+      {growthAllowed ? (
+        <>
+          <div className="px-4 py-4">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[14px] text-portal-ink">{t('sa.recall')}</p>
+                <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.recall.d')}</p>
+              </div>
+              <Switch checked={s.recallEnabled} label={t('sa.recall')} disabled={busy} onChange={(v) => void save({ recallEnabled: v })} />
+            </div>
+            <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-portal-ink">
+              {t('sa.recall.after')}
+              <select
+                className={fieldCls}
+                value={s.recallWeeks ?? ''}
+                disabled={busy}
+                onChange={(e) => void save({ recallWeeks: e.target.value === '' ? null : Number(e.target.value) })}
+              >
+                <option value="">
+                  {defaultWeeks ? t('sa.recall.default', { n: defaultWeeks }) : t('sa.recall.choose')}
+                </option>
+                {weekChoices.map((w) => <option key={w} value={w}>{t('sa.weeks', { n: w })}</option>)}
+              </select>
+            </label>
+            {s.recallEnabled && data.previews.recall && <Preview texts={data.previews.recall} />}
           </div>
-          <Switch checked={s.recallEnabled} label={t('sa.recall')} disabled={busy} onChange={(v) => void save({ recallEnabled: v })} />
-        </div>
-        <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-q2-mist">
-          {t('sa.recall.after')}
-          <select
-            className={fieldCls}
-            value={s.recallWeeks ?? ''}
-            disabled={busy}
-            onChange={(e) => void save({ recallWeeks: e.target.value === '' ? null : Number(e.target.value) })}
-          >
-            <option value="">
-              {defaultWeeks ? t('sa.recall.default', { n: defaultWeeks }) : t('sa.recall.choose')}
-            </option>
-            {weekChoices.map((w) => <option key={w} value={w}>{t('sa.weeks', { n: w })}</option>)}
-          </select>
-        </label>
-        {s.recallEnabled && data.previews.recall && <Preview texts={data.previews.recall} />}
-      </div>
 
-      <div className="px-4 py-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[14px] text-q2-mist">{t('sa.slotOffers')}</p>
-            <p className="mt-0.5 text-[12px] text-q2-fog">{t('sa.slotOffers.d')}</p>
+          <div className="px-4 py-4">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[14px] text-portal-ink">{t('sa.slotOffers')}</p>
+                <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.slotOffers.d')}</p>
+              </div>
+              <Switch checked={s.slotOffersEnabled} label={t('sa.slotOffers')} disabled={busy} onChange={(v) => void save({ slotOffersEnabled: v })} />
+            </div>
+            {s.slotOffersEnabled && data.previews.slotOffer && <Preview texts={data.previews.slotOffer} />}
           </div>
-          <Switch checked={s.slotOffersEnabled} label={t('sa.slotOffers')} disabled={busy} onChange={(v) => void save({ slotOffersEnabled: v })} />
-        </div>
-        {s.slotOffersEnabled && data.previews.slotOffer && <Preview texts={data.previews.slotOffer} />}
-      </div>
 
-      <div className="px-4 py-4">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[14px] text-q2-mist">{t('sa.followUp')}</p>
-            <p className="mt-0.5 text-[12px] text-q2-fog">{t('sa.followUp.d')}</p>
+          <div className="px-4 py-4">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <p className="text-[14px] text-portal-ink">{t('sa.followUp')}</p>
+                <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.followUp.d')}</p>
+              </div>
+              <Switch checked={s.followUpEnabled} label={t('sa.followUp')} disabled={busy} onChange={(v) => void save({ followUpEnabled: v })} />
+            </div>
+            {s.followUpEnabled && data.previews.followUp && <Preview texts={data.previews.followUp} />}
           </div>
-          <Switch checked={s.followUpEnabled} label={t('sa.followUp')} disabled={busy} onChange={(v) => void save({ followUpEnabled: v })} />
-        </div>
-        {s.followUpEnabled && data.previews.followUp && <Preview texts={data.previews.followUp} />}
-      </div>
+        </>
+      ) : (
+        <PlanLock text={t('plan.lock.pro')} cta={t('plan.lock.cta')} />
+      )}
 
       <div className="px-4 py-4">
-        <p className="mb-2 text-[12px] text-q2-fog">{t('sa.stats')}</p>
+        <p className="mb-2 text-[12px] text-portal-ter">{t('sa.stats')}</p>
         <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
           {counts.map(([label, n]) => (
             <div key={label} className="flex items-baseline justify-between gap-2">
-              <dt className="text-[12px] text-q2-fog">{label}</dt>
-              <dd className="text-[14px] tabular-nums text-q2-mist">{n}</dd>
+              <dt className="text-[12px] text-portal-ter">{label}</dt>
+              <dd className="text-[14px] tabular-nums text-portal-ink">{n}</dd>
             </div>
           ))}
         </dl>
       </div>
 
       {status && (
-        <p role="status" className={`px-4 py-2 text-[12px] ${status.kind === 'ok' ? 'text-q2-fog' : 'text-[#EF4444]'}`}>{status.text}</p>
+        <p role="status" className={`px-4 py-2 text-[12px] ${status.kind === 'ok' ? 'text-portal-ter' : 'text-[#EF4444]'}`}>{status.text}</p>
       )}
     </div>
   );
@@ -356,8 +369,8 @@ export function SmsAutomationStrip() {
       <dl className="flex flex-wrap gap-x-8 gap-y-2">
         {items.map(([label, n]) => (
           <div key={label} className="flex items-baseline gap-2">
-            <dd className="text-[15px] font-medium tabular-nums text-[#F5F5F7]">{n}</dd>
-            <dt className="text-[12px] text-white/55">{label}</dt>
+            <dd className="text-[15px] font-medium tabular-nums text-portal-ink">{n}</dd>
+            <dt className="text-[12px] text-portal-ter">{label}</dt>
           </div>
         ))}
       </dl>

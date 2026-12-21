@@ -89,7 +89,7 @@ export default function NotificationBell() {
         aria-label={t('inbox.open')}
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="relative h-8 w-8 inline-flex items-center justify-center rounded-full text-[#A1A1A8] hover:text-[#F5F5F7] hover:bg-white/[0.05] transition-colors active:scale-[0.97]"
+        className="relative h-8 w-8 inline-flex items-center justify-center rounded-full text-portal-sec hover:text-portal-ink hover:bg-white/[0.05] transition-colors active:scale-[0.97]"
       >
         <Bell className="w-[18px] h-[18px]" />
         {unread > 0 && (
@@ -101,20 +101,20 @@ export default function NotificationBell() {
       {open && (
         <div role="dialog" aria-label={t('inbox.title')} className="absolute right-0 mt-2 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl border border-white/[0.08] bg-[#111114] shadow-xl z-50 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.07]">
-            <p className="text-[13px] font-medium text-[#F5F5F7]">{t('inbox.title')}</p>
+            <p className="text-[13px] font-medium text-portal-ink">{t('inbox.title')}</p>
             <div className="flex items-center gap-3">
               {unread > 0 && (
-                <button type="button" onClick={readAll} className="text-[12px] text-[#A1A1A8] hover:text-[#F5F5F7] transition-colors inline-flex items-center gap-1">
+                <button type="button" onClick={readAll} className="text-[12px] text-portal-sec hover:text-portal-ink transition-colors inline-flex items-center gap-1">
                   <Check className="w-3.5 h-3.5" />{t('inbox.readAll')}
                 </button>
               )}
-              <button type="button" onClick={() => { setOpen(false); navigate('/dashboard/notifications'); }} className="text-[12px] text-[#A1A1A8] hover:text-[#F5F5F7] transition-colors">
+              <button type="button" onClick={() => { setOpen(false); navigate('/dashboard/notifications'); }} className="text-[12px] text-portal-sec hover:text-portal-ink transition-colors">
                 {t('inbox.settings')}
               </button>
             </div>
           </div>
           {items.length === 0 ? (
-            <p className="px-4 py-6 text-[12.5px] text-[#6B6B75]">{t('inbox.empty')}</p>
+            <p className="px-4 py-6 text-[12.5px] text-portal-ter">{t('inbox.empty')}</p>
           ) : (
             <ul className="max-h-[380px] overflow-y-auto">
               {items.map(i => {
@@ -124,8 +124,8 @@ export default function NotificationBell() {
                     <button type="button" onClick={() => openItem(i)} className="w-full text-left flex gap-3 px-4 py-3 border-t border-white/[0.05] first:border-t-0 hover:bg-white/[0.03] transition-colors">
                       <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${i.readAt ? 'bg-transparent' : 'bg-[#F5F5F7]'}`} />
                       <span className="min-w-0">
-                        <span className={`block text-[12.5px] ${i.readAt ? 'text-[#A1A1A8]' : 'text-[#F5F5F7]'}`}>{inboxTitle(i, t, date)}</span>
-                        <span className="block text-[11px] text-[#6B6B75] mt-0.5">{date(at)} {time(at)}</span>
+                        <span className={`block text-[12.5px] ${i.readAt ? 'text-portal-sec' : 'text-portal-ink'}`}>{inboxTitle(i, t, date)}</span>
+                        <span className="block text-[11px] text-portal-ter mt-0.5">{date(at)} {time(at)}</span>
                       </span>
                     </button>
                   </li>

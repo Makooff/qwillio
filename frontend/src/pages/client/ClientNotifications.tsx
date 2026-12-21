@@ -17,7 +17,7 @@ export const EMAIL_ONLY = new Set<string>(['weeklySummary', 'monthlyReport', 'qu
 type Channel = { email: boolean; sms: boolean };
 type Prefs = Record<string, Channel>;
 
-const C = { panel: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.07)', text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#6B6B75' };
+const C = { panel: 'rgba(255,255,255,0.03)', border: 'rgba(255,255,255,0.07)', text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#8E8E93' };
 
 /* Une case dessinée plutôt que la case native: celle d'iOS ne prend ni la
    taille ni les couleurs du portail. 44 px de cible pour 22 px de case. */
@@ -78,7 +78,7 @@ export default function ClientNotifications() {
     <div className="max-w-[720px] space-y-6">
       <AccountTabs />
       <div>
-        <h1 className="sr-only">{t('notify.title')}</h1>
+        <h2 className="sr-only">{t('notify.title')}</h2>
         <p className="text-[13px]" style={{ color: C.textSec }}>{t('notify.subtitle')}</p>
       </div>
       {/* Toutes les notifications au même endroit: d'abord comment le commerce
@@ -108,11 +108,17 @@ export default function ClientNotifications() {
                   const c = prefs[ev] ?? { email: false, sms: false };
                   return (
                     <tr key={ev} className="border-t" style={{ borderColor: C.border }}>
-                      <td className="px-4 py-2" style={{ color: C.text }}>{label}</td>
+                      <td className="px-4 py-2 leading-snug" style={{ color: C.text }}>{label}</td>
                       <td className="px-1 py-1 text-center"><Box label={`${label}: ${t('notify.col.email')}`} checked={c.email} onChange={v => set(ev, 'email', v)} /></td>
                       <td className="px-1 py-1 text-center">
                         {EMAIL_ONLY.has(ev)
-                          ? <span className="text-[11px]" style={{ color: C.textTer }}>{t('notify.emailOnly')}</span>
+                          /* « E-mail uniquement » ne tenait pas dans la colonne et passait
+                             sur deux lignes: un trait discret, le libellé reste
+                             lu par les lecteurs d'écran et au survol. */
+                          ? <span title={t('notify.emailOnly')} className="inline-flex h-11 w-11 items-center justify-center">
+                              <span aria-hidden="true" className="h-px w-3 rounded-full" style={{ background: C.textTer }} />
+                              <span className="sr-only">{t('notify.emailOnly')}</span>
+                            </span>
                           : <Box label={`${label}: ${t('notify.col.sms')}`} checked={c.sms} onChange={v => set(ev, 'sms', v)} />}
                       </td>
                     </tr>
@@ -129,7 +135,7 @@ export default function ClientNotifications() {
               value={smsPhone}
               onChange={e => setSmsPhone(e.target.value)}
               placeholder={defaultPhone ?? '+32 4xx xx xx xx'}
-              className="w-full max-w-[320px] px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#6B6B75] focus:outline-none transition-colors"
+              className="w-full max-w-[320px] px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors"
               style={{ borderColor: C.border }}
             />
             <p className="text-[12px]" style={{ color: C.textTer }}>

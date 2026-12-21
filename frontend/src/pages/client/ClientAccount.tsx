@@ -26,14 +26,14 @@ const C = {
   borderHi: 'rgba(255,255,255,0.12)',
   text:     '#F5F5F7',
   textSec:  '#A1A1A8',
-  textTer:  '#8E8E99',
+  textTer:  '#A1A1A8',
   accent:   '#F5F5F7',
   ok:       '#22C55E',
   bad:      '#EF4444',
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 
 // ── Building blocks ─────────────────────────────────────────────────────────
 
@@ -103,7 +103,7 @@ function Toggle({ checked, label, onChange, disabled, busy, status }: ToggleProp
   const { t } = usePortalT();
   return (
     <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
-      <span aria-live="polite" className="text-[12px] text-q2-mist">
+      <span aria-live="polite" className="text-[12px] text-portal-ink">
         {busy ? t('as.saving') : status ?? (checked ? t('as.on') : t('as.off'))}
       </span>
       <button
@@ -116,8 +116,8 @@ function Toggle({ checked, label, onChange, disabled, busy, status }: ToggleProp
         onClick={() => onChange(!checked)}
         className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-q2-carbon disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-q2-mist bg-q2-mist' : 'border-q2-fog bg-q2-obsidian'}`}>
-          <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-q2-fog'}`} />
+        <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-q2-obsidian'}`}>
+          <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-portal-ter'}`} />
         </span>
       </button>
     </div>
@@ -153,7 +153,7 @@ const BUSINESS_TYPES: { value: string; label: PortalKey }[] = [
 ];
 
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] focus:outline-none focus:border-q2-smoke-d transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink focus:outline-none focus:border-q2-smoke-d transition-colors appearance-none';
 
 
 /** Bornes du backend (`data-retention.service.ts`). */
@@ -482,7 +482,7 @@ export default function ClientAccount() {
 
       {/* Le titre est dans l'entête du portail et l'onglet: celui-ci sert
           aux lecteurs d'écran. */}
-      <h1 className="sr-only">{t('acc.title')}</h1>
+      <h2 className="sr-only">{t('acc.title')}</h2>
 
       {/* ─── Identity ─── */}
       <Card>
@@ -783,11 +783,11 @@ export default function ClientAccount() {
               qu'un enregistrement passé a été créé chez le fournisseur. */}
           <div className="flex items-start gap-3.5 px-4 py-4">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-q2-obsidian">
-              <ShieldCheck size={14} aria-hidden="true" className="text-q2-mist" />
+              <ShieldCheck size={14} aria-hidden="true" className="text-portal-ink" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium text-q2-mist">{t('as.record')}</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-q2-fog">
+              <p className="text-[13px] font-medium text-portal-ink">{t('as.record')}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-portal-ter">
                 {t('as.recordHint')}
               </p>
             </div>

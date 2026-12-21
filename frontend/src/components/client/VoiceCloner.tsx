@@ -170,8 +170,8 @@ export default function VoiceCloner({
       <div className="mt-3 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.06)] px-3 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-[#F5F5F7]">Votre voix est clonée</p>
-            <p className="text-[12px] text-[#8B8BA7] mt-0.5">
+            <p className="text-[13px] font-semibold text-portal-ink">Votre voix est clonée</p>
+            <p className="text-[12px] text-portal-sec mt-0.5">
               Elle est sélectionnée pour vos appels. Le personnage, lui, ne change pas.
             </p>
           </div>
@@ -179,7 +179,7 @@ export default function VoiceCloner({
             type="button"
             onClick={() => setConfirmRemove(true)}
             disabled={busy || confirmRemove}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-1.5 text-[12px] text-[#9A9AA5] transition-colors hover:text-[#F5F5F7] disabled:opacity-50 active:scale-[0.97]"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-1.5 text-[12px] text-portal-sec transition-colors hover:text-portal-ink disabled:opacity-50 active:scale-[0.97]"
           >
             {busy ? <Loader2 size={13} /> : <Trash2 size={13} />}
             Supprimer
@@ -187,7 +187,7 @@ export default function VoiceCloner({
         </div>
         {confirmRemove && (
           <div role="alertdialog" aria-label="Supprimer la voix clonée" className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-red-500/[0.06] px-3 py-2.5">
-            <p className="flex-1 text-[12px] text-[#E8E8F0]">
+            <p className="flex-1 text-[12px] text-portal-ink">
               Supprimer votre voix clonée ? Vos appels reprendront la voix du personnage, et il faudra réenregistrer pour la retrouver.
             </p>
             <button type="button" onClick={() => { void remove(); }}
@@ -195,7 +195,7 @@ export default function VoiceCloner({
               Supprimer
             </button>
             <button type="button" onClick={() => setConfirmRemove(false)}
-              className="rounded-lg px-2.5 py-1.5 text-[12px] text-[#9A9AA5] hover:text-[#E8E8F0] transition-colors">
+              className="rounded-lg px-2.5 py-1.5 text-[12px] text-portal-sec hover:text-portal-ink transition-colors">
               Annuler
             </button>
           </div>
@@ -207,13 +207,13 @@ export default function VoiceCloner({
 
   return (
     <div className="mt-3 rounded-xl border border-[rgba(255,255,255,0.08)] px-3 py-3">
-      <p className="text-[13px] font-semibold text-[#E8E8F0]">Ou clonez votre propre voix</p>
-      <p className="text-[12px] text-[#8B8BA7] mt-0.5 leading-relaxed">
+      <p className="text-[13px] font-semibold text-portal-ink">Ou clonez votre propre voix</p>
+      <p className="text-[12px] text-portal-sec mt-0.5 leading-relaxed">
         Lisez un texte à voix haute pendant {MIN_SECONDS} à {MAX_SECONDS} secondes, dans un endroit calme.
         La réceptionniste répondra avec votre voix.
       </p>
 
-      <label className="mt-3 flex items-start gap-2 text-[12px] leading-snug text-[#9A9AA5]">
+      <label className="mt-3 flex items-start gap-2 text-[12px] leading-snug text-portal-sec">
         <input
           type="checkbox"
           checked={consent}
@@ -231,7 +231,7 @@ export default function VoiceCloner({
             type="button"
             onClick={start}
             disabled={!consent || busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-[rgba(255,255,255,0.12)] px-3 py-2 text-[12px] font-semibold text-[#F5F5F7] transition-opacity disabled:opacity-40 active:scale-[0.97]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[rgba(255,255,255,0.12)] px-3 py-2 text-[12px] font-semibold text-portal-ink transition-opacity disabled:opacity-40 active:scale-[0.97]"
           >
             {busy ? <Loader2 size={14} /> : <Mic size={14} />}
             {busy ? 'Clonage en cours…' : 'Enregistrer ma voix'}
@@ -255,7 +255,7 @@ export default function VoiceCloner({
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={!consent || busy || recording}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-2 text-[12px] text-[#9A9AA5] transition-colors hover:text-[#E8E8F0] disabled:opacity-40 active:scale-[0.97]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-2 text-[12px] text-portal-sec transition-colors hover:text-portal-ink disabled:opacity-40 active:scale-[0.97]"
         >
           <Upload size={13} />
           Importer un fichier
@@ -274,7 +274,7 @@ export default function VoiceCloner({
       </div>
 
       {recording && seconds < MIN_SECONDS && (
-        <p className="mt-2 text-[12px] text-[#8B8BA7]">
+        <p className="mt-2 text-[12px] text-portal-sec">
           Encore {MIN_SECONDS - seconds}s avant que l'enregistrement soit utilisable.
         </p>
       )}

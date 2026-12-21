@@ -92,6 +92,7 @@ const PLANS = [
       'bill.feat.minutes',
       'bill.feat.allSolo',
       'bill.feat.leads',
+      'bill.feat.chat',
     ],
   },
   {
@@ -104,6 +105,8 @@ const PLANS = [
     features: [
       'bill.feat.minutes',
       'bill.feat.allStarter',
+      'bill.feat.chatBoost',
+      'bill.feat.growth',
       'bill.feat.crm',
       'bill.feat.advAnalytics',
       'bill.feat.transfer',
@@ -120,6 +123,7 @@ const PLANS = [
     features: [
       'bill.feat.minutes',
       'bill.feat.allPro',
+      'bill.feat.multiSite',
       'bill.feat.manager',
       'bill.feat.sla',
       'bill.feat.api',
@@ -347,7 +351,7 @@ export default function ClientBilling() {
     return (
       <div className="space-y-6 pb-10">
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: t.text }}>{tr('bill.title')}</h1>
+          <h1 className="max-md:sr-only text-[22px] font-semibold tracking-tight" style={{ color: t.text }}>{tr('bill.title')}</h1>
           <p className="text-[12.5px] mt-0.5" style={{ color: t.textSec }}>{tr('bill.subtitle')}</p>
         </motion.div>
         {loadError && (
@@ -389,7 +393,7 @@ export default function ClientBilling() {
     <div className="space-y-6 pb-10">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: t.text }}>{tr('bill.title')}</h1>
+        <h1 className="max-md:sr-only text-[22px] font-semibold tracking-tight" style={{ color: t.text }}>{tr('bill.title')}</h1>
         <p className="text-[12.5px] mt-0.5" style={{ color: t.textSec }}>{tr('bill.subtitle')}</p>
       </motion.div>
 

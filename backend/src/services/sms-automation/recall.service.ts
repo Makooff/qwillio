@@ -1,3 +1,4 @@
+import { planAllows } from '../../config/plan-features';
 import { prisma } from '../../config/database';
 import { logger } from '../../config/logger';
 import { smsTemplates } from '../sms-templates';
@@ -39,13 +40,14 @@ export async function processRecalls(now: Date = new Date()): Promise<number> {
       where: { id: { in: clientIds }, subscriptionStatus: { in: ['active', 'trialing'] } },
       select: {
         id: true, businessName: true, businessType: true, country: true, city: true, agentLanguage: true,
-        onboardingData: true, contactPhone: true, vapiPhoneNumber: true,
+        onboardingData: true, contactPhone: true, vapiPhoneNumber: true, planType: true,
       },
     }),
   ]);
 
   let sent = 0;
-  for (const client of clients) {
+  /* Automatisation de remplissage: vendue à partir de Pro. */
+  for (const client of clients.filter((c) => planAllows(c.planType, 'growthAutomations'))) {
     try {
       sent += await recallForClient(client, settings.get(client.id)!, now);
     } catch (error) {

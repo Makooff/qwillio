@@ -161,7 +161,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
         </div>
         <div className="flex-1 min-w-0">
           <p className={`text-[13px] font-medium truncate ${s.done ? 'line-through' : ''}`} style={{ color: s.done ? pro.textTer : pro.text }}>{s.label}</p>
-          {highlighted && <p className="text-[12px] truncate" style={{ color: pro.textTer }}>{s.hint}</p>}
+          {highlighted && <p className="text-[12px] leading-snug line-clamp-2" style={{ color: pro.textTer }}>{s.hint}</p>}
         </div>
         {!s.done && <ChevronRight size={14} style={{ color: pro.textTer }} />}
       </>

@@ -15,13 +15,13 @@ const C = {
   border:  'rgba(255,255,255,0.07)',
   text:    '#F5F5F7',
   textSec: '#A1A1A8',
-  textTer: '#6B6B75',
+  textTer: '#8E8E93',
   ok:      '#22C55E',
   bad:     '#EF4444',
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#6B6B75] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 const primaryBtn =
   'px-4 h-9 text-[12.5px] font-medium rounded-full transition-opacity disabled:opacity-40 active:scale-[0.97]';
 const iconBtn =
@@ -184,7 +184,7 @@ export default function ClientTeam() {
   return (
     <div className="max-w-[720px] space-y-6">
       <div>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('team.title')}</h1>
+        <h1 className="max-md:sr-only text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('team.title')}</h1>
         <p className="text-[13px] mt-1" style={{ color: C.textSec }}>
           {t('team.subtitle')}
         </p>
@@ -257,7 +257,7 @@ export default function ClientTeam() {
                           id={`role-${m.id}`}
                           value={m.role}
                           onChange={(e) => changeRole(m, e.target.value as 'admin' | 'member')}
-                          className="px-2.5 py-1.5 text-[12px] rounded-lg border bg-q2-carbon text-[#F5F5F7] focus:outline-none transition-colors"
+                          className="px-2.5 py-1.5 text-[12px] rounded-lg border bg-q2-carbon text-portal-ink focus:outline-none transition-colors"
                           style={{ borderColor: C.border }}
                         >
                           <option value="member">{t('team.role.member')}</option>

@@ -116,7 +116,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
 
   if (loading) {
     return (
-      <p className="flex items-center gap-2 text-[12px] text-[#8B8BA7]">
+      <p className="flex items-center gap-2 text-[12px] text-portal-sec">
         <Loader2 size={13} /> Chargement…
       </p>
     );
@@ -124,7 +124,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
 
   return (
     <div>
-      <p className="text-[12px] text-[#9A9AA5] mb-4 leading-relaxed">
+      <p className="text-[12px] text-portal-sec mb-4 leading-relaxed">
         {isFr
           ? "Le numéro que vos clients composent aujourd'hui. Déclarez-le ici, puis renvoyez-le vers votre ligne Qwillio : c'est ce qui permet de reconnaître vos appels sans que vous ayez à changer de numéro."
           : 'The number your customers already dial. Declare it here, then forward it to your Qwillio line.'}
@@ -135,10 +135,10 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
           {lines.map(l => (
             <div key={l.id}>
               <div className="flex items-center gap-2 px-3 py-2.5">
-                <Phone size={13} className="flex-shrink-0 text-[#F5F5F7]" aria-hidden />
+                <Phone size={13} className="flex-shrink-0 text-portal-ink" aria-hidden />
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13px] font-semibold text-[#F2F2F2] truncate">{l.number}</span>
-                  <span className="block text-[12px] text-[#8B8BA7] truncate">
+                  <span className="block text-[13px] font-semibold text-portal-ink truncate">{l.number}</span>
+                  <span className="block text-[12px] text-portal-sec truncate">
                     {l.label || 'Sans nom'}
                     {l.agentName ? ` · ${l.agentName}` : ''}
                   </span>
@@ -149,7 +149,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                   aria-label={`Régler l'agent de ${l.number}`}
                   aria-expanded={editing === l.id}
                   className="flex-shrink-0 h-8 px-2.5 rounded-full grid place-items-center text-[12px] transition-colors"
-                  style={{ background: 'rgba(255,255,255,0.05)', color: '#8B8BA7' }}
+                  style={{ background: 'rgba(255,255,255,0.05)', color: '#A1A1A8' }}
                 >
                   <span className="flex items-center gap-1">
                     Son agent
@@ -162,7 +162,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                   aria-label={`Retirer ${l.number}`}
                   aria-expanded={confirmRemove === l.id}
                   className="flex-shrink-0 w-8 h-8 rounded-full grid place-items-center transition-colors"
-                  style={{ background: 'rgba(255,255,255,0.05)', color: '#8B8BA7' }}
+                  style={{ background: 'rgba(255,255,255,0.05)', color: '#A1A1A8' }}
                 >
                   <Trash2 size={13} />
                 </button>
@@ -170,7 +170,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
 
               {confirmRemove === l.id && (
                 <div role="alertdialog" aria-label={`Retirer ${l.number}`} className="mx-3 mb-3 flex flex-wrap items-center gap-2 rounded-lg bg-red-500/[0.06] px-3 py-2.5">
-                  <p className="flex-1 text-[12px] text-[#F2F2F2] leading-snug">
+                  <p className="flex-1 text-[12px] text-portal-ink leading-snug">
                     {isFr
                       ? `Retirer ${l.number} ? Les appels renvoyés depuis ce numéro ne seront plus reconnus comme les vôtres.`
                       : `Remove ${l.number}? Calls forwarded from this number will no longer be recognised as yours.`}
@@ -186,7 +186,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                   <button
                     type="button"
                     onClick={() => setConfirmRemove(null)}
-                    className="rounded-lg px-2.5 py-1.5 text-[12px] text-[#8B8BA7] hover:text-[#F2F2F2] transition-colors"
+                    className="rounded-lg px-2.5 py-1.5 text-[12px] text-portal-sec hover:text-portal-ink transition-colors"
                   >
                     {isFr ? 'Annuler' : 'Cancel'}
                   </button>
@@ -201,7 +201,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                    ce qui permet de revenir en arrière, et pas seulement de
                    changer de valeur. */
                 <div className="px-3 pb-3 space-y-2">
-                  <p className="text-[12px] text-[#8B8BA7] leading-snug">
+                  <p className="text-[12px] text-portal-sec leading-snug">
                     Laissez vide pour garder la réceptionniste de votre entreprise sur cette ligne.
                   </p>
                   {([
@@ -216,7 +216,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                       defaultValue={l[f.key] ?? ''}
                       placeholder={f.ph}
                       onBlur={e => saveLine(l.id, { [f.key]: e.target.value })}
-                      className="w-full px-3 py-2 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder-[#8B8BA7] focus:outline-none focus:border-q2-smoke-d transition-colors"
+                      className="w-full px-3 py-2 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors"
                     />
                   ))}
                 </div>
@@ -232,7 +232,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
           onChange={e => setValue(e.target.value)}
           placeholder="+32 2 555 00 11"
           inputMode="tel"
-          className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder-[#8B8BA7] focus:outline-none focus:border-q2-smoke-d transition-colors"
+          className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors"
         />
         {lines.length > 0 && (
           // Le libellé n'apparaît qu'à partir de la deuxième ligne: sur la
@@ -242,7 +242,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
             value={label}
             onChange={e => setLabel(e.target.value)}
             placeholder="Boutique Ixelles"
-            className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder-[#8B8BA7] focus:outline-none focus:border-q2-smoke-d transition-colors"
+            className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors"
           />
         )}
         <button

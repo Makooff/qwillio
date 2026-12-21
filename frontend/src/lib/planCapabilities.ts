@@ -13,9 +13,12 @@
  *
  * Si les deux tables divergent un jour, c'est le serveur qui a raison.
  */
-export type PlanCapability = 'advancedAnalytics' | 'crm' | 'api' | 'multiSite';
+export type PlanCapability = 'advancedAnalytics' | 'crm' | 'api' | 'multiSite' | 'chat' | 'chatBoost' | 'growthAutomations';
 
 const PLAN_CAPABILITIES: Record<PlanCapability, string[]> = {
+  chat: ['starter', 'pro', 'enterprise'],
+  chatBoost: ['pro', 'enterprise'],
+  growthAutomations: ['pro', 'enterprise'],
   advancedAnalytics: ['pro', 'enterprise'],
   crm: ['pro', 'enterprise'],
   api: ['enterprise'],

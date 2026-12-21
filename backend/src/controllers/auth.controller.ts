@@ -50,6 +50,13 @@ async function sessionPayload(
   opts: { refresh?: boolean } = {},
 ) {
   const access = user.role === 'client' ? await resolveClientAccess(user.id) : null;
+  /* Un affilié n'est pas forcément client: sans ce drapeau, la connexion
+     l'envoyait vers l'inscription d'un commerce (`/onboard`) au lieu de son
+     espace affilié. Une lecture par clé unique, ratée en silence. */
+  let isAffiliate = false;
+  try {
+    isAffiliate = !!(await prisma.affiliate.findUnique({ where: { userId: user.id }, select: { id: true } }));
+  } catch { /* sans réponse, on ne déclare pas d'affilié: la connexion passe */ }
   return {
     token: signAccessToken(user),
     ...(opts.refresh ? { refreshToken: signRefreshToken(user) } : {}),
@@ -63,6 +70,7 @@ async function sessionPayload(
       clientId: access?.clientId ?? null,
       memberRole: access?.memberRole ?? null,
       language: user.language ?? null,
+      isAffiliate,
     },
   };
 }

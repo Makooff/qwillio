@@ -1,3 +1,4 @@
+import { planAllows } from '../../config/plan-features';
 import { prisma } from '../../config/database';
 import { logger } from '../../config/logger';
 import { smsTemplates } from '../sms-templates';
@@ -44,7 +45,7 @@ export async function offerFreedSlot(clientId: string, cancelledBookingId: strin
       client: {
         select: {
           id: true, businessName: true, country: true, city: true, agentLanguage: true, onboardingData: true,
-          contactPhone: true, vapiPhoneNumber: true, subscriptionStatus: true,
+          contactPhone: true, vapiPhoneNumber: true, subscriptionStatus: true, planType: true,
         },
       },
     },
@@ -52,6 +53,7 @@ export async function offerFreedSlot(clientId: string, cancelledBookingId: strin
   if (!freed || !freed.bookingTime) return 0;
   const client = freed.client;
   if (!['active', 'trialing'].includes(String(client.subscriptionStatus))) return 0;
+  if (!planAllows(client.planType, 'growthAutomations')) return 0;
   const businessPhone = businessPhoneOf(client);
   if (!businessPhone) return 0;
   const tz = businessTimezone(client);

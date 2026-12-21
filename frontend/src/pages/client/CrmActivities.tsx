@@ -36,8 +36,8 @@ interface RawActivity {
    mauves Qwillio au lieu d'un bleu et d'un violet Tailwind qui
    n'appartenaient a rien. */
 const TYPE_CONFIG: Record<ActivityType, { label: PortalKey; icon: React.ElementType; bg: string; text: string; iconColor: string }> = {
-  call:        { label: 'crm.type.call', icon: Phone,         bg: 'bg-white/[0.06]', text: 'text-[#F5F5F7]', iconColor: 'text-[#F5F5F7]' },
-  email:       { label: 'crm.type.email', icon: Mail,          bg: 'bg-white/[0.06]', text: 'text-[#F5F5F7]', iconColor: 'text-[#F5F5F7]' },
+  call:        { label: 'crm.type.call', icon: Phone,         bg: 'bg-white/[0.06]', text: 'text-portal-ink', iconColor: 'text-portal-ink' },
+  email:       { label: 'crm.type.email', icon: Mail,          bg: 'bg-white/[0.06]', text: 'text-portal-ink', iconColor: 'text-portal-ink' },
   note:        { label: 'crm.type.note', icon: FileText,      bg: 'bg-[#f59e0b]/[0.12]', text: 'text-[#f59e0b]', iconColor: 'text-[#f59e0b]' },
   deal_update: { label: 'crm.type.deal_update', icon: TrendingUp,    bg: 'bg-[#34d399]/[0.12]', text: 'text-[#34d399]', iconColor: 'text-[#34d399]' },
   sms:         { label: 'crm.type.sms', icon: MessageSquare, bg: 'bg-[#38bdf8]/[0.12]', text: 'text-[#38bdf8]', iconColor: 'text-[#38bdf8]' },
@@ -107,7 +107,7 @@ export default function CrmActivities() {
           onClick={() => setTypeFilter('')}
           aria-pressed={typeFilter === ''}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-            typeFilter === '' ? 'bg-white/[0.08] text-[#F5F5F7] border-white/[0.14]' : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
+            typeFilter === '' ? 'bg-white/[0.08] text-portal-ink border-white/[0.14]' : 'bg-white/[0.04] border-white/[0.07] text-portal-sec hover:bg-white/[0.08]'
           }`}
         >
           {t('crm.act.all', { n: activities.length })}
@@ -122,7 +122,7 @@ export default function CrmActivities() {
               onClick={() => setTypeFilter(type)}
               aria-pressed={typeFilter === type}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                typeFilter === type ? `${cfg.bg} ${cfg.text} border-current` : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
+                typeFilter === type ? `${cfg.bg} ${cfg.text} border-current` : 'bg-white/[0.04] border-white/[0.07] text-portal-sec hover:bg-white/[0.08]'
               }`}
             >
               <Icon size={12} /> {t(cfg.label)} ({typeCounts[type] || 0})
@@ -134,8 +134,8 @@ export default function CrmActivities() {
       {/* Loading */}
       {loading ? (
         <div className="py-16 text-center">
-          <Loader2 size={24} className="mx-auto text-[#F5F5F7] mb-3" />
-          <p className="text-sm text-[#A1A1A8]">{t('crm.act.loading')}</p>
+          <Loader2 size={24} className="mx-auto text-portal-ink mb-3" />
+          <p className="text-sm text-portal-sec">{t('crm.act.loading')}</p>
         </div>
       ) : Object.keys(grouped).length === 0 ? (
         /* Le meme etat vide que les autres pages: une icone, un titre, une
@@ -153,7 +153,7 @@ export default function CrmActivities() {
               {/* Date separator */}
               <div className="flex items-center gap-3 mb-4">
                 <div className="h-px flex-1 bg-white/[0.08]" />
-                <span className="text-xs font-semibold text-[#A1A1A8] px-2">{date}</span>
+                <span className="text-xs font-semibold text-portal-sec px-2">{date}</span>
                 <div className="h-px flex-1 bg-white/[0.08]" />
               </div>
 
@@ -186,11 +186,11 @@ export default function CrmActivities() {
                               <span className={`text-[12px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
                                 {t(cfg.label)}
                               </span>
-                              <span className="text-sm font-semibold text-[#F5F5F7]">{activity.contactName}</span>
+                              <span className="text-sm font-semibold text-portal-ink">{activity.contactName}</span>
                             </div>
-                            <span className="text-[12px] text-[#A1A1A8] flex-shrink-0">{activity.timestamp}</span>
+                            <span className="text-[12px] text-portal-sec flex-shrink-0">{activity.timestamp}</span>
                           </div>
-                          <p className="text-[12px] text-[#A1A1A8] leading-relaxed">{activity.description}</p>
+                          <p className="text-[12px] text-portal-sec leading-relaxed">{activity.description}</p>
                         </div>
                       </motion.div>
                     );

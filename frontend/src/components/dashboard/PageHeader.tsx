@@ -79,10 +79,10 @@ export default function PageHeader({
 
   return (
     <header className="mb-4">
-      <Layer i={0} className="flex items-start justify-between gap-4 mb-6">
+      <Layer i={0} className="flex items-center md:items-start justify-between gap-3 mb-5 md:mb-6">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-medium tracking-tight text-[#F5F5F7]">{title}</h1>
-          {subtitle && <p className="text-[12.5px] mt-0.5 text-[#A1A1A8]">{subtitle}</p>}
+          <h1 className="max-md:sr-only text-[22px] font-medium tracking-tight text-portal-ink">{title}</h1>
+          {subtitle && <p className="text-[12.5px] md:mt-0.5 text-portal-sec">{subtitle}</p>}
         </div>
         {action && <div className="flex items-center gap-2 flex-shrink-0">{action}</div>}
       </Layer>
@@ -100,7 +100,7 @@ export default function PageHeader({
               <Search
                 size={16}
                 aria-hidden="true"
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A1A1A8]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-portal-sec"
               />
               <input
                 type="search"
@@ -110,7 +110,7 @@ export default function PageHeader({
                 aria-label={search.label}
                 /* 16 px sur téléphone: en dessous, iOS zoome au focus et la
                    page reste décalée après la saisie. */
-                className="w-full pl-9 pr-4 py-2.5 text-[16px] sm:text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-[#F5F5F7] placeholder:text-white/35 focus:outline-none focus:border-white/[0.28] focus:bg-white/[0.06] transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 text-[16px] sm:text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.28] focus:bg-white/[0.06] transition-colors"
               />
             </div>
           )}
@@ -123,8 +123,8 @@ export default function PageHeader({
               aria-label={t('ui.advancedFilters')}
               className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-xl border transition-colors ${
                 filters.open || count > 0
-                  ? 'bg-white/[0.06] border-white/[0.14] text-[#F5F5F7]'
-                  : 'bg-white/[0.03] border-white/[0.07] text-[#A1A1A8] hover:text-[#F5F5F7]'
+                  ? 'bg-white/[0.06] border-white/[0.14] text-portal-ink'
+                  : 'bg-white/[0.03] border-white/[0.07] text-portal-sec hover:text-portal-ink'
               }`}
             >
               <Filter size={14} aria-hidden="true" />
