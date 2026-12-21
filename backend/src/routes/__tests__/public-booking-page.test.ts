@@ -9,6 +9,7 @@ const h = vi.hoisted(() => ({
   taken: vi.fn(),
   create: vi.fn(),
   dispatch: vi.fn(),
+  discord: vi.fn(async () => undefined),
 }));
 
 vi.mock('../../config/database', () => ({
@@ -29,6 +30,7 @@ vi.mock('../../services/voice/tool-runtime.service', () => ({
   toolRuntimeService: { syncBookingToCalendar: vi.fn(async () => undefined), sendBookingSms: vi.fn(async () => undefined) },
 }));
 vi.mock('../../services/webhooks/outbound-webhook.service', () => ({ outboundWebhookService: { emitBooking: vi.fn() } }));
+vi.mock('../../services/discord.service', () => ({ discordService: { notify: h.discord } }));
 vi.mock('../../services/notification-center.service', () => ({ notificationCenter: { dispatch: h.dispatch } }));
 
 import router, { bookingPageLimiters, freshBookingPageLimiters } from '../public-booking-page.routes';
@@ -73,7 +75,7 @@ describe('page publique de réservation', () => {
     expect(r.status).toBe(200);
     expect(r.body.businessName).toBe('Salon Marie');
     expect(r.body.services).toEqual(['Coupe', 'Couleur']);
-    expect(r.body.days).toHaveLength(21);
+    expect(r.body.days).toHaveLength(61);
     expect(r.body.clientId).toBeUndefined();
   });
 
@@ -100,6 +102,17 @@ describe('page publique de réservation', () => {
     const r = await request(app()).get(`/api/public/booking-page/${KEY}/slots?day=${tomorrow()}`);
     expect(r.status).toBe(200);
     expect(r.body.free).toEqual(['09:30', '10:00', '10:30', '11:00', '11:30']);
+  });
+
+  it('agenda injoignable: 503 nommé, aucun créneau inventé, équipe prévenue une fois', async () => {
+    h.taken.mockRejectedValue(new Error('invalid_grant'));
+    const a = await request(app()).get(`/api/public/booking-page/${KEY}/slots?day=${tomorrow()}`);
+    const b = await request(app()).get(`/api/public/booking-page/${KEY}/slots?day=${tomorrow()}`);
+    expect(a.status).toBe(503);
+    expect(a.body).toEqual({ error: 'calendar_unavailable' });
+    expect(b.status).toBe(503);
+    expect(h.discord).toHaveBeenCalledTimes(1);
+    expect(String(h.discord.mock.calls[0][0])).toContain('reconnecter');
   });
 
   it('refuse un jour au-delà de l\'horizon de réservation', async () => {

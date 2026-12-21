@@ -27,7 +27,9 @@ import type { ChatLang } from './chat-engine.service';
 /** Au-delà, une réservation en ligne est presque toujours une erreur de saisie. */
 export const MAX_DAYS_AHEAD = 60;
 /** Les jours proposés d'emblée dans le sélecteur. */
-export const PICKER_DAYS = 21;
+/* Tout l'horizon: la page montre un vrai calendrier du mois, donc chaque jour
+   réservable doit dire s'il est ouvert. Le calcul est local, sans lecture. */
+export const PICKER_DAYS = MAX_DAYS_AHEAD + 1;
 
 export interface BookingPageSettings {
   clientId: string;
@@ -92,6 +94,9 @@ export function publicConfig(settings: BookingPageSettings, profile: ClientVoice
     services: profile.services.slice(0, 30),
     days: pickerDays(profile, now),
     maxDaysAhead: MAX_DAYS_AHEAD,
+    /* Le numéro où joindre le commerce, pour qu'un visiteur que la page ne
+       peut pas servir (agenda injoignable) ait toujours une issue. */
+    phone: profile.inboundNumber || profile.inboundLines?.[0]?.number || null,
   };
 }
 

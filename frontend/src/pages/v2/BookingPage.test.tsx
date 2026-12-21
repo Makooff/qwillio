@@ -6,7 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 const apiMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }));
 vi.mock('../../services/api', () => ({ default: apiMock }));
 
-import BookingPage, { inkOn, pickLang } from './BookingPage';
+import BookingPage, { groupSlots, inkOn, pickLang } from './BookingPage';
 
 const config = {
   businessName: 'Salon Marie',
@@ -76,6 +76,20 @@ describe('page publique de réservation', () => {
     expect(screen.getByRole('option', { name: '09:30' })).toBeInTheDocument();
   });
 
+  it('agenda injoignable: propose d’appeler le commerce et de réessayer', async () => {
+    apiMock.get.mockImplementation((url: string) =>
+      url.endsWith('/slots')
+        ? Promise.reject({ response: { status: 503, data: { error: 'calendar_unavailable' } } })
+        : Promise.resolve({ data: { ...config, phone: '+32 460 20 74 90' } }));
+    mount();
+    expect(await screen.findByText('Les disponibilités ne peuvent pas être lues pour le moment.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Appelez-nous/ })).toHaveAttribute('href', 'tel:+32460207490');
+    apiMock.get.mockImplementation((url: string) =>
+      url.endsWith('/slots') ? Promise.resolve({ data: { ok: true, free: ['14:00'] } }) : Promise.resolve({ data: config }));
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(await screen.findByRole('option', { name: '14:00' })).toBeInTheDocument();
+  });
+
   it('dit que la page est indisponible sur un 404', async () => {
     apiMock.get.mockRejectedValue({ response: { status: 404 } });
     mount();
@@ -89,6 +103,14 @@ describe('page publique de réservation', () => {
 });
 
 describe('helpers', () => {
+  it('groupSlots: matin, après-midi, soir, dans l’ordre, sans groupe vide', () => {
+    expect(groupSlots(['09:00', '11:30', '12:00', '16:30', '17:00'])).toEqual([
+      { part: 'morning', slots: ['09:00', '11:30'] },
+      { part: 'afternoon', slots: ['12:00', '16:30'] },
+      { part: 'evening', slots: ['17:00'] },
+    ]);
+    expect(groupSlots(['14:00'])).toEqual([{ part: 'afternoon', slots: ['14:00'] }]);
+  });
   it('pickLang: paramètre, puis navigateur, puis français', () => {
     expect(pickLang('en', 'nl-BE')).toBe('en');
     expect(pickLang(null, 'nl-BE')).toBe('nl');
