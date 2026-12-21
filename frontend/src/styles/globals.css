@@ -12,10 +12,12 @@
   --q-panel-hi:   #161616;
   --q-border:     oklch(24% 0 0 / 0.55);
   --q-border-hi:  oklch(32% 0 0 / 0.70);
-  --q-accent:     #7349fe;
-  --q-accent-hi:  #8a6fff;
-  --q-accent-dim: rgba(115,73,254,0.12);
-  --q-accent-brd: rgba(115,73,254,0.35);
+  /* Plus de mauve (demande utilisateur). Gris moyen : l'anneau de focus
+     garde >= 3:1 sur la crème du site comme sur le noir du portail. */
+  --q-accent:     #6E6E73;
+  --q-accent-hi:  #6E6E73;
+  --q-accent-dim: rgba(110,110,115,0.12);
+  --q-accent-brd: rgba(110,110,115,0.35);
   --q-violet:     #cd6afb;
   --q-text:       oklch(95% 0 0);
   --q-text-2:     oklch(65% 0 0);

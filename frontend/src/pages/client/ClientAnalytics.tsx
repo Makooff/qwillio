@@ -45,7 +45,7 @@ const SENTIMENT_LABELS: Record<string, string> = {
 /* Une couleur par graphique: l'accent marque ce qui compte (le pic), le reste
    est dans le gris du texte. Deux séries entièrement mauves ne disaient pas
    où regarder. */
-const ACCENT = '#7a5fff';
+const ACCENT = '#F5F5F7';
 const QUIET_BAR = 'rgba(255,255,255,0.14)';
 
 type Period = 7 | 30 | 90;
@@ -143,8 +143,8 @@ export default function ClientAnalytics() {
     const isNoProfile = error === 'no-profile';
     return (
       <div className="flex flex-col items-center justify-center py-24 text-center px-6">
-        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${isNoProfile ? 'bg-[#7349fe]/10' : 'bg-red-500/10'}`}>
-          <BarChart3 size={26} className={isNoProfile ? 'text-[#8a6fff]' : 'text-red-400'} />
+        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${isNoProfile ? 'bg-white/[0.06]' : 'bg-red-500/10'}`}>
+          <BarChart3 size={26} className={isNoProfile ? 'text-[#F5F5F7]' : 'text-red-400'} />
         </div>
         <h2 className="text-lg font-semibold text-white/90 mb-1">
           {isNoProfile ? 'Compte en cours de configuration' : 'Impossible de charger les analytiques'}
@@ -154,13 +154,13 @@ export default function ClientAnalytics() {
         </p>
         <div className="flex gap-3">
           {isNoProfile && (
-            <a href="/dashboard/support" className="px-5 py-2.5 text-sm font-medium text-[#8a6fff] bg-transparent border border-[#8a6fff] rounded-full hover:bg-white/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8a6fff]">
+            <a href="/dashboard/support" className="px-5 py-2.5 text-sm font-medium text-[#F5F5F7] bg-transparent border border-white/[0.14] rounded-full hover:bg-white/[0.06] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
               Contacter le support
             </a>
           )}
           <button
             onClick={fetchData}
-            className="px-5 py-2.5 text-sm font-medium text-white/60 bg-white/[0.06] rounded-full hover:bg-white/[0.10] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8a6fff]"
+            className="px-5 py-2.5 text-sm font-medium text-white/60 bg-white/[0.06] rounded-full hover:bg-white/[0.10] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
           >
             Réessayer
           </button>
@@ -209,8 +209,8 @@ export default function ClientAnalytics() {
   const roi = monthlyFee > 0 ? Math.round(((potentialRevenue - monthlyFee) / monthlyFee) * 100) : 0;
 
   const funnelData = [
-    { stage: 'Total appels', value: totalCalls, color: '#8a6fff' },
-    { stage: 'Leads captés', value: totalLeads, color: '#9d8bff' },
+    { stage: 'Total appels', value: totalCalls, color: '#F5F5F7' },
+    { stage: 'Leads captés', value: totalLeads, color: '#F5F5F7' },
     { stage: 'Conversions est.', value: Math.round(totalLeads * (conversionRate / 100)), color: '#34d399' },
   ];
 
@@ -243,8 +243,8 @@ export default function ClientAnalytics() {
                 key={d}
                 onClick={() => setPeriod(d)}
                 aria-pressed={period === d}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8a6fff] ${
-                  period === d ? 'bg-white/[0.08] text-[#F5F5F7] border-[#8a6fff]' : 'text-white/50 border-transparent hover:text-white/80'
+                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
+                  period === d ? 'bg-white/[0.08] text-[#F5F5F7] border-white/[0.14]' : 'text-white/50 border-transparent hover:text-white/80'
                 }`}
               >
                 {d}j

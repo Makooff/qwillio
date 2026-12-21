@@ -36,7 +36,7 @@ function outcomeLabel(t: PortalI18n['t'], outcome: string): string {
 /* Une seule issue porte l'accent: celle qui rapporte, le rendez-vous. Les
    autres restent dans le gris du texte, l'échec en rouge sourd. */
 function outcomePill(outcome: string): string {
-  if (outcome === 'booking_made' || outcome === 'lead_captured') return 'bg-[#7a5fff]/[0.12] text-[#b9a8ff]';
+  if (outcome === 'booking_made' || outcome === 'lead_captured') return 'bg-white/[0.06] text-[#F5F5F7]';
   if (outcome === 'complaint' || outcome === 'missed') return 'bg-red-400/10 text-red-300/80';
   return 'bg-white/[0.05] text-white/50';
 }

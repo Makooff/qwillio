@@ -71,7 +71,7 @@ export function isHttpsUrl(raw: string): boolean {
 }
 
 const fieldCls =
-  'rounded-xl border border-white/[0.12] bg-q2-carbon px-3 py-2 text-[13px] text-q2-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-q2-lift disabled:opacity-50';
+  'rounded-xl border border-white/[0.12] bg-q2-carbon px-3 py-2 text-[13px] text-q2-mist focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
 
 function Switch({ checked, label, onChange, disabled }: { checked: boolean; label: string; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
@@ -82,7 +82,7 @@ function Switch({ checked, label, onChange, disabled }: { checked: boolean; labe
       aria-checked={checked}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-q2-lift disabled:cursor-not-allowed disabled:opacity-50"
+      className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-q2-mist bg-q2-mist' : 'border-q2-fog bg-q2-obsidian'}`}>
         <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-q2-fog'}`} />

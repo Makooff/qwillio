@@ -252,7 +252,7 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
           onClick={send}
           disabled={!canSend}
           className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl text-[13px] font-medium w-full transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100"
-          style={{ background: pro.accent, color: '#fff' }}
+          style={{ background: pro.accent, color: '#0B0B0D' }}
         >
           {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
           {sending ? 'Envoi…' : channel === 'email' ? 'Envoyer le mail' : 'Envoyer le SMS'}

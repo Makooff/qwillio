@@ -209,7 +209,7 @@ export default function VoicePicker({
           // off-screen, so a failed preview looked like a dead button.
           ref={el => el?.scrollIntoView({ block: 'nearest' })}
           className="mb-2 rounded-lg px-3 py-2 text-[12px] leading-snug"
-          style={{ background: 'rgba(221,147,252,0.10)', border: '1px solid rgba(221,147,252,0.30)', color: '#e7bafd' }}
+          style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.12)', color: '#F5F5F7' }}
         >
           {notice}
         </p>
@@ -239,17 +239,17 @@ export default function VoicePicker({
                   aria-hidden
                   className="flex-shrink-0 w-4 h-4 rounded-full grid place-items-center transition-colors"
                   style={{
-                    border: sel ? '1px solid rgba(122,95,255,0.85)' : '1px solid rgba(255,255,255,0.20)',
-                    background: sel ? 'rgba(122,95,255,0.85)' : 'transparent',
+                    border: sel ? '1px solid rgba(245,245,247,0.85)' : '1px solid rgba(255,255,255,0.20)',
+                    background: sel ? 'rgba(245,245,247,0.85)' : 'transparent',
                   }}
                 >
                   {sel && <Check size={11} color="#0A0A0C" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold truncate" style={{ color: sel ? '#7349fe' : '#F2F2F2' }}>
+                  <span className="block text-[13px] font-semibold truncate" style={{ color: sel ? '#F5F5F7' : '#F2F2F2' }}>
                     {r.label}
                   </span>
-                  <span className="block text-[12px] truncate" style={{ color: sel ? 'rgba(122,95,255,0.85)' : '#8B8BA7' }}>
+                  <span className="block text-[12px] truncate" style={{ color: sel ? 'rgba(245,245,247,0.85)' : '#8B8BA7' }}>
                     {r.sub}
                   </span>
                 </span>
@@ -259,7 +259,7 @@ export default function VoicePicker({
                 onClick={() => toggle(`v:${r.key}`, url, sampleText)}
                 aria-label={isFr ? `Écouter ${r.label}` : `Preview ${r.label}`}
                 className="flex-shrink-0 w-8 h-8 rounded-full grid place-items-center transition-colors"
-                style={{ background: 'rgba(122,95,255,0.14)', color: '#b9a8ff' }}
+                style={{ background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }}
               >
                 {playing === `v:${r.key}` ? <Square size={13} /> : <Play size={13} />}
               </button>

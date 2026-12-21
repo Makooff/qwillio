@@ -93,7 +93,7 @@ export default function NotificationBell() {
       >
         <Bell className="w-[18px] h-[18px]" />
         {unread > 0 && (
-          <span data-testid="bell-count" className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-q2-indigo text-white text-[10px] font-semibold leading-4 text-center">
+          <span data-testid="bell-count" className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F5F5F7] text-[#0B0B0D] text-[10px] font-semibold leading-4 text-center">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -122,7 +122,7 @@ export default function NotificationBell() {
                 return (
                   <li key={i.id}>
                     <button type="button" onClick={() => openItem(i)} className="w-full text-left flex gap-3 px-4 py-3 border-t border-white/[0.05] first:border-t-0 hover:bg-white/[0.03] transition-colors">
-                      <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${i.readAt ? 'bg-transparent' : 'bg-q2-indigo'}`} />
+                      <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${i.readAt ? 'bg-transparent' : 'bg-[#F5F5F7]'}`} />
                       <span className="min-w-0">
                         <span className={`block text-[12.5px] ${i.readAt ? 'text-[#A1A1A8]' : 'text-[#F5F5F7]'}`}>{inboxTitle(i, t, date)}</span>
                         <span className="block text-[11px] text-[#6B6B75] mt-0.5">{date(at)} {time(at)}</span>

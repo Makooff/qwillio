@@ -130,7 +130,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
   const Keep = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
     <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-label={label}
-      className="mt-2 h-4 w-4 flex-shrink-0 rounded border-white/20 bg-q2-carbon accent-[#7A5FFF]" />
+      className="mt-2 h-4 w-4 flex-shrink-0 rounded border-white/20 bg-q2-carbon accent-[#F5F5F7]" />
   );
 
   return (
@@ -246,7 +246,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" onClick={apply} disabled={kept === 0}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-q2-indigo px-3 text-[12.5px] font-medium text-white transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F5F5F7] px-3 text-[12.5px] font-medium text-[#0B0B0D] transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
                   <Check size={13} aria-hidden="true" /> {t('ki.apply', { n: kept })}
                 </button>
                 <button type="button" onClick={reset}

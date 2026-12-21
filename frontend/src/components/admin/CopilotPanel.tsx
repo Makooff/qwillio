@@ -98,7 +98,7 @@ function AgentMark({ size = 32 }: { size?: number }) {
       style={{
         width: size, height: size,
         background: `linear-gradient(135deg, ${pro.accent}, ${pro.violet})`,
-        color: '#fff',
+        color: '#0B0B0D',
         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.25)',
       }}
     >

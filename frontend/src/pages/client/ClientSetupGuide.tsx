@@ -240,7 +240,7 @@ export default function ClientSetupGuide() {
       </header>
 
       <div className="h-1 rounded-full overflow-hidden bg-white/[0.05]">
-        <div className="h-full rounded-full bg-[#7A5FFF] transition-[width] duration-500 ease-out" style={{ width: `${(index / steps.length) * 100}%` }} />
+        <div className="h-full rounded-full bg-[#F5F5F7] transition-[width] duration-500 ease-out" style={{ width: `${(index / steps.length) * 100}%` }} />
       </div>
 
       <AnimatePresence mode="wait" initial={false}>

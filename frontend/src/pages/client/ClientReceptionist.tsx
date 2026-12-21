@@ -198,7 +198,7 @@ function WebhookIntegration({
           <button
             type="button" onClick={() => setOpen(o => !o)}
             aria-pressed={open}
-            className="flex-shrink-0 rounded-full border border-[#7a5fff]/50 px-3 py-1.5 text-[12px] font-semibold text-[#b9a8ff] transition-colors hover:bg-white/[0.06]"
+            className="flex-shrink-0 rounded-full border border-white/[0.14] px-3 py-1.5 text-[12px] font-semibold text-[#F5F5F7] transition-colors hover:bg-white/[0.06]"
           >
             {open ? t('common.cancel') : t('rc.connect')}
           </button>
@@ -231,7 +231,7 @@ function WebhookIntegration({
           <button
             type="button" onClick={connect} disabled={busy || !url.trim()}
             className="rounded-lg px-3 py-1.5 text-[12px] font-semibold disabled:opacity-40"
-            style={{ background: '#7A5FFF', color: '#fff' }}
+            style={{ background: '#F5F5F7', color: '#0B0B0D' }}
           >
             {busy ? t('rc.connecting') : t('rc.save')}
           </button>
@@ -594,7 +594,7 @@ export default function ClientReceptionist() {
     <div className="flex flex-col items-center justify-center py-20 text-center px-6">
       <AlertCircle className="w-10 h-10 text-[#EF4444] mb-3" />
       <p className="text-sm text-[#8B8BA7]">{error}</p>
-      <button onClick={load} className="mt-4 px-4 py-2 rounded-full border border-[#8a6fff] bg-transparent text-[#8a6fff] text-sm hover:bg-white/[0.06] transition-colors">{t('common.retry')}</button>
+      <button onClick={load} className="mt-4 px-4 py-2 rounded-full border border-white/[0.14] bg-transparent text-[#F5F5F7] text-sm hover:bg-white/[0.06] transition-colors">{t('common.retry')}</button>
     </div>
   );
 
@@ -1094,7 +1094,7 @@ export default function ClientReceptionist() {
                 aria-pressed={transferMode === opt.key}
                 className={`h-9 px-4 rounded-xl text-[12.5px] font-medium transition-colors border ${
                   transferMode === opt.key
-                    ? 'bg-white/[0.08] text-[#F5F5F7] border-[#8a6fff]'
+                    ? 'bg-white/[0.08] text-[#F5F5F7] border-white/[0.14]'
                     : 'bg-white/[0.04] text-[#8B8BA7] border-transparent hover:text-[#F5F5F7]'
                 }`}
                 >
@@ -1126,7 +1126,7 @@ export default function ClientReceptionist() {
               aria-checked={humanFirst.enabled}
               aria-label={t('rc.hf.title')}
               onClick={() => setHumanFirst(h => ({ ...h, enabled: !h.enabled }))}
-              className={`relative flex-shrink-0 h-6 w-11 rounded-full transition-colors ${humanFirst.enabled ? 'bg-[#8a6fff]' : 'bg-white/[0.12]'}`}
+              className={`relative flex-shrink-0 h-6 w-11 rounded-full transition-colors ${humanFirst.enabled ? 'bg-[#F5F5F7]' : 'bg-white/[0.12]'}`}
             >
               <span
                 className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-150 ease-out"
@@ -1154,7 +1154,7 @@ export default function ClientReceptionist() {
                         }))}
                         className={`h-9 px-3.5 rounded-xl text-[12.5px] font-medium transition-colors border ${
                           on
-                            ? 'bg-white/[0.08] text-[#F5F5F7] border-[#8a6fff]'
+                            ? 'bg-white/[0.08] text-[#F5F5F7] border-white/[0.14]'
                             : 'bg-white/[0.04] text-[#8B8BA7] border-transparent hover:text-[#F5F5F7]'
                         }`}
                       >
@@ -1245,7 +1245,7 @@ export default function ClientReceptionist() {
                 <button
                   onClick={connectGcal}
                   disabled={gcalBusy}
-                  className="px-3.5 py-2 text-[12px] font-medium rounded-lg text-[#8a6fff] bg-transparent border border-[#8a6fff] hover:bg-white/[0.06] transition-colors disabled:opacity-50"
+                  className="px-3.5 py-2 text-[12px] font-medium rounded-lg text-[#F5F5F7] bg-transparent border border-white/[0.14] hover:bg-white/[0.06] transition-colors disabled:opacity-50"
                 >
                   {gcalBusy ? t('rc.connecting') : t('rc.connect')}
                 </button>
@@ -1353,7 +1353,7 @@ export default function ClientReceptionist() {
 
       <HubGroup label={t('rc.grp.account')}>
       <Section title={t('rc.sec.subscription')} hint={t('rc.sec.subscription.h')} id="abonnement" openId={openId} setOpenId={setOpenId} icon={Shield}>
-        <Row l={t('rc.sub.plan')} v={planName} c="#7349fe" />
+        <Row l={t('rc.sub.plan')} v={planName} c="#F5F5F7" />
         <Row l={t('rc.sub.status')} v={
           status === 'active' ? t('common.active') : status === 'trialing' ? t('common.trial') : status === 'paused' ? t('rc.sub.paused') : status === 'cancelled' ? t('rc.sub.cancelled') : status
         } c={isActive ? '#22C55E' : isPaused ? '#F59E0B' : '#EF4444'} />

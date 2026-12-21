@@ -438,7 +438,7 @@ export default function AdminCallList() {
                           onClick={() => save(row)}
                           disabled={!outcome || saving}
                           className="w-full sm:w-auto justify-center inline-flex items-center gap-2 h-11 sm:h-9 px-4 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100"
-                          style={{ background: pro.accent, color: '#fff' }}
+                          style={{ background: pro.accent, color: '#0B0B0D' }}
                         >
                           {saving && <Loader2 size={13} className="animate-spin" />}
                           {outcome ? 'Consigner l’appel' : 'Choisissez une issue'}

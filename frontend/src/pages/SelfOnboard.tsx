@@ -172,10 +172,10 @@ export default function SelfOnboard() {
               <button
                 type="button"
                 onClick={() => setPath('assistant')}
-                className="group rounded-2xl border-2 border-[#d2d2d7] bg-white p-6 text-left transition-colors hover:border-[#7a5fff]"
+                className="group rounded-2xl border-2 border-[#d2d2d7] bg-white p-6 text-left transition-colors hover:border-white/[0.14]"
               >
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#7a5fff]/10">
-                  <Sparkles size={20} className="text-[#7a5fff]" />
+                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-white/[0.06]">
+                  <Sparkles size={20} className="text-[#1D1D1F]" />
                 </div>
                 <h2 className="text-base font-semibold">
                   {isFr ? 'Avec l’assistant' : 'With the assistant'}
@@ -190,7 +190,7 @@ export default function SelfOnboard() {
               <button
                 type="button"
                 onClick={() => setPath('manual')}
-                className="group rounded-2xl border-2 border-[#d2d2d7] bg-white p-6 text-left transition-colors hover:border-[#7a5fff]"
+                className="group rounded-2xl border-2 border-[#d2d2d7] bg-white p-6 text-left transition-colors hover:border-white/[0.14]"
               >
                 <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#1d1d1f]/[0.06]">
                   <SlidersHorizontal size={20} className="text-[#1d1d1f]" />
@@ -251,7 +251,7 @@ export default function SelfOnboard() {
                 void finish();
               }}
               disabled={loading}
-              className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-white border border-[#7349fe] px-6 py-3.5 text-[15px] font-medium text-[#5b3bd6] transition-colors duration-300 hover:bg-[#f5f5f7] disabled:opacity-40"
+              className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-white border border-white/[0.14] px-6 py-3.5 text-[15px] font-medium text-[#1D1D1F] transition-colors duration-300 hover:bg-[#f5f5f7] disabled:opacity-40"
             >
               {loading && <Loader2 size={16} />}
               {isFr ? 'Terminer et ouvrir le dashboard' : 'Finish and open the dashboard'}
@@ -270,8 +270,8 @@ export default function SelfOnboard() {
             {step === 1 && (
               <>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-[#7a5fff]/10 flex items-center justify-center">
-                    <Building2 size={20} className="text-[#7a5fff]" />
+                  <div className="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center">
+                    <Building2 size={20} className="text-[#1D1D1F]" />
                   </div>
                   <div>
                     <h2 className="text-2xl font-semibold tracking-tight">{t('selfOnboard.step1.title')}</h2>
@@ -288,7 +288,7 @@ export default function SelfOnboard() {
                       type="text"
                       value={businessName}
                       onChange={e => setBusinessName(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-[#7a5fff]/30 focus:border-[#7a5fff] transition-colors"
+                      className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors"
                       placeholder="Acme Inc."
                       required
                     />
@@ -298,7 +298,7 @@ export default function SelfOnboard() {
                     <select
                       value={industry}
                       onChange={e => setIndustry(e.target.value)}
-                      className="w-full px-4 py-3 rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 focus:border-[#7349fe] transition-colors"
+                      className="w-full px-4 py-3 rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors"
                     >
                       <option value="">{t('selfOnboard.selectIndustry')}</option>
                       <option value="restaurant">Restaurant / Food</option>
@@ -319,7 +319,7 @@ export default function SelfOnboard() {
                       type="url"
                       value={website}
                       onChange={e => setWebsite(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-[#7a5fff]/30 focus:border-[#7a5fff] transition-colors"
+                      className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors"
                       placeholder="https://mywebsite.com"
                     />
                   </div>
@@ -330,8 +330,8 @@ export default function SelfOnboard() {
             {step === 2 && (
               <>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl bg-[#7a5fff]/10 flex items-center justify-center">
-                    <Phone size={20} className="text-[#7a5fff]" />
+                  <div className="w-10 h-10 rounded-xl bg-white/[0.06] flex items-center justify-center">
+                    <Phone size={20} className="text-[#1D1D1F]" />
                   </div>
                   <div>
                     <h2 className="text-2xl font-semibold tracking-tight">{t('selfOnboard.step2.title')}</h2>
@@ -346,7 +346,7 @@ export default function SelfOnboard() {
                       type="tel"
                       value={phone}
                       onChange={e => setPhone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-[#7a5fff]/30 focus:border-[#7a5fff] transition-colors"
+                      className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors"
                       placeholder="+32 470 12 34 56"
                     />
                     <p className="text-xs text-[#86868b] mt-2">{t('selfOnboard.phoneHint')}</p>
@@ -366,7 +366,7 @@ export default function SelfOnboard() {
                             className="h-10 px-4 rounded-full text-sm font-medium border transition-colors"
                             aria-pressed={notificationChannel === opt}
                             style={notificationChannel === opt
-                              ? { borderColor: '#7349fe', background: '#f5f5f7', color: '#5b3bd6' }
+                              ? { borderColor: '#F5F5F7', background: '#f5f5f7', color: '#F5F5F7' }
                               : { borderColor: '#d2d2d7', background: '#fff', color: '#1d1d1f' }}
                           >
                             {opt === 'sms' ? 'SMS' : 'WhatsApp'}
@@ -395,7 +395,7 @@ export default function SelfOnboard() {
 
               {step < 2 ? (
                 <button
-                  className="inline-flex items-center gap-1.5 bg-white border border-[#7349fe] text-[#5b3bd6] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                  className="inline-flex items-center gap-1.5 bg-white border border-white/[0.14] text-[#1D1D1F] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
                   disabled={!businessName.trim()}
                   onClick={() => setStep(2)}
                 >
@@ -403,7 +403,7 @@ export default function SelfOnboard() {
                 </button>
               ) : (
                 <button
-                  className="inline-flex items-center justify-center gap-1.5 bg-white border border-[#7349fe] text-[#5b3bd6] text-sm font-medium px-5 sm:px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink min-w-0"
+                  className="inline-flex items-center justify-center gap-1.5 bg-white border border-white/[0.14] text-[#1D1D1F] text-sm font-medium px-5 sm:px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed flex-shrink min-w-0"
                   disabled={loading}
                   onClick={() => { void finish(); }}
                 >

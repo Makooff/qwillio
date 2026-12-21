@@ -32,7 +32,7 @@ const FAQ_ITEMS: { category: string; k: string }[] = [
 const inputCls = dsInputCls;
 
 /* Tuile de catégorie active — décision 2026-10: plus de fond mauve (même
-   lavé 10 %), juste le contour mauve; texte en `t.brandHi` (#8a6fff, ~5,4:1
+   lavé 10 %), juste le contour mauve; texte en `t.brandHi` (#F5F5F7, ~5,4:1
    sur le fond sombre, AA) et non `t.brand` (~3,9:1, insuffisant). */
 const categoryTileActive = {
   border: `1px solid ${t.brand}`,
@@ -111,7 +111,7 @@ export default function ClientSupport() {
         <div className="lg:col-span-3">
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6">
             <h2 className="text-sm font-semibold text-[#F5F5F7] mb-4 flex items-center gap-2">
-              <BookOpen size={16} className="text-[#8a6fff]" />
+              <BookOpen size={16} className="text-[#F5F5F7]" />
               {tr('sup.faq')}
             </h2>
 
@@ -191,7 +191,7 @@ export default function ClientSupport() {
         <div className="lg:col-span-2">
           <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6 sticky top-20">
             <h2 className="text-sm font-semibold text-[#F5F5F7] mb-4 flex items-center gap-2">
-              <MessageCircle size={16} className="text-[#8a6fff]" />
+              <MessageCircle size={16} className="text-[#F5F5F7]" />
               {tr('sup.contact')}
             </h2>
 
@@ -202,7 +202,7 @@ export default function ClientSupport() {
                 </div>
                 <p className="text-base font-semibold text-[#F5F5F7] mb-1">{tr('sup.sent')}</p>
                 <p className="text-sm text-[#A1A1A8] mb-4">{tr('sup.reply24')}</p>
-                <button type="button" onClick={() => setSent(false)} className="text-sm text-[#8a6fff] hover:underline">
+                <button type="button" onClick={() => setSent(false)} className="text-sm text-[#F5F5F7] hover:underline">
                   {tr('sup.another')}
                 </button>
               </motion.div>

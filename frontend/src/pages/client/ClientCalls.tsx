@@ -89,7 +89,7 @@ type SortDir = 'asc' | 'desc';
 const dateCls = [
   'px-3 py-1.5 text-xs rounded-lg outline-none transition-colors',
   'bg-white/[0.04] border border-white/[0.08] text-white/90',
-  'focus:border-[#7349fe]/50',
+  'focus:border-white/[0.14]',
 ].join(' ');
 
 /* Le résultat de l'appel est une valeur de base, pas une phrase: la fiche
@@ -310,8 +310,8 @@ export default function ClientCalls() {
   const SortIcon = ({ k }: { k: SortKey }) => {
     if (sortKey !== k) return <ArrowUpDown size={12} className="text-[#A1A1A8]" aria-hidden="true" />;
     return sortDir === 'asc'
-      ? <ArrowUp size={12} className="text-[#8a6fff]" aria-hidden="true" />
-      : <ArrowDown size={12} className="text-[#8a6fff]" aria-hidden="true" />;
+      ? <ArrowUp size={12} className="text-[#F5F5F7]" aria-hidden="true" />
+      : <ArrowDown size={12} className="text-[#F5F5F7]" aria-hidden="true" />;
   };
 
   const totalCalls = overview?.calls?.total ?? 0;
@@ -342,7 +342,7 @@ export default function ClientCalls() {
                         aria-pressed={sentimentFilter === f}
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                           sentimentFilter === f
-                            ? 'bg-[#7349fe] text-white'
+                            ? 'bg-[#F5F5F7] text-[#0B0B0D]'
                             : 'bg-white/[0.04] text-[#A1A1A8] hover:bg-white/[0.08]'
                         }`}
                       >
@@ -376,7 +376,7 @@ export default function ClientCalls() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs text-[#8a6fff] hover:underline flex items-center gap-1"
+                  className="text-xs text-[#F5F5F7] hover:underline flex items-center gap-1"
                 >
                   <X size={12} aria-hidden="true" /> {t('calls.clearFilters')}
                 </button>
@@ -412,7 +412,7 @@ export default function ClientCalls() {
             disabled={calls.length === 0 || exporting}
             aria-label={t('calls.exportAria')}
             title={exportError ?? undefined}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#8a6fff] bg-[#7349fe]/10 hover:bg-[#7349fe]/20 rounded-xl transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#F5F5F7] bg-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? t('calls.preparing') : exportError ? t('calls.retryExport') : t('calls.exportCsv')}
@@ -552,7 +552,7 @@ export default function ClientCalls() {
                       )}
                     </div>
                     {call.isLead && (
-                      <span className="text-[12px] font-medium text-[#b9a8ff] bg-[#7a5fff]/[0.12] px-2 py-0.5 rounded-full flex-shrink-0">
+                      <span className="text-[12px] font-medium text-[#F5F5F7] bg-white/[0.06] px-2 py-0.5 rounded-full flex-shrink-0">
                         Lead
                       </span>
                     )}
@@ -568,7 +568,7 @@ export default function ClientCalls() {
                     />
                   </span>
                   <span className="text-xs text-[#A1A1A8]">{formatDateTime(call.createdAt, locale)}</span>
-                  <ChevronRight size={14} className="text-white/55 group-hover:text-[#8a6fff] transition-colors" aria-hidden="true" />
+                  <ChevronRight size={14} className="text-white/55 group-hover:text-[#F5F5F7] transition-colors" aria-hidden="true" />
                 </div>
 
                 {/* Mobile */}
@@ -675,7 +675,7 @@ export default function ClientCalls() {
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2">
                   {selectedCall.isLead && (
-                    <span className="text-xs font-medium text-[#b9a8ff] bg-[#7a5fff]/[0.12] px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-medium text-[#F5F5F7] bg-white/[0.06] px-2.5 py-1 rounded-full">
                       {t('calls.qualifiedLead')}
                     </span>
                   )}
@@ -705,7 +705,7 @@ export default function ClientCalls() {
                         className="flex-1 h-2 bg-white/[0.06] rounded-full overflow-hidden"
                       >
                         <div
-                          className="h-full bg-[#7349fe] rounded-full"
+                          className="h-full bg-[#F5F5F7] rounded-full"
                           style={{ width: `${selectedCall.leadScore * 10}%` }}
                         />
                       </div>
@@ -773,7 +773,7 @@ export default function ClientCalls() {
                                conversation. Deux couleurs suffisent à savoir
                                qui parle sans relire l'étiquette. */
                             <span className={`mr-2 text-[12px] font-medium ${
- line.who === 'agent' ? 'text-[#8a6fff]' : 'text-[#A1A1A8]'
+ line.who === 'agent' ? 'text-[#F5F5F7]' : 'text-[#A1A1A8]'
                             }`}>
                               {line.who === 'agent' ? t('calls.ai') : t('calls.col.caller')}
                             </span>

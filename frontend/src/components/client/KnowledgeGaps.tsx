@@ -89,7 +89,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
 
       <div className="space-y-2">
         {gaps.map(gap => (
-          <div key={gap.id} className="rounded-xl border border-[#7349fe]/20 bg-[#7349fe]/[0.04] p-3">
+          <div key={gap.id} className="rounded-xl border border-white/[0.14] bg-white/[0.06] p-3">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[13px] font-medium text-[#F8F8FF] leading-snug">{gap.question}</p>
               <span className="shrink-0 rounded-lg bg-white/[0.06] px-2 py-0.5 text-[12px] text-[#9A9AA5]">
@@ -108,7 +108,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
                 type="button"
                 onClick={() => save(gap)}
                 disabled={busy === gap.id || !(drafts[gap.id] ?? '').trim()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#7349fe] px-3 py-1.5 text-[12.5px] font-medium text-white disabled:opacity-40 hover:bg-[#8f6dff] transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5F5F7] px-3 py-1.5 text-[12.5px] font-medium text-[#0B0B0D] disabled:opacity-40 hover:bg-white transition-colors"
               >
                 <Check size={13} />
                 {busy === gap.id ? t('gap.saving') : t('gap.learn')}

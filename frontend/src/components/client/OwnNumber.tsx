@@ -135,7 +135,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
           {lines.map(l => (
             <div key={l.id}>
               <div className="flex items-center gap-2 px-3 py-2.5">
-                <Phone size={13} className="flex-shrink-0 text-[#8a6fff]" aria-hidden />
+                <Phone size={13} className="flex-shrink-0 text-[#F5F5F7]" aria-hidden />
                 <span className="min-w-0 flex-1">
                   <span className="block text-[13px] font-semibold text-[#F2F2F2] truncate">{l.number}</span>
                   <span className="block text-[12px] text-[#8B8BA7] truncate">
@@ -249,7 +249,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
           type="button"
           onClick={add}
           disabled={busy || value.replace(/\D/g, '').length < 8}
-          className="h-10 px-4 text-[13px] font-semibold rounded-xl bg-[#7349fe] text-white disabled:opacity-40 transition-colors"
+          className="h-10 px-4 text-[13px] font-semibold rounded-xl bg-[#F5F5F7] text-[#0B0B0D] disabled:opacity-40 transition-colors"
         >
           {busy ? 'Enregistrement…' : saved ? 'Enregistré' : lines.length === 0 ? 'Enregistrer mon numéro' : 'Ajouter cette ligne'}
         </button>
