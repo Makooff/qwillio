@@ -35,7 +35,7 @@ export function HubGroup({ label, children }: { label: string; children: ReactNo
       </p>
       {/* Une seule carte, des filets entre les rangées: c'est ce qui distingue
           un groupe d'une pile de cartes identiques. */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] overflow-hidden divide-y divide-white/[0.05]">
+      <div className="rounded-2xl border border-portal-line bg-portal-card overflow-hidden divide-y divide-portal-line">
         {children}
       </div>
     </section>
@@ -59,7 +59,7 @@ export function HubRow({ title, hint, icon: Icon, right, onOpen }: HubRowProps) 
       /* 62 px: la rangée doit rester confortable au pouce. `active:` plutôt que
          `hover:`, qui piège les doigts dans un état survolé. */
       data-radius="keep"
-      className="w-full flex items-center gap-3.5 px-4 h-[62px] text-left transition-colors active:bg-white/[0.05] sm:hover:bg-white/[0.02]"
+      className="w-full flex items-center gap-3.5 px-4 h-[62px] text-left transition-colors active:bg-portal-field sm:hover:bg-portal-field"
     >
       <span
         className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
@@ -145,14 +145,14 @@ export function HubPanel({
             exit={reduce
               ? { opacity: 0, transition: { duration: 0.12 } }
               : { opacity: 0, y: 12, scale: 0.99, transition: { duration: 0.18, ease: EASE } }}
-            /* La couleur est celle des CARTES du tableau de bord (`q2-obsidian`,
-               bord `q2-graphite-d`), et non un noir à part: un panneau de la
+            /* La couleur est celle des CARTES du tableau de bord (blanc 3 % rendu opaque, `portal-panel`,
+               bord blanc 7 %), et non un noir à part: un panneau de la
                couleur de la page, posé sur la page assombrie, ne se lisait pas
                comme quelque chose posé dessus. Toutes les sous-fenêtres
                suivent la même matière. */
             className={chrome === 'close'
               ? 'relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto overscroll-contain'
-              : 'relative flex w-full flex-col bg-q2-obsidian sm:max-w-2xl sm:rounded-3xl sm:border sm:border-q2-graphite-d sm:max-h-[86vh] overflow-hidden'}
+              : 'relative flex w-full flex-col bg-portal-panel sm:max-w-2xl sm:rounded-3xl sm:border sm:border-portal-line sm:max-h-[86vh] overflow-hidden'}
           >
             {chrome === 'close' ? (
               <>
@@ -163,7 +163,7 @@ export function HubPanel({
                   type="button"
                   onClick={onClose}
                   aria-label="Fermer"
-                  className="absolute right-2 top-2 z-10 w-11 h-11 rounded-full grid place-items-center border border-q2-graphite-d bg-q2-obsidian text-portal-ter transition-colors duration-150 active:scale-[0.97] sm:hover:text-white sm:hover:border-q2-smoke-d focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                  className="absolute right-2 top-2 z-10 w-11 h-11 rounded-full grid place-items-center border border-portal-line bg-portal-panel text-portal-ter transition-colors duration-150 active:scale-[0.97] sm:hover:text-white sm:hover:border-portal-line-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 >
                   <X size={15} aria-hidden="true" />
                 </button>
@@ -174,12 +174,12 @@ export function HubPanel({
                 {/* Entête collante: le titre du réglage reste lisible quand on
                     descend dans un formulaire long, et le retour reste sous le
                     pouce. */}
-                <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-q2-graphite-d bg-q2-obsidian px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+                <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-portal-line bg-portal-panel px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
                   <button
                     type="button"
                     onClick={onClose}
                     aria-label="Retour"
-                    className="w-10 h-10 -ml-1 rounded-xl grid place-items-center text-portal-sec transition-colors active:bg-white/[0.06] sm:hover:text-portal-ink"
+                    className="w-10 h-10 -ml-1 rounded-xl grid place-items-center text-portal-sec transition-colors active:bg-portal-raise sm:hover:text-portal-ink"
                   >
                     <ChevronLeft size={20} aria-hidden="true" />
                   </button>

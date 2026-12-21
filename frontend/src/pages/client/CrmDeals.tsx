@@ -60,17 +60,17 @@ interface NewDealState {
 type NewDealTextField = 'title' | 'value' | 'closeDate';
 
 /* Les entetes de colonne portaient des aplats PASTEL (`bg-amber-50`,
-   `bg-[#F5F5F7]`, ...) heriteés d'un theme clair: sur le noir du portail ils
+   `bg-portal-ink`, ...) heriteés d'un theme clair: sur le noir du portail ils
    ressortaient comme des bandes lumineuses, et le libelle colore posé dessus
    devenait illisible. Chaque etape garde donc SA teinte, mais en voile: le
    fond a 10 % et le filet a 20 % de la meme couleur, ce que la page Leads fait
    deja pour ses etats. */
 const STAGES: { key: DealStage; label: string; color: string; bgLight: string; border: string }[] = [
   { key: 'new',         label: 'crm.stage.new', color: '#3b82f6', bgLight: 'bg-[#3b82f6]/10', border: 'border-[#3b82f6]/20' },
-  { key: 'qualified',   label: 'crm.stage.qualified', color: '#F5F5F7', bgLight: 'bg-white/[0.06]', border: 'border-white/[0.14]' },
+  { key: 'qualified',   label: 'crm.stage.qualified', color: '#F5F5F7', bgLight: 'bg-portal-raise', border: 'border-portal-line-strong' },
   { key: 'appointment', label: 'crm.stage.appointment', color: '#f59e0b', bgLight: 'bg-[#f59e0b]/10', border: 'border-[#f59e0b]/20' },
   { key: 'client',      label: 'crm.stage.client', color: '#10b981', bgLight: 'bg-[#10b981]/10', border: 'border-[#10b981]/20' },
-  { key: 'inactive',    label: 'crm.stage.inactive', color: '#A1A1A8', bgLight: 'bg-white/[0.06]', border: 'border-white/[0.10]' },
+  { key: 'inactive',    label: 'crm.stage.inactive', color: '#A1A1A8', bgLight: 'bg-portal-raise', border: 'border-portal-line-strong' },
   { key: 'lost',        label: 'crm.stage.lost', color: '#ef4444', bgLight: 'bg-[#ef4444]/10', border: 'border-[#ef4444]/20' },
 ];
 
@@ -96,8 +96,8 @@ function DealCard({ deal, stage, overlay = false }: { deal: Deal; stage: typeof 
 
   const card = (
     <div
-      className={`bg-white/[0.04] rounded-xl border border-white/[0.07] p-3.5 transition-colors group
-        ${overlay ? 'shadow-2xl rotate-1 scale-[1.02]' : 'hover:bg-white/[0.06] hover:border-white/[0.14]'}`}
+      className={`bg-portal-field rounded-xl border border-portal-line p-3.5 transition-colors group
+        ${overlay ? 'shadow-2xl rotate-1 scale-[1.02]' : 'hover:bg-portal-raise hover:border-portal-line-strong'}`}
     >
       <div className="flex items-start gap-2">
         <button
@@ -124,7 +124,7 @@ function DealCard({ deal, stage, overlay = false }: { deal: Deal; stage: typeof 
               <span className="text-[12px] font-semibold text-portal-ink">{deal.probability}%</span>
             </div>
           </div>
-          <div className="h-1 bg-white/[0.08] rounded-full overflow-hidden mb-2">
+          <div className="h-1 bg-portal-raise rounded-full overflow-hidden mb-2">
             <div className="h-full rounded-full" style={{ width: `${deal.probability}%`, background: stage.color }} />
           </div>
           <div className="flex items-center gap-1">
@@ -165,7 +165,7 @@ function StageBar({ rows, total }: { rows: { key: DealStage; label: string; colo
   return (
     <div className="mb-6">
       <div
-        className="flex h-2 rounded-full overflow-hidden bg-white/[0.05]"
+        className="flex h-2 rounded-full overflow-hidden bg-portal-field"
         role="img"
         aria-label={live.map(r => `${r.label}: ${fmt(r.value)}`).join(', ')}
       >
@@ -209,7 +209,7 @@ function StageAccordion({
 }) {
   const { t } = usePortalT();
   return (
-    <div className="lg:hidden divide-y divide-white/[0.06] border-y border-white/[0.06]">
+    <div className="lg:hidden divide-y divide-portal-line border-y border-portal-line">
       {stages.map(stage => {
         const rows = dealsByStage(stage.key);
         const total = rows.reduce((s, d) => s + d.value, 0);
@@ -240,7 +240,7 @@ function StageAccordion({
                 {rows.length === 0 ? (
                   <p className="text-[12px] text-portal-ter py-2">{t('crm.deal.noneAtStage')}</p>
                 ) : rows.map(deal => (
-                  <div key={deal.id} className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3">
+                  <div key={deal.id} className="rounded-xl border border-portal-line bg-portal-card px-3.5 py-3">
                     <p className="text-[13px] font-medium text-portal-ink truncate">{deal.title}</p>
                     <p className="text-[12px] text-portal-sec mt-0.5 truncate">{deal.contactName}</p>
                     <div className="flex items-center justify-between mt-2.5 gap-3">
@@ -288,7 +288,7 @@ function StageColumn({
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full" style={{ background: stage.color }} />
           <span className="text-xs font-semibold" style={{ color: stage.color }}>{stage.label}</span>
-          <span className="text-[12px] font-medium px-1.5 py-0.5 rounded-full bg-white/[0.08] text-portal-sec">{deals.length}</span>
+          <span className="text-[12px] font-medium px-1.5 py-0.5 rounded-full bg-portal-raise text-portal-sec">{deals.length}</span>
         </div>
         <span className="text-xs font-semibold text-portal-ink">{fmt(total)}</span>
       </div>
@@ -296,7 +296,7 @@ function StageColumn({
       <SortableContext items={deals.map(d => d.id)} strategy={verticalListSortingStrategy}>
         <div
           className={`space-y-2 min-h-[120px] rounded-2xl p-2 transition-colors
-            ${isOver ? 'bg-white/[0.06] ring-1 ring-white/30' : 'bg-white/[0.02]'}`}
+            ${isOver ? 'bg-portal-raise ring-1 ring-white/30' : 'bg-portal-card'}`}
           data-stage={stage.key}
         >
           {deals.map(deal => (
@@ -484,7 +484,7 @@ export default function CrmDeals() {
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-transparent border border-white/[0.14] text-portal-ink text-sm font-medium rounded-xl hover:bg-white/[0.06] transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-transparent border border-portal-line-strong text-portal-ink text-sm font-medium rounded-xl hover:bg-portal-raise transition-colors"
           >
             <Plus size={16} /> {t('crm.deal.new')}
           </button>
@@ -555,14 +555,14 @@ export default function CrmDeals() {
               aria-modal="true"
               aria-label={t('crm.deal.new')}
               initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#141416] border border-white/[0.08] rounded-2xl w-full max-w-md p-6"
+              className="bg-portal-panel border border-portal-line rounded-2xl w-full max-w-md p-6"
               onClick={e => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-5">
                 <h2 className="text-lg font-semibold">{t('crm.deal.new')}</h2>
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="w-8 h-8 rounded-lg bg-white/[0.06] text-portal-sec flex items-center justify-center hover:bg-white/[0.10]"
+                  className="w-8 h-8 rounded-lg bg-portal-raise text-portal-sec flex items-center justify-center hover:bg-portal-strong"
                 >
                   <X size={16} />
                 </button>
@@ -573,7 +573,7 @@ export default function CrmDeals() {
                   <select
                     value={newDeal.contactId}
                     onChange={e => setNewDeal(p => ({ ...p, contactId: e.target.value }))}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-sec focus:outline-none focus:ring-2 focus:ring-white/30 transition-colors"
+                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-sec focus:outline-none focus:ring-2 focus:ring-white/30 transition-colors"
                   >
                     <option value="">{t('crm.deal.pickContact')}</option>
                     {contacts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -592,7 +592,7 @@ export default function CrmDeals() {
                       placeholder={f.placeholder ? t(f.placeholder) : '2500'}
                       value={newDeal[f.key]}
                       onChange={e => setNewDeal(p => ({ ...p, [f.key]: e.target.value }))}
-                      className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-sec focus:outline-none focus:ring-2 focus:ring-white/30 transition-colors"
+                      className="w-full px-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-sec focus:outline-none focus:ring-2 focus:ring-white/30 transition-colors"
                     />
                   </div>
                 ))}
@@ -612,7 +612,7 @@ export default function CrmDeals() {
                   <select
                     value={newDeal.stage}
                     onChange={e => setNewDeal(p => ({ ...p, stage: e.target.value as DealStage }))}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-portal-ink focus:outline-none focus:ring-2 focus:ring-white/30"
+                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-field text-portal-ink focus:outline-none focus:ring-2 focus:ring-white/30"
                   >
                     {stages.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
                   </select>
@@ -622,14 +622,14 @@ export default function CrmDeals() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 px-4 py-2.5 text-sm font-medium rounded-xl border border-white/[0.08] text-portal-sec hover:bg-white/[0.06] transition-colors"
+                  className="flex-1 px-4 py-2.5 text-sm font-medium rounded-xl border border-portal-line text-portal-sec hover:bg-portal-raise transition-colors"
                 >
                   {t('crm.cancel')}
                 </button>
                 <button
                   type="button"
                   onClick={handleAddDeal}
-                  className="flex-1 px-4 py-2.5 text-sm font-medium text-portal-ink bg-transparent border border-white/[0.14] rounded-xl hover:bg-white/[0.06] transition-colors"
+                  className="flex-1 px-4 py-2.5 text-sm font-medium text-portal-ink bg-transparent border border-portal-line-strong rounded-xl hover:bg-portal-raise transition-colors"
                 >
                   {t('crm.deal.add')}
                 </button>

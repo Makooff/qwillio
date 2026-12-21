@@ -13,7 +13,7 @@ export const TIMEZONES = [
 
 const C = { text: '#F5F5F7', textTer: '#A1A1A8', border: 'rgba(255,255,255,0.07)' };
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
 
 export default function BusinessTimezone({ onSaved, onError }: { onSaved: () => void; onError: (msg: string) => void }) {
   const { t } = usePortalT();

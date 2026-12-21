@@ -40,7 +40,7 @@ const T: Record<Lang, Record<string, string>> = {
   },
 };
 
-interface Config { color: string; businessName: string; agentName: string | null; greeting: string | null; boost?: boolean }
+interface Config { color: string; businessName: string; agentName: string | null; greeting: string | null; boost?: boolean; avatar?: string | null }
 type Msg = ChatBotMessage;
 
 function store(k: string, v?: string): string | null {
@@ -148,6 +148,7 @@ export default function ChatPage() {
     <ChatBotView
       variant="page"
       businessName={config.businessName}
+      avatar={config.avatar ?? null}
       agentName={config.agentName}
       color={config.color}
       lang={lang}

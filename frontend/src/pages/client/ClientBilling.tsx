@@ -335,9 +335,9 @@ export default function ClientBilling() {
   if (loading) {
     return (
       <div className="space-y-6" aria-busy="true">
-        <div className="space-y-2"><div className="h-7 w-44 rounded-lg bg-white/[0.06] animate-pulse" /><div className="h-4 w-60 rounded bg-white/[0.05] animate-pulse" /></div>
-        <div className="h-44 rounded-2xl bg-white/[0.04] animate-pulse" />
-        <div className="h-44 rounded-2xl bg-white/[0.04] animate-pulse" />
+        <div className="space-y-2"><div className="h-7 w-44 rounded-lg bg-portal-raise animate-pulse" /><div className="h-4 w-60 rounded bg-portal-field animate-pulse" /></div>
+        <div className="h-44 rounded-2xl bg-portal-field animate-pulse" />
+        <div className="h-44 rounded-2xl bg-portal-field animate-pulse" />
       </div>
     );
   }
@@ -560,7 +560,7 @@ export default function ClientBilling() {
             essai) — c'est de là que viennent le plan affiché et la jauge, et
             de nulle part ailleurs. */}
         {currentPlan.features.length > 0 && (
-          <div className="mt-5 pt-5 border-t border-white/[0.06]">
+          <div className="mt-5 pt-5 border-t border-portal-line">
             <p className="text-[12px] font-medium mb-3" style={{ color: t.textSec }}>
               {tr('bill.includes')}
             </p>
@@ -701,7 +701,7 @@ export default function ClientBilling() {
                   <button
                     onClick={() => handleUpgrade(plan.id)}
                     disabled={upgrading === plan.id}
-                    className="w-full rounded-full border py-2 text-[13px] font-medium transition-colors hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    className="w-full rounded-full border py-2 text-[13px] font-medium transition-colors hover:bg-portal-raise disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                     style={{ borderColor: t.brandHi, color: t.brandHi }}
                   >
                     {upgrading === plan.id

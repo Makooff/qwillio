@@ -28,7 +28,7 @@ interface SlideOverProps {
  * Surface: #131313 à 65 % avec flou moyen (demande du 13/09, « légèrement
  * transparent et flou » ; à 80 % sur une page sombre, rien ne passait). Le
  * voile assombrit SANS flou pour que la page derrière reste nette. Le flou
- * fort tient le gris stable quoi qu'il y ait derrière ; `bg-white/[0.02]`
+ * fort tient le gris stable quoi qu'il y ait derrière ; `bg-portal-card`
  * sans flou laissait lire la liste au travers de la fiche. L'entête porte la
  * MÊME surface que le panneau : une entête opaque sur un panneau translucide
  * se lirait comme une bande rapportée.
@@ -61,15 +61,15 @@ function InlinePanel({ title, onClose, children, ariaLabel }: SlideOverProps) {
       transition={{ duration: 0.15 }}
       aria-label={ariaLabel ?? title}
       data-testid="detail-inline"
-      className="sticky top-0 self-start max-h-[calc(100dvh-64px)] overflow-y-auto rounded-2xl border border-white/[0.07] bg-white/[0.02]"
+      className="sticky top-0 self-start max-h-[calc(100dvh-64px)] overflow-y-auto rounded-2xl border border-portal-line bg-portal-card"
     >
-      <div className="sticky top-0 z-10 bg-[#111113] border-b border-white/[0.07] px-5 py-3.5 flex items-center justify-between">
-        <h2 className="text-[15px] font-semibold text-[#F5F5F7]">{title}</h2>
+      <div className="sticky top-0 z-10 bg-[#111113] border-b border-portal-line px-5 py-3.5 flex items-center justify-between">
+        <h2 className="text-[15px] font-semibold text-portal-ink">{title}</h2>
         <button
           type="button"
           onClick={onClose}
           aria-label={t('ui.closePanel')}
-          className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center hover:bg-white/[0.10] transition-colors text-[#A1A1A8] hover:text-[#F5F5F7] active:scale-[0.97]"
+          className="w-8 h-8 rounded-lg bg-portal-raise flex items-center justify-center hover:bg-portal-strong transition-colors text-portal-sec hover:text-portal-ink active:scale-[0.97]"
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -133,21 +133,21 @@ function OverlayPanel({ title, onClose, children, ariaLabel }: SlideOverProps) {
         aria-modal="true"
         aria-label={ariaLabel ?? title}
         className={isMobile
-          ? 'fixed inset-0 bg-[#131313] z-[65] overflow-y-auto overscroll-contain'
-          : 'fixed right-0 top-0 bottom-0 w-full max-w-md bg-[#131313]/65 backdrop-blur-xl border-l border-white/[0.07] shadow-2xl z-50 overflow-y-auto'}
+          ? 'fixed inset-0 bg-portal-panel z-[65] overflow-y-auto overscroll-contain'
+          : 'fixed right-0 top-0 bottom-0 w-full max-w-md bg-portal-panel/65 backdrop-blur-xl border-l border-portal-line shadow-2xl z-50 overflow-y-auto'}
         style={isMobile ? { paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}
       >
         <div
-          className={`sticky top-0 z-10 border-b border-white/[0.07] px-6 py-4 flex items-center justify-between ${isMobile ? 'bg-[#131313]' : 'bg-[#131313]/65 backdrop-blur-xl'}`}
+          className={`sticky top-0 z-10 border-b border-portal-line px-6 py-4 flex items-center justify-between ${isMobile ? 'bg-portal-panel' : 'bg-portal-panel/65 backdrop-blur-xl'}`}
           style={isMobile ? { paddingTop: 'calc(env(safe-area-inset-top) + 12px)' } : undefined}
         >
-          <h2 className="text-base font-semibold text-[#F5F5F7]">{title}</h2>
+          <h2 className="text-base font-semibold text-portal-ink">{title}</h2>
           <button
             ref={closeButton}
             type="button"
             onClick={onClose}
             aria-label={t('ui.closePanel')}
-            className="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-white/[0.06] flex items-center justify-center hover:bg-white/[0.10] transition-colors text-[#A1A1A8] hover:text-[#F5F5F7] active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+            className="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-portal-raise flex items-center justify-center hover:bg-portal-strong transition-colors text-portal-sec hover:text-portal-ink active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
           >
             <X size={16} aria-hidden="true" />
           </button>

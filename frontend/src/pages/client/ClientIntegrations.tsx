@@ -342,8 +342,8 @@ export default function ClientIntegrations() {
                        plus marquée, les deux autres restent en retrait. */
                     className={`rounded-xl border px-4 py-3.5 ${
                       live
-                        ? 'border-white/[0.14] bg-white/[0.06]'
-                        : 'border-white/[0.06] bg-white/[0.02]'
+                        ? 'border-portal-line-strong bg-portal-raise'
+                        : 'border-portal-line bg-portal-card'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-4">
@@ -351,7 +351,7 @@ export default function ClientIntegrations() {
                         <p className="text-sm font-medium text-portal-ink">{entry.name}</p>
                         {entry.connected && entry.accountEmail && (
                           <p className="mt-0.5 truncate text-[12px] text-portal-sec" title={entry.accountEmail}>
-                            {t('int.account')} <span className="text-[#c9c9d6]">{entry.accountEmail}</span>
+                            {t('int.account')} <span className="text-portal-sec">{entry.accountEmail}</span>
                           </p>
                         )}
                         <p className="mt-1 text-[13px] leading-relaxed text-portal-sec">{entry.benefit}</p>
@@ -420,19 +420,19 @@ export default function ClientIntegrations() {
                             value={secret}
                             onChange={e => setSecret(e.target.value)}
                             placeholder={entry.id === CALCOM ? t('bb.calcomKeyPh') : entry.setup === 'apiKey' ? 'pat-eu1-...' : 'https://hook.eu2.make.com/...'}
-                            className="flex-1 min-w-0 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:border-q2-smoke-d focus:outline-none transition-colors"
+                            className="flex-1 min-w-0 rounded-lg border border-portal-line bg-portal-card px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:border-portal-focus focus:outline-none transition-colors"
                           />
                           <button
                             onClick={() => connect(entry)}
                             disabled={saving || !secret.trim()}
-                            className="shrink-0 rounded-lg border border-white/[0.14] bg-transparent px-3.5 py-2 text-[13px] font-medium text-portal-ink disabled:opacity-40 hover:bg-white/[0.06] transition-colors"
+                            className="shrink-0 rounded-lg border border-portal-line-strong bg-transparent px-3.5 py-2 text-[13px] font-medium text-portal-ink disabled:opacity-40 hover:bg-portal-raise transition-colors"
                           >
                             {saving ? t('int.connecting') : t('int.connect')}
                           </button>
                           <button
                             onClick={() => { setOpening(null); setProblem(null); }}
                             aria-label={t('common.cancel')}
-                            className="shrink-0 rounded-lg border border-white/[0.07] px-2 text-portal-sec hover:text-portal-ink transition-colors"
+                            className="shrink-0 rounded-lg border border-portal-line px-2 text-portal-sec hover:text-portal-ink transition-colors"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>

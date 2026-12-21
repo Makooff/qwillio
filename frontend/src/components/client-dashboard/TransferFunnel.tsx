@@ -40,12 +40,12 @@ export default function TransferFunnel() {
   const reached = Math.round((data.completed / data.attempted) * 100);
 
   return (
-    <section className="rounded-2xl border border-white/[0.06] bg-white/[0.02] p-5 mb-6">
+    <section className="rounded-2xl border border-portal-line bg-portal-card p-5 mb-6">
       <div className="flex items-baseline justify-between gap-3 mb-1">
-        <h2 className="text-[14px] font-semibold text-[#F2F2F2]">{t('funnel.title')}</h2>
-        <span className="text-[12px] text-[#8E8E99]">{t('funnel.days', { n: data.days })}</span>
+        <h2 className="text-[14px] font-semibold text-portal-ink">{t('funnel.title')}</h2>
+        <span className="text-[12px] text-portal-ter">{t('funnel.days', { n: data.days })}</span>
       </div>
-      <p className="text-[12px] text-[#9A9AA5] mb-4 leading-relaxed">
+      <p className="text-[12px] text-portal-ter mb-4 leading-relaxed">
         {t('funnel.summary', { done: data.completed, tried: data.attempted, pct: reached })}
       </p>
 
@@ -55,9 +55,9 @@ export default function TransferFunnel() {
           { label: t('funnel.failed'), value: data.failed, color: '#f87171' },
           { label: t('funnel.pending'), value: data.pending, color: '#8E8E99' },
         ].map(cell => (
-          <div key={cell.label} className="flex-1 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5">
+          <div key={cell.label} className="flex-1 rounded-xl border border-portal-line bg-portal-card px-3 py-2.5">
             <p className="text-[18px] font-semibold tabular-nums" style={{ color: cell.color }}>{cell.value}</p>
-            <p className="text-[11px] text-[#9A9AA5]">{cell.label}</p>
+            <p className="text-[11px] text-portal-ter">{cell.label}</p>
           </div>
         ))}
       </div>
@@ -66,11 +66,11 @@ export default function TransferFunnel() {
           et l'inventer rendrait le reste de l'encart suspect. La cause la
           remplace, et elle en dit plus. */}
       {data.causes.length > 0 && (
-        <ul className="mt-4 pt-4 border-t border-white/[0.06] space-y-1.5">
+        <ul className="mt-4 pt-4 border-t border-portal-line space-y-1.5">
           {data.causes.map(c => (
             <li key={c.label} className="flex items-baseline justify-between gap-3 text-[12px]">
-              <span className="text-[#C8C8D0]">{c.label}</span>
-              <span className="tabular-nums text-[#9A9AA5]">{c.count}</span>
+              <span className="text-portal-sec">{c.label}</span>
+              <span className="tabular-nums text-portal-ter">{c.count}</span>
             </li>
           ))}
         </ul>

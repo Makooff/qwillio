@@ -14,6 +14,19 @@ export default {
           ink: '#F5F5F7',
           sec: '#A1A1A8',
           ter: '#8E8E93',
+          // Une carte du tableau de bord (blanc 3 % sur portal-bg) rendue
+          // opaque, pour les fenêtres posées au-dessus de la page.
+          panel: '#141416',
+          // Le thème du portail tient en QUATRE fonds et TROIS traits,
+          // tous des blancs posés sur portal-bg. Aucune autre nuance:
+          // une carte, un champ, un survol et un état fort, c'est tout.
+          card: 'rgb(255 255 255 / 0.03)',
+          field: 'rgb(255 255 255 / 0.05)',
+          raise: 'rgb(255 255 255 / 0.08)',
+          strong: 'rgb(255 255 255 / 0.12)',
+          line: 'rgb(255 255 255 / 0.07)',
+          'line-strong': 'rgb(255 255 255 / 0.12)',
+          focus: 'rgb(255 255 255 / 0.2)',
         },
         // Qwillio brand — #7a5fff primary, #7349fe deep, #cd6afb violet
         primary: {

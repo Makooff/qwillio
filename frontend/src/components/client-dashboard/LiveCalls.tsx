@@ -152,18 +152,18 @@ export default function LiveCalls({ lang: forced }: { lang?: 'fr' | 'nl' | 'en' 
       {appels.map(appel => (
         <div
           key={appel.id}
-          className="rounded-2xl border border-white/[0.10] bg-white/[0.04] p-5"
+          className="rounded-2xl border border-portal-line-strong bg-portal-field p-5"
         >
           <div className="flex items-center gap-3 mb-3">
             <span className="relative flex h-2.5 w-2.5" aria-hidden>
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-40" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
             </span>
-            <span className="text-[13px] font-semibold text-[#F2F2F2]">{t.enCours}</span>
-            <span className="text-[13px] text-[#C8C8D0] tabular-nums">
+            <span className="text-[13px] font-semibold text-portal-ink">{t.enCours}</span>
+            <span className="text-[13px] text-portal-sec tabular-nums">
               {appel.callerNumber || t.numeroMasque}
             </span>
-            <span className="ml-auto text-[12px] text-[#9A9AA5] tabular-nums">
+            <span className="ml-auto text-[12px] text-portal-ter tabular-nums">
               {duree(appel.startedAt)}
             </span>
           </div>
@@ -172,15 +172,15 @@ export default function LiveCalls({ lang: forced }: { lang?: 'fr' | 'nl' | 'en' 
             /* Entre le décroché et la première réplique il s'écoule une
                seconde ou deux. Dire « ça commence » vaut mieux qu'un cadre
                vide qu'on prend pour une panne. */
-            <p className="text-[12px] text-[#9A9AA5] italic">{t.debut}</p>
+            <p className="text-[12px] text-portal-ter italic">{t.debut}</p>
           ) : (
             <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
               {appel.lines.map((l, i) => (
                 <p key={i} className="text-[12px] leading-relaxed">
-                  <span className={l.role === 'user' ? 'text-[#9A9AA5]' : 'text-[#E8E8EC]'}>
+                  <span className={l.role === 'user' ? 'text-portal-ter' : 'text-portal-ink'}>
                     {l.role === 'user' ? t.appelant : t.ia}
                   </span>
-                  <span className="text-[#C8C8D0]"> — {l.text}</span>
+                  <span className="text-portal-sec"> — {l.text}</span>
                 </p>
               ))}
               <div ref={bas} />

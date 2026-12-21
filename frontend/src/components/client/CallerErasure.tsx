@@ -50,7 +50,7 @@ export default function CallerErasure({ number, onErased }: { number: string; on
 
   if (done) {
     return (
-      <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4" role="status">
+      <div className="rounded-xl border border-portal-line bg-portal-card p-4" role="status">
         <p className="text-[13px] font-medium text-portal-ink">{t('erase.done')}</p>
         <p className="mt-1 text-[12px] leading-relaxed text-portal-sec">
           {done.calls === 1 ? t('erase.anonOne') : t('erase.anonMany', { n: done.calls })}
@@ -61,7 +61,7 @@ export default function CallerErasure({ number, onErased }: { number: string; on
   }
 
   return (
-    <div className="rounded-xl border border-white/[0.07] p-4">
+    <div className="rounded-xl border border-portal-line p-4">
       {!confirming ? (
         <button
           type="button"

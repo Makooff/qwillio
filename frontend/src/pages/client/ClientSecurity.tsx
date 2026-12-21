@@ -25,11 +25,11 @@ const C = {
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
 const primaryBtn =
   'px-4 h-9 text-[12.5px] font-medium rounded-full transition-opacity disabled:opacity-40 active:scale-[0.97]';
 const ghostBtn =
-  'px-4 h-9 text-[12.5px] font-medium rounded-full border transition-colors hover:bg-white/[0.04] disabled:opacity-40 active:scale-[0.97]';
+  'px-4 h-9 text-[12.5px] font-medium rounded-full border transition-colors hover:bg-portal-field disabled:opacity-40 active:scale-[0.97]';
 
 /** Libellés français des actions du journal. Une action inconnue s'affiche telle quelle. */
 export const AUDIT_LABELS: Record<string, string> = {
@@ -323,7 +323,7 @@ export default function ClientSecurity() {
                   <button
                     type="button"
                     aria-label={t('sec.copyKey')}
-                    className="h-9 w-9 inline-flex items-center justify-center rounded-full border transition-colors hover:bg-white/[0.04]"
+                    className="h-9 w-9 inline-flex items-center justify-center rounded-full border transition-colors hover:bg-portal-field"
                     style={{ borderColor: C.border, color: C.textSec }}
                     onClick={() => navigator.clipboard?.writeText(setup.secret).then(() => addToast(t('sec.toast.keyCopied'), 'success')).catch(() => undefined)}
                   >

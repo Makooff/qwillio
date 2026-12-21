@@ -47,6 +47,25 @@ Two traps the dark theme sets, both already fixed once:
 
 Theme state: `stores/themeStore.ts`, three values (`light` / `dark` / `system`, default system). In system mode the `data-theme` attribute is *removed* and the media query decides, so a live OS switch follows. `bootTheme()` runs in `main.tsx` before first render to avoid a white flash.
 
+### Portal palette (client portal, dark)
+
+The portal has ONE gray theme, defined in `tailwind.config.js` under `portal`. Use only these; never `bg-white/[0.0x]`, a hex gray, or a `q2-*` dark token:
+
+| Role | Token |
+|---|---|
+| Page | `portal-bg` #0B0B0D |
+| Opaque panel (modal, menu, slide-over) | `portal-panel` #141416 |
+| Card / subtle surface | `portal-card` (white 3 %) |
+| Field, chip | `portal-field` (white 5 %) |
+| Hover, selected | `portal-raise` (white 8 %) |
+| Strong state, hover on a raised element | `portal-strong` (white 12 %) |
+| Line / divider | `portal-line` (white 7 %) |
+| Emphasized line | `portal-line-strong` (white 12 %) |
+| Focused field | `portal-focus` (white 20 %) |
+| Text | `portal-ink` / `portal-sec` / `portal-ter` |
+
+A primary button is `bg-portal-ink text-portal-bg`. No brand mauve in the portal.
+
 ### Motion, V2
 
 `components/v2/motion/`. Everything scroll-driven reads **one** rule, `sceneProgress.ts`, so the counter and the travelling frame can never disagree:

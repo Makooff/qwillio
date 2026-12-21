@@ -33,7 +33,7 @@ const C = {
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
 
 // ── Building blocks ─────────────────────────────────────────────────────────
 
@@ -73,7 +73,7 @@ interface RowProps {
 function Row({ icon: Icon, label, hint, badge, onClick, to, danger }: RowProps) {
   const inner = (
     <div className={`flex items-center gap-3.5 px-4 h-[58px] group transition-colors
-      ${danger ? 'hover:bg-red-500/[0.05]' : 'hover:bg-white/[0.02]'}`}>
+      ${danger ? 'hover:bg-red-500/[0.05]' : 'hover:bg-portal-field'}`}>
       <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
            style={{ background: danger ? 'rgba(239,68,68,0.08)' : 'rgba(255,255,255,0.05)' }}>
         <Icon size={14} style={{ color: danger ? C.bad : C.text }} />
@@ -114,10 +114,10 @@ function Toggle({ checked, label, onChange, disabled, busy, status }: ToggleProp
         aria-busy={busy || undefined}
         disabled={disabled || busy || checked === null}
         onClick={() => onChange(!checked)}
-        className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-q2-carbon disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-portal-bg disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-q2-obsidian'}`}>
-          <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-portal-ter'}`} />
+        <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-portal-card'}`}>
+          <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${checked ? 'translate-x-5 bg-portal-field' : 'bg-portal-ter'}`} />
         </span>
       </button>
     </div>
@@ -153,7 +153,7 @@ const BUSINESS_TYPES: { value: string; label: PortalKey }[] = [
 ];
 
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink focus:outline-none focus:border-q2-smoke-d transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors appearance-none';
 
 
 /** Bornes du backend (`data-retention.service.ts`). */
@@ -782,7 +782,7 @@ export default function ClientAccount() {
           {/* Le réglage autorise l'audio des prochains appels ; il ne certifie pas
               qu'un enregistrement passé a été créé chez le fournisseur. */}
           <div className="flex items-start gap-3.5 px-4 py-4">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-q2-obsidian">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-portal-card">
               <ShieldCheck size={14} aria-hidden="true" className="text-portal-ink" />
             </div>
             <div className="min-w-0 flex-1">

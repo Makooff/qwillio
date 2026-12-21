@@ -147,7 +147,7 @@ export default function ApiKeysSection() {
                 <button
                   type="button"
                   onClick={() => { void copy(); }}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-[12px] text-portal-ink hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-portal-line-strong px-3 py-2 text-[12px] text-portal-ink hover:bg-portal-raise active:scale-[0.97] transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? t('api.copied') : t('api.copy')}
@@ -166,13 +166,13 @@ export default function ApiKeysSection() {
               placeholder={t('api.namePh')}
               aria-label={t('api.nameAria')}
               maxLength={120}
-              className="h-10 min-w-0 flex-1 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.2] transition-colors"
+              className="h-10 min-w-0 flex-1 rounded-lg border border-portal-line bg-portal-card px-3 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
             />
             <button
               type="button"
               onClick={() => { void create(); }}
               disabled={creating}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/[0.14] px-3.5 text-[13px] font-medium text-portal-ink hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-portal-line-strong px-3.5 text-[13px] font-medium text-portal-ink hover:bg-portal-raise disabled:opacity-40 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" /> {creating ? t('api.creating') : t('api.create')}
             </button>
@@ -183,7 +183,7 @@ export default function ApiKeysSection() {
           {state.keys.length === 0 ? (
             <p className="text-[13px] text-portal-sec">{t('api.none')}</p>
           ) : (
-            <ul className="divide-y divide-white/[0.05] rounded-xl border border-white/[0.07]">
+            <ul className="divide-y divide-portal-line rounded-xl border border-portal-line">
               {state.keys.map(k => (
                 <li key={k.id} className="px-4 py-3">
                   <div className="flex items-center gap-3">

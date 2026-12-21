@@ -36,8 +36,8 @@ interface RawActivity {
    mauves Qwillio au lieu d'un bleu et d'un violet Tailwind qui
    n'appartenaient a rien. */
 const TYPE_CONFIG: Record<ActivityType, { label: PortalKey; icon: React.ElementType; bg: string; text: string; iconColor: string }> = {
-  call:        { label: 'crm.type.call', icon: Phone,         bg: 'bg-white/[0.06]', text: 'text-portal-ink', iconColor: 'text-portal-ink' },
-  email:       { label: 'crm.type.email', icon: Mail,          bg: 'bg-white/[0.06]', text: 'text-portal-ink', iconColor: 'text-portal-ink' },
+  call:        { label: 'crm.type.call', icon: Phone,         bg: 'bg-portal-raise', text: 'text-portal-ink', iconColor: 'text-portal-ink' },
+  email:       { label: 'crm.type.email', icon: Mail,          bg: 'bg-portal-raise', text: 'text-portal-ink', iconColor: 'text-portal-ink' },
   note:        { label: 'crm.type.note', icon: FileText,      bg: 'bg-[#f59e0b]/[0.12]', text: 'text-[#f59e0b]', iconColor: 'text-[#f59e0b]' },
   deal_update: { label: 'crm.type.deal_update', icon: TrendingUp,    bg: 'bg-[#34d399]/[0.12]', text: 'text-[#34d399]', iconColor: 'text-[#34d399]' },
   sms:         { label: 'crm.type.sms', icon: MessageSquare, bg: 'bg-[#38bdf8]/[0.12]', text: 'text-[#38bdf8]', iconColor: 'text-[#38bdf8]' },
@@ -107,7 +107,7 @@ export default function CrmActivities() {
           onClick={() => setTypeFilter('')}
           aria-pressed={typeFilter === ''}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-            typeFilter === '' ? 'bg-white/[0.08] text-portal-ink border-white/[0.14]' : 'bg-white/[0.04] border-white/[0.07] text-portal-sec hover:bg-white/[0.08]'
+            typeFilter === '' ? 'bg-portal-raise text-portal-ink border-portal-line-strong' : 'bg-portal-field border-portal-line text-portal-sec hover:bg-portal-raise'
           }`}
         >
           {t('crm.act.all', { n: activities.length })}
@@ -122,7 +122,7 @@ export default function CrmActivities() {
               onClick={() => setTypeFilter(type)}
               aria-pressed={typeFilter === type}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                typeFilter === type ? `${cfg.bg} ${cfg.text} border-current` : 'bg-white/[0.04] border-white/[0.07] text-portal-sec hover:bg-white/[0.08]'
+                typeFilter === type ? `${cfg.bg} ${cfg.text} border-current` : 'bg-portal-field border-portal-line text-portal-sec hover:bg-portal-raise'
               }`}
             >
               <Icon size={12} /> {t(cfg.label)} ({typeCounts[type] || 0})
@@ -152,15 +152,15 @@ export default function CrmActivities() {
             <div key={date}>
               {/* Date separator */}
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-px flex-1 bg-white/[0.08]" />
+                <div className="h-px flex-1 bg-portal-raise" />
                 <span className="text-xs font-semibold text-portal-sec px-2">{date}</span>
-                <div className="h-px flex-1 bg-white/[0.08]" />
+                <div className="h-px flex-1 bg-portal-raise" />
               </div>
 
               {/* Activity items */}
               <div className="relative pl-6">
                 {/* Timeline line */}
-                <div className="absolute left-3 top-0 bottom-0 w-px bg-white/[0.08]" />
+                <div className="absolute left-3 top-0 bottom-0 w-px bg-portal-raise" />
 
                 <div className="space-y-3">
                   {items.map((activity, idx) => {
@@ -180,7 +180,7 @@ export default function CrmActivities() {
                         </div>
 
                         {/* Content card */}
-                        <div className="flex-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3 hover:bg-white/[0.05] hover:border-white/[0.12] transition-colors">
+                        <div className="flex-1 rounded-2xl border border-portal-line bg-portal-card px-4 py-3 hover:bg-portal-field hover:border-portal-line-strong transition-colors">
                           <div className="flex items-start justify-between gap-2 mb-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className={`text-[12px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>

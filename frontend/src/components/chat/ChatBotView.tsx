@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ArrowUp, Mic, Plus, RefreshCw, X } from '../icons';
-import { inkOn } from '../../utils/public-page';
+import { ArrowUp, Bot, Mic, Plus, RefreshCw, X } from '../icons';
 
 /**
  * Le chat tel que le VISITEUR le voit: en-tête au nom du commerce, bulles,
@@ -28,6 +27,8 @@ export interface ChatBotTexts {
 
 interface Props {
   businessName: string;
+  /** Le portrait de l'agent, le même que dans le portail. */
+  avatar?: string | null;
   agentName: string | null;
   color: string;
   texts: ChatBotTexts;
@@ -76,7 +77,7 @@ function speechCtor(): any {
 }
 
 export default function ChatBotView({
-  businessName, agentName, color, texts, messages, busy, disabled, suggestions = [], onSend, onReset,
+  businessName, avatar, agentName, color: _color, texts, messages, busy, disabled, suggestions = [], onSend, onReset,
   allowImage, allowVoice, variant = 'frame', lang = 'fr', footer,
 }: Props) {
   const [text, setText] = useState('');
@@ -86,7 +87,6 @@ export default function ChatBotView({
   const taRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const recRef = useRef<any>(null);
-  const onAccent = inkOn(color);
   const initial = (businessName || '?').trim().charAt(0).toUpperCase();
   const voiceOk = Boolean(allowVoice && speechCtor());
   const visitorSpoke = messages.some((m) => m.role === 'v');
@@ -130,28 +130,32 @@ export default function ChatBotView({
   };
 
   const page = variant === 'page';
+  const wrap = page ? 'mx-auto w-full max-w-[720px]' : '';
 
+  /* Le design de l'assistant du portail, au pixel près: portrait de l'agent,
+     réponses en texte nu (pas de carte), carte claire pour ce que le visiteur
+     écrit, saisie en deux rangées. Aucune couleur de marque ici: la page est
+     dans la DA de Qwillio, et le gris est le même partout. */
   return (
     <div
       className={page
-        ? 'flex min-h-[100dvh] flex-col bg-portal-bg font-outfit text-portal-ink'
-        : 'flex flex-col overflow-hidden rounded-[24px] border border-white/[0.07] bg-portal-bg font-outfit text-portal-ink'}
+        ? 'flex h-[100dvh] flex-col bg-portal-bg font-outfit text-portal-ink'
+        : 'flex flex-col overflow-hidden rounded-[24px] border border-portal-line bg-portal-bg font-outfit text-portal-ink'}
       data-testid="chatbot-view"
     >
-      <header className={`flex items-center gap-3 border-b border-white/[0.07] ${page ? 'px-4 py-4' : 'px-4 py-3.5'}`}>
-        <div className={`flex w-full items-center gap-3 ${page ? 'mx-auto max-w-[720px]' : ''}`}>
-          <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[16px] font-semibold"
-            style={{ background: color, color: onAccent }}
-            aria-hidden="true"
-          >
-            {initial}
-          </span>
+      <header className="border-b border-portal-line px-4 py-3">
+        <div className={`flex items-center gap-3 ${wrap}`}>
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-portal-field">
+            {avatar
+              ? <img src={avatar} alt="" aria-hidden="true" className="h-full w-full object-cover"
+                  onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
+              : <Bot size={18} className="text-portal-ink" aria-hidden="true" />}
+          </div>
           <div className="min-w-0 flex-1">
             {page
-              ? <h1 className="truncate text-[16px] font-semibold leading-tight">{businessName}</h1>
-              : <p className="truncate text-[15px] font-semibold leading-tight">{businessName}</p>}
-            <p className="flex items-center gap-1.5 truncate text-[12px] text-portal-sec">
+              ? <h1 className="truncate text-[16px] font-semibold tracking-tight text-portal-ink">{businessName}</h1>
+              : <p className="truncate text-[15px] font-semibold tracking-tight text-portal-ink">{businessName}</p>}
+            <p className="flex items-center gap-1.5 truncate text-[12.5px] text-portal-sec">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#34C759]" aria-hidden="true" />
               <span className="truncate">{agentName ? `${agentName} · ${texts.ai}` : texts.ai}</span>
             </p>
@@ -162,7 +166,7 @@ export default function ChatBotView({
               onClick={onReset}
               aria-label={texts.reset}
               title={texts.reset}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-portal-raise text-portal-ink transition-colors hover:bg-portal-strong active:scale-[0.97]"
             >
               <RefreshCw size={16} aria-hidden="true" />
             </button>
@@ -172,31 +176,28 @@ export default function ChatBotView({
 
       <div
         ref={listRef}
-        className={`overflow-y-auto ${page ? 'flex-1' : 'h-[360px]'}`}
+        className={`overflow-y-auto ${page ? 'min-h-0 flex-1' : 'h-[380px]'}`}
         aria-live="polite"
         data-testid="chat-preview-lines"
       >
-        <ol className={`flex flex-col gap-2 px-4 py-4 ${page ? 'mx-auto w-full max-w-[720px] py-6' : ''}`}>
+        <ol className={`flex flex-col gap-3 px-4 py-5 ${wrap}`}>
           {messages.map((m, i) => (
             <li key={i} className={`flex ${m.role === 'v' ? 'justify-end' : m.role === 'e' ? 'justify-center' : 'justify-start'}`}>
               {m.role === 'e' ? (
-                <p className="max-w-[90%] text-center text-[12px] leading-snug text-portal-ter">{m.text}</p>
-              ) : (
-                <div
-                  className={`max-w-[82%] overflow-hidden rounded-[20px] text-[14px] leading-relaxed ${
-                    m.role === 'v' ? 'rounded-br-md' : 'rounded-bl-md bg-white/[0.06] text-portal-ink'
-                  }`}
-                  style={m.role === 'v' ? { background: color, color: onAccent } : undefined}
-                >
+                <p className="max-w-[90%] text-center text-[12.5px] leading-snug text-portal-ter">{m.text}</p>
+              ) : m.role === 'v' ? (
+                <div className="max-w-[82%] overflow-hidden rounded-[20px] bg-portal-ink text-[15px] leading-[1.38] text-portal-bg">
                   {m.image && <img src={m.image} alt="" className="block max-h-56 w-full object-cover" />}
-                  {m.text && <p className="whitespace-pre-wrap break-words px-3.5 py-2">{m.text}</p>}
+                  {m.text && <p className="whitespace-pre-wrap break-words px-4 py-2.5">{m.text}</p>}
                 </div>
+              ) : (
+                <p className="max-w-[88%] whitespace-pre-wrap break-words py-1 pl-0.5 pr-2 text-[16px] font-light leading-[1.42] text-portal-ink">{m.text}</p>
               )}
             </li>
           ))}
           {busy && (
             <li className="flex justify-start" aria-label={texts.typing}>
-              <span className="flex items-center gap-1 rounded-[20px] rounded-bl-md bg-white/[0.06] px-4 py-3" aria-hidden="true">
+              <span className="flex items-center gap-1 py-2 pl-0.5" aria-hidden="true">
                 {[0, 1, 2].map((d) => (
                   <span key={d} className="h-1.5 w-1.5 animate-pulse rounded-full bg-portal-sec" style={{ animationDelay: `${d * 160}ms` }} />
                 ))}
@@ -206,26 +207,26 @@ export default function ChatBotView({
         </ol>
       </div>
 
-      <div className={`${page ? 'pb-[env(safe-area-inset-bottom)]' : ''}`}>
-        <div className={`px-3 pb-3 ${page ? 'mx-auto w-full max-w-[720px]' : ''}`}>
+      <div className={page ? 'pb-[env(safe-area-inset-bottom)]' : ''}>
+        <div className={`px-3 pb-3 ${wrap}`}>
           {!visitorSpoke && suggestions.length > 0 && !disabled && (
             <div className="-mx-3 mb-2 flex gap-1.5 overflow-x-auto px-3 pb-0.5 [scrollbar-width:none]" data-testid="chat-suggestions">
-              {suggestions.map((s) => (
+              {suggestions.map((sg) => (
                 <button
-                  key={s}
+                  key={sg}
                   type="button"
-                  onClick={() => submit(s)}
+                  onClick={() => submit(sg)}
                   disabled={busy}
-                  className="shrink-0 whitespace-nowrap rounded-full border border-white/[0.10] px-3 py-1.5 text-[13px] text-portal-ink transition-colors hover:bg-white/[0.06] active:scale-[0.97] disabled:opacity-40"
+                  className="shrink-0 whitespace-nowrap rounded-full bg-portal-raise px-3.5 py-2 text-[13.5px] text-portal-ink transition-colors hover:bg-portal-strong active:scale-[0.97] disabled:opacity-40"
                 >
-                  {s}
+                  {sg}
                 </button>
               ))}
             </div>
           )}
 
           <div
-            className="rounded-3xl border p-1.5 transition-colors"
+            className="rounded-3xl border p-2 transition-colors"
             style={{ background: '#111111', borderColor: listening ? 'rgba(239,68,68,0.6)' : 'rgba(255,255,255,0.07)' }}
           >
             {image && (
@@ -241,73 +242,80 @@ export default function ChatBotView({
                 </button>
               </div>
             )}
-            <div className="flex items-end gap-1">
-              {allowImage && (
-                <>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      e.target.value = '';
-                      if (f && f.type.startsWith('image/')) setImage(await shrinkImage(f).catch(() => null));
-                    }}
-                  />
+            <label className="sr-only" htmlFor={`qw-chat-${variant}`}>{texts.placeholder}</label>
+            <textarea
+              id={`qw-chat-${variant}`}
+              ref={taRef}
+              rows={1}
+              value={text}
+              maxLength={1000}
+              disabled={disabled}
+              onChange={(e) => {
+                setText(e.target.value);
+                e.target.style.height = 'auto';
+                e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
+              }}
+              onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
+              placeholder={texts.placeholder}
+              className="flex min-h-[40px] w-full resize-none bg-transparent px-3 py-2 text-[16px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus-visible:outline-none disabled:opacity-50 sm:text-[15px]"
+            />
+            <div className="flex items-center justify-between gap-2 pt-1">
+              <div className="flex items-center gap-1">
+                {allowImage && (
+                  <>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        e.target.value = '';
+                        if (f && f.type.startsWith('image/')) setImage(await shrinkImage(f).catch(() => null));
+                      }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      disabled={disabled}
+                      aria-label={texts.attach}
+                      className="grid h-9 w-9 place-items-center rounded-full text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97] disabled:opacity-40"
+                    >
+                      <Plus size={18} aria-hidden="true" />
+                    </button>
+                  </>
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {voiceOk && (
                   <button
                     type="button"
-                    onClick={() => fileRef.current?.click()}
+                    onClick={dictate}
                     disabled={disabled}
-                    aria-label={texts.attach}
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97] disabled:opacity-40"
+                    aria-label={texts.dictate}
+                    aria-pressed={listening}
+                    className="grid h-9 w-9 place-items-center rounded-full text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97] disabled:opacity-40"
                   >
-                    <Plus size={18} aria-hidden="true" />
+                    <Mic size={17} aria-hidden="true" style={listening ? { color: '#F87171' } : undefined} />
                   </button>
-                </>
-              )}
-              <label className="sr-only" htmlFor={`qw-chat-${variant}`}>{texts.placeholder}</label>
-              <textarea
-                id={`qw-chat-${variant}`}
-                ref={taRef}
-                rows={1}
-                value={text}
-                maxLength={1000}
-                disabled={disabled}
-                onChange={(e) => {
-                  setText(e.target.value);
-                  e.target.style.height = 'auto';
-                  e.target.style.height = `${Math.min(e.target.scrollHeight, 120)}px`;
-                }}
-                onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); } }}
-                placeholder={texts.placeholder}
-                className={`min-h-[36px] flex-1 resize-none bg-transparent py-2 text-[16px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus-visible:outline-none disabled:opacity-50 sm:text-[14px] ${allowImage ? 'px-1' : 'px-2.5'}`}
-              />
-              {voiceOk && !hasContent && (
+                )}
                 <button
                   type="button"
-                  onClick={dictate}
-                  disabled={disabled}
-                  aria-label={texts.dictate}
-                  aria-pressed={listening}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97] disabled:opacity-40"
+                  onClick={() => submit()}
+                  disabled={!hasContent || busy || disabled}
+                  aria-label={texts.send}
+                  className="grid h-10 w-10 place-items-center rounded-full transition-[transform,background-color,color] duration-150 active:scale-[0.97] disabled:cursor-default"
+                  style={{
+                    background: hasContent ? '#EDEDF2' : 'rgba(255,255,255,0.06)',
+                    color: hasContent ? '#141417' : '#A1A1A8',
+                  }}
                 >
-                  <Mic size={17} aria-hidden="true" style={listening ? { color: '#F87171' } : undefined} />
+                  <ArrowUp size={17} aria-hidden="true" />
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={() => submit()}
-                disabled={!hasContent || busy || disabled}
-                aria-label={texts.send}
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-[transform,opacity] active:scale-[0.97] disabled:opacity-35"
-                style={{ background: color, color: onAccent }}
-              >
-                <ArrowUp size={17} aria-hidden="true" />
-              </button>
+              </div>
             </div>
           </div>
-          <p className="mt-2 text-center text-[11px] text-portal-ter">{texts.note}</p>
+          <p className="mt-2 text-center text-[11.5px] text-portal-ter">{texts.note}</p>
           {footer}
         </div>
       </div>

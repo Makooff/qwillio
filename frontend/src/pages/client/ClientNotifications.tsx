@@ -32,8 +32,8 @@ function Box({ checked, onChange, label, disabled }: { checked: boolean; onChang
       onClick={() => onChange(!checked)}
       className="inline-grid h-11 w-11 place-items-center rounded-full disabled:opacity-30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
     >
-      <span className={`grid h-[22px] w-[22px] place-items-center rounded-md border transition-colors ${checked ? 'border-[#F5F5F7] bg-[#F5F5F7]' : 'border-white/[0.2] bg-transparent'}`}>
-        {checked && <Check size={14} className="text-[#0B0B0D]" aria-hidden="true" />}
+      <span className={`grid h-[22px] w-[22px] place-items-center rounded-md border transition-colors ${checked ? 'border-[#F5F5F7] bg-portal-ink' : 'border-portal-focus bg-transparent'}`}>
+        {checked && <Check size={14} className="text-portal-bg" aria-hidden="true" />}
       </span>
     </button>
   );
@@ -135,7 +135,7 @@ export default function ClientNotifications() {
               value={smsPhone}
               onChange={e => setSmsPhone(e.target.value)}
               placeholder={defaultPhone ?? '+32 4xx xx xx xx'}
-              className="w-full max-w-[320px] px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors"
+              className="w-full max-w-[320px] px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors"
               style={{ borderColor: C.border }}
             />
             <p className="text-[12px]" style={{ color: C.textTer }}>

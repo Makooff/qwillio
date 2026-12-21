@@ -83,9 +83,9 @@ const CURL_EXAMPLE = (base: string) => `curl ${base}/v1/calls?limit=20 \\
 
 const h2 = 'text-[15px] font-semibold text-portal-ink';
 const body = 'mt-2 text-[13px] leading-relaxed text-portal-sec';
-const pre = 'mt-3 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[12px] leading-relaxed text-[#E4E4EA]';
+const pre = 'mt-3 overflow-x-auto rounded-xl border border-portal-line bg-black/30 p-4 font-mono text-[12px] leading-relaxed text-portal-ink';
 const th = 'px-3 py-2 text-left text-[11.5px] font-medium text-portal-sec';
-const td = 'px-3 py-2 align-top text-[12.5px] text-[#C9C9D3]';
+const td = 'px-3 py-2 align-top text-[12.5px] text-portal-sec';
 
 export default function ClientDeveloperDocs() {
   const t = webhooksCopy(usePortalT().lang).docs;
@@ -113,12 +113,12 @@ export default function ClientDeveloperDocs() {
 
       <section aria-labelledby="docs-endpoints">
         <h2 id="docs-endpoints" className={h2}>{t.endpointsTitle}</h2>
-        <div className="mt-3 overflow-x-auto rounded-xl border border-white/[0.07]">
+        <div className="mt-3 overflow-x-auto rounded-xl border border-portal-line">
           <table className="w-full">
-            <thead><tr className="border-b border-white/[0.05]">
+            <thead><tr className="border-b border-portal-line">
               <th className={th}>{t.endpointsCols.method}</th><th className={th}>{t.endpointsCols.path}</th><th className={th}>{t.endpointsCols.what}</th>
             </tr></thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="divide-y divide-portal-line">
               {t.endpoints.map(e => (
                 <tr key={e.path}>
                   <td className={`${td} font-mono`}>GET</td>
@@ -135,12 +135,12 @@ export default function ClientDeveloperDocs() {
       <section aria-labelledby="docs-webhooks">
         <h2 id="docs-webhooks" className={h2}>{t.webhooksTitle}</h2>
         <p className={body}>{t.webhooksBody}</p>
-        <div className="mt-3 overflow-x-auto rounded-xl border border-white/[0.07]">
+        <div className="mt-3 overflow-x-auto rounded-xl border border-portal-line">
           <table className="w-full">
-            <thead><tr className="border-b border-white/[0.05]">
+            <thead><tr className="border-b border-portal-line">
               <th className={th}>{t.eventsCols.event}</th><th className={th}>{t.eventsCols.when}</th>
             </tr></thead>
-            <tbody className="divide-y divide-white/[0.05]">
+            <tbody className="divide-y divide-portal-line">
               {WEBHOOK_EVENT_TYPES.map(ev => (
                 <tr key={ev}>
                   <td className={`${td} font-mono text-portal-ink whitespace-nowrap`}>{ev}</td>
