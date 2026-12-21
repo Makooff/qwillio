@@ -956,10 +956,10 @@ export default function VapiLiveCall({
         aria-label={active
           ? (isFr ? 'Raccrocher' : 'Hang up')
           : (isFr ? 'Appeler ma réceptionniste' : 'Call my receptionist')}
-        className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12.5px] font-medium transition-colors duration-150 active:scale-[0.97] disabled:opacity-60"
+        className="flex items-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-medium transition-colors duration-150 active:scale-[0.97] disabled:opacity-60"
         style={busy
           ? { background: 'rgba(220,38,38,0.16)', color: '#F5A5A5' }
-          : { background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }}
+          : { background: 'rgba(255,255,255,0.08)', color: '#F5F5F7' }}
       >
         {state === 'connecting'
           ? <Loader2 size={14} aria-hidden="true" />

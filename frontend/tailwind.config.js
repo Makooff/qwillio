@@ -10,7 +10,9 @@ export default {
            `portal-bg`, ce qui les garde neutres. Toute nouvelle page du
            portail lit ces jetons, jamais un hex écrit à la main. */
         portal: {
-          bg: '#0B0B0D',
+          // La valeur exacte de la page (`admin-theme.ts`): à un point près, une
+          // fenêtre posée dessus ne tombait pas sur le même noir.
+          bg: '#0A0A0A',
           ink: '#F5F5F7',
           sec: '#A1A1A8',
           ter: '#8E8E93',

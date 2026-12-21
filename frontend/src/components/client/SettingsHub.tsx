@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { overlayHost } from '../ui/overlay-host';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, X } from '../icons';
@@ -145,14 +146,14 @@ export function HubPanel({
             exit={reduce
               ? { opacity: 0, transition: { duration: 0.12 } }
               : { opacity: 0, y: 12, scale: 0.99, transition: { duration: 0.18, ease: EASE } }}
-            /* La couleur est celle des CARTES du tableau de bord (blanc 3 % rendu opaque, `portal-panel`,
-               bord blanc 7 %), et non un noir à part: un panneau de la
-               couleur de la page, posé sur la page assombrie, ne se lisait pas
-               comme quelque chose posé dessus. Toutes les sous-fenêtres
-               suivent la même matière. */
+            /* Le fond est celui de la PAGE (21/12/2026): sur téléphone le
+               panneau prend tout l'écran, il EST la page, et son gris à lui
+               décalait d'un cran toutes les cartes et tous les champs posés
+               dessus. Sur poste, le filet et l'ombre du fond suffisent à le
+               détacher. */
             className={chrome === 'close'
               ? 'relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto overscroll-contain'
-              : 'relative flex w-full flex-col bg-portal-panel sm:max-w-2xl sm:rounded-3xl sm:border sm:border-portal-line sm:max-h-[86vh] overflow-hidden'}
+              : 'relative flex w-full flex-col bg-portal-bg sm:max-w-2xl sm:rounded-2xl sm:border sm:border-portal-line sm:max-h-[86vh] overflow-hidden'}
           >
             {chrome === 'close' ? (
               <>
@@ -174,7 +175,7 @@ export function HubPanel({
                 {/* Entête collante: le titre du réglage reste lisible quand on
                     descend dans un formulaire long, et le retour reste sous le
                     pouce. */}
-                <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-portal-line bg-portal-panel px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+                <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-portal-line bg-portal-bg px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
                   <button
                     type="button"
                     onClick={onClose}
@@ -184,7 +185,7 @@ export function HubPanel({
                     <ChevronLeft size={20} aria-hidden="true" />
                   </button>
                   <div className="min-w-0">
-                    <h2 className="text-[16px] font-semibold tracking-tight text-portal-ink truncate">{title}</h2>
+                    <h2 className="text-[17px] font-semibold tracking-tight text-portal-ink truncate">{title}</h2>
                     {hint && <p className="text-[12px] text-portal-sec truncate">{hint}</p>}
                   </div>
                 </header>
@@ -198,6 +199,8 @@ export function HubPanel({
         </div>
       )}
     </AnimatePresence>,
-    document.body,
+    /* La racine du tableau de bord, pas `body`: hors d'elle, les boutons et les
+       listes perdaient leur gélule et leur flèche (`[data-dashboard]`). */
+    overlayHost(),
   );
 }

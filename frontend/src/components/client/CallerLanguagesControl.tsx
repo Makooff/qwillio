@@ -110,7 +110,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
           className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${auto && canAuto ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-portal-card'}`}>
-            <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${auto && canAuto ? 'translate-x-5 bg-portal-field' : 'bg-portal-ter'}`} />
+            <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${auto && canAuto ? 'translate-x-5 bg-portal-bg' : 'bg-portal-ter'}`} />
           </span>
         </button>
       </div>

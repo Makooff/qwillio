@@ -37,7 +37,7 @@ export function Switch({ checked, onChange, label: aria, disabled }: { checked: 
       {/* La forme des autres interrupteurs du portail (`SmsAutomationSection`):
           piste claire et pastille sombre allumé, l'inverse éteint. */}
       <span aria-hidden="true" className={`relative block h-6 w-11 rounded-full border transition-colors ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-portal-card'}`}>
-        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-portal-field' : 'bg-portal-ter'}`} />
+        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-portal-bg' : 'bg-portal-ter'}`} />
       </span>
     </button>
   );

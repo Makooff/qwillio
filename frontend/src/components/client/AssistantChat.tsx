@@ -977,7 +977,7 @@ export default function AssistantChat({
                 : <Bot size={17} className="text-portal-ink" aria-hidden="true" />}
             </div>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-portal-ink tracking-tight truncate">
+              <h2 className="text-[17px] font-semibold text-portal-ink tracking-tight truncate">
                 {isFr ? 'Réceptionniste IA' : 'AI Receptionist'}
               </h2>
               <p className="text-[12px] text-portal-sec truncate">
@@ -996,7 +996,7 @@ export default function AssistantChat({
                 aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
                 className={`${variant === 'panel' ? 'hidden' : 'hidden sm:flex'} items-center gap-2 h-9 pl-3 pr-2.5 rounded-xl border border-portal-line bg-portal-card hover:bg-portal-raise transition-colors active:scale-[0.97]`}
               >
-                <span className="text-[12.5px] font-mono font-medium text-portal-ink tabular-nums">{phone}</span>
+                <span className="text-[13px] font-medium text-portal-ink tabular-nums">{phone}</span>
                 {copied
                   ? <Check size={13} className="text-emerald-400" aria-hidden="true" />
                   : <Copy size={13} className="text-portal-sec" aria-hidden="true" />}
@@ -1033,7 +1033,7 @@ export default function AssistantChat({
             aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
             className={`${variant === 'panel' ? 'flex' : 'sm:hidden flex'} w-full items-center justify-between gap-2 h-9 px-3 rounded-xl border border-portal-line bg-portal-card active:scale-[0.99] transition-transform`}
           >
-            <span className="text-[12.5px] font-mono font-medium text-portal-ink tabular-nums">{phone}</span>
+            <span className="text-[13px] font-medium text-portal-ink tabular-nums">{phone}</span>
             <span className="ml-auto flex items-center gap-2.5">
               {numberBadge}
               {copied
@@ -1147,13 +1147,9 @@ export default function AssistantChat({
             >
               <div
                 className={cn(
-                  /* `font-light` (300), demande utilisateur, et Outfit le
-                     charge déjà (`index.html`). Sur SA réponse seulement: le
-                     texte nu, long et lu en continu, respire à 300; ce que
-                     VOUS avez écrit reste à 400, dans sa carte claire, parce
-                     que c'est la relecture de vos propres mots. */
-                  'max-w-[82%] text-[15px] leading-[1.38] whitespace-pre-wrap',
-                  mine ? '' : 'font-light',
+                  /* La graisse du reste du portail (21/12/2026): la réponse
+                     était en 300, seule de son espèce. */
+                  'max-w-[82%] text-[14px] leading-relaxed whitespace-pre-wrap',
                   /* ELLE N'A PLUS DE CARTE (demande utilisateur).
                      Encadrer ses réponses revenait à encadrer la moitié de
                      l'écran: une conversation faite de deux colonnes de cartes
@@ -1165,12 +1161,10 @@ export default function AssistantChat({
                   mine ? 'px-4 py-2.5' : 'pl-0.5 pr-2 py-1',
                 )}
                 style={{
-                  /* Le rayon de la carte de connexion (`rounded-[20px]`,
-                     `pages/v2/auth/AuthShell.tsx`), au pixel près: c'est la
-                     première carte que voit un client, elle donne la mesure. */
-                  borderRadius: mine ? 20 : 0,
-                  background: mine ? '#EDEDF2' : 'transparent',
-                  color: mine ? '#141417' : '#E9E9EC',
+                  /* Le rayon des cartes du portail. */
+                  borderRadius: mine ? 16 : 0,
+                  background: mine ? '#F5F5F7' : 'transparent',
+                  color: mine ? '#0A0A0A' : '#F5F5F7',
                   border: 'none',
                 }}
               >
@@ -1229,7 +1223,7 @@ export default function AssistantChat({
       {voiceOpen && (
         <div className="p-3">
           <div
-            className="rounded-3xl border p-3"
+            className="rounded-2xl border p-3"
             style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.07)' }}
           >
             <div className="flex items-center justify-between pb-2">
@@ -1290,7 +1284,7 @@ export default function AssistantChat({
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 26 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-0 -mb-6 flex items-start gap-3 rounded-3xl border px-3.5 pt-3 pb-9"
+              className="relative z-0 -mb-6 flex items-start gap-3 rounded-2xl border px-3.5 pt-3 pb-9"
               style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.07)' }}
             >
               <Lightbulb size={15} className="mt-0.5 flex-shrink-0" style={{ color: '#F5F5F7' }} aria-hidden="true" />
@@ -1319,7 +1313,7 @@ export default function AssistantChat({
              se serait vue au travers, et la pile aurait ressemblé à un défaut
              d'affichage. `#111` est la valeur exacte que ce 3 % donnait sur le
              fond du panneau. */
-          className={cn('relative z-10 rounded-3xl border p-2 transition-colors')}
+          className={cn('relative z-10 rounded-2xl border p-2 transition-colors')}
           style={{
             background: '#111111',
             borderColor: listening ? 'rgba(239,68,68,0.6)' : 'rgba(255,255,255,0.07)',
@@ -1345,7 +1339,7 @@ export default function AssistantChat({
                     ? (isFr ? 'Répondez pour avancer la config…' : 'Answer to move setup forward…')
                     : (isFr ? 'Écrivez ou parlez…' : 'Type or speak…')
               }
-              className="flex w-full resize-none bg-transparent px-3 py-2 text-[14px] text-gray-100 placeholder:text-gray-500 focus:outline-none min-h-[40px]"
+              className="flex w-full resize-none bg-transparent px-3 py-2 text-[14px] text-portal-ink placeholder:text-portal-ter focus:outline-none min-h-[40px]"
             />
           )}
 
@@ -1463,7 +1457,7 @@ export default function AssistantChat({
                 className="relative h-9 w-9 rounded-full grid place-items-center flex-shrink-0 transition-colors active:scale-[0.97] disabled:opacity-40"
                 style={{
                   background: hasContent || listening ? activeColor : 'rgba(255,255,255,0.06)',
-                  color: hasContent || listening ? '#fff' : activeColor,
+                  color: hasContent || listening ? '#0A0A0A' : activeColor,
                 }}
               >
                 {/* Crossfade the icon rather than swapping it: a hard swap on
