@@ -87,8 +87,8 @@ type SortDir = 'asc' | 'desc';
    (design-system), en plus compact. Les valeurs sont les tokens sombres du
    portail, pas un hex codé en dur. */
 const dateCls = [
-  'px-3 py-1.5 text-xs rounded-lg outline-none transition-colors',
-  'bg-portal-field border border-portal-line text-portal-ink',
+  'px-3 py-1.5 text-xs rounded-xl outline-none transition-colors',
+  'bg-portal-field text-portal-ink',
   'focus:border-portal-line-strong',
 ].join(' ');
 
@@ -354,7 +354,7 @@ export default function ClientCalls() {
                         type="button"
                         onClick={() => setSentimentFilter(f)}
                         aria-pressed={sentimentFilter === f}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                        className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                           sentimentFilter === f
                             ? 'bg-portal-ink text-portal-bg'
                             : 'bg-portal-field text-portal-sec hover:bg-portal-raise'
@@ -426,7 +426,7 @@ export default function ClientCalls() {
             disabled={calls.length === 0 || exporting}
             aria-label={t('calls.exportAria')}
             title={exportError ?? undefined}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-portal-ink bg-portal-raise hover:bg-portal-strong rounded-xl transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium text-portal-ink bg-portal-raise hover:bg-portal-strong rounded-full transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? t('calls.preparing') : exportError ? t('calls.retryExport') : t('calls.exportCsv')}
@@ -558,7 +558,7 @@ export default function ClientCalls() {
                       }
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-portal-ink truncate">
+                      <p className="text-[13px] font-medium text-portal-ink truncate">
                         {call.callerName || call.callerNumber || t('common.unknown')}
                       </p>
                       {call.callerName && call.callerNumber && (
@@ -571,7 +571,7 @@ export default function ClientCalls() {
                       </span>
                     )}
                   </div>
-                  <span className="text-sm text-portal-sec">
+                  <span className="text-[13px] text-portal-sec">
                     {call.status === 'in-progress'
                       ? <span className="text-portal-ink">{t('calls.live')}</span>
                       : formatDuration(call.durationSeconds)}
@@ -600,7 +600,7 @@ export default function ClientCalls() {
                       }
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-portal-ink truncate">
+                      <p className="text-[13px] font-medium text-portal-ink truncate">
                         {call.callerName || call.callerNumber || t('common.unknown')}
                       </p>
                       <p className="text-[12px] text-portal-sec">
@@ -672,15 +672,15 @@ export default function ClientCalls() {
                     { label: t('calls.col.date'), value: formatDateTime(selectedCall.createdAt, locale) },
                     { label: t('calls.result'), value: outcomeLabel(t, selectedCall.outcome) },
                   ].map((m) => (
-                    <div key={m.label} className="rounded-xl bg-portal-field border border-portal-line p-3">
+                    <div key={m.label} className="rounded-xl bg-portal-field p-3">
                       <p className="text-[12px] text-portal-sec mb-1">{m.label}</p>
                       {/* Plus de `capitalize`: les libellés sont désormais des
                         phrases françaises, et la règle les rendait
                         « Rendez-Vous Pris ». */}
-                    <p className="text-sm font-medium text-portal-ink">{m.value}</p>
+                    <p className="text-[13px] font-medium text-portal-ink">{m.value}</p>
                     </div>
                   ))}
-                  <div className="rounded-xl bg-portal-field border border-portal-line p-3">
+                  <div className="rounded-xl bg-portal-field p-3">
                     <p className="text-[12px] text-portal-sec mb-1">{t('calls.sentiment')}</p>
                     <SentimentBadge sentiment={selectedCall.sentiment} />
                   </div>
@@ -694,7 +694,7 @@ export default function ClientCalls() {
                     </span>
                   )}
                   {selectedCall.bookingRequested && (
-                    <span className="text-xs font-semibold text-[oklch(74%_0.18_155)] bg-[oklch(74%_0.18_155)/10%] px-2.5 py-1 rounded-full flex items-center gap-1">
+                    <span className="text-xs font-semibold text-[#22C55E] bg-[#22C55E]/10 px-2.5 py-1 rounded-full flex items-center gap-1">
                       <CheckCircle2 size={11} aria-hidden="true" /> {t('calls.bookingRequested')}
                     </span>
                   )}
@@ -723,7 +723,7 @@ export default function ClientCalls() {
                           style={{ width: `${selectedCall.leadScore * 10}%` }}
                         />
                       </div>
-                      <span className="text-sm font-medium text-portal-ink">{selectedCall.leadScore}/10</span>
+                      <span className="text-[13px] font-medium text-portal-ink">{selectedCall.leadScore}/10</span>
                     </div>
                   </div>
                 )}
@@ -732,7 +732,7 @@ export default function ClientCalls() {
                 {selectedCall.summary && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('calls.summary')}</p>
-                    <p className="text-sm text-portal-ink leading-relaxed bg-portal-field rounded-xl p-4 border border-portal-line">
+                    <p className="text-[13px] text-portal-ink leading-relaxed bg-portal-field rounded-xl p-4">
                       {selectedCall.summary}
                     </p>
                   </div>
@@ -742,7 +742,7 @@ export default function ClientCalls() {
                 {selectedCall.bookingDetails && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('calls.bookingDetails')}</p>
-                    <p className="text-sm text-portal-ink bg-portal-field rounded-xl p-4 border border-portal-line">
+                    <p className="text-[13px] text-portal-ink bg-portal-field rounded-xl p-4">
                       {typeof selectedCall.bookingDetails === 'string'
                         ? selectedCall.bookingDetails
                         : JSON.stringify(selectedCall.bookingDetails, null, 2)}
@@ -754,7 +754,7 @@ export default function ClientCalls() {
                 {selectedCall.recordingUrl && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('calls.recording')}</p>
-                    <div className="rounded-xl bg-portal-field border border-portal-line p-4">
+                    <div className="rounded-xl bg-portal-field p-4">
                       {/* Un seul bouton, la pilule blanche du site, qui
                           s'allonge au clic pour révéler la timeline et le
                           temps (demande utilisateur du 13/09 : « pas deux
@@ -778,9 +778,9 @@ export default function ClientCalls() {
                 {selectedCall.transcript && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('calls.transcript')}</p>
-                    <div className="rounded-xl bg-portal-field border border-portal-line p-4 max-h-[220px] overflow-y-auto space-y-2">
+                    <div className="rounded-xl bg-portal-field p-4 max-h-[220px] overflow-y-auto space-y-2">
                       {parseTranscript(selectedCall.transcript).map((line, i) => (
-                        <p key={i} className="text-sm leading-relaxed">
+                        <p key={i} className="text-[13px] leading-relaxed">
                           {line.who && (
                             /* Le locuteur en tête de réplique, pas une bulle:
                                on lit un compte rendu, on ne rejoue pas la

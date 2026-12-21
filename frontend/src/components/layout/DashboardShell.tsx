@@ -198,8 +198,8 @@ export default function DashboardShell(props: DashboardShellProps) {
         to={item.path}
         onClick={() => { setMobileOpen(false); scrollToTop(); }}
         title={collapsed ? item.label : undefined}
-        className={`relative flex items-center gap-3 rounded-[10px] transition-colors duration-150 group
-          ${collapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}`}
+        className={`relative flex items-center gap-3 rounded-full transition-colors duration-150 group
+ ${collapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}`}
         style={active ? {
           background: 'oklch(100% 0 0 / 0.05)',
           color: t.text,
@@ -218,7 +218,7 @@ export default function DashboardShell(props: DashboardShellProps) {
           style={active ? { color: t.brandHi } : undefined}
         />
         {!collapsed && (
-          <span className="text-sm font-medium">{item.label}</span>
+          <span className="text-[13px] font-medium">{item.label}</span>
         )}
         {!active && !collapsed && (
           <span
@@ -276,8 +276,8 @@ export default function DashboardShell(props: DashboardShellProps) {
         onClick={() => { if (!collapsed) setSettingsOpen(v => !v); }}
         title={collapsed ? settingsLabel : undefined}
         aria-expanded={settingsOpen}
-        className={`w-full relative flex items-center gap-3 rounded-[10px] transition-colors duration-150 group
-          ${collapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}`}
+        className={`w-full relative flex items-center gap-3 rounded-full transition-colors duration-150 group
+ ${collapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}`}
         style={settingsActive ? {
           background: 'oklch(100% 0 0 / 0.05)',
           color: t.text,
@@ -292,7 +292,7 @@ export default function DashboardShell(props: DashboardShellProps) {
           />
         )}
         <SettingsIcon className="w-[18px] h-[18px] flex-shrink-0" style={settingsActive ? { color: t.brandHi } : undefined} />
-        {!collapsed && <span className="text-sm font-medium flex-1 text-left">{settingsLabel}</span>}
+        {!collapsed && <span className="text-[13px] font-medium flex-1 text-left">{settingsLabel}</span>}
         {!collapsed && (
           <ChevronDown
             className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${settingsOpen ? 'rotate-0' : '-rotate-90'}`}
@@ -363,8 +363,8 @@ export default function DashboardShell(props: DashboardShellProps) {
             aria-haspopup="dialog"
             aria-expanded={navAction.open}
             title={collapsed ? navAction.label : undefined}
-            className={`w-full mb-2 flex items-center gap-3 px-3 py-2 rounded-[10px] text-[13px] font-medium transition-[transform,background-color] hover:bg-portal-raise active:scale-[0.97]
-              ${collapsed ? 'justify-center' : ''}`}
+            className={`w-full mb-2 flex items-center gap-3 px-3 py-2 rounded-full text-[13px] font-medium transition-[transform,background-color] hover:bg-portal-raise active:scale-[0.97]
+ ${collapsed ? 'justify-center' : ''}`}
             style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${t.border}`, color: t.text }}
           >
             <navAction.icon className="w-[18px] h-[18px] flex-shrink-0" />
@@ -401,7 +401,7 @@ export default function DashboardShell(props: DashboardShellProps) {
               aria-label={label}
               title={label}
               {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="grid h-9 w-9 place-items-center rounded-[10px] transition-colors hover:bg-portal-field"
+              className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-portal-field"
               style={{ color: t.textSec }}
             >
               <Icon className="h-[18px] w-[18px]" />
@@ -411,7 +411,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             to="/privacy"
             aria-label={L.privacy}
             title={L.privacy}
-            className="grid h-9 w-9 place-items-center rounded-[10px] transition-colors hover:bg-portal-field"
+            className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-portal-field"
             style={{ color: t.textSec }}
           >
             <ShieldCheck className="h-[18px] w-[18px]" />
@@ -426,7 +426,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
             style={{ background: t.accentGrad }}
           >
-            <span className="text-[12px] font-semibold" style={{ color: '#0B0B0D' }}>{initials}</span>
+            <span className="text-[12px] font-semibold" style={{ color: '#0A0A0A' }}>{initials}</span>
           </div>
           {!collapsed && (
             <div className="flex-1 min-w-0">
@@ -439,8 +439,8 @@ export default function DashboardShell(props: DashboardShellProps) {
         <button
           onClick={logout}
           title={collapsed ? L.logout : undefined}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:text-red-400 hover:bg-red-500/[0.08] transition-colors text-sm
-            ${collapsed ? 'justify-center' : ''}`}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-full hover:text-red-400 hover:bg-red-500/[0.08] transition-colors text-[13px]
+ ${collapsed ? 'justify-center' : ''}`}
           style={{ color: t.textSec }}
         >
           <LogOut className="w-[18px] h-[18px] flex-shrink-0" />
@@ -452,8 +452,8 @@ export default function DashboardShell(props: DashboardShellProps) {
             onClick={toggleCollapsed}
             aria-label={collapsed ? L.expand : L.collapse}
             title={collapsed ? L.expand : L.collapse}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-portal-field transition-colors text-sm
-              ${collapsed ? 'justify-center' : ''}`}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-full hover:bg-portal-field transition-colors text-[13px]
+ ${collapsed ? 'justify-center' : ''}`}
             style={{ color: t.textTer }}
           >
             {collapsed
@@ -546,7 +546,7 @@ export default function DashboardShell(props: DashboardShellProps) {
       {/* Main — inset rounded panel against the darker sidebar gutter */}
       <div
         className="relative flex-1 flex flex-col min-w-0 overflow-hidden md:rounded-tl-[45px] md:border-l-2 md:border-t-2 border-portal-line"
-        style={{ background: t.panel }}
+        style={{ background: t.bg }}
       >
         {/* Entête mobile en VIGNETTE (demande utilisateur).
          *
@@ -635,7 +635,7 @@ export default function DashboardShell(props: DashboardShellProps) {
           )}
 
           <div className="hidden md:block relative">
-            <h1 className="text-sm font-semibold" style={{ color: t.text }}>{pageTitle}</h1>
+            <h1 className="text-[13px] font-semibold" style={{ color: t.text }}>{pageTitle}</h1>
           </div>
 
           <div className="relative flex items-center gap-2 ml-auto">
@@ -661,7 +661,7 @@ export default function DashboardShell(props: DashboardShellProps) {
               className="w-10 h-10 md:w-8 md:h-8 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               style={{ background: t.accentGrad }}
             >
-              <span className="text-xs font-semibold" style={{ color: '#0B0B0D' }}>{initials}</span>
+              <span className="text-xs font-semibold" style={{ color: '#0A0A0A' }}>{initials}</span>
             </Link>
           </div>
         </header>
@@ -978,7 +978,7 @@ function MobileMoreSheet({
                           to={item.path}
                           onClick={onClose}
                           aria-current={active ? 'page' : undefined}
-                          className="flex items-center gap-3 min-h-[48px] px-3 rounded-xl transition-colors active:bg-portal-raise"
+                          className="flex items-center gap-3 min-h-[48px] px-3 rounded-full transition-colors active:bg-portal-raise"
                           style={{ color: active ? t.text : t.textSec, background: active ? 'oklch(100% 0 0 / 0.05)' : undefined }}
                         >
                           <item.icon className="w-5 h-5 flex-shrink-0" style={active ? { color: t.brandHi } : undefined} />
@@ -995,7 +995,7 @@ function MobileMoreSheet({
               <button
                 type="button"
                 onClick={() => { onClose(); onLogout(); }}
-                className="w-full flex items-center gap-3 min-h-[48px] px-3 rounded-xl transition-colors active:bg-red-500/[0.08]"
+                className="w-full flex items-center gap-3 min-h-[48px] px-3 rounded-full transition-colors active:bg-red-500/[0.08]"
                 style={{ color: t.textSec }}
               >
                 <LogOut className="w-5 h-5 flex-shrink-0" />

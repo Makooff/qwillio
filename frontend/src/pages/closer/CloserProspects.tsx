@@ -70,7 +70,7 @@ export default function CloserProspects() {
   const Row = ({ p }: { p: Prospect }) => (
     <Link
       to={`/closer?id=${p.id}`}
-      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-white/[0.02]"
+      className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-portal-card"
       style={{ borderTop: `1px solid ${pro.border}` }}
     >
       <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold"
@@ -105,16 +105,16 @@ export default function CloserProspects() {
             onChange={e => setQ(e.target.value)}
             placeholder="Rechercher par nom, contact, téléphone, ville…"
             aria-label="Rechercher un prospect par nom, contact, téléphone ou ville"
-            className="flex-1 bg-transparent text-[13px] rounded-full outline-none placeholder-[#6B6B75]"
+            className="flex-1 bg-transparent text-[13px] rounded-full outline-none placeholder-[#8E8E93]"
             style={{ color: pro.text }}
           />
-          {q && <button type="button" aria-label="Effacer la recherche" onClick={() => setQ('')} className="text-[11px] rounded-full px-2 py-1 transition-colors hover:bg-white/[0.04]" style={{ color: pro.accentHi, border: `1px solid ${pro.accentBrd}` }}>Effacer</button>}
+          {q && <button type="button" aria-label="Effacer la recherche" onClick={() => setQ('')} className="text-[11px] rounded-full px-2 py-1 transition-colors hover:bg-portal-field" style={{ color: pro.accentHi, border: `1px solid ${pro.accentBrd}` }}>Effacer</button>}
         </div>
       </Card>
 
       {mine.length > 0 && (
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-2 px-1" style={{ color: pro.textSec }}>
+          <p className="text-[12px] font-medium mb-2 px-1" style={{ color: pro.textSec }}>
             À moi ({mine.length})
           </p>
           <Card>
@@ -131,7 +131,7 @@ export default function CloserProspects() {
 
       <div>
         {mine.length > 0 && (
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-2 px-1" style={{ color: pro.textSec }}>
+          <p className="text-[12px] font-medium mb-2 px-1" style={{ color: pro.textSec }}>
             Pool disponible ({pool.length})
           </p>
         )}

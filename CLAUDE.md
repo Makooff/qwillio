@@ -21,6 +21,16 @@ The marketing site and the client portal were rebuilt as **« Papier & Signal »
 - Client portal: `pages/client/*` under `components/layout/ClientLayout` (V1 pages kept on purpose, the owner prefers them). `pages/v2/app/*` exists but is **not routed**.
 - Auth: `pages/v2/auth/*` on `AuthShell`, which mounts the full site nav plus a « Retour » link.
 
+### LE design système, unique (validé le 21/12/2026)
+
+Référence : Paramètres › Compte, Rendez-vous, hub Réceptionniste. Il vaut pour le portail, l'admin, l'espace closer, le site ET les mails.
+
+- **Carte** : rayon 16, un filet de 1 px, un seul remplissage (`#111111` sur `#0A0A0A` en sombre ; `q2-band` + filet `q2-plate` en clair). Jamais de carte dans une carte : des lignes séparées par des filets.
+- **Commandes** : pilule. Primaire et option choisie = pilule PLEINE (`#F5F5F7` texte `#0A0A0A` en sombre, encre en clair). Champ : rayon 12. Une grande tuile cliquable garde rayon 12 avec `data-radius="keep"`.
+- **Typo** : Outfit, titres 500, jamais 300. Libellé de groupe 12 px 500 gris, sans capitales, sans mono.
+- **Couleur** : le mauve ne vit que dans le logo. `q2-indigo` et ses voisins ne s'emploient plus sur le site ; `q2-focus` est l'anneau de focus. Statuts : `#22C55E` `#F59E0B` `#EF4444` `#38BDF8`.
+- **Classes** : `components/client/portal-classes.ts` (portail), `styles/pro-theme.ts` et `admin-theme.ts` (admin), `CardV2` (site), `services/email-template.ts` (mails, toujours en clair).
+
 ### q2 tokens (`frontend/src/styles/v2.css` + `tailwind.config.js`)
 
 The **seven surface/text tokens are CSS variables written as RGB channels**, so the site can switch to dark from one place while keeping Tailwind opacity modifiers (`border-q2-plate/70`):
@@ -29,17 +39,17 @@ The **seven surface/text tokens are CSS variables written as RGB channels**, so 
 |---|---|---|
 | `q2-canvas` | `#FDFCFC` | `#0E0F11` |
 | `q2-band` | `#EFEFEE` | `#111111` |
-| `q2-plate` | `#E0E0DE` | `#1A1A1A` |
-| `q2-ink` | `#1D1D1F` | `#F5F4F2` |
-| `q2-graphite` | `#44403B` | `#C9C6C1` |
-| `q2-body` | `#504B45` | `#98948E` |
-| `q2-faint` | `#58534C` | `#8A867F` |
+| `q2-plate` | `#E0E0DE` | `#1B1B1B` |
+| `q2-ink` | `#1D1D1F` | `#F5F5F7` |
+| `q2-graphite` | `#44403B` | `#C7C7CC` |
+| `q2-body` | `#504B45` | `#A1A1A8` |
+| `q2-faint` | `#58534C` | `#8E8E93` |
 
 Valeurs relevées dans `v2.css` le 12/12/2026 après l'audit axe (WCAG 2.2 AA) : body et faint ont été foncés pour tenir le contraste sur la bande. `npm run a11y` (frontend) rejoue l'audit sur le build.
 
-`q2-body` et `q2-faint` ont été assombris le 04/12/2026 pour passer WCAG AA (4,5:1) sur la crème ET sur la bande grise ; `--q2-indigo-ink` clair vaut `#5627DB` (et `--q2-violet-ink` `#7529AA`) pour la même raison. Deux audits ayant tourné en parallèle, la fusion du 12/12 a gardé pour chaque jeton la valeur la plus sombre des deux, donc le contraste le plus fort. Les remonter refait tomber l'audit axe.
+`q2-body` et `q2-faint` ont été assombris le 04/12/2026 pour passer WCAG AA (4,5:1) sur la crème ET sur la bande grise ; `--q2-indigo-ink` et `--q2-violet-ink` valent désormais `q2-body`. Deux audits ayant tourné en parallèle, la fusion du 12/12 a gardé pour chaque jeton la valeur la plus sombre des deux, donc le contraste le plus fort. Les remonter refait tomber l'audit axe.
 
-**Do NOT flip with the theme** (same value in both): the brand mauve (`q2-indigo`, `q2-violet`, `q2-deep`, `q2-lift`) and the drenched register (`q2-void #08090A`, `q2-carbon`, `q2-obsidian`). Drenched sections are dark in *both* themes: that is their job in the narrative.
+**Do NOT flip with the theme** (same value in both): the brand mauve (`q2-indigo`, `q2-violet`, `q2-deep`, `q2-lift`) and the drenched register (`q2-void #0A0A0A`, `q2-carbon`, `q2-obsidian`). Drenched sections are dark in *both* themes: that is their job in the narrative.
 
 Two traps the dark theme sets, both already fixed once:
 - **`bg-q2-ink text-white` becomes white on white.** Ink is light in dark mode. Use `text-q2-canvas`, which is correct both ways.
@@ -53,8 +63,8 @@ The portal has ONE gray theme, defined in `tailwind.config.js` under `portal`. U
 
 | Role | Token |
 |---|---|
-| Page | `portal-bg` #0B0B0D |
-| Opaque panel (modal, menu, slide-over) | `portal-panel` #141416 |
+| Page | `portal-bg` #0A0A0A |
+| Opaque panel (modal, menu, slide-over) | `portal-panel` #111111 |
 | Card / subtle surface | `portal-card` (white 3 %) |
 | Field, chip | `portal-field` (white 5 %) |
 | Hover, selected | `portal-raise` (white 8 %) |

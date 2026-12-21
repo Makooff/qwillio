@@ -89,7 +89,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
 
       <div className="space-y-2">
         {gaps.map(gap => (
-          <div key={gap.id} className="rounded-xl border border-portal-line bg-portal-card p-3">
+          <div key={gap.id} className="rounded-2xl border border-portal-line bg-portal-card p-3">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[13px] font-medium text-portal-ink leading-snug">{gap.question}</p>
               <span className="shrink-0 rounded-lg bg-portal-raise px-2 py-0.5 text-[12px] text-portal-sec">
@@ -101,14 +101,14 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
               onChange={e => setDrafts(d => ({ ...d, [gap.id]: e.target.value }))}
               rows={2}
               placeholder={t('gap.answerPh')}
-              className="mt-2.5 w-full resize-y rounded-xl border border-portal-line bg-portal-field px-4 py-2.5 text-sm leading-relaxed text-portal-ink placeholder:text-portal-ter focus:border-portal-focus focus:outline-none transition-colors"
+              className="mt-2.5 w-full resize-y rounded-xl border border-portal-line bg-portal-field px-4 py-2.5 text-[13px] leading-relaxed text-portal-ink placeholder:text-portal-ter focus:border-portal-focus focus:outline-none transition-colors"
             />
             <div className="mt-2 flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => save(gap)}
                 disabled={busy === gap.id || !(drafts[gap.id] ?? '').trim()}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-portal-ink px-3 py-1.5 text-[12.5px] font-medium text-portal-bg disabled:opacity-40 hover:bg-white transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full bg-portal-ink px-3 py-1.5 text-[12.5px] font-medium text-portal-bg disabled:opacity-40 hover:bg-white transition-colors"
               >
                 <Check size={13} />
                 {busy === gap.id ? t('gap.saving') : t('gap.learn')}

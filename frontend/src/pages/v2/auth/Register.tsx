@@ -127,7 +127,7 @@ export default function Register() {
         <div className="flex flex-col gap-6">
           <div className="flex items-center gap-3">
             <span className={AUTH_ICON_PLATE}>
-              <Mail size={20} className="text-q2-indigo" aria-hidden="true" />
+              <Mail size={20} className="text-q2-ink" aria-hidden="true" />
             </span>
             <p className="text-[15px] font-medium text-q2-ink break-all">{email}</p>
           </div>
@@ -207,7 +207,7 @@ export default function Register() {
                 aria-label={showPw
                   ? tr('Masquer le mot de passe', 'Hide password', 'Wachtwoord verbergen')
                   : tr('Afficher le mot de passe', 'Show password', 'Wachtwoord tonen')}
-                className="absolute inset-y-0 right-2 my-auto flex h-9 w-9 items-center justify-center rounded-full text-q2-body hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-indigo/50"
+                className="absolute inset-y-0 right-2 my-auto flex h-9 w-9 items-center justify-center rounded-full text-q2-body hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-focus"
               >
                 {showPw ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>

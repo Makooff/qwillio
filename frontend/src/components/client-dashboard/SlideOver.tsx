@@ -63,13 +63,13 @@ function InlinePanel({ title, onClose, children, ariaLabel }: SlideOverProps) {
       data-testid="detail-inline"
       className="sticky top-0 self-start max-h-[calc(100dvh-64px)] overflow-y-auto rounded-2xl border border-portal-line bg-portal-card"
     >
-      <div className="sticky top-0 z-10 bg-[#111113] border-b border-portal-line px-5 py-3.5 flex items-center justify-between">
+      <div className="sticky top-0 z-10 bg-portal-panel border-b border-portal-line px-5 py-3.5 flex items-center justify-between">
         <h2 className="text-[15px] font-semibold text-portal-ink">{title}</h2>
         <button
           type="button"
           onClick={onClose}
           aria-label={t('ui.closePanel')}
-          className="w-8 h-8 rounded-lg bg-portal-raise flex items-center justify-center hover:bg-portal-strong transition-colors text-portal-sec hover:text-portal-ink active:scale-[0.97]"
+          className="w-8 h-8 rounded-full bg-portal-raise flex items-center justify-center hover:bg-portal-strong transition-colors text-portal-sec hover:text-portal-ink active:scale-[0.97]"
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -134,11 +134,11 @@ function OverlayPanel({ title, onClose, children, ariaLabel }: SlideOverProps) {
         aria-label={ariaLabel ?? title}
         className={isMobile
           ? 'fixed inset-0 bg-portal-panel z-[65] overflow-y-auto overscroll-contain'
-          : 'fixed right-0 top-0 bottom-0 w-full max-w-md bg-portal-panel/65 backdrop-blur-xl border-l border-portal-line shadow-2xl z-50 overflow-y-auto'}
+          : 'fixed right-0 top-0 bottom-0 w-full max-w-md bg-portal-panel border-l border-portal-line shadow-2xl z-50 overflow-y-auto'}
         style={isMobile ? { paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}
       >
         <div
-          className={`sticky top-0 z-10 border-b border-portal-line px-6 py-4 flex items-center justify-between ${isMobile ? 'bg-portal-panel' : 'bg-portal-panel/65 backdrop-blur-xl'}`}
+          className={`sticky top-0 z-10 border-b border-portal-line px-6 py-4 flex items-center justify-between ${isMobile ? 'bg-portal-panel' : 'bg-portal-panel'}`}
           style={isMobile ? { paddingTop: 'calc(env(safe-area-inset-top) + 12px)' } : undefined}
         >
           <h2 className="text-base font-semibold text-portal-ink">{title}</h2>
@@ -147,7 +147,7 @@ function OverlayPanel({ title, onClose, children, ariaLabel }: SlideOverProps) {
             type="button"
             onClick={onClose}
             aria-label={t('ui.closePanel')}
-            className="w-11 h-11 md:w-8 md:h-8 rounded-lg bg-portal-raise flex items-center justify-center hover:bg-portal-strong transition-colors text-portal-sec hover:text-portal-ink active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
+            className="w-11 h-11 md:w-8 md:h-8 rounded-full bg-portal-raise flex items-center justify-center hover:bg-portal-strong transition-colors text-portal-sec hover:text-portal-ink active:scale-[0.97] focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:outline-none"
           >
             <X size={16} aria-hidden="true" />
           </button>

@@ -261,7 +261,7 @@ export default function ClientOverview() {
       <div className="space-y-6" aria-busy="true">
         {paymentPending && (
           <div className="rounded-2xl border border-portal-line bg-portal-card px-5 py-3">
-            <p className="text-sm text-portal-sec">{t('ov.activating')}</p>
+            <p className="text-[13px] text-portal-sec">{t('ov.activating')}</p>
           </div>
         )}
         <div className="space-y-2"><Bone className="h-7 w-44" /><Bone className="h-4 w-40" /></div>
@@ -285,10 +285,10 @@ export default function ClientOverview() {
         <div className="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center mb-4">
           <AlertCircle className="w-5 h-5 text-red-400" />
         </div>
-        <p className="text-sm text-portal-ter mb-4">{error}</p>
+        <p className="text-[13px] text-portal-ter mb-4">{error}</p>
         <button
           onClick={load}
-          className="px-5 py-2 rounded-xl text-sm font-medium bg-portal-raise text-white hover:bg-portal-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/25"
+          className="px-5 py-2 rounded-full text-[13px] font-medium bg-portal-raise text-white hover:bg-portal-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/25"
         >
           {t('common.retry')}
         </button>
@@ -378,7 +378,7 @@ export default function ClientOverview() {
                     <li key={(call.id as string) || i}>
                       <Link
                         to={`/dashboard/calls?id=${call.id}`}
-                        className="flex items-center gap-3 px-2 py-3 rounded-lg hover:bg-portal-field transition-colors border-b border-portal-line last:border-b-0 group focus:outline-none focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-white/30"
+                        className="flex items-center gap-3 px-2 py-3 rounded-xl hover:bg-portal-field transition-colors border-b border-portal-line last:border-b-0 group focus:outline-none focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-white/30"
                       >
                         <div className="w-8 h-8 rounded-full bg-portal-field flex items-center justify-center flex-shrink-0">
                           <Phone size={13} className="text-portal-ter" />

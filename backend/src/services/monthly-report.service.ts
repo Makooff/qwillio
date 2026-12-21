@@ -148,7 +148,7 @@ export function renderMonthlyReport(p: {
     brandList(items),
     brandButton(tr(l, 'Ouvrir le tableau de bord', 'Dashboard openen', 'Open the dashboard'), p.portalUrl),
     p.optOutUrl
-      ? brandSmall(`<a href="${p.optOutUrl}" style="color:#777169;">${tr(l, 'Ne plus recevoir les récapitulatifs', 'Deze overzichten niet meer ontvangen', 'Stop receiving these summaries')}</a>`)
+      ? brandSmall(`<a href="${p.optOutUrl}" style="color:#504B45;">${tr(l, 'Ne plus recevoir les récapitulatifs', 'Deze overzichten niet meer ontvangen', 'Stop receiving these summaries')}</a>`)
       : '',
   ].join('');
   return {

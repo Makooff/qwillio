@@ -108,7 +108,7 @@ function Preview({ texts }: { texts: Record<PortalLang, string> }) {
               role="tab"
               aria-selected={shown === l}
               onClick={() => setShown(l)}
-              className={`rounded-full px-3 text-[12px] font-medium uppercase transition-colors ${shown === l ? 'bg-portal-raise text-portal-ink' : 'text-portal-sec hover:text-portal-ink'}`}
+              className={`rounded-full px-3 text-[12px] font-medium transition-colors ${shown === l ? 'bg-portal-raise text-portal-ink' : 'text-portal-sec hover:text-portal-ink'}`}
             >
               {l}
             </button>

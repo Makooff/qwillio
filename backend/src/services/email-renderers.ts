@@ -14,9 +14,9 @@ function L(lang?: Lang): Lang {
  *  eyebrow indigo, valeur en Outfit léger et chiffres tabulaires. */
 export function brandHighlight(label: string, value: string, valueSize = 24): string {
   const font = "'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif";
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px 0;"><tr><td bgcolor="#F5F3F1" style="background:#F5F3F1;border-radius:20px;padding:22px 24px;">
-    <p style="margin:0 0 6px 0;font-family:${font};font-size:13px;font-weight:500;color:#7349FE;">${label}</p>
-    <p style="margin:0;font-family:${font};font-size:${valueSize + 4}px;font-weight:300;letter-spacing:-0.02em;line-height:1.2;color:#1D1D1F;font-variant-numeric:tabular-nums;font-feature-settings:'tnum';">${value}</p>
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px 0;"><tr><td bgcolor="#F6F6F5" style="background:#F6F6F5;border:1px solid #E0E0DE;border-radius:16px;padding:22px 24px;">
+    <p style="margin:0 0 6px 0;font-family:${font};font-size:13px;font-weight:500;color:#504B45;">${label}</p>
+    <p style="margin:0;font-family:${font};font-size:${valueSize + 4}px;font-weight:500;letter-spacing:-0.02em;line-height:1.2;color:#1D1D1F;font-variant-numeric:tabular-nums;font-feature-settings:'tnum';">${value}</p>
   </td></tr></table>`;
 }
 

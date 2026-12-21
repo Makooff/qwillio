@@ -48,7 +48,7 @@ export default function BusinessTimezone({ onSaved, onError }: { onSaved: () => 
         </select>
         <button type="button" disabled={!timezone || timezone === saved} onClick={() => void save()}
           className="px-4 h-9 shrink-0 text-[12.5px] font-medium rounded-full transition-opacity disabled:opacity-40 active:scale-[0.97]"
-          style={{ background: C.text, color: '#0B0B0D' }}>
+          style={{ background: C.text, color: '#0A0A0A' }}>
           {t('sec.save')}
         </button>
       </div>

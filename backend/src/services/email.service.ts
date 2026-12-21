@@ -57,7 +57,7 @@ export class EmailService {
        un mot anglais. */
     const docLang = lang ?? (/<html lang="(fr|nl|en)"/.exec(html)?.[1] as Lang | undefined);
     const label = docLang === 'fr' ? 'Se désabonner' : docLang === 'nl' ? 'Uitschrijven' : 'Unsubscribe';
-    const footer = `<div style="text-align:center;padding:12px 0 28px 0;background:#FDFCFC;"><a href="${url}" style="color:#777169;font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:11px;text-decoration:underline;">${label}</a></div>`;
+    const footer = `<div style="text-align:center;padding:12px 0 28px 0;background:#FDFCFC;"><a href="${url}" style="color:#504B45;font-family:'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;font-size:11px;text-decoration:underline;">${label}</a></div>`;
     if (html.includes('</body>')) {
       return html.replace('</body>', `${footer}</body>`);
     }

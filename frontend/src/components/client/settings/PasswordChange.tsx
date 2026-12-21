@@ -67,7 +67,7 @@ export default function PasswordChange() {
       <div className="flex items-center gap-3 pt-2">
         <button type="button" onClick={() => void submit()} disabled={saving || !currentPw || !newPw}
           className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors active:scale-[0.97]"
-          style={{ background: C.text, color: '#0B0B0D' }}>
+          style={{ background: C.text, color: '#0A0A0A' }}>
           {saving ? t('acc.changing') : t('acc.changePw')}
         </button>
         {saved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.changed')}</span>}

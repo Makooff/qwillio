@@ -199,7 +199,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
           <button
             onClick={() => { setDismissed(true); onDismiss?.(); }}
             aria-label={t('ob.dismiss')}
-            className="p-1 rounded hover:bg-portal-raise"
+            className="p-1 rounded-full hover:bg-portal-raise"
             style={{ color: pro.textTer }}
           >
             <X size={14} />

@@ -315,7 +315,7 @@ function VoiceViz({ isFr, analyser, preview }: { isFr: boolean; analyser: Analys
     <div className="flex flex-col items-center justify-center w-full py-3">
       <div className="flex items-center gap-2 mb-2">
         <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-        <span className="font-mono text-xs text-portal-sec">{mm}:{ss}</span>
+        <span className="tabular-nums text-xs text-portal-sec">{mm}:{ss}</span>
         <span className="text-[12px] text-portal-ter">{isFr ? '· parlez…' : '· speak…'}</span>
       </div>
 
@@ -331,7 +331,7 @@ function VoiceViz({ isFr, analyser, preview }: { isFr: boolean; analyser: Analys
       {preview && (
         <p
           aria-live="polite"
-          className="w-full max-h-24 overflow-y-auto px-4 pb-2 text-center text-[14px] font-light leading-relaxed text-portal-sec"
+          className="w-full max-h-24 overflow-y-auto px-4 pb-2 text-center text-[14px] font-normal leading-relaxed text-portal-sec"
         >
           {preview}
         </p>
@@ -994,7 +994,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={copyPhone}
                 aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
-                className={`${variant === 'panel' ? 'hidden' : 'hidden sm:flex'} items-center gap-2 h-9 pl-3 pr-2.5 rounded-xl border border-portal-line bg-portal-card hover:bg-portal-raise transition-colors active:scale-[0.97]`}
+                className={`${variant === 'panel' ? 'hidden' : 'hidden sm:flex'} items-center gap-2 h-9 pl-3 pr-2.5 rounded-full border border-portal-line bg-portal-card hover:bg-portal-raise transition-colors active:scale-[0.97]`}
               >
                 <span className="text-[13px] font-medium text-portal-ink tabular-nums">{phone}</span>
                 {copied
@@ -1017,7 +1017,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={onClose}
                 aria-label={isFr ? 'Fermer le chat' : 'Close the chat'}
-                className="w-9 h-9 grid place-items-center rounded-xl text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
+                className="w-9 h-9 grid place-items-center rounded-full text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={16} aria-hidden="true" />
               </button>
@@ -1031,7 +1031,7 @@ export default function AssistantChat({
             type="button"
             onClick={copyPhone}
             aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
-            className={`${variant === 'panel' ? 'flex' : 'sm:hidden flex'} w-full items-center justify-between gap-2 h-9 px-3 rounded-xl border border-portal-line bg-portal-card active:scale-[0.99] transition-transform`}
+            className={`${variant === 'panel' ? 'flex' : 'sm:hidden flex'} w-full items-center justify-between gap-2 h-9 px-3 rounded-full border border-portal-line bg-portal-card active:scale-[0.99] transition-transform`}
           >
             <span className="text-[13px] font-medium text-portal-ink tabular-nums">{phone}</span>
             <span className="ml-auto flex items-center gap-2.5">
@@ -1184,7 +1184,7 @@ export default function AssistantChat({
       {/* Confirmation before anything is written to the configuration. */}
       {pendingItems && (
         <div className="px-3 pb-1">
-          <div className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5"
+          <div className="flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5"
                style={{ borderColor: 'rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.08)' }}>
             <span className="text-[12.5px] text-portal-ink">
               {isFr ? `${pendingItems.length} ligne${pendingItems.length > 1 ? 's' : ''} à ajouter` : `${pendingItems.length} line${pendingItems.length > 1 ? 's' : ''} to add`}
@@ -1196,7 +1196,7 @@ export default function AssistantChat({
                   setPendingItems(null);
                   setMessages(m => [...m, { role: 'assistant', content: isFr ? "D'accord, je n'ajoute rien." : 'Fine, nothing added.' }]);
                 }}
-                className="h-8 px-3 rounded-lg text-[12px] font-medium text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
+                className="h-8 px-3 rounded-full text-[12px] font-medium text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 {isFr ? 'Annuler' : 'Discard'}
               </button>
@@ -1210,8 +1210,8 @@ export default function AssistantChat({
                     ? `${n} ligne${n > 1 ? 's ajoutées' : ' ajoutée'}. Vérifiez-les dans Base de connaissances, elles sont modifiables.`
                     : `${n} line${n > 1 ? 's added' : ' added'}. Check them under Knowledge base, they stay editable.` }]);
                 }}
-                className="h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors active:scale-[0.97]"
-                style={{ background: '#F5F5F7', color: '#0B0B0D' }}
+                className="h-8 px-3 rounded-full text-[12px] font-semibold transition-colors active:scale-[0.97]"
+                style={{ background: '#F5F5F7', color: '#0A0A0A' }}
               >
                 {isFr ? 'Ajouter' : 'Add'}
               </button>
@@ -1297,7 +1297,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={dismissIntro}
                 aria-label={isFr ? 'Masquer cette explication' : 'Dismiss this note'}
-                className="flex-shrink-0 rounded-lg p-2.5 -m-1.5 text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
+                className="flex-shrink-0 rounded-full p-2.5 -m-1.5 text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={13} />
               </button>

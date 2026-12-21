@@ -108,7 +108,7 @@ function monthOf(day: string): Date {
 }
 
 const fieldCls =
-  'mt-1.5 w-full rounded-lg border border-q2-plate bg-q2-canvas px-3.5 py-2.5 text-[15px] font-normal text-q2-ink placeholder:text-q2-faint transition-colors hover:border-q2-graphite/40 focus:border-q2-ink focus-visible:outline-none';
+  'mt-1.5 w-full rounded-xl border border-q2-plate bg-q2-canvas px-3.5 py-2.5 text-[15px] font-normal text-q2-ink placeholder:text-q2-faint transition-colors hover:border-q2-graphite/40 focus:border-q2-ink focus-visible:outline-none';
 const labelCls = 'block text-[14px] font-medium text-q2-graphite';
 /* Bouton du portail, pas un aplat blanc: fond gris foncé, texte clair
    (retour du propriétaire, « comme sur le dashboard »). La plaque et l'encre
@@ -389,7 +389,7 @@ export default function BookingPage() {
                         role="option"
                         aria-selected={false}
                         onClick={() => setSlot(s)}
-                        className="h-11 rounded-lg border border-q2-plate text-[15px] font-medium tabular-nums text-q2-ink transition-colors hover:border-q2-ink active:scale-[0.97]"
+                        className="h-11 rounded-xl border border-q2-plate text-[15px] font-medium tabular-nums text-q2-ink transition-colors hover:border-q2-ink active:scale-[0.97]"
                       >
                         {s}
                       </button>

@@ -64,7 +64,7 @@ export default function VerifyEmail() {
           <LangToggle />
           <button
             onClick={() => { logout(); navigate('/'); }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 rounded-full text-sm text-q2-body hover:text-[color:var(--q2-bad-ink)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 rounded-full text-sm text-q2-body hover:text-[color:var(--q2-bad-ink)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus"
             title={tr('Se déconnecter', 'Log out', 'Uitloggen')}
           >
             <LogOut size={16} />
@@ -74,7 +74,7 @@ export default function VerifyEmail() {
     >
       <div className="flex flex-col gap-6">
         <span className={AUTH_ICON_PLATE}>
-          <Mail size={20} className="text-q2-indigo" aria-hidden="true" />
+          <Mail size={20} className="text-q2-ink" aria-hidden="true" />
         </span>
 
         {resendOk && (

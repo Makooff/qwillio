@@ -47,9 +47,9 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[20vh]" onClick={onClose}>
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
-      <div className="relative w-full max-w-lg bg-[#1A1A2E] border border-white/10 rounded-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10">
-          <Search className="w-5 h-5 text-[#8B8BA7]" />
+      <div className="relative w-full max-w-lg bg-portal-panel border border-portal-line rounded-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-portal-line">
+          <Search className="w-5 h-5 text-portal-ter" />
           <input
             ref={inputRef}
             value={query}
@@ -57,29 +57,29 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             onKeyDown={handleKeyDown}
             placeholder="Aller à une page…"
             aria-label="Aller à une page"
-            className="flex-1 bg-transparent text-[#F8F8FF] text-sm outline-none placeholder:text-[#8B8BA7]"
+            className="flex-1 bg-transparent text-portal-ink text-[13px] outline-none placeholder:text-portal-ter"
           />
-          <button onClick={onClose} className="text-[#8B8BA7] hover:text-white"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="text-portal-ter hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="max-h-72 overflow-y-auto py-2">
-          {filtered.length === 0 && <div className="px-4 py-6 text-center text-sm text-[#8B8BA7]">Aucune page ne correspond</div>}
+          {filtered.length === 0 && <div className="px-4 py-6 text-center text-[13px] text-portal-ter">Aucune page ne correspond</div>}
           {filtered.map((cmd, i) => {
             const Icon = cmd.icon;
             return (
               <button
                 key={cmd.path}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${i === selectedIndex ? 'bg-white/[0.06] text-white' : 'text-[#C0C0D0] hover:bg-white/5'}`}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-[13px] transition-colors ${i === selectedIndex ? 'bg-portal-field text-white' : 'text-portal-sec hover:bg-white/5'}`}
                 onClick={() => { navigate(cmd.path); onClose(); }}
                 onMouseEnter={() => setSelectedIndex(i)}
               >
-                <Icon className="w-4 h-4 text-[#8B8BA7]" />
+                <Icon className="w-4 h-4 text-portal-ter" />
                 <span className="flex-1 text-left">{cmd.label}</span>
-                {cmd.shortcut && <span className="text-xs text-[#8B8BA7] font-mono">{cmd.shortcut}</span>}
+                {cmd.shortcut && <span className="text-xs text-portal-ter tabular-nums">{cmd.shortcut}</span>}
               </button>
             );
           })}
         </div>
-        <div className="px-4 py-2 border-t border-white/10 flex items-center gap-4 text-xs text-[#8B8BA7]">
+        <div className="px-4 py-2 border-t border-portal-line flex items-center gap-4 text-xs text-portal-ter">
           <span>↑↓ choisir</span><span>↵ ouvrir</span><span>échap fermer</span>
         </div>
       </div>

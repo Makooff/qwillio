@@ -49,7 +49,7 @@ const ago = (iso?: string | null) => {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
   return d <= 0 ? 'aujourd’hui' : d === 1 ? 'hier' : `il y a ${d} j`;
 };
-const fieldCls = 'w-full h-10 px-3 rounded-lg text-[13.5px] outline-none focus-visible:outline-none focus:border-white/25 mt-1';
+const fieldCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none focus-visible:outline-none focus:border-portal-focus mt-1';
 const fieldStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text };
 
 export default function Clients() {
@@ -139,7 +139,7 @@ export default function Clients() {
           placeholder="Nom, contact, e-mail, ville ou numéro"
           aria-label="Rechercher un client"
           enterKeyHint="search"
-          className="w-full h-12 pl-11 pr-11 rounded-2xl text-[14.5px] outline-none focus-visible:outline-none focus:border-white/25 [&::-webkit-search-cancel-button]:appearance-none"
+          className="w-full h-12 pl-11 pr-11 rounded-xl text-[14.5px] outline-none focus-visible:outline-none focus:border-portal-focus [&::-webkit-search-cancel-button]:appearance-none"
           style={{ background: pro.panel, color: pro.text, border: `1px solid ${pro.border}` }}
         />
         {q && (
@@ -160,10 +160,10 @@ export default function Clients() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(f.value)}
-                className="h-9 px-3.5 rounded-xl text-[12.5px] font-medium whitespace-nowrap transition-colors"
+                className="h-9 px-3.5 rounded-full text-[12.5px] font-medium whitespace-nowrap transition-colors"
                 style={{
                   background: active ? pro.text : 'rgba(255,255,255,0.03)',
-                  color: active ? '#0B0B0D' : pro.textSec,
+                  color: active ? '#0A0A0A' : pro.textSec,
                   border: `1px solid ${active ? pro.text : pro.border}`,
                 }}
               >
@@ -193,7 +193,7 @@ export default function Clients() {
           <>
             {/* En-têtes de colonnes : ordinateur seulement. */}
             <div
-              className="hidden lg:grid grid-cols-[minmax(0,2.2fr)_110px_110px_90px_110px_100px_24px] gap-4 px-5 py-2.5 text-[11.5px] font-medium uppercase tracking-[0.06em]"
+              className="hidden lg:grid grid-cols-[minmax(0,2.2fr)_110px_110px_90px_110px_100px_24px] gap-4 px-5 py-2.5 text-[12px] font-medium"
               style={{ color: pro.textTer, borderBottom: `1px solid ${pro.border}` }}
             >
               <span>Client</span><span>État</span><span>Forfait</span><span className="text-right">Appels 30 j</span><span>Dernier appel</span><span className="text-right">Mensuel</span><span />
@@ -207,7 +207,7 @@ export default function Clients() {
                       type="button"
                       onClick={() => setOpenId(c.id)}
                       aria-label={`Ouvrir la fiche de ${c.businessName}`}
-                      className="w-full text-left px-4 lg:px-5 py-3.5 transition-colors hover:bg-white/[0.03] active:bg-white/[0.05]
+                      className="w-full text-left px-4 lg:px-5 py-3.5 transition-colors hover:bg-portal-card active:bg-portal-field
                                  flex items-center gap-3 lg:grid lg:grid-cols-[minmax(0,2.2fr)_110px_110px_90px_110px_100px_24px] lg:gap-4"
                     >
                       <span className="flex items-center gap-3 min-w-0 flex-1">
@@ -259,7 +259,7 @@ export default function Clients() {
             <button
               onClick={submitNewClient}
               disabled={saving}
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] active:scale-[0.97] disabled:opacity-40"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-full text-[12.5px] font-medium transition-[transform,opacity] active:scale-[0.97] disabled:opacity-40"
               style={{ background: '#fff', color: '#0a0a0a' }}
             >
               {saving && <Loader2 size={13} className="animate-spin" />} Créer le client

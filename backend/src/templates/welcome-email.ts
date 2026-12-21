@@ -20,8 +20,8 @@ function steps(): string {
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 8px 0;">${
     STEPS.map(([title, text], i) => `
       <tr>
-        <td valign="top" style="width:36px;padding:16px 0;${i ? 'border-top:1px solid #EBE8E4;' : ''}font-family:${FONT};font-size:22px;font-weight:300;line-height:1.2;color:#7349FE;font-variant-numeric:tabular-nums;">${i + 1}</td>
-        <td style="padding:16px 0;${i ? 'border-top:1px solid #EBE8E4;' : ''}">
+        <td valign="top" style="width:36px;padding:16px 0;${i ? 'border-top:1px solid #E0E0DE;' : ''}font-family:${FONT};font-size:22px;font-weight:500;line-height:1.2;color:#504B45;font-variant-numeric:tabular-nums;">${i + 1}</td>
+        <td style="padding:16px 0;${i ? 'border-top:1px solid #E0E0DE;' : ''}">
           <p style="margin:0 0 4px 0;font-family:${FONT};font-size:16px;font-weight:500;line-height:1.4;color:#1D1D1F;">${title}</p>
           <p style="margin:0;font-family:${FONT};font-size:15px;line-height:1.55;color:#44403B;">${text}</p>
         </td>

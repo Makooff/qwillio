@@ -92,7 +92,7 @@ export default function ClientConversations() {
                 role="tab"
                 aria-selected={filter === f.key}
                 onClick={() => setFilter(f.key)}
-                className={`rounded-lg px-3 py-1.5 text-[12.5px] transition-colors ${filter === f.key ? 'bg-portal-raise text-portal-ink' : 'text-portal-ter hover:text-portal-ink'}`}
+                className={`rounded-full px-3 py-1.5 text-[12.5px] transition-colors ${filter === f.key ? 'bg-portal-ink text-portal-bg' : 'text-portal-sec hover:text-portal-ink'}`}
               >
                 {t(f.label)}
               </button>
@@ -146,12 +146,12 @@ export default function ClientConversations() {
                     {hostOf(detail.pageUrl) && <span className="truncate text-[12px] text-portal-ter">{t('chat.page')} : {hostOf(detail.pageUrl)}</span>}
                     <span className="ml-auto flex gap-2">
                       {detail.leadActivityId && (
-                        <Link to="/dashboard/leads" className="inline-flex items-center gap-1 rounded-lg border border-portal-line-strong px-2 py-1 text-[12px] text-portal-ink hover:bg-portal-raise">
+                        <Link to="/dashboard/leads" className="inline-flex items-center gap-1 rounded-full border border-portal-line-strong px-2 py-1 text-[12px] text-portal-ink hover:bg-portal-raise">
                           <Users className="h-3.5 w-3.5" aria-hidden="true" />{t('chat.lead')}
                         </Link>
                       )}
                       {detail.bookingId && (
-                        <Link to="/dashboard/bookings" className="inline-flex items-center gap-1 rounded-lg border border-portal-line-strong px-2 py-1 text-[12px] text-portal-ink hover:bg-portal-raise">
+                        <Link to="/dashboard/bookings" className="inline-flex items-center gap-1 rounded-full border border-portal-line-strong px-2 py-1 text-[12px] text-portal-ink hover:bg-portal-raise">
                           <Calendar className="h-3.5 w-3.5" aria-hidden="true" />{t('chat.booking')}
                         </Link>
                       )}

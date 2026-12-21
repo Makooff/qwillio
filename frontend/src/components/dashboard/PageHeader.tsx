@@ -121,7 +121,7 @@ export default function PageHeader({
               onClick={filters.onToggle}
               aria-expanded={filters.open}
               aria-label={t('ui.advancedFilters')}
-              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-xl border transition-colors ${
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-[13px] font-medium rounded-full border transition-colors ${
                 filters.open || count > 0
                   ? 'bg-portal-raise border-portal-line-strong text-portal-ink'
                   : 'bg-portal-card border-portal-line text-portal-sec hover:text-portal-ink'
@@ -153,7 +153,7 @@ export default function PageHeader({
               transition={{ duration: 0.22, ease: EASE }}
               className="overflow-hidden"
             >
-              <div className="mt-3 rounded-xl border border-portal-line bg-portal-card p-4">
+              <div className="mt-3 rounded-2xl border border-portal-line bg-portal-card p-4">
                 {filters.children}
               </div>
             </motion.div>

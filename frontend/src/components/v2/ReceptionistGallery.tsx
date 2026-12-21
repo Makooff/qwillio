@@ -69,8 +69,8 @@ export default function ReceptionistGallery({ isFr }: { isFr: boolean }) {
             aria-selected={active === i}
             aria-label={`${preset.name}, ${isFr ? preset.personalityFr : preset.personalityEn}`}
             onClick={() => setActive(i)}
-            className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden transition-transform duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo focus-visible:ring-offset-2 ${
-              active === i ? 'ring-2 ring-q2-indigo ring-offset-2 ring-offset-q2-canvas' : 'hover:-translate-y-0.5'
+            className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden transition-transform duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus focus-visible:ring-offset-2 ${
+              active === i ? 'ring-2 ring-q2-focus ring-offset-2 ring-offset-q2-canvas' : 'hover:-translate-y-0.5'
             }`}
           >
             <img
@@ -86,7 +86,7 @@ export default function ReceptionistGallery({ isFr }: { isFr: boolean }) {
       </div>
 
       {/* Carte du preset sélectionné */}
-      <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-start bg-q2-band rounded-3xl p-6 sm:p-8 max-w-[640px]">
+      <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-start border border-q2-plate bg-q2-band rounded-2xl p-6 sm:p-8 max-w-[640px]">
         <img
           key={p.id}
           src={`/characters/${p.id}.webp`}
@@ -98,7 +98,7 @@ export default function ReceptionistGallery({ isFr }: { isFr: boolean }) {
         <div>
           <div className="flex items-baseline gap-3 mb-1.5 flex-wrap">
             <p className="text-xl text-q2-ink font-normal">{p.name}</p>
-            <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)]">{isFr ? p.personalityFr : p.personalityEn}</span>
+            <span className="q2-eyebrow text-q2-body">{isFr ? p.personalityFr : p.personalityEn}</span>
           </div>
           <p className="text-[15px] text-q2-body leading-relaxed q2-body-text mb-3">{isFr ? p.descFr : p.descEn}</p>
           <p className="text-[13px] text-q2-body q2-body-text">

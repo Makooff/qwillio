@@ -60,7 +60,7 @@ function LangToggleView({
       {OPTIONS.map((o, i) => (
         <span key={o.lang} className="flex items-center gap-1">
           {i > 0 && (
-            <span className={onDark ? 'text-white/25' : 'text-[#c7c7cc]'} aria-hidden="true">|</span>
+            <span className={onDark ? 'text-white/25' : 'text-q2-faint'} aria-hidden="true">|</span>
           )}
           <button
             type="button"
@@ -70,10 +70,10 @@ function LangToggleView({
             }}
             aria-pressed={lang === o.lang}
             lang={o.lang}
-            className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7a5fff]/40 rounded-sm ${
+            className={`transition-colors inline-flex items-center justify-center min-w-[28px] min-h-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-sm ${
               lang === o.lang
-                ? onDark ? 'text-white' : 'text-[#1d1d1f]'
-                : onDark ? 'text-white/70 hover:text-white' : 'text-[#5f5a54] hover:text-[#1d1d1f]'
+                ? onDark ? 'text-white' : 'text-q2-ink'
+                : onDark ? 'text-white/70 hover:text-white' : 'text-q2-body hover:text-q2-ink'
             }`}
           >
             {o.label}

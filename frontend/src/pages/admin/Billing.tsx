@@ -422,7 +422,7 @@ export default function AdminBilling() {
               return (
                 <div
                   key={c.id}
-                  className="flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-white/[0.02]"
+                  className="flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-portal-card"
                   style={{ borderTop: i > 0 ? `1px solid ${pro.border}` : undefined }}
                 >
                   {/* Avatar */}

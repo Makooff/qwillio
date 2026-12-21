@@ -1013,7 +1013,7 @@ export default function VapiLiveCall({
       }`}
       style={onSite
         ? (active ? { borderColor: 'color-mix(in srgb, var(--q2-indigo) 50%, transparent)' } : undefined)
-        : { borderColor: active ? 'rgba(20,184,166,0.5)' : 'rgba(255,255,255,0.10)', background: '#0D0D10' }}
+        : { borderColor: active ? 'rgba(20,184,166,0.5)' : 'rgba(255,255,255,0.10)', background: '#0A0A0A' }}
     >
       {/* Le bouton, et l'anneau qui respire avec la voix.
           Le turquoise a disparu des deux registres: il n'appartient pas à la
@@ -1050,7 +1050,7 @@ export default function VapiLiveCall({
              la seule couleur qui doit se distinguer d'un coup d'oeil. */
           style={active || state === 'connecting'
             ? { background: '#dc2626', color: '#fff' }
-            : { background: '#fff', color: '#0B0B0D', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.10)' }}
+            : { background: '#fff', color: '#0A0A0A', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.10)' }}
         >
           {state === 'connecting'
             ? <Loader2 size={18} />
@@ -1115,7 +1115,7 @@ export default function VapiLiveCall({
           de le supposer: préparation (SDK et config, normalement nulle grâce au
           préchauffage), création chez Vapi, puis ouverture de la liaison. */}
       {active && timing && !onSite && (
-        <p className="text-[12px] tabular-nums shrink-0 hidden sm:block" style={{ color: '#6B6B84' }}>
+        <p className="text-[12px] tabular-nums shrink-0 hidden sm:block" style={{ color: '#8E8E93' }}>
           {timing}
         </p>
       )}

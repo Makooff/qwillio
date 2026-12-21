@@ -131,7 +131,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
       </p>
 
       {lines.length > 0 && (
-        <div className="rounded-xl border border-portal-line divide-y divide-portal-line mb-4">
+        <div className="rounded-2xl border border-portal-line divide-y divide-portal-line mb-4">
           {lines.map(l => (
             <div key={l.id}>
               <div className="flex items-center gap-2 px-3 py-2.5">
@@ -179,14 +179,14 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                     type="button"
                     onClick={() => { void remove(l.id); }}
                     disabled={removing === l.id}
-                    className="rounded-lg bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
+                    className="rounded-full bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
                   >
                     {removing === l.id ? (isFr ? 'Retrait…' : 'Removing…') : (isFr ? 'Retirer' : 'Remove')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setConfirmRemove(null)}
-                    className="rounded-lg px-2.5 py-1.5 text-[12px] text-portal-sec hover:text-portal-ink transition-colors"
+                    className="rounded-full px-2.5 py-1.5 text-[12px] text-portal-sec hover:text-portal-ink transition-colors"
                   >
                     {isFr ? 'Annuler' : 'Cancel'}
                   </button>
@@ -216,7 +216,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
                       defaultValue={l[f.key] ?? ''}
                       placeholder={f.ph}
                       onBlur={e => saveLine(l.id, { [f.key]: e.target.value })}
-                      className="w-full px-3 py-2 text-[13px] rounded-lg border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
+                      className="w-full px-3 py-2 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
                     />
                   ))}
                 </div>
@@ -232,7 +232,7 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
           onChange={e => setValue(e.target.value)}
           placeholder="+32 2 555 00 11"
           inputMode="tel"
-          className="w-full px-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
+          className="w-full px-4 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
         />
         {lines.length > 0 && (
           // Le libellé n'apparaît qu'à partir de la deuxième ligne: sur la
@@ -242,14 +242,14 @@ export default function OwnNumber({ isFr = true }: { isFr?: boolean }) {
             value={label}
             onChange={e => setLabel(e.target.value)}
             placeholder="Boutique Ixelles"
-            className="w-full px-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
+            className="w-full px-4 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
           />
         )}
         <button
           type="button"
           onClick={add}
           disabled={busy || value.replace(/\D/g, '').length < 8}
-          className="h-10 px-4 text-[13px] font-semibold rounded-xl bg-portal-ink text-portal-bg disabled:opacity-40 transition-colors"
+          className="h-10 px-4 text-[13px] font-semibold rounded-full bg-portal-ink text-portal-bg disabled:opacity-40 transition-colors"
         >
           {busy ? 'Enregistrement…' : saved ? 'Enregistré' : lines.length === 0 ? 'Enregistrer mon numéro' : 'Ajouter cette ligne'}
         </button>

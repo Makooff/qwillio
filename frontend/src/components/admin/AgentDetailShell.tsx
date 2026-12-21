@@ -276,7 +276,7 @@ export function AgentDetailShell({ agentType, displayName, icon: Icon, descripti
                 value={runClientId}
                 onChange={e => setRunClientId(e.target.value)}
                 placeholder="uuid du client"
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>
@@ -288,7 +288,7 @@ export function AgentDetailShell({ agentType, displayName, icon: Icon, descripti
                   value={runParams}
                   onChange={e => setRunParams(e.target.value)}
                   placeholder={defaultParamsPlaceholder(agentType)}
-                  className="mt-1 w-full px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
+                  className="mt-1 w-full px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
                   style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
                 />
               </label>
@@ -302,7 +302,7 @@ export function AgentDetailShell({ agentType, displayName, icon: Icon, descripti
             </div>
             {runResult !== null && (
               <div
-                className="mt-2 p-3 rounded-lg text-[12px] font-mono overflow-x-auto"
+                className="mt-2 p-3 rounded-lg text-[12px] tabular-nums overflow-x-auto"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <div className="flex items-center gap-2 mb-2">
@@ -365,7 +365,7 @@ function PromptEditor({
           rows={10}
           defaultValue={initial?.systemPrompt ?? ''}
           onChange={e => onChange({ systemPrompt: e.target.value })}
-          className="mt-1 w-full px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
+          className="mt-1 w-full px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
           style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
         />
       </label>
@@ -375,7 +375,7 @@ function PromptEditor({
           rows={10}
           defaultValue={initial?.userPromptTemplate ?? ''}
           onChange={e => onChange({ userPromptTemplate: e.target.value })}
-          className="mt-1 w-full px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
+          className="mt-1 w-full px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30 font-mono"
           style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
         />
       </label>

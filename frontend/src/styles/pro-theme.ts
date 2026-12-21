@@ -9,20 +9,20 @@
 export const pro = {
   // ── Backgrounds — exact hex to match the reference screen ───────────────────
   bg:       '#0a0a0a',
-  panel:    '#0a0a0a',
-  panelHi:  '#161616',
+  panel:    '#111111',   // la carte: blanc 3 % sur le fond, rendu opaque
+  panelHi:  '#1A1A1A',   // tuile ou champ posé dans une carte
 
   // ── Borders ──────────────────────────────────────────────────────────────
-  border:   'oklch(24% 0 0 / 0.55)',
-  borderHi: 'oklch(32% 0 0 / 0.70)',
+  border:   'rgba(255,255,255,0.07)',
+  borderHi: 'rgba(255,255,255,0.12)',
 
   // ── Text ─────────────────────────────────────────────────────────────────
-  text:    'oklch(95% 0 0)',
-  textSec: 'oklch(72% 0 0)',
+  text:    '#F5F5F7',
+  textSec: '#A1A1A8',
   /* 62 % et pas 42 % : le tertiaire tombait à 2,2:1 sur le fond, sous le
      seuil AA (4,5:1). Il portait pourtant les dates, les villes, les sous-titres
-     des lignes, illisibles au soleil sur un téléphone. 4,9:1 sur #161616. */
-  textTer: 'oklch(62% 0 0)',
+     des lignes, illisibles au soleil sur un téléphone. 5,3:1 sur #1A1A1A. */
+  textTer: '#8E8E93',
 
   // ── Accent — neutre clair (PRIMARY), plus de mauve ──────────────────────────────────────
   accent:     '#F5F5F7',
@@ -39,10 +39,12 @@ export const pro = {
   violetGlow: 'oklch(85% 0 0 / 0.20)',
 
   // ── Status ───────────────────────────────────────────────────────────────
-  ok:   'oklch(72% 0.18 145)',
-  warn: 'oklch(78% 0.18 75)',
-  bad:  'oklch(65% 0.22 25)',
-  info: 'oklch(70% 0.18 240)',
+  /* En hexadécimal: `${pro.ok}1a` (pastilles) n'a de sens que là, un oklch
+     suivi de deux chiffres est ignoré et la pastille perdait son fond. */
+  ok:   '#22C55E',
+  warn: '#F59E0B',
+  bad:  '#EF4444',
+  info: '#38BDF8',
 
   // ── Status glows ─────────────────────────────────────────────────────────
   okGlow:   'oklch(72% 0.18 145 / 0.22)',
@@ -52,7 +54,7 @@ export const pro = {
 } as const;
 
 export const proShadow = {
-  card:  '0 1px 2px oklch(0% 0 0 / 0.40), 0 0 0 1px oklch(100% 0 0 / 0.03)',
+  card:  'none',
   float: '0 12px 32px oklch(0% 0 0 / 0.55), 0 0 0 1px oklch(100% 0 0 / 0.05)',
   glow:  '0 0 0 1px rgba(255,255,255,0.12)',
   btn:   'none',
@@ -67,12 +69,12 @@ export const proCard = {
 
 export const proPrimaryBtn = {
   background: pro.accentGrad,
-  color:      '#0B0B0D',
+  color:      '#0A0A0A',
   boxShadow:  proShadow.btn,
 } as const;
 
 export const proGhostBtn = {
-  background: 'oklch(100% 0 0 / 0.03)',
+  background: 'transparent',
   color:      pro.text,
   border:     `1px solid ${pro.border}`,
 } as const;

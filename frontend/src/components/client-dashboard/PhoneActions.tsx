@@ -38,11 +38,11 @@ export default function PhoneActions({ number, compact = false }: { number: stri
   return (
     <div className="grid grid-cols-2 gap-2">
       <a href={`tel:${n}`} aria-label={t('phone.callAria', { n })}
-        className={`${base} px-4 text-sm font-medium bg-portal-ink text-portal-bg hover:bg-white`}>
+        className={`${base} px-4 text-[13px] font-medium bg-portal-ink text-portal-bg hover:bg-white`}>
         <Phone size={16} aria-hidden="true" /> {t('phone.call')}
       </a>
       <a href={`sms:${n}`} aria-label={t('phone.smsAria', { n })}
-        className={`${base} px-4 text-sm font-medium bg-portal-raise text-white/85 hover:bg-portal-strong`}>
+        className={`${base} px-4 text-[13px] font-medium bg-portal-raise text-white/85 hover:bg-portal-strong`}>
         <MessageSquare size={16} aria-hidden="true" /> {t('phone.sms')}
       </a>
     </div>

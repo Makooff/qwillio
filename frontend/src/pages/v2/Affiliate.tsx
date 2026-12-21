@@ -155,14 +155,14 @@ export default function Affiliate() {
             {steps.map((s, i) => (
               <RevealV2 key={s.num} index={i} as="li" className="border-b border-q2-plate">
                 <div className="grid md:grid-cols-[110px_1fr_1.4fr] gap-4 md:gap-10 py-10 md:py-12 items-start">
-                  <p className="q2-price text-q2-plate select-none tabular-nums" aria-hidden="true">
+                  <p className="q2-price text-q2-faint select-none tabular-nums" aria-hidden="true">
                     {s.num}
                   </p>
                   <div className="flex items-center gap-3 md:pt-1">
                     <s.icon
                       size={18}
                       aria-hidden="true"
-                      className={`shrink-0 ${s.tone === 'indigo' ? 'text-q2-indigo' : 'text-q2-violet'}`}
+                      className={`shrink-0 ${s.tone === 'indigo' ? 'text-q2-ink' : 'text-q2-ink'}`}
                     />
                     <h3 className="q2-h3 text-q2-ink">{s.title}</h3>
                   </div>
@@ -200,10 +200,10 @@ export default function Affiliate() {
             {tiers.map((t, i) => (
               <RevealV2 key={t.name} index={i} as="li" className="border-b border-q2-graphite-d">
                 <div className="grid md:grid-cols-[1fr_1fr_auto] gap-3 md:gap-10 py-8 md:py-10 items-baseline">
-                  <p className="text-white text-lg font-light tracking-tight">{t.name}</p>
+                  <p className="text-white text-lg font-medium tracking-tight">{t.name}</p>
                   <p className="text-q2-fog text-[15px] q2-body-text">{t.desc}</p>
                   {/* Le seul élément chromatique de la section drenched: le palier central */}
-                  <p className={`q2-price md:text-right ${t.popular ? 'text-q2-lift' : 'text-white'}`}>{t.rate}</p>
+                  <p className={`q2-price md:text-right ${t.popular ? 'text-white' : 'text-white'}`}>{t.rate}</p>
                 </div>
               </RevealV2>
             ))}

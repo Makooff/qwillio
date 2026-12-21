@@ -80,10 +80,10 @@ export default function CharacterPicker({
         return (
           <div
             key={c.id}
-            className="text-left p-3 rounded-xl border transition-colors flex items-start gap-3"
+            data-radius="keep" className="text-left p-3 rounded-2xl border transition-colors flex items-start gap-3"
             style={{
-              background: sel ? 'rgba(255,255,255,0.1)' : '#0A0A0C',
-              borderColor: sel ? 'rgba(245,245,247,0.55)' : 'rgba(255,255,255,0.08)',
+              background: sel ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
+              borderColor: sel ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.07)',
             }}
           >
             <button
@@ -103,7 +103,7 @@ export default function CharacterPicker({
                   // hides it. Cutting the background out frayed hair edges for
                   // a shape the mask removes anyway.
                   className="flex-shrink-0 w-11 h-11 rounded-full object-cover"
-                  style={{ outline: sel ? '2px solid rgba(245,245,247,0.55)' : '1px solid rgba(255,255,255,0.10)', outlineOffset: 1 }}
+                  style={{ outline: sel ? '2px solid rgba(245,245,247,0.55)' : '1px solid rgba(255,255,255,0.07)', outlineOffset: 1 }}
                 />
               )}
               <div className="min-w-0">
@@ -132,7 +132,7 @@ export default function CharacterPicker({
     {debug && (
       // Only after a press, and only here: the grid is where people press ▶
       // first, and "no error, no sound" needs something to report.
-      <p className="mt-2 text-[12px] font-mono text-portal-ter">{debug}</p>
+      <p className="mt-2 text-[12px] tabular-nums text-portal-ter">{debug}</p>
     )}
     </>
   );

@@ -69,7 +69,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-portal-line p-3.5">
+    <div className="mt-4 rounded-2xl border border-portal-line p-3.5">
       <p className="text-[11px] font-medium text-portal-ter">{t('as.callerLangs')}</p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('as.callerLangs')}>
         {ALL.map((l) => {
@@ -78,7 +78,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
           return (
             <label
               key={l}
-              className={`flex min-h-[44px] items-center gap-2 rounded-lg border px-3 text-[13px] text-portal-ink ${checked ? 'border-portal-focus' : 'border-portal-line'} ${isPrimary || busy ? 'opacity-70' : 'cursor-pointer'}`}
+              className={`flex min-h-[44px] items-center gap-2 rounded-2xl border px-3 text-[13px] text-portal-ink ${checked ? 'border-portal-focus' : 'border-portal-line'} ${isPrimary || busy ? 'opacity-70' : 'cursor-pointer'}`}
             >
               <input
                 type="checkbox"

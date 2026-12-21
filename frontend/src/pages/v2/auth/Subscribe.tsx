@@ -212,7 +212,7 @@ export default function Subscribe() {
           <LangToggle />
           <button
             onClick={() => { logout(); navigate('/'); }}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 rounded-full text-sm text-q2-body hover:text-[color:var(--q2-bad-ink)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
+            className="inline-flex items-center gap-1.5 min-h-[44px] px-2 -mx-2 rounded-full text-sm text-q2-body hover:text-[color:var(--q2-bad-ink)] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus"
             title={tr('Se déconnecter', 'Log out', 'Uitloggen')}
           >
             <LogOut size={16} />
@@ -285,7 +285,7 @@ export default function Subscribe() {
             type="button"
             onClick={() => setBilling(période)}
             aria-pressed={billing === période}
-            className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-[13px] font-medium transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 active:scale-[0.97] ${
+            className={`inline-flex items-center gap-2 px-5 py-2 rounded-full text-[13px] font-medium transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus active:scale-[0.97] ${
               billing === période
                 ? 'bg-q2-ink text-q2-canvas'
                 : 'text-q2-body hover:bg-q2-plate'
@@ -314,7 +314,7 @@ export default function Subscribe() {
             type="button"
             onClick={() => setSelectedPlan(plan.key)}
             aria-pressed={selectedPlan === plan.key}
-            className={`w-full flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-[20px] border text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 ${
+            className={`w-full flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-[20px] border text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus ${
               selectedPlan === plan.key
                 ? 'border-q2-ink bg-q2-band'
                 : 'border-q2-plate bg-q2-canvas hover:border-q2-faint'
@@ -330,7 +330,7 @@ export default function Subscribe() {
               <span className="flex flex-wrap items-center gap-2">
                 <span className="text-base font-medium text-q2-ink">{plan.name}</span>
                 {plan.popular && (
-                  <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)] rounded-full border border-q2-indigo/30 px-2.5 py-1">
+                  <span className="q2-eyebrow text-q2-body rounded-full border border-q2-ink/30 px-2.5 py-1">
                     {tr('Populaire', 'Popular', 'Populair')}
                   </span>
                 )}
@@ -348,7 +348,7 @@ export default function Subscribe() {
             </span>
 
             <span className="flex-shrink-0 text-right leading-tight whitespace-nowrap">
-              <span className="text-lg font-light text-q2-ink tabular-nums">
+              <span className="text-lg font-medium text-q2-ink tabular-nums">
                 {formatEuro(billing === 'annual' ? annualMonthlyEquivalentEur(plan.price) : plan.price, lang).replace(' ', '\u00a0')}
               </span>
               <span className="text-sm text-q2-body">{tr('/mois', '/mo', '/maand')}</span>
@@ -370,7 +370,7 @@ export default function Subscribe() {
             type="checkbox"
             checked={withSetup}
             onChange={(e) => setWithSetup(e.target.checked)}
-            className="mt-1 h-4 w-4 accent-q2-indigo"
+            className="mt-1 h-4 w-4 accent-q2-ink"
           />
           <span>
             {tr(
@@ -422,7 +422,7 @@ export default function Subscribe() {
       )}
 
       <p className="mt-4 flex items-start gap-2 text-[13px] leading-relaxed text-q2-body q2-body-text">
-        <ShieldCheck size={15} className="mt-0.5 flex-shrink-0 text-q2-indigo" aria-hidden="true" />
+        <ShieldCheck size={15} className="mt-0.5 flex-shrink-0 text-q2-ink" aria-hidden="true" />
         {tr(`Paiement sécurisé par Stripe. Aucun débit pendant ${TRIAL_DAYS} jours, annulable à tout moment avant la fin de l'essai.`, `Secured by Stripe. Nothing is charged for ${TRIAL_DAYS} days, cancel any time before the trial ends.`, `Veilig betalen via Stripe. ${TRIAL_DAYS} dagen lang wordt er niets aangerekend, en u kunt op elk moment opzeggen voor het einde van de proefperiode.`)}
       </p>
     </AuthShell>

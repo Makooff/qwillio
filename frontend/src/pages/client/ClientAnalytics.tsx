@@ -17,8 +17,8 @@ const analyticsKey = (days: number) => `/my-dashboard/analytics?days=${days}`;
 import PageHeader from '../../components/dashboard/PageHeader';
 
 const TOOLTIP_STYLE = {
-  background: '#12121A',
-  border: '1px solid rgba(255,255,255,0.08)',
+  background: '#1A1A1A',
+  border: '1px solid rgba(255,255,255,0.07)',
   borderRadius: 10,
   fontSize: 12,
   color: '#F5F5F7',
@@ -77,19 +77,19 @@ function LoadingSkeleton() {
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div key={i} className="rounded-2xl border border-portal-line bg-portal-field p-4 space-y-3">
+          <div key={i} className="rounded-2xl border border-portal-line bg-portal-card p-4 space-y-3">
             <Bone className="h-4 w-4 rounded-full" />
             <Bone className="h-8 w-16" />
             <Bone className="h-3 w-20" />
           </div>
         ))}
       </div>
-      <div className="rounded-2xl border border-portal-line bg-portal-field p-6">
+      <div className="rounded-2xl border border-portal-line bg-portal-card p-6">
         <Bone className="h-56 w-full rounded-xl" />
       </div>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {Array.from({ length: 3 }).map((_, i) => (
-          <div key={i} className="rounded-2xl border border-portal-line bg-portal-field p-6">
+          <div key={i} className="rounded-2xl border border-portal-line bg-portal-card p-6">
             <Bone className="h-4 w-32 mb-4" />
             <Bone className="h-48 w-full rounded-xl" />
           </div>
@@ -149,18 +149,18 @@ export default function ClientAnalytics() {
         <h2 className="text-lg font-semibold text-portal-ink mb-1">
           {isNoProfile ? 'Compte en cours de configuration' : 'Impossible de charger les analytiques'}
         </h2>
-        <p className="text-sm text-portal-ter mb-5 max-w-xs leading-relaxed">
+        <p className="text-[13px] text-portal-ter mb-5 max-w-xs leading-relaxed">
           {isNoProfile ? "Votre espace client est en cours d'activation." : (error ?? 'Vérifiez votre connexion.')}
         </p>
         <div className="flex gap-3">
           {isNoProfile && (
-            <a href="/dashboard/support" className="px-5 py-2.5 text-sm font-medium text-portal-ink bg-transparent border border-portal-line-strong rounded-full hover:bg-portal-raise transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
+            <a href="/dashboard/support" className="px-5 py-2.5 text-[13px] font-medium text-portal-ink bg-transparent border border-portal-line-strong rounded-full hover:bg-portal-raise transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30">
               Contacter le support
             </a>
           )}
           <button
             onClick={fetchData}
-            className="px-5 py-2.5 text-sm font-medium text-portal-ter bg-portal-raise rounded-full hover:bg-portal-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+            className="px-5 py-2.5 text-[13px] font-medium text-portal-ter bg-portal-raise rounded-full hover:bg-portal-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
           >
             Réessayer
           </button>
@@ -222,7 +222,7 @@ export default function ClientAnalytics() {
   ];
 
   const emptyChart = (
-    <div className="h-full flex items-center justify-center text-portal-ter text-sm">Pas encore de données</div>
+    <div className="h-full flex items-center justify-center text-portal-ter text-[13px]">Pas encore de données</div>
   );
 
   return (
@@ -237,14 +237,14 @@ export default function ClientAnalytics() {
            (retour utilisateur). */
         subtitle={'Performances de votre réceptionniste\u00a0IA'}
         action={
-          <div className="flex items-center gap-1 bg-portal-field border border-portal-line rounded-xl p-1">
+          <div className="flex items-center gap-1 rounded-full border border-portal-line bg-portal-card p-1">
             {([7, 30, 90] as Period[]).map(d => (
               <button
                 key={d}
                 onClick={() => setPeriod(d)}
                 aria-pressed={period === d}
-                className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors border focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
-                  period === d ? 'bg-portal-raise text-portal-ink border-portal-line-strong' : 'text-portal-ter border-transparent hover:text-portal-sec'
+                className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
+                  period === d ? 'bg-portal-ink text-portal-bg' : 'text-portal-sec hover:text-portal-ink'
                 }`}
               >
                 {d}j
@@ -255,8 +255,8 @@ export default function ClientAnalytics() {
       />
 
       {/* Area chart – full width */}
-      <section className="rounded-2xl border border-portal-line bg-portal-field p-6">
-        <h3 className="text-sm font-medium text-portal-ink mb-0.5">Volume d'appels</h3>
+      <section className="rounded-2xl border border-portal-line bg-portal-card p-6">
+        <h3 className="text-[13px] font-medium text-portal-ink mb-0.5">Volume d'appels</h3>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
           <p className="text-xs text-portal-ter">Par jour, sur {period} jours</p>
           <div className="flex items-center gap-4 text-[12px] text-portal-ter">
@@ -295,8 +295,8 @@ export default function ClientAnalytics() {
       {/* Sentiment + Peak hours + Day distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Sentiment donut */}
-        <section className="rounded-2xl border border-portal-line bg-portal-field p-6">
-          <h3 className="text-sm font-medium text-portal-ink mb-0.5">Sentiment</h3>
+        <section className="rounded-2xl border border-portal-line bg-portal-card p-6">
+          <h3 className="text-[13px] font-medium text-portal-ink mb-0.5">Sentiment</h3>
           <p className="text-xs text-portal-ter mb-4">Satisfaction des appelants</p>
           {sentimentPie.length > 0 ? (
             <div className="flex flex-col gap-4">
@@ -328,13 +328,13 @@ export default function ClientAnalytics() {
               )}
             </div>
           ) : (
-            <div className="h-40 flex items-center justify-center text-portal-ter text-sm">Pas de données</div>
+            <div className="h-40 flex items-center justify-center text-portal-ter text-[13px]">Pas de données</div>
           )}
         </section>
 
         {/* Peak hours */}
-        <section className="rounded-2xl border border-portal-line bg-portal-field p-6">
-          <h3 className="text-sm font-medium text-portal-ink mb-0.5">Heures de pointe</h3>
+        <section className="rounded-2xl border border-portal-line bg-portal-card p-6">
+          <h3 className="text-[13px] font-medium text-portal-ink mb-0.5">Heures de pointe</h3>
           <p className="text-xs text-portal-ter mb-4">Quand vos appels arrivent</p>
           <div className="h-48">
             {hourData.length > 0 ? (
@@ -356,8 +356,8 @@ export default function ClientAnalytics() {
         </section>
 
         {/* Day distribution */}
-        <section className="rounded-2xl border border-portal-line bg-portal-field p-6">
-          <h3 className="text-sm font-medium text-portal-ink mb-0.5">Appels par jour</h3>
+        <section className="rounded-2xl border border-portal-line bg-portal-card p-6">
+          <h3 className="text-[13px] font-medium text-portal-ink mb-0.5">Appels par jour</h3>
           <p className="text-xs text-portal-ter mb-4">Jours les plus chargés</p>
           <div className="h-48">
             {dayData.length > 0 ? (
@@ -380,8 +380,8 @@ export default function ClientAnalytics() {
       </div>
 
       {/* Conversion funnel */}
-      <section className="rounded-2xl border border-portal-line bg-portal-field p-6">
-        <h3 className="text-sm font-medium text-portal-ink mb-4">Entonnoir de conversion</h3>
+      <section className="rounded-2xl border border-portal-line bg-portal-card p-6">
+        <h3 className="text-[13px] font-medium text-portal-ink mb-4">Entonnoir de conversion</h3>
         <div className="grid grid-cols-3 divide-x divide-portal-line">
           {funnelData.map((f, i) => {
             const passPct = i < funnelData.length - 1 && f.value > 0
@@ -406,8 +406,8 @@ export default function ClientAnalytics() {
       </section>
 
       {/* ROI calculator */}
-      <section className="rounded-2xl border border-portal-line bg-portal-field p-6">
-        <h3 className="text-sm font-medium text-portal-ink mb-4 flex items-center gap-2">
+      <section className="rounded-2xl border border-portal-line bg-portal-card p-6">
+        <h3 className="text-[13px] font-medium text-portal-ink mb-4 flex items-center gap-2">
           <Calculator size={15} className="text-portal-ter" />
           Calculateur ROI
         </h3>
@@ -420,7 +420,7 @@ export default function ClientAnalytics() {
             ].map(({ label, value, onChange }) => (
               <div key={label}>
                 <label className="text-[12px] text-portal-ter mb-1.5 block">{label}</label>
-                <div className="flex items-center gap-2 rounded-xl border border-portal-line bg-portal-card px-3">
+                <div className="flex items-center gap-2 rounded-2xl border border-portal-line bg-portal-card px-3">
                   {/* L'euro, pas le dollar: tous les forfaits sont en euros et
                       la clientèle est belge et française. */}
                   <span className="text-[13px] text-portal-ter" aria-hidden="true">€</span>
@@ -428,7 +428,7 @@ export default function ClientAnalytics() {
                     type="number"
                     value={value}
                     onChange={e => onChange(Number(e.target.value))}
-                    className="flex-1 py-2.5 text-sm bg-transparent text-portal-ink focus:outline-none"
+                    className="flex-1 py-2.5 text-[13px] bg-transparent text-portal-ink focus:outline-none"
                   />
                 </div>
               </div>
@@ -436,23 +436,23 @@ export default function ClientAnalytics() {
           </div>
           {/* Middle metrics */}
           <div className="space-y-3">
-            <div className="rounded-xl bg-portal-card border border-portal-line p-4">
+            <div className="rounded-2xl bg-portal-card border border-portal-line p-4">
               <p className="text-[12px] text-portal-ter mb-1">Leads captés (Qwillio)</p>
               <p className="text-xl font-medium tabular-nums text-portal-ink">{totalLeads}</p>
             </div>
-            <div className="rounded-xl bg-portal-card border border-portal-line p-4">
+            <div className="rounded-2xl bg-portal-card border border-portal-line p-4">
               <p className="text-[12px] text-portal-ter mb-1">Équivalent coût manuel</p>
               <p className="text-xl font-medium tabular-nums text-portal-ink">{leadsValue.toLocaleString('fr-FR')} €</p>
             </div>
           </div>
           {/* ROI result */}
           <div className="space-y-3">
-            <div className="rounded-xl bg-portal-card border border-portal-line p-4">
+            <div className="rounded-2xl bg-portal-card border border-portal-line p-4">
               <p className="text-[12px] text-portal-ter mb-1">Revenus potentiels</p>
               <p className="text-xl font-medium tabular-nums text-portal-ink">{Math.round(potentialRevenue).toLocaleString('fr-FR')} €</p>
             </div>
             {monthlyFee > 0 ? (
-              <div className={`rounded-xl p-4 border ${roi >= 0 ? 'bg-emerald-400/[0.07] border-emerald-400/20' : 'bg-red-400/[0.07] border-red-400/20'}`}>
+              <div className={`rounded-2xl p-4 border ${roi >= 0 ? 'bg-emerald-400/[0.07] border-emerald-400/20' : 'bg-red-400/[0.07] border-red-400/20'}`}>
                 <p className="text-[12px] text-portal-ter mb-1">
                   ROI estimé · abonnement {monthlyFee.toLocaleString('fr-FR')} €/mois
                 </p>
@@ -461,7 +461,7 @@ export default function ClientAnalytics() {
                 </p>
               </div>
             ) : (
-              <div className="rounded-xl p-4 border border-portal-line bg-portal-card">
+              <div className="rounded-2xl p-4 border border-portal-line bg-portal-card">
                 <p className="text-[12px] text-portal-ter mb-1">ROI estimé</p>
                 <p className="text-[12px] text-portal-ter leading-relaxed">
                   Disponible dès que votre abonnement est actif: le calcul se fait

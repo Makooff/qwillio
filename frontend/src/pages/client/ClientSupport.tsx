@@ -35,16 +35,16 @@ const inputCls = dsInputCls;
    lavé 10 %), juste le contour mauve; texte en `t.brandHi` (#F5F5F7, ~5,4:1
    sur le fond sombre, AA) et non `t.brand` (~3,9:1, insuffisant). */
 const categoryTileActive = {
-  border: `1px solid ${t.brand}`,
-  background: 'transparent',
-  color: t.brandHi,
+  border: '1px solid #F5F5F7',
+  background: '#F5F5F7',
+  color: '#0A0A0A',
 } as const;
 
 /* Puce de filtre FAQ active — même règle: contour mauve, pas de remplissage. */
 const filterChipActive = {
-  border: `1px solid ${t.brand}`,
-  background: 'transparent',
-  color: t.brandHi,
+  border: '1px solid #F5F5F7',
+  background: '#F5F5F7',
+  color: '#0A0A0A',
 } as const;
 
 export default function ClientSupport() {
@@ -109,8 +109,8 @@ export default function ClientSupport() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* FAQ */}
         <div className="lg:col-span-3">
-          <div className="rounded-xl border border-portal-line bg-portal-card p-6">
-            <h2 className="text-sm font-semibold text-portal-ink mb-4 flex items-center gap-2">
+          <div className="rounded-2xl border border-portal-line bg-portal-card p-6">
+            <h2 className="text-[13px] font-semibold text-portal-ink mb-4 flex items-center gap-2">
               <BookOpen size={16} className="text-portal-ink" />
               {tr('sup.faq')}
             </h2>
@@ -122,7 +122,7 @@ export default function ClientSupport() {
                 placeholder={tr('sup.searchPh')}
                 value={faqSearch}
                 onChange={e => setFaqSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
               />
             </div>
 
@@ -155,14 +155,14 @@ export default function ClientSupport() {
               ))}
             </div>
 
-            <div className="space-y-2">
+            <div className="divide-y divide-portal-line border-t border-portal-line">
               {filteredFaq.map((faq, i) => (
-                <div key={i} className="rounded-xl border border-portal-line bg-portal-card overflow-hidden">
+                <div key={i}>
                   <button
                     type="button"
                     aria-expanded={openFaq === i}
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="w-full flex items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-portal-ink hover:bg-portal-field transition-colors"
+                    className="w-full flex items-center justify-between px-1 py-3.5 text-left text-[13px] font-medium text-portal-ink hover:text-white transition-colors"
                   >
                     <span className="pr-4">{faq.q}</span>
                     {openFaq === i
@@ -172,8 +172,8 @@ export default function ClientSupport() {
                   <AnimatePresence>
                     {openFaq === i && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-                        <div className="px-4 pb-4 pt-0">
-                          <p className="text-sm text-portal-sec leading-relaxed">{faq.a}</p>
+                        <div className="px-1 pb-4 pt-0">
+                          <p className="text-[13px] text-portal-sec leading-relaxed">{faq.a}</p>
                         </div>
                       </motion.div>
                     )}
@@ -181,7 +181,7 @@ export default function ClientSupport() {
                 </div>
               ))}
               {filteredFaq.length === 0 && (
-                <p className="text-sm text-portal-sec text-center py-6">{tr('sup.noResult')}</p>
+                <p className="text-[13px] text-portal-sec text-center py-6">{tr('sup.noResult')}</p>
               )}
             </div>
           </div>
@@ -189,8 +189,8 @@ export default function ClientSupport() {
 
         {/* Contact form */}
         <div className="lg:col-span-2">
-          <div className="rounded-xl border border-portal-line bg-portal-card p-6 sticky top-20">
-            <h2 className="text-sm font-semibold text-portal-ink mb-4 flex items-center gap-2">
+          <div className="rounded-2xl border border-portal-line bg-portal-card p-6 sticky top-20">
+            <h2 className="text-[13px] font-semibold text-portal-ink mb-4 flex items-center gap-2">
               <MessageCircle size={16} className="text-portal-ink" />
               {tr('sup.contact')}
             </h2>
@@ -201,8 +201,8 @@ export default function ClientSupport() {
                   <Send size={26} className="text-emerald-400" />
                 </div>
                 <p className="text-base font-semibold text-portal-ink mb-1">{tr('sup.sent')}</p>
-                <p className="text-sm text-portal-sec mb-4">{tr('sup.reply24')}</p>
-                <button type="button" onClick={() => setSent(false)} className="text-sm text-portal-ink hover:underline">
+                <p className="text-[13px] text-portal-sec mb-4">{tr('sup.reply24')}</p>
+                <button type="button" onClick={() => setSent(false)} className="text-[13px] text-portal-ink hover:underline">
                   {tr('sup.another')}
                 </button>
               </motion.div>
@@ -241,7 +241,7 @@ export default function ClientSupport() {
                   />
                 </div>
                 {error && (
-                  <p role="alert" className="text-sm" style={{ color: t.danger }}>{error}</p>
+                  <p role="alert" className="text-[13px]" style={{ color: t.danger }}>{error}</p>
                 )}
                 <Button
                   type="submit"

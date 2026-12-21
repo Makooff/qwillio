@@ -318,17 +318,17 @@ export default function Receptionist() {
               <dl className="grid grid-cols-3 gap-x-3 sm:gap-x-6 gap-y-3 text-sm text-q2-body border-t border-q2-plate pt-5 sm:pt-6 max-w-[540px]">
                 <div className="flex min-w-0 flex-col items-start gap-1 break-words">
                   <dt className="sr-only">{isFr ? 'Mode d’accueil' : 'Reception mode'}</dt>
-                  <dd className="text-2xl font-light tracking-tight text-q2-ink">{isFr ? 'IA' : 'AI'}</dd>
+                  <dd className="text-2xl font-medium tracking-tight text-q2-ink">{isFr ? 'IA' : 'AI'}</dd>
                   <span>{isFr ? 'sans menu vocal' : 'no phone menus'}</span>
                 </div>
                 <div className="flex min-w-0 flex-col items-start gap-1 break-words">
                   <dt className="sr-only">{isFr ? 'Langues' : 'Languages'}</dt>
-                  <dd className="text-2xl font-light tracking-tight text-q2-ink">FR/NL/EN</dd>
+                  <dd className="text-2xl font-medium tracking-tight text-q2-ink">FR/NL/EN</dd>
                   <span>{isFr ? 'une langue par ligne' : 'one language per line'}</span>
                 </div>
                 <div className="flex min-w-0 flex-col items-start gap-1 break-words">
                   <dt className="sr-only">{isFr ? 'Disponibilité' : 'Uptime'}</dt>
-                  <dd className="text-2xl font-light tracking-tight text-q2-ink tabular-nums">24/7</dd>
+                  <dd className="text-2xl font-medium tracking-tight text-q2-ink tabular-nums">24/7</dd>
                   <span>{isFr ? 'horaires configurables' : 'configurable hours'}</span>
                 </div>
               </dl>
@@ -414,7 +414,7 @@ export default function Receptionist() {
                     >
                       <div className="flex items-center gap-3 mb-4 sm:mb-6">
                         <span className="w-11 h-11 rounded-full bg-q2-plate flex items-center justify-center">
-                          <pillar.icon size={18} className="text-q2-indigo" aria-hidden="true" />
+                          <pillar.icon size={18} className="text-q2-ink" aria-hidden="true" />
                         </span>
                         <span className="q2-eyebrow text-q2-body tabular-nums">{pillar.num}</span>
                       </div>
@@ -466,7 +466,7 @@ export default function Receptionist() {
             <ul className="mt-8 sm:mt-10 border-t border-q2-graphite-d" role="list">
               {configFacts.map((fact) => (
                 <li key={fact.title} className="flex items-start gap-4 border-b border-q2-graphite-d py-4 sm:py-5">
-                  <fact.icon size={16} className="mt-0.5 shrink-0 text-q2-lift" aria-hidden="true" />
+                  <fact.icon size={16} className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
                   <div>
                     <p className="text-white text-[15px] mb-1">{fact.title}</p>
                     <p className="text-q2-fog text-[13.5px] leading-relaxed q2-body-text max-w-[380px]">

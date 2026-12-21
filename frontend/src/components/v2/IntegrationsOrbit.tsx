@@ -304,18 +304,18 @@ export default function IntegrationsOrbit({ isFr }: { isFr: boolean }) {
         <div
           key={n.id}
           data-orbit-node={n.id}
-          className={`q2-lit absolute ${n.corner} w-[120px] sm:w-[168px] rounded-[18px] bg-q2-canvas border border-q2-plate px-3 py-3 shadow-[var(--q2-shadow-whisper)]`}
+          className={`q2-lit absolute ${n.corner} w-[120px] sm:w-[168px] rounded-2xl bg-q2-canvas border border-q2-plate px-3 py-3 shadow-[var(--q2-shadow-whisper)]`}
         >
           {/* La pastille est éteinte au repos (retour utilisateur : les quatre
               halos allumés en permanence ne voulaient rien dire). Le halo et
               l'anneau sont réveillés par la timeline du fil correspondant, à la
               seconde où l'éclat arrive. */}
           <span className="relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-q2-band">
-            <n.icon size={15} className="text-q2-indigo" aria-hidden="true" />
+            <n.icon size={15} className="text-q2-ink" aria-hidden="true" />
             <span
               data-orbit-pulse={n.id}
               aria-hidden="true"
-              className="absolute inset-0 rounded-full border border-q2-indigo/40 shadow-[0_0_10px_0_rgba(122,95,255,0.35)]"
+              className="absolute inset-0 rounded-full border border-q2-ink/40 shadow-[0_0_10px_0_rgba(122,95,255,0.35)]"
               style={{ opacity: 0, willChange: 'transform, opacity' }}
             />
           </span>

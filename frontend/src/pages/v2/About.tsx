@@ -209,14 +209,14 @@ export default function About() {
             {values.map((v, i) => (
               <RevealV2 key={v.num} index={i} as="li" className="border-b border-q2-plate">
                 <div className="grid md:grid-cols-[110px_1fr_1.4fr] gap-4 md:gap-10 py-10 md:py-12 items-start">
-                  <p className="q2-price text-q2-plate select-none tabular-nums" aria-hidden="true">
+                  <p className="q2-price text-q2-faint select-none tabular-nums" aria-hidden="true">
                     {v.num}
                   </p>
                   <div className="flex items-center gap-3 md:pt-1">
                     <v.icon
                       size={18}
                       aria-hidden="true"
-                      className={`shrink-0 ${v.tone === 'indigo' ? 'text-q2-indigo' : 'text-q2-violet'}`}
+                      className={`shrink-0 ${v.tone === 'indigo' ? 'text-q2-ink' : 'text-q2-ink'}`}
                     />
                     <h3 className="q2-h3 text-q2-ink">{v.title}</h3>
                   </div>

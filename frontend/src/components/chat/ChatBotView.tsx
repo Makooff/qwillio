@@ -140,7 +140,7 @@ export default function ChatBotView({
     <div
       className={page
         ? 'flex h-[100dvh] flex-col bg-portal-bg font-outfit text-portal-ink'
-        : 'flex flex-col overflow-hidden rounded-[24px] border border-portal-line bg-portal-bg font-outfit text-portal-ink'}
+        : 'flex flex-col overflow-hidden rounded-2xl border border-portal-line bg-portal-bg font-outfit text-portal-ink'}
       data-testid="chatbot-view"
     >
       <header className="border-b border-portal-line px-4 py-3">
@@ -186,12 +186,12 @@ export default function ChatBotView({
               {m.role === 'e' ? (
                 <p className="max-w-[90%] text-center text-[12.5px] leading-snug text-portal-ter">{m.text}</p>
               ) : m.role === 'v' ? (
-                <div className="max-w-[82%] overflow-hidden rounded-[20px] bg-portal-ink text-[15px] leading-[1.38] text-portal-bg">
+                <div className="max-w-[82%] overflow-hidden rounded-2xl bg-portal-ink text-[15px] leading-[1.38] text-portal-bg">
                   {m.image && <img src={m.image} alt="" className="block max-h-56 w-full object-cover" />}
                   {m.text && <p className="whitespace-pre-wrap break-words px-4 py-2.5">{m.text}</p>}
                 </div>
               ) : (
-                <p className="max-w-[88%] whitespace-pre-wrap break-words py-1 pl-0.5 pr-2 text-[16px] font-light leading-[1.42] text-portal-ink">{m.text}</p>
+                <p className="max-w-[88%] whitespace-pre-wrap break-words py-1 pl-0.5 pr-2 text-[16px] font-normal leading-[1.42] text-portal-ink">{m.text}</p>
               )}
             </li>
           ))}
@@ -226,7 +226,7 @@ export default function ChatBotView({
           )}
 
           <div
-            className="rounded-3xl border p-2 transition-colors"
+            className="rounded-2xl border p-2 transition-colors"
             style={{ background: '#111111', borderColor: listening ? 'rgba(239,68,68,0.6)' : 'rgba(255,255,255,0.07)' }}
           >
             {image && (

@@ -114,7 +114,7 @@ function Bar({ label, value, max, right }: { label: string; value: number; max: 
 }
 
 /* 40 px au doigt, 36 px à la souris : cette page sert surtout au téléphone, entre deux visites. */
-const iconBtn = 'h-10 w-10 sm:h-9 sm:w-9 grid place-items-center rounded-xl transition-colors hover:bg-white/[0.06]';
+const iconBtn = 'h-10 w-10 sm:h-9 sm:w-9 grid place-items-center rounded-full transition-colors hover:bg-portal-field';
 const iconBtnStyle = { background: pro.panel, border: `1px solid ${pro.border}`, color: pro.text } as const;
 const fieldStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text } as const;
 
@@ -358,7 +358,7 @@ export default function AdminCallList() {
                                   onClick={() => (QUICK_OUTCOMES.has(o.key) && !note.trim()
                                     ? save(row, o.key)
                                     : setOutcome(selected ? null : o.key))}
-                                  className="h-10 sm:h-8 px-3 rounded-lg text-[12.5px] transition-colors disabled:opacity-50"
+                                  className="h-10 sm:h-8 px-3 rounded-full text-[12.5px] transition-colors disabled:opacity-50"
                                   style={{
                                     background: selected ? pro.accentDim : 'rgba(255,255,255,0.04)',
                                     color: selected ? pro.accentHi : pro.textSec,
@@ -384,7 +384,7 @@ export default function AdminCallList() {
                                     type="button"
                                     aria-pressed={selected}
                                     onClick={() => setObjection(selected ? null : o.key)}
-                                    className="h-10 sm:h-8 px-3 rounded-lg text-[12.5px] transition-colors"
+                                    className="h-10 sm:h-8 px-3 rounded-full text-[12.5px] transition-colors"
                                     style={{
                                       background: selected ? 'rgba(255,255,255,0.09)' : 'rgba(255,255,255,0.04)',
                                       color: selected ? pro.text : pro.textSec,
@@ -437,8 +437,8 @@ export default function AdminCallList() {
                           type="button"
                           onClick={() => save(row)}
                           disabled={!outcome || saving}
-                          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 h-11 sm:h-9 px-4 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100"
-                          style={{ background: pro.accent, color: '#0B0B0D' }}
+                          className="w-full sm:w-auto justify-center inline-flex items-center gap-2 h-11 sm:h-9 px-4 rounded-full text-[12.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100"
+                          style={{ background: pro.accent, color: '#0A0A0A' }}
                         >
                           {saving && <Loader2 size={13} className="animate-spin" />}
                           {outcome ? 'Consigner l’appel' : 'Choisissez une issue'}
@@ -446,7 +446,7 @@ export default function AdminCallList() {
 
                         {history.length > 0 && (
                           <div className="pt-1">
-                            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>Historique</p>
+                            <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Historique</p>
                             <ul className="space-y-2.5">
                               {history.map((h, i) => (
                                 <li key={h.id ?? i} className="text-[12.5px] leading-relaxed">
@@ -493,14 +493,14 @@ export default function AdminCallList() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>Par heure d’appel</p>
+                  <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Par heure d’appel</p>
                   {stats.byWindow.map(w => (
                     <Bar key={w.key} label={WINDOW_LABEL[w.key] ?? w.key} value={w.calls} max={maxWindow}
                          right={w.calls ? `${w.calls} · ${pct(w.reached / w.calls)} décrochés` : '0'} />
                   ))}
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>Les refus qui reviennent</p>
+                  <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Les refus qui reviennent</p>
                   {stats.byObjection.length === 0 ? (
                     <p className="text-[12.5px]" style={{ color: pro.textSec }}>Aucun refus motivé pour l’instant.</p>
                   ) : stats.byObjection.map(o => (
@@ -508,7 +508,7 @@ export default function AdminCallList() {
                   ))}
                 </div>
                 <div className="md:col-span-2">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>Par métier</p>
+                  <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Par métier</p>
                   {stats.byNiche.map(n => (
                     <Bar key={n.key} label={NICHE_LABEL[n.key] ?? n.key} value={n.calls} max={maxNiche}
                          right={`${n.calls} · ${pct(n.reached / n.calls)} décrochés · ${n.meetings} rendez-vous`} />

@@ -55,7 +55,7 @@ export default function TransferFunnel() {
           { label: t('funnel.failed'), value: data.failed, color: '#f87171' },
           { label: t('funnel.pending'), value: data.pending, color: '#8E8E99' },
         ].map(cell => (
-          <div key={cell.label} className="flex-1 rounded-xl border border-portal-line bg-portal-card px-3 py-2.5">
+          <div key={cell.label} className="flex-1 rounded-2xl border border-portal-line bg-portal-card px-3 py-2.5">
             <p className="text-[18px] font-semibold tabular-nums" style={{ color: cell.color }}>{cell.value}</p>
             <p className="text-[11px] text-portal-ter">{cell.label}</p>
           </div>

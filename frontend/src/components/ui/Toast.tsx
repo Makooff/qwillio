@@ -32,7 +32,7 @@ export default function ToastContainer({ toasts, remove }: Props) {
           style={{ background: t.panelSolid, border: `1px solid ${t.borderHi}` }}
         >
           <div className="mt-0.5 flex-shrink-0">{ICONS[toast.type]}</div>
-          <p className="flex-1 text-sm leading-snug" style={{ color: t.text }}>{toast.message}</p>
+          <p className="flex-1 text-[13px] leading-snug" style={{ color: t.text }}>{toast.message}</p>
           <button onClick={() => remove(toast.id)} aria-label="Fermer la notification" className="mt-0.5 hover:opacity-80 transition-opacity" style={{ color: t.textSec }}>
             <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>

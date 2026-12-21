@@ -130,7 +130,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
   const Keep = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
     <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-label={label}
-      className="mt-2 h-4 w-4 flex-shrink-0 rounded border-portal-focus bg-portal-field accent-[#F5F5F7]" />
+      className="mt-2 h-4 w-4 flex-shrink-0 rounded-xl border-portal-focus bg-portal-field accent-[#F5F5F7]" />
   );
 
   return (

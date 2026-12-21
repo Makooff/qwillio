@@ -94,16 +94,16 @@ function RecoveryCodes({ codes, onDone, onCopy }: { codes: string[]; onDone: () 
       <p className="text-[12.5px] leading-relaxed" style={{ color: C.textSec }}>
         {t('sec.recovery.intro')}
       </p>
-      <ul className="grid grid-cols-2 gap-2 font-mono text-[13px]" style={{ color: C.text }}>
+      <ul className="grid grid-cols-2 gap-2 tabular-nums text-[13px]" style={{ color: C.text }}>
         {codes.map((c) => (
-          <li key={c} className="px-3 py-2 rounded-lg border" style={{ borderColor: C.border }}>{c}</li>
+          <li key={c} className="px-3 py-2 rounded-2xl border" style={{ borderColor: C.border }}>{c}</li>
         ))}
       </ul>
       <div className="flex gap-2">
         <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.text }} onClick={onCopy}>
           <span className="inline-flex items-center gap-1.5"><Copy size={13} aria-hidden="true" /> {t('sec.copy')}</span>
         </button>
-        <button type="button" className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }} onClick={onDone}>
+        <button type="button" className={primaryBtn} style={{ background: C.text, color: '#0A0A0A' }} onClick={onDone}>
           {t('sec.recovery.done')}
         </button>
       </div>
@@ -298,7 +298,7 @@ export default function ClientSecurity() {
                       <input id="mfa-action-code" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" className={inputCls} style={{ borderColor: C.border }} required />
                     </div>
                     <div className="flex gap-2">
-                      <button type="submit" disabled={busy || !code.trim()} className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }}>
+                      <button type="submit" disabled={busy || !code.trim()} className={primaryBtn} style={{ background: C.text, color: '#0A0A0A' }}>
                         {mode === 'disable' ? t('sec.disable') : t('sec.generate')}
                       </button>
                       <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => setMode('idle')}>
@@ -317,7 +317,7 @@ export default function ClientSecurity() {
                   <li>{t('sec.setup.step2')}</li>
                 </ol>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 px-3 py-2 rounded-lg border font-mono text-[13px] break-all" style={{ borderColor: C.border, color: C.text }}>
+                  <code className="flex-1 px-3 py-2 rounded-2xl border font-mono text-[13px] break-all" style={{ borderColor: C.border, color: C.text }}>
                     {setup.secret.replace(/(.{4})/g, '$1 ').trim()}
                   </code>
                   <button
@@ -335,7 +335,7 @@ export default function ClientSecurity() {
                   <input id="mfa-enable-code" value={code} onChange={(e) => setCode(e.target.value)} inputMode="numeric" autoComplete="one-time-code" placeholder="123456" className={inputCls} style={{ borderColor: C.border }} required />
                 </div>
                 <div className="flex gap-2">
-                  <button type="submit" disabled={busy || !code.trim()} className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }}>{t('sec.enable')}</button>
+                  <button type="submit" disabled={busy || !code.trim()} className={primaryBtn} style={{ background: C.text, color: '#0A0A0A' }}>{t('sec.enable')}</button>
                   <button type="button" className={ghostBtn} style={{ borderColor: C.border, color: C.textSec }} onClick={() => setSetup(null)}>{t('sec.cancel')}</button>
                 </div>
               </form>
@@ -347,7 +347,7 @@ export default function ClientSecurity() {
                   <p className="text-[12.5px] mt-0.5 mb-3" style={{ color: C.textSec }}>
                     {t('sec.offHint')}
                   </p>
-                  <button type="button" disabled={busy} className={primaryBtn} style={{ background: C.text, color: '#0B0B0D' }} onClick={startSetup}>
+                  <button type="button" disabled={busy} className={primaryBtn} style={{ background: C.text, color: '#0A0A0A' }} onClick={startSetup}>
                     {t('sec.enableMfa')}
                   </button>
                 </div>
@@ -402,7 +402,7 @@ export default function ClientSecurity() {
                         <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: C.textSec }}>
                           {new Date(e.createdAt).toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })}
                         </td>
-                        <td className="px-5 py-2.5 font-mono" style={{ color: C.textTer }}>{e.ip || ''}</td>
+                        <td className="px-5 py-2.5 tabular-nums" style={{ color: C.textTer }}>{e.ip || ''}</td>
                       </tr>
                     ))}
                   </tbody>

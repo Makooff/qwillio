@@ -132,7 +132,7 @@ describe('ClientBilling, sélecteur du comparateur', () => {
     fireEvent.click(screen.getByRole('button', { name: /Annuel/ }));
     /* Solo annuel : équivalent 79 €/mois, facturé 950 €/an. */
     await waitFor(() => {
-      const soloCard = screen.getByText('Solo').closest('div[class*="rounded-xl"]')!;
+      const soloCard = screen.getByText('Solo').closest('div[class*="rounded-2xl"]')!;
       expect(soloCard.textContent).toContain('79');
       expect(soloCard.textContent).toContain('950');
     });

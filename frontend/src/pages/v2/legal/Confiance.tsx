@@ -123,7 +123,7 @@ export default function Confiance() {
                         <li key={doc.to} className="border-b border-q2-plate">
                           <Link
                             to={localizedPath(doc.to, lang)}
-                            className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-sm"
+                            className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-sm"
                           >
                             <span className="text-[17px] font-medium tracking-tight text-q2-ink">{t(doc.title)}</span>
                             <ArrowUpRight
@@ -148,15 +148,15 @@ export default function Confiance() {
             </div>
 
             <aside className="lg:sticky lg:top-24 lg:self-start space-y-6">
-              <div className="rounded-[20px] bg-q2-band p-7">
-                <h2 className="q2-eyebrow text-[color:var(--q2-indigo-ink)] mb-4">{t(C.glance)}</h2>
+              <div className="rounded-2xl border border-q2-plate bg-q2-band p-7">
+                <h2 className="q2-eyebrow text-q2-body mb-4">{t(C.glance)}</h2>
                 <ul role="list" className="space-y-3 text-[15px] leading-[1.55] text-q2-graphite">
                   {facts.map((fact) => (
                     <li key={fact.en}>{t(fact)}</li>
                   ))}
                 </ul>
               </div>
-              <div className="rounded-[20px] border border-q2-plate p-7">
+              <div className="rounded-2xl border border-q2-plate p-7">
                 <h2 className="text-[15px] font-medium text-q2-ink mb-2">{t(C.statusTitle)}</h2>
                 {STATUS_URL ? (
                   <p className="text-[15px] text-q2-body">

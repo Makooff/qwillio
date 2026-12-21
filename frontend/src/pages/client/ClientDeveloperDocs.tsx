@@ -121,8 +121,8 @@ export default function ClientDeveloperDocs() {
             <tbody className="divide-y divide-portal-line">
               {t.endpoints.map(e => (
                 <tr key={e.path}>
-                  <td className={`${td} font-mono`}>GET</td>
-                  <td className={`${td} font-mono text-portal-ink`}>/v1{e.path}</td>
+                  <td className={`${td} tabular-nums`}>GET</td>
+                  <td className={`${td} tabular-nums text-portal-ink`}>/v1{e.path}</td>
                   <td className={td}>{e.what}</td>
                 </tr>
               ))}
@@ -143,7 +143,7 @@ export default function ClientDeveloperDocs() {
             <tbody className="divide-y divide-portal-line">
               {WEBHOOK_EVENT_TYPES.map(ev => (
                 <tr key={ev}>
-                  <td className={`${td} font-mono text-portal-ink whitespace-nowrap`}>{ev}</td>
+                  <td className={`${td} tabular-nums text-portal-ink whitespace-nowrap`}>{ev}</td>
                   <td className={td}>{t.eventsWhen[ev]}</td>
                 </tr>
               ))}

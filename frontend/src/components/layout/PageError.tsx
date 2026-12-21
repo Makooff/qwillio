@@ -25,7 +25,7 @@ export default function PageError({ onRetry }: { onRetry: () => void }) {
         type="button"
         onClick={onRetry}
         className="mt-5 inline-flex items-center justify-center gap-2 h-11 px-5 text-[13.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97]"
-        style={{ background: t.accentGrad, color: '#0B0B0D' }}
+        style={{ background: t.accentGrad, color: '#0A0A0A' }}
       >
         <RefreshCw size={14} /> Réessayer
       </button>

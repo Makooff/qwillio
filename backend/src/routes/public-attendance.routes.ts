@@ -32,7 +32,7 @@ const shell = (lang: string, title: string, inner: string) => `<!doctype html><h
   + `<body style="font-family:Outfit,-apple-system,Segoe UI,Arial,sans-serif;background:#FDFCFC;color:#1D1D1F;margin:0">`
   + `<main style="max-width:480px;margin:0 auto;padding:32px 20px">${inner}</main></body></html>`;
 
-const INVALID = shell('fr', 'Lien invalide', `<h1 style="font-size:20px;font-weight:600">Lien invalide / Ongeldige link / Invalid link</h1>`
+const INVALID = shell('fr', 'Lien invalide', `<h1 style="font-size:20px;font-weight:500">Lien invalide / Ongeldige link / Invalid link</h1>`
   + `<p style="color:#504B45;line-height:1.5">Ce lien a expiré. Les absences se signalent aussi dans le portail, page Rendez-vous. / Deze link is verlopen. Afwezigheden meldt u ook in het portaal, pagina Afspraken. / This link has expired. No-shows can also be reported in the portal, Appointments page.</p>`);
 
 interface Params { c: string; d: string; t: string }
@@ -53,17 +53,17 @@ function row(b: RecapBooking, p: Params, lang: EmailLang, upcoming: boolean): st
   const label = esc(bookingLine(b, lang));
   const form = (action: 'absent' | 'present', text: string, style: string) =>
     `<form method="post" action="${esc(selfUrl(p))}" style="margin:0"><input type="hidden" name="b" value="${b.id}"><input type="hidden" name="a" value="${action}">`
-    + `<button type="submit" style="font:inherit;font-size:14px;padding:8px 14px;border-radius:10px;cursor:pointer;${style}">${text}</button></form>`;
+    + `<button type="submit" style="font:inherit;font-size:14px;padding:8px 16px;border-radius:9999px;cursor:pointer;${style}">${text}</button></form>`;
   let right: string;
   if (b.status === 'no_show') {
-    right = `<span style="color:#B42318;font-weight:600;margin-right:8px">${tr(lang, 'Absent', 'Afwezig', 'No-show')}</span>`
-      + form('present', tr(lang, 'Finalement venu', 'Toch gekomen', 'Actually came'), 'border:1px solid #E0E0DE;background:#fff;color:#44403B');
+    right = `<span style="color:#B42318;font-weight:500;margin-right:8px">${tr(lang, 'Absent', 'Afwezig', 'No-show')}</span>`
+      + form('present', tr(lang, 'Finalement venu', 'Toch gekomen', 'Actually came'), 'border:1px solid #E0E0DE;background:transparent;color:#44403B');
   } else if (upcoming) {
     right = `<span style="color:#58534C">${tr(lang, 'À venir', 'Nog niet', 'Upcoming')}</span>`;
   } else {
-    right = form('absent', tr(lang, 'Absent', 'Afwezig', 'No-show'), 'border:1px solid #B42318;background:#fff;color:#B42318');
+    right = form('absent', tr(lang, 'Absent', 'Afwezig', 'No-show'), 'border:1px solid #B42318;background:transparent;color:#B42318');
   }
-  return `<li style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #EFEFEE">`
+  return `<li style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #E0E0DE">`
     + `<span style="font-size:15px">${label}</span><span style="display:flex;align-items:center">${right}</span></li>`;
 }
 
@@ -83,12 +83,12 @@ async function render(res: Response, p: Params, notice: string | null): Promise<
   }).join('');
   const title = tr(lang, 'Les présences du jour', 'Aanwezigheden van de dag', 'Attendance');
   const inner = `<p style="color:#58534C;font-size:13px;margin:0 0 4px">${esc(client.businessName)}</p>`
-    + `<h1 style="font-size:22px;font-weight:600;margin:0 0 8px">${esc(dayLabel(p.d, lang))}</h1>`
+    + `<h1 style="font-size:22px;font-weight:500;margin:0 0 8px">${esc(dayLabel(p.d, lang))}</h1>`
     + `<p style="color:#504B45;line-height:1.5;margin:0 0 16px">${tr(lang,
       'Cliquez « Absent » pour chaque personne qui n’est pas venue : elle reçoit tout de suite un message pour reprendre rendez-vous. Les autres sont comptées comme venues.',
       'Klik op « Afwezig » voor elke persoon die niet gekomen is: die krijgt meteen een bericht om een nieuwe afspraak te maken. De anderen tellen als gekomen.',
       'Click “No-show” for each person who did not come: they instantly get a message to rebook. Everyone else counts as having come.')}</p>`
-    + (notice ? `<p role="status" style="background:#EFEFEE;border-radius:10px;padding:10px 12px;margin:0 0 8px">${notice}</p>` : '')
+    + (notice ? `<p role="status" style="background:#F6F6F5;border:1px solid #E0E0DE;border-radius:16px;padding:10px 12px;margin:0 0 8px">${notice}</p>` : '')
     + (bookings.length
       ? `<ul style="list-style:none;padding:0;margin:0">${items}</ul>`
       : `<p style="color:#504B45">${tr(lang, 'Aucun rendez-vous ce jour-là.', 'Geen afspraken die dag.', 'No appointments that day.')}</p>`);

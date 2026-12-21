@@ -10,9 +10,9 @@ import { pro, proShadow } from '../../styles/pro-theme';
 type CardSize = 'sm' | 'md' | 'lg';
 
 const cardRadius: Record<CardSize, number> = {
-  sm: 12,
+  sm: 16,
   md: 16,
-  lg: 20,
+  lg: 16,
 };
 
 export function Card({
@@ -42,18 +42,7 @@ export function Card({
 export function SectionHead({ title, action }: { title: string; action?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between mb-3 px-1">
-      <h2 className="flex items-center text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ color: pro.textSec }}>
-        <span
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: '50%',
-            background: pro.accent,
-            display: 'inline-block',
-            marginRight: 8,
-            flexShrink: 0,
-          }}
-        />
+      <h2 className="text-[12px] font-medium" style={{ color: pro.textSec }}>
         {title}
       </h2>
       {action}
@@ -78,8 +67,8 @@ export function PageHeader({
           )}
           <h1
             style={{
-              fontSize: 24,
-              fontWeight: 700,
+              fontSize: 22,
+              fontWeight: 500,
               letterSpacing: '-0.02em',
               lineHeight: 1.2,
               color: pro.text,
@@ -121,7 +110,7 @@ export function Stat({
   const inner = (
     <Card
       glow={accent}
-      className={to ? 'hover:border-white/[0.14] transition-colors' : ''}
+      className={to ? 'hover:border-portal-line-strong transition-colors' : ''}
     >
       <div className="p-4" style={{ position: 'relative', overflow: 'hidden' }}>
         {/* Trend chip */}
@@ -155,8 +144,7 @@ export function Stat({
               width: 32,
               height: 32,
               borderRadius: 8,
-              background: pro.accentMid,
-              border: `1px solid ${pro.accentBrd}`,
+              background: 'rgba(255,255,255,0.05)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -169,11 +157,9 @@ export function Stat({
         {/* Label */}
         <p
           style={{
-            fontSize: 11,
-            fontWeight: 600,
-            textTransform: 'uppercase',
-            letterSpacing: '0.07em',
-            color: pro.textTer,
+            fontSize: 12,
+            fontWeight: 500,
+            color: pro.textSec,
             marginBottom: 6,
           }}
         >
@@ -184,8 +170,8 @@ export function Stat({
         <p
           className="stat-num"
           style={{
-            fontSize: 32,
-            fontWeight: 700,
+            fontSize: 28,
+            fontWeight: 500,
             letterSpacing: '-0.025em',
             lineHeight: 1,
             color: pro.text,
@@ -218,19 +204,13 @@ export function Row({
 }) {
   const inner = (
     <div
-      className={`flex items-center gap-3.5 px-4 h-[58px] group transition-colors ${danger ? 'hover:bg-red-500/[0.05]' : 'hover:bg-white/[0.02]'}`}
+      className={`flex items-center gap-3.5 px-4 h-[58px] group transition-colors ${danger ? 'hover:bg-red-500/[0.05]' : 'hover:bg-portal-card'}`}
       style={{ position: 'relative' }}
     >
-      {/* Left active indicator */}
-      <span
-        className="absolute left-0 top-1/2 -translate-y-1/2 rounded-r-full opacity-0 group-hover:opacity-100 transition-opacity"
-        style={{ width: 3, height: 20, background: danger ? pro.bad : pro.accent }}
-      />
-
       <div
         className="w-8 h-8 flex items-center justify-center flex-shrink-0"
         style={{
-          borderRadius: 10,
+          borderRadius: 8,
           background: danger ? 'rgba(239,68,68,0.08)' : 'rgba(255,255,255,0.05)',
         }}
       >
@@ -261,7 +241,7 @@ export function IconBtn({
     <button
       onClick={onClick}
       title={title}
-      className="p-2 rounded-lg hover:bg-white/[0.06] transition-colors cursor-pointer"
+      className="p-2 rounded-full hover:bg-portal-field transition-colors cursor-pointer"
       style={{ color: active ? pro.text : pro.textSec }}
     >
       {children}
@@ -282,10 +262,10 @@ export function PrimaryBtn({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-2 px-4 ${h} font-medium rounded-xl disabled:opacity-40 cursor-pointer`}
+      className={`inline-flex items-center gap-2 px-4 ${h} font-medium rounded-full disabled:opacity-40 cursor-pointer`}
       style={{
         background: pro.accentGrad,
-        color: '#0B0B0D',
+        color: '#0A0A0A',
         boxShadow: proShadow.btn,
         transition: 'filter 0.15s ease',
       }}
@@ -310,9 +290,9 @@ export function GhostBtn({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center gap-2 px-4 ${h} font-medium rounded-xl transition-colors disabled:opacity-40 hover:bg-white/[0.07] cursor-pointer`}
+      className={`inline-flex items-center gap-2 px-4 ${h} font-medium rounded-full transition-colors disabled:opacity-40 hover:bg-portal-raise cursor-pointer`}
       style={{
-        background: 'rgba(255,255,255,0.03)',
+        background: 'transparent',
         color: pro.text,
         border: `1px solid ${pro.border}`,
       }}
@@ -337,7 +317,7 @@ export function Pill({ color = 'neutral', children }: {
   const m = map[color];
   return (
     <span
-      className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full"
+      className="text-[12px] font-medium px-2.5 py-1 rounded-full"
       style={{ background: m.bg, color: m.fg }}
     >
       {children}

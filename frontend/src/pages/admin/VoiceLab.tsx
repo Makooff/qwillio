@@ -47,7 +47,7 @@ interface Options {
   models: { tts: string[]; cartesia: string[]; realtime: string[]; llm: string[] };
 }
 
-const label = { color: pro.textSec, fontSize: 11, letterSpacing: '0.04em', textTransform: 'uppercase' as const };
+const label = { color: pro.textSec, fontSize: 12, fontWeight: 500 };
 
 function Field({ title, children, help }: { title: string; children: React.ReactNode; help?: string }) {
   return (
@@ -156,7 +156,7 @@ export default function VoiceLab() {
           <div className="p-4 pt-0">
             <Field title="Client de référence" help="Son profil, ses horaires, ses services. Rien n'y sera modifié.">
               <select value={clientId} onChange={e => setClientId(e.target.value)}
-                className="w-full h-9 px-3 text-[13px] rounded-lg" style={selectStyle}>
+                className="w-full h-9 px-3 text-[13px] rounded-xl" style={selectStyle}>
                 {opts.clients.map(c => <option key={c.id} value={c.id}>{c.businessName}</option>)}
               </select>
             </Field>
@@ -166,7 +166,7 @@ export default function VoiceLab() {
                 {(['classic', 'realtime', 'auto'] as const).map(m => (
                   <button key={m} type="button" onClick={() => setEngine(m)}
                     aria-pressed={engine === m}
-                    className="flex-1 h-9 text-[12px] rounded-lg transition-colors"
+                    className="flex-1 h-9 text-[12px] transition-colors"
                     style={{
                       background: engine === m ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
                       border: `1px solid ${engine === m ? pro.accentBrd : pro.border}`,
@@ -185,7 +185,7 @@ export default function VoiceLab() {
                     {(['cartesia', '11labs'] as const).map(p => (
                       <button key={p} type="button" onClick={() => { setProvider(p); setVoiceId(''); }}
                         aria-pressed={provider === p}
-                        className="flex-1 h-9 text-[12px] rounded-lg transition-colors"
+                        className="flex-1 h-9 text-[12px] transition-colors"
                         style={{
                           background: provider === p ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
                           border: `1px solid ${provider === p ? pro.accentBrd : pro.border}`,
@@ -199,7 +199,7 @@ export default function VoiceLab() {
 
                 <Field title="Voix" help={voiceError ? `Catalogue indisponible : ${voiceError}` : undefined}>
                   <select value={voiceId} onChange={e => setVoiceId(e.target.value)}
-                    className="w-full h-9 px-3 text-[13px] rounded-lg" style={selectStyle}>
+                    className="w-full h-9 px-3 text-[13px] rounded-xl" style={selectStyle}>
                     <option value="">Voix du personnage</option>
                     {voices.map(v => (
                       <option key={v.voiceId} value={v.voiceId}>
@@ -213,7 +213,7 @@ export default function VoiceLab() {
 
             <Field title="Personnage">
               <select value={characterId} onChange={e => setCharacterId(e.target.value)}
-                className="w-full h-9 px-3 text-[13px] rounded-lg" style={selectStyle}>
+                className="w-full h-9 px-3 text-[13px] rounded-xl" style={selectStyle}>
                 <option value="">Celui du client</option>
                 {opts.characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
@@ -232,7 +232,7 @@ export default function VoiceLab() {
               <Field key={key} title={title}>
                 <input list={`l-${key}`} value={models[key] ?? ''}
                   onChange={e => setModels(m => ({ ...m, [key]: e.target.value }))}
-                  className="w-full h-9 px-3 text-[13px] rounded-lg" style={selectStyle} />
+                  className="w-full h-9 px-3 text-[13px] rounded-xl" style={selectStyle} />
                 <datalist id={`l-${key}`}>{list.map(v => <option key={v} value={v} />)}</datalist>
               </Field>
             ))}

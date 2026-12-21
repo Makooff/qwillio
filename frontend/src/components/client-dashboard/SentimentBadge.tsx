@@ -50,7 +50,7 @@ export default function SentimentBadge({ sentiment, size = 'sm' }: SentimentBadg
   }
 
   return (
-    <span className={`inline-flex items-center gap-1.5 font-medium text-white/70 ${size === 'md' ? 'text-sm' : 'text-xs'}`}>
+    <span className={`inline-flex items-center gap-1.5 font-medium text-white/70 ${size === 'md' ? 'text-[13px]' : 'text-xs'}`}>
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
       {labels[s] || labels.neutral}
     </span>

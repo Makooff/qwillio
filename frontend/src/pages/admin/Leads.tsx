@@ -124,7 +124,7 @@ const NICHES = [
 ];
 
 /* Boutons d'action d'une ligne : 40 px au doigt, 36 px à la souris. */
-const rowBtn = 'h-10 w-10 sm:h-9 sm:w-9 grid place-items-center rounded-xl transition-colors';
+const rowBtn = 'h-10 w-10 sm:h-9 sm:w-9 grid place-items-center rounded-full transition-colors';
 
 const SORTS = [
   { value: 'priorityScore:desc', label: 'Score le plus élevé' },
@@ -181,10 +181,10 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      className="h-8 px-3.5 text-[12px] font-medium rounded-xl transition-colors"
+      className="h-8 px-3.5 text-[12px] font-medium rounded-full transition-colors"
       style={{
         background: active ? pro.text : pro.panel,
-        color: active ? '#0B0B0D' : pro.textSec,
+        color: active ? '#0A0A0A' : pro.textSec,
         border: `1px solid ${active ? pro.text : pro.border}`,
       }}
     >
@@ -640,7 +640,7 @@ export default function AdminLeads() {
           aria-label="Rechercher un business"
           enterKeyHint="search"
           autoComplete="off"
-          className="w-full h-14 pl-12 pr-12 rounded-2xl text-[15px] outline-none focus-visible:outline-none transition-colors focus:border-white/25 [&::-webkit-search-cancel-button]:appearance-none"
+          className="w-full h-14 pl-12 pr-12 rounded-xl text-[15px] outline-none focus-visible:outline-none transition-colors focus:border-portal-focus [&::-webkit-search-cancel-button]:appearance-none"
           style={{ background: pro.panel, color: pro.text, border: `1px solid ${pro.border}` }}
         />
         {search && (
@@ -672,7 +672,7 @@ export default function AdminLeads() {
         <button
           onClick={() => setShowFilters(v => !v)}
           aria-expanded={showFilters}
-          className="ml-auto inline-flex items-center gap-1.5 h-10 sm:h-9 px-3 rounded-xl text-[12.5px] transition-colors"
+          className="ml-auto inline-flex items-center gap-1.5 h-10 sm:h-9 px-3 rounded-full text-[12.5px] transition-colors"
           style={{
             color: showFilters || activeFilterCount ? pro.text : pro.textSec,
             background: showFilters ? 'rgba(255,255,255,0.06)' : 'transparent',
@@ -746,7 +746,7 @@ export default function AdminLeads() {
             type="button"
             onClick={addAllToCallList}
             disabled={bulkAdding}
-            className="inline-flex items-center justify-center gap-2 h-10 sm:h-9 px-4 rounded-xl text-[12.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 h-10 sm:h-9 px-4 rounded-full text-[12.5px] font-medium transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-50"
             style={{ background: pro.accentDim, border: `1px solid ${pro.accentBrd}`, color: pro.accentHi }}
           >
             {bulkAdding ? <Loader2 size={13} className="animate-spin" /> : <ListChecks size={13} />}
@@ -946,7 +946,7 @@ export default function AdminLeads() {
 
             {brief.talkingPoints?.length > 0 && (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>
+                <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>
                   À dire au téléphone
                 </p>
                 <ul className="space-y-1.5">
@@ -959,7 +959,7 @@ export default function AdminLeads() {
 
             {brief.website_signals?.techStack && brief.website_signals.techStack.length > 0 && (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>
+                <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>
                   Technos détectées
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -970,13 +970,13 @@ export default function AdminLeads() {
 
             {brief.notes && (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>Notes</p>
+                <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Notes</p>
                 <p className="text-[13px] leading-relaxed whitespace-pre-wrap" style={{ color: pro.textSec }}>{brief.notes}</p>
               </div>
             )}
 
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>
+              <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>
                 Échanges
               </p>
               <OutreachThread prospectId={brief.id} refreshKey={threadKey} limit={20} />
@@ -1054,14 +1054,14 @@ export default function AdminLeads() {
               ['Rendez-vous', script.cta],
             ] as const).map(([label, body]) => (
               <div key={label}>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-1.5" style={{ color: pro.textTer }}>{label}</p>
+                <p className="text-[12px] font-medium mb-1.5" style={{ color: pro.textTer }}>{label}</p>
                 <p className="text-[13.5px] leading-relaxed" style={{ color: pro.text }}>{body}</p>
               </div>
             ))}
 
             {Object.keys(script.objectionHandlers || {}).length > 0 && (
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] mb-2" style={{ color: pro.textTer }}>Objections</p>
+                <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Objections</p>
                 <div className="space-y-3">
                   {Object.entries(script.objectionHandlers).map(([k, v]) => (
                     <div key={k}>
@@ -1172,7 +1172,7 @@ export default function AdminLeads() {
                           aria-pressed={selected}
                           disabled={full}
                           onClick={() => toggleScrapeCity(city)}
-                          className="h-9 px-3 rounded-lg text-[12.5px] transition-colors disabled:opacity-35"
+                          className="h-9 px-3 rounded-full text-[12.5px] transition-colors disabled:opacity-35"
                           style={{
                             background: selected ? pro.accentDim : 'rgba(255,255,255,0.04)',
                             color: selected ? pro.accentHi : pro.textSec,

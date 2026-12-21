@@ -20,7 +20,7 @@ import BusinessTimezone from '../../components/client/settings/BusinessTimezone'
 import AccountTabs from '../../components/client/AccountTabs';
 
 const C = {
-  bg:       '#0A0A0C',
+  bg:       '#0A0A0A',
   panel:    'rgba(255,255,255,0.03)',
   border:   'rgba(255,255,255,0.07)',
   borderHi: 'rgba(255,255,255,0.12)',
@@ -153,7 +153,7 @@ const BUSINESS_TYPES: { value: string; label: PortalKey }[] = [
 ];
 
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-2xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors appearance-none';
 
 
 /** Bornes du backend (`data-retention.service.ts`). */
@@ -488,7 +488,7 @@ export default function ClientAccount() {
       <Card>
         <div className="p-5 flex items-center gap-4">
           <div className="w-[60px] h-[60px] rounded-full flex items-center justify-center flex-shrink-0"
-               style={{ background: 'linear-gradient(135deg, #252529 0%, #141417 100%)', border: `1px solid ${C.border}` }}>
+               style={{ background: 'linear-gradient(135deg, #1F1F1F 0%, #111111 100%)', border: `1px solid ${C.border}` }}>
             <span className="text-[20px] font-semibold" style={{ color: C.text }}>{initials}</span>
           </div>
           <div className="flex-1 min-w-0">
@@ -532,7 +532,7 @@ export default function ClientAccount() {
                       onClick={handleUpdateProfile}
                       disabled={profileSaving}
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
-                      style={{ background: C.text, color: '#0B0B0D' }}
+                      style={{ background: C.text, color: '#0A0A0A' }}
                     >
                       {profileSaving ? t('acc.saving') : t('acc.save')}
                     </button>
@@ -690,7 +690,7 @@ export default function ClientAccount() {
                   <div className="flex items-center gap-3 pt-2">
                     <button type="button" onClick={saveBusiness} disabled={bizSaving}
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
-                      style={{ background: C.text, color: '#0B0B0D' }}>
+                      style={{ background: C.text, color: '#0A0A0A' }}>
                       {bizSaving ? t('as.saving') : t('as.save')}
                     </button>
                     {bizSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.saved')}</span>}
@@ -746,7 +746,7 @@ export default function ClientAccount() {
                   <div className="flex items-center gap-3 pt-2">
                     <button type="button" onClick={saveBusiness} disabled={bizSaving}
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
-                      style={{ background: C.text, color: '#0B0B0D' }}>
+                      style={{ background: C.text, color: '#0A0A0A' }}>
                       {bizSaving ? t('as.saving') : t('as.save')}
                     </button>
                     {bizSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.saved')}</span>}
@@ -858,7 +858,7 @@ export default function ClientAccount() {
                       onClick={() => saveRetention(retentionDays ?? retentionDefault)}
                       disabled={retentionSaving}
                       className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors active:scale-[0.97]"
-                      style={{ background: C.text, color: '#0B0B0D' }}
+                      style={{ background: C.text, color: '#0A0A0A' }}
                     >
                       {retentionSaving ? t('as.saving') : t('as.apply')}
                     </button>

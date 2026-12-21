@@ -180,7 +180,7 @@ export function HubPanel({
                     type="button"
                     onClick={onClose}
                     aria-label="Retour"
-                    className="w-10 h-10 -ml-1 rounded-xl grid place-items-center text-portal-sec transition-colors active:bg-portal-raise sm:hover:text-portal-ink"
+                    className="w-10 h-10 -ml-1 rounded-full grid place-items-center text-portal-sec transition-colors active:bg-portal-raise sm:hover:text-portal-ink"
                   >
                     <ChevronLeft size={20} aria-hidden="true" />
                   </button>

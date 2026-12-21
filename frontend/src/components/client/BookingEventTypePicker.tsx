@@ -46,7 +46,7 @@ export default function BookingEventTypePicker({ provider }: { provider: 'calend
         id={`event-type-${provider}`}
         value={selected}
         onChange={e => void choose(e.target.value)}
-        className="mt-1 w-full max-w-sm rounded-lg border border-portal-line bg-portal-field px-3 py-2 text-[13px] text-portal-ink focus:border-portal-focus focus:outline-none transition-colors"
+        className="mt-1 w-full max-w-sm rounded-xl border border-portal-line bg-portal-field px-3 py-2 text-[13px] text-portal-ink focus:border-portal-focus focus:outline-none transition-colors"
       >
         {!selected && <option value="" disabled>-</option>}
         {types.map(type => (

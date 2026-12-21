@@ -117,7 +117,7 @@ export default function Contact() {
 
   const labelCls = 'block text-[13px] font-medium text-q2-graphite mb-2';
   const inputCls =
-    'w-full rounded-xl border border-q2-plate bg-q2-plate/50 px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:ring-2 focus:ring-q2-indigo/25';
+    'w-full rounded-xl border border-q2-plate bg-q2-plate/50 px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-ink focus:ring-2 focus:ring-q2-focus';
 
   return (
     <PublicShell>
@@ -164,19 +164,19 @@ export default function Contact() {
                     <m.icon
                       size={14}
                       aria-hidden="true"
-                      className={`shrink-0 ${m.tone === 'indigo' ? 'text-q2-indigo' : 'text-q2-violet'}`}
+                      className={`shrink-0 ${m.tone === 'indigo' ? 'text-q2-ink' : 'text-q2-ink'}`}
                     />
                     <span className="q2-eyebrow text-q2-body">{m.label}</span>
                   </div>
                   {m.href ? (
                     <a
                       href={m.href}
-                      className="inline-block py-2 -my-2 text-lg font-light tracking-tight text-q2-ink hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+                      className="inline-block py-2 -my-2 text-lg font-medium tracking-tight text-q2-ink hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-full"
                     >
                       {m.value}
                     </a>
                   ) : (
-                    <p className="text-lg font-light tracking-tight text-q2-ink">{m.value}</p>
+                    <p className="text-lg font-medium tracking-tight text-q2-ink">{m.value}</p>
                   )}
                 </li>
               ))}
@@ -188,7 +188,7 @@ export default function Contact() {
               {submitted ? (
                 <div className="py-8 text-center">
                   <span className="w-14 h-14 rounded-full bg-q2-plate flex items-center justify-center mx-auto mb-5">
-                    <CheckCircle2 size={22} className="text-q2-indigo" aria-hidden="true" />
+                    <CheckCircle2 size={22} className="text-q2-ink" aria-hidden="true" />
                   </span>
                   <h2 className="q2-h3 text-q2-ink mb-2">{tr('Message envoyé.', 'Message sent.', 'Bericht verzonden.')}</h2>
                   <p className="text-q2-body text-[15px] q2-body-text">

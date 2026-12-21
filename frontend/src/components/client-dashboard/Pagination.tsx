@@ -23,7 +23,7 @@ export default function Pagination({ page, totalPages, total, onPageChange, labe
           onClick={() => onPageChange(page - 1)}
           aria-label={t('ui.prevPage')}
           disabled={page <= 1}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-portal-ter hover:bg-portal-raise disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-full text-portal-ter hover:bg-portal-raise disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronLeft size={16} />
         </button>
@@ -42,7 +42,7 @@ export default function Pagination({ page, totalPages, total, onPageChange, labe
             <button
               key={pageNum}
               onClick={() => onPageChange(pageNum)}
-              className={`w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-colors ${
+              className={`w-8 h-8 flex items-center justify-center rounded-full text-[13px] font-medium transition-colors ${
                 pageNum === page
                   ? 'bg-portal-ink text-portal-bg'
                   : 'text-portal-ter hover:bg-portal-raise'
@@ -56,7 +56,7 @@ export default function Pagination({ page, totalPages, total, onPageChange, labe
           onClick={() => onPageChange(page + 1)}
           aria-label={t('ui.nextPage')}
           disabled={page >= totalPages}
-          className="w-8 h-8 flex items-center justify-center rounded-lg text-portal-ter hover:bg-portal-raise disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="w-8 h-8 flex items-center justify-center rounded-full text-portal-ter hover:bg-portal-raise disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
         >
           <ChevronRight size={16} />
         </button>

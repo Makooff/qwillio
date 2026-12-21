@@ -79,7 +79,7 @@ function ClientsSilencieux() {
       <SectionHead title={rows.length ? `${rows.length} client${rows.length > 1 ? 's' : ''} sans appel` : 'Clients sans appel'} />
       <Card>
         {rows.length === 0 ? (
-          <p className="text-[13px]" style={{ color: pro.textSec }}>Chaque client reçoit ses appels. Rien à faire.</p>
+          <p className="p-4 text-[13px]" style={{ color: pro.textSec }}>Chaque client reçoit ses appels. Rien à faire.</p>
         ) : (
           <div className="divide-y" style={{ borderColor: pro.border }}>
             {rows.map(r => (
@@ -147,7 +147,7 @@ export default function Lignes() {
         /* L'état NORMAL quand tout va bien, et il doit se lire comme tel: une
            page vide sans un mot laisse croire à un écran cassé. */
         <Card>
-          <p className="text-[13px]" style={{ color: pro.textSec }}>
+          <p className="p-4 text-[13px]" style={{ color: pro.textSec }}>
             Chaque client vivant a sa ligne. Rien à faire.
           </p>
         </Card>
