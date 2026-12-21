@@ -11,6 +11,8 @@ export const notify = {
   'notify.col.event': { fr: 'Événement', nl: 'Gebeurtenis', en: 'Event' },
   'notify.col.email': { fr: 'E-mail', nl: 'E-mail', en: 'Email' },
   'notify.col.sms': { fr: 'SMS', nl: 'Sms', en: 'SMS' },
+  'notify.section.alerts': { fr: 'Alertes du commerce', nl: 'Meldingen van de zaak', en: 'Business alerts' },
+  'notify.section.events': { fr: 'Qui reçoit quoi', nl: 'Wie krijgt wat', en: 'Who gets what' },
   'notify.ev.lead': { fr: 'Nouveau lead', nl: 'Nieuwe lead', en: 'New lead' },
   'notify.ev.booking': { fr: 'Rendez-vous pris', nl: 'Afspraak gemaakt', en: 'Appointment booked' },
   'notify.ev.cancellation': { fr: 'Rendez-vous annulé par l’appelant', nl: 'Afspraak geannuleerd door de beller', en: 'Appointment cancelled by the caller' },
