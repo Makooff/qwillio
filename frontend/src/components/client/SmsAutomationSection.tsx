@@ -74,7 +74,7 @@ export function isHttpsUrl(raw: string): boolean {
 }
 
 const fieldCls =
-  'rounded-xl border border-white/[0.12] bg-q2-carbon px-3 py-2 text-[13px] text-portal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
+  'rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-2 text-[13px] text-portal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
 
 function Switch({ checked, label, onChange, disabled }: { checked: boolean; label: string; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
@@ -87,8 +87,8 @@ function Switch({ checked, label, onChange, disabled }: { checked: boolean; labe
       onClick={() => onChange(!checked)}
       className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-q2-obsidian'}`}>
-        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-portal-ter'}`} />
+      <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-white/[0.03]'}`}>
+        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-white/[0.04]' : 'bg-portal-ter'}`} />
       </span>
     </button>
   );
@@ -98,7 +98,7 @@ function Preview({ texts }: { texts: Record<PortalLang, string> }) {
   const { t, lang } = usePortalT();
   const [shown, setShown] = useState<PortalLang>(lang);
   return (
-    <div className="mt-3 rounded-xl border border-white/[0.07] bg-q2-obsidian p-3">
+    <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="text-[11px] uppercase tracking-wide text-portal-ter">{t('sa.preview')}</span>
         <div role="tablist" className="flex gap-1">

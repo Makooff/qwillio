@@ -135,7 +135,7 @@ export default function ClientNotifications() {
               value={smsPhone}
               onChange={e => setSmsPhone(e.target.value)}
               placeholder={defaultPhone ?? '+32 4xx xx xx xx'}
-              className="w-full max-w-[320px] px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors"
+              className="w-full max-w-[320px] px-3.5 py-2.5 text-[13px] rounded-xl border bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors"
               style={{ borderColor: C.border }}
             />
             <p className="text-[12px]" style={{ color: C.textTer }}>

@@ -33,7 +33,7 @@ export interface KnowledgeImportProps {
 }
 
 const MAX_BYTES = 6 * 1024 * 1024;
-const fieldCls = 'w-full px-3 py-2 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors';
+const fieldCls = 'w-full px-3 py-2 text-[13px] rounded-lg border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors';
 
 const ERRORS: Record<string, PortalKey> = {
   unsafe_url: 'ki.err.unsafe',
@@ -130,7 +130,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
   const Keep = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
     <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-label={label}
-      className="mt-2 h-4 w-4 flex-shrink-0 rounded border-white/20 bg-q2-carbon accent-[#F5F5F7]" />
+      className="mt-2 h-4 w-4 flex-shrink-0 rounded border-white/20 bg-white/[0.04] accent-[#F5F5F7]" />
   );
 
   return (

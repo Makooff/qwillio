@@ -122,7 +122,7 @@ export default function ClientSupport() {
                 placeholder={tr('sup.searchPh')}
                 value={faqSearch}
                 onChange={e => setFaqSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors"
               />
             </div>
 

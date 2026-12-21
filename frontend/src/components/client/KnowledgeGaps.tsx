@@ -89,7 +89,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
 
       <div className="space-y-2">
         {gaps.map(gap => (
-          <div key={gap.id} className="rounded-xl border border-white/[0.14] bg-white/[0.06] p-3">
+          <div key={gap.id} className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-3">
             <div className="flex items-start justify-between gap-3">
               <p className="text-[13px] font-medium text-portal-ink leading-snug">{gap.question}</p>
               <span className="shrink-0 rounded-lg bg-white/[0.06] px-2 py-0.5 text-[12px] text-portal-sec">
@@ -101,7 +101,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
               onChange={e => setDrafts(d => ({ ...d, [gap.id]: e.target.value }))}
               rows={2}
               placeholder={t('gap.answerPh')}
-              className="mt-2.5 w-full resize-y rounded-xl border border-white/[0.08] bg-q2-carbon px-4 py-2.5 text-sm leading-relaxed text-portal-ink placeholder:text-portal-ter focus:border-q2-smoke-d focus:outline-none transition-colors"
+              className="mt-2.5 w-full resize-y rounded-xl border border-white/[0.08] bg-white/[0.04] px-4 py-2.5 text-sm leading-relaxed text-portal-ink placeholder:text-portal-ter focus:border-white/[0.16] focus:outline-none transition-colors"
             />
             <div className="mt-2 flex items-center gap-3">
               <button

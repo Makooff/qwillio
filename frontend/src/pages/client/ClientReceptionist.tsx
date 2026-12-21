@@ -49,9 +49,9 @@ const RECEPTIONIST_KEYS = {
 /** Les intégrations qui n'ont pas déjà leur propre carte sur cette page. */
 const OTHER_INTEGRATIONS = ['outlook-calendar', 'hubspot'];
 
-const inputCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
-const selectCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-portal-ink focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+const inputCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-50';
+const selectCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-portal-ink focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-50';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-50';
 
 interface KbItem { id: string; category: string; name: string; price: string; }
 interface FaqEntry { q: string; a: string; }

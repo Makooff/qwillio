@@ -145,14 +145,14 @@ export function HubPanel({
             exit={reduce
               ? { opacity: 0, transition: { duration: 0.12 } }
               : { opacity: 0, y: 12, scale: 0.99, transition: { duration: 0.18, ease: EASE } }}
-            /* La couleur est celle des CARTES du tableau de bord (`q2-obsidian`,
-               bord `q2-graphite-d`), et non un noir à part: un panneau de la
+            /* La couleur est celle des CARTES du tableau de bord (blanc 3 % rendu opaque, `portal-panel`,
+               bord blanc 7 %), et non un noir à part: un panneau de la
                couleur de la page, posé sur la page assombrie, ne se lisait pas
                comme quelque chose posé dessus. Toutes les sous-fenêtres
                suivent la même matière. */
             className={chrome === 'close'
               ? 'relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto overscroll-contain'
-              : 'relative flex w-full flex-col bg-q2-obsidian sm:max-w-2xl sm:rounded-3xl sm:border sm:border-q2-graphite-d sm:max-h-[86vh] overflow-hidden'}
+              : 'relative flex w-full flex-col bg-portal-panel sm:max-w-2xl sm:rounded-3xl sm:border sm:border-white/[0.07] sm:max-h-[86vh] overflow-hidden'}
           >
             {chrome === 'close' ? (
               <>
@@ -163,7 +163,7 @@ export function HubPanel({
                   type="button"
                   onClick={onClose}
                   aria-label="Fermer"
-                  className="absolute right-2 top-2 z-10 w-11 h-11 rounded-full grid place-items-center border border-q2-graphite-d bg-q2-obsidian text-portal-ter transition-colors duration-150 active:scale-[0.97] sm:hover:text-white sm:hover:border-q2-smoke-d focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+                  className="absolute right-2 top-2 z-10 w-11 h-11 rounded-full grid place-items-center border border-white/[0.07] bg-portal-panel text-portal-ter transition-colors duration-150 active:scale-[0.97] sm:hover:text-white sm:hover:border-white/[0.14] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 >
                   <X size={15} aria-hidden="true" />
                 </button>
@@ -174,7 +174,7 @@ export function HubPanel({
                 {/* Entête collante: le titre du réglage reste lisible quand on
                     descend dans un formulaire long, et le retour reste sous le
                     pouce. */}
-                <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-q2-graphite-d bg-q2-obsidian px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+                <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-white/[0.07] bg-portal-panel px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
                   <button
                     type="button"
                     onClick={onClose}

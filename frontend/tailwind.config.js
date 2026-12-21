@@ -14,6 +14,9 @@ export default {
           ink: '#F5F5F7',
           sec: '#A1A1A8',
           ter: '#8E8E93',
+          // Une carte du tableau de bord (blanc 3 % sur portal-bg) rendue
+          // opaque, pour les fenêtres posées au-dessus de la page.
+          panel: '#141416',
         },
         // Qwillio brand — #7a5fff primary, #7349fe deep, #cd6afb violet
         primary: {
