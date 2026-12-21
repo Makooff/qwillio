@@ -52,13 +52,15 @@ export const PORTAL_NAV: PortalNavEntry[] = [
   { path: '/dashboard/receptionist', icon: Bot, label: 'nav.receptionist', tabLabel: 'nav.ai', group: 'main', tab: 4, shortcut: 'r' },
   { path: '/dashboard/crm/deals', icon: Target, label: 'nav.pipeline', group: 'main', capability: 'crm', shortcut: 'p' },
   { path: '/dashboard/crm/activities', icon: Activity, label: 'nav.activity', group: 'main', capability: 'crm' },
+  /* Réglages, du plus personnel au plus technique: moi, mes alertes, ma
+     sécurité, mon équipe, mon abonnement, puis l'organisation du commerce. */
   { path: '/dashboard/account', icon: UserCircle, label: 'nav.account', group: 'settings', shortcut: 's' },
+  { path: '/dashboard/notifications', icon: Bell, label: 'nav.notifications', group: 'settings' },
   { path: '/dashboard/security', icon: Shield, label: 'nav.security', group: 'settings' },
   { path: '/dashboard/team', icon: UserPlus, label: 'nav.team', group: 'settings' },
-  { path: '/dashboard/notifications', icon: Bell, label: 'nav.notifications', group: 'settings' },
+  { path: '/dashboard/billing', icon: CreditCard, label: 'nav.billing', group: 'settings' },
   { path: '/dashboard/closures', icon: CalendarDays, label: 'nav.closures', group: 'settings' },
   { path: '/dashboard/sites', icon: MapPin, label: 'nav.sites', group: 'settings', capability: 'multiSite' },
-  { path: '/dashboard/billing', icon: CreditCard, label: 'nav.billing', group: 'settings' },
   { path: '/dashboard/integrations', icon: Link2, label: 'nav.integrations', group: 'settings' },
   { path: '/dashboard/developers', icon: BookOpen, label: 'nav.developers', group: 'settings' },
   { path: '/dashboard/support', icon: HelpCircle, label: 'nav.support', group: 'settings' },
