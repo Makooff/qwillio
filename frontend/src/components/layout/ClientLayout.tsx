@@ -8,11 +8,27 @@ import PortalCommands from './PortalCommands';
 import { useDocumentLang } from '../../hooks/useDocumentLang';
 import NotificationBell from '../client/NotificationBell';
 import HelpMenu from '../client/HelpMenu';
+import ClientAssistantPanel from '../client/ClientAssistantPanel';
+import { MessageSquare } from '../icons';
+import { useEffect, useState } from 'react';
 
 export default function ClientLayout() {
   const { user } = useAuthStore();
   const { t } = usePortalT();
   useDocumentLang();
+  /* Le chat de configuration, ouvert de partout: onglet de la barre du bas au
+     téléphone, bulle en coin sur poste, ⌘J au clavier. */
+  const [chatOpen, setChatOpen] = useState(false);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
+        e.preventDefault();
+        setChatOpen(open => !open);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const plan = (user as unknown as Record<string, unknown> | undefined)?.planType;
 
   /* Le forfait n'est pas encore chargé au premier rendu: on affiche alors les
@@ -48,7 +64,8 @@ export default function ClientLayout() {
         ],
       }}
       collapsible
-      overlay={<PortalCommands entries={entries} />}
+      navAction={{ icon: MessageSquare, label: t('nav.assistant'), open: chatOpen, onOpen: () => setChatOpen(true), hint: '⌘J', fab: true }}
+      overlay={<><PortalCommands entries={entries} /><ClientAssistantPanel open={chatOpen} onClose={() => setChatOpen(false)} /></>}
       shellLabels={{
         help: t('shell.help'), docs: t('shell.docs'), privacy: t('shell.privacy'),
         logout: t('shell.logout'), openMenu: t('shell.openMenu'), closeMenu: t('shell.closeMenu'),

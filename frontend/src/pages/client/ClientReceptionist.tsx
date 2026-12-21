@@ -15,14 +15,14 @@ import { DAYS, DEFAULT_HOURS, type WeekHours } from '../../utils/week-hours';
 import { invalidateLive, fetchLive, peekLive } from '../../services/liveData';
 import { type Character } from '../../components/client/CharacterPicker';
 import CharacterCarousel from '../../components/v2/app/CharacterCarousel';
-import AssistantChat from '../../components/client/AssistantChat';
 import KnowledgeGaps from '../../components/client/KnowledgeGaps';
 import KnowledgeImport from '../../components/client/KnowledgeImport';
 import { type CustomVoice } from '../../components/client/VoiceCloner';
 import OwnNumber from '../../components/client/OwnNumber';
 import { HubGroup, HubRow, HubPanel } from '../../components/client/SettingsHub';
 import { transferAdvice, type ForwardingType } from '../../lib/forwarding-codes';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { RECEPTIONIST_CHANGED } from '../../components/client/assistant-events';
 import { usePortalT, type PortalKey } from '../../locales/portal';
 import { WEEKDAYS } from '../../utils/month-grid';
 import {
@@ -243,6 +243,7 @@ function WebhookIntegration({
 
 export default function ClientReceptionist() {
   const { t, lang, locale, date } = usePortalT();
+  const navigate = useNavigate();
   const dayName = (i: number) => {
     const s = date(new Date(2024, 0, 1 + i), { weekday: 'long' });
     return s.charAt(0).toUpperCase() + s.slice(1);
@@ -413,6 +414,20 @@ export default function ClientReceptionist() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  /* Le chat vit dans un panneau global: quand il change un réglage, la page
+     ouverte derrière se relit au lieu de garder sa copie périmée. */
+  useEffect(() => {
+    const reload = () => { void load(); };
+    window.addEventListener(RECEPTIONIST_CHANGED, reload);
+    return () => window.removeEventListener(RECEPTIONIST_CHANGED, reload);
+  }, [load]);
+  /* Intégrations et Abonnement ont quitté cette page: un ancien lien (courriel,
+     favori) qui les visait mène à leur page à eux. */
+  useEffect(() => {
+    const moved: Record<string, string> = { '#integrations': '/dashboard/integrations', '#abonnement': '/dashboard/billing' };
+    const to = moved[window.location.hash];
+    if (to && !new URLSearchParams(window.location.search).get('code')) navigate(to, { replace: true });
+  }, [navigate]);
   useEffect(() => { loadIntegrations(); }, [loadIntegrations]);
   useEffect(() => {
     api.get(INTEGRATIONS_CATALOG_URL)
@@ -609,7 +624,6 @@ export default function ClientReceptionist() {
      les cinq valeurs connues et retombe sur la plus exigeante pour tout le
      reste, donc un transtypage ici ne cache aucun cas. */
   const advice = transferAdvice(forwardingType as ForwardingType, transferNumber.trim().length > 0);
-  // Per-minute billing: the gauge is rendered by AssistantChat's header.
   const quota = overview?.minutes?.quota || settings?.monthlyMinutesQuota || 0;
   const used = overview?.minutes?.used || 0;
   // `planType` is a lowercase key ('starter'); shown to a customer it becomes
@@ -620,93 +634,26 @@ export default function ClientReceptionist() {
   })();
 
   return (
-    /* Deux colonnes à partir de `lg`: le chat À DROITE sur deux tiers, les
-       réglages À DROITE sur un tiers (demande utilisateur).
-       La page prend la LARGEUR de la fenêtre, plus les 1152 px de `max-w-6xl`
-       (demande utilisateur: « met en plein écran le chat »). Le cap laissait
-       plus de 100 px de vide à droite sur un portable de 1512, pendant que le
-       chat, lui, restait à 763. Le plafond de 1600 px reste, non pour la
-       fenêtre mais pour la LIGNE: au delà, une bulle de conversation devient
-       une bande de texte qu'on ne relit plus.
-       Le chat reste PREMIER dans le DOM: c'est ce qu'on vient faire ici neuf
-       fois sur dix, donc il doit rester en tête au clavier et en haut sur
-       mobile, où la grille retombe à une colonne. `order` ne déplace que le
-       rendu, à partir de `lg`. */
-    <div className="max-w-[1600px] pb-2">
+    /* Une page de RÉGLAGES, rangée dans Paramètres (demande du 21/12/2026:
+       « plus simple, pas de doublon »). Le chat n'y vit plus: il s'ouvre de
+       partout, depuis la barre du bas ou la bulle en coin
+       (`ClientAssistantPanel`). Intégrations et Abonnement ont quitté la page,
+       ils ont chacun la leur dans Paramètres. */
+    <div className="max-w-[760px] pb-2">
       {saveError && (
         <div role="alert" className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-[12.5px] text-red-300">
           <AlertCircle size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
           <span>{saveError}</span>
         </div>
       )}
-      {/* Le titre visible vit dans le chat (identité de la réceptionniste) ;
-          celui-ci donne à la page son titre de niveau 1 pour les lecteurs
-          d'écran et la navigation par titres, sans rien changer à l'écran. */}
+      {/* Le titre de la page est dans l'entête du portail; celui-ci sert aux
+          lecteurs d'écran. */}
       <h1 className="sr-only">{t('nav.receptionist')}</h1>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-      {/* LE CHAT À GAUCHE, les réglages à droite (demande utilisateur: c'était
-          l'inverse). Il est aussi COLLANT: à pleine hauteur, il resterait
-          autrement à défiler avec une colonne de réglages bien plus longue que
-          lui, et on perdrait de vue ce qu'on est venu faire. */}
-      {/* `lg:top-8` et non `top-2`: c'est la marge de `<main>` (`md:p-8`), donc
-          la position que la carte occupe DÉJÀ avant tout défilement. Avec
-          `top-2`, elle remontait de 24 px en se collant, et sa hauteur pleine
-          fenêtre lui faisait alors dépasser le bas de l'écran. */}
-      <div className="lg:order-1 lg:col-span-2 lg:sticky lg:top-8">
-      {/* Assistant conversationnel : parler pour configurer et onboarder.
-          Il porte aussi l'identité de la page (titre, entreprise, plan), le
-          numéro copiable, l'appel test live et la jauge de minutes, pour que
-          tout ce qui décrit la réceptionniste soit au même endroit. */}
-      <AssistantChat
-        /* L'état du transfert, posé sur la ligne du numéro: même sujet, même
-           endroit. « Transfert » plutôt que « Transfert d'appel »: à côté du
-           numéro, le mot suffit. */
-        numberBadge={
-          fwdVerified && transferNumber ? (
-            <span className="flex items-center gap-1 text-[12px] text-emerald-400 flex-shrink-0">
-              <CheckCircle2 size={12} aria-hidden="true" /> {t('rc.transfer')}
-            </span>
-          ) : fwdStatus === 'pending' ? (
-            <span className="flex items-center gap-1 text-[12px] text-amber-400 flex-shrink-0">
-              <Clock size={12} aria-hidden="true" /> {t('rc.transfer')}
-            </span>
-          ) : (
-            <span className="flex items-center gap-1 text-[12px] text-[#8E8E99] flex-shrink-0">
-              <XCircle size={12} aria-hidden="true" /> {t('rc.transfer')}
-            </span>
-          )
-        }
-        isFr={agentLanguage !== 'en'}
-        /* Le portrait du personnage choisi, pour que l'entête du chat dise à
-           qui l'on parle. Il vient de la même source que le carrousel. */
-        avatarUrl={selectedCharacter?.avatar || null}
-        onConfigChanged={load}
-        businessName={client.businessName || businessName}
-        planLabel={planName}
-        isTrial={!!client.isTrial}
-        phone={phone}
-        quota={{ used, total: quota }}
-        /* Setup counts as done once the agent knows who it answers for and
-           when. Those two are what every other answer depends on. */
-        setupComplete={!!(businessName && businessType && weekHours)}
-        /* Confirmed price lines land in the same knowledge base the form
-           edits, so they stay reviewable and editable afterwards. */
-        onItemsExtracted={(rows) => setItems(prev => [
-          ...prev,
-          ...rows.map(r => ({ id: newId(), category: r.category, name: r.name, price: r.price })),
-        ])}
-      />
-      </div>
+      <div>
+      <div className="space-y-4">
 
-      {/* La colonne des réglages. Tout ce qui se règle vit ici, à droite du
-          chat sur grand écran, et sous lui sur mobile. */}
-      <div className="lg:order-2 lg:col-span-1 space-y-4">
-
-      {/* Bande d'état. Le numéro, le plan et la jauge de minutes sont
-          désormais dans l'entête du chat ; les compteurs d'appels et de leads
-          vivent sur la page Appels et sur l'accueil. Il ne reste ici que ce
-          qui n'existe nulle part ailleurs : l'état du transfert d'appel, et
-          l'attente d'attribution du numéro. */}
+      {/* Le numéro en attente d'attribution, seul état qui n'existe nulle
+          part ailleurs. */}
       <div className="space-y-3">
         {!phone && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
@@ -1213,161 +1160,8 @@ export default function ClientReceptionist() {
           décrivent le client, et n'avaient rien à faire au milieu des réglages
           de sa réceptionniste. */}
 
-      {/* —— Intégrations —— */}
-      <Section title={t('rc.sec.integrations')} hint={t('rc.sec.integrations.h')} id="integrations" openId={openId} setOpenId={setOpenId} icon={Calendar}>
-        <div className="space-y-3">
-          {/* Google Calendar — real OAuth connect */}
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                <Calendar size={16} className="text-white/70" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[#F8F8FF]">Google Calendar</p>
-                <p className="text-[12px] text-[#8B8BA7] leading-snug">
-                  {t('rc.gcal.desc')}
-                </p>
-              </div>
-              {gcal?.connected ? (
-                <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1 text-[12px] font-medium text-[#22C55E]">
-                    <CheckCircle2 size={13} /> {t('rc.connected')}
-                  </span>
-                  <button
-                    onClick={disconnectGcal}
-                    disabled={gcalBusy}
-                    className="px-3 py-1.5 text-[12px] font-medium rounded-lg text-white/60 bg-white/[0.06] hover:bg-white/[0.10] transition-colors disabled:opacity-50"
-                  >
-                    {t('rc.disconnect')}
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={connectGcal}
-                  disabled={gcalBusy}
-                  className="px-3.5 py-2 text-[12px] font-medium rounded-lg text-[#F5F5F7] bg-transparent border border-white/[0.14] hover:bg-white/[0.06] transition-colors disabled:opacity-50"
-                >
-                  {gcalBusy ? t('rc.connecting') : t('rc.connect')}
-                </button>
-              )}
-            </div>
-
-            {gcal?.revoked && (
-              <p className="mt-2 text-[12px] text-[#F59E0B]">
-                {t('rc.gcal.revoked')}
-              </p>
-            )}
-
-            {/* L'adresse de retour, en toutes lettres.
-                « Erreur 400 : redirect_uri_mismatch » est le refus le plus
-                opaque de Google: il ne dit pas QUELLE adresse a été envoyée,
-                alors que la comparaison se fait caractère par caractère — un
-                `www`, un slash final, un `http` suffisent. L'afficher ici
-                permet de la coller telle quelle dans la console Google au lieu
-                de deviner ce que le serveur a en mémoire. */}
-            {!gcal?.connected && gcalRedirectUri && (
-              <p className="mt-2 text-[12px] leading-snug text-[#8E8E99] break-all">
-                {t('rc.gcal.redirect')}{' '}
-                <span className="font-mono text-[#8B8BA7]">{gcalRedirectUri}</span>
-                <br />
-                {t('rc.gcal.redirectHint')}
-              </p>
-            )}
-
-            {/* Read proof: next events from the connected calendar */}
-            {gcal?.connected && (gcal.upcoming?.length ?? 0) > 0 && (
-              <div className="mt-3 pt-3 border-t border-white/[0.04] space-y-1.5">
-                <p className="text-[12px] text-[#8B8BA7]">{t('rc.gcal.upcoming')}</p>
-                {gcal.upcoming!.map(ev => (
-                  <div key={ev.id} className="flex items-center justify-between gap-3 text-[12px]">
-                    <span className="truncate text-white/80">{ev.summary}</span>
-                    <span className="flex-shrink-0 tabular-nums text-white/55">
-                      {ev.start ? new Date(ev.start).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : t('rc.gcal.noDate')}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Les intégrations qui se branchent avec une URL.
-              Elles étaient affichées « Bientôt » alors que le service de
-              synchronisation savait déjà les servir, et que le cron tourne
-              toutes les quinze minutes: il manquait la porte, pas la pièce. */}
-          <WebhookIntegration
-            icon={Activity}
-            provider="slack"
-            name="Slack"
-            desc={t('rc.slack.desc')}
-            help={t('rc.slack.help')}
-            connected={integrations}
-            onChanged={loadIntegrations}
-          />
-          <WebhookIntegration
-            icon={Settings}
-            provider="zapier"
-            name={t('rc.zapier.name')}
-            desc={t('rc.zapier.desc')}
-            help={t('rc.zapier.help')}
-            connected={integrations}
-            onChanged={loadIntegrations}
-          />
-
-          {/* Les autres intégrations, lues sur le catalogue (même source que
-              la page Intégrations). Une liste écrite ici à la main disait
-              « Bientôt » sur Outlook alors qu'il se branchait déjà. */}
-          {(catalog ?? [])
-            .filter(e => OTHER_INTEGRATIONS.includes(e.id))
-            .map(entry => {
-              const b = integrationBadge(entry, lang);
-              return (
-                <div key={entry.id} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                    <Globe size={16} className="text-white/60" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-[#F8F8FF]">{entry.name}</p>
-                    <p className="text-[12px] text-[#8B8BA7] leading-snug">{entry.benefit}</p>
-                  </div>
-                  <span className={`flex-shrink-0 rounded-full px-2.5 py-1 text-[12px] font-medium ${b.cls}`}>
-                    {b.label}
-                  </span>
-                </div>
-              );
-            })}
-          <Link to="/dashboard/integrations" className="block text-[12px] text-[#8B8BA7] hover:text-[#F8F8FF] transition-colors">
-            {t('rc.allIntegrations')}
-          </Link>
-
-          {/* La ligne téléphonique du client, et non plus l'identifiant d'un
-              assistant chez un fournisseur que le client n'a pas à connaître:
-              c'est le numéro attribué qui dit si l'agent peut décrocher. */}
-          <div className="pt-3 border-t border-white/[0.04]">
-            <Row l={t('rc.line')} v={phone ? t('rc.lineActive', { phone }) : t('rc.linePending')} c={phone ? '#22C55E' : '#F59E0B'} />
-          </div>
-        </div>
-      </Section>
-
-      {/* —— Subscription info —— */}
       </HubGroup>
 
-      <HubGroup label={t('rc.grp.account')}>
-      <Section title={t('rc.sec.subscription')} hint={t('rc.sec.subscription.h')} id="abonnement" openId={openId} setOpenId={setOpenId} icon={Shield}>
-        <Row l={t('rc.sub.plan')} v={planName} c="#F5F5F7" />
-        <Row l={t('rc.sub.status')} v={
-          status === 'active' ? t('common.active') : status === 'trialing' ? t('common.trial') : status === 'paused' ? t('rc.sub.paused') : status === 'cancelled' ? t('rc.sub.cancelled') : status
-        } c={isActive ? '#22C55E' : isPaused ? '#F59E0B' : '#EF4444'} />
-        {client.isTrial && client.trialEndDate && (
-          <Row l={t('rc.sub.trialEnd')} v={new Date(client.trialEndDate).toLocaleDateString(locale)} c="#F59E0B" />
-        )}
-        {/* Minutes, not calls: billing is per minute, and the same two values
-            feed the gauge in the chat header. */}
-        <Row l={t('rc.sub.quota')} v={`${quota} min`} />
-        <Row l={t('rc.sub.used')} v={`${used} min`} />
-        {settings?.activationDate && <Row l={t('rc.sub.activated')} v={new Date(settings.activationDate).toLocaleDateString(locale)} />}
-        {settings?.lastCallDate && <Row l={t('rc.sub.lastCall')} v={new Date(settings.lastCallDate).toLocaleDateString(locale)} />}
-      </Section>
-      </HubGroup>
 
       {/* Le pavé « Besoin d'aide ? » est parti (demande utilisateur). Il
           invitait à écrire au support pour changer la voix et le script, deux

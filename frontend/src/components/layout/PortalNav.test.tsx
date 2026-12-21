@@ -22,13 +22,18 @@ function Where() {
 }
 
 describe('PORTAL_NAV, le tableau unique', () => {
-  it('donne quatre onglets ordonnés, le reste va dans « Plus »', () => {
+  it('donne trois onglets ordonnés (le chat est un geste, pas une page), le reste va dans « Plus »', () => {
     const all = visibleFor('pro', () => true);
-    expect(tabEntries(all).map(e => e.path)).toEqual(['/dashboard', '/dashboard/calls', '/dashboard/bookings', '/dashboard/receptionist']);
+    expect(tabEntries(all).map(e => e.path)).toEqual(['/dashboard', '/dashboard/calls', '/dashboard/bookings']);
     const more = moreEntries(all);
     expect(more.main.map(e => e.path)).toContain('/dashboard/leads');
     expect(more.settings.map(e => e.path)).toContain('/dashboard/account');
-    expect(more.main.length + more.settings.length + 4).toBe(PORTAL_NAV.length);
+    expect(more.main.length + more.settings.length + 3).toBe(PORTAL_NAV.length);
+  });
+
+  it('range les réglages de la réceptionniste EN TÊTE de Paramètres', () => {
+    const settings = PORTAL_NAV.filter(e => e.group === 'settings');
+    expect(settings[0].path).toBe('/dashboard/receptionist');
   });
 
   it('retire les entrées que le forfait ne couvre pas', () => {

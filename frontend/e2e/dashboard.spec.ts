@@ -27,14 +27,16 @@ test.describe('Accès au portail', () => {
     await expect(page.getByRole('heading', { name: /Réceptionniste IA/i }).first()).toBeVisible();
   });
 
-  /* Le fil du chat doit être là à l'arrivée: c'est ce qu'on vient faire sur
-     cette page, et c'est ce qu'un panneau ouvert par erreur cachait. */
-  test('arrive sur le hub, aucun panneau ouvert', async ({ page }) => {
+  /* La page des réglages arrive fermée, et le chat ne vit plus sur elle: il
+     s'ouvre de partout (bulle en coin sur poste, onglet au téléphone). */
+  test('arrive sur le hub, aucun panneau ouvert, et le chat s’ouvre de la bulle', async ({ page }) => {
     await signIn(page);
     await page.goto('/dashboard/receptionist');
-    await expect(page.getByPlaceholder(/Écrivez ou parlez/i)).toBeVisible();
     // « Identité de l'agent » est une rangée du hub, pas un panneau déployé.
     await expect(page.getByText("Identité de l'agent")).toBeVisible();
+    await expect(page.getByPlaceholder(/Écrivez ou parlez/i)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Parler à votre réceptionniste' }).last().click();
+    await expect(page.getByRole('dialog').getByPlaceholder(/Écrivez ou parlez/i)).toBeVisible();
   });
 });
 

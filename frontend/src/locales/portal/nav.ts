@@ -10,6 +10,8 @@ export const nav = {
   'nav.analytics': { fr: 'Analytique', nl: 'Analyse', en: 'Analytics' },
   'nav.receptionist': { fr: 'Réceptionniste IA', nl: 'AI-receptionist', en: 'AI receptionist' },
   'nav.ai': { fr: 'IA', nl: 'AI', en: 'AI' },
+  'nav.assistant': { fr: 'Parler à votre réceptionniste', nl: 'Praat met uw receptionist', en: 'Talk to your receptionist' },
+  'nav.receptionistSettings': { fr: 'Réceptionniste', nl: 'Receptionist', en: 'Receptionist' },
   'nav.pipeline': { fr: 'Pipeline', nl: 'Pipeline', en: 'Pipeline' },
   'nav.activity': { fr: 'Activité', nl: 'Activiteit', en: 'Activity' },
   'nav.contact': { fr: 'Contact', nl: 'Contact', en: 'Contact' },
