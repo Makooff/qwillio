@@ -1,6 +1,6 @@
 import {
-  LayoutDashboard, Phone, Users, BarChart3, CreditCard, BookOpen,
-  Bot, UserCircle, HelpCircle, Target, Activity, Link2, Calendar, Shield, UserPlus, Bell, CalendarDays, MapPin, MessagesSquare,
+  LayoutDashboard, Phone, Users, BarChart3, CreditCard,
+  Headphones, UserCircle, Target, Activity, Link2, Calendar, Shield, UserPlus, Bell, MapPin, MessagesSquare,
   type LucideIcon,
 } from '../icons';
 import type { PortalKey } from '../../locales/portal';
@@ -49,27 +49,29 @@ export const PORTAL_NAV: PortalNavEntry[] = [
   { path: '/dashboard/analytics', icon: BarChart3, label: 'nav.analytics', group: 'main', capability: 'advancedAnalytics', shortcut: 'a' },
   { path: '/dashboard/crm/deals', icon: Target, label: 'nav.pipeline', group: 'main', capability: 'crm', shortcut: 'p' },
   { path: '/dashboard/crm/activities', icon: Activity, label: 'nav.activity', group: 'main', capability: 'crm' },
-  /* Réglages. La réceptionniste EN TÊTE (21/12/2026): c'est ce que le client
-     vient régler le plus souvent. Le chat, lui, n'est plus une page: il
-     s'ouvre de partout (`ClientAssistantPanel`). Puis du plus personnel au
-     plus technique: moi, mes alertes, ma sécurité, mon équipe, mon
-     abonnement, puis l'organisation du commerce. */
-  { path: '/dashboard/receptionist', icon: Bot, label: 'nav.receptionistSettings', title: 'nav.receptionist', group: 'settings', shortcut: 'r' },
+  /* Réglages, en deux temps (21/12/2026, « on s'y perd »): ce que fait la
+     réceptionniste (elle, puis les outils qu'elle utilise), puis le compte
+     (moi, mes alertes, ma sécurité, mon équipe, mon abonnement, mes sites).
+     Sortis du menu, parce qu'ils faisaient doublon: les Fermetures vivent
+     dans la page Réceptionniste, sous les horaires qu'elles corrigent;
+     l'Aide est le « ? » de l'entête, présent sur toutes les pages; la doc
+     Développeurs s'ouvre depuis Intégrations, seul endroit où on en a
+     besoin. Leurs adresses répondent toujours. */
+  { path: '/dashboard/receptionist', icon: Headphones, label: 'nav.receptionistSettings', title: 'nav.receptionist', group: 'settings', shortcut: 'r' },
+  { path: '/dashboard/integrations', icon: Link2, label: 'nav.integrations', group: 'settings' },
   { path: '/dashboard/account', icon: UserCircle, label: 'nav.account', group: 'settings', shortcut: 's' },
   { path: '/dashboard/notifications', icon: Bell, label: 'nav.notifications', group: 'settings' },
   { path: '/dashboard/security', icon: Shield, label: 'nav.security', group: 'settings' },
   { path: '/dashboard/team', icon: UserPlus, label: 'nav.team', group: 'settings' },
   { path: '/dashboard/billing', icon: CreditCard, label: 'nav.billing', group: 'settings' },
-  { path: '/dashboard/closures', icon: CalendarDays, label: 'nav.closures', group: 'settings' },
   { path: '/dashboard/sites', icon: MapPin, label: 'nav.sites', group: 'settings', capability: 'multiSite' },
-  { path: '/dashboard/integrations', icon: Link2, label: 'nav.integrations', group: 'settings' },
-  { path: '/dashboard/developers', icon: BookOpen, label: 'nav.developers', group: 'settings' },
-  { path: '/dashboard/support', icon: HelpCircle, label: 'nav.support', group: 'settings' },
 ];
 
 /** Titres qui ne sont pas une entrée de menu (pages de détail ou de parcours). */
 export const EXTRA_TITLES: Record<string, PortalKey> = {
   '/dashboard/crm/:id': 'nav.contact',
+  '/dashboard/support': 'nav.support',
+  '/dashboard/developers': 'nav.developers',
 };
 
 export const visibleFor = (plan: string | null, allows: (plan: string | null, c: PlanCapability) => boolean) =>

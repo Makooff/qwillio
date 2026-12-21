@@ -57,7 +57,7 @@ export default function AiStatusPill() {
       onClick={toggle}
       disabled={toggling}
       title={isActive ? 'Mettre en pause' : 'Réactiver'}
-      className="flex items-center gap-2 h-8 px-3 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors disabled:opacity-60"
+      className="flex flex-shrink-0 items-center gap-2 h-8 whitespace-nowrap px-3 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors disabled:opacity-60"
     >
       <span
         className={`w-1.5 h-1.5 rounded-full ${

@@ -5,7 +5,7 @@ import {
   Activity, Power, Globe, User, Clock, Shield, Calendar,
   Volume2, Languages, Building2, Settings,
   CheckCircle2, XCircle,
-  BookOpen, Tag, HelpCircle, Clock3, Plus, X,
+  BookOpen, Tag, HelpCircle, Clock3, Plus, X, CalendarDays,
 } from '../../components/icons';
 import api from '../../services/api';
 import { DAYS, DEFAULT_HOURS, type WeekHours } from '../../utils/week-hours';
@@ -19,6 +19,7 @@ import KnowledgeGaps from '../../components/client/KnowledgeGaps';
 import KnowledgeImport from '../../components/client/KnowledgeImport';
 import { type CustomVoice } from '../../components/client/VoiceCloner';
 import OwnNumber from '../../components/client/OwnNumber';
+import ClosuresPanel, { Switch } from '../../components/client/ClosuresPanel';
 import { HubGroup, HubRow, HubPanel } from '../../components/client/SettingsHub';
 import { transferAdvice, type ForwardingType } from '../../lib/forwarding-codes';
 import { Link, useNavigate } from 'react-router-dom';
@@ -985,6 +986,14 @@ export default function ClientReceptionist() {
 
       </Section>
 
+      {/* Fermetures et congés: c'était une page à part dans Paramètres,
+          loin des horaires qu'elles corrigent (21/12/2026). Elles vivent
+          maintenant juste sous la base de connaissances, qui porte les
+          horaires de la semaine. */}
+      <Section title={t('closures.title')} hint={t('rc.sec.closures.h')} id="fermetures" openId={openId} setOpenId={setOpenId} icon={CalendarDays}>
+        <ClosuresPanel />
+      </Section>
+
       </HubGroup>
 
       {/* —— Transfert d'appel —— */}
@@ -1067,19 +1076,11 @@ export default function ClientReceptionist() {
                 {t('rc.hf.desc')}
               </p>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={humanFirst.enabled}
-              aria-label={t('rc.hf.title')}
-              onClick={() => setHumanFirst(h => ({ ...h, enabled: !h.enabled }))}
-              className={`relative flex-shrink-0 h-6 w-11 rounded-full transition-colors ${humanFirst.enabled ? 'bg-[#F5F5F7]' : 'bg-white/[0.12]'}`}
-            >
-              <span
-                className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-150 ease-out"
-                style={{ transform: humanFirst.enabled ? 'translateX(20px)' : 'translateX(0)' }}
-              />
-            </button>
+            <Switch
+              checked={humanFirst.enabled}
+              label={t('rc.hf.title')}
+              onChange={v => setHumanFirst(h => ({ ...h, enabled: v }))}
+            />
           </div>
 
           {humanFirst.enabled && (
