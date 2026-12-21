@@ -122,7 +122,7 @@ export default function ChatPage() {
   }
 
   const shell = (children: ReactNode) => (
-    <main lang={lang} className="flex min-h-[100dvh] flex-col bg-[#0B0B0D] font-sans text-[#F5F5F7] antialiased">
+    <main lang={lang} className="flex min-h-[100dvh] flex-col bg-[#0B0B0D] font-outfit text-[#F5F5F7] antialiased">
       {children}
     </main>
   );

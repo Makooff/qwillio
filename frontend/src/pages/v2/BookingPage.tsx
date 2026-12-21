@@ -1,21 +1,23 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
-import { Check, ChevronLeft, ChevronRight, Phone } from '../../components/icons';
+import { ArrowLeft, Calendar, Check, ChevronLeft, ChevronRight, Clock, Phone } from '../../components/icons';
+import QwillioLogo from '../../components/QwillioLogo';
 import { WEEKDAYS, addMonths, monthGrid, monthLabel } from '../../utils/month-grid';
 
 /**
  * La page publique de réservation d'un commerce (`/reserver/:key`).
  *
- * Elle appartient au COMMERCE, pas à Qwillio: pas de navigation du site, son
- * nom en titre, sa couleur sur ce qui est choisi. Les créneaux et l'écriture
- * passent par `/api/public/booking-page/*`, qui lit le même agenda que la
- * réceptionniste au téléphone.
+ * Le nom du COMMERCE en titre, l'habillage de QWILLIO autour (demande du
+ * 21/12/2026: « le design doit être Qwillio, reprends le logo et le design »):
+ * jetons q2 du site (clair ou sombre selon l'appareil), Outfit, logo en tête
+ * et en pied. La couleur choisie par le commerce n'est plus peinte ici.
  *
- * Mise en page du 21/12/2026, sur le modèle de l'agenda du portail: un vrai
- * calendrier du mois (semaine du lundi, `month-grid`), puis les heures
- * groupées par moment de la journée, puis les coordonnées. Sombre comme le
- * portail, quel que soit le thème de l'appareil: c'est l'identité demandée.
+ * Un seul panneau, deux colonnes: à gauche le commerce et ce qui est déjà
+ * choisi, à droite une étape à la fois (le jour et l'heure, puis les
+ * coordonnées). Les créneaux et l'écriture passent par
+ * `/api/public/booking-page/*`, qui lit le même agenda que la réceptionniste
+ * au téléphone.
  */
 
 type Lang = 'fr' | 'nl' | 'en';
@@ -64,7 +66,7 @@ const T = {
   doneD: { fr: 'Vous recevrez une confirmation par SMS.', nl: 'U ontvangt een bevestiging per sms.', en: 'You will receive a confirmation by text.' },
   unavailable: { fr: 'Cette page de réservation n’est pas disponible.', nl: 'Deze boekingspagina is niet beschikbaar.', en: 'This booking page is not available.' },
   loadError: { fr: 'La page n’a pas pu être chargée. Réessayez dans un instant.', nl: 'De pagina kon niet worden geladen. Probeer het zo opnieuw.', en: 'The page could not be loaded. Try again in a moment.' },
-  change: { fr: 'Changer', nl: 'Wijzigen', en: 'Change' },
+  change: { fr: 'Changer d’heure', nl: 'Ander uur', en: 'Change time' },
   prevMonth: { fr: 'Mois précédent', nl: 'Vorige maand', en: 'Previous month' },
   nextMonth: { fr: 'Mois suivant', nl: 'Volgende maand', en: 'Next month' },
   powered: { fr: 'Réservation par Qwillio', nl: 'Boeking via Qwillio', en: 'Booking by Qwillio' },
@@ -80,7 +82,7 @@ const ERRORS: Record<string, { fr: string; nl: string; en: string }> = {
 };
 
 export { pickLang, inkOn } from '../../utils/public-page';
-import { pickLang, inkOn } from '../../utils/public-page';
+import { pickLang } from '../../utils/public-page';
 
 /** Les heures par moment de la journée: avant midi, avant 17 h, le reste. */
 export function groupSlots(free: string[]): Array<{ part: 'morning' | 'afternoon' | 'evening'; slots: string[] }> {
@@ -105,10 +107,11 @@ function monthOf(day: string): Date {
   return new Date(y, m - 1, 1);
 }
 
-const card = 'rounded-2xl border border-white/[0.07] bg-white/[0.02]';
 const fieldCls =
-  'mt-1.5 w-full rounded-xl border border-white/[0.08] bg-white/[0.03] px-3.5 py-2.5 text-[15px] text-[#F5F5F7] placeholder:text-white/35 transition-colors focus:border-white/[0.28] focus:bg-white/[0.06] focus-visible:outline-none';
-const labelCls = 'block text-[13px] text-white/60';
+  'mt-1.5 w-full rounded-lg border border-q2-plate bg-q2-canvas px-3.5 py-2.5 text-[15px] font-normal text-q2-ink placeholder:text-q2-faint transition-colors hover:border-q2-graphite/40 focus:border-q2-ink focus-visible:outline-none';
+const labelCls = 'block text-[14px] font-medium text-q2-graphite';
+const primaryBtn =
+  'inline-flex h-12 items-center justify-center rounded-lg bg-q2-ink px-7 text-[15px] font-medium text-q2-canvas transition-opacity hover:opacity-85 active:scale-[0.97] disabled:opacity-50';
 
 export default function BookingPage() {
   const { key = '' } = useParams();
@@ -183,277 +186,284 @@ export default function BookingPage() {
   };
 
   const shell = (children: ReactNode) => (
-    <main className="min-h-[100dvh] bg-[#0B0B0D] px-4 py-8 font-sans text-[#F5F5F7] antialiased sm:py-14">
-      <div className="mx-auto w-full max-w-[960px]">{children}</div>
-    </main>
+    <div className="flex min-h-[100dvh] flex-col bg-q2-band/60 font-outfit text-q2-ink antialiased">
+      <header className="mx-auto flex w-full max-w-[1040px] items-center px-5 pt-6 sm:px-8">
+        <a href="https://qwillio.com" className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight text-q2-ink">
+          <QwillioLogo size={26} />
+          Qwillio
+        </a>
+      </header>
+      <main className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-6 sm:px-8 sm:py-10">{children}</main>
+      <footer className="pb-8 text-center text-[13px] text-q2-faint">
+        <a href="https://qwillio.com" className="inline-flex items-center gap-1.5 transition-colors hover:text-q2-ink">
+          <QwillioLogo size={16} />
+          {tr('powered')}
+        </a>
+      </footer>
+    </div>
   );
 
+  const panel = 'rounded-2xl border border-q2-plate bg-q2-canvas shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.05)]';
+
   if (load === 'loading') {
-    return shell(
-      <div className="space-y-4" aria-hidden="true">
-        <div className="h-12 w-64 animate-pulse rounded-xl bg-white/[0.05]" />
-        <div className="h-80 animate-pulse rounded-2xl bg-white/[0.04]" />
-      </div>,
-    );
+    return shell(<div className={`${panel} h-[520px] animate-pulse`} aria-hidden="true" />);
   }
   if (load !== 'ok' || !config || !month) {
     return shell(
-      <p className={`${card} mx-auto max-w-[480px] p-8 text-center text-[15px] text-white/70`}>
+      <p className={`${panel} mx-auto max-w-[480px] p-8 text-center text-[15px] text-q2-body`}>
         {load === 'unavailable' ? tr('unavailable') : tr('loadError')}
       </p>,
     );
   }
 
-  const accent = config.color;
-  const onAccent = inkOn(accent);
   const byDay = new Map(config.days.map((d) => [d.day, d.open]));
   const firstMonth = monthOf(config.days[0].day);
   const lastMonth = monthOf(config.days[config.days.length - 1].day);
   const canPrev = month > firstMonth;
   const canNext = month < lastMonth;
   const cells = monthGrid(month);
-  const initial = config.businessName.trim().charAt(0).toUpperCase() || 'Q';
   const tel = config.phone ? `tel:${config.phone.replace(/[^\d+]/g, '')}` : null;
-  const when = day && slot ? `${dayLabel(day, lang, { weekday: 'long', day: 'numeric', month: 'long' })}, ${slot}` : '';
+  const longDay = (d: string) => dayLabel(d, lang, { weekday: 'long', day: 'numeric', month: 'long' });
 
-  const header = (
-    <header className="flex items-center gap-4">
-      <span
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-[20px] font-semibold"
-        style={{ background: accent, color: onAccent }}
-        aria-hidden="true"
-      >
-        {initial}
-      </span>
-      <div className="min-w-0">
-        <p className="text-[13px] text-white/55">{tr('title')}</p>
-        <h1 className="truncate text-[24px] font-semibold leading-tight tracking-tight sm:text-[28px]">{config.businessName}</h1>
-      </div>
-    </header>
+  /* La colonne de gauche: le commerce, puis ce qui est déjà choisi. */
+  const aside = (
+    <aside className="border-b border-q2-plate p-6 sm:p-8 md:border-b-0 md:border-r">
+      <p className="text-[14px] text-q2-body">{tr('title')}</p>
+      <h1 className="mt-1 text-[28px] font-semibold leading-[1.15] tracking-tight sm:text-[32px]">{config.businessName}</h1>
+      {day && (
+        <dl className="mt-6 space-y-2.5 text-[15px]">
+          <div className="flex items-start gap-2.5">
+            <dt className="sr-only">{tr('day')}</dt>
+            <Calendar size={17} className="mt-0.5 shrink-0 text-q2-faint" aria-hidden="true" />
+            <dd className="first-letter:uppercase">{longDay(day)}</dd>
+          </div>
+          {slot && (
+            <div className="flex items-start gap-2.5">
+              <dt className="sr-only">{tr('slot')}</dt>
+              <Clock size={17} className="mt-0.5 shrink-0 text-q2-faint" aria-hidden="true" />
+              <dd className="tabular-nums">{slot}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      {tel && (
+        <a href={tel} className="mt-6 inline-flex items-center gap-2 text-[14px] text-q2-body transition-colors hover:text-q2-ink">
+          <Phone size={15} aria-hidden="true" /> {config.phone}
+        </a>
+      )}
+    </aside>
   );
 
   if (done && day && slot) {
     return shell(
-      <div className="mx-auto max-w-[480px]">
-        {header}
-        <section className={`${card} mt-6 p-8 text-center`} aria-live="polite">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full" style={{ background: accent, color: onAccent }}>
-            <Check className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h2 className="mt-5 text-[24px] font-semibold tracking-tight">{tr('done')}</h2>
-          <p className="mt-2 text-[16px] text-white/80 first-letter:uppercase">{when}</p>
-          <p className="mt-1 text-[14px] text-white/55">{tr('doneD')}</p>
-        </section>
-      </div>,
+      <section className={`${panel} mx-auto max-w-[520px] px-6 py-10 text-center sm:px-10`} aria-live="polite">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-q2-ink text-q2-canvas">
+          <Check className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <h1 className="mt-5 text-[28px] font-semibold tracking-tight">{tr('done')}</h1>
+        <p className="mt-3 text-[16px] text-q2-graphite">
+          {config.businessName}
+          <br />
+          <span className="first-letter:uppercase inline-block">{longDay(day)}</span>, {slot}
+        </p>
+        <p className="mt-4 text-[14px] text-q2-body">{tr('doneD')}</p>
+      </section>,
     );
   }
 
-  return shell(
-    <>
-      {header}
-
-      <div className="mt-7 grid gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
-        <section className={`${card} p-4 sm:p-5`} aria-labelledby="bp-day">
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="bp-day" className="whitespace-nowrap text-[15px] font-medium">{tr('day')}</h2>
-            <div className="flex items-center rounded-full border border-white/[0.08] bg-white/[0.03]">
-              <button
-                type="button"
-                onClick={() => setMonth(addMonths(month, -1))}
-                disabled={!canPrev}
-                aria-label={tr('prevMonth')}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white active:scale-[0.97] disabled:opacity-30"
-              >
-                <ChevronLeft size={15} aria-hidden="true" />
-              </button>
-              <span className="min-w-[104px] text-center text-[13px] font-medium" aria-live="polite">{monthLabel(month, LOCALE[lang])}</span>
-              <button
-                type="button"
-                onClick={() => setMonth(addMonths(month, 1))}
-                disabled={!canNext}
-                aria-label={tr('nextMonth')}
-                className="flex h-9 w-9 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white active:scale-[0.97] disabled:opacity-30"
-              >
-                <ChevronRight size={15} aria-hidden="true" />
-              </button>
-            </div>
+  /* Étape 1: le jour et l'heure, côte à côte sur un grand écran. */
+  const pickStep = (
+    <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_220px]">
+      <section aria-labelledby="bp-day">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="bp-day" className="whitespace-nowrap text-[17px] font-semibold">{tr('day')}</h2>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setMonth(addMonths(month, -1))}
+              disabled={!canPrev}
+              aria-label={tr('prevMonth')}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-q2-graphite transition-colors hover:bg-q2-band active:scale-[0.97] disabled:opacity-30 disabled:hover:bg-transparent"
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            <span className="min-w-[104px] text-center text-[14px] font-medium first-letter:uppercase" aria-live="polite">{monthLabel(month, LOCALE[lang])}</span>
+            <button
+              type="button"
+              onClick={() => setMonth(addMonths(month, 1))}
+              disabled={!canNext}
+              aria-label={tr('nextMonth')}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-q2-graphite transition-colors hover:bg-q2-band active:scale-[0.97] disabled:opacity-30 disabled:hover:bg-transparent"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
           </div>
+        </div>
 
-          <div className="mt-4 grid grid-cols-7 gap-1.5">
-            {WEEKDAYS[lang].map((d) => (
-              <div key={d} className="py-1 text-center text-[12px] text-white/45">{d}</div>
-            ))}
-          </div>
-          <div className="mt-1 grid grid-cols-7 gap-1.5" role="listbox" aria-labelledby="bp-day">
-            {cells.map((cell) => {
-              const open = byDay.get(cell.iso);
-              if (!cell.inMonth || open === undefined) {
-                return (
-                  <span key={cell.iso} className={`flex h-11 items-center justify-center rounded-xl text-[14px] tabular-nums sm:h-12 ${cell.inMonth ? 'text-white/20' : 'text-transparent'}`} aria-hidden="true">
-                    {cell.day}
-                  </span>
-                );
-              }
-              const active = cell.iso === day;
+        <div className="mt-5 grid grid-cols-7 gap-1">
+          {WEEKDAYS[lang].map((d) => (
+            <div key={d} className="pb-2 text-center text-[12px] font-medium text-q2-faint">{d}</div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-1" role="listbox" aria-labelledby="bp-day">
+          {cells.map((cell) => {
+            const open = byDay.get(cell.iso);
+            if (!cell.inMonth || open === undefined) {
               return (
-                <button
-                  key={cell.iso}
-                  type="button"
-                  role="option"
-                  aria-selected={active}
-                  aria-label={dayLabel(cell.iso, lang, { weekday: 'long', day: 'numeric', month: 'long' })}
-                  disabled={!open}
-                  onClick={() => setDay(cell.iso)}
-                  className={`relative flex h-11 items-center justify-center rounded-xl text-[14px] tabular-nums transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:h-12
-                    ${open ? 'bg-white/[0.05] text-white/90 hover:bg-white/[0.09]' : 'cursor-not-allowed text-white/25 line-through decoration-white/15'}`}
-                  style={active ? { background: accent, color: onAccent } : undefined}
-                >
+                <span key={cell.iso} className={`flex h-11 items-center justify-center text-[15px] tabular-nums sm:h-12 ${cell.inMonth ? 'text-q2-faint/50' : 'text-transparent'}`} aria-hidden="true">
                   {cell.day}
-                  {cell.isToday && !active && <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-white/60" aria-hidden="true" />}
-                </button>
+                </span>
               );
-            })}
-          </div>
-        </section>
-
-        <section className={`${card} p-4 sm:p-5`} aria-labelledby="bp-slot">
-          <h2 className="text-[15px] font-medium" id="bp-slot">{tr('slot')}</h2>
-          {day && (
-            <p className="mt-0.5 text-[13px] text-white/55 first-letter:uppercase">
-              {dayLabel(day, lang, { weekday: 'long', day: 'numeric', month: 'long' })}
-            </p>
-          )}
-          <div className="mt-4" aria-live="polite">
-            {!day && <p className="text-[14px] text-white/55">{tr('pickDayFirst')}</p>}
-            {slots.kind === 'loading' && (
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" aria-hidden="true">
-                {Array.from({ length: 8 }, (_, i) => <div key={i} className="h-11 animate-pulse rounded-xl bg-white/[0.05]" />)}
-              </div>
-            )}
-            {slots.kind === 'closed' && <p className="text-[14px] text-white/60">{tr('closed')}</p>}
-            {slots.kind === 'error' && (
-              <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4">
-                <p className="text-[14px] text-white/75">{tr('slotsDown')}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {tel && (
-                    <a
-                      href={tel}
-                      className="inline-flex h-10 items-center gap-2 rounded-full px-4 text-[13px] font-medium transition-opacity hover:opacity-90 active:scale-[0.97]"
-                      style={{ background: accent, color: onAccent }}
-                    >
-                      <Phone size={14} aria-hidden="true" /> {tr('callUs')} · {config.phone}
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setReload((n) => n + 1)}
-                    className="h-10 rounded-full bg-white/[0.06] px-4 text-[13px] text-white transition-colors hover:bg-white/[0.1] active:scale-[0.97]"
-                  >
-                    {tr('retry')}
-                  </button>
-                </div>
-              </div>
-            )}
-            {slots.kind === 'ok' && slots.free.length === 0 && <p className="text-[14px] text-white/60">{tr('noSlot')}</p>}
-            {slots.kind === 'ok' && slots.free.length > 0 && (
-              <div className="space-y-4" role="listbox" aria-labelledby="bp-slot">
-                {groupSlots(slots.free).map((g) => (
-                  <div key={g.part}>
-                    <p className="mb-2 text-[12px] uppercase tracking-[0.06em] text-white/45">{tr(g.part)}</p>
-                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-                      {g.slots.map((s) => {
-                        const active = s === slot;
-                        return (
-                          <button
-                            key={s}
-                            type="button"
-                            role="option"
-                            aria-selected={active}
-                            onClick={() => setSlot(s)}
-                            className="h-11 rounded-xl border border-white/[0.08] bg-white/[0.03] text-[14px] tabular-nums text-white/90 transition-colors hover:border-white/[0.2] hover:bg-white/[0.07] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-                            style={active ? { background: accent, borderColor: accent, color: onAccent } : undefined}
-                          >
-                            {s}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      </div>
-
-      {slot && day && (
-        <form className={`${card} mt-4 p-4 sm:p-6`} onSubmit={(e) => void submit(e)} noValidate>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[15px] font-medium">{tr('details')}</h2>
-            <p className="flex items-center gap-2 text-[13px] text-white/70">
-              <span className="first-letter:uppercase">{when}</span>
-              <button type="button" onClick={() => setSlot(null)} className="text-white/45 underline-offset-2 hover:text-white hover:underline">
-                {tr('change')}
+            }
+            const active = cell.iso === day;
+            return (
+              <button
+                key={cell.iso}
+                type="button"
+                role="option"
+                aria-selected={active}
+                aria-label={longDay(cell.iso)}
+                disabled={!open}
+                onClick={() => setDay(cell.iso)}
+                className={`relative mx-auto flex h-11 w-11 items-center justify-center rounded-full text-[15px] tabular-nums transition-colors active:scale-[0.97] sm:h-12 sm:w-12 ${
+                  active
+                    ? 'bg-q2-ink font-semibold text-q2-canvas'
+                    : open
+                      ? 'font-semibold text-q2-ink hover:bg-q2-band'
+                      : 'cursor-not-allowed text-q2-faint/50'
+                }`}
+              >
+                {cell.day}
+                {cell.isToday && !active && <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-q2-ink/60" aria-hidden="true" />}
               </button>
-            </p>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className={labelCls}>
-              {tr('firstName')}
-              <input className={fieldCls} autoComplete="given-name" required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
-            </label>
-            <label className={labelCls}>
-              {tr('lastName')}
-              <input className={fieldCls} autoComplete="family-name" required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
-            </label>
-            <label className={labelCls}>
-              {tr('phone')}
-              <input className={fieldCls} type="tel" inputMode="tel" autoComplete="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-              <span className="mt-1 block text-[12px] text-white/45">{tr('phoneHint')}</span>
-            </label>
-            <label className={labelCls}>
-              {tr('email')}
-              <input className={fieldCls} type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            </label>
-            {config.services.length > 0 && (
-              <label className={`${labelCls} sm:col-span-2`}>
-                {tr('service')}
-                <select className={fieldCls} value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })}>
-                  <option value="">{tr('anyService')}</option>
-                  {config.services.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </label>
-            )}
-            <label className={`${labelCls} sm:col-span-2`}>
-              {tr('notes')}
-              <textarea className={fieldCls} rows={2} maxLength={500} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-            </label>
-          </div>
-          {/* Pot de miel: invisible pour un humain, rempli par les robots. */}
-          <input
-            type="text"
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            className="absolute -left-[9999px] h-px w-px opacity-0"
-            value={form.website}
-            onChange={(e) => setForm({ ...form, website: e.target.value })}
-          />
-          {error && <p role="alert" className="mt-4 text-[14px] text-[#F2A7A7]">{error}</p>}
-          <button
-            type="submit"
-            disabled={sending}
-            className="mt-5 h-12 w-full rounded-xl text-[15px] font-medium transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0B0D] sm:w-auto sm:px-8"
-            style={{ background: accent, color: onAccent }}
-          >
-            {sending ? tr('sending') : tr('confirm')}
-          </button>
-        </form>
-      )}
+            );
+          })}
+        </div>
+      </section>
 
-      <p className="mt-8 text-center text-[12px] text-white/35">{tr('powered')}</p>
-    </>,
+      <section aria-labelledby="bp-slot" className="lg:border-l lg:border-q2-plate lg:pl-8">
+        <h2 className="whitespace-nowrap text-[17px] font-semibold" id="bp-slot">{tr('slot')}</h2>
+        <div className="mt-5" aria-live="polite">
+          {!day && <p className="text-[14px] text-q2-body">{tr('pickDayFirst')}</p>}
+          {slots.kind === 'loading' && (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-1" aria-hidden="true">
+              {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-11 animate-pulse rounded-lg bg-q2-band" />)}
+            </div>
+          )}
+          {slots.kind === 'closed' && <p className="text-[14px] text-q2-body">{tr('closed')}</p>}
+          {slots.kind === 'error' && (
+            <div>
+              <p className="text-[14px] text-q2-graphite">{tr('slotsDown')}</p>
+              <div className="mt-4 flex flex-col gap-2">
+                {tel && (
+                  <a href={tel} className={`${primaryBtn} h-11 gap-2 px-4 text-[14px]`}>
+                    <Phone size={14} aria-hidden="true" /> {tr('callUs')}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setReload((n) => n + 1)}
+                  className="h-11 rounded-lg border border-q2-plate px-4 text-[14px] font-medium text-q2-ink transition-colors hover:bg-q2-band active:scale-[0.97]"
+                >
+                  {tr('retry')}
+                </button>
+              </div>
+            </div>
+          )}
+          {slots.kind === 'ok' && slots.free.length === 0 && <p className="text-[14px] text-q2-body">{tr('noSlot')}</p>}
+          {slots.kind === 'ok' && slots.free.length > 0 && (
+            <div className="space-y-5 lg:max-h-[420px] lg:overflow-y-auto lg:pr-1" role="listbox" aria-labelledby="bp-slot">
+              {groupSlots(slots.free).map((g) => (
+                <div key={g.part}>
+                  <p className="mb-2 text-[13px] text-q2-body">{tr(g.part)}</p>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-1">
+                    {g.slots.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        role="option"
+                        aria-selected={false}
+                        onClick={() => setSlot(s)}
+                        className="h-11 rounded-lg border border-q2-plate text-[15px] font-medium tabular-nums text-q2-ink transition-colors hover:border-q2-ink active:scale-[0.97]"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+
+  /* Étape 2: les coordonnées, une fois l'heure choisie. */
+  const detailsStep = (
+    <form className="p-6 sm:p-8" onSubmit={(e) => void submit(e)} noValidate>
+      <button
+        type="button"
+        onClick={() => { setSlot(null); setError(null); }}
+        className="-ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-[14px] text-q2-body transition-colors hover:text-q2-ink"
+      >
+        <ArrowLeft size={15} aria-hidden="true" /> {tr('change')}
+      </button>
+      <h2 className="mt-3 text-[17px] font-semibold">{tr('details')}</h2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <label className={labelCls}>
+          {tr('firstName')}
+          <input className={fieldCls} autoComplete="given-name" required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
+        </label>
+        <label className={labelCls}>
+          {tr('lastName')}
+          <input className={fieldCls} autoComplete="family-name" required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
+        </label>
+        <label className={labelCls}>
+          {tr('phone')}
+          <input className={fieldCls} type="tel" inputMode="tel" autoComplete="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          <span className="mt-1.5 block text-[13px] font-normal text-q2-body">{tr('phoneHint')}</span>
+        </label>
+        <label className={labelCls}>
+          {tr('email')}
+          <input className={fieldCls} type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </label>
+        {config.services.length > 0 && (
+          <label className={`${labelCls} sm:col-span-2`}>
+            {tr('service')}
+            <select className={fieldCls} value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })}>
+              <option value="">{tr('anyService')}</option>
+              {config.services.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </label>
+        )}
+        <label className={`${labelCls} sm:col-span-2`}>
+          {tr('notes')}
+          <textarea className={fieldCls} rows={3} maxLength={500} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+        </label>
+      </div>
+      {/* Pot de miel: invisible pour un humain, rempli par les robots. */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-px w-px opacity-0"
+        value={form.website}
+        onChange={(e) => setForm({ ...form, website: e.target.value })}
+      />
+      {error && <p role="alert" className="mt-4 text-[14px] text-[#B42318]">{error}</p>}
+      <button type="submit" disabled={sending} className={`${primaryBtn} mt-6 w-full sm:w-auto`}>
+        {sending ? tr('sending') : tr('confirm')}
+      </button>
+    </form>
+  );
+
+  return shell(
+    <div className={`${panel} grid overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]`}>
+      {aside}
+      {slot && day ? detailsStep : pickStep}
+    </div>,
   );
 }
-
