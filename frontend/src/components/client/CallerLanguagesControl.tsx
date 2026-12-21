@@ -70,7 +70,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
 
   return (
     <div className="mt-4 rounded-xl border border-white/[0.07] p-3.5">
-      <p className="text-[11px] font-medium text-[#6B6B75]">{t('as.callerLangs')}</p>
+      <p className="text-[11px] font-medium text-portal-ter">{t('as.callerLangs')}</p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('as.callerLangs')}>
         {ALL.map((l) => {
           const isPrimary = l === primary;
@@ -78,7 +78,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
           return (
             <label
               key={l}
-              className={`flex min-h-[44px] items-center gap-2 rounded-lg border px-3 text-[13px] text-[#F5F5F7] ${checked ? 'border-white/20' : 'border-white/[0.07]'} ${isPrimary || busy ? 'opacity-70' : 'cursor-pointer'}`}
+              className={`flex min-h-[44px] items-center gap-2 rounded-lg border px-3 text-[13px] text-portal-ink ${checked ? 'border-white/20' : 'border-white/[0.07]'} ${isPrimary || busy ? 'opacity-70' : 'cursor-pointer'}`}
             >
               <input
                 type="checkbox"
@@ -88,17 +88,17 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
                 className="h-4 w-4 accent-[#F5F5F7]"
               />
               <span>{t(LABEL[l])}</span>
-              {isPrimary && <span className="text-[11px] text-[#6B6B75]">({t('as.callerLangsPrimary')})</span>}
+              {isPrimary && <span className="text-[11px] text-portal-ter">({t('as.callerLangsPrimary')})</span>}
             </label>
           );
         })}
       </div>
-      <p className="mt-1 text-[11px] text-[#6B6B75]">{t('as.callerLangsHint')}</p>
+      <p className="mt-1 text-[11px] text-portal-ter">{t('as.callerLangsHint')}</p>
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <div>
-          <p className="text-[13px] text-[#F5F5F7]">{t('as.autoLang')}</p>
-          <p className="text-[11px] text-[#6B6B75]">{t('as.autoLangHint')}</p>
+          <p className="text-[13px] text-portal-ink">{t('as.autoLang')}</p>
+          <p className="text-[11px] text-portal-ter">{t('as.autoLangHint')}</p>
         </div>
         <button
           type="button"
@@ -114,7 +114,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
           </span>
         </button>
       </div>
-      <p aria-live="polite" className="mt-1 text-[11px] text-[#A1A1A8]">
+      <p aria-live="polite" className="mt-1 text-[11px] text-portal-sec">
         {busy ? t('as.saving') : status === 'saved' ? t('as.callerLangsSaved') : status === 'failed' ? t('as.callerLangsFailed') : ''}
       </p>
     </div>

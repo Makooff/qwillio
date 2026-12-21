@@ -173,7 +173,7 @@ function ActivityTrail({ items, isFr }: { items: Activity[]; isFr: boolean }) {
   return (
     <div className="mt-1.5 flex flex-col gap-0.5">
       {lines.map((line, i) => (
-        <span key={i} className="flex items-center gap-1.5 text-[12.5px] leading-tight text-[#8B8BA7]">
+        <span key={i} className="flex items-center gap-1.5 text-[12.5px] leading-tight text-portal-sec">
           <Check size={11} className="shrink-0" />
           {line}
         </span>
@@ -189,7 +189,7 @@ function ThinkingDots({ reduceMotion }: { reduceMotion: boolean }) {
         <motion.span
           key={i}
           className="h-1.5 w-1.5 rounded-full"
-          style={{ background: '#8B8BA7' }}
+          style={{ background: '#A1A1A8' }}
           animate={reduceMotion ? { y: 0, opacity: 0.6 } : { y: [0, -5, 0], opacity: [0.4, 1, 0.4] }}
           transition={reduceMotion ? { duration: 0 } : {
             duration: 0.9,
@@ -233,8 +233,8 @@ function TranscribingCard({ isFr, reduceMotion }: { isFr: boolean; reduceMotion:
         }}
       >
         <div className="flex items-center gap-1.5 mb-2">
-          <Mic size={12} style={{ color: '#8B8BA7' }} aria-hidden="true" />
-          <span className="text-[12px]" style={{ color: '#8B8BA7' }}>
+          <Mic size={12} style={{ color: '#A1A1A8' }} aria-hidden="true" />
+          <span className="text-[12px]" style={{ color: '#A1A1A8' }}>
             {isFr ? 'Transcription…' : 'Transcribing…'}
           </span>
         </div>
@@ -315,8 +315,8 @@ function VoiceViz({ isFr, analyser, preview }: { isFr: boolean; analyser: Analys
     <div className="flex flex-col items-center justify-center w-full py-3">
       <div className="flex items-center gap-2 mb-2">
         <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-        <span className="font-mono text-xs text-white/70">{mm}:{ss}</span>
-        <span className="text-[12px] text-white/50">{isFr ? '· parlez…' : '· speak…'}</span>
+        <span className="font-mono text-xs text-portal-sec">{mm}:{ss}</span>
+        <span className="text-[12px] text-portal-ter">{isFr ? '· parlez…' : '· speak…'}</span>
       </div>
 
       {/* Les mots pendant qu'ils sont dits.
@@ -331,7 +331,7 @@ function VoiceViz({ isFr, analyser, preview }: { isFr: boolean; analyser: Analys
       {preview && (
         <p
           aria-live="polite"
-          className="w-full max-h-24 overflow-y-auto px-4 pb-2 text-center text-[14px] font-light leading-relaxed text-white/80"
+          className="w-full max-h-24 overflow-y-auto px-4 pb-2 text-center text-[14px] font-light leading-relaxed text-portal-sec"
         >
           {preview}
         </p>
@@ -974,13 +974,13 @@ export default function AssistantChat({
                     className="w-full h-full object-cover"
                     onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                   />
-                : <Bot size={17} className="text-[#E5E5EA]" aria-hidden="true" />}
+                : <Bot size={17} className="text-portal-ink" aria-hidden="true" />}
             </div>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[#F2F2F2] tracking-tight truncate">
+              <h2 className="text-[15px] font-semibold text-portal-ink tracking-tight truncate">
                 {isFr ? 'Réceptionniste IA' : 'AI Receptionist'}
               </h2>
-              <p className="text-[12px] text-[#9A9AA5] truncate">
+              <p className="text-[12px] text-portal-sec truncate">
                 {businessName || (isFr ? 'Votre entreprise' : 'Your business')}
                 {planLabel && <> · Plan {planLabel}</>}
                 {isTrial && <span className="ml-1 text-amber-400">({isFr ? 'essai' : 'trial'})</span>}
@@ -996,10 +996,10 @@ export default function AssistantChat({
                 aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
                 className={`${variant === 'panel' ? 'hidden' : 'hidden sm:flex'} items-center gap-2 h-9 pl-3 pr-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors active:scale-[0.97]`}
               >
-                <span className="text-[12.5px] font-mono font-medium text-[#E5E5EA] tabular-nums">{phone}</span>
+                <span className="text-[12.5px] font-mono font-medium text-portal-ink tabular-nums">{phone}</span>
                 {copied
                   ? <Check size={13} className="text-emerald-400" aria-hidden="true" />
-                  : <Copy size={13} className="text-[#9A9AA5]" aria-hidden="true" />}
+                  : <Copy size={13} className="text-portal-sec" aria-hidden="true" />}
               </button>
             )}
             {/* L'APPEL EST LE BOUTON (demande utilisateur).
@@ -1017,7 +1017,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={onClose}
                 aria-label={isFr ? 'Fermer le chat' : 'Close the chat'}
-                className="w-9 h-9 grid place-items-center rounded-xl text-[#9A9AA5] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                className="w-9 h-9 grid place-items-center rounded-xl text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={16} aria-hidden="true" />
               </button>
@@ -1033,12 +1033,12 @@ export default function AssistantChat({
             aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
             className={`${variant === 'panel' ? 'flex' : 'sm:hidden flex'} w-full items-center justify-between gap-2 h-9 px-3 rounded-xl border border-white/[0.08] bg-white/[0.03] active:scale-[0.99] transition-transform`}
           >
-            <span className="text-[12.5px] font-mono font-medium text-[#E5E5EA] tabular-nums">{phone}</span>
+            <span className="text-[12.5px] font-mono font-medium text-portal-ink tabular-nums">{phone}</span>
             <span className="ml-auto flex items-center gap-2.5">
               {numberBadge}
               {copied
                 ? <Check size={13} className="text-emerald-400" aria-hidden="true" />
-                : <Copy size={13} className="text-[#9A9AA5]" aria-hidden="true" />}
+                : <Copy size={13} className="text-portal-sec" aria-hidden="true" />}
             </span>
           </button>
         )}
@@ -1053,10 +1053,10 @@ export default function AssistantChat({
             <p className="text-[12px] leading-snug" style={{ color: '#F5A5A5' }}>{callError.message}</p>
             {callError.detail && (
               <details className="mt-1">
-                <summary className="text-[12px] cursor-pointer text-[#8B8BA7]">
+                <summary className="text-[12px] cursor-pointer text-portal-sec">
                   {isFr ? 'Détails techniques' : 'Technical details'}
                 </summary>
-                <p className="mt-1 text-[12px] break-all text-[#6E6E85]">{callError.detail}</p>
+                <p className="mt-1 text-[12px] break-all text-portal-ter">{callError.detail}</p>
               </details>
             )}
           </div>
@@ -1071,7 +1071,7 @@ export default function AssistantChat({
         {quota && quota.total > 0 && (() => {
           const pct = Math.round((quota.used / quota.total) * 100);
           return (
-            <div className="flex justify-between text-[12px] text-[#9A9AA5]">
+            <div className="flex justify-between text-[12px] text-portal-sec">
               <span>{isFr ? 'Minutes ce mois' : 'Minutes this month'}</span>
               <span
                 className="tabular-nums"
@@ -1097,7 +1097,7 @@ export default function AssistantChat({
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           >
             <CallOrb size={140} level={testLevel} active />
-            <p className="text-[12px] text-[#9A9AA5]">
+            <p className="text-[12px] text-portal-sec">
               {isFr ? 'Appel test en cours · parlez-lui normalement' : 'Test call live · just talk to her'}
             </p>
           </motion.div>
@@ -1192,7 +1192,7 @@ export default function AssistantChat({
         <div className="px-3 pb-1">
           <div className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5"
                style={{ borderColor: 'rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.08)' }}>
-            <span className="text-[12.5px] text-[#E5E5EA]">
+            <span className="text-[12.5px] text-portal-ink">
               {isFr ? `${pendingItems.length} ligne${pendingItems.length > 1 ? 's' : ''} à ajouter` : `${pendingItems.length} line${pendingItems.length > 1 ? 's' : ''} to add`}
             </span>
             <div className="flex items-center gap-2 flex-shrink-0">
@@ -1202,7 +1202,7 @@ export default function AssistantChat({
                   setPendingItems(null);
                   setMessages(m => [...m, { role: 'assistant', content: isFr ? "D'accord, je n'ajoute rien." : 'Fine, nothing added.' }]);
                 }}
-                className="h-8 px-3 rounded-lg text-[12px] font-medium text-[#9A9AA5] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                className="h-8 px-3 rounded-lg text-[12px] font-medium text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
               >
                 {isFr ? 'Annuler' : 'Discard'}
               </button>
@@ -1233,14 +1233,14 @@ export default function AssistantChat({
             style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.07)' }}
           >
             <div className="flex items-center justify-between pb-2">
-              <span className="text-[12px] font-medium text-[#9CA3AF]">
+              <span className="text-[12px] font-medium text-portal-sec">
                 {isFr ? 'Configuration \u00e0 la voix' : 'Voice setup'}
               </span>
               <button
                 type="button"
                 onClick={() => setVoiceOpen(false)}
                 aria-label={isFr ? 'Fermer' : 'Close'}
-                className="h-8 w-8 rounded-full grid place-items-center text-[#9CA3AF] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                className="h-8 w-8 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={16} />
               </button>
@@ -1294,7 +1294,7 @@ export default function AssistantChat({
               style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.07)' }}
             >
               <Lightbulb size={15} className="mt-0.5 flex-shrink-0" style={{ color: '#F5F5F7' }} aria-hidden="true" />
-              <p className="flex-1 text-[12.5px] leading-relaxed text-[#9A9AA5]">
+              <p className="flex-1 text-[12.5px] leading-relaxed text-portal-sec">
                 {isFr
                   ? 'Dites ce que vous voulez changer et je le fais : horaires, services, tarifs, façon de répondre. Pour entendre le résultat, passez sur Test d’appel ou lancez un appel test live.'
                   : 'Tell me what you want to change and I do it: hours, services, prices, how it answers. To hear the result, switch to Call test or start a live test call.'}
@@ -1303,7 +1303,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={dismissIntro}
                 aria-label={isFr ? 'Masquer cette explication' : 'Dismiss this note'}
-                className="flex-shrink-0 rounded-lg p-2.5 -m-1.5 text-[#8E8E99] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                className="flex-shrink-0 rounded-lg p-2.5 -m-1.5 text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={13} />
               </button>
@@ -1375,7 +1375,7 @@ export default function AssistantChat({
                     onClick={() => fileRef.current?.click()}
                     disabled={extracting}
                     aria-label={isFr ? 'Envoyer une photo de vos tarifs' : 'Send a photo of your prices'}
-                    className="h-9 w-9 rounded-full grid place-items-center text-[#9CA3AF] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] disabled:opacity-40 active:scale-[0.97]"
+                    className="h-9 w-9 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink disabled:opacity-40 active:scale-[0.97]"
                   >
                     {extracting ? <Loader2 size={16} /> : <Plus size={18} />}
                   </button>
@@ -1388,7 +1388,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={cancelRecording}
                   aria-label={isFr ? 'Annuler l\u2019enregistrement' : 'Discard recording'}
-                  className="h-9 w-9 rounded-full grid place-items-center transition-colors text-[#9CA3AF] hover:text-[#E5E5EA] hover:bg-white/[0.06] active:scale-[0.97]"
+                  className="h-9 w-9 rounded-full grid place-items-center transition-colors text-portal-sec hover:text-portal-ink hover:bg-white/[0.06] active:scale-[0.97]"
                 >
                   <X size={16} />
                 </button>
@@ -1404,7 +1404,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={() => void startRecording()}
                   aria-label={isFr ? 'Dicter' : 'Dictate'}
-                  className="h-9 w-9 rounded-full grid place-items-center text-[#9CA3AF] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                  className="h-9 w-9 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
                 >
                   <Mic size={17} />
                 </button>
@@ -1420,7 +1420,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={() => stopRecording()}
                   aria-label={isFr ? 'Arr\u00eater et transcrire' : 'Stop and transcribe'}
-                  className="relative h-9 w-9 rounded-full grid place-items-center text-[#E5E5EA] transition-colors hover:bg-white/[0.06] active:scale-[0.97]"
+                  className="relative h-9 w-9 rounded-full grid place-items-center text-portal-ink transition-colors hover:bg-white/[0.06] active:scale-[0.97]"
                 >
                   {!reduceMotion && (
                     <motion.span

@@ -7,7 +7,7 @@ import { usePortalT } from '../../../locales/portal';
    Réglage de l'ENTREPRISE (lu sur /my-dashboard/settings), posé en tête de la
    page Notifications, au-dessus des choix par événement de chaque membre. */
 
-const C = { text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#8E8E99', border: 'rgba(255,255,255,0.07)' };
+const C = { text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#A1A1A8', border: 'rgba(255,255,255,0.07)' };
 type Channel = 'sms' | 'whatsapp';
 type LeadAlert = 'all' | 'urgent' | 'none';
 

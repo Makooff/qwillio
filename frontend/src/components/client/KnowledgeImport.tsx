@@ -33,7 +33,7 @@ export interface KnowledgeImportProps {
 }
 
 const MAX_BYTES = 6 * 1024 * 1024;
-const fieldCls = 'w-full px-3 py-2 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder:text-white/35 focus:outline-none focus:border-q2-smoke-d transition-colors';
+const fieldCls = 'w-full px-3 py-2 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors';
 
 const ERRORS: Record<string, PortalKey> = {
   unsafe_url: 'ki.err.unsafe',
@@ -120,11 +120,11 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
   const SourceLink = ({ href }: { href: string }) => (
     /^https?:\/\//.test(href) ? (
       <a href={href} target="_blank" rel="noopener noreferrer"
-        className="inline-flex items-center gap-1 text-[11px] text-[#8B8BA7] hover:text-[#F2F2F2] transition-colors">
+        className="inline-flex items-center gap-1 text-[11px] text-portal-sec hover:text-portal-ink transition-colors">
         <ExternalLink size={11} aria-hidden="true" /> {hostOf(href)}
       </a>
     ) : (
-      <span className="inline-flex items-center gap-1 text-[11px] text-[#8B8BA7]"><FileText size={11} aria-hidden="true" /> {href}</span>
+      <span className="inline-flex items-center gap-1 text-[11px] text-portal-sec"><FileText size={11} aria-hidden="true" /> {href}</span>
     )
   );
 
@@ -135,10 +135,10 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
   return (
     <div className="mb-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
-      <p className="flex items-center gap-2 text-[12px] font-medium text-[#F2F2F2]">
+      <p className="flex items-center gap-2 text-[12px] font-medium text-portal-ink">
         <Sparkles size={13} aria-hidden="true" /> {t('ki.title')}
       </p>
-      <p className="mt-1 text-[11.5px] leading-relaxed text-[#6B6B75]">{t('ki.hint')}</p>
+      <p className="mt-1 text-[11.5px] leading-relaxed text-portal-ter">{t('ki.hint')}</p>
 
       <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
         <label className="sr-only" htmlFor="ki-url">{t('ki.urlLabel')}</label>
@@ -146,12 +146,12 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); readSite(); } }}
           placeholder={t('ki.urlPh')} disabled={busy} className={`${fieldCls} sm:flex-1`} />
         <button type="button" onClick={readSite} disabled={busy || !url.trim()}
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-[#F2F2F2] transition-colors hover:bg-white/[0.04] active:scale-[0.97] disabled:opacity-40">
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-white/[0.04] active:scale-[0.97] disabled:opacity-40">
           <Globe size={13} aria-hidden="true" /> {t('ki.readSite')}
         </button>
-        <span className="text-center text-[11px] text-[#6B6B75]">{t('ki.or')}</span>
+        <span className="text-center text-[11px] text-portal-ter">{t('ki.or')}</span>
         <button type="button" onClick={() => fileInput.current?.click()} disabled={busy}
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-[#F2F2F2] transition-colors hover:bg-white/[0.04] active:scale-[0.97] disabled:opacity-40">
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-white/[0.04] active:scale-[0.97] disabled:opacity-40">
           <FileText size={13} aria-hidden="true" /> {t('ki.pickFile')}
         </button>
         <input ref={fileInput} type="file" className="hidden"
@@ -160,33 +160,33 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
       </div>
 
       <div aria-live="polite">
-        {busy && <p className="mt-3 text-[12px] text-[#9A9AA5]">{t('ki.reading')}</p>}
+        {busy && <p className="mt-3 text-[12px] text-portal-sec">{t('ki.reading')}</p>}
         {error && <p className="mt-3 text-[12px] text-amber-400">{error}</p>}
         {applied && !source && <p className="mt-3 text-[12px] text-[#22C55E]">{t('ki.applied')}</p>}
       </div>
 
       {source && (
         <div className="mt-4">
-          <p className="text-[11.5px] text-[#9A9AA5]">
+          <p className="text-[11.5px] text-portal-sec">
             {source.kind === 'website' && t('ki.pagesRead', { n: source.pages.length })}
             {source.kind === 'website' && source.blockedByRobots > 0 && ` · ${t('ki.robots', { n: source.blockedByRobots })}`}
           </p>
 
           {proposed === 0 ? (
-            <p className="mt-2 text-[12px] text-[#9A9AA5]">{t('ki.nothing')}</p>
+            <p className="mt-2 text-[12px] text-portal-sec">{t('ki.nothing')}</p>
           ) : (
             <>
-              <p className="mt-2 text-[12px] text-[#9A9AA5]">{t('ki.review')}</p>
+              <p className="mt-2 text-[12px] text-portal-sec">{t('ki.review')}</p>
 
               {fields.length > 0 && (
                 <section className="mt-4">
-                  <h4 className="mb-2 text-[11px] font-medium text-[#9A9AA5]">{t('ki.fields')}</h4>
+                  <h4 className="mb-2 text-[11px] font-medium text-portal-sec">{t('ki.fields')}</h4>
                   <ul className="space-y-2">
                     {fields.map((f, i) => (
                       <li key={f.id} className="flex gap-3 rounded-xl border border-white/[0.06] p-3">
                         <Keep checked={f.keep} label={f.label} onChange={keep => setFields(l => l.map((x, j) => (j === i ? { ...x, keep } : x)))} />
                         <div className="min-w-0 flex-1">
-                          <p className="mb-1 text-xs text-[#8B8BA7]">{f.label}</p>
+                          <p className="mb-1 text-xs text-portal-sec">{f.label}</p>
                           <textarea rows={2} value={f.value} className={`${fieldCls} resize-y`}
                             onChange={e => setFields(l => l.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)))} />
                           <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -204,7 +204,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
               {items.length > 0 && (
                 <section className="mt-4">
-                  <h4 className="mb-2 text-[11px] font-medium text-[#9A9AA5]">{t('ki.items')}</h4>
+                  <h4 className="mb-2 text-[11px] font-medium text-portal-sec">{t('ki.items')}</h4>
                   <ul className="space-y-2">
                     {items.map((it, i) => (
                       <li key={`${it.name}-${i}`} className="flex gap-3 rounded-xl border border-white/[0.06] p-3">
@@ -226,7 +226,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
               {faq.length > 0 && (
                 <section className="mt-4">
-                  <h4 className="mb-2 text-[11px] font-medium text-[#9A9AA5]">{t('ki.faq')}</h4>
+                  <h4 className="mb-2 text-[11px] font-medium text-portal-sec">{t('ki.faq')}</h4>
                   <ul className="space-y-2">
                     {faq.map((f, i) => (
                       <li key={`${f.q}-${i}`} className="flex gap-3 rounded-xl border border-white/[0.06] p-3">
@@ -250,7 +250,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
                   <Check size={13} aria-hidden="true" /> {t('ki.apply', { n: kept })}
                 </button>
                 <button type="button" onClick={reset}
-                  className="inline-flex h-9 items-center rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-[#F2F2F2] transition-colors hover:bg-white/[0.04]">
+                  className="inline-flex h-9 items-center rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-white/[0.04]">
                   {t('ki.discard')}
                 </button>
               </div>

@@ -26,7 +26,7 @@ const mount = (s: SetupState | null) => render(<MemoryRouter><OnboardingChecklis
 describe('OnboardingChecklist, l’étape « apprendre son métier »', () => {
   it('porte le score par métier, les manques, et mène au parcours guidé', () => {
     mount(setup());
-    const row = screen.getByText('Apprendre son métier à votre réceptionniste').closest('a')!;
+    const row = screen.getByText('Former votre réceptionniste').closest('a')!;
     expect(row).toHaveAttribute('href', '/dashboard/setup/guide');
     expect(row).toHaveTextContent(/12 % de ce qu’un cabinet dentaire doit savoir/);
     expect(row).toHaveTextContent(/horaires d’ouverture, Mutuelles/);
@@ -39,7 +39,7 @@ describe('OnboardingChecklist, l’étape « apprendre son métier »', () => {
 
   it('les questions d’appelants sans réponse sont une étape à part, vers la base de connaissances', () => {
     mount(setup({ score: 90, missing: [], openGaps: 2 }));
-    const row = screen.getByText('2 questions d’appelants restées sans réponse').closest('a')!;
+    const row = screen.getByText('2 questions sans réponse').closest('a')!;
     expect(row).toHaveAttribute('href', '/dashboard/receptionist#connaissances');
     expect(screen.queryByText('Vous êtes prêt')).toBeNull();
   });
@@ -52,10 +52,10 @@ describe('OnboardingChecklist, l’étape « apprendre son métier »', () => {
   it('en néerlandais, le bandeau parle néerlandais et ne montre pas les manques en français', () => {
     useLang.setState({ lang: 'nl' });
     mount(setup({ openGaps: 2 }));
-    const row = screen.getByText('Uw receptionist uw vak leren').closest('a')!;
+    const row = screen.getByText('Uw receptionist opleiden').closest('a')!;
     expect(row).toHaveTextContent('12 % van wat uw receptionist moet weten');
     expect(row).not.toHaveTextContent(/horaires/);
-    expect(screen.getByText('2 vragen van bellers bleven onbeantwoord')).toBeInTheDocument();
+    expect(screen.getByText('2 vragen onbeantwoord')).toBeInTheDocument();
     expect(screen.getByText('Aan de slag met Qwillio')).toBeInTheDocument();
   });
 });

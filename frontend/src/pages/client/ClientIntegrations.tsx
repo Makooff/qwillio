@@ -278,7 +278,7 @@ export default function ClientIntegrations() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2.5 py-16 text-sm text-[#8B8BA7]" aria-busy="true">
+      <div className="flex items-center gap-2.5 py-16 text-sm text-portal-sec" aria-busy="true">
         <Loader2 className="w-4 h-4 animate-spin" />
         {t('int.loading')}
       </div>
@@ -287,7 +287,7 @@ export default function ClientIntegrations() {
 
   if (failed) {
     return (
-      <p className="py-16 text-sm text-[#8B8BA7]">
+      <p className="py-16 text-sm text-portal-sec">
         {t('int.loadFailed')}
       </p>
     );
@@ -295,7 +295,7 @@ export default function ClientIntegrations() {
 
   return (
     <div className="max-w-3xl space-y-12 pb-16">
-      <p className="text-sm leading-relaxed text-[#8B8BA7]">
+      <p className="text-sm leading-relaxed text-portal-sec">
         {t('int.intro')}
       </p>
 
@@ -311,10 +311,10 @@ export default function ClientIntegrations() {
         return (
           <section key={section.verb}>
             <div className="flex items-baseline gap-2.5">
-              <Icon className="w-4 h-4 shrink-0 translate-y-0.5 text-[#F5F5F7]" />
-              <h2 className="text-[15px] font-semibold text-[#F5F5F7]">{t(section.title)}</h2>
+              <Icon className="w-4 h-4 shrink-0 translate-y-0.5 text-portal-ink" />
+              <h2 className="text-[15px] font-semibold text-portal-ink">{t(section.title)}</h2>
             </div>
-            <p className="mt-1.5 mb-5 pl-[26px] text-[13px] leading-relaxed text-[#8B8BA7]">
+            <p className="mt-1.5 mb-5 pl-[26px] text-[13px] leading-relaxed text-portal-sec">
               {t(section.blurb)}
             </p>
 
@@ -348,13 +348,13 @@ export default function ClientIntegrations() {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#F5F5F7]">{entry.name}</p>
+                        <p className="text-sm font-medium text-portal-ink">{entry.name}</p>
                         {entry.connected && entry.accountEmail && (
-                          <p className="mt-0.5 truncate text-[12px] text-[#8B8BA7]" title={entry.accountEmail}>
+                          <p className="mt-0.5 truncate text-[12px] text-portal-sec" title={entry.accountEmail}>
                             {t('int.account')} <span className="text-[#c9c9d6]">{entry.accountEmail}</span>
                           </p>
                         )}
-                        <p className="mt-1 text-[13px] leading-relaxed text-[#8B8BA7]">{entry.benefit}</p>
+                        <p className="mt-1 text-[13px] leading-relaxed text-portal-sec">{entry.benefit}</p>
                       </div>
                       <span className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium ${b.cls}`}>
                         <BadgeIcon className="w-3 h-3" />
@@ -376,7 +376,7 @@ export default function ClientIntegrations() {
                               setProblem(null);
                             }}
                             disabled={saving && oauth}
-                            className="text-[13px] font-medium text-[#F5F5F7] hover:text-[#F5F5F7] disabled:opacity-40 transition-colors"
+                            className="text-[13px] font-medium text-portal-ink hover:text-portal-ink disabled:opacity-40 transition-colors"
                           >
                             {oauth ? (saving ? t('int.openingGoogle') : t('int.connectName', { name: entry.name })) : t('int.plug')}
                           </button>
@@ -385,7 +385,7 @@ export default function ClientIntegrations() {
                           <button
                             onClick={() => testCalendar(entry)}
                             disabled={testing !== null}
-                            className="text-[13px] font-medium text-[#F5F5F7] hover:text-[#F5F5F7] disabled:opacity-40 transition-colors"
+                            className="text-[13px] font-medium text-portal-ink hover:text-portal-ink disabled:opacity-40 transition-colors"
                           >
                             {testing === entry.id ? t('int.testing') : t('int.test')}
                           </button>
@@ -393,7 +393,7 @@ export default function ClientIntegrations() {
                         {entry.connected && (
                           <button
                             onClick={() => disconnect(entry)}
-                            className="text-[13px] text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors"
+                            className="text-[13px] text-portal-sec hover:text-portal-ink transition-colors"
                           >
                             {t('int.unplug')}
                           </button>
@@ -403,7 +403,7 @@ export default function ClientIntegrations() {
 
                     {opening === entry.id && (
                       <div className="mt-3 space-y-2">
-                        <label htmlFor={`secret-${entry.id}`} className="block text-[12px] text-[#8B8BA7]">
+                        <label htmlFor={`secret-${entry.id}`} className="block text-[12px] text-portal-sec">
                           {entry.setup === 'apiKey'
                             ? t('int.apiKeyLabel', { name: entry.name })
                             : entry.transport === 'relay'
@@ -420,24 +420,24 @@ export default function ClientIntegrations() {
                             value={secret}
                             onChange={e => setSecret(e.target.value)}
                             placeholder={entry.id === CALCOM ? t('bb.calcomKeyPh') : entry.setup === 'apiKey' ? 'pat-eu1-...' : 'https://hook.eu2.make.com/...'}
-                            className="flex-1 min-w-0 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-[#F5F5F7] placeholder-[#5c5c73] focus:border-q2-smoke-d focus:outline-none transition-colors"
+                            className="flex-1 min-w-0 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:border-q2-smoke-d focus:outline-none transition-colors"
                           />
                           <button
                             onClick={() => connect(entry)}
                             disabled={saving || !secret.trim()}
-                            className="shrink-0 rounded-lg border border-white/[0.14] bg-transparent px-3.5 py-2 text-[13px] font-medium text-[#F5F5F7] disabled:opacity-40 hover:bg-white/[0.06] transition-colors"
+                            className="shrink-0 rounded-lg border border-white/[0.14] bg-transparent px-3.5 py-2 text-[13px] font-medium text-portal-ink disabled:opacity-40 hover:bg-white/[0.06] transition-colors"
                           >
                             {saving ? t('int.connecting') : t('int.connect')}
                           </button>
                           <button
                             onClick={() => { setOpening(null); setProblem(null); }}
                             aria-label={t('common.cancel')}
-                            className="shrink-0 rounded-lg border border-white/[0.07] px-2 text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors"
+                            className="shrink-0 rounded-lg border border-white/[0.07] px-2 text-portal-sec hover:text-portal-ink transition-colors"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
-                        {entry.id === CALCOM && <p className="text-[11.5px] text-[#8B8BA7]">{t('bb.calcomKeyHint')}</p>}
+                        {entry.id === CALCOM && <p className="text-[11.5px] text-portal-sec">{t('bb.calcomKeyHint')}</p>}
                       </div>
                     )}
 

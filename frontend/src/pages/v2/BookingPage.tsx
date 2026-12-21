@@ -110,8 +110,11 @@ function monthOf(day: string): Date {
 const fieldCls =
   'mt-1.5 w-full rounded-lg border border-q2-plate bg-q2-canvas px-3.5 py-2.5 text-[15px] font-normal text-q2-ink placeholder:text-q2-faint transition-colors hover:border-q2-graphite/40 focus:border-q2-ink focus-visible:outline-none';
 const labelCls = 'block text-[14px] font-medium text-q2-graphite';
+/* Bouton du portail, pas un aplat blanc: fond gris foncé, texte clair
+   (retour du propriétaire, « comme sur le dashboard »). La plaque et l'encre
+   sont des jetons q2, donc le bouton reste juste dans les deux thèmes. */
 const primaryBtn =
-  'inline-flex h-12 items-center justify-center rounded-lg bg-q2-ink px-7 text-[15px] font-medium text-q2-canvas transition-opacity hover:opacity-85 active:scale-[0.97] disabled:opacity-50';
+  'inline-flex h-12 items-center justify-center rounded-full bg-q2-plate px-7 text-[15px] font-medium text-q2-ink transition-colors hover:bg-q2-plate/70 active:scale-[0.97] disabled:opacity-50';
 
 export default function BookingPage() {
   const { key = '' } = useParams();
@@ -275,9 +278,11 @@ export default function BookingPage() {
   const pickStep = (
     <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_220px]">
       <section aria-labelledby="bp-day">
-        <div className="flex items-center justify-between gap-3">
+        {/* Sur téléphone, le titre puis le mois sur une ligne pleine largeur:
+            côte à côte, ils se serraient et décentraient la grille. */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 id="bp-day" className="whitespace-nowrap text-[17px] font-semibold">{tr('day')}</h2>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center justify-between gap-1 rounded-full bg-q2-band/70 p-1 sm:bg-transparent sm:p-0">
             <button
               type="button"
               onClick={() => setMonth(addMonths(month, -1))}
@@ -287,7 +292,7 @@ export default function BookingPage() {
             >
               <ChevronLeft size={16} aria-hidden="true" />
             </button>
-            <span className="min-w-[104px] text-center text-[14px] font-medium first-letter:uppercase" aria-live="polite">{monthLabel(month, LOCALE[lang])}</span>
+            <span className="min-w-[120px] flex-1 text-center text-[14px] font-medium first-letter:uppercase sm:flex-none" aria-live="polite">{monthLabel(month, LOCALE[lang])}</span>
             <button
               type="button"
               onClick={() => setMonth(addMonths(month, 1))}
@@ -356,14 +361,14 @@ export default function BookingPage() {
               <p className="text-[14px] text-q2-graphite">{tr('slotsDown')}</p>
               <div className="mt-4 flex flex-col gap-2">
                 {tel && (
-                  <a href={tel} className={`${primaryBtn} h-11 gap-2 px-4 text-[14px]`}>
+                  <a href={tel} className={`${primaryBtn} !h-11 gap-2 px-4 text-[14px]`}>
                     <Phone size={14} aria-hidden="true" /> {tr('callUs')}
                   </a>
                 )}
                 <button
                   type="button"
                   onClick={() => setReload((n) => n + 1)}
-                  className="h-11 rounded-lg border border-q2-plate px-4 text-[14px] font-medium text-q2-ink transition-colors hover:bg-q2-band active:scale-[0.97]"
+                  className="h-11 rounded-full px-4 text-[14px] font-medium text-q2-body transition-colors hover:bg-q2-band hover:text-q2-ink active:scale-[0.97]"
                 >
                   {tr('retry')}
                 </button>

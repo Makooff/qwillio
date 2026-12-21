@@ -81,10 +81,10 @@ export const ENVELOPE_EXAMPLE = `{
 const CURL_EXAMPLE = (base: string) => `curl ${base}/v1/calls?limit=20 \\
   -H "X-API-Key: qw_..."`;
 
-const h2 = 'text-[15px] font-semibold text-[#F5F5F7]';
-const body = 'mt-2 text-[13px] leading-relaxed text-[#8B8BA7]';
+const h2 = 'text-[15px] font-semibold text-portal-ink';
+const body = 'mt-2 text-[13px] leading-relaxed text-portal-sec';
 const pre = 'mt-3 overflow-x-auto rounded-xl border border-white/[0.07] bg-black/30 p-4 font-mono text-[12px] leading-relaxed text-[#E4E4EA]';
-const th = 'px-3 py-2 text-left text-[11.5px] font-medium text-[#8B8BA7]';
+const th = 'px-3 py-2 text-left text-[11.5px] font-medium text-portal-sec';
 const td = 'px-3 py-2 align-top text-[12.5px] text-[#C9C9D3]';
 
 export default function ClientDeveloperDocs() {
@@ -94,12 +94,12 @@ export default function ClientDeveloperDocs() {
   return (
     <div className="max-w-3xl space-y-10 pb-16">
       <div>
-        <Link to="/dashboard/integrations" className="inline-flex items-center gap-1.5 text-[12px] text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors">
+        <Link to="/dashboard/integrations" className="inline-flex items-center gap-1.5 text-[12px] text-portal-sec hover:text-portal-ink transition-colors">
           <ArrowLeft className="w-3.5 h-3.5" /> {t.back}
         </Link>
-        <h1 className="mt-3 text-[20px] font-semibold text-[#F5F5F7]">{t.title}</h1>
+        <h1 className="mt-3 text-[20px] font-semibold text-portal-ink">{t.title}</h1>
         <p className={body}>{t.intro}</p>
-        <a href={specUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#F5F5F7] hover:text-[#F5F5F7] transition-colors">
+        <a href={specUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-portal-ink hover:text-portal-ink transition-colors">
           <ExternalLink className="w-3.5 h-3.5" /> {t.specLink}
         </a>
       </div>
@@ -107,7 +107,7 @@ export default function ClientDeveloperDocs() {
       <section aria-labelledby="docs-auth">
         <h2 id="docs-auth" className={h2}>{t.authTitle}</h2>
         <p className={body}>{t.authBody}</p>
-        <p className="mt-3 text-[12px] text-[#8B8BA7]">{t.baseUrl} : <code className="font-mono text-[#F5F5F7]">{v1}</code></p>
+        <p className="mt-3 text-[12px] text-portal-sec">{t.baseUrl} : <code className="font-mono text-portal-ink">{v1}</code></p>
         <pre className={pre}><code>{CURL_EXAMPLE(apiBaseUrl)}</code></pre>
       </section>
 
@@ -122,7 +122,7 @@ export default function ClientDeveloperDocs() {
               {t.endpoints.map(e => (
                 <tr key={e.path}>
                   <td className={`${td} font-mono`}>GET</td>
-                  <td className={`${td} font-mono text-[#F5F5F7]`}>/v1{e.path}</td>
+                  <td className={`${td} font-mono text-portal-ink`}>/v1{e.path}</td>
                   <td className={td}>{e.what}</td>
                 </tr>
               ))}
@@ -143,7 +143,7 @@ export default function ClientDeveloperDocs() {
             <tbody className="divide-y divide-white/[0.05]">
               {WEBHOOK_EVENT_TYPES.map(ev => (
                 <tr key={ev}>
-                  <td className={`${td} font-mono text-[#F5F5F7] whitespace-nowrap`}>{ev}</td>
+                  <td className={`${td} font-mono text-portal-ink whitespace-nowrap`}>{ev}</td>
                   <td className={td}>{t.eventsWhen[ev]}</td>
                 </tr>
               ))}
@@ -151,16 +151,16 @@ export default function ClientDeveloperDocs() {
           </table>
         </div>
 
-        <h3 className="mt-6 text-[13px] font-medium text-[#F5F5F7]">{t.headersTitle}</h3>
+        <h3 className="mt-6 text-[13px] font-medium text-portal-ink">{t.headersTitle}</h3>
         <ul className="mt-2 space-y-1.5">
           {t.headers.map(hd => (
-            <li key={hd.name} className="text-[12.5px] text-[#8B8BA7]">
-              <code className="font-mono text-[#F5F5F7]">{hd.name}</code> : {hd.what}
+            <li key={hd.name} className="text-[12.5px] text-portal-sec">
+              <code className="font-mono text-portal-ink">{hd.name}</code> : {hd.what}
             </li>
           ))}
         </ul>
 
-        <h3 className="mt-6 text-[13px] font-medium text-[#F5F5F7]">{t.envelopeTitle}</h3>
+        <h3 className="mt-6 text-[13px] font-medium text-portal-ink">{t.envelopeTitle}</h3>
         <pre className={pre}><code>{ENVELOPE_EXAMPLE}</code></pre>
       </section>
 

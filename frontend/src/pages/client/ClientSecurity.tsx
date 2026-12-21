@@ -19,13 +19,13 @@ const C = {
   border:  'rgba(255,255,255,0.07)',
   text:    '#F5F5F7',
   textSec: '#A1A1A8',
-  textTer: '#6B6B75',
+  textTer: '#8E8E93',
   ok:      '#22C55E',
   bad:     '#EF4444',
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#6B6B75] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 const primaryBtn =
   'px-4 h-9 text-[12.5px] font-medium rounded-full transition-opacity disabled:opacity-40 active:scale-[0.97]';
 const ghostBtn =
@@ -235,7 +235,7 @@ export default function ClientSecurity() {
     <div className="max-w-[720px] space-y-6">
       <AccountTabs />
       <div>
-        <h1 className="sr-only">{t('sec.title')}</h1>
+        <h2 className="sr-only">{t('sec.title')}</h2>
         <p className="text-[13px]" style={{ color: C.textSec }}>
           {t('sec.subtitle')}
         </p>

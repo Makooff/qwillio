@@ -51,8 +51,8 @@ export default function CallerErasure({ number, onErased }: { number: string; on
   if (done) {
     return (
       <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-4" role="status">
-        <p className="text-[13px] font-medium text-[#F5F5F7]">{t('erase.done')}</p>
-        <p className="mt-1 text-[12px] leading-relaxed text-[#A1A1A8]">
+        <p className="text-[13px] font-medium text-portal-ink">{t('erase.done')}</p>
+        <p className="mt-1 text-[12px] leading-relaxed text-portal-sec">
           {done.calls === 1 ? t('erase.anonOne') : t('erase.anonMany', { n: done.calls })}
           {done.optOutKept ? ` ${t('erase.optOutKept')}` : ''}
         </p>
@@ -72,8 +72,8 @@ export default function CallerErasure({ number, onErased }: { number: string; on
         </button>
       ) : (
         <div role="alertdialog" aria-label={t('erase.cta')}>
-          <p className="text-[13px] font-medium text-[#F5F5F7]">{t('erase.confirmTitle', { number })}</p>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-[#A1A1A8]">
+          <p className="text-[13px] font-medium text-portal-ink">{t('erase.confirmTitle', { number })}</p>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-portal-sec">
             {t('erase.confirmBody')}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -88,7 +88,7 @@ export default function CallerErasure({ number, onErased }: { number: string; on
             <button
               type="button"
               onClick={() => { setConfirming(false); setError(null); }}
-              className="rounded-lg px-3 py-2 text-[12.5px] text-[#A1A1A8] hover:text-[#F5F5F7] transition-colors"
+              className="rounded-lg px-3 py-2 text-[12.5px] text-portal-sec hover:text-portal-ink transition-colors"
             >
               {t('common.cancel')}
             </button>

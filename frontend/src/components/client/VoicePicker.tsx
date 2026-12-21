@@ -149,7 +149,7 @@ export default function VoicePicker({
 
   if (loading) {
     return (
-      <p className="mt-3 flex items-center gap-2 text-[12px] text-[#8B8BA7]">
+      <p className="mt-3 flex items-center gap-2 text-[12px] text-portal-sec">
         <Loader2 size={13} />
         Chargement des voix…
       </p>
@@ -199,7 +199,7 @@ export default function VoicePicker({
 
   return (
     <div className="mt-3">
-      <p className="text-[12px] font-medium text-[#9A9AA5] mb-2">
+      <p className="text-[12px] font-medium text-portal-sec mb-2">
         Voix du personnage
       </p>
       {notice && (
@@ -224,7 +224,7 @@ export default function VoicePicker({
           return (
             <div key={r.key}>
               {r.header && (
-                <p className="px-3 pt-2.5 pb-1 text-[12px] font-medium text-[#6D6D7A]">
+                <p className="px-3 pt-2.5 pb-1 text-[12px] font-medium text-portal-ter">
                   {r.header}
                 </p>
               )}
@@ -246,10 +246,10 @@ export default function VoicePicker({
                   {sel && <Check size={11} color="#0A0A0C" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold truncate" style={{ color: sel ? '#F5F5F7' : '#F2F2F2' }}>
+                  <span className="block text-[13px] font-semibold truncate" style={{ color: sel ? '#F5F5F7' : '#F5F5F7' }}>
                     {r.label}
                   </span>
-                  <span className="block text-[12px] truncate" style={{ color: sel ? 'rgba(245,245,247,0.85)' : '#8B8BA7' }}>
+                  <span className="block text-[12px] truncate" style={{ color: sel ? 'rgba(245,245,247,0.85)' : '#A1A1A8' }}>
                     {r.sub}
                   </span>
                 </span>
@@ -286,7 +286,7 @@ export default function VoicePicker({
                     onClick={() => setConfirming(r.key)}
                     aria-label={isFr ? `Supprimer ${r.label}` : `Delete ${r.label}`}
                     className="flex-shrink-0 w-8 h-8 rounded-full grid place-items-center transition-colors"
-                    style={{ background: 'rgba(255,255,255,0.05)', color: '#8B8BA7' }}
+                    style={{ background: 'rgba(255,255,255,0.05)', color: '#A1A1A8' }}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -302,7 +302,7 @@ export default function VoicePicker({
         so a working preview and a muted phone look identical. Saying it once,
         here, costs a line and answers the question before it is asked.
       */}
-      <p className="mt-2 text-[12px] leading-snug text-[#6D6D7A]">
+      <p className="mt-2 text-[12px] leading-snug text-portal-ter">
         Pas de son ? Sur iPhone, l'interrupteur silence coupe l'audio du navigateur, et le volume média se règle pendant la lecture.
         {debug && <span className="block mt-0.5 font-mono">{debug}</span>}
       </p>

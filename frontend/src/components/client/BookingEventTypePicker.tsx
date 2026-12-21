@@ -41,19 +41,19 @@ export default function BookingEventTypePicker({ provider }: { provider: 'calend
 
   return (
     <div className="mt-3">
-      <label htmlFor={`event-type-${provider}`} className="block text-[12px] text-[#8B8BA7]">{t('bb.eventType')}</label>
+      <label htmlFor={`event-type-${provider}`} className="block text-[12px] text-portal-sec">{t('bb.eventType')}</label>
       <select
         id={`event-type-${provider}`}
         value={selected}
         onChange={e => void choose(e.target.value)}
-        className="mt-1 w-full max-w-sm rounded-lg border border-white/[0.07] bg-q2-carbon px-3 py-2 text-[13px] text-[#F5F5F7] focus:border-q2-smoke-d focus:outline-none transition-colors"
+        className="mt-1 w-full max-w-sm rounded-lg border border-white/[0.07] bg-q2-carbon px-3 py-2 text-[13px] text-portal-ink focus:border-q2-smoke-d focus:outline-none transition-colors"
       >
         {!selected && <option value="" disabled>-</option>}
         {types.map(type => (
           <option key={type.id} value={type.id}>{type.name} ({type.durationMinutes} min)</option>
         ))}
       </select>
-      <p className="mt-1 text-[11.5px] text-[#8B8BA7]">{saved ? t('bb.eventTypeSaved') : t('bb.replaces')}</p>
+      <p className="mt-1 text-[11.5px] text-portal-sec">{saved ? t('bb.eventTypeSaved') : t('bb.replaces')}</p>
     </div>
   );
 }

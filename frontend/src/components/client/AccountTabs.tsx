@@ -14,6 +14,9 @@ const TABS = [
 export default function AccountTabs() {
   const { t } = usePortalT();
   return (
+    <>
+    {/* Sur téléphone le titre est dans l'entête du portail. */}
+    <h1 className="max-md:sr-only mb-4 text-[22px] font-semibold tracking-tight text-portal-ink">{t('nav.account')}</h1>
     <nav aria-label={t('nav.account')} className="-mx-1 overflow-x-auto">
       <div className="inline-flex gap-1 rounded-full border border-white/[0.07] bg-white/[0.03] p-1 mx-1">
         {TABS.map(tab => (
@@ -23,7 +26,7 @@ export default function AccountTabs() {
             end
             className={({ isActive }) =>
               `whitespace-nowrap rounded-full px-4 h-9 inline-flex items-center text-[13px] font-medium transition-colors ${
-                isActive ? 'bg-[#F5F5F7] text-[#0B0B0D]' : 'text-[#A1A1A8] active:bg-white/[0.06] sm:hover:text-[#F5F5F7]'
+                isActive ? 'bg-[#F5F5F7] text-[#0B0B0D]' : 'text-portal-sec active:bg-white/[0.06] sm:hover:text-portal-ink'
               }`}
           >
             {t(tab.key)}
@@ -31,5 +34,6 @@ export default function AccountTabs() {
         ))}
       </div>
     </nav>
+    </>
   );
 }

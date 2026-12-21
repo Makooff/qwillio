@@ -45,6 +45,11 @@ export default function Login() {
   function goHome() {
     const { user } = useAuthStore.getState();
     if (safeNext) { navigate(safeNext); return; }
+    /* Un affilié sans commerce va dans SON espace, pas dans l'inscription
+       d'un commerce qu'il n'a pas. */
+    const affiliateOnly = (user as { isAffiliate?: boolean; clientId?: string | null } | null)?.isAffiliate
+      && !(user as { clientId?: string | null } | null)?.clientId;
+    if (user?.role !== 'admin' && affiliateOnly) { navigate('/affiliate/dashboard'); return; }
     navigate(user?.role === 'admin' ? '/admin' : (user?.onboardingCompleted ? '/dashboard' : '/onboard'));
   }
 

@@ -18,9 +18,9 @@ import { usePortalT, type PortalKey } from '../../locales/portal';
 interface Closure { from: string; to: string; message: string | null }
 interface Vacation { enabled: boolean; message: string | null; until: string | null }
 
-const field = 'block w-full min-w-0 h-11 px-3.5 text-[14px] rounded-xl border border-white/[0.08] bg-white/[0.03] text-[#F5F5F7] placeholder-[#6B6B75] focus:outline-none focus:border-white/[0.24] transition-colors';
+const field = 'block w-full min-w-0 h-11 px-3.5 text-[14px] rounded-xl border border-white/[0.08] bg-white/[0.03] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.24] transition-colors';
 const dateField = `${field} appearance-none [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left`;
-const label = 'block mb-1.5 text-[12px] font-medium text-[#A1A1A8]';
+const label = 'block mb-1.5 text-[12px] font-medium text-portal-sec';
 const primary = 'inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-full text-[13.5px] font-medium bg-[#F5F5F7] text-[#0B0B0D] transition-opacity active:scale-[0.97] disabled:opacity-40';
 
 export function Switch({ checked, onChange, label: aria, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
@@ -84,20 +84,20 @@ export default function ClosuresPanel() {
 
   const fmt = (ymd: string) => date(`${ymd}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 
-  if (failed) return <p className="text-[13px] text-[#8E8E99]">{t('closures.err.load')}</p>;
+  if (failed) return <p className="text-[13px] text-portal-sec">{t('closures.err.load')}</p>;
   if (!closures) return <div className="h-40 rounded-2xl bg-white/[0.03] animate-pulse" aria-hidden="true" />;
 
   return (
     <div className="space-y-6">
-      <p className="text-[13px] leading-relaxed text-[#A1A1A8]">{t('closures.subtitle')}</p>
+      <p className="text-[13px] leading-relaxed text-portal-sec">{t('closures.subtitle')}</p>
 
       {/* Mode congé: un interrupteur, et ses deux champs seulement quand il
           est allumé. Éteint, il n'y a rien d'autre à lire. */}
       <section className="rounded-2xl border border-white/[0.07] bg-white/[0.03]">
         <div className="flex items-center gap-4 p-4">
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-medium text-[#F5F5F7]">{t('closures.vacation')}</p>
-            <p className="mt-0.5 text-[12.5px] leading-snug text-[#8E8E99]">{t('closures.vacationHint')}</p>
+            <p className="text-[14px] font-medium text-portal-ink">{t('closures.vacation')}</p>
+            <p className="mt-0.5 text-[12.5px] leading-snug text-portal-sec">{t('closures.vacationHint')}</p>
           </div>
           <Switch
             checked={vacation.enabled}
@@ -126,27 +126,27 @@ export default function ClosuresPanel() {
       </section>
 
       <section>
-        <h3 className="mb-2 px-1 text-[12px] font-medium text-[#8E8E99]">{t('closures.list')}</h3>
+        <h3 className="mb-2 px-1 text-[12px] font-medium text-portal-sec">{t('closures.list')}</h3>
         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] overflow-hidden">
           {closures.length > 0 && (
             <ul className="divide-y divide-white/[0.05]">
               {closures.map((c, i) => (
                 <li key={`${c.from}-${c.to}-${i}`} className="flex items-center gap-3 px-4 py-3">
                   <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-white/[0.05]">
-                    <CalendarDays size={15} className="text-[#F5F5F7]" aria-hidden="true" />
+                    <CalendarDays size={15} className="text-portal-ink" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[13.5px] text-[#F5F5F7]">
+                    <p className="text-[13.5px] text-portal-ink">
                       {c.from === c.to ? fmt(c.from) : t('closures.range', { from: fmt(c.from), to: fmt(c.to) })}
                     </p>
-                    {c.message && <p className="truncate text-[12px] text-[#8E8E99]">{c.message}</p>}
+                    {c.message && <p className="truncate text-[12px] text-portal-sec">{c.message}</p>}
                   </div>
                   <button
                     type="button"
                     aria-label={t('closures.remove')}
                     disabled={busy}
                     onClick={() => persist({ closures: closures.filter((_, j) => j !== i) })}
-                    className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full text-[#A1A1A8] transition-colors active:bg-white/[0.06] sm:hover:text-[#F5F5F7] disabled:opacity-40"
+                    className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full text-portal-sec transition-colors active:bg-white/[0.06] sm:hover:text-portal-ink disabled:opacity-40"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -158,7 +158,7 @@ export default function ClosuresPanel() {
           {/* L'ajout vit DANS la carte, sous la liste: on lit ce qui est prévu
               et on complète au même endroit. */}
           <div className={`space-y-4 p-4 ${closures.length > 0 ? 'border-t border-white/[0.06]' : ''}`}>
-            {closures.length === 0 && <p className="text-[13px] text-[#8E8E99]">{t('closures.empty')}</p>}
+            {closures.length === 0 && <p className="text-[13px] text-portal-sec">{t('closures.empty')}</p>}
             <div className="grid grid-cols-2 gap-3">
               <div className="min-w-0">
                 <label htmlFor="cl-from" className={label}>{t('closures.from')}</label>

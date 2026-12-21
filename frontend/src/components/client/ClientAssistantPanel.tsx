@@ -104,7 +104,7 @@ export default function ClientAssistantPanel({ open, onClose }: { open: boolean;
         <Clock size={12} aria-hidden="true" /> {t('rc.transfer')}
       </span>
     ) : (
-      <span className="flex items-center gap-1 text-[12px] text-[#8E8E99] flex-shrink-0">
+      <span className="flex items-center gap-1 text-[12px] text-portal-sec flex-shrink-0">
         <XCircle size={12} aria-hidden="true" /> {t('rc.transfer')}
       </span>
     )

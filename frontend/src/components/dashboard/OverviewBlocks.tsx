@@ -89,8 +89,13 @@ export function KpiSplit({ items }: { items: KpiCell[] }) {
     <div className={`grid ${cols} gap-y-4 divide-x divide-white/[0.06]`}>
       {items.map((k, i) => (
         <div key={i} className="py-1 px-3 sm:px-6 first:pl-0 last:pr-0">
-          <p className="text-[12px] sm:text-[12px] leading-tight" style={{ color: pro.textSec }}>{k.label}</p>
-          <p className="text-[20px] sm:text-[26px] font-medium tabular-nums leading-none mt-2" style={{ color: pro.text }}>
+          <p className="truncate whitespace-nowrap text-[12px] leading-tight" style={{ color: pro.textSec }}>{k.label}</p>
+          {/* Une valeur sans chiffre (« Non mesuré ») est un état, pas un
+              nombre: en corps de chiffre elle débordait de sa colonne. */}
+          <p
+            className={`truncate whitespace-nowrap font-medium tabular-nums leading-none mt-2 ${/\d/.test(String(k.value)) ? 'text-[20px] sm:text-[26px]' : 'text-[15px] sm:text-[18px] h-5 sm:h-[26px] flex items-end'}`}
+            style={{ color: /\d/.test(String(k.value)) ? pro.text : pro.textSec }}
+          >
             {k.value}
           </p>
           {k.delta ? (

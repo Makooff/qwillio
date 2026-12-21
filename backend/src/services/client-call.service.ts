@@ -28,6 +28,12 @@ import { BEHAVIOUR_ANALYSIS_INSTRUCTION, evidenceForAnalysis } from './voice/lea
 import { pendingReview } from './voice/call-review';
 import { canonicalCountry, canonicalNiche } from './voice/learning-observations.service';
 
+const ANALYSIS_FAILED_SUMMARY: Record<string, string> = {
+  fr: 'Le résumé automatique n’a pas pu être produit pour cet appel. La transcription ci-dessous reste complète.',
+  nl: 'De automatische samenvatting kon voor dit gesprek niet worden gemaakt. De transcriptie hieronder is volledig.',
+  en: 'The automatic summary could not be produced for this call. The transcript below is complete.',
+};
+
 export class ClientCallService {
 
   /**
@@ -720,7 +726,9 @@ Return a JSON object with:
         emailCollected: null,
         sentiment: 'neutral',
         outcome: 'other',
-        summary: 'Automatic analysis failed, manual review needed.',
+        /* Dans la langue du client: ce texte s'affiche tel quel dans le
+           portail, et l'anglais y faisait croire à un bug d'interface. */
+        summary: ANALYSIS_FAILED_SUMMARY[clientLocale(client)] ?? ANALYSIS_FAILED_SUMMARY.fr,
         bookingRequested: false,
         bookingDate: null,
         bookingTime: null,

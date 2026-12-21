@@ -64,8 +64,8 @@ const FALLBACK_CONTACT: Contact = {
 };
 
 const TYPE_CONFIG: Record<ActivityType, { icon: React.ElementType; bg: string; iconColor: string; label: PortalKey }> = {
-  call:        { icon: PhoneIcon,    bg: 'bg-white/[0.06]',    iconColor: 'text-[#F5F5F7]',    label: 'crm.type.call' },
-  email:       { icon: MailIcon,     bg: 'bg-white/[0.06]',  iconColor: 'text-[#F5F5F7]',  label: 'crm.type.email' },
+  call:        { icon: PhoneIcon,    bg: 'bg-white/[0.06]',    iconColor: 'text-portal-ink',    label: 'crm.type.call' },
+  email:       { icon: MailIcon,     bg: 'bg-white/[0.06]',  iconColor: 'text-portal-ink',  label: 'crm.type.email' },
   note:        { icon: FileText,     bg: 'bg-amber-400/[0.12]', iconColor: 'text-amber-300',  label: 'crm.type.note' },
   deal_update: { icon: TrendingUp,   bg: 'bg-emerald-400/[0.12]', iconColor: 'text-emerald-300', label: 'crm.type.update' },
   sms:         { icon: MessageSquare,bg: 'bg-sky-400/[0.12]',  iconColor: 'text-sky-300',  label: 'crm.type.sms' },
@@ -73,9 +73,9 @@ const TYPE_CONFIG: Record<ActivityType, { icon: React.ElementType; bg: string; i
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   active:   { bg: 'bg-emerald-400/[0.12]', text: 'text-emerald-300' },
-  prospect: { bg: 'bg-white/[0.06]',    text: 'text-[#F5F5F7]' },
+  prospect: { bg: 'bg-white/[0.06]',    text: 'text-portal-ink' },
   client:   { bg: 'bg-emerald-400/[0.12]',  text: 'text-emerald-300' },
-  inactive: { bg: 'bg-white/[0.08]',   text: 'text-[#A1A1A8]' },
+  inactive: { bg: 'bg-white/[0.08]',   text: 'text-portal-sec' },
   lost:     { bg: 'bg-red-400/[0.12]',     text: 'text-red-300' },
 };
 
@@ -221,7 +221,7 @@ export default function CrmContactDetail() {
           dans une carte peinte pour un fond CLAIR (`bg-white`, `#f5f5f7`)
           posée sur la coque sombre: un rectangle blanc au milieu du noir. */}
       <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-5">
-        <Link to="/dashboard/leads" className="inline-flex items-center gap-1.5 text-sm text-[#A1A1A8] hover:text-[#F5F5F7] transition-colors">
+        <Link to="/dashboard/leads" className="inline-flex items-center gap-1.5 text-sm text-portal-sec hover:text-portal-ink transition-colors">
           <ArrowLeft size={14} aria-hidden="true" /> {t('crm.backLeads')}
         </Link>
       </motion.div>
@@ -234,7 +234,7 @@ export default function CrmContactDetail() {
             type="button"
             onClick={() => setEditing(!editing)}
             aria-label={editing ? t('crm.cancelEdit') : t('crm.editContact')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-xl border border-white/[0.07] bg-white/[0.03] text-[#A1A1A8] hover:text-[#F5F5F7] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-xl border border-white/[0.07] bg-white/[0.03] text-portal-sec hover:text-portal-ink transition-colors"
           >
             <Edit2 size={13} aria-hidden="true" /> {editing ? t('crm.cancel') : t('crm.edit')}
           </button>
@@ -251,7 +251,7 @@ export default function CrmContactDetail() {
                 <Star size={10} className="inline mr-0.5" aria-hidden="true" />{contact.leadScore}/10
               </span>
               {contact.tags.map((tag: string) => (
-                <span key={tag} className="text-[12px] px-2 py-0.5 rounded-md bg-white/[0.06] text-[#A1A1A8] font-medium">{tag}</span>
+                <span key={tag} className="text-[12px] px-2 py-0.5 rounded-md bg-white/[0.06] text-portal-sec font-medium">{tag}</span>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
@@ -262,8 +262,8 @@ export default function CrmContactDetail() {
                 [contact.address, MapPin],
               ] as [string, typeof Mail][]).filter(([v]) => v).map(([v, Icon], i) => (
                 <div key={i} className="flex items-center gap-2 px-3 py-2 rounded-xl border border-white/[0.06] bg-white/[0.02] text-sm">
-                  <Icon size={13} className="text-[#A1A1A8]" aria-hidden="true" />
-                  <span className="text-[#F5F5F7]">{v}</span>
+                  <Icon size={13} className="text-portal-sec" aria-hidden="true" />
+                  <span className="text-portal-ink">{v}</span>
                 </div>
               ))}
             </div>
@@ -279,7 +279,7 @@ export default function CrmContactDetail() {
             type="button"
             onClick={() => setActiveTab(tab)}
             className={`px-4 py-2 text-sm font-medium rounded-full transition-colors whitespace-nowrap ${
-              activeTab === tab ? 'bg-white/[0.08] text-[#F5F5F7]' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'
+              activeTab === tab ? 'bg-white/[0.08] text-portal-ink' : 'text-portal-sec hover:text-portal-ink'
             }`}>{t(`crm.tab.${tab}` as PortalKey)}</button>
         ))}
       </div>
@@ -293,17 +293,17 @@ export default function CrmContactDetail() {
             {/* Suggested next action */}
             <div className="rounded-2xl border border-white/[0.14] bg-white/[0.06] p-5">
               <div className="flex items-center gap-2 mb-2">
-                <Zap size={16} className="text-[#F5F5F7]" />
-                <span className="text-sm font-semibold text-[#F5F5F7]">{t('crm.nextAction')}</span>
+                <Zap size={16} className="text-portal-ink" />
+                <span className="text-sm font-semibold text-portal-ink">{t('crm.nextAction')}</span>
               </div>
-              <p className="text-sm text-[#F5F5F7] leading-relaxed">{contact.suggestedAction}</p>
+              <p className="text-sm text-portal-ink leading-relaxed">{contact.suggestedAction}</p>
             </div>
 
             {/* Two columns */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Contact info */}
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
-                <p className="text-xs font-medium text-[#A1A1A8] mb-4">{t('crm.details')}</p>
+                <p className="text-xs font-medium text-portal-sec mb-4">{t('crm.details')}</p>
                 <div className="space-y-3">
                   {[
                     { icon: Calendar, label: t('crm.addedOn'), value: contact.createdAt },
@@ -311,9 +311,9 @@ export default function CrmContactDetail() {
                     { icon: Star,     label: t('crm.rating'), value: contact.rating ? `${contact.rating}/5` : t('crm.ratingNone') },
                   ].map(({ icon: Icon, label, value }) => (
                     <div key={label} className="flex items-center gap-3">
-                      <Icon size={14} className="text-[#A1A1A8]" />
-                      <span className="text-xs text-[#A1A1A8] w-24">{label}</span>
-                      <span className="text-sm font-medium text-[#F5F5F7]">{value}</span>
+                      <Icon size={14} className="text-portal-sec" />
+                      <span className="text-xs text-portal-sec w-24">{label}</span>
+                      <span className="text-sm font-medium text-portal-ink">{value}</span>
                     </div>
                   ))}
                 </div>
@@ -321,17 +321,17 @@ export default function CrmContactDetail() {
 
               {/* Enrichment data */}
               <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
-                <p className="text-xs font-medium text-[#A1A1A8] mb-4">{t('crm.enriched')}</p>
+                <p className="text-xs font-medium text-portal-sec mb-4">{t('crm.enriched')}</p>
                 <div className="space-y-3">
                   {Object.entries(contact.enrichment || {}).map(([key, val]) => (
                     <div key={key} className="flex items-center gap-3">
                       <CheckCircle size={14} className="text-emerald-500 flex-shrink-0" />
-                      <span className="text-xs text-[#A1A1A8] w-24 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
-                      <span className="text-sm font-medium text-[#F5F5F7]">{val}</span>
+                      <span className="text-xs text-portal-sec w-24 capitalize">{key.replace(/([A-Z])/g, ' $1')}</span>
+                      <span className="text-sm font-medium text-portal-ink">{val}</span>
                     </div>
                   ))}
                   {Object.keys(contact.enrichment || {}).length === 0 && (
-                    <p className="text-sm text-[#A1A1A8]">{t('crm.enrichedNone')}</p>
+                    <p className="text-sm text-portal-sec">{t('crm.enrichedNone')}</p>
                   )}
                 </div>
               </div>
@@ -344,17 +344,17 @@ export default function CrmContactDetail() {
           <div className="space-y-2">
             {timeline.filter(a => a.type === 'call').length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
-                <PhoneIcon size={32} className="mx-auto text-white/55 mb-3" />
-                <p className="text-sm text-[#A1A1A8]">{t('crm.noCalls')}</p>
+                <PhoneIcon size={32} className="mx-auto text-portal-ter mb-3" />
+                <p className="text-sm text-portal-sec">{t('crm.noCalls')}</p>
               </div>
             ) : timeline.filter(a => a.type === 'call').map((a: TimelineEntry) => (
               <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4 flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center flex-shrink-0">
-                  <PhoneIcon size={14} className="text-[#F5F5F7]" />
+                  <PhoneIcon size={14} className="text-portal-ink" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-[#F5F5F7]">{a.description}</p>
-                  <p className="text-xs text-[#A1A1A8] mt-0.5">{a.date} · {a.timestamp}</p>
+                  <p className="text-sm font-medium text-portal-ink">{a.description}</p>
+                  <p className="text-xs text-portal-sec mt-0.5">{a.date} · {a.timestamp}</p>
                 </div>
               </div>
             ))}
@@ -366,17 +366,17 @@ export default function CrmContactDetail() {
           <div className="space-y-2">
             {timeline.filter(a => a.type === 'email').length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
-                <MailIcon size={32} className="mx-auto text-white/55 mb-3" />
-                <p className="text-sm text-[#A1A1A8]">{t('crm.noEmails')}</p>
+                <MailIcon size={32} className="mx-auto text-portal-ter mb-3" />
+                <p className="text-sm text-portal-sec">{t('crm.noEmails')}</p>
               </div>
             ) : timeline.filter(a => a.type === 'email').map((a: TimelineEntry) => (
               <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4 flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center flex-shrink-0">
-                  <MailIcon size={14} className="text-[#F5F5F7]" />
+                  <MailIcon size={14} className="text-portal-ink" />
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-[#F5F5F7]">{a.description}</p>
-                  <p className="text-xs text-[#A1A1A8] mt-0.5">{a.date} · {a.timestamp}</p>
+                  <p className="text-sm font-medium text-portal-ink">{a.description}</p>
+                  <p className="text-xs text-portal-sec mt-0.5">{a.date} · {a.timestamp}</p>
                 </div>
               </div>
             ))}
@@ -388,13 +388,13 @@ export default function CrmContactDetail() {
           <div className="space-y-2">
             {deals.length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
-                <TrendingUp size={32} className="mx-auto text-white/55 mb-3" />
-                <p className="text-sm text-[#A1A1A8]">{t('crm.noDeals')}</p>
+                <TrendingUp size={32} className="mx-auto text-portal-ter mb-3" />
+                <p className="text-sm text-portal-sec">{t('crm.noDeals')}</p>
               </div>
             ) : deals.map((d: Deal) => (
               <div key={d.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4">
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-semibold text-[#F5F5F7]">{d.title}</p>
+                  <p className="text-sm font-semibold text-portal-ink">{d.title}</p>
                   <span className="text-sm font-semibold text-emerald-300">{num(d.value)} €</span>
                 </div>
                 <div className="flex items-center gap-4">
@@ -402,8 +402,8 @@ export default function CrmContactDetail() {
                     style={{ background: `${STAGE_COLORS[d.stage]}20`, color: STAGE_COLORS[d.stage] }}>
                     {stageLabel(d.stage)}
                   </span>
-                  <span className="text-xs text-[#A1A1A8]">{t('crm.probability', { n: d.probability })}</span>
-                  <span className="text-xs text-[#A1A1A8]">{t('crm.closing', { date: d.closeDate })}</span>
+                  <span className="text-xs text-portal-sec">{t('crm.probability', { n: d.probability })}</span>
+                  <span className="text-xs text-portal-sec">{t('crm.closing', { date: d.closeDate })}</span>
                 </div>
                 <div className="mt-3 h-1.5 bg-white/[0.06] rounded-full overflow-hidden">
                   <div className="h-full rounded-full" style={{ width: `${d.probability}%`, background: STAGE_COLORS[d.stage] }} />
@@ -416,20 +416,20 @@ export default function CrmContactDetail() {
         {/* NOTES */}
         {activeTab === 'notes' && (
           <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] p-5">
-            <p className="text-xs font-medium text-[#A1A1A8] mb-3">{t('crm.notes')}</p>
+            <p className="text-xs font-medium text-portal-sec mb-3">{t('crm.notes')}</p>
             <textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
               placeholder={t('crm.notesPh')}
               rows={6}
-              className="w-full px-4 py-3 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-[#F5F5F7] placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-white/30 resize-none"
+              className="w-full px-4 py-3 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-portal-ink placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-white/30 resize-none"
             />
             <div className="mt-3 flex items-center gap-3">
               <button
                 type="button"
                 onClick={saveNotes}
                 disabled={savingNotes}
-                className="px-4 py-2 text-xs font-medium text-[#F5F5F7] bg-transparent border border-white/[0.14] rounded-full hover:bg-white/[0.06] disabled:opacity-60 active:scale-[0.97] transition-transform">
+                className="px-4 py-2 text-xs font-medium text-portal-ink bg-transparent border border-white/[0.14] rounded-full hover:bg-white/[0.06] disabled:opacity-60 active:scale-[0.97] transition-transform">
                 {savingNotes ? t('crm.saving') : t('crm.save')}
               </button>
               {notesState === 'saved' && (
@@ -450,8 +450,8 @@ export default function CrmContactDetail() {
             <div className="absolute left-3 top-0 bottom-0 w-px bg-white/[0.08]" />
             {timeline.length === 0 ? (
               <div className="py-12 text-center rounded-2xl border border-white/[0.07] bg-white/[0.03]">
-                <AlertCircle size={32} className="mx-auto text-white/55 mb-3" />
-                <p className="text-sm text-[#A1A1A8]">{t('crm.noActivity')}</p>
+                <AlertCircle size={32} className="mx-auto text-portal-ter mb-3" />
+                <p className="text-sm text-portal-sec">{t('crm.noActivity')}</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -467,9 +467,9 @@ export default function CrmContactDetail() {
                       <div className="flex-1 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-4 py-3">
                         <div className="flex items-center justify-between mb-1">
                           <span className={`text-[12px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.iconColor}`}>{t(cfg.label)}</span>
-                          <span className="text-[12px] text-[#A1A1A8]">{a.date} · {a.timestamp}</span>
+                          <span className="text-[12px] text-portal-sec">{a.date} · {a.timestamp}</span>
                         </div>
-                        <p className="text-[12px] text-[#A1A1A8] leading-relaxed">{a.description}</p>
+                        <p className="text-[12px] text-portal-sec leading-relaxed">{a.description}</p>
                       </div>
                     </motion.div>
                   );

@@ -78,8 +78,8 @@ export default function ClientConversations() {
   return (
     <div className="mx-auto max-w-[1600px] space-y-6">
       <header>
-        <h1 className="text-[22px] font-medium tracking-tight text-white/90">{t('chat.title')}</h1>
-        <p className="mt-1 max-w-[70ch] text-[12.5px] text-white/50">{t('chat.subtitle')}</p>
+        <h1 className="max-md:sr-only text-[22px] font-medium tracking-tight text-portal-ink">{t('chat.title')}</h1>
+        <p className="mt-1 max-w-[70ch] text-[12.5px] text-portal-ter">{t('chat.subtitle')}</p>
       </header>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)]">

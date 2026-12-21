@@ -70,13 +70,13 @@ const STATUS_TONE: Record<string, string> = {
   succeeded: 'text-[#4ade80]',
   failed: 'text-[#f87171]',
   retrying: 'text-[#fbbf24]',
-  pending: 'text-[#8B8BA7]',
-  cancelled: 'text-[#6B6B75]',
+  pending: 'text-portal-sec',
+  cancelled: 'text-portal-ter',
 };
 
 const inputCls =
-  'w-full rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-[#F5F5F7] placeholder:text-[#6B6B75] focus:outline-none focus:border-white/[0.2] transition-colors';
-const linkBtn = 'text-[12px] font-medium text-[#F5F5F7] hover:text-[#F5F5F7] disabled:opacity-40 transition-colors';
+  'w-full rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.2] transition-colors';
+const linkBtn = 'text-[12px] font-medium text-portal-ink hover:text-portal-ink disabled:opacity-40 transition-colors';
 
 function EndpointForm({
   initial, busy, onSubmit, onCancel,
@@ -89,7 +89,7 @@ function EndpointForm({
       className="space-y-3 rounded-xl border border-white/[0.07] p-4"
       onSubmit={e => { e.preventDefault(); onSubmit(draft); }}
     >
-      <label className="block text-[12px] text-[#8B8BA7]">
+      <label className="block text-[12px] text-portal-sec">
         {t.urlLabel}
         <input
           className={`mt-1 ${inputCls}`}
@@ -101,7 +101,7 @@ function EndpointForm({
           required
         />
       </label>
-      <label className="block text-[12px] text-[#8B8BA7]">
+      <label className="block text-[12px] text-portal-sec">
         {t.descriptionLabel}
         <input
           className={`mt-1 ${inputCls}`}
@@ -112,18 +112,18 @@ function EndpointForm({
         />
       </label>
       <fieldset>
-        <legend className="text-[12px] text-[#8B8BA7]">{t.eventsLabel}</legend>
+        <legend className="text-[12px] text-portal-sec">{t.eventsLabel}</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {WEBHOOK_EVENT_TYPES.map(ev => (
             <label
               key={ev}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12px] transition-colors ${
-                draft.events.includes(ev) ? 'border-white/[0.14] text-[#F5F5F7]' : 'border-white/[0.07] text-[#8B8BA7]'
+                draft.events.includes(ev) ? 'border-white/[0.14] text-portal-ink' : 'border-white/[0.07] text-portal-sec'
               }`}
             >
               <input type="checkbox" className="accent-[#F5F5F7]" checked={draft.events.includes(ev)} onChange={() => toggle(ev)} />
               {t.events[ev]}
-              <code className="font-mono text-[10.5px] text-[#6B6B75]">{ev}</code>
+              <code className="font-mono text-[10.5px] text-portal-ter">{ev}</code>
             </label>
           ))}
         </div>
@@ -132,11 +132,11 @@ function EndpointForm({
         <button
           type="submit"
           disabled={busy || !draft.url.trim() || draft.events.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-[#F5F5F7] hover:bg-white/[0.06] disabled:opacity-40 active:scale-[0.97] transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-portal-ink hover:bg-white/[0.06] disabled:opacity-40 active:scale-[0.97] transition-colors"
         >
           {busy ? t.saving : t.save}
         </button>
-        <button type="button" onClick={onCancel} className="text-[12px] text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors">
+        <button type="button" onClick={onCancel} className="text-[12px] text-portal-sec hover:text-portal-ink transition-colors">
           {t.cancel}
         </button>
       </div>
@@ -251,19 +251,19 @@ export default function WebhooksSection() {
   return (
     <section aria-labelledby="webhooks-title" id="webhooks">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="webhooks-title" className="text-[15px] font-semibold text-[#F5F5F7]">{t.title}</h2>
+        <h2 id="webhooks-title" className="text-[15px] font-semibold text-portal-ink">{t.title}</h2>
         <Link to="/dashboard/developers" className={`inline-flex items-center gap-1.5 ${linkBtn}`}>
           <BookOpen className="w-3.5 h-3.5" /> {t.docsLink}
         </Link>
       </div>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#8B8BA7]">{t.intro}</p>
+      <p className="mt-1 text-[13px] leading-relaxed text-portal-sec">{t.intro}</p>
 
       {state.kind === 'loading' && (
-        <p className="mt-4 flex items-center gap-2 text-[13px] text-[#8B8BA7]" aria-busy="true">
+        <p className="mt-4 flex items-center gap-2 text-[13px] text-portal-sec" aria-busy="true">
           <Loader2 className="w-4 h-4 animate-spin" /> {t.loading}
         </p>
       )}
-      {state.kind === 'locked' && <p className="mt-4 text-[13px] text-[#8B8BA7]">{state.message}</p>}
+      {state.kind === 'locked' && <p className="mt-4 text-[13px] text-portal-sec">{state.message}</p>}
       {state.kind === 'error' && (
         <p className="mt-4 text-[13px] text-[#f87171]" role="alert">
           {t.loadError}{' '}
@@ -275,22 +275,22 @@ export default function WebhooksSection() {
         <div className="mt-4 space-y-4">
           {secret && (
             <div className="rounded-xl border border-[#4ade80]/25 bg-[#4ade80]/[0.05] p-4" role="status">
-              <p className="text-[13px] font-medium text-[#F5F5F7]">{t.secretTitle}</p>
-              <p className="mt-1 text-[12px] text-[#8B8BA7]">{t.secretOnce}</p>
+              <p className="text-[13px] font-medium text-portal-ink">{t.secretTitle}</p>
+              <p className="mt-1 text-[12px] text-portal-sec">{t.secretOnce}</p>
               <div className="mt-3 flex items-center gap-2">
-                <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-black/30 px-3 py-2 font-mono text-[12px] text-[#F5F5F7]" data-testid="webhook-secret">
+                <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-black/30 px-3 py-2 font-mono text-[12px] text-portal-ink" data-testid="webhook-secret">
                   {secret.value}
                 </code>
                 <button
                   type="button"
                   onClick={() => { void copySecret(); }}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-[12px] text-[#F5F5F7] hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-[12px] text-portal-ink hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? t.copied : t.copy}
                 </button>
               </div>
-              <button type="button" onClick={() => setSecret(null)} className="mt-3 text-[12px] text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors">
+              <button type="button" onClick={() => setSecret(null)} className="mt-3 text-[12px] text-portal-sec hover:text-portal-ink transition-colors">
                 {t.secretDone}
               </button>
             </div>
@@ -304,14 +304,14 @@ export default function WebhooksSection() {
             <button
               type="button"
               onClick={() => { setAdding(true); setProblem(null); }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-[#F5F5F7] hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-portal-ink hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" /> {t.add}
             </button>
           )}
 
           {state.endpoints.length === 0 ? (
-            <p className="text-[13px] text-[#8B8BA7]">{t.empty}</p>
+            <p className="text-[13px] text-portal-sec">{t.empty}</p>
           ) : (
             <ul className="divide-y divide-white/[0.05] rounded-xl border border-white/[0.07]">
               {state.endpoints.map(ep => (
@@ -331,14 +331,14 @@ export default function WebhooksSection() {
                     <>
                       <div className="flex flex-wrap items-start gap-3">
                         <div className="min-w-0 flex-1">
-                          <p className="truncate font-mono text-[12.5px] text-[#F5F5F7]">{ep.url}</p>
-                          <p className="mt-0.5 text-[11.5px] text-[#8B8BA7]">
+                          <p className="truncate font-mono text-[12.5px] text-portal-ink">{ep.url}</p>
+                          <p className="mt-0.5 text-[11.5px] text-portal-sec">
                             <span className={ep.enabled ? 'text-[#4ade80]' : 'text-[#f87171]'}>{ep.enabled ? t.enabled : t.disabled}</span>
                             {ep.description ? ` · ${ep.description}` : ''}
                             {' · '}{t.secretHint} <span className="font-mono">{ep.secretHint}</span>
                             {' · '}{t.lastSuccess} : {fmtDateTime(ep.lastSuccessAt)}
                           </p>
-                          <p className="mt-1 text-[11.5px] text-[#6B6B75]">
+                          <p className="mt-1 text-[11.5px] text-portal-ter">
                             {ep.events.map(e => t.events[e as WebhookEventType] ?? e).join(', ')}
                           </p>
                           {!ep.enabled && ep.disabledReason?.startsWith('auto') && (
@@ -366,7 +366,7 @@ export default function WebhooksSection() {
                       )}
                       {confirm?.id === ep.id && (
                         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-red-500/[0.06] px-3 py-2.5" role="alertdialog" aria-label={confirm.action === 'remove' ? t.remove : t.rotate}>
-                          <p className="flex-1 text-[12px] text-[#F5F5F7]">{confirm.action === 'remove' ? t.removeConfirm : t.rotateConfirm}</p>
+                          <p className="flex-1 text-[12px] text-portal-ink">{confirm.action === 'remove' ? t.removeConfirm : t.rotateConfirm}</p>
                           <button
                             type="button"
                             disabled={busy === ep.id}
@@ -375,7 +375,7 @@ export default function WebhooksSection() {
                           >
                             {confirm.action === 'remove' ? t.removeGo : t.rotateGo}
                           </button>
-                          <button type="button" onClick={() => setConfirm(null)} aria-label={t.cancel} className="rounded-lg px-2 py-1.5 text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors">
+                          <button type="button" onClick={() => setConfirm(null)} aria-label={t.cancel} className="rounded-lg px-2 py-1.5 text-portal-sec hover:text-portal-ink transition-colors">
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
@@ -389,20 +389,20 @@ export default function WebhooksSection() {
 
           {state.endpoints.length > 0 && (
             <div>
-              <h3 className="text-[13px] font-medium text-[#F5F5F7]">{t.deliveriesTitle}</h3>
+              <h3 className="text-[13px] font-medium text-portal-ink">{t.deliveriesTitle}</h3>
               {state.deliveries.length === 0 ? (
-                <p className="mt-2 text-[12.5px] text-[#8B8BA7]">{t.deliveriesEmpty}</p>
+                <p className="mt-2 text-[12.5px] text-portal-sec">{t.deliveriesEmpty}</p>
               ) : (
                 <ul className="mt-2 divide-y divide-white/[0.05] rounded-xl border border-white/[0.07]">
                   {state.deliveries.map(d => (
                     <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-[12px]" data-testid="webhook-delivery">
-                      <code className="font-mono text-[#F5F5F7]">{d.eventType}</code>
-                      <span className={STATUS_TONE[d.status] ?? 'text-[#8B8BA7]'}>{t.status[d.status] ?? d.status}</span>
-                      <span className="text-[#6B6B75]">
+                      <code className="font-mono text-portal-ink">{d.eventType}</code>
+                      <span className={STATUS_TONE[d.status] ?? 'text-portal-sec'}>{t.status[d.status] ?? d.status}</span>
+                      <span className="text-portal-ter">
                         {d.responseStatus ? `HTTP ${d.responseStatus} · ` : ''}{t.attempts(d.attempts)}
                         {d.status === 'retrying' && d.nextAttemptAt ? ` · ${t.nextAttempt} ${fmtDateTime(d.nextAttemptAt)}` : ''}
                       </span>
-                      <span className="ml-auto text-[#6B6B75]">{fmtDateTime(d.createdAt)}</span>
+                      <span className="ml-auto text-portal-ter">{fmtDateTime(d.createdAt)}</span>
                       {d.eventType !== 'ping' && (d.status === 'failed' || d.status === 'succeeded' || d.status === 'cancelled') && (
                         <button type="button" className={linkBtn} disabled={busy !== null} onClick={() => { void resend(d.id); }}>
                           {t.resend}

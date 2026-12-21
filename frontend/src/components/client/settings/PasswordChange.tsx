@@ -7,9 +7,9 @@ import { NEW_PASSWORD_MIN } from '../../../lib/passwordRule';
 /* Le changement de mot de passe. Il vit dans Sécurité, et nulle part ailleurs:
    deux formulaires pour la même chose finissent par ne plus dire la même règle. */
 
-const C = { text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#8E8E99', border: 'rgba(255,255,255,0.07)', ok: '#22C55E', bad: '#EF4444' };
+const C = { text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#A1A1A8', border: 'rgba(255,255,255,0.07)', ok: '#22C55E', bad: '#EF4444' };
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 
 export default function PasswordChange() {
   const { t } = usePortalT();

@@ -114,17 +114,17 @@ export default function ApiKeysSection() {
 
   return (
     <section aria-labelledby="dev-title">
-      <h2 id="dev-title" className="text-[15px] font-semibold text-[#F5F5F7]">{t('api.title')}</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-[#8B8BA7]">
+      <h2 id="dev-title" className="text-[15px] font-semibold text-portal-ink">{t('api.title')}</h2>
+      <p className="mt-1 text-[13px] leading-relaxed text-portal-sec">
         {t('api.intro')}
       </p>
 
       {state.kind === 'loading' && (
-        <p className="mt-4 flex items-center gap-2 text-[13px] text-[#8B8BA7]" aria-busy="true">
+        <p className="mt-4 flex items-center gap-2 text-[13px] text-portal-sec" aria-busy="true">
           <Loader2 className="w-4 h-4 animate-spin" /> {t('api.loading')}
         </p>
       )}
-      {state.kind === 'locked' && <p className="mt-4 text-[13px] text-[#8B8BA7]">{state.message}</p>}
+      {state.kind === 'locked' && <p className="mt-4 text-[13px] text-portal-sec">{state.message}</p>}
       {state.kind === 'error' && (
         <p className="mt-4 text-[13px] text-[#f87171]" role="alert">
           {t('api.loadFailed')}{' '}
@@ -136,43 +136,43 @@ export default function ApiKeysSection() {
         <div className="mt-4 space-y-4">
           {created && (
             <div className="rounded-xl border border-[#4ade80]/25 bg-[#4ade80]/[0.05] p-4" role="status">
-              <p className="text-[13px] font-medium text-[#F5F5F7]">{t('api.created', { name: created.name })}</p>
-              <p className="mt-1 text-[12px] text-[#8B8BA7]">
+              <p className="text-[13px] font-medium text-portal-ink">{t('api.created', { name: created.name })}</p>
+              <p className="mt-1 text-[12px] text-portal-sec">
                 {t('api.copyNow')}
               </p>
               <div className="mt-3 flex items-center gap-2">
-                <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-black/30 px-3 py-2 font-mono text-[12px] text-[#F5F5F7]" data-testid="api-key-secret">
+                <code className="min-w-0 flex-1 select-all break-all rounded-lg bg-black/30 px-3 py-2 font-mono text-[12px] text-portal-ink" data-testid="api-key-secret">
                   {created.key}
                 </code>
                 <button
                   type="button"
                   onClick={() => { void copy(); }}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-[12px] text-[#F5F5F7] hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-[12px] text-portal-ink hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? t('api.copied') : t('api.copy')}
                 </button>
               </div>
-              <button type="button" onClick={() => setCreated(null)} className="mt-3 text-[12px] text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors">
+              <button type="button" onClick={() => setCreated(null)} className="mt-3 text-[12px] text-portal-sec hover:text-portal-ink transition-colors">
                 {t('api.didCopy')}
               </button>
             </div>
           )}
 
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               value={name}
               onChange={e => setName(e.target.value)}
               placeholder={t('api.namePh')}
               aria-label={t('api.nameAria')}
               maxLength={120}
-              className="min-w-0 flex-1 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-[#F5F5F7] placeholder:text-[#6B6B75] focus:outline-none focus:border-white/[0.2] transition-colors"
+              className="h-10 min-w-0 flex-1 rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.2] transition-colors"
             />
             <button
               type="button"
               onClick={() => { void create(); }}
               disabled={creating}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-[#F5F5F7] hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/[0.14] px-3.5 text-[13px] font-medium text-portal-ink hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" /> {creating ? t('api.creating') : t('api.create')}
             </button>
@@ -181,15 +181,15 @@ export default function ApiKeysSection() {
           {problem && <p className="text-[12px] text-[#f87171]" role="alert">{problem}</p>}
 
           {state.keys.length === 0 ? (
-            <p className="text-[13px] text-[#8B8BA7]">{t('api.none')}</p>
+            <p className="text-[13px] text-portal-sec">{t('api.none')}</p>
           ) : (
             <ul className="divide-y divide-white/[0.05] rounded-xl border border-white/[0.07]">
               {state.keys.map(k => (
                 <li key={k.id} className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[13px] font-medium text-[#F5F5F7]">{k.name}</p>
-                      <p className="mt-0.5 text-[11.5px] text-[#8B8BA7]">
+                      <p className="truncate text-[13px] font-medium text-portal-ink">{k.name}</p>
+                      <p className="mt-0.5 text-[11.5px] text-portal-sec">
                         <span className="font-mono">{MASKED_KEY}</span>
                         {' · '}{t('api.createdOn', { date: fmtDate(k.createdAt, i18n) })}
                         {' · '}{t('api.lastUsed', { date: fmtDate(k.lastUsedAt, i18n) })}
@@ -207,7 +207,7 @@ export default function ApiKeysSection() {
                   </div>
                   {confirming === k.id && (
                     <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-red-500/[0.06] px-3 py-2.5" role="alertdialog" aria-label={t('api.revokeAria', { name: k.name })}>
-                      <p className="flex-1 text-[12px] text-[#F5F5F7]">
+                      <p className="flex-1 text-[12px] text-portal-ink">
                         {t('api.revokeConfirm', { name: k.name })}
                       </p>
                       <button
@@ -222,7 +222,7 @@ export default function ApiKeysSection() {
                         type="button"
                         onClick={() => setConfirming(null)}
                         aria-label={t('api.revokeCancel')}
-                        className="rounded-lg px-2 py-1.5 text-[#8B8BA7] hover:text-[#F5F5F7] transition-colors"
+                        className="rounded-lg px-2 py-1.5 text-portal-sec hover:text-portal-ink transition-colors"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>

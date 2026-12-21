@@ -93,7 +93,7 @@ function PreviewChat({ color }: { color: string }) {
         <button
           type="button"
           onClick={() => { setLines([]); setFresh(true); }}
-          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] text-white/90 transition-colors hover:bg-black/10"
+          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[12px] text-portal-ink transition-colors hover:bg-black/10"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           {t('chat.preview.reset')}

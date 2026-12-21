@@ -112,7 +112,7 @@ describe('analyzeClientCallTranscript — la sortie du modèle est validée', ()
     const analysis = await analyze('x');
     expect(analysis.leadScore).toBeNull();
     expect(analysis.isLead).toBe(false);
-    expect(analysis.summary).toContain('manual review');
+    expect(analysis.summary).toContain('résumé automatique');
   });
 
   it('un corps JSON invalide du modèle tombe dans le même repli sans score', async () => {

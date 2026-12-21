@@ -356,8 +356,8 @@ export function SmsAutomationStrip() {
       <dl className="flex flex-wrap gap-x-8 gap-y-2">
         {items.map(([label, n]) => (
           <div key={label} className="flex items-baseline gap-2">
-            <dd className="text-[15px] font-medium tabular-nums text-[#F5F5F7]">{n}</dd>
-            <dt className="text-[12px] text-white/55">{label}</dt>
+            <dd className="text-[15px] font-medium tabular-nums text-portal-ink">{n}</dd>
+            <dt className="text-[12px] text-portal-ter">{label}</dt>
           </div>
         ))}
       </dl>

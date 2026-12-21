@@ -103,13 +103,13 @@ export default function ClientSetupForwarding() {
     <div className="max-w-xl mx-auto pb-16">
       {/* Top bar */}
       <div className="flex items-center gap-2 mb-6">
-        <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-white/[0.06] text-[#9A9AA5]">
+        <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-white/[0.06] text-portal-sec">
           <ChevronLeft size={18} />
         </button>
-        <h1 className="text-[17px] font-semibold tracking-tight text-[#F2F2F2]">Renvoi d'appel</h1>
+        <h1 className="text-[17px] font-semibold tracking-tight text-portal-ink">Renvoi d'appel</h1>
       </div>
 
-      <p className="text-[13px] text-[#9A9AA5] mb-6 leading-relaxed">
+      <p className="text-[13px] text-portal-sec mb-6 leading-relaxed">
         Configurez votre téléphone pour que chaque appel entrant soit pris en charge automatiquement par votre réceptionniste Qwillio.
       </p>
 
@@ -125,7 +125,7 @@ export default function ClientSetupForwarding() {
               className="flex-1 flex items-center justify-center gap-2 h-9 rounded-full text-[13px] font-medium transition-colors"
               style={{
                 background: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-                color: active ? '#F2F2F2' : '#9A9AA5',
+                color: active ? '#F5F5F7' : '#A1A1A8',
               }}>
               <p.icon size={14} /> {p.label}
             </button>
@@ -141,8 +141,8 @@ export default function ClientSetupForwarding() {
       {renvoi.voicemailRisk && (
         <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-4 mb-4">
           <p className="text-[12px] text-amber-300/80 mb-2">À faire en premier</p>
-          <p className="text-[13px] font-semibold text-[#F2F2F2] mb-1">Coupez la messagerie de votre opérateur</p>
-          <p className="text-[12px] text-[#C8C8D0] mb-3 leading-relaxed">
+          <p className="text-[13px] font-semibold text-portal-ink mb-1">Coupez la messagerie de votre opérateur</p>
+          <p className="text-[12px] text-portal-sec mb-3 leading-relaxed">
             Votre messagerie est un renvoi posé sur votre ligne, avec un délai plus court que le vôtre.
             Tant qu'elle est active, c'est elle qui prend l'appel, pas votre réceptionniste.
             Composez <code className="font-mono">{CLEAR_ALL_FORWARDS}</code> pour effacer tous les renvois,
@@ -152,7 +152,7 @@ export default function ClientSetupForwarding() {
             className="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-amber-400/20 bg-amber-400/[0.06] hover:bg-amber-400/[0.12] text-[12px] font-medium text-amber-100 transition-colors">
             <Phone size={12} /> Composer {CLEAR_ALL_FORWARDS}
           </a>
-          <p className="text-[12px] text-[#8E8E99] mt-2.5 leading-relaxed">
+          <p className="text-[12px] text-portal-sec mt-2.5 leading-relaxed">
             Dans cet ordre uniquement: composé après, ce code effacerait aussi le renvoi que vous venez de poser.
           </p>
         </div>
@@ -160,21 +160,21 @@ export default function ClientSetupForwarding() {
 
       {/* Quick action — one-tap GSM code */}
       <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 mb-6">
-        <p className="text-[12px] text-[#9A9AA5] mb-2">Activation en 1 clic</p>
+        <p className="text-[12px] text-portal-sec mb-2">Activation en 1 clic</p>
         <div className="flex items-center gap-2">
           <a
             href={forwardLink}
             onClick={e => { if (!forwardLink) e.preventDefault(); }}
             className={`flex-1 flex items-center justify-center gap-2 h-11 rounded-xl text-[13px] font-semibold transition-colors ${
               forwardLink
-                ? 'bg-[#F2F2F2] text-[#0B0B0D] hover:bg-white'
-                : 'bg-white/[0.04] text-[#8E8E99] cursor-not-allowed'
+                ? 'bg-[#F5F5F7] text-[#0B0B0D] hover:bg-white'
+                : 'bg-white/[0.04] text-portal-sec cursor-not-allowed'
             }`}
           >
             <Phone size={14} /> Composer {forwardMmi}
           </a>
           <button onClick={() => copy(forwardMmi)}
-            className="w-11 h-11 rounded-xl border border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.06] text-[#9A9AA5] flex items-center justify-center transition-colors"
+            className="w-11 h-11 rounded-xl border border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.06] text-portal-sec flex items-center justify-center transition-colors"
             title="Copier le code">
             {copied ? <Check size={15} className="text-emerald-400" /> : <Copy size={15} />}
           </button>
@@ -182,33 +182,33 @@ export default function ClientSetupForwarding() {
         {/* CE QUE ÇA FAIT, avant le mode d'emploi: un code qu'on compose sans
             savoir ce qu'il déclenche est un code qu'on regrette. Le piège vient
             en second, mais il vient. */}
-        <p className="text-[12px] text-[#C8C8D0] mt-3 leading-relaxed">{renvoi.effect}</p>
+        <p className="text-[12px] text-portal-sec mt-3 leading-relaxed">{renvoi.effect}</p>
         {renvoi.caveat && (
-          <p className="text-[12px] text-[#9A9AA5] mt-1.5 leading-relaxed">{renvoi.caveat}</p>
+          <p className="text-[12px] text-portal-sec mt-1.5 leading-relaxed">{renvoi.caveat}</p>
         )}
-        <p className="text-[12px] text-[#8E8E99] mt-2 leading-relaxed">
+        <p className="text-[12px] text-portal-sec mt-2 leading-relaxed">
           Le code ouvre directement le clavier. Appuyez sur Appeler pour activer le renvoi. Fonctionne sur iPhone comme Android, jamais sur une ligne fixe.
         </p>
       </div>
 
       {/* Step-by-step */}
       <div className="mb-6">
-        <p className="text-[12px] text-[#9A9AA5] mb-3">Étape par étape : {platform === 'android' ? 'Android' : 'iPhone'}</p>
+        <p className="text-[12px] text-portal-sec mb-3">Étape par étape : {platform === 'android' ? 'Android' : 'iPhone'}</p>
         <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] overflow-hidden">
           {steps.map((s, i) => (
             <motion.div key={i}
               initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}
               className="flex items-start gap-3 p-4 border-b border-white/[0.04] last:border-0">
               <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold"
-                   style={{ background: 'rgba(255,255,255,0.06)', color: '#E5E5EA' }}>
+                   style={{ background: 'rgba(255,255,255,0.06)', color: '#F5F5F7' }}>
                 {i + 1}
               </div>
               <div className="flex-1 min-w-0 pt-0.5">
                 <div className="flex items-center gap-2 mb-0.5">
-                  <s.icon size={13} className="text-[#9A9AA5]" />
-                  <p className="text-[13px] font-semibold text-[#F2F2F2]">{s.title}</p>
+                  <s.icon size={13} className="text-portal-sec" />
+                  <p className="text-[13px] font-semibold text-portal-ink">{s.title}</p>
                 </div>
-                <p className="text-[12px] text-[#9A9AA5] leading-relaxed">{s.body}</p>
+                <p className="text-[12px] text-portal-sec leading-relaxed">{s.body}</p>
               </div>
             </motion.div>
           ))}
@@ -217,10 +217,10 @@ export default function ClientSetupForwarding() {
 
       {/* Cancel forwarding */}
       <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 mb-6">
-        <p className="text-[13px] font-semibold text-[#F2F2F2] mb-1">Désactiver plus tard</p>
-        <p className="text-[12px] text-[#9A9AA5] mb-3">Composez <code className="font-mono">{renvoi.cancel}</code> depuis votre téléphone pour couper CE renvoi.</p>
+        <p className="text-[13px] font-semibold text-portal-ink mb-1">Désactiver plus tard</p>
+        <p className="text-[12px] text-portal-sec mb-3">Composez <code className="font-mono">{renvoi.cancel}</code> depuis votre téléphone pour couper CE renvoi.</p>
         <a href={cancelHref}
-          className="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.06] text-[12px] font-medium text-[#E5E5EA] transition-colors">
+          className="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.06] text-[12px] font-medium text-portal-ink transition-colors">
           <Phone size={12} /> Composer {renvoi.cancel}
         </a>
       </div>
@@ -230,8 +230,8 @@ export default function ClientSetupForwarding() {
           récupérer un numéro après portage est long et incertain, et sur un
           fixe, le numéro est souvent couplé au pack internet. */}
       <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 mb-6">
-        <p className="text-[13px] font-semibold text-[#F2F2F2] mb-1">Vous gardez votre numéro</p>
-        <p className="text-[12px] text-[#9A9AA5] leading-relaxed">
+        <p className="text-[13px] font-semibold text-portal-ink mb-1">Vous gardez votre numéro</p>
+        <p className="text-[12px] text-portal-sec leading-relaxed">
           Le renvoi ne touche pas à votre ligne: elle reste chez votre opérateur, et vous coupez le renvoi
           quand vous voulez. Ne transférez jamais le numéro lui-même vers Qwillio pour essayer.
           Un portage est irréversible en pratique, et sur une ligne fixe le numéro est souvent lié
@@ -246,7 +246,7 @@ export default function ClientSetupForwarding() {
       <button
         onClick={confirmForwarding}
         disabled={confirming}
-        className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-[#F2F2F2] text-[#0B0B0D] text-[13px] font-semibold hover:bg-white disabled:opacity-60 transition-colors">
+        className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-[#F5F5F7] text-[#0B0B0D] text-[13px] font-semibold hover:bg-white disabled:opacity-60 transition-colors">
         {confirming ? 'Enregistrement…' : (<>J'ai configuré mon téléphone <ArrowRight size={14} /></>)}
       </button>
     </div>

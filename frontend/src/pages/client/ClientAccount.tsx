@@ -26,14 +26,14 @@ const C = {
   borderHi: 'rgba(255,255,255,0.12)',
   text:     '#F5F5F7',
   textSec:  '#A1A1A8',
-  textTer:  '#8E8E99',
+  textTer:  '#A1A1A8',
   accent:   '#F5F5F7',
   ok:       '#22C55E',
   bad:      '#EF4444',
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] placeholder-[#8E8E99] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
 
 // ── Building blocks ─────────────────────────────────────────────────────────
 
@@ -153,7 +153,7 @@ const BUSINESS_TYPES: { value: string; label: PortalKey }[] = [
 ];
 
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-[#F5F5F7] focus:outline-none focus:border-q2-smoke-d transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-q2-carbon text-portal-ink focus:outline-none focus:border-q2-smoke-d transition-colors appearance-none';
 
 
 /** Bornes du backend (`data-retention.service.ts`). */
@@ -482,7 +482,7 @@ export default function ClientAccount() {
 
       {/* Le titre est dans l'entête du portail et l'onglet: celui-ci sert
           aux lecteurs d'écran. */}
-      <h1 className="sr-only">{t('acc.title')}</h1>
+      <h2 className="sr-only">{t('acc.title')}</h2>
 
       {/* ─── Identity ─── */}
       <Card>

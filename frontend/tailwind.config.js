@@ -4,6 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
+        /* PORTAIL CLIENT: trois gris de texte et un fond, rien d'autre
+           (retour du propriétaire, 21/12). Les surfaces et les bords restent
+           des blancs translucides (white/[0.03], [0.06], [0.08]) posés sur
+           `portal-bg`, ce qui les garde neutres. Toute nouvelle page du
+           portail lit ces jetons, jamais un hex écrit à la main. */
+        portal: {
+          bg: '#0B0B0D',
+          ink: '#F5F5F7',
+          sec: '#A1A1A8',
+          ter: '#8E8E93',
+        },
         // Qwillio brand — #7a5fff primary, #7349fe deep, #cd6afb violet
         primary: {
           50: '#f4f0ff',

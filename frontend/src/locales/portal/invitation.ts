@@ -24,6 +24,8 @@ export const invitation = {
   'inv.name': { fr: 'Votre nom', nl: 'Uw naam', en: 'Your name' },
   'inv.password': { fr: 'Mot de passe', nl: 'Wachtwoord', en: 'Password' },
   'inv.pwHint': { fr: '{n} caractères minimum.', nl: 'Minstens {n} tekens.', en: 'At least {n} characters.' },
+  'inv.password2': { fr: 'Répétez le mot de passe', nl: 'Herhaal het wachtwoord', en: 'Repeat the password' },
+  'inv.pwMismatch': { fr: 'Les deux mots de passe ne sont pas identiques.', nl: 'De twee wachtwoorden zijn niet gelijk.', en: 'The two passwords do not match.' },
   'inv.creating': { fr: 'Création…', nl: 'Aanmaken…', en: 'Creating…' },
   'inv.create': { fr: 'Créer mon accès', nl: 'Mijn toegang aanmaken', en: 'Create my access' },
 } satisfies PortalDict;

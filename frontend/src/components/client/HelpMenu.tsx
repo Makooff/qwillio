@@ -22,7 +22,7 @@ export default function HelpMenu() {
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
-  const item = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12.5px] text-[#A1A1A8] hover:text-[#F5F5F7] hover:bg-white/[0.04] transition-colors';
+  const item = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12.5px] text-portal-sec hover:text-portal-ink hover:bg-white/[0.04] transition-colors';
 
   return (
     <div ref={ref} className="relative">
@@ -31,7 +31,7 @@ export default function HelpMenu() {
         aria-label={t('help.open')}
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="h-8 w-8 inline-flex items-center justify-center rounded-full text-[#A1A1A8] hover:text-[#F5F5F7] hover:bg-white/[0.05] transition-colors active:scale-[0.97]"
+        className="h-8 w-8 inline-flex items-center justify-center rounded-full text-portal-sec hover:text-portal-ink hover:bg-white/[0.05] transition-colors active:scale-[0.97]"
       >
         <HelpCircle className="w-[18px] h-[18px]" />
       </button>
