@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../hooks/useToast';
 import ToastContainer from '../../components/ui/Toast';
 import {
-  ShieldCheck, Lock, LogOut, Copy, Clock, KeyRound, ChevronRight, AlertTriangle,
+  ShieldCheck, LogOut, Copy, KeyRound, AlertTriangle,
 } from '../../components/icons';
 import { useAuthStore } from '../../stores/authStore';
 import api from '../../services/api';
+import PasswordChange from '../../components/client/settings/PasswordChange';
 import { pt, portalStrings, usePortalT, type PortalKey, type PortalLang } from '../../locales/portal';
 
-/* Sécurité du compte: double authentification, sessions, fuseau horaire et
+/* Sécurité du compte: mot de passe, double authentification, sessions et
    journal d'activité. Même langage visuel que Compte (ClientAccount.tsx). */
 
 const C = {
@@ -63,12 +64,6 @@ export function auditLabel(action: string, lang: PortalLang = 'fr'): string {
 }
 
 /** Fuseaux proposés. Celui déjà enregistré est ajouté s'il n'y figure pas. */
-const TIMEZONES = [
-  'Europe/Brussels', 'Europe/Paris', 'Europe/Amsterdam', 'Europe/Luxembourg',
-  'Europe/London', 'Europe/Lisbon', 'Europe/Madrid', 'Europe/Berlin', 'Europe/Zurich',
-  'America/Montreal', 'America/New_York', 'Africa/Casablanca',
-];
-
 interface MfaStatus { enabled: boolean; enabledAt: string | null; recoveryCodesLeft: number; hasPassword: boolean }
 interface AuditEntry {
   id: string; action: string; target: string | null; ip: string | null;
@@ -141,9 +136,6 @@ export default function ClientSecurity() {
     }
   }, [addToast, t]);
 
-  // ── Fuseau ──
-  const [timezone, setTimezone] = useState<string>('');
-  const [savedTimezone, setSavedTimezone] = useState<string>('');
 
   // ── Journal ──
   const [entries, setEntries] = useState<AuditEntry[]>([]);
@@ -154,13 +146,6 @@ export default function ClientSecurity() {
 
   useEffect(() => { void loadMfa(); }, [loadMfa]);
 
-  useEffect(() => {
-    api.get('/auth/me').then(({ data }) => {
-      const tz = data?.user?.timezone ?? data?.timezone ?? 'Europe/Brussels';
-      setTimezone(tz);
-      setSavedTimezone(tz);
-    }).catch(() => { setTimezone('Europe/Brussels'); setSavedTimezone('Europe/Brussels'); });
-  }, []);
 
   useEffect(() => {
     if (!canManage) return;
@@ -169,10 +154,6 @@ export default function ClientSecurity() {
       .catch(() => setLogError(true));
   }, [page, canManage]);
 
-  const tzOptions = useMemo(
-    () => (savedTimezone && !TIMEZONES.includes(savedTimezone) ? [savedTimezone, ...TIMEZONES] : TIMEZONES),
-    [savedTimezone],
-  );
 
   async function startSetup() {
     setBusy(true);
@@ -247,16 +228,6 @@ export default function ClientSecurity() {
     }
   }
 
-  async function saveTimezone() {
-    try {
-      await api.put('/my-dashboard/profile', { timezone });
-      setSavedTimezone(timezone);
-      addToast(t('sec.toast.tzSaved'), 'success');
-    } catch (err) {
-      addToast(errMsg(err, t('sec.err.save')), 'error');
-    }
-  }
-
   const pages = Math.max(1, Math.ceil(total / limit));
 
   return (
@@ -268,15 +239,11 @@ export default function ClientSecurity() {
         </p>
       </div>
 
-      {/* Mot de passe: le formulaire vit dans Compte, on n'en garde pas deux. */}
+      {/* Mot de passe: le formulaire vit ICI, et nulle part ailleurs. */}
       <section>
         <SectionHead title={t('sec.password')} />
         <Card>
-          <Link to="/dashboard/account" className="flex items-center gap-3 px-5 py-4 transition-colors hover:bg-white/[0.02]">
-            <Lock size={16} style={{ color: C.textSec }} aria-hidden="true" />
-            <span className="flex-1 text-[13px]" style={{ color: C.text }}>{t('sec.passwordLink')}</span>
-            <ChevronRight size={14} style={{ color: C.textTer }} aria-hidden="true" />
-          </Link>
+          <PasswordChange />
         </Card>
       </section>
 
@@ -402,27 +369,6 @@ export default function ClientSecurity() {
           </div>
         </Card>
       </section>
-
-      {canManage && (
-        <section>
-          <SectionHead title={t('sec.timezone')} />
-          <Card>
-            <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
-              <Clock size={16} style={{ color: C.textSec }} aria-hidden="true" className="hidden sm:block" />
-              <label htmlFor="client-timezone" className="sr-only">{t('sec.timezone')}</label>
-              <select id="client-timezone" value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputCls} style={{ borderColor: C.border }}>
-                {tzOptions.map((tz) => <option key={tz} value={tz}>{tz.replace('_', ' ')}</option>)}
-              </select>
-              <button type="button" disabled={!timezone || timezone === savedTimezone} className={`${primaryBtn} shrink-0`} style={{ background: C.text, color: '#0B0B0D' }} onClick={saveTimezone}>
-                {t('sec.save')}
-              </button>
-            </div>
-            <p className="px-5 pb-4 text-[12px]" style={{ color: C.textTer }}>
-              {t('sec.tzHint')}
-            </p>
-          </Card>
-        </section>
-      )}
 
       {canManage && (
         <section>

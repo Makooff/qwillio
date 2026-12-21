@@ -4,8 +4,8 @@ import { useToast } from '../../hooks/useToast';
 import ToastContainer from '../../components/ui/Toast';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  User, Lock, Check, Bell, LogOut, Eye, EyeOff, ChevronRight,
-  CreditCard, Bot, HelpCircle, Sparkles, Shield, Globe,
+  User, Check, LogOut, ChevronRight,
+  Sparkles, Shield, Globe,
   Building2, MapPin, BookOpen, Clock, Plus, Pencil, Trash2, X, AlertTriangle,
   ShieldCheck,
   LucideIcon,
@@ -15,9 +15,9 @@ import api from '../../services/api';
 import { fetchLive, invalidateLive } from '../../services/liveData';
 import { usePortalT, type PortalKey, type PortalLang } from '../../locales/portal';
 import { useLang } from '../../stores/langStore';
-import { NEW_PASSWORD_MIN } from '../../lib/passwordRule';
 import SmsAutomationSection from '../../components/client/SmsAutomationSection';
 import CallerLanguagesControl from '../../components/client/CallerLanguagesControl';
+import BusinessTimezone from '../../components/client/settings/BusinessTimezone';
 
 const C = {
   bg:       '#0A0A0C',
@@ -234,24 +234,8 @@ export default function ClientAccount() {
   const [deleteError, setDeleteError] = useState('');
   const [profileSaved, setProfileSaved] = useState(false);
 
-  const [currentPw, setCurrentPw] = useState('');
-  const [newPw, setNewPw] = useState('');
-  const [confirmPw, setConfirmPw] = useState('');
-  const [showPw, setShowPw] = useState(false);
-  const [pwSaving, setPwSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
-  const [pwSaved, setPwSaved] = useState(false);
-  const [pwError, setPwError] = useState('');
-
-  const [notifEmail, setNotifEmail] = useState(true);
-  const [notifWeekly, setNotifWeekly] = useState(true);
-  const [notifLeads, setNotifLeads] = useState(true);
-  const [notifQuota, setNotifQuota] = useState(true);
-  const [notifSms, setNotifSms] = useState(true);
-  const [notifSaving, setNotifSaving] = useState(false);
-  const [notifError, setNotifError] = useState('');
-  const notifInFlight = useRef(false);
 
   /**
    * L'entreprise et ses coordonnées.
@@ -267,17 +251,6 @@ export default function ClientAccount() {
    */
   const [agentLanguage, setAgentLanguage] = useState('fr');
   const [callerLangCfg, setCallerLangCfg] = useState<{ languages: unknown; auto: unknown }>({ languages: null, auto: false });
-  /* Par où partent les messages de la réceptionniste.
-     `whatsappAvailable` vient du SERVEUR et n'est pas décoratif: WhatsApp exige
-     un modèle approuvé par Meta pour chaque type de message, et sans expéditeur
-     ni modèle configurés, cocher la case n'enverrait jamais rien. Proposer un
-     canal muet est pire que ne pas le proposer. */
-  const [notificationChannel, setNotificationChannel] = useState<'sms' | 'whatsapp'>('sms');
-  /* QUAND on vous prévient. Le canal ci-dessus dit OÙ. `urgent` par défaut:
-     jusqu'ici personne n'était prévenu, et basculer tout le monde sur « tous »
-     enverrait trente messages par jour au commerce qui reçoit trente appels. */
-  const [leadAlert, setLeadAlert] = useState<'all' | 'urgent' | 'none'>('urgent');
-  const [whatsappAvailable, setWhatsappAvailable] = useState(false);
   // Unknown until settings arrive: never present a local default as persisted.
   const [recordCalls, setRecordCalls] = useState<boolean | null>(null);
   const [recordSaving, setRecordSaving] = useState(false);
@@ -484,27 +457,8 @@ export default function ClientAccount() {
     // cache it is already there, so the toggles never render at their defaults
     // and then jump.
     fetchLive<any>('/my-dashboard/settings').then((data) => {
-      const notif = data?.vapiConfig?.notifications as {
-        notifEmail?: boolean;
-        notifWeekly?: boolean;
-        notifLeads?: boolean;
-        notifQuota?: boolean;
-        notifSms?: boolean;
-      } | undefined;
-      if (notif) {
-        if (typeof notif.notifEmail  === 'boolean') setNotifEmail(notif.notifEmail);
-        if (typeof notif.notifWeekly === 'boolean') setNotifWeekly(notif.notifWeekly);
-        if (typeof notif.notifLeads  === 'boolean') setNotifLeads(notif.notifLeads);
-        if (typeof notif.notifQuota  === 'boolean') setNotifQuota(notif.notifQuota);
-        if (typeof notif.notifSms    === 'boolean') setNotifSms(notif.notifSms);
-      }
-      if (['all', 'urgent', 'none'].includes(data?.leadAlert)) setLeadAlert(data.leadAlert);
-      if (data?.notificationChannel === 'whatsapp' || data?.notificationChannel === 'sms') {
-        setNotificationChannel(data.notificationChannel);
-      }
       if (typeof data?.recordCalls === 'boolean') setRecordCalls(data.recordCalls);
       else setRecordError(t('as.recordLoadFailed'));
-      setWhatsappAvailable(!!data?.whatsappAvailable);
       if (data?.agentLanguage) setAgentLanguage(data.agentLanguage);
       setCallerLangCfg({ languages: data?.vapiConfig?.callerLanguages ?? null, auto: data?.vapiConfig?.autoLanguage ?? false });
       setBusinessName(data?.businessName || '');
@@ -555,40 +509,6 @@ export default function ClientAccount() {
       setBizError(t(code === 'vat_be_checksum' ? 'as.err.vatBe' : code === 'vat_invalid' ? 'as.err.vat' : code === 'invoice_email_invalid' ? 'as.err.invoiceEmail' : 'as.saveFailedSoon'));
     } finally {
       setBizSaving(false);
-    }
-  };
-
-  const saveNotifications = async (vals: {
-    notifEmail: boolean; notifWeekly: boolean; notifLeads: boolean; notifQuota: boolean; notifSms: boolean;
-  }) => {
-    if (notifInFlight.current || !settingsLoaded) return;
-    const previous = { notifEmail, notifWeekly, notifLeads, notifQuota, notifSms };
-    const apply = (values: typeof previous) => {
-      setNotifEmail(values.notifEmail);
-      setNotifWeekly(values.notifWeekly);
-      setNotifLeads(values.notifLeads);
-      setNotifQuota(values.notifQuota);
-      setNotifSms(values.notifSms);
-    };
-    notifInFlight.current = true;
-    setNotifSaving(true);
-    setNotifError('');
-    apply(vals);
-    try {
-      await api.put('/my-dashboard/notifications', vals);
-      invalidateLive('/my-dashboard/');
-      const { data } = await api.get<{ vapiConfig?: { notifications?: typeof previous } }>('/my-dashboard/settings');
-      const saved = data.vapiConfig?.notifications;
-      if (!saved || Object.keys(previous).some(key => typeof saved[key as keyof typeof previous] !== 'boolean')) {
-        throw new Error('missing notification settings');
-      }
-      apply(saved);
-    } catch (e: unknown) {
-      apply(previous);
-      setNotifError(kbMessage(e, t('as.notifSaveFailed')));
-    } finally {
-      notifInFlight.current = false;
-      setNotifSaving(false);
     }
   };
 
@@ -671,22 +591,6 @@ export default function ClientAccount() {
     } finally {
       setExporting(false);
     }
-  };
-
-  const handleChangePassword = async () => {
-    setPwError('');
-    if (newPw !== confirmPw) { setPwError(t('acc.pw.mismatch')); return; }
-    if (newPw.length < NEW_PASSWORD_MIN) { setPwError(t('acc.pw.tooShort', { n: NEW_PASSWORD_MIN })); return; }
-    setPwSaving(true);
-    try {
-      await api.put('/my-dashboard/password', { currentPassword: currentPw, newPassword: newPw });
-      setPwSaved(true);
-      setCurrentPw(''); setNewPw(''); setConfirmPw('');
-      setTimeout(() => setPwSaved(false), 2000);
-    } catch (err: unknown) {
-      const errMsg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setPwError(errMsg ?? t('acc.pw.error'));
-    } finally { setPwSaving(false); }
   };
 
   const initials = (user?.name ?? 'U').split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
@@ -813,281 +717,20 @@ export default function ClientAccount() {
           </AnimatePresence>
 
           <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Lock} label={t('acc.security')} hint={t('acc.securityHint')}
-               onClick={() => toggle('security')} />
-          <AnimatePresence initial={false}>
-            {open === 'security' && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
-                <div className="p-5 space-y-3">
-                  <div>
-                    <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('acc.currentPw')}</label>
-                    <div className="relative mt-1.5">
-                      <input type={showPw ? 'text' : 'password'} value={currentPw} onChange={e => setCurrentPw(e.target.value)}
-                        className={inputCls + ' pr-10'} style={{ borderColor: C.border }} />
-                      <button
-                        type="button"
-                        aria-label={showPw ? t('acc.hidePw') : t('acc.showPw')}
-                        onClick={() => setShowPw(s => !s)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2"
-                        style={{ color: C.textSec }}
-                      >
-                        {showPw ? <EyeOff size={15} /> : <Eye size={15} />}
-                      </button>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('acc.newPw')}</label>
-                      <input type={showPw ? 'text' : 'password'} value={newPw} onChange={e => setNewPw(e.target.value)}
-                        className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
-                    </div>
-                    <div>
-                      <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('acc.confirmPw')}</label>
-                      <input type={showPw ? 'text' : 'password'} value={confirmPw} onChange={e => setConfirmPw(e.target.value)}
-                        className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
-                    </div>
-                  </div>
-                  <p className="text-[11px]" style={{ color: C.textTer }}>{t('acc.pwRule', { n: NEW_PASSWORD_MIN })}</p>
-                  {pwError && <p className="text-[12px]" style={{ color: C.bad }}>{pwError}</p>}
-                  <div className="flex items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={handleChangePassword}
-                      disabled={pwSaving || !currentPw || !newPw}
-                      className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
-                      style={{ background: C.text, color: '#0B0B0D' }}
-                    >
-                      {pwSaving ? t('acc.changing') : t('acc.changePw')}
-                    </button>
-                    {pwSaved && <span className="text-[12px] flex items-center gap-1" style={{ color: C.ok }}><Check size={13} /> {t('acc.changed')}</span>}
-                  </div>
-
-                  {/* EXPORT DE SES DONNÉES (RGPD art. 20). La page RGPD du site
-                      promet ce droit depuis toujours, et il n'existait aucun
-                      moyen de l'exercer autrement qu'en nous écrivant. Le
-                      fichier part en JSON, lisible par une machine comme le
-                      texte l'exige.
-                      Le téléchargement passe par un objet blob et non par un
-                      lien direct: la route est authentifiée par un en-tête, et
-                      une navigation ordinaire ne le porterait pas. */}
-                  <div className="pt-4" style={{ borderTop: `1px solid ${C.border}` }}>
-                    <p className="text-[12.5px] mb-1" style={{ color: C.text }}>{t('acc.yourData')}</p>
-                    <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
-                      {t('acc.yourDataHint')}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={handleExport}
-                      disabled={exporting}
-                      className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
-                      style={{ border: `1px solid ${C.border}`, color: C.text }}
-                    >
-                      {exporting ? t('acc.preparing') : t('acc.download')}
-                    </button>
-                    {exportError && <p className="text-[12px] mt-2" style={{ color: C.bad }}>{exportError}</p>}
-                  </div>
-
-                  {/* SUPPRESSION DU COMPTE (RGPD art. 17). Le pendant de
-                      l'export, et pour la même raison: la page « Vos données »
-                      promet le droit à l'effacement, et il n'existait aucun
-                      moyen de l'exercer autrement qu'en nous écrivant.
-                      Elle est repliée par défaut: une action définitive ne
-                      s'offre pas au clic distrait, elle se demande. */}
-                  <div className="pt-4" style={{ borderTop: `1px solid ${C.border}` }}>
-                    <p className="text-[12.5px] mb-1" style={{ color: C.text }}>{t('acc.delete')}</p>
-                    <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
-                      {t('acc.deleteHint')}
-                    </p>
-                    {!showDelete ? (
-                      <button
-                        type="button"
-                        onClick={() => setShowDelete(true)}
-                        className="px-4 h-9 text-[12.5px] font-medium rounded-full transition-colors"
-                        style={{ border: `1px solid ${C.bad}40`, color: C.bad }}
-                      >
-                        {t('acc.delete')}
-                      </button>
-                    ) : (
-                      <div className="space-y-3">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div>
-                            <label className="text-[12px] font-medium" style={{ color: C.textTer }}>
-                              {t('acc.businessName')}
-                            </label>
-                            <input type="text" value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)}
-                              placeholder={businessName || t('acc.exactName')}
-                              className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
-                          </div>
-                          <div>
-                            <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('acc.password')}</label>
-                            <input type="password" value={deletePw} onChange={e => setDeletePw(e.target.value)}
-                              autoComplete="current-password"
-                              className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
-                          </div>
-                        </div>
-                        {deleteError && <p className="text-[12px]" style={{ color: C.bad }}>{deleteError}</p>}
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => { setShowDelete(false); setDeleteConfirm(''); setDeletePw(''); setDeleteError(''); }}
-                            className="px-4 h-9 text-[12.5px] font-medium rounded-full transition-colors"
-                            style={{ border: `1px solid ${C.border}`, color: C.textSec }}
-                          >
-                            {t('acc.cancel')}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleDeleteAccount}
-                            /* Le bouton n'est actif qu'une fois le nom exact
-                               tapé: la comparaison est faite aussi côté
-                               serveur, celle-ci n'est là que pour éviter un
-                               aller-retour inutile. */
-                            disabled={deleting || !deleteConfirm.trim()}
-                            className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-40 transition-colors text-white"
-                            style={{ background: C.bad }}
-                          >
-                            {deleting ? t('acc.deleting') : t('acc.deleteForever')}
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Bell} label={t('as.notif')} hint={t('as.notifHint')}
-               onClick={() => toggle('notif')} />
-          <AnimatePresence initial={false}>
-            {open === 'notif' && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
-                <div className="p-5">
-                  {/* PAR OÙ partent les messages, avant de dire lesquels.
-                      Le canal se choisit une fois et vaut pour tous les envois;
-                      les interrupteurs en dessous décident du contenu. Les
-                      poser dans l'autre ordre ferait cocher des alertes sans
-                      savoir où elles arrivent. */}
-                  <div className="pb-4 mb-3" style={{ borderBottom: `1px solid ${C.border}` }}>
-                    <p className="text-[13px] font-medium mb-1" style={{ color: C.text }}>{t('as.channel')}</p>
-                    <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
-                      {t('as.channelHint')}
-                    </p>
-                    <div className="flex gap-2">
-                      {([
-                        { key: 'sms' as const, label: 'SMS' },
-                        { key: 'whatsapp' as const, label: 'WhatsApp' },
-                      ]).map(opt => {
-                        const active = notificationChannel === opt.key;
-                        const blocked = opt.key === 'whatsapp' && !whatsappAvailable;
-                        return (
-                          <button
-                            key={opt.key}
-                            type="button"
-                            disabled={blocked}
-                            onClick={() => {
-                              if (blocked) return;
-                              setNotificationChannel(opt.key);
-                              void api.put('/my-dashboard/settings', { notificationChannel: opt.key })
-                                .then(() => invalidateLive('/my-dashboard/'))
-                                .catch(() => setNotificationChannel(notificationChannel));
-                            }}
-                            className="h-9 px-4 rounded-full text-[12.5px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-                            style={active
-                              ? { background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }
-                              : { background: 'rgba(255,255,255,0.04)', color: C.textSec }}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {!whatsappAvailable && (
-                      <p className="text-[12px] mt-2.5" style={{ color: C.textTer }}>
-                        {t('as.waOff')}
-                      </p>
-                    )}
-                    {whatsappAvailable && notificationChannel === 'whatsapp' && (
-                      <p className="text-[12px] mt-2.5" style={{ color: C.textTer }}>
-                        {t('as.waFallback')}
-                      </p>
-                    )}
-
-                    {/* QUAND vous prévenir, une fois su PAR OÙ. Posé après le
-                        canal et non avant: choisir la fréquence d'une alerte
-                        sans savoir où elle arrive ne veut rien dire. */}
-                    <div className="mt-4 pt-4" style={{ borderTop: `1px solid ${C.border}` }}>
-                      <p className="text-[13px] font-medium mb-1" style={{ color: C.text }}>
-                        {t('as.alertTitle')}
-                      </p>
-                      <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
-                        {t('as.alertHint')}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {([
-                          { key: 'urgent' as const, label: t('as.alert.urgent') },
-                          { key: 'all' as const,    label: t('as.alert.all') },
-                          { key: 'none' as const,   label: t('as.alert.none') },
-                        ]).map(opt => {
-                          const active = leadAlert === opt.key;
-                          return (
-                            <button
-                              key={opt.key}
-                              type="button"
-                              onClick={() => {
-                                const prev = leadAlert;
-                                setLeadAlert(opt.key);
-                                void api.put('/my-dashboard/settings', { leadAlert: opt.key })
-                                  .then(() => invalidateLive('/my-dashboard/'))
-                                  .catch(() => setLeadAlert(prev));
-                              }}
-                              className="h-9 px-4 rounded-full text-[12.5px] font-medium transition-colors"
-                              style={active
-                                ? { background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }
-                                : { background: 'rgba(255,255,255,0.04)', color: C.textSec }}
-                            >
-                              {opt.label}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <p className="text-[12px] mt-2.5" style={{ color: C.textTer }}>
-                        {leadAlert === 'urgent' && t('as.alert.urgent.d')}
-                        {leadAlert === 'all' && t('as.alert.all.d')}
-                        {leadAlert === 'none' && t('as.alert.none.d')}
-                      </p>
-                    </div>
-                  </div>
-                  <Link to="/dashboard/notifications" className="flex items-center justify-between gap-3 py-2.5 text-[12.5px] transition-colors hover:opacity-80" style={{ color: C.textSec, borderBottom: `1px solid ${C.border}` }}>
-                    {t('as.n.detailed')}
-                    <span aria-hidden="true">›</span>
-                  </Link>
-                  {([
-                    { label: t('as.n.email'),  desc: t('as.n.email.d'),   checked: notifEmail,  set: (v: boolean) => { void saveNotifications({ notifEmail: v, notifWeekly, notifLeads, notifQuota, notifSms }); } },
-                    { label: t('as.n.sms'),    desc: t('as.n.sms.d'), checked: notifSms,    set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads, notifQuota, notifSms: v }); } },
-                    { label: t('as.n.weekly'), desc: t('as.n.weekly.d'),  checked: notifWeekly, set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly: v, notifLeads, notifQuota, notifSms }); } },
-                    { label: t('as.n.leads'),  desc: t('as.n.leads.d'), checked: notifLeads,  set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads: v, notifQuota, notifSms }); } },
-                    { label: t('as.n.quota'),  desc: t('as.n.quota.d'),   checked: notifQuota,  set: (v: boolean) => { void saveNotifications({ notifEmail, notifWeekly, notifLeads, notifQuota: v, notifSms }); } },
-                  ] as const).map((n, i, arr) => (
-                    <div key={i} className="flex items-center justify-between gap-3 py-2.5"
-                         style={{ borderBottom: i < arr.length - 1 ? `1px solid ${C.border}` : undefined }}>
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-medium" style={{ color: C.text }}>{n.label}</p>
-                        <p className="text-[12px]" style={{ color: C.textTer }}>{n.desc}</p>
-                      </div>
-                      <Toggle label={n.label} checked={settingsLoaded ? n.checked : null} onChange={n.set}
-                        disabled={!settingsLoaded} busy={notifSaving}
-                        status={!settingsLoaded ? (settingsError ? t('as.unavailable') : t('as.loading')) : undefined} />
-                    </div>
-                  ))}
-                  {notifError && <p role="alert" className="pt-2 text-[12px]" style={{ color: C.bad }}>{notifError}</p>}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* La langue de l'interface vit avec le profil: c'est un réglage de la
+              personne connectée, pas de l'entreprise. */}
+          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="flex-1 min-w-0">
+              <label htmlFor="ui-language" className="text-[13.5px] font-medium" style={{ color: C.text }}>{t('acc.uiLang')}</label>
+              <p className="text-[12px] mt-0.5" style={{ color: C.textSec }}>{t('acc.uiLangHint')}</p>
+            </div>
+            <select id="ui-language" value={lang} onChange={e => changeUiLang(e.target.value as PortalLang)}
+              className={selectCls + ' sm:w-[180px]'} style={{ borderColor: C.border }}>
+              <option value="fr">Français</option>
+              <option value="nl">Nederlands</option>
+              <option value="en">English</option>
+            </select>
+          </div>
         </Card>
       </section>
 
@@ -1249,6 +892,23 @@ export default function ClientAccount() {
               </motion.div>
             )}
           </AnimatePresence>
+
+          <div style={{ borderTop: `1px solid ${C.border}` }} />
+          <Row icon={Clock} label={t('sec.timezone')} hint={t('acc.timezoneHint')}
+               onClick={() => toggle('timezone')} />
+          <AnimatePresence initial={false}>
+            {open === 'timezone' && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
+                <BusinessTimezone onSaved={() => addToast(t('sec.toast.tzSaved'), 'success')} onError={(m) => addToast(m, 'error')} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <div style={{ borderTop: `1px solid ${C.border}` }} />
+          <Row icon={Globe} label={t('acc.forwarding')}
+               hint={t('acc.forwardingHint')}
+               to="/dashboard/setup/call-forwarding" />
         </Card>
       </section>
 
@@ -1619,56 +1279,110 @@ export default function ClientAccount() {
               </motion.div>
             )}
           </AnimatePresence>
-        </Card>
-      </section>
+          <div style={{ borderTop: `1px solid ${C.border}` }} />
+          {/* Vos données (export, art. 20) et suppression du compte (art. 17):
+              rangées avec les autres données, plus cachées sous « Sécurité ». */}
+          <Row icon={Shield} label={t('acc.privacy')} hint={t('acc.privacyRowHint')}
+               onClick={() => toggle('privacy')} />
+          <AnimatePresence initial={false}>
+            {open === 'privacy' && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.18 }} className="overflow-hidden" style={{ borderTop: `1px solid ${C.border}` }}>
+                <div className="p-5 space-y-0">
+                  {/* EXPORT DE SES DONNÉES (RGPD art. 20). La page RGPD du site
+                      promet ce droit depuis toujours, et il n'existait aucun
+                      moyen de l'exercer autrement qu'en nous écrivant. Le
+                      fichier part en JSON, lisible par une machine comme le
+                      texte l'exige.
+                      Le téléchargement passe par un objet blob et non par un
+                      lien direct: la route est authentifiée par un en-tête, et
+                      une navigation ordinaire ne le porterait pas. */}
+                  <div>
+                    <p className="text-[12.5px] mb-1" style={{ color: C.text }}>{t('acc.yourData')}</p>
+                    <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
+                      {t('acc.yourDataHint')}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleExport}
+                      disabled={exporting}
+                      className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors"
+                      style={{ border: `1px solid ${C.border}`, color: C.text }}
+                    >
+                      {exporting ? t('acc.preparing') : t('acc.download')}
+                    </button>
+                    {exportError && <p className="text-[12px] mt-2" style={{ color: C.bad }}>{exportError}</p>}
+                  </div>
 
-      {/* ─── Qwillio ─── */}
-      <section>
-        <SectionHead title="Qwillio" />
-        <Card>
-          <Row icon={Bot} label={t('acc.receptionist')}
-               hint={t('acc.receptionistHint')}
-               to="/dashboard/receptionist" />
-          <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Sparkles} label={t('acc.planUsage')}
-               hint={t('acc.planOf', { plan: planLabel })}
-               badge={<span className="text-[12px]" style={{ color: C.textSec }}>{t('acc.manage')}</span>}
-               to="/dashboard/billing" />
-          <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={CreditCard} label={t('acc.payment')}
-               hint={t('acc.paymentHint')}
-               to="/dashboard/billing" />
-          <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Globe} label={t('acc.forwarding')}
-               hint={t('acc.forwardingHint')}
-               to="/dashboard/setup/call-forwarding" />
-        </Card>
-      </section>
-
-      {/* ─── Préférences ─── */}
-      <section>
-        <SectionHead title={t('acc.prefs')} />
-        <Card>
-          <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex-1 min-w-0">
-              <label htmlFor="ui-language" className="text-[13.5px] font-medium" style={{ color: C.text }}>{t('acc.uiLang')}</label>
-              <p className="text-[12px] mt-0.5" style={{ color: C.textSec }}>{t('acc.uiLangHint')}</p>
-            </div>
-            <select id="ui-language" value={lang} onChange={e => changeUiLang(e.target.value as PortalLang)}
-              className={selectCls + ' sm:w-[180px]'} style={{ borderColor: C.border }}>
-              <option value="fr">Français</option>
-              <option value="nl">Nederlands</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-          <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={Shield} label={t('acc.privacy')}
-               hint={exporting ? t('acc.privacyPreparing') : t('acc.privacyHint')}
-               onClick={() => { if (!exporting) void handleExport(); }} />
-          <div style={{ borderTop: `1px solid ${C.border}` }} />
-          <Row icon={HelpCircle} label={t('acc.support')}
-               hint={t('acc.supportHint')}
-               to="/dashboard/support" />
+                  {/* SUPPRESSION DU COMPTE (RGPD art. 17). Le pendant de
+                      l'export, et pour la même raison: la page « Vos données »
+                      promet le droit à l'effacement, et il n'existait aucun
+                      moyen de l'exercer autrement qu'en nous écrivant.
+                      Elle est repliée par défaut: une action définitive ne
+                      s'offre pas au clic distrait, elle se demande. */}
+                  <div className="pt-4" style={{ borderTop: `1px solid ${C.border}` }}>
+                    <p className="text-[12.5px] mb-1" style={{ color: C.text }}>{t('acc.delete')}</p>
+                    <p className="text-[12px] mb-3" style={{ color: C.textTer }}>
+                      {t('acc.deleteHint')}
+                    </p>
+                    {!showDelete ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowDelete(true)}
+                        className="px-4 h-9 text-[12.5px] font-medium rounded-full transition-colors"
+                        style={{ border: `1px solid ${C.bad}40`, color: C.bad }}
+                      >
+                        {t('acc.delete')}
+                      </button>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-[12px] font-medium" style={{ color: C.textTer }}>
+                              {t('acc.businessName')}
+                            </label>
+                            <input type="text" value={deleteConfirm} onChange={e => setDeleteConfirm(e.target.value)}
+                              placeholder={businessName || t('acc.exactName')}
+                              className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
+                          </div>
+                          <div>
+                            <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('acc.password')}</label>
+                            <input type="password" value={deletePw} onChange={e => setDeletePw(e.target.value)}
+                              autoComplete="current-password"
+                              className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }} />
+                          </div>
+                        </div>
+                        {deleteError && <p className="text-[12px]" style={{ color: C.bad }}>{deleteError}</p>}
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => { setShowDelete(false); setDeleteConfirm(''); setDeletePw(''); setDeleteError(''); }}
+                            className="px-4 h-9 text-[12.5px] font-medium rounded-full transition-colors"
+                            style={{ border: `1px solid ${C.border}`, color: C.textSec }}
+                          >
+                            {t('acc.cancel')}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={handleDeleteAccount}
+                            /* Le bouton n'est actif qu'une fois le nom exact
+                               tapé: la comparaison est faite aussi côté
+                               serveur, celle-ci n'est là que pour éviter un
+                               aller-retour inutile. */
+                            disabled={deleting || !deleteConfirm.trim()}
+                            className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-40 transition-colors text-white"
+                            style={{ background: C.bad }}
+                          >
+                            {deleting ? t('acc.deleting') : t('acc.deleteForever')}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </Card>
       </section>
 

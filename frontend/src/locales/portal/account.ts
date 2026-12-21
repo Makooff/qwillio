@@ -60,6 +60,8 @@ export const account = {
   'acc.uiLang': { fr: 'Langue de l’interface', nl: 'Taal van het portaal', en: 'Interface language' },
   'acc.uiLangHint': { fr: 'Portail et e-mails de compte. La langue de la réceptionniste se règle dans Entreprise.', nl: 'Portaal en accountmails. De taal van de receptionist stelt u in bij Bedrijf.', en: 'Portal and account emails. The receptionist’s language is set under Business.' },
   'acc.uiLangSaveError': { fr: 'Langue changée ici, mais pas enregistrée sur le compte.', nl: 'Taal hier gewijzigd, maar niet opgeslagen op het account.', en: 'Language changed here, but not saved to the account.' },
+  'acc.timezoneHint': { fr: 'Heure des créneaux, rappels et récapitulatifs', nl: 'Uur van tijdsloten, herinneringen en overzichten', en: 'Time used for slots, reminders and recaps' },
+  'acc.privacyRowHint': { fr: 'Télécharger vos données, supprimer le compte', nl: 'Uw gegevens downloaden, account verwijderen', en: 'Download your data, delete the account' },
   'acc.privacy': { fr: 'Confidentialité', nl: 'Privacy', en: 'Privacy' },
   'acc.privacyPreparing': { fr: 'Préparation de votre fichier…', nl: 'Uw bestand wordt voorbereid…', en: 'Preparing your file…' },
   'acc.privacyHint': { fr: 'Télécharger toutes mes données (JSON)', nl: 'Al mijn gegevens downloaden (JSON)', en: 'Download all my data (JSON)' },

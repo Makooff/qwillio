@@ -3,6 +3,8 @@ import { useToast } from '../../hooks/useToast';
 import ToastContainer from '../../components/ui/Toast';
 import api from '../../services/api';
 import { usePortalT, type PortalKey } from '../../locales/portal';
+import { useAuthStore } from '../../stores/authStore';
+import AlertSettings from '../../components/client/settings/AlertSettings';
 
 /* Préférences de notification PAR MEMBRE: chaque ligne de la matrice est un
    événement, chaque colonne un canal. Le serveur fait la même lecture pour
@@ -30,6 +32,8 @@ function Box({ checked, onChange, label, disabled }: { checked: boolean; onChang
 
 export default function ClientNotifications() {
   const { t } = usePortalT();
+  const user = useAuthStore((st) => st.user);
+  const canManage = ((user as unknown as Record<string, unknown> | null)?.memberRole as string | undefined) !== 'member';
   const { toasts, add: addToast, remove: removeToast } = useToast();
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [smsPhone, setSmsPhone] = useState('');
@@ -67,6 +71,15 @@ export default function ClientNotifications() {
         <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: C.text }}>{t('notify.title')}</h1>
         <p className="text-[13px] mt-1" style={{ color: C.textSec }}>{t('notify.subtitle')}</p>
       </div>
+      {/* Toutes les notifications au même endroit: d'abord comment le commerce
+          est prévenu (canal, urgence), puis qui reçoit quoi, événement par événement. */}
+      <section>
+        <h2 className="text-[12px] font-medium mb-3 px-1" style={{ color: C.textSec }}>{t('notify.section.alerts')}</h2>
+        <div className="rounded-2xl border overflow-hidden" style={{ background: C.panel, borderColor: C.border }}>
+          <AlertSettings canManage={canManage} />
+        </div>
+      </section>
+      <h2 className="text-[12px] font-medium -mb-3 px-1" style={{ color: C.textSec }}>{t('notify.section.events')}</h2>
       {failed && <p className="text-[12.5px]" style={{ color: C.textTer }}>{t('notify.err.load')}</p>}
       {prefs && (
         <>

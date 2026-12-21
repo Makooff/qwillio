@@ -310,6 +310,7 @@ async function main() {
     prisma.phoneNumberStock.count({ where: { clientId: { not: null } } }),
   ]);
 
+  console.log('\nSMS entrants: lancer  npm run phone:sms-webhook  pour vérifier leur adresse.');
   console.log(`\n${repaired} ligne(s) réparée(s). Stock: ${available} libre(s), ${assigned} attribué(s).\n`);
 }
 
