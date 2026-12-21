@@ -35,7 +35,7 @@ beforeEach(() => {
   h.optFind.mockResolvedValue(null);
   h.convFind.mockResolvedValue(null);
   h.convCreate.mockResolvedValue({ id: 'conv1', messageCount: 0 });
-  h.client.mockResolvedValue({ id: 'c1', userId: 'u1', agentLanguage: 'nl', country: 'BE', businessName: 'Bakkerij', contactEmail: null, contactPhone: null, vapiConfig: null });
+  h.client.mockResolvedValue({ id: 'c1', userId: 'u1', agentLanguage: 'nl', country: 'BE', businessName: 'Bakkerij', contactEmail: null, contactPhone: null, vapiConfig: null, planType: 'starter' });
   h.respond.mockResolvedValue({ reply: 'Goedendag.', leadActivityId: null, bookingId: null, degraded: false });
   h.send.mockResolvedValue({ success: true });
   h.dispatch.mockResolvedValue({});

@@ -103,7 +103,7 @@ function Toggle({ checked, label, onChange, disabled, busy, status }: ToggleProp
   const { t } = usePortalT();
   return (
     <div className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-3">
-      <span aria-live="polite" className="text-[12px] text-q2-mist">
+      <span aria-live="polite" className="text-[12px] text-portal-ink">
         {busy ? t('as.saving') : status ?? (checked ? t('as.on') : t('as.off'))}
       </span>
       <button
@@ -116,8 +116,8 @@ function Toggle({ checked, label, onChange, disabled, busy, status }: ToggleProp
         onClick={() => onChange(!checked)}
         className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-q2-carbon disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-q2-mist bg-q2-mist' : 'border-q2-fog bg-q2-obsidian'}`}>
-          <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-q2-fog'}`} />
+        <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-q2-obsidian'}`}>
+          <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-portal-ter'}`} />
         </span>
       </button>
     </div>
@@ -783,11 +783,11 @@ export default function ClientAccount() {
               qu'un enregistrement passé a été créé chez le fournisseur. */}
           <div className="flex items-start gap-3.5 px-4 py-4">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-q2-obsidian">
-              <ShieldCheck size={14} aria-hidden="true" className="text-q2-mist" />
+              <ShieldCheck size={14} aria-hidden="true" className="text-portal-ink" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-medium text-q2-mist">{t('as.record')}</p>
-              <p className="mt-1 text-[12px] leading-relaxed text-q2-fog">
+              <p className="text-[13px] font-medium text-portal-ink">{t('as.record')}</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-portal-ter">
                 {t('as.recordHint')}
               </p>
             </div>

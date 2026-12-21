@@ -8,6 +8,7 @@ import {
   SlidingLimiter, brandColorOf, originAllowed, pageLang, settingsByPublicKey, type WidgetSettings,
 } from '../services/chat/chat-widget.service';
 import { widgetScript } from '../services/chat/widget-script';
+import { planAllows } from '../config/plan-features';
 
 /**
  * Le widget de chat PUBLIC. Monté AVANT `helmet` et `cors` dans `server.ts`:
@@ -24,11 +25,18 @@ export const MAX_MESSAGES_PER_CONVERSATION = 60;
 
 export const chatWidgetLimiters = { perVisitor, perWidget };
 
-interface WidgetReq extends Request { widget?: WidgetSettings }
+interface WidgetReq extends Request { widget?: WidgetSettings; boost?: boolean }
+
+/** Une photo jointe: JPEG, PNG ou WebP en data URL, réduite côté navigateur. */
+const IMAGE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+export const MAX_IMAGE_CHARS = 2_500_000;
 
 const router = Router();
 router.use(tenantContextMiddleware());
-router.use(express.json({ limit: '8kb' }));
+/* 8 ko pour un message, davantage seulement là où une photo peut voyager. */
+const smallJson = express.json({ limit: '8kb' });
+const photoJson = express.json({ limit: '3mb' });
+router.use((req, res, next) => (req.method === 'POST' && /\/messages$/.test(req.path) ? photoJson : smallJson)(req, res, next));
 
 /**
  * Les hôtes de Qwillio lui-même: c'est de là que sert le lien de chat hébergé
@@ -58,6 +66,11 @@ async function resolveWidget(req: WidgetReq, res: Response, next: NextFunction) 
       return res.status(403).json({ error: 'widget_unavailable' });
     }
     narrowToTenant(settings.clientId);
+    /* Le chat écrit est vendu à partir de Starter: en dessous, il reste fermé
+       comme s'il était éteint, sans dire pourquoi à un inconnu. */
+    const plan = await prisma.client.findUnique({ where: { id: settings.clientId }, select: { planType: true } });
+    if (!planAllows(plan?.planType, 'chat')) return res.status(403).json({ error: 'widget_unavailable' });
+    req.boost = planAllows(plan?.planType, 'chatBoost');
     res.setHeader('Access-Control-Allow-Origin', String(origin));
     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
     res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -86,6 +99,7 @@ router.get('/:key/config', resolveWidget, async (req: WidgetReq, res) => {
     businessName: client?.businessName ?? '',
     agentName: typeof agentName === 'string' ? agentName.slice(0, 60) : null,
     greeting: null,
+    boost: Boolean(req.boost),
     lang: pageLang(req.query.lang),
   });
 });
@@ -95,7 +109,16 @@ router.post('/:key/messages', resolveWidget, async (req: WidgetReq, res) => {
   const body = req.body || {};
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   const visitorId = typeof body.visitorId === 'string' && /^[A-Za-z0-9_-]{6,64}$/.test(body.visitorId) ? body.visitorId : null;
-  if (!text || text.length > MAX_VISITOR_CHARS || !visitorId) return res.status(400).json({ error: 'bad_message' });
+  let image: string | undefined;
+  if (body.image !== undefined && body.image !== null) {
+    /* Une photo n'est acceptée que du chat boosté, et seulement sous forme sûre. */
+    if (!w || !req.boost) return res.status(403).json({ error: 'plan_required', capability: 'chatBoost' });
+    if (typeof body.image !== 'string' || body.image.length > MAX_IMAGE_CHARS || !IMAGE.test(body.image)) {
+      return res.status(400).json({ error: 'bad_image' });
+    }
+    image = body.image;
+  }
+  if ((!text && !image) || text.length > MAX_VISITOR_CHARS || !visitorId) return res.status(400).json({ error: 'bad_message' });
 
   const ip = req.ip || 'unknown';
   if (!perWidget.take(w.clientId) || !perVisitor.take(`${w.clientId}:${ip}`)) {
@@ -125,7 +148,7 @@ router.post('/:key/messages', resolveWidget, async (req: WidgetReq, res) => {
     if (conversation.messageCount >= MAX_MESSAGES_PER_CONVERSATION) {
       return res.status(429).json({ error: 'conversation_full' });
     }
-    const out = await respond({ clientId: w.clientId, conversationId: conversation.id, channel: 'web', lang, text });
+    const out = await respond({ clientId: w.clientId, conversationId: conversation.id, channel: 'web', lang, text, image });
     return res.json({ conversationId: conversation.id, reply: out.reply });
   } catch (error) {
     logger.error('[chat-widget] message refusé:', error);

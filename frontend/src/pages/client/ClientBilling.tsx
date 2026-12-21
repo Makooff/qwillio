@@ -92,6 +92,7 @@ const PLANS = [
       'bill.feat.minutes',
       'bill.feat.allSolo',
       'bill.feat.leads',
+      'bill.feat.chat',
     ],
   },
   {
@@ -104,6 +105,8 @@ const PLANS = [
     features: [
       'bill.feat.minutes',
       'bill.feat.allStarter',
+      'bill.feat.chatBoost',
+      'bill.feat.growth',
       'bill.feat.crm',
       'bill.feat.advAnalytics',
       'bill.feat.transfer',
@@ -120,6 +123,7 @@ const PLANS = [
     features: [
       'bill.feat.minutes',
       'bill.feat.allPro',
+      'bill.feat.multiSite',
       'bill.feat.manager',
       'bill.feat.sla',
       'bill.feat.api',

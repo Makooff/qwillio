@@ -33,6 +33,17 @@ async function domainSuggestionOf(clientId: string): Promise<string | null> {
     return null;
   }
 }
+/** Le nom affiché en tête de l'aperçu: celui que voit le visiteur sur le vrai chat. */
+async function identityOf(clientId: string): Promise<{ businessName: string; agentName: string | null }> {
+  try {
+    const c = await prisma.client.findUnique({ where: { id: clientId }, select: { businessName: true, vapiConfig: true } });
+    const agent = (c?.vapiConfig as { agentName?: unknown } | null)?.agentName;
+    return { businessName: c?.businessName ?? '', agentName: typeof agent === 'string' && agent.trim() ? agent.slice(0, 60) : null };
+  } catch {
+    return { businessName: '', agentName: null };
+  }
+}
+
 const PREVIEW_VISITOR = 'portal-preview';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -76,10 +87,11 @@ function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | n
 export const chatPortalController = {
   async getSettings(req: any, res: Response) {
     try {
-      const [settings, smsLine, bookingReady, suggestion] = await Promise.all([
+      const [settings, smsLine, bookingReady, suggestion, identity] = await Promise.all([
         ensureSettings(req.clientId), smsLineOf(req.clientId), canBookOnline(req.clientId), domainSuggestionOf(req.clientId),
+        identityOf(req.clientId),
       ]);
-      res.json(view(settings, smsLine, bookingReady, suggestion));
+      res.json({ ...view(settings, smsLine, bookingReady, suggestion), ...identity });
     } catch (error) {
       logger.error('[chat-portal] réglages illisibles:', error);
       res.status(500).json({ error: 'chat_settings_failed' });

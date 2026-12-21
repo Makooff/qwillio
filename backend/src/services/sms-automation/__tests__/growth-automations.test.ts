@@ -43,7 +43,7 @@ import { smsTemplates } from '../../sms-templates';
 const C = '11111111-1111-1111-1111-111111111111';
 const client = {
   id: C, businessName: 'Cabinet Dent', businessType: 'cabinet dentaire', country: 'BE', city: 'Liège',
-  agentLanguage: 'fr', onboardingData: null, contactPhone: '+3242223344', vapiPhoneNumber: null, subscriptionStatus: 'active',
+  agentLanguage: 'fr', onboardingData: null, contactPhone: '+3242223344', vapiPhoneNumber: null, subscriptionStatus: 'active', planType: 'pro',
 };
 const DAY = 86_400_000;
 /** 11 h 30 à Bruxelles. */

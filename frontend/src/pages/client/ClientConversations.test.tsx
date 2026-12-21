@@ -73,6 +73,9 @@ describe('ClientConversations', () => {
   });
 
   it('shows the snippet and keeps SMS off without a mobile line', async () => {
+    get.mockImplementation((u: string) => u === '/my-dashboard/chat/settings'
+      ? Promise.resolve({ data: { ...settings, widgetEnabled: true } })
+      : Promise.resolve({ data: { conversations: [] } }));
     mount();
     expect(await screen.findByTestId('chat-snippet')).toHaveTextContent(widgetSnippet(settings));
     expect(screen.getByRole('switch', { name: 'Réponse automatique aux SMS' })).toBeDisabled();
@@ -110,10 +113,13 @@ describe('ClientConversations', () => {
     const { useLang } = await import('../../stores/langStore');
     useLang.setState({ lang: 'nl' });
     post.mockResolvedValue({ data: { reply: 'Op zaterdag zijn we gesloten.' } });
+    get.mockImplementation((u: string) => u === '/my-dashboard/chat/settings'
+      ? Promise.resolve({ data: { ...settings, widgetEnabled: true } })
+      : Promise.resolve({ data: { conversations: [] } }));
     mount();
     const input = await screen.findByPlaceholderText('Stel een vraag zoals een klant');
     fireEvent.change(input, { target: { value: 'Open op zaterdag?' } });
-    fireEvent.submit(input.closest('form')!);
+    fireEvent.keyDown(input, { key: 'Enter' });
     expect(await screen.findByText('Op zaterdag zijn we gesloten.')).toBeInTheDocument();
     expect(post).toHaveBeenCalledWith('/my-dashboard/chat/preview', { text: 'Open op zaterdag?', lang: 'nl', reset: true });
   });

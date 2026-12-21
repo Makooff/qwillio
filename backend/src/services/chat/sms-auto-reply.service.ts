@@ -1,3 +1,4 @@
+import { planAllows } from '../../config/plan-features';
 import { prisma } from '../../config/database';
 import { logger } from '../../config/logger';
 import { toE164 } from '../../utils/sms-e164';
@@ -53,7 +54,11 @@ async function clientForLine(to: string) {
     where: { clientId: line.clientId },
     select: { smsAutoReplyEnabled: true },
   });
-  return settings?.smsAutoReplyEnabled ? line.clientId : null;
+  if (!settings?.smsAutoReplyEnabled) return null;
+  /* Réponse écrite: vendue à partir de Starter. Un forfait inférieur laisse le
+     SMS au circuit normal (le gérant est prévenu), sans réponse de l'IA. */
+  const client = await prisma.client.findUnique({ where: { id: line.clientId }, select: { planType: true } });
+  return planAllows(client?.planType, 'chat') ? line.clientId : null;
 }
 
 async function ownerFacts(clientId: string) {

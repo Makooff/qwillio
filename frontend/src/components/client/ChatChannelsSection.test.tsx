@@ -21,6 +21,7 @@ const base = {
 };
 
 beforeEach(async () => {
+  get.mockReset();
   const { useLang } = await import('../../stores/langStore');
   useLang.setState({ lang: 'fr' });
   get.mockResolvedValue({ data: base });
@@ -32,16 +33,21 @@ afterEach(() => { cleanup(); vi.clearAllMocks(); });
 describe('ChatChannelsSection, the simple setup', () => {
   it('pre-fills the suggested domain and saves it with the switch, then shows the no-code link', async () => {
     render(<ChatChannelsSection />);
-    expect(await screen.findByDisplayValue('cabinet-lenoir.be')).toBeInTheDocument();
-    expect(screen.getByTestId('chat-domain-suggested')).toBeInTheDocument();
+    /* Éteint: rien sous l'interrupteur, ni lien, ni domaines, ni aperçu. */
+    const sw = await screen.findByRole('switch', { name: 'Chat sur votre site' });
+    expect(screen.queryByDisplayValue('cabinet-lenoir.be')).toBeNull();
     expect(screen.queryByTestId('chat-link-url')).toBeNull();
-    fireEvent.click(screen.getByRole('switch', { name: 'Chat sur votre site' }));
+    expect(screen.queryByTestId('chatbot-view')).toBeNull();
+    fireEvent.click(sw);
     await waitFor(() => expect(put).toHaveBeenCalledWith('/my-dashboard/chat/settings', { widgetEnabled: true, allowedDomains: ['cabinet-lenoir.be'] }));
     expect(await screen.findByTestId('chat-link-url')).toHaveTextContent('https://qwillio.com/chat/qw_abcdefghijklmnop');
     expect(screen.getByRole('link', { name: 'Ouvrir' })).toHaveAttribute('href', base.chatLinkUrl);
+    expect(screen.getByDisplayValue('cabinet-lenoir.be')).toBeInTheDocument();
+    expect(screen.getByTestId('chatbot-view')).toBeInTheDocument();
   });
 
   it('shows the steps for the picked platform', async () => {
+    get.mockResolvedValue({ data: { ...base, widgetEnabled: true } });
     render(<ChatChannelsSection />);
     fireEvent.click(await screen.findByRole('button', { name: 'Wix' }));
     expect(screen.getByTestId('chat-guide-steps')).toHaveTextContent('Code personnalisé');
@@ -50,6 +56,7 @@ describe('ChatChannelsSection, the simple setup', () => {
   });
 
   it('sends the instructions to the webmaster and says when the address is refused', async () => {
+    get.mockResolvedValue({ data: { ...base, widgetEnabled: true } });
     render(<ChatChannelsSection />);
     const field = await screen.findByLabelText('Envoyer à la personne qui gère mon site');
     fireEvent.change(field, { target: { value: 'web@agence.be' } });

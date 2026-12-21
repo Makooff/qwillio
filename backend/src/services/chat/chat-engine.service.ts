@@ -25,9 +25,12 @@ export type ChatChannel = 'web' | 'sms' | 'whatsapp';
 export type ChatLang = 'fr' | 'nl' | 'en';
 
 export interface LlmToolCall { id: string; name: string; arguments: string }
+export type LlmContentPart =
+  | { type: 'text'; text: string }
+  | { type: 'image_url'; image_url: { url: string; detail?: 'low' | 'high' | 'auto' } };
 export interface LlmMessage {
   role: 'system' | 'user' | 'assistant' | 'tool';
-  content: string | null;
+  content: string | null | LlmContentPart[];
   tool_calls?: Array<{ id: string; type: 'function'; function: { name: string; arguments: string } }>;
   tool_call_id?: string;
 }
@@ -232,15 +235,30 @@ export async function executeChatTool(name: string, rawArgs: string, ctx: ChatTo
   return `OUTIL INDISPONIBLE dans ce canal: ${name}.`;
 }
 
-export const openAiChatLlm: ChatLlm = async ({ messages, tools }) => {
-  if (!env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY absent');
+/** Le modèle de repli quand celui de l'environnement est refusé (nom inconnu, pas de vision). */
+export const CHAT_FALLBACK_MODEL = 'gpt-4o-mini';
+
+async function chatCompletion(model: string, messages: LlmMessage[], tools: unknown[]) {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.OPENAI_API_KEY}` },
-    body: JSON.stringify({ model: env.VAPI_MODEL, messages, tools, temperature: 0.3, max_tokens: 400 }),
+    body: JSON.stringify({ model, messages, tools, temperature: 0.3, max_tokens: 400 }),
     signal: AbortSignal.timeout(20_000),
   });
   const data = await res.json().catch(() => null) as any;
+  return { res, data };
+}
+
+export const openAiChatLlm: ChatLlm = async ({ messages, tools }) => {
+  if (!env.OPENAI_API_KEY) throw new Error('OPENAI_API_KEY absent');
+  let { res, data } = await chatCompletion(env.VAPI_MODEL, messages, tools);
+  /* Un 400 ou un 404 parle du MODÈLE (nom refusé, pas de lecture d'image): un
+     second essai sur un modèle sûr sauve la réponse. Un 401 ou un 429 parle de
+     la clé ou du crédit, et un second essai ne changerait rien. */
+  if ((res.status === 400 || res.status === 404) && env.VAPI_MODEL !== CHAT_FALLBACK_MODEL) {
+    logger.warn(`[chat] modèle ${env.VAPI_MODEL} refusé (${res.status}), repli sur ${CHAT_FALLBACK_MODEL}: ${JSON.stringify(data?.error ?? data).slice(0, 300)}`);
+    ({ res, data } = await chatCompletion(CHAT_FALLBACK_MODEL, messages, tools));
+  }
   if (!res.ok || !data?.choices?.[0]?.message) {
     throw new Error(`OpenAI ${res.status}: ${JSON.stringify(data?.error ?? data)}`);
   }
@@ -275,6 +293,8 @@ export interface RespondInput {
   channel: ChatChannel;
   lang: ChatLang;
   text: string;
+  /** Photo jointe (chat boosté), en data URL. Lue par le modèle, jamais stockée. */
+  image?: string;
   knownPhone?: string | null;
   llm?: ChatLlm;
   preview?: boolean;
@@ -285,6 +305,8 @@ export interface RespondResult { reply: string; leadActivityId: string | null; b
 export async function respond(input: RespondInput): Promise<RespondResult> {
   const llm = input.llm ?? openAiChatLlm;
   const text = input.text.trim().slice(0, MAX_VISITOR_CHARS);
+  /* La photo n'est pas conservée: la trace écrite dit qu'il y en avait une. */
+  const stored = input.image ? [text, tr(input.lang, '[photo jointe]', '[foto bijgevoegd]', '[photo attached]')].filter(Boolean).join('\n') : text;
   const conv = await prisma.chatConversation.findFirst({
     where: { id: input.conversationId, clientId: input.clientId },
     select: { id: true, leadActivityId: true, bookingId: true },
@@ -297,7 +319,7 @@ export async function respond(input: RespondInput): Promise<RespondResult> {
     take: MAX_HISTORY,
     select: { role: true, content: true },
   });
-  await prisma.chatMessage.create({ data: { clientId: input.clientId, conversationId: conv.id, role: 'visitor', content: text } });
+  await prisma.chatMessage.create({ data: { clientId: input.clientId, conversationId: conv.id, role: 'visitor', content: stored } });
 
   const ctx: ChatToolContext = {
     profile: null as unknown as ClientVoiceProfile,
@@ -319,7 +341,15 @@ export async function respond(input: RespondInput): Promise<RespondResult> {
     const messages: LlmMessage[] = [
       { role: 'system', content: await buildChatSystemPrompt(profile, input.channel, input.lang) },
       ...history.reverse().map((m) => ({ role: m.role === 'visitor' ? 'user' as const : 'assistant' as const, content: m.content })),
-      { role: 'user', content: text },
+      input.image
+        ? {
+            role: 'user',
+            content: [
+              { type: 'text', text: text || tr(input.lang, '(photo envoyée sans texte)', '(foto zonder tekst)', '(photo sent without text)') },
+              { type: 'image_url', image_url: { url: input.image, detail: 'low' } },
+            ],
+          }
+        : { role: 'user', content: text },
     ];
     const tools = chatToolDefinitions(canBook(profile));
     let answer: string | null = null;
