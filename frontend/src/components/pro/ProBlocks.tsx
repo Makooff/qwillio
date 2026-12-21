@@ -285,7 +285,7 @@ export function PrimaryBtn({
       className={`inline-flex items-center gap-2 px-4 ${h} font-medium rounded-xl disabled:opacity-40 cursor-pointer`}
       style={{
         background: pro.accentGrad,
-        color: '#fff',
+        color: '#0B0B0D',
         boxShadow: proShadow.btn,
         transition: 'filter 0.15s ease',
       }}

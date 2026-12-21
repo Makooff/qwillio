@@ -27,7 +27,7 @@ const C = {
   text:     '#F5F5F7',
   textSec:  '#A1A1A8',
   textTer:  '#8E8E99',
-  accent:   '#7349fe',
+  accent:   '#F5F5F7',
   ok:       '#22C55E',
   bad:      '#EF4444',
 };
@@ -114,7 +114,7 @@ function Toggle({ checked, label, onChange, disabled, busy, status }: ToggleProp
         aria-busy={busy || undefined}
         disabled={disabled || busy || checked === null}
         onClick={() => onChange(!checked)}
-        className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-q2-lift focus-visible:ring-offset-2 focus-visible:ring-offset-q2-carbon disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-q2-carbon disabled:cursor-not-allowed disabled:opacity-50"
       >
         <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-q2-mist bg-q2-mist' : 'border-q2-fog bg-q2-obsidian'}`}>
           <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${checked ? 'translate-x-5 bg-q2-carbon' : 'bg-q2-fog'}`} />
@@ -1083,7 +1083,7 @@ export default function ClientAccount() {
                               <div className="flex items-center gap-2 flex-wrap">
                                 <span
                                   className="text-[12px] font-medium px-1.5 py-0.5 rounded"
-                                  style={{ background: 'rgba(115,73,254,0.14)', color: '#B9A2FF' }}
+                                  style={{ background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }}
                                 >
                                   {KIND_META[entry.kind] ? t(KIND_META[entry.kind].label) : entry.kind}
                                 </span>
@@ -1218,8 +1218,8 @@ export default function ClientAccount() {
                           className="px-3.5 h-9 text-[12.5px] font-medium rounded-full border disabled:opacity-50 transition-colors active:scale-[0.97]"
                           style={{
                             borderColor: active ? C.accent : C.border,
-                            background: active ? 'rgba(115,73,254,0.14)' : 'transparent',
-                            color: active ? '#C4B2FF' : C.textSec,
+                            background: active ? 'rgba(255,255,255,0.12)' : 'transparent',
+                            color: active ? '#F5F5F7' : C.textSec,
                           }}
                         >
                           {t(p.label)}

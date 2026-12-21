@@ -111,7 +111,7 @@ export default function OnboardingPage() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
 
-    const colors = ['#7a5fff', '#7a5fff', '#cd6afb', '#f59e0b', '#ec4899', '#22d3ee'];
+    const colors = ['#F5F5F7', '#F5F5F7', '#F5F5F7', '#f59e0b', '#ec4899', '#22d3ee'];
     const particles: { x: number; y: number; vx: number; vy: number; w: number; h: number; color: string; rotation: number; rv: number }[] = [];
 
     for (let i = 0; i < 150; i++) {
@@ -173,7 +173,7 @@ export default function OnboardingPage() {
       <div className="min-h-screen bg-white flex items-center justify-center">
         <LangToggle className="fixed top-4 right-4 z-50" />
         <div className="text-center">
-          <Loader2 size={40} className="mx-auto text-[#7a5fff] mb-4" />
+          <Loader2 size={40} className="mx-auto text-[#1D1D1F] mb-4" />
           <p className="text-[#86868b]">{t('onboard.loading')}</p>
         </div>
       </div>
@@ -187,12 +187,12 @@ export default function OnboardingPage() {
         <LangToggle className="fixed top-4 right-4 z-50" />
         <canvas ref={confettiRef} className="fixed inset-0 pointer-events-none z-50" />
         <div className="text-center max-w-md">
-          <div className="w-20 h-20 rounded-full bg-[#7a5fff]/10 flex items-center justify-center mx-auto mb-6">
-            <PartyPopper size={40} className="text-[#7a5fff]" />
+          <div className="w-20 h-20 rounded-full bg-white/[0.06] flex items-center justify-center mx-auto mb-6">
+            <PartyPopper size={40} className="text-[#1D1D1F]" />
           </div>
           <h2 className="text-3xl font-semibold tracking-tight text-[#1d1d1f] mb-3">{t('onboard.done.title')}</h2>
           <p className="text-[#86868b] leading-relaxed mb-6">{t('onboard.done.text')}</p>
-          <div className="inline-flex items-center gap-2 text-sm text-[#7a5fff] font-medium">
+          <div className="inline-flex items-center gap-2 text-sm text-[#1D1D1F] font-medium">
             <Sparkles size={16} />
             <span>{t('onboard.done.agent')}</span>
           </div>
@@ -222,7 +222,7 @@ export default function OnboardingPage() {
         {/* Progress bar */}
         <div className="h-1 bg-[#d2d2d7]/30">
           <div
-            className="h-full bg-[#7a5fff] transition-colors duration-500 ease-out"
+            className="h-full bg-[#F5F5F7] transition-colors duration-500 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -237,7 +237,7 @@ export default function OnboardingPage() {
               i < currentSection
                 ? 'bg-[#1d1d1f] text-white'
                 : i === currentSection
-                ? 'bg-white text-[#5b3bd6] border-2 border-[#7349fe]'
+                ? 'bg-white text-[#1D1D1F] border-2 border-white/[0.14]'
                 : 'bg-[#f5f5f7] text-[#86868b]'
             }`}
           >
@@ -264,7 +264,7 @@ export default function OnboardingPage() {
 
                 {field.type === 'textarea' ? (
                   <textarea
-                    className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-[#7a5fff]/30 focus:border-[#7a5fff] transition-colors resize-none"
+                    className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors resize-none"
                     placeholder={field.placeholder}
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
@@ -272,7 +272,7 @@ export default function OnboardingPage() {
                   />
                 ) : field.type === 'select' ? (
                   <select
-                    className="w-full px-4 py-3 rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 focus:border-[#7349fe] transition-colors"
+                    className="w-full px-4 py-3 rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors"
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
                   >
@@ -294,8 +294,8 @@ export default function OnboardingPage() {
                           onClick={() => handleMultiSelect(field.name, opt)}
                           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                             selected
-                              ? 'bg-[#f5f5f7] border border-[#7349fe] text-[#5b3bd6]'
-                              : 'bg-white border border-[#d2d2d7] text-[#1d1d1f] hover:border-[#7349fe]'
+                              ? 'bg-[#f5f5f7] border border-white/[0.14] text-[#1D1D1F]'
+                              : 'bg-white border border-[#d2d2d7] text-[#1d1d1f] hover:border-white/[0.14]'
                           }`}
                         >
                           {selected && <Check size={14} />}
@@ -307,7 +307,7 @@ export default function OnboardingPage() {
                 ) : (
                   <input
                     type={field.type}
-                    className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-[#7a5fff]/30 focus:border-[#7a5fff] transition-colors"
+                    className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors"
                     placeholder={field.placeholder}
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
@@ -330,7 +330,7 @@ export default function OnboardingPage() {
 
             {currentSection < sections.length - 1 ? (
               <button
-                className="inline-flex items-center gap-1.5 bg-white border border-[#7349fe] text-[#5b3bd6] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 bg-white border border-white/[0.14] text-[#1D1D1F] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 disabled={!canAdvance()}
                 onClick={() => setCurrentSection(prev => prev + 1)}
               >
@@ -338,7 +338,7 @@ export default function OnboardingPage() {
               </button>
             ) : (
               <button
-                className="inline-flex items-center gap-1.5 bg-white border border-[#7349fe] text-[#5b3bd6] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 bg-white border border-white/[0.14] text-[#1D1D1F] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 disabled={!canAdvance() || submitting}
                 onClick={handleSubmit}
               >

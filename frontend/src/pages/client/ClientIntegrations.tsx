@@ -311,7 +311,7 @@ export default function ClientIntegrations() {
         return (
           <section key={section.verb}>
             <div className="flex items-baseline gap-2.5">
-              <Icon className="w-4 h-4 shrink-0 translate-y-0.5 text-[#8a6fff]" />
+              <Icon className="w-4 h-4 shrink-0 translate-y-0.5 text-[#F5F5F7]" />
               <h2 className="text-[15px] font-semibold text-[#F5F5F7]">{t(section.title)}</h2>
             </div>
             <p className="mt-1.5 mb-5 pl-[26px] text-[13px] leading-relaxed text-[#8B8BA7]">
@@ -342,7 +342,7 @@ export default function ClientIntegrations() {
                        plus marquée, les deux autres restent en retrait. */
                     className={`rounded-xl border px-4 py-3.5 ${
                       live
-                        ? 'border-[#7349fe]/20 bg-[#7349fe]/[0.04]'
+                        ? 'border-white/[0.14] bg-white/[0.06]'
                         : 'border-white/[0.06] bg-white/[0.02]'
                     }`}
                   >
@@ -376,7 +376,7 @@ export default function ClientIntegrations() {
                               setProblem(null);
                             }}
                             disabled={saving && oauth}
-                            className="text-[13px] font-medium text-[#8a6fff] hover:text-[#8f6dff] disabled:opacity-40 transition-colors"
+                            className="text-[13px] font-medium text-[#F5F5F7] hover:text-[#F5F5F7] disabled:opacity-40 transition-colors"
                           >
                             {oauth ? (saving ? t('int.openingGoogle') : t('int.connectName', { name: entry.name })) : t('int.plug')}
                           </button>
@@ -385,7 +385,7 @@ export default function ClientIntegrations() {
                           <button
                             onClick={() => testCalendar(entry)}
                             disabled={testing !== null}
-                            className="text-[13px] font-medium text-[#8a6fff] hover:text-[#8f6dff] disabled:opacity-40 transition-colors"
+                            className="text-[13px] font-medium text-[#F5F5F7] hover:text-[#F5F5F7] disabled:opacity-40 transition-colors"
                           >
                             {testing === entry.id ? t('int.testing') : t('int.test')}
                           </button>
@@ -425,7 +425,7 @@ export default function ClientIntegrations() {
                           <button
                             onClick={() => connect(entry)}
                             disabled={saving || !secret.trim()}
-                            className="shrink-0 rounded-lg border border-[#8a6fff] bg-transparent px-3.5 py-2 text-[13px] font-medium text-[#8a6fff] disabled:opacity-40 hover:bg-white/[0.06] transition-colors"
+                            className="shrink-0 rounded-lg border border-white/[0.14] bg-transparent px-3.5 py-2 text-[13px] font-medium text-[#F5F5F7] disabled:opacity-40 hover:bg-white/[0.06] transition-colors"
                           >
                             {saving ? t('int.connecting') : t('int.connect')}
                           </button>

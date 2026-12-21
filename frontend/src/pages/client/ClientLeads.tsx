@@ -239,8 +239,8 @@ export default function ClientLeads() {
   const SortIcon = ({ k }: { k: SortKey }) => {
     if (sortKey !== k) return <ArrowUpDown size={12} className="text-[#A1A1A8]" aria-hidden="true" />;
     return sortDir === 'asc'
-      ? <ArrowUp size={12} className="text-[#8a6fff]" aria-hidden="true" />
-      : <ArrowDown size={12} className="text-[#8a6fff]" aria-hidden="true" />;
+      ? <ArrowUp size={12} className="text-[#F5F5F7]" aria-hidden="true" />
+      : <ArrowDown size={12} className="text-[#F5F5F7]" aria-hidden="true" />;
   };
 
   const statCounts = {
@@ -277,19 +277,19 @@ export default function ClientLeads() {
             onClick={() => { void handleExport(); }}
             disabled={exporting}
             aria-label={t('leads.exportAria')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#7349fe] bg-[#7349fe]/10 hover:bg-[#7349fe]/20 rounded-xl transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#F5F5F7] bg-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? t('leads.preparing') : t('leads.exportCsv')}
           </button>
           <div className="flex items-center gap-1 bg-white/[0.04] rounded-xl p-1">
             <button onClick={() => setView('table')} aria-label={t('leads.viewList')}
-              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'table' ? 'bg-[#7349fe] text-white' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'table' ? 'bg-[#F5F5F7] text-[#0B0B0D]' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
             >
               <List size={14} />
             </button>
             <button onClick={() => setView('kanban')} aria-label={t('leads.viewKanban')}
-              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'kanban' ? 'bg-[#7349fe] text-white' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
+              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'kanban' ? 'bg-[#F5F5F7] text-[#0B0B0D]' : 'text-[#A1A1A8] hover:text-[#F5F5F7]'}`}
             >
               <Columns3 size={14} />
             </button>
@@ -344,7 +344,7 @@ export default function ClientLeads() {
                         aria-pressed={active}
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                           active
-                            ? 'bg-[#7349fe] text-white'
+                            ? 'bg-[#F5F5F7] text-[#0B0B0D]'
                             : 'bg-white/[0.04] text-[#A1A1A8] hover:bg-white/[0.08]'
                         }`}
                       >
@@ -475,7 +475,7 @@ export default function ClientLeads() {
                     </span>
                     {r.score != null ? (
                       <div className="hidden sm:flex items-center gap-1">
-                        <Star size={12} className="text-[#8a6fff]" aria-hidden="true" />
+                        <Star size={12} className="text-[#F5F5F7]" aria-hidden="true" />
                         <span className="text-xs font-medium text-white/90">{r.score}/10</span>
                       </div>
                     ) : <span aria-hidden="true" className="hidden sm:block" />}
@@ -487,7 +487,7 @@ export default function ClientLeads() {
                     ) : <span aria-hidden="true" className="hidden md:block" />}
                     {isMobile
                       ? <PhoneActions compact number={r.phone} />
-                      : <ChevronRight size={14} className="text-white/55 group-hover:text-[#8a6fff] transition-colors" />}
+                      : <ChevronRight size={14} className="text-white/55 group-hover:text-[#F5F5F7] transition-colors" />}
                   </div>
                 </motion.div>
               );
@@ -587,7 +587,7 @@ export default function ClientLeads() {
                     <p className="text-xs text-[#A1A1A8] mb-2">{t('leads.score')}</p>
                     <div className="flex items-center gap-3">
                       <div className="flex-1 h-2.5 bg-white/[0.06] rounded-full overflow-hidden">
-                        <div className="h-full bg-[#7349fe] rounded-full"
+                        <div className="h-full bg-[#F5F5F7] rounded-full"
                           style={{ width: `${selectedLead.leadScore * 10}%` }}
                         />
                       </div>

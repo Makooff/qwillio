@@ -443,7 +443,7 @@ export default function ClientBilling() {
                   onClick={() => handleUpgrade(overview.plan)}
                   disabled={upgrading !== null}
                   className="mt-3 inline-flex items-center rounded-lg px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
-                  style={{ background: t.brand, color: '#fff' }}
+                  style={{ background: t.brand, color: '#0B0B0D' }}
                 >
                   {upgrading === overview.plan ? tr('bill.opening') : tr('bill.addPayment')}
                 </button>
@@ -692,7 +692,7 @@ export default function ClientBilling() {
                     Outline-marque: fond transparent + contour mauve, en
                     classes (plus d'état de survol JS — décision 2026-10:
                     jamais de remplissage mauve, même au survol). Le texte
-                    #8a6fff tient ~5,4:1 sur le fond sombre des cartes. */}
+                    #F5F5F7 tient ~5,4:1 sur le fond sombre des cartes. */}
                 {(!isCurrent || billingChoice !== currentPeriod) && (
                   <button
                     onClick={() => handleUpgrade(plan.id)}

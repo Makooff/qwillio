@@ -99,7 +99,7 @@ export default function ClientDeveloperDocs() {
         </Link>
         <h1 className="mt-3 text-[20px] font-semibold text-[#F5F5F7]">{t.title}</h1>
         <p className={body}>{t.intro}</p>
-        <a href={specUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#8a6fff] hover:text-[#a48fff] transition-colors">
+        <a href={specUrl} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#F5F5F7] hover:text-[#F5F5F7] transition-colors">
           <ExternalLink className="w-3.5 h-3.5" /> {t.specLink}
         </a>
       </div>

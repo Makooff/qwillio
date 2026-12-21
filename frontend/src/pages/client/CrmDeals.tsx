@@ -60,14 +60,14 @@ interface NewDealState {
 type NewDealTextField = 'title' | 'value' | 'closeDate';
 
 /* Les entetes de colonne portaient des aplats PASTEL (`bg-amber-50`,
-   `bg-violet-300`, ...) heriteés d'un theme clair: sur le noir du portail ils
+   `bg-[#F5F5F7]`, ...) heriteés d'un theme clair: sur le noir du portail ils
    ressortaient comme des bandes lumineuses, et le libelle colore posé dessus
    devenait illisible. Chaque etape garde donc SA teinte, mais en voile: le
    fond a 10 % et le filet a 20 % de la meme couleur, ce que la page Leads fait
    deja pour ses etats. */
 const STAGES: { key: DealStage; label: string; color: string; bgLight: string; border: string }[] = [
   { key: 'new',         label: 'crm.stage.new', color: '#3b82f6', bgLight: 'bg-[#3b82f6]/10', border: 'border-[#3b82f6]/20' },
-  { key: 'qualified',   label: 'crm.stage.qualified', color: '#8a6fff', bgLight: 'bg-[#7349fe]/10', border: 'border-[#7349fe]/20' },
+  { key: 'qualified',   label: 'crm.stage.qualified', color: '#F5F5F7', bgLight: 'bg-white/[0.06]', border: 'border-white/[0.14]' },
   { key: 'appointment', label: 'crm.stage.appointment', color: '#f59e0b', bgLight: 'bg-[#f59e0b]/10', border: 'border-[#f59e0b]/20' },
   { key: 'client',      label: 'crm.stage.client', color: '#10b981', bgLight: 'bg-[#10b981]/10', border: 'border-[#10b981]/20' },
   { key: 'inactive',    label: 'crm.stage.inactive', color: '#9ca3af', bgLight: 'bg-white/[0.06]', border: 'border-white/[0.10]' },
@@ -118,10 +118,10 @@ function DealCard({ deal, stage, overlay = false }: { deal: Deal; stage: typeof 
           <div className="flex items-center justify-between mb-2">
             {/* Pas d'icone dollar devant un montant en euros: `fmt` porte deja
                 le symbole, et ce n'etait pas le bon. */}
-            <span className="text-xs font-semibold text-[#8a6fff]">{fmt(deal.value)}</span>
+            <span className="text-xs font-semibold text-[#F5F5F7]">{fmt(deal.value)}</span>
             <div className="flex items-center gap-1">
-              <TrendingUp size={11} className="text-[#cd6afb]" />
-              <span className="text-[12px] font-semibold text-[#cd6afb]">{deal.probability}%</span>
+              <TrendingUp size={11} className="text-[#F5F5F7]" />
+              <span className="text-[12px] font-semibold text-[#F5F5F7]">{deal.probability}%</span>
             </div>
           </div>
           <div className="h-1 bg-white/[0.08] rounded-full overflow-hidden mb-2">
@@ -244,7 +244,7 @@ function StageAccordion({
                     <p className="text-[13px] font-medium text-[#F5F5F7] truncate">{deal.title}</p>
                     <p className="text-[12px] text-[#A1A1A8] mt-0.5 truncate">{deal.contactName}</p>
                     <div className="flex items-center justify-between mt-2.5 gap-3">
-                      <span className="text-[13px] font-semibold tabular-nums text-[#8a6fff]">{fmt(deal.value)}</span>
+                      <span className="text-[13px] font-semibold tabular-nums text-[#F5F5F7]">{fmt(deal.value)}</span>
                       <span className="text-[12px] text-white/55 tabular-nums">{deal.closeDate}</span>
                     </div>
                     <label className="sr-only" htmlFor={`stage-${deal.id}`}>{t('crm.deal.stageOf', { title: deal.title })}</label>
@@ -296,7 +296,7 @@ function StageColumn({
       <SortableContext items={deals.map(d => d.id)} strategy={verticalListSortingStrategy}>
         <div
           className={`space-y-2 min-h-[120px] rounded-2xl p-2 transition-colors
-            ${isOver ? 'bg-[#7349fe]/[0.06] ring-1 ring-[#7349fe]/30' : 'bg-white/[0.02]'}`}
+            ${isOver ? 'bg-white/[0.06] ring-1 ring-white/30' : 'bg-white/[0.02]'}`}
           data-stage={stage.key}
         >
           {deals.map(deal => (
@@ -462,7 +462,7 @@ export default function CrmDeals() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className=" text-[#8a6fff]" size={32} />
+        <Loader2 className=" text-[#F5F5F7]" size={32} />
       </div>
     );
   }
@@ -484,7 +484,7 @@ export default function CrmDeals() {
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-transparent border border-[#8a6fff] text-[#8a6fff] text-sm font-medium rounded-xl hover:bg-white/[0.06] transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-transparent border border-white/[0.14] text-[#F5F5F7] text-sm font-medium rounded-xl hover:bg-white/[0.06] transition-colors"
           >
             <Plus size={16} /> {t('crm.deal.new')}
           </button>
@@ -493,7 +493,7 @@ export default function CrmDeals() {
            sur la pastille du libellé. Trois cellules, donc `grid-cols-3` côté
            composant, sans rien à régler ici. */
         kpis={[
-          { label: t('crm.deal.kpiTotal'), value: `${num(totalPipeline)} €`, icon: TrendingUp,  color: '#8a6fff' },
+          { label: t('crm.deal.kpiTotal'), value: `${num(totalPipeline)} €`, icon: TrendingUp,  color: '#F5F5F7' },
           { label: t('crm.deal.kpiWon'), value: `${num(wonValue)} €`,      icon: CheckCircle2, color: '#10b981' },
           { label: t('crm.deal.kpiLost'), value: `${num(stageTotal('lost'))} €`, icon: XCircle,  color: '#ef4444' },
         ]}
@@ -573,7 +573,7 @@ export default function CrmDeals() {
                   <select
                     value={newDeal.contactId}
                     onChange={e => setNewDeal(p => ({ ...p, contactId: e.target.value }))}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#8E8E99] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 transition-colors"
+                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#8E8E99] focus:outline-none focus:ring-2 focus:ring-white/30 transition-colors"
                   >
                     <option value="">{t('crm.deal.pickContact')}</option>
                     {contacts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -592,7 +592,7 @@ export default function CrmDeals() {
                       placeholder={f.placeholder ? t(f.placeholder) : '2500'}
                       value={newDeal[f.key]}
                       onChange={e => setNewDeal(p => ({ ...p, [f.key]: e.target.value }))}
-                      className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#8E8E99] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 transition-colors"
+                      className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#8E8E99] focus:outline-none focus:ring-2 focus:ring-white/30 transition-colors"
                     />
                   </div>
                 ))}
@@ -604,7 +604,7 @@ export default function CrmDeals() {
                     max={100}
                     value={newDeal.probability}
                     onChange={e => setNewDeal(p => ({ ...p, probability: e.target.value }))}
-                    className="w-full accent-[#7349fe]"
+                    className="w-full accent-[#F5F5F7]"
                   />
                 </div>
                 <div>
@@ -612,7 +612,7 @@ export default function CrmDeals() {
                   <select
                     value={newDeal.stage}
                     onChange={e => setNewDeal(p => ({ ...p, stage: e.target.value as DealStage }))}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30"
+                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-white/30"
                   >
                     {stages.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
                   </select>
@@ -629,7 +629,7 @@ export default function CrmDeals() {
                 <button
                   type="button"
                   onClick={handleAddDeal}
-                  className="flex-1 px-4 py-2.5 text-sm font-medium text-[#8a6fff] bg-transparent border border-[#8a6fff] rounded-xl hover:bg-white/[0.06] transition-colors"
+                  className="flex-1 px-4 py-2.5 text-sm font-medium text-[#F5F5F7] bg-transparent border border-white/[0.14] rounded-xl hover:bg-white/[0.06] transition-colors"
                 >
                   {t('crm.deal.add')}
                 </button>

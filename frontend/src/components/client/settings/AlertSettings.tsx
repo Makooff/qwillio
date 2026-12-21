@@ -15,7 +15,7 @@ function Pill({ active, disabled, onClick, children }: { active: boolean; disabl
   return (
     <button type="button" disabled={disabled} aria-pressed={active} onClick={onClick}
       className="h-9 px-4 rounded-full text-[12.5px] font-medium transition-colors active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
-      style={active ? { background: 'rgba(122,95,255,0.16)', color: '#b9a8ff' } : { background: 'rgba(255,255,255,0.04)', color: C.textSec }}>
+      style={active ? { background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' } : { background: 'rgba(255,255,255,0.04)', color: C.textSec }}>
       {children}
     </button>
   );

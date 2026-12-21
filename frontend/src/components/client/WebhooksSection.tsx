@@ -76,7 +76,7 @@ const STATUS_TONE: Record<string, string> = {
 
 const inputCls =
   'w-full rounded-lg border border-white/[0.07] bg-white/[0.02] px-3 py-2 text-[13px] text-[#F5F5F7] placeholder:text-[#6B6B75] focus:outline-none focus:border-white/[0.2] transition-colors';
-const linkBtn = 'text-[12px] font-medium text-[#8a6fff] hover:text-[#a48fff] disabled:opacity-40 transition-colors';
+const linkBtn = 'text-[12px] font-medium text-[#F5F5F7] hover:text-[#F5F5F7] disabled:opacity-40 transition-colors';
 
 function EndpointForm({
   initial, busy, onSubmit, onCancel,
@@ -118,10 +118,10 @@ function EndpointForm({
             <label
               key={ev}
               className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[12px] transition-colors ${
-                draft.events.includes(ev) ? 'border-[#8a6fff]/60 text-[#F5F5F7]' : 'border-white/[0.07] text-[#8B8BA7]'
+                draft.events.includes(ev) ? 'border-white/[0.14] text-[#F5F5F7]' : 'border-white/[0.07] text-[#8B8BA7]'
               }`}
             >
-              <input type="checkbox" className="accent-[#8a6fff]" checked={draft.events.includes(ev)} onChange={() => toggle(ev)} />
+              <input type="checkbox" className="accent-[#F5F5F7]" checked={draft.events.includes(ev)} onChange={() => toggle(ev)} />
               {t.events[ev]}
               <code className="font-mono text-[10.5px] text-[#6B6B75]">{ev}</code>
             </label>
@@ -132,7 +132,7 @@ function EndpointForm({
         <button
           type="submit"
           disabled={busy || !draft.url.trim() || draft.events.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#8a6fff] px-3.5 py-2 text-[13px] font-medium text-[#8a6fff] hover:bg-white/[0.06] disabled:opacity-40 active:scale-[0.97] transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-[#F5F5F7] hover:bg-white/[0.06] disabled:opacity-40 active:scale-[0.97] transition-colors"
         >
           {busy ? t.saving : t.save}
         </button>
@@ -304,7 +304,7 @@ export default function WebhooksSection() {
             <button
               type="button"
               onClick={() => { setAdding(true); setProblem(null); }}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#8a6fff] px-3.5 py-2 text-[13px] font-medium text-[#8a6fff] hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-[#F5F5F7] hover:bg-white/[0.06] active:scale-[0.97] transition-colors"
             >
               <Plus className="w-3.5 h-3.5" /> {t.add}
             </button>

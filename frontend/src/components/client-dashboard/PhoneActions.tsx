@@ -38,7 +38,7 @@ export default function PhoneActions({ number, compact = false }: { number: stri
   return (
     <div className="grid grid-cols-2 gap-2">
       <a href={`tel:${n}`} aria-label={t('phone.callAria', { n })}
-        className={`${base} px-4 text-sm font-medium bg-[#7349fe] text-white hover:bg-[#6239f0]`}>
+        className={`${base} px-4 text-sm font-medium bg-[#F5F5F7] text-[#0B0B0D] hover:bg-white`}>
         <Phone size={16} aria-hidden="true" /> {t('phone.call')}
       </a>
       <a href={`sms:${n}`} aria-label={t('phone.smsAria', { n })}

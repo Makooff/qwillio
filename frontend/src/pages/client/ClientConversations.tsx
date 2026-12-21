@@ -163,7 +163,7 @@ export default function ClientConversations() {
               <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-4" data-testid="chat-thread">
                 {detail?.messages.map((m) => (
                   <div key={m.id} className={`max-w-[80%] ${m.role === 'visitor' ? 'self-start' : 'self-end text-right'}`}>
-                    <p className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-left text-[13.5px] leading-relaxed ${m.role === 'visitor' ? 'bg-white/[0.06] text-q2-mist' : 'bg-q2-indigo/25 text-q2-mist'}`}>{m.content}</p>
+                    <p className={`whitespace-pre-wrap rounded-xl px-3 py-2 text-left text-[13.5px] leading-relaxed ${m.role === 'visitor' ? 'bg-white/[0.06] text-q2-mist' : 'bg-white/[0.06] text-q2-mist'}`}>{m.content}</p>
                     <p className="mt-0.5 text-[11px] text-q2-fog">{m.role === 'visitor' ? who(detail) : t('chat.you')} · {time(m.createdAt)}</p>
                   </div>
                 ))}

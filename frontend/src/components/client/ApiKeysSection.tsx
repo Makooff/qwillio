@@ -172,7 +172,7 @@ export default function ApiKeysSection() {
               type="button"
               onClick={() => { void create(); }}
               disabled={creating}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#8a6fff] px-3.5 py-2 text-[13px] font-medium text-[#8a6fff] hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/[0.14] px-3.5 py-2 text-[13px] font-medium text-[#F5F5F7] hover:bg-white/[0.06] disabled:opacity-40 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" /> {creating ? t('api.creating') : t('api.create')}
             </button>

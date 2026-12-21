@@ -239,7 +239,7 @@ function PaletteRow({
         onClick={onPick}
         className={`flex items-center gap-3 h-10 px-3 rounded-lg cursor-pointer text-[14px] ${active ? 'bg-white/[0.07] text-white' : 'text-white/70'}`}
       >
-        <Icon size={16} className={active ? 'text-[#b9a8ff]' : 'text-white/40'} />
+        <Icon size={16} className={active ? 'text-[#F5F5F7]' : 'text-white/40'} />
         <span className="flex-1 truncate">{item.label}</span>
         {item.sub && <span className="text-[12px] text-white/40 tabular-nums">{item.sub}</span>}
       </li>

@@ -1,8 +1,8 @@
 /**
  * Qwillio Design Tokens — Signal Dark v3
  * OKLCH. Indigo-tinted dark base — logo Q-circle primary.
- * Primary: oklch(60.4% 0.213 285.5)  ≈ #7A5FFF (logo indigo)
- * Violet:  oklch(70.5% 0.213 316)  ≈ #CD6AFB (logo violet)
+ * Accent: neutre clair (le mauve est retiré des tableaux de bord, demande utilisateur)
+ * Secondaire: gris clair, sans teinte
  * Skills: taste-skill, emil-design-eng, impeccable
  */
 
@@ -24,19 +24,19 @@ export const pro = {
      des lignes, illisibles au soleil sur un téléphone. 4,9:1 sur #161616. */
   textTer: 'oklch(62% 0 0)',
 
-  // ── Accent — mauve #7349fe (PRIMARY) ──────────────────────────────────────
-  accent:     '#7349fe',
-  accentHi:   '#8a6fff',
-  accentDim:  'rgba(115,73,254,0.14)',
-  accentGlow: 'rgba(115,73,254,0.18)',
-  accentGrad: '#7349fe',
-  accentMid:  'rgba(115,73,254,0.12)',
-  accentBrd:  'rgba(115,73,254,0.42)',
+  // ── Accent — neutre clair (PRIMARY), plus de mauve ──────────────────────────────────────
+  accent:     '#F5F5F7',
+  accentHi:   '#F5F5F7',
+  accentDim:  'rgba(255,255,255,0.12)',
+  accentGlow: 'rgba(255,255,255,0.12)',
+  accentGrad: '#F5F5F7',
+  accentMid:  'rgba(255,255,255,0.12)',
+  accentBrd:  'rgba(255,255,255,0.12)',
 
   // ── Violet — logo W-circle (secondary) ───────────────────────────────────
-  violet:     'oklch(70.5% 0.213 316)',
-  violetDim:  'oklch(70.5% 0.213 316 / 0.12)',
-  violetGlow: 'oklch(70.5% 0.213 316 / 0.20)',
+  violet:     'oklch(85% 0 0)',
+  violetDim:  'oklch(85% 0 0 / 0.12)',
+  violetGlow: 'oklch(85% 0 0 / 0.20)',
 
   // ── Status ───────────────────────────────────────────────────────────────
   ok:   'oklch(72% 0.18 145)',
@@ -54,7 +54,7 @@ export const pro = {
 export const proShadow = {
   card:  '0 1px 2px oklch(0% 0 0 / 0.40), 0 0 0 1px oklch(100% 0 0 / 0.03)',
   float: '0 12px 32px oklch(0% 0 0 / 0.55), 0 0 0 1px oklch(100% 0 0 / 0.05)',
-  glow:  '0 0 0 1px rgba(115,73,254,0.30)',
+  glow:  '0 0 0 1px rgba(255,255,255,0.12)',
   btn:   'none',
 } as const;
 
@@ -67,7 +67,7 @@ export const proCard = {
 
 export const proPrimaryBtn = {
   background: pro.accentGrad,
-  color:      'oklch(98% 0 0)',
+  color:      '#0B0B0D',
   boxShadow:  proShadow.btn,
 } as const;
 

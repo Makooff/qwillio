@@ -67,7 +67,7 @@ export default function CharacterPicker({
         // See VoicePicker: the banner is useless where it cannot be seen.
         ref={el => el?.scrollIntoView({ block: 'nearest' })}
         className="mb-2 rounded-lg px-3 py-2 text-[12px] leading-snug"
-        style={{ background: 'rgba(221,147,252,0.10)', border: '1px solid rgba(221,147,252,0.30)', color: '#e7bafd' }}
+        style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.12)', color: '#F5F5F7' }}
       >
         {notice}
       </p>
@@ -82,8 +82,8 @@ export default function CharacterPicker({
             key={c.id}
             className="text-left p-3 rounded-xl border transition-colors flex items-start gap-3"
             style={{
-              background: sel ? 'rgba(122,95,255,0.10)' : '#0A0A0C',
-              borderColor: sel ? 'rgba(122,95,255,0.55)' : 'rgba(255,255,255,0.08)',
+              background: sel ? 'rgba(255,255,255,0.1)' : '#0A0A0C',
+              borderColor: sel ? 'rgba(245,245,247,0.55)' : 'rgba(255,255,255,0.08)',
             }}
           >
             <button
@@ -103,17 +103,17 @@ export default function CharacterPicker({
                   // hides it. Cutting the background out frayed hair edges for
                   // a shape the mask removes anyway.
                   className="flex-shrink-0 w-11 h-11 rounded-full object-cover"
-                  style={{ outline: sel ? '2px solid rgba(122,95,255,0.55)' : '1px solid rgba(255,255,255,0.10)', outlineOffset: 1 }}
+                  style={{ outline: sel ? '2px solid rgba(245,245,247,0.55)' : '1px solid rgba(255,255,255,0.10)', outlineOffset: 1 }}
                 />
               )}
               <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <p className="text-[13px] font-semibold" style={{ color: sel ? '#7349fe' : '#F2F2F2' }}>{c.name}</p>
+                <p className="text-[13px] font-semibold" style={{ color: sel ? '#F5F5F7' : '#F2F2F2' }}>{c.name}</p>
                 <span className="text-[12px] px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(255,255,255,0.06)', color: '#9A9AA5' }}>
                   {ACCENT_LABEL[c.accent] || c.accent} · {c.gender === 'f' ? 'F' : (isFr ? 'H' : 'M')}
                 </span>
               </div>
-              <p className="text-[12px] mt-0.5" style={{ color: sel ? 'rgba(122,95,255,0.85)' : '#8B8BA7' }}>{tagline}</p>
+              <p className="text-[12px] mt-0.5" style={{ color: sel ? 'rgba(245,245,247,0.85)' : '#8B8BA7' }}>{tagline}</p>
               </div>
             </button>
             <button
@@ -121,7 +121,7 @@ export default function CharacterPicker({
               onClick={() => toggle(c.id, url, isFr ? c.previewFr : c.previewEn)}
               aria-label={isFr ? `Écouter ${c.name}` : `Preview ${c.name}`}
               className="flex-shrink-0 w-8 h-8 rounded-full grid place-items-center transition-colors"
-              style={{ background: 'rgba(122,95,255,0.14)', color: '#b9a8ff' }}
+              style={{ background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }}
             >
               {playing === c.id ? <Square size={13} /> : <Play size={13} />}
             </button>

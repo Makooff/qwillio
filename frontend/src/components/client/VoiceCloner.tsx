@@ -167,10 +167,10 @@ export default function VoiceCloner({
 
   if (voice) {
     return (
-      <div className="mt-3 rounded-xl border border-[rgba(221,147,252,0.30)] bg-[rgba(221,147,252,0.06)] px-3 py-3">
+      <div className="mt-3 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.06)] px-3 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[13px] font-semibold text-[#e7bafd]">Votre voix est clonée</p>
+            <p className="text-[13px] font-semibold text-[#F5F5F7]">Votre voix est clonée</p>
             <p className="text-[12px] text-[#8B8BA7] mt-0.5">
               Elle est sélectionnée pour vos appels. Le personnage, lui, ne change pas.
             </p>
@@ -179,7 +179,7 @@ export default function VoiceCloner({
             type="button"
             onClick={() => setConfirmRemove(true)}
             disabled={busy || confirmRemove}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-1.5 text-[12px] text-[#9A9AA5] transition-colors hover:text-[#e7bafd] disabled:opacity-50 active:scale-[0.97]"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-1.5 text-[12px] text-[#9A9AA5] transition-colors hover:text-[#F5F5F7] disabled:opacity-50 active:scale-[0.97]"
           >
             {busy ? <Loader2 size={13} /> : <Trash2 size={13} />}
             Supprimer
@@ -218,7 +218,7 @@ export default function VoiceCloner({
           type="checkbox"
           checked={consent}
           onChange={e => setConsent(e.target.checked)}
-          className="mt-0.5 accent-[#dd93fc]"
+          className="mt-0.5 accent-[#F5F5F7]"
         />
         <span>
           Je confirme que cette voix est la mienne, ou que j'ai l'accord écrit de la personne enregistrée.
@@ -231,7 +231,7 @@ export default function VoiceCloner({
             type="button"
             onClick={start}
             disabled={!consent || busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-[rgba(221,147,252,0.14)] px-3 py-2 text-[12px] font-semibold text-[#e7bafd] transition-opacity disabled:opacity-40 active:scale-[0.97]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[rgba(255,255,255,0.12)] px-3 py-2 text-[12px] font-semibold text-[#F5F5F7] transition-opacity disabled:opacity-40 active:scale-[0.97]"
           >
             {busy ? <Loader2 size={14} /> : <Mic size={14} />}
             {busy ? 'Clonage en cours…' : 'Enregistrer ma voix'}

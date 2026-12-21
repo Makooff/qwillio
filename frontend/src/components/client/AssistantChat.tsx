@@ -896,7 +896,7 @@ export default function AssistantChat({
     setVoiceOpen(true);
   };
   /** Brand violet — the setup assistant is the only identity this chat has now. */
-  const activeColor = '#7A5FFF';
+  const activeColor = '#F5F5F7';
 
   return (
     /* La hauteur se déduit de la place DISPONIBLE, pas d'une fraction de
@@ -1174,7 +1174,7 @@ export default function AssistantChat({
       {pendingItems && (
         <div className="px-3 pb-1">
           <div className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5"
-               style={{ borderColor: 'rgba(122,95,255,0.35)', background: 'rgba(122,95,255,0.08)' }}>
+               style={{ borderColor: 'rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.08)' }}>
             <span className="text-[12.5px] text-[#E5E5EA]">
               {isFr ? `${pendingItems.length} ligne${pendingItems.length > 1 ? 's' : ''} à ajouter` : `${pendingItems.length} line${pendingItems.length > 1 ? 's' : ''} to add`}
             </span>
@@ -1200,7 +1200,7 @@ export default function AssistantChat({
                     : `${n} line${n > 1 ? 's added' : ' added'}. Check them under Knowledge base, they stay editable.` }]);
                 }}
                 className="h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors active:scale-[0.97]"
-                style={{ background: '#7A5FFF', color: '#fff' }}
+                style={{ background: '#F5F5F7', color: '#0B0B0D' }}
               >
                 {isFr ? 'Ajouter' : 'Add'}
               </button>
@@ -1276,7 +1276,7 @@ export default function AssistantChat({
               className="relative z-0 -mb-6 flex items-start gap-3 rounded-3xl border px-3.5 pt-3 pb-9"
               style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.07)' }}
             >
-              <Lightbulb size={15} className="mt-0.5 flex-shrink-0" style={{ color: '#b9a8ff' }} aria-hidden="true" />
+              <Lightbulb size={15} className="mt-0.5 flex-shrink-0" style={{ color: '#F5F5F7' }} aria-hidden="true" />
               <p className="flex-1 text-[12.5px] leading-relaxed text-[#9A9AA5]">
                 {isFr
                   ? 'Dites ce que vous voulez changer et je le fais : horaires, services, tarifs, façon de répondre. Pour entendre le résultat, passez sur Test d’appel ou lancez un appel test live.'

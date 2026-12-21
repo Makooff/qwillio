@@ -73,7 +73,7 @@ export default function ClientClosures() {
                 checked={vacation.enabled}
                 disabled={busy}
                 onChange={e => persist({ vacation: { ...vacation, enabled: e.target.checked } })}
-                className="mt-0.5 h-4 w-4 accent-[#7A5FFF]"
+                className="mt-0.5 h-4 w-4 accent-[#F5F5F7]"
               />
               <span>
                 <span className="block text-[13px] font-medium" style={{ color: C.text }}>{t('closures.vacation')}</span>

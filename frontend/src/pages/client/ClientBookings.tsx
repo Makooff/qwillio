@@ -315,7 +315,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
         animate={{ opacity: 1, y: 0 }}
         exit={reduced ? undefined : { opacity: 0, y: -6 }}
         transition={{ duration: 0.22, ease: EASE, delay: reduced ? 0 : Math.min(index, 6) * 0.04 }}
-        className={`rounded-2xl border ${open ? 'border-[#7349fe]/40 bg-[#7349fe]/[0.06]' : 'border-white/[0.07] bg-white/[0.02]'} transition-colors`}
+        className={`rounded-2xl border ${open ? 'border-white/[0.14] bg-white/[0.06]' : 'border-white/[0.07] bg-white/[0.02]'} transition-colors`}
       >
         <button
           type="button"
@@ -471,7 +471,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       <h3 className="flex items-baseline gap-2 text-[13px] font-medium text-[#F5F5F7]">
         {dayLabel(iso)}
         {withYear && <span className="text-[12px] text-white/55 tabular-nums">{iso.slice(0, 4)}</span>}
-        {iso === todayIso && <span className="text-[12px] text-[#8a6fff]">{t('bk.today')}</span>}
+        {iso === todayIso && <span className="text-[12px] text-[#F5F5F7]">{t('bk.today')}</span>}
       </h3>
       <ul className="space-y-2">
         <AnimatePresence initial={false}>
@@ -665,11 +665,11 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                        deux fois plus haute que large ne se lit pas mieux. */
                     className={`relative flex h-14 flex-col overflow-hidden rounded-2xl p-1.5 text-left transition-colors sm:h-20 sm:p-2 xl:h-24
                       ${cell.inMonth ? 'bg-white/[0.04] hover:bg-white/[0.07]' : 'bg-white/[0.015] text-white/55'}
-                      ${selected ? 'ring-1 ring-[#7349fe]/60 bg-[#7349fe]/[0.12]' : ''}
+                      ${selected ? 'ring-1 ring-white/30 bg-white/[0.06]' : ''}
                       active:scale-[0.98]`}
                     style={{ borderRadius: 16 }}
                   >
-                    <span className={`px-0.5 text-[12.5px] leading-none tabular-nums ${cell.isToday ? 'font-semibold text-[#b9a8ff]' : cell.inMonth ? 'text-white/85' : 'text-white/55'}`}>
+                    <span className={`px-0.5 text-[12.5px] leading-none tabular-nums ${cell.isToday ? 'font-semibold text-[#F5F5F7]' : cell.inMonth ? 'text-white/85' : 'text-white/55'}`}>
                       {cell.day}
                     </span>
                     {/* Le NOMBRE, dans un rond centré sur la case (demande

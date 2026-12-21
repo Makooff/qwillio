@@ -36,8 +36,8 @@ interface RawActivity {
    mauves Qwillio au lieu d'un bleu et d'un violet Tailwind qui
    n'appartenaient a rien. */
 const TYPE_CONFIG: Record<ActivityType, { label: PortalKey; icon: React.ElementType; bg: string; text: string; iconColor: string }> = {
-  call:        { label: 'crm.type.call', icon: Phone,         bg: 'bg-[#7a5fff]/[0.12]', text: 'text-[#7a5fff]', iconColor: 'text-[#7a5fff]' },
-  email:       { label: 'crm.type.email', icon: Mail,          bg: 'bg-[#cd6bfb]/[0.12]', text: 'text-[#cd6bfb]', iconColor: 'text-[#cd6bfb]' },
+  call:        { label: 'crm.type.call', icon: Phone,         bg: 'bg-white/[0.06]', text: 'text-[#F5F5F7]', iconColor: 'text-[#F5F5F7]' },
+  email:       { label: 'crm.type.email', icon: Mail,          bg: 'bg-white/[0.06]', text: 'text-[#F5F5F7]', iconColor: 'text-[#F5F5F7]' },
   note:        { label: 'crm.type.note', icon: FileText,      bg: 'bg-[#f59e0b]/[0.12]', text: 'text-[#f59e0b]', iconColor: 'text-[#f59e0b]' },
   deal_update: { label: 'crm.type.deal_update', icon: TrendingUp,    bg: 'bg-[#34d399]/[0.12]', text: 'text-[#34d399]', iconColor: 'text-[#34d399]' },
   sms:         { label: 'crm.type.sms', icon: MessageSquare, bg: 'bg-[#38bdf8]/[0.12]', text: 'text-[#38bdf8]', iconColor: 'text-[#38bdf8]' },
@@ -107,7 +107,7 @@ export default function CrmActivities() {
           onClick={() => setTypeFilter('')}
           aria-pressed={typeFilter === ''}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-            typeFilter === '' ? 'bg-white/[0.08] text-[#F5F5F7] border-[#8a6fff]' : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
+            typeFilter === '' ? 'bg-white/[0.08] text-[#F5F5F7] border-white/[0.14]' : 'bg-white/[0.04] border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.08]'
           }`}
         >
           {t('crm.act.all', { n: activities.length })}
@@ -134,7 +134,7 @@ export default function CrmActivities() {
       {/* Loading */}
       {loading ? (
         <div className="py-16 text-center">
-          <Loader2 size={24} className="mx-auto text-[#8a6fff] mb-3" />
+          <Loader2 size={24} className="mx-auto text-[#F5F5F7] mb-3" />
           <p className="text-sm text-[#A1A1A8]">{t('crm.act.loading')}</p>
         </div>
       ) : Object.keys(grouped).length === 0 ? (

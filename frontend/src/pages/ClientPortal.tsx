@@ -128,7 +128,7 @@ export default function ClientPortal() {
             </div>
             <button
               onClick={fetchData}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#7349fe] px-3 py-1.5 text-sm font-medium text-[#5b3bd6] hover:bg-[#f5f5f7] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white border border-white/[0.14] px-3 py-1.5 text-sm font-medium text-[#1D1D1F] hover:bg-[#f5f5f7] transition-colors"
             >
               <RefreshCw size={16} /> {t('portal.refresh')}
             </button>
@@ -147,7 +147,7 @@ export default function ClientPortal() {
               aria-pressed={tab === tb.key}
               className={`flex items-center gap-1.5 px-4 py-2 my-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap border ${
                 tab === tb.key
-                  ? 'bg-white border-[#7349fe] text-[#5b3bd6]'
+                  ? 'bg-white border-white/[0.14] text-[#1D1D1F]'
                   : 'bg-transparent border-transparent text-[#86868b] hover:text-[#1d1d1f] hover:bg-white'
               }`}
             >
@@ -174,10 +174,10 @@ export default function ClientPortal() {
             </div>
 
             {ov.isTrial && (
-              <div className="flex items-center gap-3 bg-[#7a5fff]/5 border border-[#7a5fff]/20 rounded-2xl px-6 py-4">
-                <AlertCircle size={20} className="text-[#7a5fff] flex-shrink-0" />
+              <div className="flex items-center gap-3 bg-white/[0.06] border border-white/[0.14] rounded-2xl px-6 py-4">
+                <AlertCircle size={20} className="text-[#1D1D1F] flex-shrink-0" />
                 <span className="text-sm text-[#1d1d1f]">{t('portal.trial.text')} <strong>{ov.trialDaysLeft || 0} {t('portal.trial.days')}</strong></span>
-                <a href="/dashboard/billing" className="ml-auto inline-flex items-center gap-1 rounded-full bg-white border border-[#7349fe] px-3 py-1.5 text-sm font-medium text-[#5b3bd6] hover:bg-[#f5f5f7] transition-colors">
+                <a href="/dashboard/billing" className="ml-auto inline-flex items-center gap-1 rounded-full bg-white border border-white/[0.14] px-3 py-1.5 text-sm font-medium text-[#1D1D1F] hover:bg-[#f5f5f7] transition-colors">
                   {t('portal.trial.upgrade')} <ArrowRight size={14} />
                 </a>
               </div>
@@ -239,9 +239,9 @@ export default function ClientPortal() {
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {(data.bookings?.data || data.bookings || []).map((b: any) => (
                 <div key={b.id} className="rounded-2xl border border-[#d2d2d7]/60 bg-[#f5f5f7] p-6 flex items-start gap-4">
-                  <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-[#7a5fff]/10 flex flex-col items-center justify-center">
-                    <span className="text-lg font-bold text-[#7a5fff] leading-none">{new Date(b.bookingDate).toLocaleDateString('fr-FR', { day: '2-digit' })}</span>
-                    <span className="text-[10px] text-[#7a5fff] uppercase font-medium">{new Date(b.bookingDate).toLocaleDateString('fr-FR', { month: 'short' })}</span>
+                  <div className="flex-shrink-0 w-14 h-14 rounded-xl bg-white/[0.06] flex flex-col items-center justify-center">
+                    <span className="text-lg font-bold text-[#1D1D1F] leading-none">{new Date(b.bookingDate).toLocaleDateString('fr-FR', { day: '2-digit' })}</span>
+                    <span className="text-[10px] text-[#1D1D1F] uppercase font-medium">{new Date(b.bookingDate).toLocaleDateString('fr-FR', { month: 'short' })}</span>
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-semibold truncate">{b.customerName || t('portal.bookings.client')}</p>
@@ -287,11 +287,11 @@ export default function ClientPortal() {
                       <span className="text-xs text-[#86868b]">{t('portal.leads.score')}</span>
                       <div className="flex-1 h-2 bg-[#d2d2d7]/40 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#7a5fff] rounded-full transition-[width] duration-500 ease-out"
+                          className="h-full bg-[#F5F5F7] rounded-full transition-[width] duration-500 ease-out"
                           style={{ width: `${Math.min(lead.score * 10, 100)}%` }}
                         />
                       </div>
-                      <span className="text-xs font-semibold text-[#7a5fff]">{lead.score}/10</span>
+                      <span className="text-xs font-semibold text-[#1D1D1F]">{lead.score}/10</span>
                     </div>
                   )}
                   {lead.summary && <p className="text-sm text-[#86868b] leading-relaxed">{lead.summary}</p>}
@@ -317,8 +317,8 @@ export default function ClientPortal() {
                     <AreaChart data={data.analytics.dailyTrends}>
                       <defs>
                         <linearGradient id="blueGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#7a5fff" stopOpacity={0.2} />
-                          <stop offset="95%" stopColor="#7a5fff" stopOpacity={0} />
+                          <stop offset="5%" stopColor="#F5F5F7" stopOpacity={0.2} />
+                          <stop offset="95%" stopColor="#F5F5F7" stopOpacity={0} />
                         </linearGradient>
                       </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#d2d2d7" strokeOpacity={0.4} />
@@ -337,7 +337,7 @@ export default function ClientPortal() {
                           boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
                         }}
                       />
-                      <Area type="monotone" dataKey="totalCalls" stroke="#7a5fff" fill="url(#blueGrad)" strokeWidth={2} name={t('portal.analytics.calls')} />
+                      <Area type="monotone" dataKey="totalCalls" stroke="#F5F5F7" fill="url(#blueGrad)" strokeWidth={2} name={t('portal.analytics.calls')} />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -379,7 +379,7 @@ function KpiCard({ label, value, icon: Icon, color }: { label: string; value: an
   const colorMap: Record<string, string> = {
     blue: 'bg-primary-50 text-primary-600',
     indigo: 'bg-primary-50 text-primary-600',
-    purple: 'bg-violet-300 text-violet-600',
+    purple: 'bg-[#F5F5F7] text-[#1D1D1F]',
     amber: 'bg-amber-50 text-amber-600',
     cyan: 'bg-cyan-50 text-cyan-600',
     emerald: 'bg-emerald-50 text-emerald-600',

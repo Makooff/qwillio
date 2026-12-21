@@ -423,7 +423,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
             style={{ background: t.accentGrad }}
           >
-            <span className="text-[12px] font-semibold" style={{ color: '#fff' }}>{initials}</span>
+            <span className="text-[12px] font-semibold" style={{ color: '#0B0B0D' }}>{initials}</span>
           </div>
           {!collapsed && (
             <div className="flex-1 min-w-0">
@@ -658,7 +658,7 @@ export default function DashboardShell(props: DashboardShellProps) {
               className="w-10 h-10 md:w-8 md:h-8 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               style={{ background: t.accentGrad }}
             >
-              <span className="text-xs font-semibold" style={{ color: '#fff' }}>{initials}</span>
+              <span className="text-xs font-semibold" style={{ color: '#0B0B0D' }}>{initials}</span>
             </Link>
           </div>
         </header>

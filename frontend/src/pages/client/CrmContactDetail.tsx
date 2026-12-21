@@ -64,8 +64,8 @@ const FALLBACK_CONTACT: Contact = {
 };
 
 const TYPE_CONFIG: Record<ActivityType, { icon: React.ElementType; bg: string; iconColor: string; label: PortalKey }> = {
-  call:        { icon: PhoneIcon,    bg: 'bg-[#7a5fff]/[0.12]',    iconColor: 'text-[#7a5fff]',    label: 'crm.type.call' },
-  email:       { icon: MailIcon,     bg: 'bg-[#cd6bfb]/[0.12]',  iconColor: 'text-[#cd6bfb]',  label: 'crm.type.email' },
+  call:        { icon: PhoneIcon,    bg: 'bg-white/[0.06]',    iconColor: 'text-[#F5F5F7]',    label: 'crm.type.call' },
+  email:       { icon: MailIcon,     bg: 'bg-white/[0.06]',  iconColor: 'text-[#F5F5F7]',  label: 'crm.type.email' },
   note:        { icon: FileText,     bg: 'bg-amber-400/[0.12]', iconColor: 'text-amber-300',  label: 'crm.type.note' },
   deal_update: { icon: TrendingUp,   bg: 'bg-emerald-400/[0.12]', iconColor: 'text-emerald-300', label: 'crm.type.update' },
   sms:         { icon: MessageSquare,bg: 'bg-sky-400/[0.12]',  iconColor: 'text-sky-300',  label: 'crm.type.sms' },
@@ -73,7 +73,7 @@ const TYPE_CONFIG: Record<ActivityType, { icon: React.ElementType; bg: string; i
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
   active:   { bg: 'bg-emerald-400/[0.12]', text: 'text-emerald-300' },
-  prospect: { bg: 'bg-[#7a5fff]/[0.12]',    text: 'text-[#7a5fff]' },
+  prospect: { bg: 'bg-white/[0.06]',    text: 'text-[#F5F5F7]' },
   client:   { bg: 'bg-emerald-400/[0.12]',  text: 'text-emerald-300' },
   inactive: { bg: 'bg-white/[0.08]',   text: 'text-[#A1A1A8]' },
   lost:     { bg: 'bg-red-400/[0.12]',     text: 'text-red-300' },
@@ -85,7 +85,7 @@ const STATUS_KEYS = new Set(['active', 'prospect', 'client', 'inactive', 'lost',
 const STAGE_KEYS = new Set(['new', 'qualified', 'appointment', 'client', 'inactive', 'lost']);
 
 const STAGE_COLORS: Record<string, string> = {
-  new: '#3b82f6', qualified: '#7349fe', appointment: '#f59e0b', client: '#10b981', inactive: '#6b7280', lost: '#ef4444',
+  new: '#3b82f6', qualified: '#F5F5F7', appointment: '#f59e0b', client: '#10b981', inactive: '#6b7280', lost: '#ef4444',
 };
 
 const TABS: TabKey[] = ['overview', 'calls', 'emails', 'deals', 'notes', 'timeline'];
@@ -221,7 +221,7 @@ export default function CrmContactDetail() {
           dans une carte peinte pour un fond CLAIR (`bg-white`, `#f5f5f7`)
           posée sur la coque sombre: un rectangle blanc au milieu du noir. */}
       <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} className="mb-5">
-        <Link to="/dashboard/leads" className="inline-flex items-center gap-1.5 text-sm text-[#A1A1A8] hover:text-[#8a6fff] transition-colors">
+        <Link to="/dashboard/leads" className="inline-flex items-center gap-1.5 text-sm text-[#A1A1A8] hover:text-[#F5F5F7] transition-colors">
           <ArrowLeft size={14} aria-hidden="true" /> {t('crm.backLeads')}
         </Link>
       </motion.div>
@@ -291,10 +291,10 @@ export default function CrmContactDetail() {
         {activeTab === 'overview' && (
           <div className="space-y-4">
             {/* Suggested next action */}
-            <div className="rounded-2xl border border-[#7349fe]/20 bg-[#7349fe]/5 p-5">
+            <div className="rounded-2xl border border-white/[0.14] bg-white/[0.06] p-5">
               <div className="flex items-center gap-2 mb-2">
-                <Zap size={16} className="text-[#8a6fff]" />
-                <span className="text-sm font-semibold text-[#8a6fff]">{t('crm.nextAction')}</span>
+                <Zap size={16} className="text-[#F5F5F7]" />
+                <span className="text-sm font-semibold text-[#F5F5F7]">{t('crm.nextAction')}</span>
               </div>
               <p className="text-sm text-[#F5F5F7] leading-relaxed">{contact.suggestedAction}</p>
             </div>
@@ -350,7 +350,7 @@ export default function CrmContactDetail() {
             ) : timeline.filter(a => a.type === 'call').map((a: TimelineEntry) => (
               <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4 flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center flex-shrink-0">
-                  <PhoneIcon size={14} className="text-[#7a5fff]" />
+                  <PhoneIcon size={14} className="text-[#F5F5F7]" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-[#F5F5F7]">{a.description}</p>
@@ -372,7 +372,7 @@ export default function CrmContactDetail() {
             ) : timeline.filter(a => a.type === 'email').map((a: TimelineEntry) => (
               <div key={a.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.03] px-5 py-4 flex items-start gap-3">
                 <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center flex-shrink-0">
-                  <MailIcon size={14} className="text-[#8a6fff]" />
+                  <MailIcon size={14} className="text-[#F5F5F7]" />
                 </div>
                 <div>
                   <p className="text-sm font-medium text-[#F5F5F7]">{a.description}</p>
@@ -422,14 +422,14 @@ export default function CrmContactDetail() {
               onChange={e => setNotes(e.target.value)}
               placeholder={t('crm.notesPh')}
               rows={6}
-              className="w-full px-4 py-3 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-[#F5F5F7] placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 resize-none"
+              className="w-full px-4 py-3 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-[#F5F5F7] placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-white/30 resize-none"
             />
             <div className="mt-3 flex items-center gap-3">
               <button
                 type="button"
                 onClick={saveNotes}
                 disabled={savingNotes}
-                className="px-4 py-2 text-xs font-medium text-[#8a6fff] bg-transparent border border-[#8a6fff] rounded-full hover:bg-white/[0.06] disabled:opacity-60 active:scale-[0.97] transition-transform">
+                className="px-4 py-2 text-xs font-medium text-[#F5F5F7] bg-transparent border border-white/[0.14] rounded-full hover:bg-white/[0.06] disabled:opacity-60 active:scale-[0.97] transition-transform">
                 {savingNotes ? t('crm.saving') : t('crm.save')}
               </button>
               {notesState === 'saved' && (

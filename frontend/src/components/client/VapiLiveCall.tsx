@@ -959,7 +959,7 @@ export default function VapiLiveCall({
         className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12.5px] font-medium transition-colors duration-150 active:scale-[0.97] disabled:opacity-60"
         style={busy
           ? { background: 'rgba(220,38,38,0.16)', color: '#F5A5A5' }
-          : { background: 'rgba(122,95,255,0.16)', color: '#b9a8ff' }}
+          : { background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }}
       >
         {state === 'connecting'
           ? <Loader2 size={14} aria-hidden="true" />

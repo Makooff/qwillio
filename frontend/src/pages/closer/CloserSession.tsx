@@ -603,8 +603,8 @@ function CallingStep({
                  style={{
                    top: -8,
                    width: 22, height: 22, borderRadius: '50%',
-                   background: 'radial-gradient(circle at 35% 30%, #DDB0FF 0%, #CD6AFB 55%, #B845F0 100%)',
-                   boxShadow: '0 0 22px rgba(205,106,251,0.55), inset 0 1px 0 rgba(255,255,255,0.2)',
+                   background: 'radial-gradient(circle at 35% 30%, #F5F5F7 0%, #F5F5F7 55%, #F5F5F7 100%)',
+                   boxShadow: '0 0 22px rgba(245,245,247,0.55), inset 0 1px 0 rgba(255,255,255,0.2)',
                  }} />
           </motion.div>
 
@@ -619,8 +619,8 @@ function CallingStep({
                  style={{
                    top: -7,
                    width: 18, height: 18, borderRadius: '50%',
-                   background: 'radial-gradient(circle at 35% 30%, #A5A4FF 0%, #7A5FFF 55%, #7349FE 100%)',
-                   boxShadow: '0 0 18px rgba(122,95,255,0.55), inset 0 1px 0 rgba(255,255,255,0.2)',
+                   background: 'radial-gradient(circle at 35% 30%, #F5F5F7 0%, #F5F5F7 55%, #F5F5F7 100%)',
+                   boxShadow: '0 0 18px rgba(245,245,247,0.55), inset 0 1px 0 rgba(255,255,255,0.2)',
                  }} />
           </motion.div>
 
@@ -632,11 +632,11 @@ function CallingStep({
               transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
               style={{
                 width: 76, height: 76,
-                background: `linear-gradient(135deg, ${pro.accent} 0%, #6541E0 100%)`,
-                boxShadow: `0 6px 24px ${pro.accent}55, inset 0 1px 0 rgba(255,255,255,0.18)`,
+                background: `linear-gradient(135deg, ${pro.accent} 0%, #F5F5F7 100%)`,
+                boxShadow: `inset 0 1px 0 rgba(255,255,255,0.18)`,
               }}
             >
-              <Phone size={28} color="#fff" />
+              <Phone size={28} color="#0B0B0D" />
             </motion.div>
           </div>
         </div>

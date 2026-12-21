@@ -1,8 +1,8 @@
 ﻿/**
  * Qwillio Admin — Signal Dark v3
  * OKLCH. Indigo-tinted dark base — logo Q-circle primary.
- * Primary: oklch(60.4% 0.213 285.5)  ≈ #7A5FFF (logo indigo)
- * Violet:  oklch(70.5% 0.213 316)  ≈ #CD6AFB (logo violet)
+ * Accent: neutre clair (le mauve est retiré des tableaux de bord, demande utilisateur)
+ * Secondaire: gris clair, sans teinte
  *
  * Usage: import { t } from '../styles/admin-theme';
  */
@@ -19,7 +19,7 @@ export const t = {
   // ── Borders ──────────────────────────────────────────────────────────────
   border:      'oklch(24% 0 0 / 0.55)',
   borderHi:    'oklch(32% 0 0 / 0.70)',
-  borderFocus: 'rgba(115,73,254,0.50)',
+  borderFocus: 'rgba(245,245,247,0.50)',
 
   // ── Text ─────────────────────────────────────────────────────────────────
   text:     'oklch(95% 0 0)',
@@ -28,21 +28,21 @@ export const t = {
   textTer:  'oklch(60% 0 0)',
   textMuted:'oklch(28% 0 0)',
 
-  // ── Brand — mauve #7349fe ─────────────────────────────────────────────
-  brand:  '#7349fe',
-  brandHi:'#8a6fff',
-  violet: 'oklch(70.5% 0.213 316)',
+  // ── Brand — neutre clair, plus de mauve (demande utilisateur) ─────────────────────────────────────────────
+  brand:  '#F5F5F7',
+  brandHi:'#F5F5F7',
+  violet: 'oklch(85% 0 0)',
   live:   'oklch(72% 0.18 145)',
 
   // ── Accent system ─────────────────────────────────────────────────────────
   // Vapi-pro: flat, restrained. No gradients, no glow. Indigo carries meaning
   // only on the active item and the primary action — never as ambient decoration.
-  accentGrad: '#7349fe',
-  accentGlow: 'rgba(115,73,254,0.10)',
-  accentMid:  'rgba(115,73,254,0.10)',
-  accentDim:  'rgba(115,73,254,0.14)',
-  accentBrd:  'rgba(115,73,254,0.42)',
-  violetGlow: 'oklch(70.5% 0.213 316 / 0.20)',
+  accentGrad: '#F5F5F7',
+  accentGlow: 'rgba(255,255,255,0.1)',
+  accentMid:  'rgba(255,255,255,0.1)',
+  accentDim:  'rgba(255,255,255,0.12)',
+  accentBrd:  'rgba(255,255,255,0.12)',
+  violetGlow: 'oklch(85% 0 0 / 0.20)',
   okGlow:     'oklch(72% 0.18 145 / 0.18)',
 
   // ── Ambient — disabled (flat surfaces, hairline separation) ───────────────
@@ -51,7 +51,7 @@ export const t = {
   // ── Shadows — subtle. Depth comes from hairline borders, not glow. ────────
   shadow:      '0 1px 2px oklch(0% 0 0 / 0.40), 0 0 0 1px oklch(100% 0 0 / 0.03)',
   shadowFloat: '0 12px 32px oklch(0% 0 0 / 0.55), 0 0 0 1px oklch(100% 0 0 / 0.05)',
-  shadowGlow:  '0 0 0 1px rgba(115,73,254,0.25)',
+  shadowGlow:  '0 0 0 1px rgba(255,255,255,0.12)',
 
   // ── Status ───────────────────────────────────────────────────────────────
   success: 'oklch(72% 0.18 145)',

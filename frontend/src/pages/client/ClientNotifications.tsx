@@ -25,7 +25,7 @@ function Box({ checked, onChange, label, disabled }: { checked: boolean; onChang
       checked={checked}
       disabled={disabled}
       onChange={e => onChange(e.target.checked)}
-      className="h-4 w-4 accent-[#7A5FFF] disabled:opacity-30"
+      className="h-4 w-4 accent-[#F5F5F7] disabled:opacity-30"
     />
   );
 }

@@ -115,10 +115,10 @@ describe('ClientSupport — le succès n’est jamais fictif', () => {
 });
 
 describe('ClientSupport — design system (bouton canonique, sans changer la logique)', () => {
-  it('le bouton d’envoi utilise le bouton canonique en contour mauve (plus de fond mauve)', () => {
+  it('le bouton d’envoi utilise le bouton canonique en contour neutre (plus aucun mauve)', () => {
     mount();
     const btn = screen.getByRole('button', { name: 'Envoyer le message' });
-    expect(btn).toHaveStyle({ background: 'transparent', color: '#8a6fff' });
+    expect(btn).toHaveStyle({ background: 'transparent', color: '#F5F5F7' });
     expect(btn).toHaveAttribute('type', 'submit');
   });
 
