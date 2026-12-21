@@ -41,9 +41,9 @@ export function widgetSnippet(s: Pick<ChatSettings, 'scriptUrl' | 'publicKey'>):
 }
 
 const fieldCls =
-  'rounded-xl border border-white/[0.12] bg-white/[0.04] px-3 py-2 text-[13px] text-portal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
+  'rounded-xl border border-portal-line-strong bg-portal-field px-3 py-2 text-[13px] text-portal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
 const buttonCls =
-  'inline-flex items-center gap-1.5 rounded-xl border border-white/[0.12] px-3 py-2 text-[13px] text-portal-ink transition-colors hover:bg-white/[0.06] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
+  'inline-flex items-center gap-1.5 rounded-xl border border-portal-line-strong px-3 py-2 text-[13px] text-portal-ink transition-colors hover:bg-portal-raise active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
 
 function Switch({ checked, label, onChange, disabled }: { checked: boolean; label: string; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
@@ -56,8 +56,8 @@ function Switch({ checked, label, onChange, disabled }: { checked: boolean; labe
       onClick={() => onChange(!checked)}
       className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-white/[0.03]'}`}>
-        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-white/[0.04]' : 'bg-portal-ter'}`} />
+      <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-portal-card'}`}>
+        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-portal-field' : 'bg-portal-ter'}`} />
       </span>
     </button>
   );
@@ -209,7 +209,7 @@ export default function ChatChannelsSection() {
   };
 
   return (
-    <div className="divide-y divide-white/[0.07]">
+    <div className="divide-y divide-portal-line">
       <div className="px-4 py-4">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -230,12 +230,12 @@ export default function ChatChannelsSection() {
           <p className="mt-5 text-[13px] text-portal-ink">{t('chat.preview')}</p>
           <p className="mt-0.5 text-[12px] text-portal-ter">{t('chat.preview.d')}</p>
           <PreviewChat color={color} businessName={s.businessName ?? ''} agentName={s.agentName ?? null} avatar={s.avatar ?? null} boost={boost} />
-          <div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3.5">
+          <div className="mt-4 rounded-xl border border-portal-line bg-portal-card p-3.5">
             <p className="text-[13px] font-medium text-portal-ink">{t('chat.link')}</p>
             <p className="mt-0.5 text-[12px] text-portal-ter">{t('chat.link.d')}</p>
             {s.widgetEnabled && s.chatLinkUrl ? (
               <div className="mt-2.5 flex flex-wrap items-stretch gap-2">
-                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-white/[0.07] bg-white/[0.04] px-3 py-2 text-[12px] text-portal-ink" data-testid="chat-link-url">
+                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-portal-line bg-portal-field px-3 py-2 text-[12px] text-portal-ink" data-testid="chat-link-url">
                   {s.chatLinkUrl}
                 </code>
                 <button type="button" className={buttonCls} onClick={() => void copy(s.chatLinkUrl!, 'chat')}>
@@ -270,7 +270,7 @@ export default function ChatChannelsSection() {
                 type="color"
                 value={color}
                 onChange={(e) => setColor(e.target.value)}
-                className="h-9 w-12 cursor-pointer rounded-lg border border-white/[0.12] bg-transparent"
+                className="h-9 w-12 cursor-pointer rounded-lg border border-portal-line-strong bg-transparent"
               />
             </label>
             <button
@@ -289,7 +289,7 @@ export default function ChatChannelsSection() {
           <p className="mt-5 text-[13px] text-portal-ink">{t('chat.snippet')}</p>
           <p className="mt-0.5 text-[12px] text-portal-ter">{t('chat.snippet.d')}</p>
           <div className="mt-1.5 flex items-stretch gap-2">
-            <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-[12px] text-portal-ink" data-testid="chat-snippet">
+            <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-portal-line bg-portal-card px-3 py-2 text-[12px] text-portal-ink" data-testid="chat-snippet">
               {snippet}
             </code>
             <button type="button" className={buttonCls} onClick={() => void copy()}>
@@ -307,7 +307,7 @@ export default function ChatChannelsSection() {
                 aria-pressed={platform === p}
                 onClick={() => setPlatform(platform === p ? null : p)}
                 className={`rounded-full border px-3 py-1.5 text-[12px] transition-colors active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 ${
-                  platform === p ? 'border-portal-ink bg-portal-ink text-portal-bg' : 'border-white/[0.12] text-portal-ink hover:bg-white/[0.06]'
+                  platform === p ? 'border-portal-ink bg-portal-ink text-portal-bg' : 'border-portal-line-strong text-portal-ink hover:bg-portal-raise'
                 }`}
               >
                 {p === 'other' ? t('chat.guide.otherName') : PLATFORM_NAMES[p]}
@@ -315,7 +315,7 @@ export default function ChatChannelsSection() {
             ))}
           </div>
           {platform && (
-            <p className="mt-2.5 rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5 text-[13px] leading-relaxed text-portal-ink" data-testid="chat-guide-steps">
+            <p className="mt-2.5 rounded-xl border border-portal-line bg-portal-card px-3 py-2.5 text-[13px] leading-relaxed text-portal-ink" data-testid="chat-guide-steps">
               {t(`chat.guide.${platform}` as PortalKey)}
             </p>
           )}
@@ -365,7 +365,7 @@ export default function ChatChannelsSection() {
             <>
               <p className="mt-4 text-[13px] text-portal-ink">{t('chat.page.link')}</p>
               <div className="mt-1.5 flex flex-wrap items-stretch gap-2">
-                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-[12px] text-portal-ink" data-testid="booking-page-url">
+                <code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-xl border border-portal-line bg-portal-card px-3 py-2 text-[12px] text-portal-ink" data-testid="booking-page-url">
                   {s.bookingPageUrl}
                 </code>
                 <button type="button" className={buttonCls} onClick={() => void copy(s.bookingPageUrl!, 'link')}>

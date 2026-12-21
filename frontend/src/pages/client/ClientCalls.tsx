@@ -88,8 +88,8 @@ type SortDir = 'asc' | 'desc';
    portail, pas un hex codé en dur. */
 const dateCls = [
   'px-3 py-1.5 text-xs rounded-lg outline-none transition-colors',
-  'bg-white/[0.04] border border-white/[0.08] text-portal-ink',
-  'focus:border-white/[0.14]',
+  'bg-portal-field border border-portal-line text-portal-ink',
+  'focus:border-portal-line-strong',
 ].join(' ');
 
 /* Le résultat de l'appel est une valeur de base, pas une phrase: la fiche
@@ -356,8 +356,8 @@ export default function ClientCalls() {
                         aria-pressed={sentimentFilter === f}
                         className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
                           sentimentFilter === f
-                            ? 'bg-[#F5F5F7] text-[#0B0B0D]'
-                            : 'bg-white/[0.04] text-portal-sec hover:bg-white/[0.08]'
+                            ? 'bg-portal-ink text-portal-bg'
+                            : 'bg-portal-field text-portal-sec hover:bg-portal-raise'
                         }`}
                       >
                         {t(f ? (`calls.f.${f}` as PortalKey) : 'calls.f.all')}
@@ -411,7 +411,7 @@ export default function ClientCalls() {
             <button
               type="button"
               onClick={() => setSearchParams({})}
-              className="inline-flex h-6 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 text-[12px] text-white hover:bg-white/[0.1] transition-colors"
+              className="inline-flex h-6 items-center gap-1 rounded-full bg-portal-raise px-2.5 text-[12px] text-white hover:bg-portal-strong transition-colors"
             >
               <X size={11} aria-hidden="true" /> {t('calls.allCalls')}
             </button>
@@ -426,7 +426,7 @@ export default function ClientCalls() {
             disabled={calls.length === 0 || exporting}
             aria-label={t('calls.exportAria')}
             title={exportError ?? undefined}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-portal-ink bg-white/[0.06] hover:bg-white/[0.06] rounded-xl transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-portal-ink bg-portal-raise hover:bg-portal-strong rounded-xl transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? t('calls.preparing') : exportError ? t('calls.retryExport') : t('calls.exportCsv')}
@@ -470,13 +470,13 @@ export default function ClientCalls() {
       {loading ? (
         <div role="status" aria-label={t('calls.loading')} aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 px-5 py-3.5 border-b border-white/[0.04]">
-              <div className="w-8 h-8 rounded-lg bg-white/[0.06] animate-pulse flex-shrink-0" />
+            <div key={i} className="flex items-center gap-3 px-5 py-3.5 border-b border-portal-line">
+              <div className="w-8 h-8 rounded-lg bg-portal-raise animate-pulse flex-shrink-0" />
               <div className="flex-1 space-y-1.5">
-                <div className="h-3.5 w-40 rounded bg-white/[0.06] animate-pulse" />
-                <div className="h-3 w-24 rounded bg-white/[0.05] animate-pulse" />
+                <div className="h-3.5 w-40 rounded bg-portal-raise animate-pulse" />
+                <div className="h-3 w-24 rounded bg-portal-field animate-pulse" />
               </div>
-              <div className="h-5 w-16 rounded-full bg-white/[0.05] animate-pulse" />
+              <div className="h-5 w-16 rounded-full bg-portal-field animate-pulse" />
             </div>
           ))}
         </div>
@@ -494,7 +494,7 @@ export default function ClientCalls() {
         <>
           {/* Table header — desktop */}
           <div
-            className="hidden md:grid grid-cols-[1fr_120px_100px_140px_32px] gap-3 px-5 py-2.5 text-xs text-portal-sec font-medium border-b border-white/[0.07] mb-1"
+            className="hidden md:grid grid-cols-[1fr_120px_100px_140px_32px] gap-3 px-5 py-2.5 text-xs text-portal-sec font-medium border-b border-portal-line mb-1"
             role="row"
           >
             <button
@@ -537,7 +537,7 @@ export default function ClientCalls() {
                 animate={{ opacity: 1, y: 0, x: 0 }}
                 transition={{ delay: Math.min(idx * 0.02, 0.3), ease: [0.16, 1, 0.3, 1] }}
                 aria-current={selectedId === rowKey(call) ? 'true' : undefined}
-                className={`border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02] cursor-pointer transition-colors group rounded-lg ${selectedId === rowKey(call) && isDesktop ? 'bg-white/[0.04]' : ''}`}
+                className={`border-b border-portal-line last:border-b-0 hover:bg-portal-field cursor-pointer transition-colors group rounded-lg ${selectedId === rowKey(call) && isDesktop ? 'bg-portal-field' : ''}`}
                 onClick={() => setSelectedId(rowKey(call))}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelectedId(rowKey(call)); }}
                 tabIndex={0}
@@ -548,7 +548,7 @@ export default function ClientCalls() {
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        'bg-white/[0.05]'
+                        'bg-portal-field'
                       }`}
                       aria-hidden="true"
                     >
@@ -566,7 +566,7 @@ export default function ClientCalls() {
                       )}
                     </div>
                     {call.isLead && (
-                      <span className="text-[12px] font-medium text-portal-ink bg-white/[0.06] px-2 py-0.5 rounded-full flex-shrink-0">
+                      <span className="text-[12px] font-medium text-portal-ink bg-portal-raise px-2 py-0.5 rounded-full flex-shrink-0">
                         Lead
                       </span>
                     )}
@@ -590,7 +590,7 @@ export default function ClientCalls() {
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        'bg-white/[0.05]'
+                        'bg-portal-field'
                       }`}
                       aria-hidden="true"
                     >
@@ -645,7 +645,7 @@ export default function ClientCalls() {
                 <div className="flex items-center gap-4">
                   <div
                     className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      'bg-white/[0.05]'
+                      'bg-portal-field'
                     }`}
                     aria-hidden="true"
                   >
@@ -672,7 +672,7 @@ export default function ClientCalls() {
                     { label: t('calls.col.date'), value: formatDateTime(selectedCall.createdAt, locale) },
                     { label: t('calls.result'), value: outcomeLabel(t, selectedCall.outcome) },
                   ].map((m) => (
-                    <div key={m.label} className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3">
+                    <div key={m.label} className="rounded-xl bg-portal-field border border-portal-line p-3">
                       <p className="text-[12px] text-portal-sec mb-1">{m.label}</p>
                       {/* Plus de `capitalize`: les libellés sont désormais des
                         phrases françaises, et la règle les rendait
@@ -680,7 +680,7 @@ export default function ClientCalls() {
                     <p className="text-sm font-medium text-portal-ink">{m.value}</p>
                     </div>
                   ))}
-                  <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3">
+                  <div className="rounded-xl bg-portal-field border border-portal-line p-3">
                     <p className="text-[12px] text-portal-sec mb-1">{t('calls.sentiment')}</p>
                     <SentimentBadge sentiment={selectedCall.sentiment} />
                   </div>
@@ -689,7 +689,7 @@ export default function ClientCalls() {
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2">
                   {selectedCall.isLead && (
-                    <span className="text-xs font-medium text-portal-ink bg-white/[0.06] px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-medium text-portal-ink bg-portal-raise px-2.5 py-1 rounded-full">
                       {t('calls.qualifiedLead')}
                     </span>
                   )}
@@ -699,7 +699,7 @@ export default function ClientCalls() {
                     </span>
                   )}
                   {selectedCall.emailCollected && (
-                    <span className="text-xs text-portal-sec bg-white/[0.04] px-2.5 py-1 rounded-full">
+                    <span className="text-xs text-portal-sec bg-portal-field px-2.5 py-1 rounded-full">
                       {selectedCall.emailCollected}
                     </span>
                   )}
@@ -716,10 +716,10 @@ export default function ClientCalls() {
                         aria-valuemin={0}
                         aria-valuemax={10}
                         aria-label={t('calls.leadScoreAria', { n: selectedCall.leadScore })}
-                        className="flex-1 h-2 bg-white/[0.06] rounded-full overflow-hidden"
+                        className="flex-1 h-2 bg-portal-raise rounded-full overflow-hidden"
                       >
                         <div
-                          className="h-full bg-[#F5F5F7] rounded-full"
+                          className="h-full bg-portal-ink rounded-full"
                           style={{ width: `${selectedCall.leadScore * 10}%` }}
                         />
                       </div>
@@ -732,7 +732,7 @@ export default function ClientCalls() {
                 {selectedCall.summary && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('calls.summary')}</p>
-                    <p className="text-sm text-portal-ink leading-relaxed bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">
+                    <p className="text-sm text-portal-ink leading-relaxed bg-portal-field rounded-xl p-4 border border-portal-line">
                       {selectedCall.summary}
                     </p>
                   </div>
@@ -742,7 +742,7 @@ export default function ClientCalls() {
                 {selectedCall.bookingDetails && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('calls.bookingDetails')}</p>
-                    <p className="text-sm text-portal-ink bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">
+                    <p className="text-sm text-portal-ink bg-portal-field rounded-xl p-4 border border-portal-line">
                       {typeof selectedCall.bookingDetails === 'string'
                         ? selectedCall.bookingDetails
                         : JSON.stringify(selectedCall.bookingDetails, null, 2)}
@@ -754,7 +754,7 @@ export default function ClientCalls() {
                 {selectedCall.recordingUrl && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('calls.recording')}</p>
-                    <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-4">
+                    <div className="rounded-xl bg-portal-field border border-portal-line p-4">
                       {/* Un seul bouton, la pilule blanche du site, qui
                           s'allonge au clic pour révéler la timeline et le
                           temps (demande utilisateur du 13/09 : « pas deux
@@ -778,7 +778,7 @@ export default function ClientCalls() {
                 {selectedCall.transcript && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('calls.transcript')}</p>
-                    <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-4 max-h-[220px] overflow-y-auto space-y-2">
+                    <div className="rounded-xl bg-portal-field border border-portal-line p-4 max-h-[220px] overflow-y-auto space-y-2">
                       {parseTranscript(selectedCall.transcript).map((line, i) => (
                         <p key={i} className="text-sm leading-relaxed">
                           {line.who && (

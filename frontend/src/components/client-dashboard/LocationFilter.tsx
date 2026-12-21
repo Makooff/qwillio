@@ -52,7 +52,7 @@ export default function LocationFilter() {
   if (!allowed || options.length === 0) return null;
 
   return (
-    <label className="inline-flex items-center gap-2 text-[12.5px] text-[#A1A1A8]">
+    <label className="inline-flex items-center gap-2 text-[12.5px] text-portal-sec">
       {t('sites.filter.label')}
       <select
         aria-label={t('sites.filter.label')}
@@ -63,7 +63,7 @@ export default function LocationFilter() {
           else next.delete('locationId');
           setParams(next, { replace: true });
         }}
-        className="h-8 px-2.5 rounded-lg border border-white/10 bg-white/[0.04] text-[#F5F5F7] text-[12.5px] focus:outline-none transition-colors"
+        className="h-8 px-2.5 rounded-lg border border-portal-line-strong bg-portal-field text-portal-ink text-[12.5px] focus:outline-none transition-colors"
       >
         <option value="">{t('sites.filter.all')}</option>
         {options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}

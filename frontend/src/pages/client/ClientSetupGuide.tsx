@@ -40,9 +40,9 @@ type Step =
 
 const GUIDED = new Set(['transferNumber', 'hours', 'faq']);
 
-const inputCls = 'w-full h-11 px-3.5 text-[14px] rounded-xl border border-white/[0.08] bg-white/[0.03] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/25 transition-colors';
-const textareaCls = 'w-full min-h-[96px] px-3.5 py-3 text-[14px] leading-relaxed rounded-xl border border-white/[0.08] bg-white/[0.03] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/25 transition-colors resize-y';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-white/[0.03] text-portal-ink focus:outline-none focus:border-white/25 transition-colors disabled:opacity-30';
+const inputCls = 'w-full h-11 px-3.5 text-[14px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
+const textareaCls = 'w-full min-h-[96px] px-3.5 py-3 text-[14px] leading-relaxed rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors resize-y';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-portal-line bg-portal-card text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-30';
 
 function buildSteps(missing: SetupItem[], fields: PresetField[]): Step[] {
   const byId = new Map(fields.map(f => [f.id, f]));
@@ -182,7 +182,7 @@ export default function ClientSetupGuide() {
   if (loading) {
     return (
       <div className="max-w-[720px]" aria-busy="true">
-        <div className="animate-pulse rounded-2xl bg-white/[0.04] h-64" />
+        <div className="animate-pulse rounded-2xl bg-portal-field h-64" />
       </div>
     );
   }
@@ -191,7 +191,7 @@ export default function ClientSetupGuide() {
     return (
       <div className="max-w-[720px] space-y-4">
         <p className="text-sm text-portal-ter" role="alert">{error}</p>
-        <button type="button" onClick={() => navigate(0)} className="rounded-full bg-white/[0.06] px-4 h-9 text-sm text-white hover:bg-white/[0.1] transition-colors">{t('common.retry')}</button>
+        <button type="button" onClick={() => navigate(0)} className="rounded-full bg-portal-raise px-4 h-9 text-sm text-white hover:bg-portal-strong transition-colors">{t('common.retry')}</button>
       </div>
     );
   }
@@ -200,7 +200,7 @@ export default function ClientSetupGuide() {
     const score = finalScore ?? 100;
     return (
       <div className="max-w-[720px] space-y-6">
-        <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6">
+        <section className="rounded-2xl border border-portal-line bg-portal-card p-6">
           <div className="flex items-center gap-3">
             <span className="w-9 h-9 rounded-full flex items-center justify-center" style={{ background: 'rgba(34,197,94,0.12)' }}>
               <Check size={16} className="text-emerald-400" aria-hidden="true" />
@@ -215,10 +215,10 @@ export default function ClientSetupGuide() {
               : t('sg.donePartHint')}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/dashboard" className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 active:scale-[0.97]">
+            <Link to="/dashboard" className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-portal-bg transition-opacity hover:opacity-90 active:scale-[0.97]">
               {t('sg.backOverview')} <ChevronRight size={14} aria-hidden="true" />
             </Link>
-            <Link to="/dashboard/receptionist#connaissances" className="inline-flex min-h-[40px] items-center rounded-full border border-white/[0.1] px-5 text-sm text-portal-sec hover:bg-white/[0.04] transition-colors">
+            <Link to="/dashboard/receptionist#connaissances" className="inline-flex min-h-[40px] items-center rounded-full border border-portal-line-strong px-5 text-sm text-portal-sec hover:bg-portal-field transition-colors">
               {t('sg.services')}
             </Link>
           </div>
@@ -239,8 +239,8 @@ export default function ClientSetupGuide() {
         <p className="mt-1 text-[13px] text-portal-ter">{t('sg.subtitle')}</p>
       </header>
 
-      <div className="h-1 rounded-full overflow-hidden bg-white/[0.05]">
-        <div className="h-full rounded-full bg-[#F5F5F7] transition-[width] duration-500 ease-out" style={{ width: `${(index / steps.length) * 100}%` }} />
+      <div className="h-1 rounded-full overflow-hidden bg-portal-field">
+        <div className="h-full rounded-full bg-portal-ink transition-[width] duration-500 ease-out" style={{ width: `${(index / steps.length) * 100}%` }} />
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
@@ -251,10 +251,10 @@ export default function ClientSetupGuide() {
           exit={reduce ? undefined : { opacity: 0, y: -6 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
           aria-labelledby="guide-step-title"
-          className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-6"
+          className="rounded-2xl border border-portal-line bg-portal-card p-6"
         >
           <div className="flex items-start gap-3">
-            <span className="mt-0.5 w-8 h-8 rounded-full flex items-center justify-center bg-white/[0.05] shrink-0">
+            <span className="mt-0.5 w-8 h-8 rounded-full flex items-center justify-center bg-portal-field shrink-0">
               <Icon size={15} className="text-portal-sec" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -302,7 +302,7 @@ export default function ClientSetupGuide() {
             )}
 
             {step.kind === 'hours' && (
-              <div className="rounded-xl border border-white/[0.06] overflow-hidden divide-y divide-white/[0.04]">
+              <div className="rounded-xl border border-portal-line overflow-hidden divide-y divide-portal-line">
                 {DAYS.map((d, di) => {
                   const h = hours[d.k];
                   return (
@@ -341,7 +341,7 @@ export default function ClientSetupGuide() {
                             type="button"
                             onClick={() => setChosenFaq(set => { const next = new Set(set); if (next.has(i)) next.delete(i); else next.add(i); return next; })}
                             aria-pressed={on}
-                            className={`w-full text-left rounded-xl border px-4 py-3 transition-colors ${on ? 'border-white/30 bg-white/[0.06]' : 'border-white/[0.07] bg-white/[0.02] hover:bg-white/[0.04]'}`}
+                            className={`w-full text-left rounded-xl border px-4 py-3 transition-colors ${on ? 'border-portal-focus bg-portal-raise' : 'border-portal-line bg-portal-card hover:bg-portal-field'}`}
                           >
                             <span className="block text-[13.5px] font-medium text-portal-ink">{f.q}</span>
                             <span className="block mt-1 text-[12.5px] text-portal-ter leading-relaxed">{f.a}</span>
@@ -369,7 +369,7 @@ export default function ClientSetupGuide() {
               {t('sg.skip')}
             </button>
             <button type="button" onClick={save} disabled={saving || !canSave}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-[#0a0a0a] transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-portal-bg transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
               {saving ? t('sg.saving') : index + 1 >= steps.length ? t('sg.saveFinish') : t('sg.saveNext')}
               <ChevronRight size={14} aria-hidden="true" />
             </button>

@@ -112,7 +112,7 @@ export default function RecordingPlayer({ callId }: Props) {
           onClick={toggle}
           disabled={loading}
           aria-label={label}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full pl-4 pr-5 text-sm font-medium text-[#0a0a0a] transition-opacity hover:opacity-80 active:scale-[0.97] disabled:opacity-60"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full pl-4 pr-5 text-sm font-medium text-portal-bg transition-opacity hover:opacity-80 active:scale-[0.97] disabled:opacity-60"
         >
           {loading
             ? <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
@@ -156,7 +156,7 @@ export default function RecordingPlayer({ callId }: Props) {
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />
             </div>
-            <span className="shrink-0 text-xs tabular-nums text-[#0a0a0a]/70">
+            <span className="shrink-0 text-xs tabular-nums text-portal-bg/70">
               {clock(time)} / {clock(duration)}
             </span>
           </motion.div>
@@ -179,7 +179,7 @@ export default function RecordingPlayer({ callId }: Props) {
       )}
 
       {error && (
-        <p className="mt-2 text-xs text-[#A1A1A8]" role="alert">{error}</p>
+        <p className="mt-2 text-xs text-portal-sec" role="alert">{error}</p>
       )}
     </div>
   );

@@ -38,7 +38,7 @@ export default function SentimentBadge({ sentiment, size = 'sm' }: SentimentBadg
   if (s === 'in-progress' || s === 'in_progress') {
     return (
       <span
-        className={`inline-flex items-center gap-1.5 rounded-full font-medium border border-white/[0.12] bg-white/[0.06] text-[#E8E8EC] ${sizeClass}`}
+        className={`inline-flex items-center gap-1.5 rounded-full font-medium border border-portal-line-strong bg-portal-raise text-portal-ink ${sizeClass}`}
       >
         <span className="relative flex h-1.5 w-1.5" aria-hidden>
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-60" />

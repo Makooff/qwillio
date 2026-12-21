@@ -18,10 +18,10 @@ import { usePortalT, type PortalKey } from '../../locales/portal';
 interface Closure { from: string; to: string; message: string | null }
 interface Vacation { enabled: boolean; message: string | null; until: string | null }
 
-const field = 'block w-full min-w-0 h-11 px-3.5 text-[14px] rounded-xl border border-white/[0.08] bg-white/[0.03] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.24] transition-colors';
+const field = 'block w-full min-w-0 h-11 px-3.5 text-[14px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
 const dateField = `${field} appearance-none [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left`;
 const label = 'block mb-1.5 text-[12px] font-medium text-portal-sec';
-const primary = 'inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-full text-[13.5px] font-medium bg-[#F5F5F7] text-[#0B0B0D] transition-opacity active:scale-[0.97] disabled:opacity-40';
+const primary = 'inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-full text-[13.5px] font-medium bg-portal-ink text-portal-bg transition-opacity active:scale-[0.97] disabled:opacity-40';
 
 export function Switch({ checked, onChange, label: aria, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
@@ -36,8 +36,8 @@ export function Switch({ checked, onChange, label: aria, disabled }: { checked: 
     >
       {/* La forme des autres interrupteurs du portail (`SmsAutomationSection`):
           piste claire et pastille sombre allumé, l'inverse éteint. */}
-      <span aria-hidden="true" className={`relative block h-6 w-11 rounded-full border transition-colors ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-white/[0.03]'}`}>
-        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-white/[0.04]' : 'bg-portal-ter'}`} />
+      <span aria-hidden="true" className={`relative block h-6 w-11 rounded-full border transition-colors ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-portal-card'}`}>
+        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-portal-field' : 'bg-portal-ter'}`} />
       </span>
     </button>
   );
@@ -85,7 +85,7 @@ export default function ClosuresPanel() {
   const fmt = (ymd: string) => date(`${ymd}T12:00:00`, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
 
   if (failed) return <p className="text-[13px] text-portal-sec">{t('closures.err.load')}</p>;
-  if (!closures) return <div className="h-40 rounded-2xl bg-white/[0.03] animate-pulse" aria-hidden="true" />;
+  if (!closures) return <div className="h-40 rounded-2xl bg-portal-card animate-pulse" aria-hidden="true" />;
 
   return (
     <div className="space-y-6">
@@ -93,7 +93,7 @@ export default function ClosuresPanel() {
 
       {/* Mode congé: un interrupteur, et ses deux champs seulement quand il
           est allumé. Éteint, il n'y a rien d'autre à lire. */}
-      <section className="rounded-2xl border border-white/[0.07] bg-white/[0.03]">
+      <section className="rounded-2xl border border-portal-line bg-portal-card">
         <div className="flex items-center gap-4 p-4">
           <div className="min-w-0 flex-1">
             <p className="text-[14px] font-medium text-portal-ink">{t('closures.vacation')}</p>
@@ -107,7 +107,7 @@ export default function ClosuresPanel() {
           />
         </div>
         {vacation.enabled && (
-          <div className="space-y-4 border-t border-white/[0.06] p-4">
+          <div className="space-y-4 border-t border-portal-line p-4">
             <div>
               <label htmlFor="vac-until" className={label}>{t('closures.until')}</label>
               <input id="vac-until" type="date" className={dateField} value={vacation.until ?? ''}
@@ -127,12 +127,12 @@ export default function ClosuresPanel() {
 
       <section>
         <h3 className="mb-2 px-1 text-[12px] font-medium text-portal-sec">{t('closures.list')}</h3>
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] overflow-hidden">
+        <div className="rounded-2xl border border-portal-line bg-portal-card overflow-hidden">
           {closures.length > 0 && (
-            <ul className="divide-y divide-white/[0.05]">
+            <ul className="divide-y divide-portal-line">
               {closures.map((c, i) => (
                 <li key={`${c.from}-${c.to}-${i}`} className="flex items-center gap-3 px-4 py-3">
-                  <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-white/[0.05]">
+                  <span className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-xl bg-portal-field">
                     <CalendarDays size={15} className="text-portal-ink" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -146,7 +146,7 @@ export default function ClosuresPanel() {
                     aria-label={t('closures.remove')}
                     disabled={busy}
                     onClick={() => persist({ closures: closures.filter((_, j) => j !== i) })}
-                    className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full text-portal-sec transition-colors active:bg-white/[0.06] sm:hover:text-portal-ink disabled:opacity-40"
+                    className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full text-portal-sec transition-colors active:bg-portal-raise sm:hover:text-portal-ink disabled:opacity-40"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -157,7 +157,7 @@ export default function ClosuresPanel() {
 
           {/* L'ajout vit DANS la carte, sous la liste: on lit ce qui est prévu
               et on complète au même endroit. */}
-          <div className={`space-y-4 p-4 ${closures.length > 0 ? 'border-t border-white/[0.06]' : ''}`}>
+          <div className={`space-y-4 p-4 ${closures.length > 0 ? 'border-t border-portal-line' : ''}`}>
             {closures.length === 0 && <p className="text-[13px] text-portal-sec">{t('closures.empty')}</p>}
             <div className="grid grid-cols-2 gap-3">
               <div className="min-w-0">

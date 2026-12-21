@@ -89,18 +89,18 @@ export default function NotificationBell() {
         aria-label={t('inbox.open')}
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="relative h-8 w-8 inline-flex items-center justify-center rounded-full text-portal-sec hover:text-portal-ink hover:bg-white/[0.05] transition-colors active:scale-[0.97]"
+        className="relative h-8 w-8 inline-flex items-center justify-center rounded-full text-portal-sec hover:text-portal-ink hover:bg-portal-field transition-colors active:scale-[0.97]"
       >
         <Bell className="w-[18px] h-[18px]" />
         {unread > 0 && (
-          <span data-testid="bell-count" className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#F5F5F7] text-[#0B0B0D] text-[10px] font-semibold leading-4 text-center">
+          <span data-testid="bell-count" className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-portal-ink text-portal-bg text-[10px] font-semibold leading-4 text-center">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
       </button>
       {open && (
-        <div role="dialog" aria-label={t('inbox.title')} className="absolute right-0 mt-2 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl border border-white/[0.08] bg-[#111114] shadow-xl z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.07]">
+        <div role="dialog" aria-label={t('inbox.title')} className="absolute right-0 mt-2 w-[340px] max-w-[calc(100vw-24px)] rounded-2xl border border-portal-line bg-portal-panel shadow-xl z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-portal-line">
             <p className="text-[13px] font-medium text-portal-ink">{t('inbox.title')}</p>
             <div className="flex items-center gap-3">
               {unread > 0 && (
@@ -121,8 +121,8 @@ export default function NotificationBell() {
                 const at = new Date(i.createdAt);
                 return (
                   <li key={i.id}>
-                    <button type="button" onClick={() => openItem(i)} className="w-full text-left flex gap-3 px-4 py-3 border-t border-white/[0.05] first:border-t-0 hover:bg-white/[0.03] transition-colors">
-                      <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${i.readAt ? 'bg-transparent' : 'bg-[#F5F5F7]'}`} />
+                    <button type="button" onClick={() => openItem(i)} className="w-full text-left flex gap-3 px-4 py-3 border-t border-portal-line first:border-t-0 hover:bg-portal-field transition-colors">
+                      <span className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${i.readAt ? 'bg-transparent' : 'bg-portal-ink'}`} />
                       <span className="min-w-0">
                         <span className={`block text-[12.5px] ${i.readAt ? 'text-portal-sec' : 'text-portal-ink'}`}>{inboxTitle(i, t, date)}</span>
                         <span className="block text-[11px] text-portal-ter mt-0.5">{date(at)} {time(at)}</span>

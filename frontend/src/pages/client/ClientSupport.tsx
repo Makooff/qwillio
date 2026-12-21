@@ -109,7 +109,7 @@ export default function ClientSupport() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* FAQ */}
         <div className="lg:col-span-3">
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6">
+          <div className="rounded-xl border border-portal-line bg-portal-card p-6">
             <h2 className="text-sm font-semibold text-portal-ink mb-4 flex items-center gap-2">
               <BookOpen size={16} className="text-portal-ink" />
               {tr('sup.faq')}
@@ -122,7 +122,7 @@ export default function ClientSupport() {
                 placeholder={tr('sup.searchPh')}
                 value={faqSearch}
                 onChange={e => setFaqSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
               />
             </div>
 
@@ -132,7 +132,7 @@ export default function ClientSupport() {
                 onClick={() => setFaqCategory('all')}
                 aria-pressed={faqCategory === 'all'}
                 className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors ${
-                  faqCategory === 'all' ? 'border' : 'bg-white/[0.04] text-portal-sec hover:text-portal-ink'
+                  faqCategory === 'all' ? 'border' : 'bg-portal-field text-portal-sec hover:text-portal-ink'
                 }`}
                 style={faqCategory === 'all' ? filterChipActive : undefined}
               >
@@ -145,7 +145,7 @@ export default function ClientSupport() {
                   onClick={() => setFaqCategory(c.id)}
                   aria-pressed={faqCategory === c.id}
                   className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                    faqCategory === c.id ? 'border' : 'bg-white/[0.04] text-portal-sec hover:text-portal-ink'
+                    faqCategory === c.id ? 'border' : 'bg-portal-field text-portal-sec hover:text-portal-ink'
                   }`}
                   style={faqCategory === c.id ? filterChipActive : undefined}
                 >
@@ -157,12 +157,12 @@ export default function ClientSupport() {
 
             <div className="space-y-2">
               {filteredFaq.map((faq, i) => (
-                <div key={i} className="rounded-xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
+                <div key={i} className="rounded-xl border border-portal-line bg-portal-card overflow-hidden">
                   <button
                     type="button"
                     aria-expanded={openFaq === i}
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="w-full flex items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-portal-ink hover:bg-white/[0.04] transition-colors"
+                    className="w-full flex items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-portal-ink hover:bg-portal-field transition-colors"
                   >
                     <span className="pr-4">{faq.q}</span>
                     {openFaq === i
@@ -189,7 +189,7 @@ export default function ClientSupport() {
 
         {/* Contact form */}
         <div className="lg:col-span-2">
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6 sticky top-20">
+          <div className="rounded-xl border border-portal-line bg-portal-card p-6 sticky top-20">
             <h2 className="text-sm font-semibold text-portal-ink mb-4 flex items-center gap-2">
               <MessageCircle size={16} className="text-portal-ink" />
               {tr('sup.contact')}
@@ -215,7 +215,7 @@ export default function ClientSupport() {
                       <button key={c.id} type="button" onClick={() => setCategory(c.id)}
                         aria-pressed={category === c.id}
                         className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-full border transition-colors ${
-                          category === c.id ? '' : 'border-white/[0.07] text-portal-sec hover:bg-white/[0.04]'
+                          category === c.id ? '' : 'border-portal-line text-portal-sec hover:bg-portal-field'
                         }`}
                         style={category === c.id ? categoryTileActive : undefined}
                       >

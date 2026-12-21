@@ -18,9 +18,9 @@ const C = {
   text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#A1A1A8', bad: '#EF4444',
 };
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-white/[0.04] text-portal-ink focus:outline-none focus:border-white/[0.16] transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors appearance-none';
 
 /**
  * Base de connaissance — ce que l'agent sait de l'entreprise.
@@ -328,7 +328,7 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                                   setDraftOpen(true);
                                   setKbError('');
                                 }}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/[0.06] transition-colors active:scale-[0.97]"
+                                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-portal-raise transition-colors active:scale-[0.97]"
                               >
                                 <Pencil size={13} style={{ color: C.textSec }} />
                               </button>
@@ -363,7 +363,7 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                                 </button>
                                 <button
                                   type="button" onClick={() => setConfirmDelete(null)}
-                                  className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/[0.06] transition-colors"
+                                  className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-portal-raise transition-colors"
                                   aria-label={t('as.cancel')}
                                 >
                                   <X size={13} style={{ color: C.textSec }} />

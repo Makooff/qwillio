@@ -144,7 +144,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
   const done = steps.filter(s => s.done);
 
   const renderRow = (s: Step, highlighted: boolean) => {
-    const rowClass = 'flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-white/[0.02]';
+    const rowClass = 'flex items-center gap-3 px-5 py-2.5 transition-colors hover:bg-portal-field';
     const rowStyle = {
       borderTop: `1px solid ${pro.border}`,
       background: highlighted ? 'rgba(255,255,255,0.03)' : undefined,
@@ -199,7 +199,7 @@ export default function OnboardingChecklist({ client, setup = null, onDismiss }:
           <button
             onClick={() => { setDismissed(true); onDismiss?.(); }}
             aria-label={t('ob.dismiss')}
-            className="p-1 rounded hover:bg-white/[0.06]"
+            className="p-1 rounded hover:bg-portal-raise"
             style={{ color: pro.textTer }}
           >
             <X size={14} />

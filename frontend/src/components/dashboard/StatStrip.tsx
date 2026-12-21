@@ -51,7 +51,7 @@ export default function StatStrip({ items, label }: { items: StatCell[]; label?:
 
   return (
     <div
-      className="flex items-stretch justify-between divide-x divide-white/[0.06]"
+      className="flex items-stretch justify-between divide-x divide-portal-line"
       role={filtering ? 'group' : undefined}
       aria-label={label}
     >

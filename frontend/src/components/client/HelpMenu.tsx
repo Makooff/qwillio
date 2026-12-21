@@ -22,7 +22,7 @@ export default function HelpMenu() {
     return () => document.removeEventListener('mousedown', onDown);
   }, [open]);
 
-  const item = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12.5px] text-portal-sec hover:text-portal-ink hover:bg-white/[0.04] transition-colors';
+  const item = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-[12.5px] text-portal-sec hover:text-portal-ink hover:bg-portal-field transition-colors';
 
   return (
     <div ref={ref} className="relative">
@@ -31,12 +31,12 @@ export default function HelpMenu() {
         aria-label={t('help.open')}
         aria-expanded={open}
         onClick={() => setOpen(o => !o)}
-        className="h-8 w-8 inline-flex items-center justify-center rounded-full text-portal-sec hover:text-portal-ink hover:bg-white/[0.05] transition-colors active:scale-[0.97]"
+        className="h-8 w-8 inline-flex items-center justify-center rounded-full text-portal-sec hover:text-portal-ink hover:bg-portal-field transition-colors active:scale-[0.97]"
       >
         <HelpCircle className="w-[18px] h-[18px]" />
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 mt-2 w-[250px] p-1.5 rounded-2xl border border-white/[0.08] bg-[#111114] shadow-xl z-50">
+        <div role="menu" className="absolute right-0 mt-2 w-[250px] p-1.5 rounded-2xl border border-portal-line bg-portal-panel shadow-xl z-50">
           <button type="button" role="menuitem" className={item} onClick={() => { setOpen(false); navigate('/dashboard/support'); }}>
             <HelpCircle className="w-4 h-4" />{t('help.support')}
           </button>

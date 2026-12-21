@@ -315,7 +315,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
         animate={{ opacity: 1, y: 0 }}
         exit={reduced ? undefined : { opacity: 0, y: -6 }}
         transition={{ duration: 0.22, ease: EASE, delay: reduced ? 0 : Math.min(index, 6) * 0.04 }}
-        className={`rounded-2xl border ${open ? 'border-white/[0.14] bg-white/[0.06]' : 'border-white/[0.07] bg-white/[0.02]'} transition-colors`}
+        className={`rounded-2xl border ${open ? 'border-portal-line-strong bg-portal-raise' : 'border-portal-line bg-portal-card'} transition-colors`}
       >
         <button
           type="button"
@@ -328,7 +328,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate text-[14px] font-medium text-portal-ink">{b.customerName}</span>
               {b.status === 'completed' ? (
-                <span className="shrink-0 rounded-full border border-white/[0.1] px-2 py-px text-[10.5px] text-portal-sec">{t('sa.badge.attended')}</span>
+                <span className="shrink-0 rounded-full border border-portal-line-strong px-2 py-px text-[10.5px] text-portal-sec">{t('sa.badge.attended')}</span>
               ) : b.status === 'no_show' ? (
                 <span className="shrink-0 rounded-full border border-red-500/30 px-2 py-px text-[10.5px] text-red-400">{t('sa.badge.noShow')}</span>
               ) : b.smsConfirmedAt ? (
@@ -352,7 +352,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
               transition={{ duration: 0.24, ease: EASE }}
               className="overflow-hidden"
             >
-              <div className="space-y-4 border-t border-white/[0.06] px-4 pb-4 pt-3">
+              <div className="space-y-4 border-t border-portal-line px-4 pb-4 pt-3">
                 {ctx === 'loading' || !ctx ? (
                   <p className="text-[12px] text-portal-ter">{t('bk.readingRecord')}</p>
                 ) : ctx === 'error' ? (
@@ -418,10 +418,10 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                 <div className="flex flex-wrap items-center gap-2 pt-1">
                   {digits && (
                     <>
-                      <Link to={`/dashboard/calls?phone=${digits}`} className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.06] px-3 text-[12px] text-white hover:bg-white/[0.1] transition-colors">
+                      <Link to={`/dashboard/calls?phone=${digits}`} className="inline-flex h-8 items-center gap-1 rounded-full bg-portal-raise px-3 text-[12px] text-white hover:bg-portal-strong transition-colors">
                         {t('bk.allCalls')} <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
-                      <Link to={`/dashboard/leads?phone=${digits}`} className="inline-flex h-8 items-center gap-1 rounded-full bg-white/[0.06] px-3 text-[12px] text-white hover:bg-white/[0.1] transition-colors">
+                      <Link to={`/dashboard/leads?phone=${digits}`} className="inline-flex h-8 items-center gap-1 rounded-full bg-portal-raise px-3 text-[12px] text-white hover:bg-portal-strong transition-colors">
                         {t('bk.seeLead')} <ArrowUpRight size={12} aria-hidden="true" />
                       </Link>
                     </>
@@ -431,7 +431,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                       type="button"
                       onClick={() => void markNoShow(b)}
                       disabled={busy === b.id}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.1] px-3 text-[12px] text-portal-sec hover:bg-red-500/[0.08] hover:text-red-400 hover:border-red-500/30 transition-colors disabled:opacity-50 active:scale-[0.97]"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-portal-line-strong px-3 text-[12px] text-portal-sec hover:bg-red-500/[0.08] hover:text-red-400 hover:border-red-500/30 transition-colors disabled:opacity-50 active:scale-[0.97]"
                     >
                       <X size={12} aria-hidden="true" /> {t('sa.markNoShow')}
                     </button>
@@ -441,7 +441,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                       type="button"
                       onClick={() => void markAttended(b)}
                       disabled={busy === b.id}
-                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.1] px-3 text-[12px] text-portal-sec hover:bg-white/[0.06] transition-colors disabled:opacity-50 active:scale-[0.97]"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-full border border-portal-line-strong px-3 text-[12px] text-portal-sec hover:bg-portal-raise transition-colors disabled:opacity-50 active:scale-[0.97]"
                     >
                       <Check size={12} aria-hidden="true" /> {t('sa.markAttended')}
                     </button>
@@ -451,7 +451,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                     onClick={() => setToCancel(b)}
                     disabled={busy === b.id}
                     aria-label={t('bk.cancelAria', { name: b.customerName })}
-                    className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.1] px-3 text-[12px] text-portal-sec hover:bg-red-500/[0.08] hover:text-red-400 hover:border-red-500/30 transition-colors disabled:opacity-50 active:scale-[0.97]"
+                    className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-portal-line-strong px-3 text-[12px] text-portal-sec hover:bg-red-500/[0.08] hover:text-red-400 hover:border-red-500/30 transition-colors disabled:opacity-50 active:scale-[0.97]"
                   >
                     <X size={12} aria-hidden="true" /> {busy === b.id ? t('bk.cancelling') : t('bk.cancel')}
                   </button>
@@ -511,7 +511,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
             onClick={() => { void handleExport(); }}
             disabled={exporting}
             aria-label={t('bk.exportAria')}
-            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-white/[0.06] px-4 text-[12.5px] text-white hover:bg-white/[0.1] active:scale-[0.97] transition-colors disabled:opacity-40"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full bg-portal-raise px-4 text-[12.5px] text-white hover:bg-portal-strong active:scale-[0.97] transition-colors disabled:opacity-40"
           >
             <Download size={14} aria-hidden="true" />
             {exporting ? t('bk.preparing') : t('bk.exportCsv')}
@@ -551,14 +551,14 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                  seulement: l'anneau clavier du reste de l'app est intact.
                  Le focus reste VU, sans couleur qui tire l'œil hors du
                  calendrier: bordure plus claire et fond qui monte. */
-              className="h-10 w-full rounded-full border border-white/[0.08] bg-white/[0.03] pl-10 pr-9 text-[13px] text-white placeholder:text-portal-ter outline-none focus-visible:outline-none focus:border-white/[0.28] focus:bg-white/[0.06] transition-colors"
+              className="h-10 w-full rounded-full border border-portal-line bg-portal-card pl-10 pr-9 text-[13px] text-white placeholder:text-portal-ter outline-none focus-visible:outline-none focus:border-portal-focus focus:bg-portal-raise transition-colors"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label={t('bk.clearSearch')}
-                className="absolute right-2.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-portal-ter hover:bg-white/[0.08] hover:text-white active:scale-[0.97] transition-colors"
+                className="absolute right-2.5 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-portal-ter hover:bg-portal-raise hover:text-white active:scale-[0.97] transition-colors"
               >
                 <X size={12} aria-hidden="true" />
               </button>
@@ -570,13 +570,13 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                 ligne: le mois prend la place qui reste au lieu d'une largeur
                 fixe qui renvoyait le sélecteur de vue seul à la ligne. */}
             {!searchMode && <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-3">
-            <div className="flex min-w-0 flex-1 items-center rounded-full border border-white/[0.08] bg-white/[0.03] sm:flex-none">
+            <div className="flex min-w-0 flex-1 items-center rounded-full border border-portal-line bg-portal-card sm:flex-none">
               <button type="button" onClick={() => goMonth(-1)} aria-label={t('bk.prevMonth')} className="flex h-10 w-10 items-center justify-center rounded-full text-portal-sec hover:text-white active:scale-[0.97] transition-colors"><ChevronLeft size={15} /></button>
               <span className="min-w-0 flex-1 truncate whitespace-nowrap text-center text-[13px] font-medium text-portal-ink sm:min-w-[132px]" aria-live="polite">{monthLabel(month)}</span>
               <button type="button" onClick={() => goMonth(1)} aria-label={t('bk.nextMonth')} className="flex h-10 w-10 items-center justify-center rounded-full text-portal-sec hover:text-white active:scale-[0.97] transition-colors"><ChevronRight size={15} /></button>
             </div>
-            <button type="button" onClick={goToday} className="h-10 flex-shrink-0 whitespace-nowrap rounded-full bg-white/[0.06] px-3.5 sm:px-4 text-[12.5px] text-white hover:bg-white/[0.1] active:scale-[0.97] transition-colors">{t('bk.today')}</button>
-              <div role="group" aria-label="Affichage" className="relative flex h-10 flex-shrink-0 items-center rounded-full border border-white/[0.08] bg-white/[0.03] p-1">
+            <button type="button" onClick={goToday} className="h-10 flex-shrink-0 whitespace-nowrap rounded-full bg-portal-raise px-3.5 sm:px-4 text-[12.5px] text-white hover:bg-portal-strong active:scale-[0.97] transition-colors">{t('bk.today')}</button>
+              <div role="group" aria-label="Affichage" className="relative flex h-10 flex-shrink-0 items-center rounded-full border border-portal-line bg-portal-card p-1">
               {(['grid', 'list'] as const).map(v => {
                 const Icon = v === 'grid' ? Calendar : List;
                 const active = view === v;
@@ -587,7 +587,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                     onClick={() => setView(v)}
                     aria-pressed={active}
                     aria-label={v === 'grid' ? t('bk.viewCalendar') : t('bk.viewList')}
-                    className={`relative z-[1] flex h-8 w-9 items-center justify-center rounded-full transition-colors ${active ? 'text-[#0E0F11]' : 'text-portal-ter hover:text-white'}`}
+                    className={`relative z-[1] flex h-8 w-9 items-center justify-center rounded-full transition-colors ${active ? 'text-portal-bg' : 'text-portal-ter hover:text-white'}`}
                   >
                     {active && <motion.span layoutId={reduced ? undefined : 'view-pill'} className="absolute inset-0 rounded-full bg-white" transition={{ duration: 0.22, ease: EASE }} aria-hidden="true" />}
                     <Icon size={14} className="relative" aria-hidden="true" />
@@ -600,9 +600,9 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       </motion.div>
 
       {error && (
-        <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-4">
+        <div className="rounded-2xl border border-portal-line bg-portal-card px-5 py-4">
           <p className="text-sm text-portal-ter" role="alert">{error}</p>
-          <button type="button" onClick={load} className="mt-3 h-9 rounded-full bg-white/[0.06] px-4 text-sm text-white hover:bg-white/[0.1] transition-colors">{t('common.retry')}</button>
+          <button type="button" onClick={load} className="mt-3 h-9 rounded-full bg-portal-raise px-4 text-sm text-white hover:bg-portal-strong transition-colors">{t('common.retry')}</button>
         </div>
       )}
       {problem && <p className="text-[12.5px] text-red-400" role="alert">{problem}</p>}
@@ -611,8 +611,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
         <section aria-label={t('bk.resultsFor', { term })} className="space-y-6">
           {searching && !results && <p className="text-[13px] text-portal-ter">{t('bk.searching')}</p>}
           {results && results.length === 0 && !searching && (
-            <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6 py-10 text-center">
-              <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.05]">
+            <section className="rounded-2xl border border-portal-line bg-portal-card px-6 py-10 text-center">
+              <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-portal-field">
                 <Search size={16} className="text-portal-ter" aria-hidden="true" />
               </span>
               {/* Le compte est déjà dit sous le titre: cette carte explique
@@ -630,10 +630,10 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
       ) : (
       <div className={view === 'grid' ? RAIL : ''}>
         {view === 'grid' ? (
-          <section aria-label={t('bk.calendarOf', { month: monthLabel(month) })} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-3 sm:p-4">
+          <section aria-label={t('bk.calendarOf', { month: monthLabel(month) })} className="rounded-2xl border border-portal-line bg-portal-card p-3 sm:p-4">
             <div className="mb-2 grid grid-cols-7 gap-1.5 sm:gap-2">
               {WEEKDAYS[lang].map(d => (
-                <div key={d} className="rounded-lg bg-white/[0.04] py-1 text-center text-[12px] text-portal-ter">{d}</div>
+                <div key={d} className="rounded-lg bg-portal-field py-1 text-center text-[12px] text-portal-ter">{d}</div>
               ))}
             </div>
             {/* De simples boutons, pas `role="grid"` : une grille ARIA exige des
@@ -667,8 +667,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                        porter, d'où 80/96 px au lieu de 96/112: une case vide
                        deux fois plus haute que large ne se lit pas mieux. */
                     className={`relative flex h-14 flex-col overflow-hidden rounded-2xl p-1.5 text-left transition-colors sm:h-20 sm:p-2 xl:h-24
-                      ${cell.inMonth ? 'bg-white/[0.04] hover:bg-white/[0.07]' : 'bg-white/[0.015] text-portal-ter'}
-                      ${selected ? 'ring-1 ring-white/30 bg-white/[0.06]' : ''}
+                      ${cell.inMonth ? 'bg-portal-field hover:bg-portal-raise' : 'bg-portal-card text-portal-ter'}
+                      ${selected ? 'ring-1 ring-white/30 bg-portal-raise' : ''}
                       active:scale-[0.98]`}
                     style={{ borderRadius: 16 }}
                   >
@@ -685,7 +685,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                         personne. */}
                     {count > 0 && (
                       <span className="flex flex-1 items-center justify-center" aria-hidden="true">
-                        <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-white/[0.10] text-[12px] font-medium tabular-nums leading-none text-portal-ink sm:h-8 sm:w-8 sm:text-[12.5px]">
+                        <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-portal-strong text-[12px] font-medium tabular-nums leading-none text-portal-ink sm:h-8 sm:w-8 sm:text-[12.5px]">
                           {count}
                         </span>
                       </span>
@@ -716,7 +716,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
             </div>
             {!loading && panelDays.length === 0 && (
               selectedDay
-                ? <p className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-5 py-6 text-[13px] text-portal-ter">{t('bk.noneThatDay')}</p>
+                ? <p className="rounded-2xl border border-portal-line bg-portal-card px-5 py-6 text-[13px] text-portal-ter">{t('bk.noneThatDay')}</p>
                 : <EmptyMonth />
             )}
             <div className="space-y-5">
@@ -744,8 +744,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
 function EmptyMonth() {
   const { t } = usePortalT();
   return (
-    <section className="rounded-2xl border border-white/[0.07] bg-white/[0.02] px-6 py-10 text-center">
-      <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-white/[0.05]">
+    <section className="rounded-2xl border border-portal-line bg-portal-card px-6 py-10 text-center">
+      <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-portal-field">
         <Calendar size={16} className="text-portal-ter" aria-hidden="true" />
       </span>
       <p className="text-[13.5px] text-portal-sec">{t('bk.emptyTitle')}</p>

@@ -86,7 +86,7 @@ export function KpiSplit({ items }: { items: KpiCell[] }) {
     ? 'grid-cols-2 sm:grid-cols-4 [&>*:nth-child(2n+1)]:!border-l-0 sm:[&>*:nth-child(2n+1):not(:first-child)]:!border-l [&>*:nth-child(3)]:pl-0 sm:[&>*:nth-child(3)]:pl-6'
     : 'grid-cols-3';
   return (
-    <div className={`grid ${cols} gap-y-4 divide-x divide-white/[0.06]`}>
+    <div className={`grid ${cols} gap-y-4 divide-x divide-portal-line`}>
       {items.map((k, i) => (
         <div key={i} className="py-1 px-3 sm:px-6 first:pl-0 last:pr-0">
           <p className="truncate whitespace-nowrap text-[12px] leading-tight" style={{ color: pro.textSec }}>{k.label}</p>
@@ -315,7 +315,7 @@ export function RadialGauge({
       {action && (
         <Link
           to={action.to}
-          className="mt-4 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-xl text-[12.5px] font-medium transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+          className="mt-4 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-xl text-[12.5px] font-medium transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           style={{ background: 'oklch(100% 0 0 / 0.03)', border: `1px solid ${pro.border}`, color: pro.text }}
         >
           {action.label} <ArrowUpRight size={13} />
@@ -406,7 +406,7 @@ export function DetailCard({
       {action && (
         <Link
           to={action.to}
-          className="mt-5 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-xl text-[12.5px] font-medium transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+          className="mt-5 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-xl text-[12.5px] font-medium transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           style={{ background: 'oklch(100% 0 0 / 0.03)', border: `1px solid ${pro.border}`, color: pro.text }}
         >
           {action.label} <ArrowUpRight size={13} />
@@ -439,7 +439,7 @@ export function AttentionList({ title, items, empty }: { title: string; items: A
               <li key={i}>
                 <Link
                   to={it.to}
-                  className="flex items-center gap-3 px-2 py-2.5 rounded-xl transition-colors hover:bg-white/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20 group"
+                  className="flex items-center gap-3 px-2 py-2.5 rounded-xl transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20 group"
                 >
                   <span
                     className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"

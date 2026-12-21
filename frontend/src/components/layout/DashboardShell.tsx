@@ -251,7 +251,7 @@ export default function DashboardShell(props: DashboardShellProps) {
         to={item.path}
         onClick={() => { setMobileOpen(false); scrollToTop(); }}
         className={`flex items-center gap-3 py-2 rounded-xl transition-colors pl-9 pr-3
-          ${active ? '' : 'hover:bg-white/[0.03]'}`}
+          ${active ? '' : 'hover:bg-portal-field'}`}
         style={{ color: active ? t.brandHi : t.textSec }}
       >
         <item.icon className="w-4 h-4 flex-shrink-0" />
@@ -363,7 +363,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             aria-haspopup="dialog"
             aria-expanded={navAction.open}
             title={collapsed ? navAction.label : undefined}
-            className={`w-full mb-2 flex items-center gap-3 px-3 py-2 rounded-[10px] text-[13px] font-medium transition-[transform,background-color] hover:bg-white/[0.08] active:scale-[0.97]
+            className={`w-full mb-2 flex items-center gap-3 px-3 py-2 rounded-[10px] text-[13px] font-medium transition-[transform,background-color] hover:bg-portal-raise active:scale-[0.97]
               ${collapsed ? 'justify-center' : ''}`}
             style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${t.border}`, color: t.text }}
           >
@@ -401,7 +401,7 @@ export default function DashboardShell(props: DashboardShellProps) {
               aria-label={label}
               title={label}
               {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="grid h-9 w-9 place-items-center rounded-[10px] transition-colors hover:bg-white/[0.05]"
+              className="grid h-9 w-9 place-items-center rounded-[10px] transition-colors hover:bg-portal-field"
               style={{ color: t.textSec }}
             >
               <Icon className="h-[18px] w-[18px]" />
@@ -411,7 +411,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             to="/privacy"
             aria-label={L.privacy}
             title={L.privacy}
-            className="grid h-9 w-9 place-items-center rounded-[10px] transition-colors hover:bg-white/[0.05]"
+            className="grid h-9 w-9 place-items-center rounded-[10px] transition-colors hover:bg-portal-field"
             style={{ color: t.textSec }}
           >
             <ShieldCheck className="h-[18px] w-[18px]" />
@@ -452,7 +452,7 @@ export default function DashboardShell(props: DashboardShellProps) {
             onClick={toggleCollapsed}
             aria-label={collapsed ? L.expand : L.collapse}
             title={collapsed ? L.expand : L.collapse}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-white/[0.03] transition-colors text-sm
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-portal-field transition-colors text-sm
               ${collapsed ? 'justify-center' : ''}`}
             style={{ color: t.textTer }}
           >
@@ -545,7 +545,7 @@ export default function DashboardShell(props: DashboardShellProps) {
 
       {/* Main — inset rounded panel against the darker sidebar gutter */}
       <div
-        className="relative flex-1 flex flex-col min-w-0 overflow-hidden md:rounded-tl-[45px] md:border-l-2 md:border-t-2 border-white/[0.08]"
+        className="relative flex-1 flex flex-col min-w-0 overflow-hidden md:rounded-tl-[45px] md:border-l-2 md:border-t-2 border-portal-line"
         style={{ background: t.panel }}
       >
         {/* Entête mobile en VIGNETTE (demande utilisateur).
@@ -943,7 +943,7 @@ function MobileMoreSheet({
             aria-modal="true"
             aria-label={nav.title}
             data-testid="more-sheet"
-            className="md:hidden fixed inset-x-0 bottom-0 z-[61] rounded-t-[24px] border-t border-white/[0.08] max-h-[85dvh] overflow-y-auto overscroll-contain"
+            className="md:hidden fixed inset-x-0 bottom-0 z-[61] rounded-t-[24px] border-t border-portal-line max-h-[85dvh] overflow-y-auto overscroll-contain"
             style={{ background: t.elevated, paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
             initial={reduce ? { opacity: 0 } : { y: '100%' }}
             animate={reduce ? { opacity: 1 } : { y: 0 }}
@@ -958,7 +958,7 @@ function MobileMoreSheet({
                 type="button"
                 onClick={onClose}
                 aria-label={closeLabel}
-                className="mt-3 w-11 h-11 -mr-2 rounded-full flex items-center justify-center hover:bg-white/[0.06] transition-colors active:scale-[0.97]"
+                className="mt-3 w-11 h-11 -mr-2 rounded-full flex items-center justify-center hover:bg-portal-raise transition-colors active:scale-[0.97]"
                 style={{ color: t.textSec }}
               >
                 <X className="w-5 h-5" />
@@ -978,7 +978,7 @@ function MobileMoreSheet({
                           to={item.path}
                           onClick={onClose}
                           aria-current={active ? 'page' : undefined}
-                          className="flex items-center gap-3 min-h-[48px] px-3 rounded-xl transition-colors active:bg-white/[0.06]"
+                          className="flex items-center gap-3 min-h-[48px] px-3 rounded-xl transition-colors active:bg-portal-raise"
                           style={{ color: active ? t.text : t.textSec, background: active ? 'oklch(100% 0 0 / 0.05)' : undefined }}
                         >
                           <item.icon className="w-5 h-5 flex-shrink-0" style={active ? { color: t.brandHi } : undefined} />

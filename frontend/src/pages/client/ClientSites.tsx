@@ -22,11 +22,11 @@ const C = {
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
 const primaryBtn =
-  'inline-flex items-center gap-1.5 px-4 h-9 text-[12.5px] font-medium rounded-full bg-[#F5F5F7] text-[#0F1011] transition-opacity disabled:opacity-40 active:scale-[0.97]';
+  'inline-flex items-center gap-1.5 px-4 h-9 text-[12.5px] font-medium rounded-full bg-portal-ink text-portal-bg transition-opacity disabled:opacity-40 active:scale-[0.97]';
 const ghostBtn =
-  'inline-flex items-center gap-1.5 px-3 h-8 text-[12px] rounded-full border border-white/10 text-portal-sec transition-colors hover:bg-white/[0.04] disabled:opacity-40 active:scale-[0.97]';
+  'inline-flex items-center gap-1.5 px-3 h-8 text-[12px] rounded-full border border-portal-line-strong text-portal-sec transition-colors hover:bg-portal-field disabled:opacity-40 active:scale-[0.97]';
 
 const WEEK: WeekDay[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 const DAY_NAMES = {

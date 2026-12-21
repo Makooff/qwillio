@@ -140,12 +140,12 @@ export default function ChatBotView({
     <div
       className={page
         ? 'flex h-[100dvh] flex-col bg-portal-bg font-outfit text-portal-ink'
-        : 'flex flex-col overflow-hidden rounded-[24px] border border-white/[0.06] bg-portal-bg font-outfit text-portal-ink'}
+        : 'flex flex-col overflow-hidden rounded-[24px] border border-portal-line bg-portal-bg font-outfit text-portal-ink'}
       data-testid="chatbot-view"
     >
-      <header className="border-b border-white/[0.06] px-4 py-3">
+      <header className="border-b border-portal-line px-4 py-3">
         <div className={`flex items-center gap-3 ${wrap}`}>
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/[0.05]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-portal-field">
             {avatar
               ? <img src={avatar} alt="" aria-hidden="true" className="h-full w-full object-cover"
                   onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }} />
@@ -166,7 +166,7 @@ export default function ChatBotView({
               onClick={onReset}
               aria-label={texts.reset}
               title={texts.reset}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/[0.06] text-portal-ink transition-colors hover:bg-white/[0.10] active:scale-[0.97]"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-portal-raise text-portal-ink transition-colors hover:bg-portal-strong active:scale-[0.97]"
             >
               <RefreshCw size={16} aria-hidden="true" />
             </button>
@@ -186,12 +186,12 @@ export default function ChatBotView({
               {m.role === 'e' ? (
                 <p className="max-w-[90%] text-center text-[12.5px] leading-snug text-portal-ter">{m.text}</p>
               ) : m.role === 'v' ? (
-                <div className="max-w-[82%] overflow-hidden rounded-[20px] bg-[#EDEDF2] text-[15px] leading-[1.38] text-[#141417]">
+                <div className="max-w-[82%] overflow-hidden rounded-[20px] bg-portal-ink text-[15px] leading-[1.38] text-portal-bg">
                   {m.image && <img src={m.image} alt="" className="block max-h-56 w-full object-cover" />}
                   {m.text && <p className="whitespace-pre-wrap break-words px-4 py-2.5">{m.text}</p>}
                 </div>
               ) : (
-                <p className="max-w-[88%] whitespace-pre-wrap break-words py-1 pl-0.5 pr-2 text-[16px] font-light leading-[1.42] text-[#E9E9EC]">{m.text}</p>
+                <p className="max-w-[88%] whitespace-pre-wrap break-words py-1 pl-0.5 pr-2 text-[16px] font-light leading-[1.42] text-portal-ink">{m.text}</p>
               )}
             </li>
           ))}
@@ -217,7 +217,7 @@ export default function ChatBotView({
                   type="button"
                   onClick={() => submit(sg)}
                   disabled={busy}
-                  className="shrink-0 whitespace-nowrap rounded-full bg-white/[0.06] px-3.5 py-2 text-[13.5px] text-portal-ink transition-colors hover:bg-white/[0.10] active:scale-[0.97] disabled:opacity-40"
+                  className="shrink-0 whitespace-nowrap rounded-full bg-portal-raise px-3.5 py-2 text-[13.5px] text-portal-ink transition-colors hover:bg-portal-strong active:scale-[0.97] disabled:opacity-40"
                 >
                   {sg}
                 </button>
@@ -279,7 +279,7 @@ export default function ChatBotView({
                       onClick={() => fileRef.current?.click()}
                       disabled={disabled}
                       aria-label={texts.attach}
-                      className="grid h-9 w-9 place-items-center rounded-full text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97] disabled:opacity-40"
+                      className="grid h-9 w-9 place-items-center rounded-full text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97] disabled:opacity-40"
                     >
                       <Plus size={18} aria-hidden="true" />
                     </button>
@@ -294,7 +294,7 @@ export default function ChatBotView({
                     disabled={disabled}
                     aria-label={texts.dictate}
                     aria-pressed={listening}
-                    className="grid h-9 w-9 place-items-center rounded-full text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97] disabled:opacity-40"
+                    className="grid h-9 w-9 place-items-center rounded-full text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97] disabled:opacity-40"
                   >
                     <Mic size={17} aria-hidden="true" style={listening ? { color: '#F87171' } : undefined} />
                   </button>

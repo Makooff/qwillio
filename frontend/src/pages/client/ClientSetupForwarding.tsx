@@ -103,7 +103,7 @@ export default function ClientSetupForwarding() {
     <div className="max-w-xl mx-auto pb-16">
       {/* Top bar */}
       <div className="flex items-center gap-2 mb-6">
-        <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-white/[0.06] text-portal-sec">
+        <button onClick={() => navigate(-1)} className="p-1.5 rounded-full hover:bg-portal-raise text-portal-sec">
           <ChevronLeft size={18} />
         </button>
         <h1 className="text-[17px] font-semibold tracking-tight text-portal-ink">Renvoi d'appel</h1>
@@ -114,7 +114,7 @@ export default function ClientSetupForwarding() {
       </p>
 
       {/* Platform selector */}
-      <div className="flex p-1 rounded-full border border-white/[0.06] bg-white/[0.03] mb-6">
+      <div className="flex p-1 rounded-full border border-portal-line bg-portal-card mb-6">
         {([
           { id: 'ios',     icon: Apple,      label: 'iPhone'  },
           { id: 'android', icon: Smartphone, label: 'Android' },
@@ -159,7 +159,7 @@ export default function ClientSetupForwarding() {
       )}
 
       {/* Quick action — one-tap GSM code */}
-      <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 mb-6">
+      <div className="rounded-2xl border border-portal-line bg-portal-card p-4 mb-6">
         <p className="text-[12px] text-portal-sec mb-2">Activation en 1 clic</p>
         <div className="flex items-center gap-2">
           <a
@@ -167,14 +167,14 @@ export default function ClientSetupForwarding() {
             onClick={e => { if (!forwardLink) e.preventDefault(); }}
             className={`flex-1 flex items-center justify-center gap-2 h-11 rounded-xl text-[13px] font-semibold transition-colors ${
               forwardLink
-                ? 'bg-[#F5F5F7] text-[#0B0B0D] hover:bg-white'
-                : 'bg-white/[0.04] text-portal-sec cursor-not-allowed'
+                ? 'bg-portal-ink text-portal-bg hover:bg-white'
+                : 'bg-portal-field text-portal-sec cursor-not-allowed'
             }`}
           >
             <Phone size={14} /> Composer {forwardMmi}
           </a>
           <button onClick={() => copy(forwardMmi)}
-            className="w-11 h-11 rounded-xl border border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.06] text-portal-sec flex items-center justify-center transition-colors"
+            className="w-11 h-11 rounded-xl border border-portal-line bg-portal-card hover:bg-portal-raise text-portal-sec flex items-center justify-center transition-colors"
             title="Copier le code">
             {copied ? <Check size={15} className="text-emerald-400" /> : <Copy size={15} />}
           </button>
@@ -194,11 +194,11 @@ export default function ClientSetupForwarding() {
       {/* Step-by-step */}
       <div className="mb-6">
         <p className="text-[12px] text-portal-sec mb-3">Étape par étape : {platform === 'android' ? 'Android' : 'iPhone'}</p>
-        <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] overflow-hidden">
+        <div className="rounded-2xl border border-portal-line bg-portal-card overflow-hidden">
           {steps.map((s, i) => (
             <motion.div key={i}
               initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}
-              className="flex items-start gap-3 p-4 border-b border-white/[0.04] last:border-0">
+              className="flex items-start gap-3 p-4 border-b border-portal-line last:border-0">
               <div className="w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-[12px] font-semibold"
                    style={{ background: 'rgba(255,255,255,0.06)', color: '#F5F5F7' }}>
                 {i + 1}
@@ -216,11 +216,11 @@ export default function ClientSetupForwarding() {
       </div>
 
       {/* Cancel forwarding */}
-      <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 mb-6">
+      <div className="rounded-2xl border border-portal-line bg-portal-card p-4 mb-6">
         <p className="text-[13px] font-semibold text-portal-ink mb-1">Désactiver plus tard</p>
         <p className="text-[12px] text-portal-sec mb-3">Composez <code className="font-mono">{renvoi.cancel}</code> depuis votre téléphone pour couper CE renvoi.</p>
         <a href={cancelHref}
-          className="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-white/[0.06] bg-white/[0.03] hover:bg-white/[0.06] text-[12px] font-medium text-portal-ink transition-colors">
+          className="inline-flex items-center gap-2 h-9 px-3 rounded-full border border-portal-line bg-portal-card hover:bg-portal-raise text-[12px] font-medium text-portal-ink transition-colors">
           <Phone size={12} /> Composer {renvoi.cancel}
         </a>
       </div>
@@ -229,7 +229,7 @@ export default function ClientSetupForwarding() {
           deux n'est pas évident pour un commerçant, et il ne se découvre pas:
           récupérer un numéro après portage est long et incertain, et sur un
           fixe, le numéro est souvent couplé au pack internet. */}
-      <div className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-4 mb-6">
+      <div className="rounded-2xl border border-portal-line bg-portal-card p-4 mb-6">
         <p className="text-[13px] font-semibold text-portal-ink mb-1">Vous gardez votre numéro</p>
         <p className="text-[12px] text-portal-sec leading-relaxed">
           Le renvoi ne touche pas à votre ligne: elle reste chez votre opérateur, et vous coupez le renvoi
@@ -246,7 +246,7 @@ export default function ClientSetupForwarding() {
       <button
         onClick={confirmForwarding}
         disabled={confirming}
-        className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-[#F5F5F7] text-[#0B0B0D] text-[13px] font-semibold hover:bg-white disabled:opacity-60 transition-colors">
+        className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-portal-ink text-portal-bg text-[13px] font-semibold hover:bg-white disabled:opacity-60 transition-colors">
         {confirming ? 'Enregistrement…' : (<>J'ai configuré mon téléphone <ArrowRight size={14} /></>)}
       </button>
     </div>

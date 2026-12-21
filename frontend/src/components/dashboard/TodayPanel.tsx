@@ -86,7 +86,7 @@ export default function TodayPanel({ briefing, loading }: { briefing: TodayBrief
               <li key={item.key} style={{ borderTop: `1px solid ${pro.border}` }}>
                 <Link
                   to={item.to}
-                  className="group flex items-center gap-3 px-4 sm:px-5 min-h-[56px] py-2.5 transition-colors hover:bg-white/[0.03] active:bg-white/[0.05]"
+                  className="group flex items-center gap-3 px-4 sm:px-5 min-h-[56px] py-2.5 transition-colors hover:bg-portal-field active:bg-portal-field"
                 >
                   <span className="w-8 h-8 shrink-0 grid place-items-center rounded-lg" style={{ background: 'rgba(255,255,255,0.04)', color }}>
                     <Icon size={15} aria-hidden="true" />

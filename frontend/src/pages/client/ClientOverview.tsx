@@ -36,9 +36,9 @@ function outcomeLabel(t: PortalI18n['t'], outcome: string): string {
 /* Une seule issue porte l'accent: celle qui rapporte, le rendez-vous. Les
    autres restent dans le gris du texte, l'échec en rouge sourd. */
 function outcomePill(outcome: string): string {
-  if (outcome === 'booking_made' || outcome === 'lead_captured') return 'bg-white/[0.06] text-portal-ink';
+  if (outcome === 'booking_made' || outcome === 'lead_captured') return 'bg-portal-raise text-portal-ink';
   if (outcome === 'complaint' || outcome === 'missed') return 'bg-red-400/10 text-red-300/80';
-  return 'bg-white/[0.05] text-portal-ter';
+  return 'bg-portal-field text-portal-ter';
 }
 
 function formatDuration(seconds: number): string {
@@ -50,7 +50,7 @@ function formatDuration(seconds: number): string {
 
 // Skeleton block
 function Bone({ className }: { className?: string }) {
-  return <div className={`animate-pulse rounded-lg bg-white/[0.06] ${className ?? ''}`} />;
+  return <div className={`animate-pulse rounded-lg bg-portal-raise ${className ?? ''}`} />;
 }
 
 /* Entrée en escalier, du haut-gauche vers le bas-droit: chaque section de la
@@ -260,7 +260,7 @@ export default function ClientOverview() {
     return (
       <div className="space-y-6" aria-busy="true">
         {paymentPending && (
-          <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] px-5 py-3">
+          <div className="rounded-2xl border border-portal-line bg-portal-card px-5 py-3">
             <p className="text-sm text-portal-sec">{t('ov.activating')}</p>
           </div>
         )}
@@ -288,7 +288,7 @@ export default function ClientOverview() {
         <p className="text-sm text-portal-ter mb-4">{error}</p>
         <button
           onClick={load}
-          className="px-5 py-2 rounded-xl text-sm font-medium bg-white/[0.06] text-white hover:bg-white/[0.1] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/25"
+          className="px-5 py-2 rounded-xl text-sm font-medium bg-portal-raise text-white hover:bg-portal-strong transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/25"
         >
           {t('common.retry')}
         </button>
@@ -341,7 +341,7 @@ export default function ClientOverview() {
 
       {/* KPI split row — borderless figures with a hairline under */}
       <Reveal i={2}>
-        <section aria-label={t('ov.keyFigures')} className="pb-6 border-b border-white/[0.06]">
+        <section aria-label={t('ov.keyFigures')} className="pb-6 border-b border-portal-line">
           <KpiSplit items={kpis} />
         </section>
       </Reveal>
@@ -349,9 +349,9 @@ export default function ClientOverview() {
 
       {/* Main grid — content + right rail, separated by a vertical hairline */}
       <Reveal i={3}>
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] xl:divide-x divide-white/[0.06]">
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_320px] xl:divide-x divide-portal-line">
         {/* Left column */}
-        <div className="min-w-0 divide-y divide-white/[0.06] xl:pr-6">
+        <div className="min-w-0 divide-y divide-portal-line xl:pr-6">
           {/* Activité récente EN TÊTE (04/12/2026) : c'est ce que le client
               vient chercher en ouvrant l'accueil, qui a appelé et pour quoi.
               Elle arrivait après la courbe, l'analyse et les minutes, donc
@@ -378,9 +378,9 @@ export default function ClientOverview() {
                     <li key={(call.id as string) || i}>
                       <Link
                         to={`/dashboard/calls?id=${call.id}`}
-                        className="flex items-center gap-3 px-2 py-3 rounded-lg hover:bg-white/[0.02] transition-colors border-b border-white/[0.04] last:border-b-0 group focus:outline-none focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-white/30"
+                        className="flex items-center gap-3 px-2 py-3 rounded-lg hover:bg-portal-field transition-colors border-b border-portal-line last:border-b-0 group focus:outline-none focus-visible:ring-inset focus-visible:ring-1 focus-visible:ring-white/30"
                       >
-                        <div className="w-8 h-8 rounded-full bg-white/[0.05] flex items-center justify-center flex-shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-portal-field flex items-center justify-center flex-shrink-0">
                           <Phone size={13} className="text-portal-ter" />
                         </div>
                         <div className="flex-1 min-w-0">
@@ -424,7 +424,7 @@ export default function ClientOverview() {
             emptyHint={t('ov.chart.emptyHint')}
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-white/[0.06]">
+          <div className="grid grid-cols-1 md:grid-cols-2 md:divide-x divide-portal-line">
             <div className="md:pr-6">
               <InsightCard
                 kicker={t('ov.monthAnalysis')}
@@ -455,7 +455,7 @@ export default function ClientOverview() {
         </div>
 
         {/* Right rail — flat, divided by hairlines */}
-        <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] xl:border-t-0 xl:pl-6">
+        <div className="divide-y divide-portal-line border-t border-portal-line xl:border-t-0 xl:pl-6">
           {/* La jauge à graduations redisait les minutes que « Minutes
               consommées » affiche déjà dans la colonne de gauche: le même
               chiffre deux fois sur un écran. Le spam bloqué, seul fait qu'elle
@@ -475,7 +475,7 @@ export default function ClientOverview() {
                   non sur trois colonnes: le rail fait 320 px. */}
               <section aria-label={t('ov.quickActions')} className="py-5">
             <h2 className="text-[12px] font-medium text-portal-ter mb-3">{t('ov.quickActions')}</h2>
-            <div className="grid grid-cols-1 divide-y divide-white/[0.06]">
+            <div className="grid grid-cols-1 divide-y divide-portal-line">
               {[
                 { icon: PhoneForwarded, label: t('ov.qa.forwarding'), desc: t('ov.qa.forwardingDesc'), to: '/dashboard/setup/call-forwarding' },
                 { icon: Bot, label: t('ov.qa.ai'), desc: t('ov.qa.aiDesc'), to: '/dashboard/receptionist' },
@@ -490,7 +490,7 @@ export default function ClientOverview() {
                   to={to}
                   className="group flex items-center gap-3 py-3 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/25 rounded-lg"
                 >
-                  <div className="w-8 h-8 shrink-0 rounded-lg bg-white/[0.06] flex items-center justify-center">
+                  <div className="w-8 h-8 shrink-0 rounded-lg bg-portal-raise flex items-center justify-center">
                     <Icon size={14} className="text-portal-sec" />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -538,7 +538,7 @@ export default function ClientOverview() {
 
       {/* Support — frameless strip */}
       <Reveal i={4}>
-        <section className="pt-5 border-t border-white/[0.06]">
+        <section className="pt-5 border-t border-portal-line">
           <div className="flex items-center gap-3">
             <Headphones size={15} className="text-portal-ter flex-shrink-0" />
             <p className="text-[12.5px] text-portal-sec flex-1">

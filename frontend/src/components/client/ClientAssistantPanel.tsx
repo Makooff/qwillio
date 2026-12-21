@@ -127,7 +127,7 @@ export default function ClientAssistantPanel({ open, onClose }: { open: boolean;
             role="dialog"
             aria-modal="true"
             aria-label={t('nav.assistant')}
-            className="fixed inset-0 z-[61] md:inset-y-3 md:right-3 md:left-auto md:w-[440px] md:rounded-2xl overflow-hidden border-white/[0.08] md:border bg-[#0a0a0a] shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
+            className="fixed inset-0 z-[61] md:inset-y-3 md:right-3 md:left-auto md:w-[440px] md:rounded-2xl overflow-hidden border-portal-line md:border bg-portal-bg shadow-[0_24px_64px_rgba(0,0,0,0.5)]"
             style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
             animate={reduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}

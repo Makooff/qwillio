@@ -921,10 +921,10 @@ export default function AssistantChat({
          permet aux cartes de messages, elles, de prendre le gris des rangées
          du hub juste en dessous: deux gris différents pour deux niveaux, au
          lieu de trois valeurs qui se disputaient la même profondeur. */
-      className={`bg-[#0a0a0a] overflow-hidden flex flex-col ${
+      className={`bg-portal-bg overflow-hidden flex flex-col ${
         variant === 'panel'
           ? 'h-full'
-          : `rounded-2xl border border-white/[0.08] ${showHeader
+          : `rounded-2xl border border-portal-line ${showHeader
           /* Au TÉLÉPHONE: 68 px d'entête réservés en haut de `main`, 84 px pour
              la barre flottante (20 px de marge + 64 px de haut), 8 px de
              respiration. Le titre du groupe suivant tombe alors DERRIÈRE la
@@ -954,7 +954,7 @@ export default function AssistantChat({
           This is the page's identity block, kept here so the panel is
           self-describing and the page above it carries no duplicate. */}
       {showHeader && (
-      <div className="px-4 py-3 border-b border-white/[0.06] space-y-3">
+      <div className="px-4 py-3 border-b border-portal-line space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {/* Le VISAGE de l'agent, plus une icône générique (demande
@@ -994,7 +994,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={copyPhone}
                 aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
-                className={`${variant === 'panel' ? 'hidden' : 'hidden sm:flex'} items-center gap-2 h-9 pl-3 pr-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors active:scale-[0.97]`}
+                className={`${variant === 'panel' ? 'hidden' : 'hidden sm:flex'} items-center gap-2 h-9 pl-3 pr-2.5 rounded-xl border border-portal-line bg-portal-card hover:bg-portal-raise transition-colors active:scale-[0.97]`}
               >
                 <span className="text-[12.5px] font-mono font-medium text-portal-ink tabular-nums">{phone}</span>
                 {copied
@@ -1017,7 +1017,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={onClose}
                 aria-label={isFr ? 'Fermer le chat' : 'Close the chat'}
-                className="w-9 h-9 grid place-items-center rounded-xl text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
+                className="w-9 h-9 grid place-items-center rounded-xl text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={16} aria-hidden="true" />
               </button>
@@ -1031,7 +1031,7 @@ export default function AssistantChat({
             type="button"
             onClick={copyPhone}
             aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
-            className={`${variant === 'panel' ? 'flex' : 'sm:hidden flex'} w-full items-center justify-between gap-2 h-9 px-3 rounded-xl border border-white/[0.08] bg-white/[0.03] active:scale-[0.99] transition-transform`}
+            className={`${variant === 'panel' ? 'flex' : 'sm:hidden flex'} w-full items-center justify-between gap-2 h-9 px-3 rounded-xl border border-portal-line bg-portal-card active:scale-[0.99] transition-transform`}
           >
             <span className="text-[12.5px] font-mono font-medium text-portal-ink tabular-nums">{phone}</span>
             <span className="ml-auto flex items-center gap-2.5">
@@ -1090,7 +1090,7 @@ export default function AssistantChat({
         {testCall && (
           <motion.div
             key="test-call-orb"
-            className="flex flex-col items-center gap-3 pt-5 pb-2 border-b border-white/[0.06]"
+            className="flex flex-col items-center gap-3 pt-5 pb-2 border-b border-portal-line"
             initial={reduceMotion ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
@@ -1202,7 +1202,7 @@ export default function AssistantChat({
                   setPendingItems(null);
                   setMessages(m => [...m, { role: 'assistant', content: isFr ? "D'accord, je n'ajoute rien." : 'Fine, nothing added.' }]);
                 }}
-                className="h-8 px-3 rounded-lg text-[12px] font-medium text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
+                className="h-8 px-3 rounded-lg text-[12px] font-medium text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 {isFr ? 'Annuler' : 'Discard'}
               </button>
@@ -1240,7 +1240,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={() => setVoiceOpen(false)}
                 aria-label={isFr ? 'Fermer' : 'Close'}
-                className="h-8 w-8 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
+                className="h-8 w-8 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={16} />
               </button>
@@ -1303,7 +1303,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={dismissIntro}
                 aria-label={isFr ? 'Masquer cette explication' : 'Dismiss this note'}
-                className="flex-shrink-0 rounded-lg p-2.5 -m-1.5 text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
+                className="flex-shrink-0 rounded-lg p-2.5 -m-1.5 text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={13} />
               </button>
@@ -1375,7 +1375,7 @@ export default function AssistantChat({
                     onClick={() => fileRef.current?.click()}
                     disabled={extracting}
                     aria-label={isFr ? 'Envoyer une photo de vos tarifs' : 'Send a photo of your prices'}
-                    className="h-9 w-9 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink disabled:opacity-40 active:scale-[0.97]"
+                    className="h-9 w-9 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink disabled:opacity-40 active:scale-[0.97]"
                   >
                     {extracting ? <Loader2 size={16} /> : <Plus size={18} />}
                   </button>
@@ -1388,7 +1388,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={cancelRecording}
                   aria-label={isFr ? 'Annuler l\u2019enregistrement' : 'Discard recording'}
-                  className="h-9 w-9 rounded-full grid place-items-center transition-colors text-portal-sec hover:text-portal-ink hover:bg-white/[0.06] active:scale-[0.97]"
+                  className="h-9 w-9 rounded-full grid place-items-center transition-colors text-portal-sec hover:text-portal-ink hover:bg-portal-raise active:scale-[0.97]"
                 >
                   <X size={16} />
                 </button>
@@ -1404,7 +1404,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={() => void startRecording()}
                   aria-label={isFr ? 'Dicter' : 'Dictate'}
-                  className="h-9 w-9 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink active:scale-[0.97]"
+                  className="h-9 w-9 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
                 >
                   <Mic size={17} />
                 </button>
@@ -1420,7 +1420,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={() => stopRecording()}
                   aria-label={isFr ? 'Arr\u00eater et transcrire' : 'Stop and transcribe'}
-                  className="relative h-9 w-9 rounded-full grid place-items-center text-portal-ink transition-colors hover:bg-white/[0.06] active:scale-[0.97]"
+                  className="relative h-9 w-9 rounded-full grid place-items-center text-portal-ink transition-colors hover:bg-portal-raise active:scale-[0.97]"
                 >
                   {!reduceMotion && (
                     <motion.span

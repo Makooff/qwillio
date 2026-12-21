@@ -33,7 +33,7 @@ export interface KnowledgeImportProps {
 }
 
 const MAX_BYTES = 6 * 1024 * 1024;
-const fieldCls = 'w-full px-3 py-2 text-[13px] rounded-lg border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors';
+const fieldCls = 'w-full px-3 py-2 text-[13px] rounded-lg border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
 
 const ERRORS: Record<string, PortalKey> = {
   unsafe_url: 'ki.err.unsafe',
@@ -130,11 +130,11 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
   const Keep = ({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) => (
     <input type="checkbox" checked={checked} onChange={e => onChange(e.target.checked)} aria-label={label}
-      className="mt-2 h-4 w-4 flex-shrink-0 rounded border-white/20 bg-white/[0.04] accent-[#F5F5F7]" />
+      className="mt-2 h-4 w-4 flex-shrink-0 rounded border-portal-focus bg-portal-field accent-[#F5F5F7]" />
   );
 
   return (
-    <div className="mb-6 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-4">
+    <div className="mb-6 rounded-2xl border border-portal-line bg-portal-card p-4">
       <p className="flex items-center gap-2 text-[12px] font-medium text-portal-ink">
         <Sparkles size={13} aria-hidden="true" /> {t('ki.title')}
       </p>
@@ -146,12 +146,12 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
           onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); readSite(); } }}
           placeholder={t('ki.urlPh')} disabled={busy} className={`${fieldCls} sm:flex-1`} />
         <button type="button" onClick={readSite} disabled={busy || !url.trim()}
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-white/[0.04] active:scale-[0.97] disabled:opacity-40">
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-portal-line px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-portal-field active:scale-[0.97] disabled:opacity-40">
           <Globe size={13} aria-hidden="true" /> {t('ki.readSite')}
         </button>
         <span className="text-center text-[11px] text-portal-ter">{t('ki.or')}</span>
         <button type="button" onClick={() => fileInput.current?.click()} disabled={busy}
-          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-white/[0.04] active:scale-[0.97] disabled:opacity-40">
+          className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-portal-line px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-portal-field active:scale-[0.97] disabled:opacity-40">
           <FileText size={13} aria-hidden="true" /> {t('ki.pickFile')}
         </button>
         <input ref={fileInput} type="file" className="hidden"
@@ -183,7 +183,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
                   <h4 className="mb-2 text-[11px] font-medium text-portal-sec">{t('ki.fields')}</h4>
                   <ul className="space-y-2">
                     {fields.map((f, i) => (
-                      <li key={f.id} className="flex gap-3 rounded-xl border border-white/[0.06] p-3">
+                      <li key={f.id} className="flex gap-3 rounded-xl border border-portal-line p-3">
                         <Keep checked={f.keep} label={f.label} onChange={keep => setFields(l => l.map((x, j) => (j === i ? { ...x, keep } : x)))} />
                         <div className="min-w-0 flex-1">
                           <p className="mb-1 text-xs text-portal-sec">{f.label}</p>
@@ -207,7 +207,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
                   <h4 className="mb-2 text-[11px] font-medium text-portal-sec">{t('ki.items')}</h4>
                   <ul className="space-y-2">
                     {items.map((it, i) => (
-                      <li key={`${it.name}-${i}`} className="flex gap-3 rounded-xl border border-white/[0.06] p-3">
+                      <li key={`${it.name}-${i}`} className="flex gap-3 rounded-xl border border-portal-line p-3">
                         <Keep checked={it.keep} label={it.name} onChange={keep => setItems(l => l.map((x, j) => (j === i ? { ...x, keep } : x)))} />
                         <div className="min-w-0 flex-1">
                           <div className="grid grid-cols-[1fr_7rem] gap-2">
@@ -229,7 +229,7 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
                   <h4 className="mb-2 text-[11px] font-medium text-portal-sec">{t('ki.faq')}</h4>
                   <ul className="space-y-2">
                     {faq.map((f, i) => (
-                      <li key={`${f.q}-${i}`} className="flex gap-3 rounded-xl border border-white/[0.06] p-3">
+                      <li key={`${f.q}-${i}`} className="flex gap-3 rounded-xl border border-portal-line p-3">
                         <Keep checked={f.keep} label={f.q} onChange={keep => setFaq(l => l.map((x, j) => (j === i ? { ...x, keep } : x)))} />
                         <div className="min-w-0 flex-1 space-y-2">
                           <input value={f.q} className={fieldCls} aria-label={t('rc.kb.qPh')}
@@ -246,11 +246,11 @@ export default function KnowledgeImport({ current, onApply }: KnowledgeImportPro
 
               <div className="mt-4 flex flex-wrap gap-2">
                 <button type="button" onClick={apply} disabled={kept === 0}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#F5F5F7] px-3 text-[12.5px] font-medium text-[#0B0B0D] transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-portal-ink px-3 text-[12.5px] font-medium text-portal-bg transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
                   <Check size={13} aria-hidden="true" /> {t('ki.apply', { n: kept })}
                 </button>
                 <button type="button" onClick={reset}
-                  className="inline-flex h-9 items-center rounded-lg border border-white/[0.08] px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-white/[0.04]">
+                  className="inline-flex h-9 items-center rounded-lg border border-portal-line px-3 text-[12.5px] font-medium text-portal-ink transition-colors hover:bg-portal-field">
                   {t('ki.discard')}
                 </button>
               </div>

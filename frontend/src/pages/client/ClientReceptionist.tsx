@@ -49,9 +49,9 @@ const RECEPTIONIST_KEYS = {
 /** Les intégrations qui n'ont pas déjà leur propre carte sur cette page. */
 const OTHER_INTEGRATIONS = ['outlook-calendar', 'hubspot'];
 
-const inputCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-50';
-const selectCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-portal-ink focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-50';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-50';
+const inputCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+const selectCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-portal-line bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
 
 interface KbItem { id: string; category: string; name: string; price: string; }
 interface FaqEntry { q: string; a: string; }
@@ -68,7 +68,7 @@ interface KnowledgePresets {
   fields: { id: string; label: string; placeholder: string; multiline?: boolean }[];
   faq: FaqEntry[];
 }
-const timeCls = 'block h-10 w-[128px] min-w-0 appearance-none rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 text-center text-[14px] tabular-nums text-portal-ink [color-scheme:dark] focus:outline-none focus:border-white/[0.24] transition-colors';
+const timeCls = 'block h-10 w-[128px] min-w-0 appearance-none rounded-xl border border-portal-line bg-portal-card px-3 text-center text-[14px] tabular-nums text-portal-ink [color-scheme:dark] focus:outline-none focus:border-portal-focus transition-colors';
 /* Le modèle d'horaires est partagé avec le parcours guidé (`utils/week-hours`). */
 
 /**
@@ -121,7 +121,7 @@ function Section({ title, hint, icon, children, id, openId, setOpenId, right, ch
 
 function Row({ l, v, c }: { l: string; v: string; c?: string }) {
   return (
-    <div className="flex justify-between py-2 border-b border-white/[0.03] last:border-0">
+    <div className="flex justify-between py-2 border-b border-portal-line last:border-0">
       <span className="text-[12px] text-portal-sec">{l}</span>
       <span className="text-[12px] font-semibold" style={{ color: c ?? '#F5F5F7' }}>{v}</span>
     </div>
@@ -182,9 +182,9 @@ function WebhookIntegration({
   };
 
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+    <div className="rounded-xl border border-portal-line bg-portal-card p-4">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
+        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-portal-raise">
           <Icon size={16} className="text-portal-ter" />
         </span>
         <div className="min-w-0 flex-1">
@@ -194,7 +194,7 @@ function WebhookIntegration({
         {existing ? (
           <button
             type="button" onClick={disconnect} disabled={busy}
-            className="flex-shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-medium text-portal-sec transition-colors hover:bg-white/[0.06] hover:text-portal-ink disabled:opacity-40"
+            className="flex-shrink-0 rounded-lg px-3 py-1.5 text-[12px] font-medium text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink disabled:opacity-40"
           >
             {t('rc.disconnect')}
           </button>
@@ -202,7 +202,7 @@ function WebhookIntegration({
           <button
             type="button" onClick={() => setOpen(o => !o)}
             aria-pressed={open}
-            className="flex-shrink-0 rounded-full border border-white/[0.14] px-3 py-1.5 text-[12px] font-semibold text-portal-ink transition-colors hover:bg-white/[0.06]"
+            className="flex-shrink-0 rounded-full border border-portal-line-strong px-3 py-1.5 text-[12px] font-semibold text-portal-ink transition-colors hover:bg-portal-raise"
           >
             {open ? t('common.cancel') : t('rc.connect')}
           </button>
@@ -603,9 +603,9 @@ export default function ClientReceptionist() {
     /* MÊME largeur que la page chargée: sinon elle s'élargit d'un coup à la
        fin du chargement, sur un grand écran. */
     <div className="max-w-[1600px] space-y-4" aria-busy="true">
-      <div className="space-y-2"><div className="h-6 w-48 rounded-lg bg-white/[0.06] animate-pulse" /><div className="h-4 w-64 rounded bg-white/[0.05] animate-pulse" /></div>
-      <div className="h-40 rounded-2xl bg-white/[0.04] animate-pulse" />
-      <div className="h-40 rounded-2xl bg-white/[0.04] animate-pulse" />
+      <div className="space-y-2"><div className="h-6 w-48 rounded-lg bg-portal-raise animate-pulse" /><div className="h-4 w-64 rounded bg-portal-field animate-pulse" /></div>
+      <div className="h-40 rounded-2xl bg-portal-field animate-pulse" />
+      <div className="h-40 rounded-2xl bg-portal-field animate-pulse" />
     </div>
   );
 
@@ -613,7 +613,7 @@ export default function ClientReceptionist() {
     <div className="flex flex-col items-center justify-center py-20 text-center px-6">
       <AlertCircle className="w-10 h-10 text-[#EF4444] mb-3" />
       <p className="text-sm text-portal-sec">{error}</p>
-      <button onClick={load} className="mt-4 px-4 py-2 rounded-full border border-white/[0.14] bg-transparent text-portal-ink text-sm hover:bg-white/[0.06] transition-colors">{t('common.retry')}</button>
+      <button onClick={load} className="mt-4 px-4 py-2 rounded-full border border-portal-line-strong bg-transparent text-portal-ink text-sm hover:bg-portal-raise transition-colors">{t('common.retry')}</button>
     </div>
   );
 
@@ -661,7 +661,7 @@ export default function ClientReceptionist() {
       <div className="space-y-3">
         {!phone && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-            className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
+            className="flex items-center gap-2 rounded-2xl border border-portal-line bg-portal-card px-4 py-3">
             <AlertCircle size={13} className="text-amber-400 flex-shrink-0" />
             <p className="text-[12px] text-portal-sec">{t('rc.numberPending')}</p>
           </motion.div>
@@ -780,7 +780,7 @@ export default function ClientReceptionist() {
 
           <div className="space-y-2">
             {items.length === 0 && (
-              <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
+              <div className="rounded-xl border border-dashed border-portal-line p-4 text-center">
                 <p className="text-[12px] text-portal-sec">{t('rc.kb.noItems')}</p>
               </div>
             )}
@@ -820,7 +820,7 @@ export default function ClientReceptionist() {
           <button
             type="button"
             onClick={() => setItems(arr => [...arr, { id: newId(), category: 'service', name: '', price: '' }])}
-            className="mt-3 inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-[12.5px] font-medium border border-white/[0.08] hover:bg-white/[0.04] transition-colors text-portal-ink"
+            className="mt-3 inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-[12.5px] font-medium border border-portal-line hover:bg-portal-field transition-colors text-portal-ink"
           >
             <Plus size={13} /> {t('rc.kb.addItem')}
           </button>
@@ -831,7 +831,7 @@ export default function ClientReceptionist() {
           <label className="flex items-center gap-2 text-[12px] font-medium text-portal-sec mb-3">
             <Clock3 size={12} /> {t('rc.kb.hours')}
           </label>
-          <div className="rounded-xl border border-white/[0.06] overflow-hidden divide-y divide-white/[0.04]">
+          <div className="rounded-xl border border-portal-line overflow-hidden divide-y divide-portal-line">
             {DAYS.map((d, di) => {
               const h = weekHours[d.k];
               return (
@@ -930,12 +930,12 @@ export default function ClientReceptionist() {
 
           <div className="space-y-2">
             {faqEntries.length === 0 && (
-              <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
+              <div className="rounded-xl border border-dashed border-portal-line p-4 text-center">
                 <p className="text-[12px] text-portal-sec">{t('rc.kb.noFaq')}</p>
               </div>
             )}
             {faqEntries.map((entry, i) => (
-              <div key={i} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
+              <div key={i} className="rounded-xl border border-portal-line bg-portal-card p-3">
                 <div className="flex items-start gap-2">
                   <input
                     type="text"
@@ -967,7 +967,7 @@ export default function ClientReceptionist() {
           <button
             type="button"
             onClick={() => setFaqEntries(list => [...list, { q: '', a: '' }])}
-            className="mt-2 flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium rounded-lg text-[#C6C6D0] bg-white/[0.04] hover:bg-white/[0.08] transition-colors"
+            className="mt-2 flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium rounded-lg text-portal-sec bg-portal-field hover:bg-portal-raise transition-colors"
           >
             <Plus size={13} /> {t('rc.kb.addQ')}
           </button>
@@ -984,7 +984,7 @@ export default function ClientReceptionist() {
                     key={s.q}
                     type="button"
                     onClick={() => setFaqEntries(list => [...list, { q: s.q, a: s.a }])}
-                    className="flex items-center gap-1 px-2.5 py-1.5 text-[12px] rounded-lg text-portal-sec bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.07] hover:text-portal-ink transition-colors"
+                    className="flex items-center gap-1 px-2.5 py-1.5 text-[12px] rounded-lg text-portal-sec bg-portal-card border border-portal-line hover:bg-portal-raise hover:text-portal-ink transition-colors"
                   >
                     <Plus size={11} /> {s.q}
                   </button>
@@ -998,7 +998,7 @@ export default function ClientReceptionist() {
             vivaient dans Compte sous le même nom de « base de connaissance »
             (21/12/2026). Un seul endroit répond désormais à « que sait mon
             agent ? ». */}
-        <div className="mt-8 border-t border-white/[0.06] pt-6">
+        <div className="mt-8 border-t border-portal-line pt-6">
           <p className="flex items-center gap-1.5 text-[12px] font-medium text-portal-sec mb-3">
             <BookOpen size={12} /> {t('rc.kb.entries')}
           </p>
@@ -1070,8 +1070,8 @@ export default function ClientReceptionist() {
                 aria-pressed={transferMode === opt.key}
                 className={`h-9 px-4 rounded-xl text-[12.5px] font-medium transition-colors border ${
                   transferMode === opt.key
-                    ? 'bg-white/[0.08] text-portal-ink border-white/[0.14]'
-                    : 'bg-white/[0.04] text-portal-sec border-transparent hover:text-portal-ink'
+                    ? 'bg-portal-raise text-portal-ink border-portal-line-strong'
+                    : 'bg-portal-field text-portal-sec border-transparent hover:text-portal-ink'
                 }`}
                 >
                 {opt.label}
@@ -1088,7 +1088,7 @@ export default function ClientReceptionist() {
             section, et la seule qui dépende de l'horloge: le renvoi dit comment
             l'appel arrive, le bouton du dessus quand l'IA passe la main, celui-ci
             quand elle ne décroche pas du tout. */}
-        <div className="mt-5 pt-5 border-t border-white/[0.06]">
+        <div className="mt-5 pt-5 border-t border-portal-line">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs text-portal-ink font-medium">{t('rc.hf.title')}</p>
@@ -1122,8 +1122,8 @@ export default function ClientReceptionist() {
                         }))}
                         className={`h-9 px-3.5 rounded-xl text-[12.5px] font-medium transition-colors border ${
                           on
-                            ? 'bg-white/[0.08] text-portal-ink border-white/[0.14]'
-                            : 'bg-white/[0.04] text-portal-sec border-transparent hover:text-portal-ink'
+                            ? 'bg-portal-raise text-portal-ink border-portal-line-strong'
+                            : 'bg-portal-field text-portal-sec border-transparent hover:text-portal-ink'
                         }`}
                       >
                         {label}
@@ -1180,7 +1180,7 @@ export default function ClientReceptionist() {
           réceptionniste ENVOIE après un appel. C'était une section de Compte,
           loin de tout ce qui décrit son travail (21/12/2026). */}
       <Section title={t('sa.section')} hint={t('rc.sec.sms.h')} id="rappels-avis" openId={openId} setOpenId={setOpenId} icon={Megaphone}>
-        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] overflow-hidden">
+        <div className="rounded-2xl border border-portal-line bg-portal-card overflow-hidden">
           <SmsAutomationSection />
         </div>
       </Section>

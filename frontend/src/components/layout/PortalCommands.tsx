@@ -176,14 +176,14 @@ export function CommandPalette({
             role="dialog"
             aria-modal="true"
             aria-label={t('palette.open')}
-            className="relative w-full max-w-[560px] rounded-2xl border border-white/[0.08] bg-[#141416] shadow-2xl overflow-hidden"
+            className="relative w-full max-w-[560px] rounded-2xl border border-portal-line bg-portal-panel shadow-2xl overflow-hidden"
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.98, y: -4 }}
             animate={reduce ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, transition: { duration: 0.1 } }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             style={{ transformOrigin: 'top center' }}
           >
-            <div className="flex items-center gap-3 px-4 h-14 border-b border-white/[0.07]">
+            <div className="flex items-center gap-3 px-4 h-14 border-b border-portal-line">
               <Search size={18} className="text-portal-ter flex-shrink-0" aria-hidden="true" />
               <input
                 ref={input}
@@ -197,7 +197,7 @@ export function CommandPalette({
                 aria-activedescendant={items[cursor] ? `pp-${cursor}` : undefined}
                 className="flex-1 bg-transparent text-[15px] text-white placeholder:text-portal-ter outline-none focus-visible:outline-none"
               />
-              <kbd className="text-[11px] text-portal-ter border border-white/10 rounded px-1.5 py-0.5">Esc</kbd>
+              <kbd className="text-[11px] text-portal-ter border border-portal-line-strong rounded px-1.5 py-0.5">Esc</kbd>
             </div>
             <ul id="portal-palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-2">
               {pages.length > 0 && <li role="presentation" className="px-3 pt-1 pb-1 text-[11px] font-medium text-portal-ter">{t('palette.pages')}</li>}
@@ -211,7 +211,7 @@ export function CommandPalette({
                 <li role="presentation" className="px-3 py-6 text-center text-[13px] text-white/45">{t('palette.noResult', { q: q.trim() })}</li>
               )}
             </ul>
-            <div className="flex items-center gap-2 px-4 h-10 border-t border-white/[0.07] text-[11.5px] text-portal-ter">
+            <div className="flex items-center gap-2 px-4 h-10 border-t border-portal-line text-[11.5px] text-portal-ter">
               <CornerDownLeft size={12} aria-hidden="true" /> {t('palette.hint')}
             </div>
           </motion.div>
@@ -237,7 +237,7 @@ function PaletteRow({
         aria-selected={active}
         onMouseMove={onHover}
         onClick={onPick}
-        className={`flex items-center gap-3 h-10 px-3 rounded-lg cursor-pointer text-[14px] ${active ? 'bg-white/[0.07] text-white' : 'text-portal-sec'}`}
+        className={`flex items-center gap-3 h-10 px-3 rounded-lg cursor-pointer text-[14px] ${active ? 'bg-portal-raise text-white' : 'text-portal-sec'}`}
       >
         <Icon size={16} className={active ? 'text-portal-ink' : 'text-portal-ter'} />
         <span className="flex-1 truncate">{item.label}</span>
@@ -261,7 +261,7 @@ export function ShortcutHelp({ open, onClose, entries }: { open: boolean; onClos
     <div className="fixed inset-0 z-[70] flex items-center justify-center px-4">
       <div className="absolute inset-0 bg-black/60" onClick={onClose} aria-hidden="true" />
       <div role="dialog" aria-modal="true" aria-label={t('shortcuts.title')}
-        className="relative w-full max-w-[420px] rounded-2xl border border-white/[0.08] bg-[#141416] shadow-2xl p-5">
+        className="relative w-full max-w-[420px] rounded-2xl border border-portal-line bg-portal-panel shadow-2xl p-5">
         <h2 className="text-[15px] font-semibold text-white mb-3">{t('shortcuts.title')}</h2>
         <dl className="space-y-2">
           {rows.map(r => (
@@ -271,7 +271,7 @@ export function ShortcutHelp({ open, onClose, entries }: { open: boolean; onClos
                 {r.keys.map((k, i) => (
                   <span key={i} className="flex items-center gap-1">
                     {i > 0 && r.keys[0] === 'g' && <span className="text-[11px] text-portal-ter">{t('shortcuts.then')}</span>}
-                    <kbd className="min-w-[22px] text-center text-[11.5px] text-portal-sec border border-white/15 rounded px-1.5 py-0.5">{k}</kbd>
+                    <kbd className="min-w-[22px] text-center text-[11.5px] text-portal-sec border border-portal-line-strong rounded px-1.5 py-0.5">{k}</kbd>
                   </span>
                 ))}
               </dd>

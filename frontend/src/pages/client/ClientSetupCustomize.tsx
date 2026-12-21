@@ -67,8 +67,8 @@ const BUSINESS_TYPES = [
   { v: 'other',         l: 'Autre' },
 ];
 
-const inputCls = 'w-full px-4 py-3 text-[15px] rounded-xl border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors';
-const compactInputCls = 'h-10 px-3 text-[14px] rounded-lg border border-white/[0.08] bg-white/[0.04] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-white/[0.16] transition-colors disabled:opacity-30';
+const inputCls = 'w-full px-4 py-3 text-[15px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
+const compactInputCls = 'h-10 px-3 text-[14px] rounded-lg border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-30';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -345,7 +345,7 @@ export default function ClientSetupCustomize() {
       hint: 'L\'IA répondra "fermé" en dehors de ces créneaux',
       isValid: () => true,
       render: () => (
-        <div className="rounded-xl border overflow-hidden divide-y divide-white/[0.04]"
+        <div className="rounded-xl border overflow-hidden divide-y divide-portal-line"
              style={{ borderColor: pro.border }}>
           {DAYS.map(d => {
             const h = weekHours[d.k];
@@ -430,8 +430,8 @@ export default function ClientSetupCustomize() {
 
   if (loading) return (
     <div className="max-w-2xl space-y-4" aria-busy="true">
-      <div className="space-y-2"><div className="h-6 w-48 rounded-lg bg-white/[0.06] animate-pulse" /><div className="h-4 w-64 rounded bg-white/[0.05] animate-pulse" /></div>
-      <div className="h-44 rounded-2xl bg-white/[0.04] animate-pulse" />
+      <div className="space-y-2"><div className="h-6 w-48 rounded-lg bg-portal-raise animate-pulse" /><div className="h-4 w-64 rounded bg-portal-field animate-pulse" /></div>
+      <div className="h-44 rounded-2xl bg-portal-field animate-pulse" />
     </div>
   );
 

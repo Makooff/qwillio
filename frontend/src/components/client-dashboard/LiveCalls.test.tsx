@@ -108,8 +108,8 @@ describe('LiveCalls — stale vs vraie absence', () => {
     expect(carte).not.toBeNull();
     expect(carte.className).not.toContain('7349FE');
     expect(carte.className).not.toContain('7349fe');
-    expect(carte.className).toContain('border-white');
-    expect(carte.className).toContain('bg-white');
+    expect(carte.className).toContain('border-portal-');
+    expect(carte.className).toContain('bg-portal-');
     // Aucun descendant violet non plus (pointe de pulsation, étiquette IA).
     expect(container.innerHTML).not.toContain('7349FE');
   });
