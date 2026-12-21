@@ -1,15 +1,23 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
-import { Check } from '../../components/icons';
+import { ArrowLeft, Calendar, Check, ChevronLeft, ChevronRight, Clock, Phone } from '../../components/icons';
+import QwillioLogo from '../../components/QwillioLogo';
+import { WEEKDAYS, addMonths, monthGrid, monthLabel } from '../../utils/month-grid';
 
 /**
  * La page publique de réservation d'un commerce (`/reserver/:key`).
  *
- * Elle appartient au COMMERCE, pas à Qwillio: pas de navigation du site, son
- * nom en titre, sa couleur sur le bouton. Les créneaux et l'écriture passent
- * par `/api/public/booking-page/*`, qui lit le même agenda que la
- * réceptionniste au téléphone.
+ * Le nom du COMMERCE en titre, l'habillage de QWILLIO autour (demande du
+ * 21/12/2026: « le design doit être Qwillio, reprends le logo et le design »):
+ * jetons q2 du site (clair ou sombre selon l'appareil), Outfit, logo en tête
+ * et en pied. La couleur choisie par le commerce n'est plus peinte ici.
+ *
+ * Un seul panneau, deux colonnes: à gauche le commerce et ce qui est déjà
+ * choisi, à droite une étape à la fois (le jour et l'heure, puis les
+ * coordonnées). Les créneaux et l'écriture passent par
+ * `/api/public/booking-page/*`, qui lit le même agenda que la réceptionniste
+ * au téléphone.
  */
 
 type Lang = 'fr' | 'nl' | 'en';
@@ -20,6 +28,7 @@ interface PageConfig {
   timezone: string;
   services: string[];
   days: Array<{ day: string; open: boolean }>;
+  phone?: string | null;
 }
 
 type SlotsState =
@@ -33,8 +42,15 @@ const T = {
   title: { fr: 'Prendre rendez-vous', nl: 'Een afspraak maken', en: 'Book an appointment' },
   day: { fr: 'Choisissez un jour', nl: 'Kies een dag', en: 'Pick a day' },
   slot: { fr: 'Choisissez une heure', nl: 'Kies een uur', en: 'Pick a time' },
+  pickDayFirst: { fr: 'Choisissez d’abord un jour dans le calendrier.', nl: 'Kies eerst een dag in de kalender.', en: 'Pick a day in the calendar first.' },
+  morning: { fr: 'Matin', nl: 'Ochtend', en: 'Morning' },
+  afternoon: { fr: 'Après-midi', nl: 'Namiddag', en: 'Afternoon' },
+  evening: { fr: 'Soir', nl: 'Avond', en: 'Evening' },
   noSlot: { fr: 'Plus aucun créneau libre ce jour-là. Essayez un autre jour.', nl: 'Geen vrij moment meer op die dag. Probeer een andere dag.', en: 'No free slot left that day. Try another day.' },
   closed: { fr: 'Fermé ce jour-là.', nl: 'Gesloten op die dag.', en: 'Closed that day.' },
+  slotsDown: { fr: 'Les disponibilités ne peuvent pas être lues pour le moment.', nl: 'De beschikbaarheid kan momenteel niet worden gelezen.', en: 'Availability cannot be read right now.' },
+  callUs: { fr: 'Appelez-nous', nl: 'Bel ons', en: 'Call us' },
+  retry: { fr: 'Réessayer', nl: 'Opnieuw', en: 'Try again' },
   details: { fr: 'Vos coordonnées', nl: 'Uw gegevens', en: 'Your details' },
   firstName: { fr: 'Prénom', nl: 'Voornaam', en: 'First name' },
   lastName: { fr: 'Nom de famille', nl: 'Achternaam', en: 'Last name' },
@@ -50,7 +66,9 @@ const T = {
   doneD: { fr: 'Vous recevrez une confirmation par SMS.', nl: 'U ontvangt een bevestiging per sms.', en: 'You will receive a confirmation by text.' },
   unavailable: { fr: 'Cette page de réservation n’est pas disponible.', nl: 'Deze boekingspagina is niet beschikbaar.', en: 'This booking page is not available.' },
   loadError: { fr: 'La page n’a pas pu être chargée. Réessayez dans un instant.', nl: 'De pagina kon niet worden geladen. Probeer het zo opnieuw.', en: 'The page could not be loaded. Try again in a moment.' },
-  change: { fr: 'Changer', nl: 'Wijzigen', en: 'Change' },
+  change: { fr: 'Changer d’heure', nl: 'Ander uur', en: 'Change time' },
+  prevMonth: { fr: 'Mois précédent', nl: 'Vorige maand', en: 'Previous month' },
+  nextMonth: { fr: 'Mois suivant', nl: 'Volgende maand', en: 'Next month' },
   powered: { fr: 'Réservation par Qwillio', nl: 'Boeking via Qwillio', en: 'Booking by Qwillio' },
 } as const;
 
@@ -63,19 +81,19 @@ const ERRORS: Record<string, { fr: string; nl: string; en: string }> = {
   fallback: { fr: 'La réservation n’a pas abouti. Réessayez ou appelez le commerce.', nl: 'De boeking is niet gelukt. Probeer opnieuw of bel de zaak.', en: 'The booking did not go through. Try again or call the business.' },
 };
 
-export function pickLang(param: string | null, browser: string | undefined): Lang {
-  const s = (param || browser || '').toLowerCase().slice(0, 2);
-  return s === 'nl' ? 'nl' : s === 'en' ? 'en' : 'fr';
-}
+export { pickLang, inkOn } from '../../utils/public-page';
+import { pickLang } from '../../utils/public-page';
 
-/** Texte lisible sur la couleur du commerce: noir sur une couleur claire, blanc sinon. */
-export function inkOn(hex: string): string {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return '#ffffff';
-  const n = parseInt(m[1], 16);
-  const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
-  const l = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
-  return l > 0.4 ? '#1D1D1F' : '#ffffff';
+/** Les heures par moment de la journée: avant midi, avant 17 h, le reste. */
+export function groupSlots(free: string[]): Array<{ part: 'morning' | 'afternoon' | 'evening'; slots: string[] }> {
+  const parts = { morning: [] as string[], afternoon: [] as string[], evening: [] as string[] };
+  for (const s of free) {
+    const h = Number(s.slice(0, 2));
+    (h < 12 ? parts.morning : h < 17 ? parts.afternoon : parts.evening).push(s);
+  }
+  return (['morning', 'afternoon', 'evening'] as const)
+    .filter((p) => parts[p].length > 0)
+    .map((part) => ({ part, slots: parts[part] }));
 }
 
 const LOCALE: Record<Lang, string> = { fr: 'fr-BE', nl: 'nl-BE', en: 'en-GB' };
@@ -84,8 +102,16 @@ function dayLabel(day: string, lang: Lang, opts: Intl.DateTimeFormatOptions): st
   return new Intl.DateTimeFormat(LOCALE[lang], { ...opts, timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
 }
 
+function monthOf(day: string): Date {
+  const [y, m] = day.split('-').map(Number);
+  return new Date(y, m - 1, 1);
+}
+
 const fieldCls =
-  'mt-1 w-full rounded-xl border border-q2-plate bg-q2-canvas px-3 py-2.5 text-[15px] text-q2-ink placeholder:text-q2-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo';
+  'mt-1.5 w-full rounded-lg border border-q2-plate bg-q2-canvas px-3.5 py-2.5 text-[15px] font-normal text-q2-ink placeholder:text-q2-faint transition-colors hover:border-q2-graphite/40 focus:border-q2-ink focus-visible:outline-none';
+const labelCls = 'block text-[14px] font-medium text-q2-graphite';
+const primaryBtn =
+  'inline-flex h-12 items-center justify-center rounded-lg bg-q2-ink px-7 text-[15px] font-medium text-q2-canvas transition-opacity hover:opacity-85 active:scale-[0.97] disabled:opacity-50';
 
 export default function BookingPage() {
   const { key = '' } = useParams();
@@ -95,8 +121,10 @@ export default function BookingPage() {
 
   const [config, setConfig] = useState<PageConfig | null>(null);
   const [load, setLoad] = useState<'loading' | 'ok' | 'unavailable' | 'error'>('loading');
+  const [month, setMonth] = useState<Date | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [slots, setSlots] = useState<SlotsState>({ kind: 'idle' });
+  const [reload, setReload] = useState(0);
   const [slot, setSlot] = useState<string | null>(null);
   const [form, setForm] = useState({ firstName: '', lastName: '', phone: '', email: '', service: '', notes: '', website: '' });
   const [sending, setSending] = useState(false);
@@ -112,6 +140,7 @@ export default function BookingPage() {
         setLoad('ok');
         const first = data.days.find((d) => d.open);
         if (first) setDay(first.day);
+        setMonth(monthOf((first ?? data.days[0])?.day ?? new Date().toISOString().slice(0, 10)));
       })
       .catch((err) => alive && setLoad(err?.response?.status === 404 ? 'unavailable' : 'error'));
     return () => { alive = false; };
@@ -130,7 +159,7 @@ export default function BookingPage() {
       })
       .catch(() => alive && setSlots({ kind: 'error' }));
     return () => { alive = false; };
-  }, [key, day]);
+  }, [key, day, reload]);
 
   useEffect(() => {
     if (config) document.title = `${tr('title')} · ${config.businessName}`;
@@ -156,159 +185,285 @@ export default function BookingPage() {
     }
   };
 
-  const shell = (children: React.ReactNode) => (
-    <main className="min-h-[100dvh] bg-q2-band px-4 py-10 font-sans text-q2-ink sm:py-16">
-      <div className="mx-auto w-full max-w-[560px]">{children}</div>
-    </main>
+  const shell = (children: ReactNode) => (
+    <div className="flex min-h-[100dvh] flex-col bg-q2-band/60 font-outfit text-q2-ink antialiased">
+      <header className="mx-auto flex w-full max-w-[1040px] items-center px-5 pt-6 sm:px-8">
+        <a href="https://qwillio.com" className="inline-flex items-center gap-2 text-[15px] font-semibold tracking-tight text-q2-ink">
+          <QwillioLogo size={26} />
+          Qwillio
+        </a>
+      </header>
+      <main className="mx-auto w-full max-w-[1040px] flex-1 px-4 py-6 sm:px-8 sm:py-10">{children}</main>
+      <footer className="pb-8 text-center text-[13px] text-q2-faint">
+        <a href="https://qwillio.com" className="inline-flex items-center gap-1.5 transition-colors hover:text-q2-ink">
+          <QwillioLogo size={16} />
+          {tr('powered')}
+        </a>
+      </footer>
+    </div>
   );
 
-  if (load === 'loading') return shell(<div className="h-64 animate-pulse rounded-3xl bg-q2-plate/60" aria-hidden="true" />);
-  if (load !== 'ok' || !config) {
-    return shell(<p className="rounded-3xl bg-q2-canvas p-8 text-center text-[15px] text-q2-body">{load === 'unavailable' ? tr('unavailable') : tr('loadError')}</p>);
+  const panel = 'rounded-2xl border border-q2-plate bg-q2-canvas shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_rgba(0,0,0,0.05)]';
+
+  if (load === 'loading') {
+    return shell(<div className={`${panel} h-[520px] animate-pulse`} aria-hidden="true" />);
+  }
+  if (load !== 'ok' || !config || !month) {
+    return shell(
+      <p className={`${panel} mx-auto max-w-[480px] p-8 text-center text-[15px] text-q2-body`}>
+        {load === 'unavailable' ? tr('unavailable') : tr('loadError')}
+      </p>,
+    );
   }
 
-  const accent = config.color;
-  const onAccent = inkOn(accent);
+  const byDay = new Map(config.days.map((d) => [d.day, d.open]));
+  const firstMonth = monthOf(config.days[0].day);
+  const lastMonth = monthOf(config.days[config.days.length - 1].day);
+  const canPrev = month > firstMonth;
+  const canNext = month < lastMonth;
+  const cells = monthGrid(month);
+  const tel = config.phone ? `tel:${config.phone.replace(/[^\d+]/g, '')}` : null;
+  const longDay = (d: string) => dayLabel(d, lang, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  /* La colonne de gauche: le commerce, puis ce qui est déjà choisi. */
+  const aside = (
+    <aside className="border-b border-q2-plate p-6 sm:p-8 md:border-b-0 md:border-r">
+      <p className="text-[14px] text-q2-body">{tr('title')}</p>
+      <h1 className="mt-1 text-[28px] font-semibold leading-[1.15] tracking-tight sm:text-[32px]">{config.businessName}</h1>
+      {day && (
+        <dl className="mt-6 space-y-2.5 text-[15px]">
+          <div className="flex items-start gap-2.5">
+            <dt className="sr-only">{tr('day')}</dt>
+            <Calendar size={17} className="mt-0.5 shrink-0 text-q2-faint" aria-hidden="true" />
+            <dd className="first-letter:uppercase">{longDay(day)}</dd>
+          </div>
+          {slot && (
+            <div className="flex items-start gap-2.5">
+              <dt className="sr-only">{tr('slot')}</dt>
+              <Clock size={17} className="mt-0.5 shrink-0 text-q2-faint" aria-hidden="true" />
+              <dd className="tabular-nums">{slot}</dd>
+            </div>
+          )}
+        </dl>
+      )}
+      {tel && (
+        <a href={tel} className="mt-6 inline-flex items-center gap-2 text-[14px] text-q2-body transition-colors hover:text-q2-ink">
+          <Phone size={15} aria-hidden="true" /> {config.phone}
+        </a>
+      )}
+    </aside>
+  );
 
   if (done && day && slot) {
     return shell(
-      <section className="rounded-3xl bg-q2-canvas p-8 text-center" aria-live="polite">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full" style={{ background: accent, color: onAccent }}>
+      <section className={`${panel} mx-auto max-w-[520px] px-6 py-10 text-center sm:px-10`} aria-live="polite">
+        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-q2-ink text-q2-canvas">
           <Check className="h-6 w-6" aria-hidden="true" />
         </span>
-        <h1 className="mt-5 text-[24px] font-semibold tracking-tight">{tr('done')}</h1>
-        <p className="mt-2 text-[16px] text-q2-graphite">
-          {config.businessName}, {dayLabel(day, lang, { weekday: 'long', day: 'numeric', month: 'long' })}, {slot}
+        <h1 className="mt-5 text-[28px] font-semibold tracking-tight">{tr('done')}</h1>
+        <p className="mt-3 text-[16px] text-q2-graphite">
+          {config.businessName}
+          <br />
+          <span className="first-letter:uppercase inline-block">{longDay(day)}</span>, {slot}
         </p>
-        <p className="mt-1 text-[14px] text-q2-body">{tr('doneD')}</p>
+        <p className="mt-4 text-[14px] text-q2-body">{tr('doneD')}</p>
       </section>,
     );
   }
 
-  return shell(
-    <>
-      <header className="px-1">
-        <p className="text-[14px] text-q2-body">{tr('title')}</p>
-        <h1 className="mt-1 text-[28px] font-semibold leading-tight tracking-tight">{config.businessName}</h1>
-      </header>
+  /* Étape 1: le jour et l'heure, côte à côte sur un grand écran. */
+  const pickStep = (
+    <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_220px]">
+      <section aria-labelledby="bp-day">
+        <div className="flex items-center justify-between gap-3">
+          <h2 id="bp-day" className="whitespace-nowrap text-[17px] font-semibold">{tr('day')}</h2>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setMonth(addMonths(month, -1))}
+              disabled={!canPrev}
+              aria-label={tr('prevMonth')}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-q2-graphite transition-colors hover:bg-q2-band active:scale-[0.97] disabled:opacity-30 disabled:hover:bg-transparent"
+            >
+              <ChevronLeft size={16} aria-hidden="true" />
+            </button>
+            <span className="min-w-[104px] text-center text-[14px] font-medium first-letter:uppercase" aria-live="polite">{monthLabel(month, LOCALE[lang])}</span>
+            <button
+              type="button"
+              onClick={() => setMonth(addMonths(month, 1))}
+              disabled={!canNext}
+              aria-label={tr('nextMonth')}
+              className="flex h-9 w-9 items-center justify-center rounded-full text-q2-graphite transition-colors hover:bg-q2-band active:scale-[0.97] disabled:opacity-30 disabled:hover:bg-transparent"
+            >
+              <ChevronRight size={16} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
 
-      <section className="mt-6 rounded-3xl bg-q2-canvas p-5 sm:p-6" aria-labelledby="bp-day">
-        <h2 id="bp-day" className="text-[15px] font-medium">{tr('day')}</h2>
-        <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1" role="listbox" aria-labelledby="bp-day">
-          {config.days.map((d) => {
-            const active = d.day === day;
+        <div className="mt-5 grid grid-cols-7 gap-1">
+          {WEEKDAYS[lang].map((d) => (
+            <div key={d} className="pb-2 text-center text-[12px] font-medium text-q2-faint">{d}</div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-1" role="listbox" aria-labelledby="bp-day">
+          {cells.map((cell) => {
+            const open = byDay.get(cell.iso);
+            if (!cell.inMonth || open === undefined) {
+              return (
+                <span key={cell.iso} className={`flex h-11 items-center justify-center text-[15px] tabular-nums sm:h-12 ${cell.inMonth ? 'text-q2-faint/50' : 'text-transparent'}`} aria-hidden="true">
+                  {cell.day}
+                </span>
+              );
+            }
+            const active = cell.iso === day;
             return (
               <button
-                key={d.day}
+                key={cell.iso}
                 type="button"
                 role="option"
                 aria-selected={active}
-                disabled={!d.open}
-                onClick={() => setDay(d.day)}
-                className="flex min-w-[64px] shrink-0 flex-col items-center rounded-2xl border border-q2-plate px-2 py-2.5 text-[13px] transition-colors active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo"
-                style={active ? { background: accent, borderColor: accent, color: onAccent } : undefined}
+                aria-label={longDay(cell.iso)}
+                disabled={!open}
+                onClick={() => setDay(cell.iso)}
+                className={`relative mx-auto flex h-11 w-11 items-center justify-center rounded-full text-[15px] tabular-nums transition-colors active:scale-[0.97] sm:h-12 sm:w-12 ${
+                  active
+                    ? 'bg-q2-ink font-semibold text-q2-canvas'
+                    : open
+                      ? 'font-semibold text-q2-ink hover:bg-q2-band'
+                      : 'cursor-not-allowed text-q2-faint/50'
+                }`}
               >
-                <span className="capitalize">{dayLabel(d.day, lang, { weekday: 'short' })}</span>
-                <span className="text-[18px] font-semibold tabular-nums">{dayLabel(d.day, lang, { day: 'numeric' })}</span>
-                <span className="text-[11px] opacity-80">{dayLabel(d.day, lang, { month: 'short' })}</span>
+                {cell.day}
+                {cell.isToday && !active && <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-q2-ink/60" aria-hidden="true" />}
               </button>
             );
           })}
         </div>
+      </section>
 
-        <h2 className="mt-6 text-[15px] font-medium" id="bp-slot">{tr('slot')}</h2>
-        <div className="mt-3" aria-live="polite">
-          {slots.kind === 'loading' && <div className="h-12 animate-pulse rounded-xl bg-q2-plate/60" aria-hidden="true" />}
+      <section aria-labelledby="bp-slot" className="lg:border-l lg:border-q2-plate lg:pl-8">
+        <h2 className="whitespace-nowrap text-[17px] font-semibold" id="bp-slot">{tr('slot')}</h2>
+        <div className="mt-5" aria-live="polite">
+          {!day && <p className="text-[14px] text-q2-body">{tr('pickDayFirst')}</p>}
+          {slots.kind === 'loading' && (
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-1" aria-hidden="true">
+              {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-11 animate-pulse rounded-lg bg-q2-band" />)}
+            </div>
+          )}
           {slots.kind === 'closed' && <p className="text-[14px] text-q2-body">{tr('closed')}</p>}
-          {slots.kind === 'error' && <p className="text-[14px] text-q2-body">{tr('loadError')}</p>}
+          {slots.kind === 'error' && (
+            <div>
+              <p className="text-[14px] text-q2-graphite">{tr('slotsDown')}</p>
+              <div className="mt-4 flex flex-col gap-2">
+                {tel && (
+                  <a href={tel} className={`${primaryBtn} h-11 gap-2 px-4 text-[14px]`}>
+                    <Phone size={14} aria-hidden="true" /> {tr('callUs')}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setReload((n) => n + 1)}
+                  className="h-11 rounded-lg border border-q2-plate px-4 text-[14px] font-medium text-q2-ink transition-colors hover:bg-q2-band active:scale-[0.97]"
+                >
+                  {tr('retry')}
+                </button>
+              </div>
+            </div>
+          )}
           {slots.kind === 'ok' && slots.free.length === 0 && <p className="text-[14px] text-q2-body">{tr('noSlot')}</p>}
           {slots.kind === 'ok' && slots.free.length > 0 && (
-            <div className="grid grid-cols-4 gap-2 sm:grid-cols-5" role="listbox" aria-labelledby="bp-slot">
-              {slots.free.map((s) => {
-                const active = s === slot;
-                return (
-                  <button
-                    key={s}
-                    type="button"
-                    role="option"
-                    aria-selected={active}
-                    onClick={() => setSlot(s)}
-                    className="rounded-xl border border-q2-plate py-2.5 text-[14px] tabular-nums transition-colors hover:border-q2-graphite active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo"
-                    style={active ? { background: accent, borderColor: accent, color: onAccent } : undefined}
-                  >
-                    {s}
-                  </button>
-                );
-              })}
+            <div className="space-y-5 lg:max-h-[420px] lg:overflow-y-auto lg:pr-1" role="listbox" aria-labelledby="bp-slot">
+              {groupSlots(slots.free).map((g) => (
+                <div key={g.part}>
+                  <p className="mb-2 text-[13px] text-q2-body">{tr(g.part)}</p>
+                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-1">
+                    {g.slots.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        role="option"
+                        aria-selected={false}
+                        onClick={() => setSlot(s)}
+                        className="h-11 rounded-lg border border-q2-plate text-[15px] font-medium tabular-nums text-q2-ink transition-colors hover:border-q2-ink active:scale-[0.97]"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>
       </section>
+    </div>
+  );
 
-      {slot && day && (
-        <form className="mt-4 rounded-3xl bg-q2-canvas p-5 sm:p-6" onSubmit={(e) => void submit(e)} noValidate>
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="text-[15px] font-medium">{tr('details')}</h2>
-            <p className="text-[13px] text-q2-graphite">
-              {dayLabel(day, lang, { weekday: 'long', day: 'numeric', month: 'long' })}, {slot}
-            </p>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="block text-[13px] text-q2-graphite">
-              {tr('firstName')}
-              <input className={fieldCls} autoComplete="given-name" required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
-            </label>
-            <label className="block text-[13px] text-q2-graphite">
-              {tr('lastName')}
-              <input className={fieldCls} autoComplete="family-name" required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
-            </label>
-          </div>
-          <label className="mt-3 block text-[13px] text-q2-graphite">
-            {tr('phone')}
-            <input className={fieldCls} type="tel" inputMode="tel" autoComplete="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            <span className="mt-1 block text-[12px] text-q2-body">{tr('phoneHint')}</span>
+  /* Étape 2: les coordonnées, une fois l'heure choisie. */
+  const detailsStep = (
+    <form className="p-6 sm:p-8" onSubmit={(e) => void submit(e)} noValidate>
+      <button
+        type="button"
+        onClick={() => { setSlot(null); setError(null); }}
+        className="-ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-1 text-[14px] text-q2-body transition-colors hover:text-q2-ink"
+      >
+        <ArrowLeft size={15} aria-hidden="true" /> {tr('change')}
+      </button>
+      <h2 className="mt-3 text-[17px] font-semibold">{tr('details')}</h2>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <label className={labelCls}>
+          {tr('firstName')}
+          <input className={fieldCls} autoComplete="given-name" required value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} />
+        </label>
+        <label className={labelCls}>
+          {tr('lastName')}
+          <input className={fieldCls} autoComplete="family-name" required value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} />
+        </label>
+        <label className={labelCls}>
+          {tr('phone')}
+          <input className={fieldCls} type="tel" inputMode="tel" autoComplete="tel" required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+          <span className="mt-1.5 block text-[13px] font-normal text-q2-body">{tr('phoneHint')}</span>
+        </label>
+        <label className={labelCls}>
+          {tr('email')}
+          <input className={fieldCls} type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        </label>
+        {config.services.length > 0 && (
+          <label className={`${labelCls} sm:col-span-2`}>
+            {tr('service')}
+            <select className={fieldCls} value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })}>
+              <option value="">{tr('anyService')}</option>
+              {config.services.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
           </label>
-          <label className="mt-3 block text-[13px] text-q2-graphite">
-            {tr('email')}
-            <input className={fieldCls} type="email" autoComplete="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-          </label>
-          {config.services.length > 0 && (
-            <label className="mt-3 block text-[13px] text-q2-graphite">
-              {tr('service')}
-              <select className={fieldCls} value={form.service} onChange={(e) => setForm({ ...form, service: e.target.value })}>
-                <option value="">{tr('anyService')}</option>
-                {config.services.map((s) => <option key={s} value={s}>{s}</option>)}
-              </select>
-            </label>
-          )}
-          <label className="mt-3 block text-[13px] text-q2-graphite">
-            {tr('notes')}
-            <textarea className={fieldCls} rows={2} maxLength={500} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
-          </label>
-          {/* Pot de miel: invisible pour un humain, rempli par les robots. */}
-          <input
-            type="text"
-            name="website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            className="absolute -left-[9999px] h-px w-px opacity-0"
-            value={form.website}
-            onChange={(e) => setForm({ ...form, website: e.target.value })}
-          />
-          {error && <p role="alert" className="mt-4 text-[14px] text-[#B3261E]">{error}</p>}
-          <button
-            type="submit"
-            disabled={sending}
-            className="mt-5 w-full rounded-xl py-3 text-[15px] font-medium transition-opacity active:scale-[0.97] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo focus-visible:ring-offset-2"
-            style={{ background: accent, color: onAccent }}
-          >
-            {sending ? tr('sending') : tr('confirm')}
-          </button>
-        </form>
-      )}
+        )}
+        <label className={`${labelCls} sm:col-span-2`}>
+          {tr('notes')}
+          <textarea className={fieldCls} rows={3} maxLength={500} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} />
+        </label>
+      </div>
+      {/* Pot de miel: invisible pour un humain, rempli par les robots. */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute -left-[9999px] h-px w-px opacity-0"
+        value={form.website}
+        onChange={(e) => setForm({ ...form, website: e.target.value })}
+      />
+      {error && <p role="alert" className="mt-4 text-[14px] text-[#B42318]">{error}</p>}
+      <button type="submit" disabled={sending} className={`${primaryBtn} mt-6 w-full sm:w-auto`}>
+        {sending ? tr('sending') : tr('confirm')}
+      </button>
+    </form>
+  );
 
-      <p className="mt-6 text-center text-[12px] text-q2-faint">{tr('powered')}</p>
-    </>,
+  return shell(
+    <div className={`${panel} grid overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]`}>
+      {aside}
+      {slot && day ? detailsStep : pickStep}
+    </div>,
   );
 }

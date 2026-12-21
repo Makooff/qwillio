@@ -49,6 +49,7 @@ const ClientNotifications = lazy(() => import('./pages/client/ClientNotification
 const ClientClosures = lazy(() => import('./pages/client/ClientClosures'));
 const AcceptInvitation = lazy(() => import('./pages/v2/auth/AcceptInvitation'));
 const BookingPage = lazy(() => import('./pages/v2/BookingPage'));
+const ChatPage = lazy(() => import('./pages/v2/ChatPage'));
 const ClientSetupForwarding = lazy(() => import('./pages/client/ClientSetupForwarding'));
 const ClientSetupGuide = lazy(() => import('./pages/client/ClientSetupGuide'));
 const ClientBookings = lazy(() => import('./pages/client/ClientBookings'));
@@ -436,6 +437,7 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         {/* La page de réservation d'un commerce: publique, sans navigation du site. */}
         <Route path="/reserver/:key" element={<Suspense fallback={<Spinner />}><BookingPage /></Suspense>} />
+        <Route path="/chat/:key" element={<Suspense fallback={<Spinner />}><ChatPage /></Suspense>} />
         <Route path="/invitation/:token" element={<Suspense fallback={<Spinner />}><AcceptInvitation /></Suspense>} />
         <Route path="/auth/confirm" element={<ConfirmEmail />} />
         {/* Confirmation d'un CHANGEMENT d'adresse. Publique: le lien s'ouvre

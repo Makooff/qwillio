@@ -7,6 +7,8 @@ import { respond } from '../services/chat/chat-engine.service';
 import { frontendBaseUrl } from '../utils/urls';
 import { realtimeContextService } from '../services/voice/realtime-context.service';
 import { brandColorOf, ensureSettings, normaliseDomains, pageLang, SlidingLimiter } from '../services/chat/chat-widget.service';
+import { emailService } from '../services/email.service';
+import { installInstructionsEmail, suggestedDomain, widgetSnippet } from '../services/chat/install-instructions';
 
 /**
  * Le réceptionniste écrit, côté portail: réglages, conversations, aperçu.
@@ -15,6 +17,22 @@ import { brandColorOf, ensureSettings, normaliseDomains, pageLang, SlidingLimite
  */
 
 const previewLimiter = new SlidingLimiter(30, 10 * 60_000);
+/** Un envoi au webmaster est un geste rare: au-delà, c'est une boucle ou un abus. */
+const instructionsLimiter = new SlidingLimiter(5, 24 * 60 * 60_000);
+const EMAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,}$/i;
+
+/** Le domaine à proposer quand le gérant n'en a déclaré aucun. Une suggestion, jamais écrite seule. */
+async function domainSuggestionOf(clientId: string): Promise<string | null> {
+  try {
+    const c = await prisma.client.findUnique({
+      where: { id: clientId },
+      select: { contactEmail: true, user: { select: { website: true, email: true } } },
+    });
+    return suggestedDomain(c?.user?.website, c?.user?.email) ?? suggestedDomain(null, c?.contactEmail);
+  } catch {
+    return null;
+  }
+}
 const PREVIEW_VISITOR = 'portal-preview';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -32,8 +50,15 @@ async function canBookOnline(clientId: string): Promise<boolean> {
   return Boolean(profile?.bookingEnabled && profile?.calendarConnected);
 }
 
-function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | null, bookingReady: boolean) {
+function scriptUrlOf(): string {
+  return `${env.API_BASE_URL.replace(/\/+$/, '')}/widget.js`;
+}
+
+function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | null, bookingReady: boolean, suggestion: string | null = null) {
   return {
+    /* Le chat sans aucun code: une page de Qwillio à partager telle quelle. */
+    chatLinkUrl: `${frontendBaseUrl()}/chat/${s.publicKey}`,
+    suggestedDomain: s.allowedDomains.length ? null : suggestion,
     bookingPageEnabled: s.bookingPageEnabled,
     bookingPageUrl: `${frontendBaseUrl()}/reserver/${s.publicKey}`,
     bookingReady,
@@ -44,17 +69,17 @@ function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | n
     smsAutoReplyEnabled: s.smsAutoReplyEnabled,
     smsLine,
     smsReady: smsReadiness().ok,
-    scriptUrl: `${env.API_BASE_URL.replace(/\/+$/, '')}/widget.js`,
+    scriptUrl: scriptUrlOf(),
   };
 }
 
 export const chatPortalController = {
   async getSettings(req: any, res: Response) {
     try {
-      const [settings, smsLine, bookingReady] = await Promise.all([
-        ensureSettings(req.clientId), smsLineOf(req.clientId), canBookOnline(req.clientId),
+      const [settings, smsLine, bookingReady, suggestion] = await Promise.all([
+        ensureSettings(req.clientId), smsLineOf(req.clientId), canBookOnline(req.clientId), domainSuggestionOf(req.clientId),
       ]);
-      res.json(view(settings, smsLine, bookingReady));
+      res.json(view(settings, smsLine, bookingReady, suggestion));
     } catch (error) {
       logger.error('[chat-portal] réglages illisibles:', error);
       res.status(500).json({ error: 'chat_settings_failed' });
@@ -90,6 +115,32 @@ export const chatPortalController = {
     } catch (error) {
       logger.error('[chat-portal] réglages non enregistrés:', error);
       res.status(500).json({ error: 'chat_settings_failed' });
+    }
+  },
+
+  /** « Envoyer à la personne qui gère mon site »: la ligne, où la coller, et le lien en repli. */
+  async sendInstructions(req: any, res: Response) {
+    try {
+      const to = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+      if (!EMAIL.test(to)) return res.status(400).json({ error: 'bad_email' });
+      if (!instructionsLimiter.take(req.clientId)) return res.status(429).json({ error: 'rate_limited' });
+      const [settings, client] = await Promise.all([
+        ensureSettings(req.clientId),
+        prisma.client.findUnique({ where: { id: req.clientId }, select: { businessName: true, contactEmail: true } }),
+      ]);
+      const mail = installInstructionsEmail({
+        lang: pageLang(req.body?.lang),
+        businessName: client?.businessName ?? '',
+        snippet: widgetSnippet(scriptUrlOf(), settings.publicKey),
+        chatLinkUrl: `${frontendBaseUrl()}/chat/${settings.publicKey}`,
+        domains: settings.allowedDomains,
+      });
+      /* La réponse du webmaster revient au gérant, pas à Qwillio. */
+      await emailService.send({ to, subject: mail.subject, html: mail.html, replyTo: client?.contactEmail || undefined, lang: pageLang(req.body?.lang) });
+      res.json({ sent: true });
+    } catch (error) {
+      logger.error('[chat-portal] instructions non envoyées:', error);
+      res.status(502).json({ error: 'email_send_failed' });
     }
   },
 

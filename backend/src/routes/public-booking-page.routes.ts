@@ -1,5 +1,6 @@
 import { Router, type NextFunction, type Request, type Response } from 'express';
 import { logger } from '../config/logger';
+import { discordService } from '../services/discord.service';
 import { narrowToTenant, tenantContextMiddleware } from '../config/tenant-rls';
 import { SlidingLimiter } from '../services/chat/chat-widget.service';
 import {
@@ -29,6 +30,16 @@ export function freshBookingPageLimiters() {
 export const bookingPageLimiters = freshBookingPageLimiters();
 
 interface PageReq extends Request { page?: BookingPageSettings; profile?: ClientVoiceProfile }
+
+const lastAlert = new Map<string, number>();
+function alertCalendarDown(clientId: string, message: string, now = Date.now()) {
+  if ((lastAlert.get(clientId) ?? 0) > now - 60 * 60_000) return;
+  lastAlert.set(clientId, now);
+  const hint = /invalid_grant|expired|revoked/i.test(message)
+    ? 'Le jeton Google est refusé: le commerce doit reconnecter son agenda (Intégrations). Si ça revient chaque semaine, l\'app Google est encore en mode Test.'
+    : 'Lire la cause ci-dessus.';
+  void discordService.notify(`📅 PAGE DE RÉSERVATION: agenda illisible\n\nClient: ${clientId}\nCause: ${message.slice(0, 300)}\n${hint}`).catch(() => undefined);
+}
 
 const router = Router();
 router.use(tenantContextMiddleware());
@@ -62,8 +73,15 @@ router.get('/booking-page/:key/slots', resolvePage, async (req: PageReq, res) =>
     if (!r.ok) return res.status(r.reason === 'bad_date' ? 400 : 200).json(r);
     return res.json(r);
   } catch (error) {
-    logger.error('[booking-page] créneaux illisibles:', error);
-    return res.status(500).json({ error: 'slots_failed' });
+    /* L'agenda du commerce n'a pas répondu (jeton Google révoqué ou expiré,
+       Outlook ou Calendly en panne). On ne montre JAMAIS de créneaux sans
+       l'avoir lu: ce serait réserver par-dessus un rendez-vous existant. Le
+       visiteur reçoit le numéro du commerce, et l'équipe est prévenue, une
+       fois par heure et par commerce, avec la cause. */
+    const message = (error as Error)?.message || String(error);
+    logger.error(`[booking-page] agenda illisible (${req.page!.clientId}): ${message}`);
+    alertCalendarDown(req.page!.clientId, message);
+    return res.status(503).json({ error: 'calendar_unavailable' });
   }
 });
 
