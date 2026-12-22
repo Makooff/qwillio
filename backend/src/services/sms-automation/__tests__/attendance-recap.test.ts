@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 
@@ -134,6 +134,10 @@ describe('processAttendanceRecaps', () => {
 });
 
 describe('la page publique', () => {
+  /* Le lien signé vaut sept jours. Sans horloge figée, ces tests tombaient
+     le 21/12/2026, une semaine après le jour qu'ils signent. */
+  beforeEach(() => { vi.useFakeTimers({ now: evening, toFake: ['Date'] }); });
+  afterEach(() => { vi.useRealTimers(); });
   const app = express();
   app.use(express.urlencoded({ extended: true }));
   app.use('/api/public', attendanceRoutes);
