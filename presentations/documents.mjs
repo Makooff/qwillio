@@ -123,7 +123,44 @@ function markdown(md) {
     while (i < lines.length && lines[i].trim() && !/^(#|\||---|\s*(- |\d+\. ))/.test(lines[i])) para.push(lines[i++]);
     out.push(`<p>${inline(para.join(' '))}</p>`);
   }
-  return out.join('\n');
+  return group(out);
+}
+
+/**
+ * Rien ne se coupe au milieu d'une idée. Chaque section (un titre et ce qui le
+ * suit) et chaque article de contrat (son paragraphe et sa liste) devient un
+ * bloc insécable : s'il ne tient plus en bas de page, il passe entier à la page
+ * suivante. Une section plus haute qu'une page se découpe alors entre ses
+ * sous-blocs, jamais au milieu d'un paragraphe, d'un tableau ou d'une puce.
+ */
+function group(blocks) {
+  const sections = [];
+  let cur = null;
+  for (const b of blocks) {
+    if (b.startsWith('<h2') || !cur) {
+      cur = [];
+      sections.push(cur);
+    }
+    cur.push(b);
+  }
+  return sections
+    .map((sec) => {
+      const units = [];
+      for (const b of sec) {
+        const prev = units[units.length - 1];
+        const opensArticle = /^<p><strong>Article/.test(b);
+        const isList = /^<(ul|ol)>/.test(b);
+        /* Une liste ou un tableau reste avec la phrase qui l'introduit, et un
+           titre de section avec ce qui le suit. */
+        if (prev && !opensArticle && (isList || b.startsWith('<table') || /^<h[234]/.test(prev[prev.length - 1]))) {
+          prev.push(b);
+        } else {
+          units.push([b]);
+        }
+      }
+      return `<section class="sec">\n${units.map((u) => `<div class="keep">${u.join('\n')}</div>`).join('\n')}\n</section>`;
+    })
+    .join('\n');
 }
 
 /** Ce que le lecteur n'a pas à voir : notes internes, consignes d'impression, titre déjà en couverture. */

@@ -197,3 +197,22 @@ body {
   height: 70px;
   border-bottom: 1px solid var(--plate);
 }
+
+/* ── Pas de coupure au milieu d'un bloc ────────────────────── */
+
+.doc .sec {
+  break-inside: avoid;
+}
+
+.doc .keep,
+.doc p,
+.doc li,
+.doc tr,
+.doc table {
+  break-inside: avoid;
+}
+
+.doc p {
+  orphans: 3;
+  widows: 3;
+}
