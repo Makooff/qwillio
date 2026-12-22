@@ -10,8 +10,8 @@ Ce contrat est délibérément court pour lever tout frein à la signature. Il c
 
 **Entre**
 
-**Qwillio SPRL**, société de droit belge, siège social à Bruxelles, représentée par son gérant,
-ci-après dénommée "Qwillio",
+**{{Prénom_Nom_Fondateur}}**, agissant en son nom propre sous le nom commercial **Qwillio**, domicilié(e) à {{Adresse_Fondateur}},
+ci-après dénommé "Qwillio",
 
 **et**
 
@@ -22,11 +22,11 @@ ci-après dénommée "le Partenaire".
 
 ---
 
-**Article 1 - Objet.** Le Partenaire recommande à ses clients l'utilisation de la solution logicielle Qwillio (réceptionniste IA en français). En contrepartie, Qwillio verse au Partenaire une commission récurrente sur les abonnements souscrits par ses clients recommandés.
+**Article 1 - Objet.** Le Partenaire recommande à ses clients l'utilisation de la solution logicielle Qwillio (réceptionniste téléphonique par intelligence artificielle, en français, néerlandais et anglais). En contrepartie, Qwillio verse au Partenaire une commission récurrente sur les abonnements souscrits par ses clients recommandés.
 
-**Article 2 - Commission.** Qwillio verse au Partenaire **15 % HT** du prix mensuel HT payé par chaque client recommandé, tant que ce client reste abonné à Qwillio. Aucun plafond, aucun palier. La commission court à partir du premier paiement effectif du client (fin de période d'essai).
+**Article 2 - Commission.** Qwillio verse au Partenaire **20 %** du montant hors TVA de chaque facture d'abonnement payée par chaque client recommandé, tant que ce client reste abonné à Qwillio. Aucun plafond, aucun palier. La commission court à partir du premier paiement effectif du client (fin de la période d'essai de 7 jours). Les frais d'installation ponctuels et les factures remboursées n'y donnent pas droit.
 
-**Article 3 - Suivi et paiement.** Chaque client recommandé s'inscrit à l'aide du code partenaire fourni. Le tracking est automatique. Le Partenaire dispose d'un tableau de bord accessible sur qwillio.com/partenaires. Le versement s'effectue mensuellement par virement bancaire, 60 jours calendaires après la fin du mois de perception.
+**Article 3 - Suivi et paiement.** Chaque client recommandé s'inscrit à l'aide du code partenaire fourni. Le tracking est automatique. Qwillio adresse au Partenaire, chaque mois, le relevé des clients recommandés et des commissions dues. Le versement s'effectue par virement bancaire le mois suivant l'encaissement, sur facture du Partenaire.
 
 **Article 4 - Durée et résiliation.** Le contrat est conclu pour une durée indéterminée. Il peut être résilié à tout moment par l'une ou l'autre partie par simple notification écrite, moyennant un préavis de 30 jours. En cas de résiliation, les commissions dues au titre des clients déjà recommandés continuent d'être versées tant que ces clients restent abonnés.
 
@@ -38,7 +38,7 @@ ci-après dénommée "le Partenaire".
 
 **Article 8 - Loi applicable et juridiction.** Le présent contrat est soumis au droit belge. Tout litige relatif à son exécution ou à son interprétation relève de la compétence exclusive des tribunaux de l'arrondissement judiciaire de Bruxelles.
 
-**Article 9 - Modifications.** Toute modification du présent contrat doit faire l'objet d'un avenant signé par les deux parties.
+**Article 9 - Modifications et transfert.** Toute modification du présent contrat doit faire l'objet d'un avenant signé par les deux parties. Qwillio peut transférer le contrat à la société qui exploitera Qwillio, en en informant le Partenaire par écrit ; les commissions acquises sont maintenues à l'identique.
 
 ---
 
@@ -46,7 +46,7 @@ Fait à {{Ville_Signature}}, le {{Date_Signature}}, en deux exemplaires originau
 
 |  |  |
 |---|---|
-| **Pour Qwillio SPRL** | **Pour {{Raison_Sociale_Partenaire}}** |
+| **Pour Qwillio** | **Pour {{Raison_Sociale_Partenaire}}** |
 | Nom : | Nom : |
 | Fonction : | Fonction : |
 | Signature : | Signature : |
@@ -55,8 +55,9 @@ Fait à {{Ville_Signature}}, le {{Date_Signature}}, en deux exemplaires originau
 
 ## Notes pour l'usage interne (à supprimer avant envoi)
 
-- Personnaliser les variables `{{...}}` avant chaque envoi. Instantly ne remplace pas les variables dans un PDF joint : personnaliser à la main ou générer via un doc dynamique.
-- Article 3 : le tableau de bord n'existe pas encore côté produit. Livrer un simple export CSV mensuel au partenaire tant qu'il n'est pas construit.
-- Article 4 : préavis 30 jours = temps de rétention client, pas de frein à la signature.
-- Article 8 : si le partenaire est français, remplacer par "loi française" et "tribunaux de Paris". Adapter aussi la mention SPRL en SAS/EURL selon l'entité qui signe.
-- Ce contrat n'est pas un contrat d'agent commercial au sens strict : le partenaire n'a pas de mandat de représentation, il fait de la recommandation. C'est volontaire pour éviter les obligations lourdes du statut d'agent (indemnité de fin de contrat, préavis long).
+- Personnaliser les variables `{{...}}` avant chaque envoi.
+- Le taux de 20 % est celui que porte le code (`Agency.commissionPct`, `agency.service.ts`) et celui qu'annonce la page qwillio.com/partenaires-fiduciaires. Ne pas en écrire un autre ici.
+- Article 3 : il n'y a pas encore d'espace en ligne pour les cabinets (le tableau de bord affilié sert aux particuliers, à 30 %). Le relevé mensuel se fait à la main.
+- Qwillio n'est pas encore une société : le fondateur signe en son nom, l'article 9 permet de transférer le contrat à la société une fois créée.
+- Article 8 : si le partenaire est français, la loi belge reste possible ; ne la changer que s'il le demande.
+- Ce contrat n'est pas un contrat d'agent commercial : le partenaire recommande, il ne représente pas Qwillio. C'est voulu, pour éviter l'indemnité de fin de contrat du statut d'agent.
