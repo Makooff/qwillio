@@ -20,7 +20,7 @@ export const S = 2;
 export const PX_W = PT_W * S;
 export const PX_H = PT_H * S;
 
-const AGENT_BUBBLE = '#48484A';
+const INDIGO = '#7A5FFF';
 const FONT = '-apple-system, "SF Pro Display", "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif';
 
 const font = (ctx: CanvasRenderingContext2D, size: number, weight = 400) => {
@@ -175,7 +175,7 @@ export function paintCall(
     ctx.translate(ox, oy);
     ctx.scale(k, k);
     ctx.translate(-ox, -oy + (1 - e) * 10 * S);
-    ctx.fillStyle = b.agent ? AGENT_BUBBLE : '#262628';
+    ctx.fillStyle = b.agent ? INDIGO : '#262628';
     rrect(ctx, x, top, b.w, b.h, 23 * S);
     ctx.fill();
     ctx.fillStyle = '#fff';

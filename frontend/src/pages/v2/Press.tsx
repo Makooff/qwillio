@@ -77,7 +77,7 @@ export default function Press() {
                 <a
                   href={l.file}
                   download={l.name}
-                  className="mt-4 inline-flex items-center gap-2 text-sm text-q2-ink transition-colors hover:text-q2-body"
+                  className="mt-4 inline-flex items-center gap-2 text-sm text-q2-ink transition-colors hover:text-[color:var(--q2-indigo-ink)]"
                 >
                   <Download size={16} aria-hidden="true" />
                   {tr('Télécharger', 'Download', 'Downloaden')} · {l.fmt}

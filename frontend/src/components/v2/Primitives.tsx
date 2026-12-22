@@ -54,12 +54,12 @@ export function Eyebrow({
   const color =
     tone === 'indigo'
       ? onDark
-        ? 'text-white'
-        : 'text-q2-body'
+        ? 'text-q2-lift'
+        : 'text-[color:var(--q2-indigo-ink)]'
       : tone === 'violet'
         ? onDark
-          ? 'text-white'
-          : 'text-q2-body'
+          ? 'text-q2-violet'
+          : 'text-[color:var(--q2-violet-ink)]'
         : onDark
           ? 'text-q2-fog'
           : 'text-q2-body';

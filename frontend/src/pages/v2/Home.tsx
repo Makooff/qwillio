@@ -148,7 +148,7 @@ export default function Home() {
       bg: 'rgb(var(--q2-band))',
       fg: 'rgb(var(--q2-ink))',
       bodyFg: 'rgb(var(--q2-graphite))',
-      accent: 'rgb(var(--q2-ink))',
+      accent: 'var(--q2-indigo)',
       /* Hauteur PROPRE à chaque bloc, et retrait propre à chaque bloc.
          Les quatre partageaient `minHeight: 240` et `h-full`: sur un téléphone,
          où la grille retombe sur une colonne, cela donnait quatre rectangles
@@ -168,7 +168,7 @@ export default function Home() {
       bg: 'rgb(var(--q2-band))',
       fg: 'rgb(var(--q2-ink))',
       bodyFg: 'rgb(var(--q2-body))',
-      accent: 'rgb(var(--q2-ink))',
+      accent: '#7A5FFF',
       minH: 286,
       edge: 'ml-4 sm:ml-0',
       ring: 'border border-q2-plate',
@@ -181,7 +181,7 @@ export default function Home() {
       bg: 'rgb(var(--q2-band))',
       fg: 'rgb(var(--q2-ink))',
       bodyFg: 'rgb(var(--q2-body))',
-      accent: 'rgb(var(--q2-ink))',
+      accent: '#CD6BFB',
       minH: 240,
       edge: 'mr-8 sm:mr-0',
       ring: 'border border-q2-plate',
@@ -194,8 +194,10 @@ export default function Home() {
          du noir. C'est l'asymétrie demandée — les quatre blocs ne respirent
          pas pareil, c'est ce qui empêche la grille de ressembler à un tableau. */
       pad: 'p-8 md:p-11',
-      /* La carte pleine: le noir des sections sombres, dans les deux thèmes. */
-      bg: '#111111',
+      /* q2-deep et non l'indigo de marque: le blanc fait 4,3:1 sur #7A5FFF,
+         5,1:1 sur #7349FE (WCAG AA texte courant). Le corps passe en blanc plein
+         pour la même raison (72 % de blanc tombait à 3:1). */
+      bg: '#7349FE',
       fg: 'white',
       bodyFg: '#A1A1A8',
       accent: '#F5F5F7',
@@ -290,18 +292,18 @@ export default function Home() {
                 className="relative grid md:grid-cols-[56px_1fr] gap-4 md:gap-8 py-6 sm:py-8 md:py-9 items-start lg:min-h-[32vh] lg:content-center"
               >
                 {/* L'étape courante ne se contente pas d'être moins pâle: sa
-                    pastille se remplit et son numéro s'éclaircit. Une
+                    pastille se remplit et son numéro passe à l'indigo. Une
                     différence d'opacité seule se lit mal quand quatre étapes
                     tiennent à l'écran en même temps. */}
                 <div className="flex md:flex-col items-center md:items-start gap-3">
-                  <span className="w-11 h-11 rounded-full bg-q2-canvas border border-q2-plate flex items-center justify-center transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:bg-q2-ink group-data-[active=true]:border-q2-ink">
+                  <span className="w-11 h-11 rounded-full bg-q2-canvas border border-q2-plate flex items-center justify-center transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:bg-q2-indigo group-data-[active=true]:border-q2-indigo">
                     <item.icon
                       size={17}
-                      className="text-q2-ink transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-q2-canvas"
+                      className="text-q2-indigo transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-white"
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-q2-body">
+                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-[color:var(--q2-indigo-ink)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -391,7 +393,7 @@ export default function Home() {
               </p>
               <Link
                 to="/receptionist"
-                className="inline-flex items-center gap-1.5 mt-[18px] py-2.5 -mb-2.5 text-sm font-semibold text-q2-body underline decoration-q2-ink/30 decoration-2 underline-offset-8 hover:decoration-q2-ink transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 mt-[18px] py-2.5 -mb-2.5 text-sm font-semibold text-[color:var(--q2-indigo-ink)] underline decoration-q2-indigo/30 decoration-2 underline-offset-8 hover:decoration-q2-indigo transition-colors duration-150"
               >
                 {tr('Comment elle tient un appel', 'How she holds a call', 'Hoe ze een gesprek voert')}
                 <ArrowRight size={14} aria-hidden="true" />
@@ -455,7 +457,7 @@ export default function Home() {
                         <span
                           className="w-11 h-11 rounded-2xl flex items-center justify-center mb-5"
                           style={{
-                            background: feat.fg === 'white' ? 'rgba(255,255,255,0.10)' : 'rgb(var(--q2-plate))',
+                            background: feat.fg === 'white' ? 'rgba(255,255,255,0.10)' : 'rgba(122,95,255,0.10)',
                           }}
                         >
                           <feat.icon size={18} style={{ color: feat.accent }} aria-hidden="true" />
@@ -534,14 +536,14 @@ export default function Home() {
                 className="relative grid md:grid-cols-[56px_1fr] gap-4 md:gap-8 py-6 sm:py-8 md:py-9 items-start lg:min-h-[32vh] lg:content-center"
               >
                 <div className="flex md:flex-col items-center md:items-start gap-3">
-                  <span className="w-11 h-11 rounded-full bg-q2-canvas border border-q2-plate flex items-center justify-center transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:bg-q2-ink group-data-[active=true]:border-q2-ink">
+                  <span className="w-11 h-11 rounded-full bg-q2-canvas border border-q2-plate flex items-center justify-center transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:bg-q2-violet group-data-[active=true]:border-q2-violet">
                     <item.icon
                       size={17}
-                      className="text-q2-ink transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-q2-canvas"
+                      className="text-q2-violet transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-white"
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-q2-body">
+                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-[color:var(--q2-violet-ink)]">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>

@@ -1,7 +1,7 @@
 /* Original Qwillio explanatory scenes: readable paper objects, not screens.
    In-flow layouts prevent text clipping at narrow container widths. */
 .pi {
-  --pi-deep: var(--q2-deep); --pi-ink: rgb(var(--q2-ink)); --pi-sub: rgb(var(--q2-graphite));
+  --pi-deep: var(--q2-indigo); --pi-ink: rgb(var(--q2-ink)); --pi-sub: rgb(var(--q2-graphite));
   --pi-line: rgb(var(--q2-plate)); --pi-paper: rgb(var(--q2-canvas)); --pi-stage: rgb(var(--q2-band));
   --pi-field-bg: color-mix(in srgb, rgb(var(--q2-band)) 40%, rgb(var(--q2-canvas)));
   --pi-active-bg: color-mix(in srgb, var(--q2-indigo) 12%, var(--pi-paper));

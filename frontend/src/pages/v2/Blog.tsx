@@ -93,7 +93,7 @@ export default function Blog() {
                 <Link
                   to={`/blog/${article.slug}`}
                   aria-label={isFr ? article.titleFr : article.title}
-                  className="group grid md:grid-cols-[150px_1fr_auto] gap-3 md:gap-10 py-8 md:py-10 items-start rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus"
+                  className="group grid md:grid-cols-[150px_1fr_auto] gap-3 md:gap-10 py-8 md:py-10 items-start rounded-[20px] focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
                 >
                   <p className="text-sm text-q2-body tabular-nums md:pt-1.5">{formatDate(article.date)}</p>
 
@@ -105,7 +105,7 @@ export default function Blog() {
                       {isFr ? article.excerptFr : article.excerpt}
                     </p>
                     <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-q2-body">
-                      <span className="q2-eyebrow text-q2-body">{isFr ? article.tagFr : article.tag}</span>
+                      <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)]">{isFr ? article.tagFr : article.tag}</span>
                       <span aria-hidden="true">·</span>
                       <span className="tabular-nums">{article.readTime}&nbsp;min</span>
                     </p>

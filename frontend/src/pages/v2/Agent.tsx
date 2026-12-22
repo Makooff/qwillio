@@ -103,7 +103,7 @@ export default function Agent() {
           <ol className="border-t border-q2-plate mb-8" role="list">
             {['7', '14', '30'].map((day) => (
               <li key={day} className="flex items-baseline gap-5 border-b border-q2-plate py-4">
-                <span className="text-2xl font-medium tracking-tight text-q2-ink tabular-nums w-12">{day}</span>
+                <span className="text-2xl font-medium tracking-tight text-q2-violet tabular-nums w-12">{day}</span>
                 <span className="text-q2-graphite text-[15px] q2-body-text">
                   {isFr ? 'jours après la facture' : 'days after the invoice'}
                 </span>
@@ -140,7 +140,7 @@ export default function Agent() {
               isFr ? 'Suivi terrain par QR code' : 'Field tracking by QR code',
             ].map((line, i, arr) => (
               <li key={line} className="flex items-start gap-4">
-                <span className="q2-eyebrow text-q2-body tabular-nums pt-1 w-6 shrink-0">
+                <span className="q2-eyebrow text-[color:var(--q2-violet-ink)] tabular-nums pt-1 w-6 shrink-0">
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <span
@@ -200,7 +200,7 @@ export default function Agent() {
                 <Eyebrow tone="violet">
                   Qwillio Agent · {isFr ? 'Modules IA' : 'AI Modules'}
                 </Eyebrow>
-                <span className="q2-eyebrow text-q2-body rounded-full border border-q2-ink/30 px-3 py-1">
+                <span className="q2-eyebrow text-[color:var(--q2-violet-ink)] rounded-full border border-q2-violet/30 px-3 py-1">
                   {isFr ? 'Bientôt' : 'Coming soon'}
                 </span>
               </div>
@@ -254,7 +254,7 @@ export default function Agent() {
                     className={`flex items-center gap-4 py-4 ${i > 0 ? 'border-t border-q2-graphite-d' : ''}`}
                   >
                     <span className="w-9 h-9 shrink-0 rounded-full bg-q2-obsidian flex items-center justify-center">
-                      <m.icon size={16} className="text-q2-ink" aria-hidden="true" />
+                      <m.icon size={16} className="text-q2-violet" aria-hidden="true" />
                     </span>
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-white">{m.name}</p>
@@ -298,7 +298,7 @@ export default function Agent() {
                     <div className={flip ? 'lg:order-2' : ''}>
                       <div className="flex items-center gap-3 mb-6">
                         <span className="w-11 h-11 rounded-full bg-q2-plate flex items-center justify-center">
-                          <m.icon size={18} className="text-q2-ink" aria-hidden="true" />
+                          <m.icon size={18} className="text-q2-violet" aria-hidden="true" />
                         </span>
                         <span className="q2-eyebrow text-q2-body tabular-nums">{m.num}</span>
                       </div>
@@ -310,7 +310,7 @@ export default function Agent() {
                       <ul className="space-y-3" role="list">
                         {m.features.map((f) => (
                           <li key={f} className="flex items-start gap-3 text-sm text-q2-graphite q2-body-text">
-                            <Check size={15} className="mt-0.5 shrink-0 text-q2-ink" aria-hidden="true" />
+                            <Check size={15} className="mt-0.5 shrink-0 text-q2-violet" aria-hidden="true" />
                             {f}
                           </li>
                         ))}

@@ -599,7 +599,7 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <span className="w-14 h-14 shrink-0 rounded-full bg-q2-band flex items-center justify-center">
-                        <Icon className="h-5 w-5 text-q2-ink" aria-hidden="true" />
+                        <Icon className="h-5 w-5 text-q2-indigo" aria-hidden="true" />
                       </span>
                     </div>
                   </div>
@@ -628,7 +628,7 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
                   key={line}
                   className="flex items-start gap-3 py-4 border-b border-q2-plate text-[15px] text-q2-graphite q2-body-text"
                 >
-                  <Check className="mt-1 h-4 w-4 shrink-0 text-q2-ink" aria-hidden="true" />
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-q2-indigo" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
@@ -660,7 +660,7 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
       >
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <RevealV2>
-            <p className="q2-eyebrow text-white mb-7 inline-flex items-center gap-2">
+            <p className="q2-eyebrow text-q2-lift mb-7 inline-flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               {tr('7 jours d\u2019essai gratuit', '7-day free trial', '7 dagen gratis proberen')}
             </p>

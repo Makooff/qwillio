@@ -119,7 +119,7 @@ export default function AffiliateDashboard() {
             <RevealV2>
               <Link
                 to="/affiliate"
-                className="mb-8 inline-flex items-center gap-1.5 min-h-[44px] text-sm text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-full"
+                className="mb-8 inline-flex items-center gap-1.5 min-h-[44px] text-sm text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
               >
                 <ArrowLeft size={14} aria-hidden="true" />
                 {isFr ? 'Le programme' : 'The programme'}
@@ -219,7 +219,7 @@ export default function AffiliateDashboard() {
                         className="flex items-baseline justify-between gap-6 border-b border-q2-plate py-5"
                       >
                         <dt className="flex items-center gap-2.5 text-[15px] text-q2-graphite">
-                          <row.icon size={14} className="shrink-0 text-q2-ink" aria-hidden="true" />
+                          <row.icon size={14} className="shrink-0 text-q2-indigo" aria-hidden="true" />
                           {row.label}
                         </dt>
                         <dd className="text-2xl font-medium tracking-tight tabular-nums text-q2-ink">{row.value}</dd>
