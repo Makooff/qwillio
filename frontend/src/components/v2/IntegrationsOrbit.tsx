@@ -311,11 +311,11 @@ export default function IntegrationsOrbit({ isFr }: { isFr: boolean }) {
               l'anneau sont réveillés par la timeline du fil correspondant, à la
               seconde où l'éclat arrive. */}
           <span className="relative inline-flex items-center justify-center w-8 h-8 rounded-full bg-q2-band">
-            <n.icon size={15} className="text-q2-ink" aria-hidden="true" />
+            <n.icon size={15} className="text-q2-indigo" aria-hidden="true" />
             <span
               data-orbit-pulse={n.id}
               aria-hidden="true"
-              className="absolute inset-0 rounded-full border border-q2-ink/40 shadow-[0_0_10px_0_rgba(122,95,255,0.35)]"
+              className="absolute inset-0 rounded-full border border-q2-indigo/40 shadow-[0_0_10px_0_rgba(122,95,255,0.35)]"
               style={{ opacity: 0, willChange: 'transform, opacity' }}
             />
           </span>

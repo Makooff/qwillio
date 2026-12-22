@@ -78,14 +78,14 @@ export default function ConfirmEmailChange() {
     <AuthShell title={title} subtitle={message} headerRight={<LangToggle />}>
       {status === 'loading' && (
         <span className={AUTH_ICON_PLATE}>
-          <Loader2 size={20} className="text-q2-ink" aria-hidden="true" />
+          <Loader2 size={20} className="text-q2-indigo" aria-hidden="true" />
         </span>
       )}
 
       {status === 'success' && (
         <div className="flex flex-col gap-6">
           <span className={AUTH_ICON_PLATE}>
-            <CheckCircle2 size={20} className="text-q2-ink" aria-hidden="true" />
+            <CheckCircle2 size={20} className="text-q2-indigo" aria-hidden="true" />
           </span>
           <PillLink to="/dashboard/account" variant="primary" size="lg" className="w-full">
             {tr('Retour au compte', 'Back to account', 'Terug naar uw account')}

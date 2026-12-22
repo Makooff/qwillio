@@ -170,7 +170,7 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
                     <div
                       className={`flex items-start gap-3 ${flipped ? 'md:col-start-2' : 'md:col-start-1'}`}
                     >
-                      <Check size={16} className="shrink-0 mt-1 text-q2-ink" aria-hidden="true" />
+                      <Check size={16} className="shrink-0 mt-1 text-q2-indigo" aria-hidden="true" />
                       <span className="text-[17px] leading-relaxed text-q2-ink font-medium tracking-tight">{b}</span>
                     </div>
                   </div>

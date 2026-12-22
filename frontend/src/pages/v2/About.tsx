@@ -216,7 +216,7 @@ export default function About() {
                     <v.icon
                       size={18}
                       aria-hidden="true"
-                      className={`shrink-0 ${v.tone === 'indigo' ? 'text-q2-ink' : 'text-q2-ink'}`}
+                      className={`shrink-0 ${v.tone === 'indigo' ? 'text-q2-indigo' : 'text-q2-violet'}`}
                     />
                     <h3 className="q2-h3 text-q2-ink">{v.title}</h3>
                   </div>

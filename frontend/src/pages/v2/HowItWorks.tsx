@@ -225,7 +225,7 @@ export default function HowItWorks() {
                     {String(i + 1).padStart(2, '0')}
                   </p>
                   <div className="flex items-center gap-3 md:pt-1">
-                    <row.icon size={18} aria-hidden="true" className="shrink-0 text-q2-body" />
+                    <row.icon size={18} aria-hidden="true" className="shrink-0 text-[color:var(--q2-indigo-ink)]" />
                     <h3 className="q2-h3 text-q2-ink">{row.title}</h3>
                   </div>
                   <p className="text-q2-body text-[15px] leading-relaxed max-w-[520px] q2-body-text md:pt-1.5">
@@ -271,7 +271,7 @@ export default function HowItWorks() {
             {during.map((row, i) => (
               <RevealV2 key={row.title} index={i} as="li" className="border-b border-q2-graphite-d py-7">
                 <div className="flex items-start gap-4">
-                  <row.icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-white" />
+                  <row.icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-q2-lift" />
                   <div>
                     <h3 className="text-[18px] font-normal tracking-[-0.01em] text-white">{row.title}</h3>
                     <p className="mt-2 text-q2-mist/80 text-[15px] leading-relaxed q2-body-text">{row.body}</p>
@@ -295,7 +295,7 @@ export default function HowItWorks() {
             <ul role="list" className="space-y-4">
               {after.map((line) => (
                 <li key={line} className="flex gap-3 text-q2-graphite text-[15px] leading-relaxed q2-body-text">
-                  <Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-q2-body" />
+                  <Check size={16} aria-hidden="true" className="mt-1 shrink-0 text-[color:var(--q2-indigo-ink)]" />
                   <span>{line}</span>
                 </li>
               ))}

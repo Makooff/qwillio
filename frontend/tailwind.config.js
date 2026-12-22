@@ -66,8 +66,8 @@ export default {
           faint: 'rgb(var(--q2-faint) / <alpha-value>)',
           // La marque et le registre drenched ne basculent pas: ils sont les
           // mêmes dans les deux thèmes.
-          // Le mauve ne vit plus que dans le logo (21/12/2026): ces quatre-là
-          // ne servent plus qu'à `v2/app`, non routé.
+          // Le mauve de marque du SITE (rendu le 22/12/2026). Les illustrations
+          // prennent `indigo`, le rond de gauche du logo. Jamais dans le portail.
           indigo: '#7A5FFF',
           violet: '#CD6BFB',
           deep: '#7349FE',

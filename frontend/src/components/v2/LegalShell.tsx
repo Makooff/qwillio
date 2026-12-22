@@ -19,7 +19,7 @@ export interface LegalSectionRef {
 
 /* Liens en ligne: encre soulignée, jamais de mauve sur le canvas clair. */
 export const LEGAL_LINK =
-  'text-q2-ink underline decoration-1 decoration-q2-faint underline-offset-4 hover:decoration-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-sm';
+  'text-q2-ink underline decoration-1 decoration-q2-faint underline-offset-4 hover:decoration-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-sm';
 
 interface LegalShellProps {
   eyebrow: string;
@@ -130,7 +130,7 @@ export default function LegalShell({
                           aria-current={isActive ? 'true' : undefined}
                           className={`block -ml-px pl-4 py-1.5 text-sm leading-snug border-l transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink ${
                             isActive
-                              ? 'border-q2-ink text-q2-ink font-medium'
+                              ? 'border-q2-indigo text-q2-ink font-medium'
                               : 'border-transparent text-q2-body hover:text-q2-ink'
                           }`}
                         >
@@ -276,7 +276,7 @@ export function LegalNote({
 }) {
   return (
     <aside role="note" aria-label={ariaLabel} className="mb-14 rounded-2xl border border-q2-plate bg-q2-band p-8">
-      <p className="q2-eyebrow text-q2-body mb-3">{label}</p>
+      <p className="q2-eyebrow text-[color:var(--q2-indigo-ink)] mb-3">{label}</p>
       <div className="text-[15px] leading-[1.6] text-q2-graphite">{children}</div>
     </aside>
   );
