@@ -220,8 +220,9 @@ export function paintCall(
     font(ctx, 13, 400);
     ctx.fillText(labels[n] ?? '', cx, cy + 55 * S);
     /* les glyphes d'iOS (voir ios/ios-glyphs), à la taille des SF Symbols dans une touche de 78 pt */
-    const glyph = { speaker: IOS_GLYPHS.speaker, video: IOS_GLYPHS.video, mute: IOS_GLYPHS.mute, more: IOS_GLYPHS.add, end: IOS_GLYPHS.phone, keypad: IOS_GLYPHS.keypad }[k.draw];
-    const size = k.draw === 'keypad' ? 34 : k.draw === 'more' ? 30 : 32;
+    const glyph = { speaker: IOS_GLYPHS.speaker, video: IOS_GLYPHS.video, mute: IOS_GLYPHS.mute, more: IOS_GLYPHS.add, end: IOS_GLYPHS.kitHangUp, keypad: IOS_GLYPHS.kitKeypad }[k.draw];
+    /* raccrocher et clavier sont les tracés du kit, à leur taille dans une touche de 78 pt */
+    const size = k.draw === 'end' ? 78 : k.draw === 'keypad' ? 27 : k.draw === 'more' ? 30 : 32;
     if (glyph) drawGlyph(ctx, glyph, cx, cy, size * S, '#fff');
   });
   homeIndicator(ctx, '#fff');
@@ -331,8 +332,8 @@ export function paintLock(
     ctx.arc(cx * S, (PT_H - 86) * S, 25 * S, 0, Math.PI * 2);
     ctx.fill();
   }
-  drawGlyph(ctx, IOS_GLYPHS.flashlight, 68 * S, (PT_H - 86) * S, 26 * S, '#fff');
-  drawGlyph(ctx, IOS_GLYPHS.camera, (PT_W - 68) * S, (PT_H - 86) * S, 25 * S, '#fff');
+  drawGlyph(ctx, IOS_GLYPHS.kitFlashlight, 68 * S, (PT_H - 86) * S, 50 * S, '#fff');
+  drawGlyph(ctx, IOS_GLYPHS.kitCamera, (PT_W - 68) * S, (PT_H - 86) * S, 50 * S, '#fff');
   homeIndicator(ctx, '#fff');
 }
 

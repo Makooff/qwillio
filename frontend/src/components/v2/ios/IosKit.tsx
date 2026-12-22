@@ -11,6 +11,8 @@
  * pubs montrent le même téléphone.
  */
 import React from 'react';
+import { IOS_GLYPHS } from './ios-glyphs';
+import { IosGlyph } from './IosGlyph';
 
 export const W = 393, H = 852;
 export const sf: React.CSSProperties = { fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif' };
@@ -153,11 +155,11 @@ export function Device({ children, scale }: { children: React.ReactNode; scale: 
  */
 export function InCallScreen({ name, duration, labels, banner }: { name: string; duration: string; labels: [string, string, string, string, string, string]; banner?: React.ReactNode }) {
   const glyph = (k: number) => {
-    const s = { width: 30, height: 30, display: 'block' } as React.CSSProperties;
-    if (k === 0) return <svg viewBox="0 0 24 24" style={s} fill="white"><path d="M3 9h4l5-4v14l-5-4H3z" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="white" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>;
-    if (k === 1) return <svg viewBox="0 0 24 24" style={s} fill="white"><rect x="2" y="6" width="14" height="12" rx="3" /><path d="M17 10.5l5-3v9l-5-3z" /></svg>;
-    if (k === 2) return <svg viewBox="0 0 24 24" style={s} fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="white" stroke="none" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16" /></svg>;
-    if (k === 3) return <svg viewBox="0 0 24 24" style={s} fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
+    /* glyphes partagés avec les iPhones 3D de l'accueil (ios-glyphs) */
+    if (k === 0) return <IosGlyph glyph={IOS_GLYPHS.speaker} size={32} />;
+    if (k === 1) return <IosGlyph glyph={IOS_GLYPHS.video} size={32} />;
+    if (k === 2) return <IosGlyph glyph={IOS_GLYPHS.mute} size={32} />;
+    if (k === 3) return <IosGlyph glyph={IOS_GLYPHS.add} size={30} />;
     return <img alt="" src={icon('keypad-white')} style={{ width: 27, height: 27 }} />;
   };
   const key = (k: number) => (
