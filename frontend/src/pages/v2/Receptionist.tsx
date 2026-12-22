@@ -520,7 +520,7 @@ export default function Receptionist() {
                     >
                       <div className="flex items-center gap-3 mb-4 sm:mb-6">
                         <span className="w-11 h-11 rounded-full bg-q2-plate flex items-center justify-center">
-                          <pillar.icon size={18} className="text-q2-ink" aria-hidden="true" />
+                          <pillar.icon size={18} className="text-q2-indigo" aria-hidden="true" />
                         </span>
                         <span className="q2-eyebrow text-q2-body tabular-nums">{pillar.num}</span>
                       </div>
@@ -576,7 +576,7 @@ export default function Receptionist() {
             <ul className="mt-8 sm:mt-10 border-t border-q2-graphite-d" role="list">
               {configFacts.map((fact) => (
                 <li key={fact.title} className="flex items-start gap-4 border-b border-q2-graphite-d py-4 sm:py-5">
-                  <fact.icon size={16} className="mt-0.5 shrink-0 text-white" aria-hidden="true" />
+                  <fact.icon size={16} className="mt-0.5 shrink-0 text-q2-lift" aria-hidden="true" />
                   <div>
                     <p className="text-white text-[15px] mb-1">{fact.title}</p>
                     <p className="text-q2-fog text-[13.5px] leading-relaxed q2-body-text max-w-[380px]">

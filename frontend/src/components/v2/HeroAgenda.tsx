@@ -21,7 +21,7 @@ import { H, Notification, StatusBar, W, sf } from './ios/IosKit';
  */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const INK = '#1D1D1F';
+const INDIGO = '#7A5FFF';
 const RED = '#FF3B30';
 const STEPS = [
   { key: 'call', ms: 2400 },
@@ -120,13 +120,13 @@ function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
       <AnimatePresence>
         {step === 'scan' && (
           <motion.div key="ghost" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.45, 1] }} exit={{ opacity: 0, transition: { duration: 0.2 } }} transition={{ duration: 1.6, ease: 'easeInOut' }}
-            style={{ position: 'absolute', left: 64, right: 10, top: y(SLOT.from) + 1, height: (SLOT.to - SLOT.from) * ROW - 2, borderRadius: 6, border: `1.5px dashed ${INK}`, background: `color-mix(in srgb, ${INK} 6%, #fff)` }} />
+            style={{ position: 'absolute', left: 64, right: 10, top: y(SLOT.from) + 1, height: (SLOT.to - SLOT.from) * ROW - 2, borderRadius: 6, border: `1.5px dashed ${INDIGO}`, background: `color-mix(in srgb, ${INDIGO} 6%, #fff)` }} />
         )}
         {written && (
           <motion.div key="event" initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0 round 6px)' }} animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0 round 6px)' }} exit={{ opacity: 0, transition: { duration: 0.35 } }} transition={{ duration: 0.7, ease: EASE }}
             /* l'événement tout juste créé est sélectionné : iOS le montre plein, texte blanc */
-            style={{ position: 'absolute', left: 64, right: 10, top: y(SLOT.from) + 1, height: (SLOT.to - SLOT.from) * ROW - 2, borderRadius: 5, background: INK, padding: '4px 8px 4px 11px', color: '#fff', overflow: 'hidden' }}>
-            <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3.5, background: 'color-mix(in srgb, #1D1D1F 70%, #000)' }} />
+            style={{ position: 'absolute', left: 64, right: 10, top: y(SLOT.from) + 1, height: (SLOT.to - SLOT.from) * ROW - 2, borderRadius: 5, background: INDIGO, padding: '4px 8px 4px 11px', color: '#fff', overflow: 'hidden' }}>
+            <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3.5, background: 'color-mix(in srgb, #7A5FFF 70%, #000)' }} />
             <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '16px', letterSpacing: -0.08 }}>{L.caller}</div>
             <div style={{ fontSize: 12, lineHeight: '15px', opacity: 0.9 }}>{L.service} · 12:00</div>
           </motion.div>

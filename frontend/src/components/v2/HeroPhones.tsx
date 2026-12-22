@@ -20,7 +20,8 @@ import { pick } from '../../lib/locale';
  */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
-const INK = '#1D1D1F';
+/* Le mauve du rond de gauche du logo (Q), demandé pour toutes les illustrations du site. */
+const INDIGO = '#7A5FFF';
 export const WORD_MS = 115;
 const GAP_MS = 550;     // le silence entre la question et la réponse
 const HOLD_MS = 1500;   // la notification posée, avant l'appel suivant
@@ -77,7 +78,7 @@ function LiveCall({ scene, ms }: { scene: Scene; ms: number }) {
   return (
     <div style={{ position: 'relative', width: W, height: H, background: '#F2F2F7', overflow: 'hidden', ...sf }}>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 70, textAlign: 'center' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', borderRadius: 100, background: '#fff', fontSize: 13, fontWeight: 600, color: INK }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', borderRadius: 100, background: '#fff', fontSize: 13, fontWeight: 600, color: INDIGO }}>
           <span style={{ width: 8, height: 8, borderRadius: 8, background: '#30D158' }} />QWILLIO · {scene.biz.toUpperCase()}
         </div>
         <div style={{ fontSize: 26, fontWeight: 600, marginTop: 14, color: '#000', letterSpacing: -0.4 }}>{scene.who}</div>
@@ -87,7 +88,7 @@ function LiveCall({ scene, ms }: { scene: Scene; ms: number }) {
             des bulles et déforme leurs arrondis */}
         {bubbles.map((b) => (
           <motion.div key={`${scene.who}-${b.agent}`} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE }}
-            style={{ alignSelf: b.agent ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '12px 16px', borderRadius: 22, fontSize: 21, lineHeight: '27px', background: b.agent ? INK : '#fff', color: b.agent ? '#fff' : '#000' }}>
+            style={{ alignSelf: b.agent ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '12px 16px', borderRadius: 22, fontSize: 21, lineHeight: '27px', background: b.agent ? INDIGO : '#fff', color: b.agent ? '#fff' : '#000' }}>
             {b.text}
           </motion.div>
         ))}

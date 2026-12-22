@@ -28,7 +28,7 @@ Référence : Paramètres › Compte, Rendez-vous, hub Réceptionniste. Il vaut 
 - **Carte** : rayon 16, un filet de 1 px, un seul remplissage (`#111111` sur `#0A0A0A` en sombre ; `q2-band` + filet `q2-plate` en clair). Jamais de carte dans une carte : des lignes séparées par des filets.
 - **Commandes** : pilule. Primaire et option choisie = pilule PLEINE (`#F5F5F7` texte `#0A0A0A` en sombre, encre en clair). Champ : rayon 12. Une grande tuile cliquable garde rayon 12 avec `data-radius="keep"`.
 - **Typo** : Outfit, titres 500, jamais 300. Libellé de groupe 12 px 500 gris, sans capitales, sans mono.
-- **Couleur** : le mauve ne vit que dans le logo. `q2-indigo` et ses voisins ne s'emploient plus sur le site ; `q2-focus` est l'anneau de focus. Statuts : `#22C55E` `#F59E0B` `#EF4444` `#38BDF8`.
+- **Couleur** : pas de mauve dans le portail, l'admin, le closer ni les mails. Sur le SITE, le mauve est de retour (demande du propriétaire, 22/12/2026) : `q2-indigo`, `q2-violet` et leurs encres, et **les illustrations prennent le mauve du rond de gauche du logo, `#7A5FFF` (`q2-indigo`)**, jamais un gris à la place. `q2-focus` reste l'anneau de focus du portail. Statuts : `#22C55E` `#F59E0B` `#EF4444` `#38BDF8`.
 - **Classes** : `components/client/portal-classes.ts` (portail), `styles/pro-theme.ts` et `admin-theme.ts` (admin), `CardV2` (site), `services/email-template.ts` (mails, toujours en clair).
 
 ### q2 tokens (`frontend/src/styles/v2.css` + `tailwind.config.js`)

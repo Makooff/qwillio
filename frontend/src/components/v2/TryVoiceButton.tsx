@@ -121,7 +121,7 @@ export default function TryVoiceButton({
         type="button"
         onClick={() => setOpen(true)}
         aria-label={shape === 'round' ? label : undefined}
-        className={`q2-pill relative inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus focus-visible:ring-offset-2 ${box} ${text} ${className}`}
+        className={`q2-pill relative inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 focus-visible:ring-offset-2 ${box} ${text} ${className}`}
       >
         {/* Le fond, et lui seul, porte le `layoutId`. Masqué pendant que la
             carte est ouverte: sinon la surface serait peinte aux deux endroits

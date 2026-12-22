@@ -198,7 +198,7 @@ export default function City() {
               <RevealV2 key={b.title} index={i} as="li" className="border-b border-q2-plate">
                 <div className="grid md:grid-cols-[64px_1fr_1.2fr] gap-4 md:gap-10 py-9 md:py-11 items-start">
                   <span className="w-12 h-12 rounded-full bg-q2-canvas flex items-center justify-center">
-                    <b.icon className="h-4 w-4 text-q2-ink" aria-hidden="true" />
+                    <b.icon className="h-4 w-4 text-q2-indigo" aria-hidden="true" />
                   </span>
                   <h2 className="q2-h3 text-q2-ink md:pt-2">{b.title}</h2>
                   <p className="text-[15px] leading-relaxed text-q2-body max-w-[440px] q2-body-text md:pt-3">
@@ -227,7 +227,7 @@ export default function City() {
                 <Link
                   key={s}
                   to={`/${s}`}
-                  className="inline-flex items-center rounded-full border border-q2-plate bg-q2-canvas px-5 py-2.5 text-sm font-medium text-q2-ink hover:border-q2-ink hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus"
+                  className="inline-flex items-center rounded-full border border-q2-plate bg-q2-canvas px-5 py-2.5 text-sm font-medium text-q2-ink hover:border-q2-indigo hover:text-q2-indigo transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
                 >
                   {tr(SECTOR_NAMES[s][0], SECTOR_NAMES[s][1], SECTOR_NAMES[s][2])}
                 </Link>

@@ -290,7 +290,7 @@ export default function Gdpr() {
           {tr(" avec l'objet suivant :", ' with the following subject:', ' met het volgende onderwerp:')}
         </LegalP>
         <div className="rounded-2xl border border-q2-plate bg-q2-band p-6 mb-5">
-          <p className="q2-eyebrow text-q2-body mb-2">{tr('Modèle', 'Template', 'Sjabloon')}</p>
+          <p className="q2-eyebrow text-[color:var(--q2-indigo-ink)] mb-2">{tr('Modèle', 'Template', 'Sjabloon')}</p>
           <code className="font-mono text-sm text-q2-ink block">
             {tr('RGPD : [votre droit]', 'GDPR request: [right]', 'AVG: [uw recht]')}
           </code>

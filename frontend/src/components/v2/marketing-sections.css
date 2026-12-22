@@ -1,6 +1,6 @@
 /* Original Qwillio image-first marketing blocks. Structure, not media, inspired
    by the requested reference: an editorial sidebar/gallery, three steps, mosaic. */
-.qms { --qms-paper: rgb(var(--q2-canvas)); --qms-ink: rgb(var(--q2-ink)); --qms-sub: rgb(var(--q2-graphite)); --qms-accent: var(--q2-deep); --qms-shade: .12; }
+.qms { --qms-paper: rgb(var(--q2-canvas)); --qms-ink: rgb(var(--q2-ink)); --qms-sub: rgb(var(--q2-graphite)); --qms-accent: var(--q2-indigo); --qms-shade: .12; }
 :root[data-theme='dark'] .qms { --qms-paper: var(--q2-obsidian); --qms-accent: var(--q2-lift); --qms-shade: .36; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme='light']) .qms { --qms-paper: var(--q2-obsidian); --qms-accent: var(--q2-lift); --qms-shade: .36; } }
 .qms p { color: rgb(var(--q2-graphite)); font-size: 15px; line-height: 1.65; }
@@ -55,7 +55,7 @@
 .qms-scene-title { font-size: 20px; line-height: 1.28; font-weight: 500; letter-spacing: -.02em; }
 .qms-slots { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
 .qms-slots span { display: block; border: 1px solid rgb(var(--q2-plate)); border-radius: 8px; padding: 8px 3px; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; }
-.qms-slots .is-selected { color: var(--qms-accent); border-color: var(--q2-indigo); background: color-mix(in srgb,var(--q2-indigo) 8%,var(--qms-paper)); }
+.qms-slots .is-selected { color: var(--qms-accent); border-color: var(--q2-indigo); background: color-mix(in srgb,var(--q2-indigo) 12%,var(--qms-paper)); }
 .qms-state { display: inline-flex; align-items: center; justify-self: start; gap: 6px; font-size: 13px; color: var(--qms-sub); }
 .qms-speech-stack { display: grid; gap: 12px; }
 .qms-speech-stack .qms-paper { width: 91%; padding: 18px; gap: 9px; }

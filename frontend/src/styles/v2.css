@@ -39,18 +39,18 @@
   --q2-faint: 88 83 76;
 
   /* Marque (DA/couleurs.md) */
-  --q2-indigo: rgb(var(--q2-ink));
-  --q2-violet: rgb(var(--q2-ink));
-  --q2-deep: rgb(var(--q2-ink));
-  --q2-lift: #f5f5f7;
+  --q2-indigo: #7a5fff;
+  --q2-violet: #cd6bfb;
+  --q2-deep: #7349fe;
+  --q2-lift: #b9a8ff;
   /* Le mauve écrit en TEXTE sur le canvas. Le violet de marque fait 2,9:1 sur
      le crème, l'indigo 4,2:1: lisibles en aplat, pas en lettres de 13 px. Ces
      deux encres sont la même teinte assombrie juste au-dessus de 4,5:1, et
      reprennent la valeur de marque sur le canvas sombre, où elle passe. */
   /* Mesurées sur la BANDE (#d0d0d0), la surface la plus foncée du registre
      clair: #7349fe et #9b3fd0 y tombaient à 3,3:1 et 3,4:1. */
-  --q2-indigo-ink: rgb(var(--q2-body));
-  --q2-violet-ink: rgb(var(--q2-body));
+  --q2-indigo-ink: #5627db;
+  --q2-violet-ink: #7529aa;
   /* Registre drenched */
   /* DEUX NOIRS, ET RIEN ENTRE LES DEUX (demande utilisateur: « les couleurs de
      fond, les gris, remplace-les par ces deux couleurs #111111 et plus sombre
@@ -154,8 +154,8 @@
      couche de plus entre l'oeil et l'image, là où l'opacité laisse la vidéo
      seule à l'écran. */
   --q2-hero-media: 0.36;
-  --q2-indigo-ink: rgb(var(--q2-body));
-  --q2-violet-ink: rgb(var(--q2-body));
+  --q2-indigo-ink: #b9a8ff;
+  --q2-violet-ink: #cd6bfb;
 }
 
 /* Le thème suit le système tant que personne n'a tranché. Dès qu'un choix est
@@ -179,8 +179,8 @@
     --q2-ok-brd: #1f4433;
     /* Voir le bloc `[data-theme='dark']`: même mesure, même valeur. */
     --q2-hero-media: 0.36;
-    --q2-indigo-ink: rgb(var(--q2-body));
-    --q2-violet-ink: rgb(var(--q2-body));
+    --q2-indigo-ink: #b9a8ff;
+    --q2-violet-ink: #cd6bfb;
   }
 }
 

@@ -93,7 +93,7 @@ export default function CookieConsent() {
           <label className="flex items-start gap-3 py-3 border-b border-q2-plate text-[13px] leading-snug text-q2-graphite cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-q2-ink"
+              className="mt-0.5 h-4 w-4 accent-[#7A5FFF]"
               checked={attribution}
               onChange={(e) => setAttribution(e.target.checked)}
             />
@@ -102,7 +102,7 @@ export default function CookieConsent() {
           <label className="flex items-start gap-3 py-3 border-b border-q2-plate text-[13px] leading-snug text-q2-graphite cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-q2-ink"
+              className="mt-0.5 h-4 w-4 accent-[#7A5FFF]"
               checked={replay}
               onChange={(e) => setReplay(e.target.checked)}
             />

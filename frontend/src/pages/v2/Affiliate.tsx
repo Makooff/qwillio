@@ -188,7 +188,7 @@ export default function Affiliate() {
                     <s.icon
                       size={18}
                       aria-hidden="true"
-                      className={`shrink-0 ${s.tone === 'indigo' ? 'text-q2-ink' : 'text-q2-ink'}`}
+                      className={`shrink-0 ${s.tone === 'indigo' ? 'text-q2-indigo' : 'text-q2-violet'}`}
                     />
                     <h3 className="q2-h3 text-q2-ink">{s.title}</h3>
                   </div>
@@ -231,7 +231,7 @@ export default function Affiliate() {
                   <p className="text-white text-lg font-medium tracking-tight">{t.name}</p>
                   <p className="text-q2-fog text-[15px] q2-body-text">{t.desc}</p>
                   {/* Le seul élément chromatique de la section drenched: le palier central */}
-                  <p className={`q2-price md:text-right ${t.popular ? 'text-white' : 'text-white'}`}>{t.rate}</p>
+                  <p className={`q2-price md:text-right ${t.popular ? 'text-q2-lift' : 'text-white'}`}>{t.rate}</p>
                 </div>
               </RevealV2>
             ))}

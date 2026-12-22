@@ -61,7 +61,7 @@ export default function ResetPassword() {
         subtitle={tr('Vous allez être redirigé vers la connexion…', 'Taking you to the login page…', 'U wordt doorgestuurd naar de inlogpagina…')}
       >
         <span className={AUTH_ICON_PLATE}>
-          <CheckCircle2 size={20} className="text-q2-ink" aria-hidden="true" />
+          <CheckCircle2 size={20} className="text-q2-indigo" aria-hidden="true" />
         </span>
       </AuthShell>
     );
@@ -109,7 +109,7 @@ export default function ResetPassword() {
             aria-label={showPw
               ? tr('Masquer le mot de passe', 'Hide password', 'Wachtwoord verbergen')
               : tr('Afficher le mot de passe', 'Show password', 'Wachtwoord tonen')}
-            className="absolute inset-y-0 right-2 my-auto flex h-9 w-9 items-center justify-center rounded-full text-q2-body hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-focus"
+            className="absolute inset-y-0 right-2 my-auto flex h-9 w-9 items-center justify-center rounded-full text-q2-body hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-indigo/50"
           >
             {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
           </button>

@@ -15,11 +15,11 @@ type Variant = 'primary' | 'outline' | 'ghost' | 'onDark' | 'chromatic';
 
 const STYLES: Record<Variant, string> = {
   primary:
-    'bg-q2-ink text-q2-canvas hover:opacity-90 focus-visible:ring-q2-focus',
+    'bg-q2-ink text-q2-canvas hover:opacity-90 focus-visible:ring-q2-indigo/40',
   outline:
-    'bg-q2-canvas text-q2-ink border border-q2-plate hover:border-q2-faint focus-visible:ring-q2-focus',
+    'bg-q2-canvas text-q2-ink border border-q2-plate hover:border-q2-faint focus-visible:ring-q2-indigo/40',
   ghost:
-    'bg-transparent text-q2-ink hover:bg-q2-band focus-visible:ring-q2-focus',
+    'bg-transparent text-q2-ink hover:bg-q2-band focus-visible:ring-q2-indigo/40',
   onDark:
     'bg-white text-q2-void hover:bg-q2-mist focus-visible:ring-white/50',
   chromatic:
