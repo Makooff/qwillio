@@ -416,11 +416,11 @@ const PLAN_PRICES: Record<Sector['plan'], { eur: number; usd?: number; labelFr: 
 const OBJECTIONS_FR: FaqEntry[] = [
   {
     q: 'Mes clients vont-ils se rendre compte que c\'est une IA\u00A0?',
-    a: "Certains le remarqueront, d'autres non : la qualité vocale a beaucoup progressé, et la voix hésite, s'excuse et reformule comme un humain, avec une diction naturelleébécois. Le mieux est de juger vous-même en écoutant la démo. Et posez-vous la vraie question : ce que votre client préfère, ce n'est pas humain contre IA, c'est quelqu'un qui décroche plutôt qu'un répondeur.",
+    a: "Certains le remarqueront, d'autres non : la qualité vocale a beaucoup progressé, et la voix hésite, s'excuse et reformule comme un humain, avec une diction naturelle. Le mieux est de juger vous-même en écoutant la démo. Et posez-vous la vraie question : ce que votre client préfère, ce n'est pas humain contre IA, c'est quelqu'un qui décroche plutôt qu'un répondeur.",
   },
   {
     q: 'Combien de temps pour installer Qwillio\u00A0?',
-    a: "Environ 15 minutes. Vous gardez votre numéro existant et le transférez vers Qwillio. Nous configurons votre agent avec votre activité, vos horaires et vos règles. Le soir même, l'IA prend vos appels.",
+    a: "Quelques réglages: vos horaires, vos réponses, votre agenda. Vous gardez votre numéro et le transférez vers Qwillio quand un appel test vous convient. La mise en service dépend de la disponibilité du numéro, du renvoi chez votre opérateur et du test de ligne.",
   },
   {
     q: 'Puis-je résilier facilement\u00A0?',
@@ -435,7 +435,7 @@ const OBJECTIONS_EN: FaqEntry[] = [
   },
   {
     q: 'How long does it take to set up?',
-    a: 'About 15 minutes. You keep your existing number and forward it to Qwillio. We configure your agent with your business, hours and rules. It answers your calls the same evening.',
+    a: "A few settings: your hours, your answers, your calendar. You keep your number and forward it to Qwillio once a test call suits you. Going live depends on number availability, forwarding at your carrier and a line test.",
   },
   {
     q: 'Can I cancel easily?',
@@ -465,6 +465,10 @@ const INCLUDED_EN = [
   'GDPR compliant, erasure on request',
 ];
 
+/* « cabinet comptable » et « agence immobilière »: un « s » en bout de chaîne
+   écrivait « cabinet comptables », et « real estate agencys » dans le titre. */
+const pluralFr = (m: string) => m.split(' ').map((w) => `${w}s`).join(' ');
+const pluralEn = (m: string) => (m.endsWith('y') ? `${m.slice(0, -1)}ies` : `${m}s`);
 
 export default function Vertical({ secteur: secteurProp }: { secteur?: string } = {}) {
   const params = useParams<{ secteur: string }>();
@@ -477,7 +481,7 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
 
   useSEO({
     title: sector
-      ? tr(`Qwillio pour ${sector.metierFr} · Réceptionniste IA en français`, `Qwillio for ${sector.metierEn}s · French-native AI receptionist`, `Qwillio voor ${nlSector?.metier ?? sector.metierFr} · AI-receptionist in het Frans en het Engels`)
+      ? tr(`Réceptionniste IA pour ${pluralFr(sector.metierFr)} · Qwillio`, `AI receptionist for ${pluralEn(sector.metierEn)} · Qwillio`, `AI-receptionist voor ${nlSector?.metier ?? sector.metierFr} · Qwillio`)
       : 'Qwillio',
     description: sector
       ? tr(sector.painFr, sector.painEn, nlSector?.pain ?? sector.painFr)
@@ -496,13 +500,13 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
     <PublicShell>
       {/* Hero asymetrique: titre whisper a gauche, plan a droite */}
       <Section
-        aria-label={tr(`Pour les ${sector.metierFr}s`, `For ${sector.metierEn}s`, `Voor ${nlSector?.metierPlural ?? sector.metierFr}`)}
+        aria-label={tr(`Pour les ${pluralFr(sector.metierFr)}`, `For ${pluralEn(sector.metierEn)}`, `Voor ${nlSector?.metierPlural ?? sector.metierFr}`)}
         className="!pt-16 md:!pt-24"
       >
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-12 lg:gap-20 items-center">
           <RevealV2>
             <Eyebrow tone="indigo" className="mb-6">
-              {tr(`Pour les ${sector.metierFr}s`, `For ${sector.metierEn}s`, `Voor ${nlSector?.metierPlural ?? sector.metierFr}`)}
+              {tr(`Pour les ${pluralFr(sector.metierFr)}`, `For ${pluralEn(sector.metierEn)}`, `Voor ${nlSector?.metierPlural ?? sector.metierFr}`)}
             </Eyebrow>
             <Display className="mb-7 !text-[clamp(2.4rem,5.2vw,4.4rem)]">
               {tr(sector.headlineFr, sector.headlineEn, nlSector?.headline ?? sector.headlineFr)}
@@ -666,7 +670,7 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
           </RevealV2>
           <RevealV2 index={1} className="flex flex-col items-start gap-5 lg:items-end pb-1">
             <p className="text-q2-fog text-[15px] leading-relaxed max-w-[320px] lg:text-right q2-body-text">
-              {tr('15 minutes de setup. Sans engagement en mensuel, annulez en un clic.', '15 minutes to set up. No commitment on monthly, cancel in one click.', '15 minuten installatie. Zonder verbintenis bij maandelijkse betaling, opzeggen met één klik.')}
+              {tr('Carte requise, rien n’est débité avant la fin de l’essai. Sans engagement en mensuel, annulez en un clic.', 'Card required, nothing charged before the trial ends. No commitment on monthly, cancel in one click.', 'Kaart vereist, er wordt niets aangerekend voor het einde van de proefperiode. Zonder verbintenis bij maandelijkse betaling, opzeggen met één klik.')}
             </p>
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <PillLink to="/register" variant="chromatic" size="lg">

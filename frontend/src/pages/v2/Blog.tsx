@@ -34,9 +34,7 @@ export default function Blog() {
   /* Seule page publique qui n'avait pas de SEO: pas de titre propre, pas de
      description, pas de canonique, donc invisible là où le blog sert. */
   useSEO({
-    // `useSEO` ajoute lui-même « – Qwillio »: le porter ici donnerait
-    // « Blog · Qwillio – Qwillio » dans l'onglet.
-    title: 'Blog',
+    title: tr('Blog : guides sur la réceptionniste IA', 'Blog: AI receptionist guides', 'Blog: gidsen over AI-receptionisten'),
     description: tr("Articles et guides sur la réceptionniste IA: appels manqués, prise de rendez-vous, RGPD, coûts réels.", 'Articles and guides on AI receptionists: missed calls, appointment booking, GDPR, real costs.', "Artikels en gidsen over AI-receptionisten: gemiste oproepen, afspraken, AVG, echte kosten. Onze artikels zijn voorlopig in het Frans en het Engels geschreven."),
     canonical: 'https://qwillio.com/blog',
   });

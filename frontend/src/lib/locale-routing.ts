@@ -55,7 +55,7 @@ const MARKETING_ROOTS = new Set([
 /** Marketing paths that are not public pages even though their root is. */
 const NOT_MARKETING = new Set(['/affiliate/dashboard']);
 
-/** Marketing pages listed in the sitemap, both locales each. */
+/** Marketing pages listed in the sitemap, in every language they are written in. */
 export const SITEMAP_PATHS = [
   '/',
   '/pricing',
@@ -161,12 +161,28 @@ export interface HreflangLink {
   href: string;
 }
 
+/**
+ * Pages whose copy is not written in Dutch yet. Take a page out of this list
+ * the day it is translated, and add its `/nl` URL to the sitemap.
+ */
+const NOT_IN_DUTCH = new Set(['/receptionist', '/affiliate', '/partenaires-fiduciaires']);
+
+/**
+ * Those pages, and every article and comparison, show the French text under
+ * `/nl`. That URL is neither announced as Dutch nor indexed on its own: its
+ * canonical is the French page.
+ */
+export function hasDutchVersion(pathname: string): boolean {
+  const { rest } = splitLocale(pathname);
+  return !NOT_IN_DUTCH.has(rest) && !/^\/(blog|vs)\/./.test(rest);
+}
+
 /** hreflang alternates for a marketing page, or `[]` for any other page. */
 export function hreflangLinks(pathname: string, origin: string = SITE_ORIGIN): HreflangLink[] {
   if (!isMarketingPath(pathname)) return [];
   const { rest } = splitLocale(pathname);
   return [
-    ...PREFIXED_LOCALES.map((l) => ({
+    ...PREFIXED_LOCALES.filter((l) => l !== 'nl' || hasDutchVersion(rest)).map((l) => ({
       hreflang: (l === 'fr' ? 'fr-BE' : 'nl-BE') as HreflangLink['hreflang'],
       href: origin + localizedPath(rest, l),
     })),
@@ -185,5 +201,5 @@ export function localizedCanonical(currentPath: string, canonical?: string, orig
   if (!locale || !canonical.startsWith(origin)) return canonical;
   const path = canonical.slice(origin.length) || '/';
   if (splitLocale(path).locale) return canonical;
-  return origin + localizedPath(path, locale);
+  return origin + localizedPath(path, locale === 'nl' && !hasDutchVersion(path) ? 'fr' : locale);
 }

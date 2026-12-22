@@ -90,6 +90,13 @@ describe('hreflangLinks', () => {
     expect(hreflangLinks('/')[2]).toEqual({ hreflang: 'x-default', href: 'https://qwillio.com/' });
   });
 
+  it('does not announce a Dutch version of an article or a comparison', () => {
+    expect(hreflangLinks('/nl/blog/x').map((l) => l.hreflang)).toEqual(['fr-BE', 'x-default']);
+    expect(hreflangLinks('/vs/sylen').map((l) => l.hreflang)).toEqual(['fr-BE', 'x-default']);
+    expect(hreflangLinks('/nl/blog').map((l) => l.hreflang)).toContain('nl-BE');
+    expect(localizedCanonical('/nl/blog/x', 'https://qwillio.com/blog/x')).toBe('https://qwillio.com/fr/blog/x');
+  });
+
   it('emits nothing for pages without locale URLs', () => {
     expect(hreflangLinks('/dashboard')).toEqual([]);
   });

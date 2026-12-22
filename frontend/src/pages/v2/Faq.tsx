@@ -110,7 +110,7 @@ const FAQ_EN: QA[] = [
   },
   {
     q: 'How much does it cost?',
-    a: 'The Solo plan is €99 per month: 500 minutes included. Beyond that, extra minutes are €0.29. Higher plans add volume and advanced features: Starter €249 (1 400 min), Pro €599 (2,000 min), Enterprise €1,290 (5,000 min). The automatic day-before appointment reminder is included on every plan (by text if the channel is enabled, otherwise by email). 7-day free trial, card required at signup and nothing charged until it ends, 20% off annually.',
+    a: 'The Solo plan is €99 per month: 500 minutes included. Beyond that, extra minutes are €0.29. Higher plans add volume and advanced features: Starter €249 (1,400 min), Pro €599 (3,500 min), Enterprise €1,290 (8,000 min). The automatic day-before appointment reminder is included on every plan (by text if the channel is enabled, otherwise by email). 7-day free trial, card required at signup and nothing charged until it ends, 20% off annually.',
   },
   {
     q: 'Can I cancel easily?',

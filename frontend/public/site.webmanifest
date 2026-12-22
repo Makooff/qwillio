@@ -1,7 +1,7 @@
 {
-  "name": "Qwillio – AI Receptionist & Business Automation",
+  "name": "Qwillio, réceptionniste IA",
   "short_name": "Qwillio",
-  "description": "Your AI receptionist that answers every call, books appointments, and never sleeps. CRM, billing, follow-up SMS — all automated.",
+  "description": "La réceptionniste IA qui répond à vos appels, prend les rendez-vous et vous passe les urgences.",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#0A0A0C",

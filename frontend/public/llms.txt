@@ -1,107 +1,64 @@
 # Qwillio
 
-> Qwillio is an AI-powered receptionist and business automation platform. It answers every customer call 24/7 in English and French, books appointments automatically, captures leads, runs CRM and billing workflows, and sends follow-up SMS, replacing the cost of a human receptionist from €99/month (Solo, 250 minutes included).
+> Qwillio is an AI phone receptionist for small businesses in Belgium and France. It answers incoming calls 24/7 in French, Dutch or English, answers questions from what the business has taught it, books appointments in a connected Google or Outlook calendar, transfers urgent calls and summarises every call. From €99 per month (Solo, 500 minutes included), with a 7-day free trial.
 
-Qwillio is built for small and medium businesses in service industries (home services, healthcare, beauty & wellness, legal, real estate, automotive) that lose revenue every time a call goes unanswered. The AI agent picks up instantly, qualifies the caller, books meetings on the business's calendar, collects email and lead information, and escalates to a human only when needed.
+En français : Qwillio est une réceptionniste IA pour les indépendants, commerces, cabinets et PME de Belgique et de France. Elle décroche à toute heure, en français, en néerlandais ou en anglais, prend les rendez-vous dans l'agenda connecté, transfère les urgences et résume chaque appel. Dès 99 € par mois, 500 minutes incluses, 7 jours d'essai.
 
-Key facts:
-- Founded: 2025
-- Headquarters: Brussels, Belgium
-- Product category: AI Receptionist / Business Process Automation (BPA) / Conversational AI
-- Core technology: LLM-powered voice AI (multilingual)
-- Languages supported: English (voice name: Ashley), French (voice name: Marie)
-- Pricing (billed per minute, EUR): Solo €99/month (250 min, French), Starter €249/month (750 min, bilingual), Pro €599/month (2,000 min, advanced analytics), Enterprise €1,290/month (5,000 min, dedicated manager, 99.5% SLA)
-- Free trial: 7 days, no setup fee. A payment card is required at signup.
-- Website: https://qwillio.com
-- Status: Live and taking customers. Early stage, founder-led onboarding.
-- Competitors / alternatives: Smith.ai, Ruby Receptionists, Abby Connect, PATLive, Goodcall, Rosie, Simple Phones
+In het Nederlands: Qwillio is een AI-receptionist voor zelfstandigen, handelszaken, praktijken en kmo's in België en Frankrijk. Ze neemt dag en nacht op in het Nederlands, Frans of Engels, plant afspraken in de gekoppelde agenda, verbindt dringende oproepen door en vat elk gesprek samen. Vanaf € 99 per maand, 500 minuten inbegrepen, 7 dagen gratis proberen.
 
-## What Qwillio does
+Last updated: 2026-12-22
 
-- [AI Receptionist](https://qwillio.com/receptionist): 24/7 call answering, natural multilingual voice, call transfer to humans when needed, booking automation, spam filtering.
-- [AI Agent](https://qwillio.com/agent): Autonomous agent that qualifies leads, handles objections, extracts appointment intents, and books on Google Calendar / Calendly.
-- [Pricing](https://qwillio.com/pricing): Four plans (Solo, Starter, Pro, Enterprise) in EUR, billed monthly by the minute, with a 7-day free trial and transparent per-minute overage pricing.
-- [About](https://qwillio.com/about): Company mission, team, values, technology stack.
-- [Affiliate program](https://qwillio.com/affiliate): Recurring commission on every referred client.
-- [Contact](https://qwillio.com/contact): Sales and support channels.
-- [Blog](https://qwillio.com/blog): Guides on AI receptionists, call automation, and small-business voice AI.
-- [SLA](https://qwillio.com/sla): Uptime targets, service credits, incident classification and support response times by plan.
-- [Compare Qwillio vs Smith.ai](https://qwillio.com/vs/smith-ai): Head-to-head with the US market leader.
-- [Compare Qwillio vs Yelda.ai](https://qwillio.com/vs/yelda): Head-to-head with the French voice-AI reference.
+## Key facts
 
-## Features
+- Product: AI phone receptionist (inbound calls), with a client portal for calls, contacts and appointments
+- Markets: Belgium and France. Prices in euros. Built and run from Brussels
+- Languages: French, Dutch, English. One language per line, chosen by the business
+- Disclosure: every call opens by saying the caller is speaking to an AI assistant. The business cannot remove it
+- Calendars: Google Calendar or Outlook, connected by the business
+- Data: API and database hosted in Frankfurt (Germany). GDPR data processing agreement available
+- Trial: 7 days, card required, nothing charged before it ends
+- What it does not do: no outbound calls, no payments over the phone, no medical, legal or financial advice
 
-- 24/7 inbound call answering in English and French (Ashley and Marie voices)
-- Automatic appointment booking on Google Calendar, Calendly, and Cal.com
-- Lead capture with name, email, phone, reason for call, and interest score
-- Follow-up SMS and email sequences (automatic, personalized)
-- CRM that tracks every conversation, lead, and booking
-- Billing and subscription management via Stripe
-- Webhooks to Zapier, Make, n8n, and custom systems
-- Call recording, transcription, and AI-powered call intelligence (sentiment, intent, next-best-action)
-- Human escalation with full context handoff (name, reason, interest score, history)
-- Industry-tuned scripts for home services, healthcare, beauty & wellness, legal, real estate, automotive
+## Pricing (EUR per month)
 
-## Pricing details
+| Plan | Price | Minutes included | Extra minute | Adds |
+|---|---|---|---|---|
+| Solo | €99 | 500 | €0.29 | Answering, booking, online booking page, day-before reminder, urgent transfer, transcript, spam shield |
+| Starter | €249 | 1,400 | €0.25 | Lead capture, written chat on the website and by SMS |
+| Pro | €599 | 3,500 | €0.22 | Return reminders and follow-ups, advanced analytics, HubSpot sync, webhooks (Zapier, Make, n8n), priority support |
+| Enterprise | €1,290 | 8,000 | €0.20 | Several lines (on quote), API, dedicated manager, contractual 99.5% SLA |
 
-Qwillio bills by the minute: each plan includes a monthly minute allowance, and extra minutes are charged at the plan's overage rate. Blocked spam calls are never billed.
+No setup fee. Monthly plans can be cancelled at any time. Annual billing: 20% off, 12-month commitment. Blocked spam calls are not counted.
 
-- Solo — €99/month — 250 minutes included (roughly 100 calls) in French, €0.45 per extra minute, 1 FR number included, native CRM, calendar booking, EU GDPR hosting. Ideal for small businesses in Belgium and France.
-- Starter — €249/month — 750 minutes included, €0.39 per extra minute, bilingual (EN+FR), email support, Stripe billing, native CRM, calendar booking, transcripts and sentiment.
-- Pro — €599/month — 2,000 minutes included, €0.35 per extra minute, bilingual (EN+FR), priority support, advanced analytics, native CRM integrations.
-- Enterprise — €1,290/month — 5,000 minutes included, €0.30 per extra minute, dedicated success manager, 99.5% uptime SLA, full API access, multiple phone numbers, multi-site.
+## Main pages
 
-Every plan can also be paid annually with a 20 % discount (equivalent to 2.4 months free per year). Monthly billing has no commitment and can be cancelled at any time. Annual billing commits for 12 months in exchange for the discount. Every plan starts with a 7-day free trial and no setup fee; a payment card is required at signup.
+- [Accueil (français)](https://qwillio.com/fr): what the receptionist does, voices, plans
+- [Home (Nederlands)](https://qwillio.com/nl)
+- [Réceptionniste IA](https://qwillio.com/fr/receptionist): how a call goes, step by step
+- [Tarifs](https://qwillio.com/fr/pricing): plans, comparison table, pricing questions
+- [Questions fréquentes](https://qwillio.com/fr/faq): booking, transfer, memory, voices, cancellation
+- [Comment ça marche](https://qwillio.com/fr/how-it-works)
+- [Transparence sur l'IA](https://qwillio.com/fr/transparence-ia): what is announced, its limits, retention
+- [Sécurité](https://qwillio.com/fr/securite) and [RGPD](https://qwillio.com/fr/gdpr)
+- [Contact](https://qwillio.com/fr/contact)
 
-## Who Qwillio is for
+## By trade
 
-- Plumbers, electricians, HVAC technicians, locksmiths, roofers
-- Medical and dental offices, veterinary clinics, physical therapists
-- Salons, spas, barber shops, massage therapists, nail studios
-- Law firms (family, immigration, personal injury, estate)
-- Real estate agencies and property managers
-- Auto repair, body shops, detailing services
-- Any small business that misses more than 10 calls a week
+- [Plombier](https://qwillio.com/fr/plombier), [Garagiste](https://qwillio.com/fr/garagiste), [Dentiste](https://qwillio.com/fr/dentiste), [Kiné](https://qwillio.com/fr/kine), [Coiffeur](https://qwillio.com/fr/coiffeur)
+- [Restaurant](https://qwillio.com/fr/restaurant), [Avocat](https://qwillio.com/fr/avocat), [Notaire](https://qwillio.com/fr/notaire), [Immobilier](https://qwillio.com/fr/immobilier), [Fiduciaire](https://qwillio.com/fr/fiduciaire)
 
-## Frequently asked questions
+## By city
 
-**What is Qwillio?**
-Qwillio is an AI receptionist that answers every business call 24/7, books appointments automatically, captures leads, and manages CRM — without requiring a human on the phone. It replaces or augments a human receptionist at a fraction of the cost.
+- [Bruxelles](https://qwillio.com/fr/ville/bruxelles), [Liège](https://qwillio.com/fr/ville/liege), [Namur](https://qwillio.com/fr/ville/namur), [Anvers](https://qwillio.com/fr/ville/anvers)
 
-**How much does Qwillio cost?**
-Qwillio bills by the minute. Plans start at €99/month for Solo (250 minutes included, roughly 100 calls, French, €0.45 per extra minute). Starter is €249/month (750 minutes, bilingual, €0.39 per extra minute). Pro is €599/month (2,000 minutes, advanced analytics, €0.35 per extra minute). Enterprise is €1,290/month (5,000 minutes, dedicated manager, 99.5% SLA, €0.30 per extra minute). Every plan starts with a 7-day free trial and no setup fee; a payment card is required at signup.
+## Guides and comparisons
 
-**Does Qwillio work in French?**
-Yes. Qwillio is fully bilingual. Ashley answers English calls and Marie answers French calls, both powered by the same advanced voice AI. Callers are automatically routed to the correct language.
+- [Coût d'une secrétaire en Belgique en 2026](https://qwillio.com/fr/blog/cout-secretaire-belgique-2026)
+- [Réceptionniste IA ou répondeur](https://qwillio.com/fr/blog/receptionniste-ia-vs-repondeur)
+- [RGPD et enregistrement des appels en Belgique](https://qwillio.com/fr/blog/rgpd-enregistrement-appels-belgique)
+- [Qwillio et Sylen](https://qwillio.com/fr/vs/sylen), [Yelda](https://qwillio.com/fr/vs/yelda), [Smith.ai](https://qwillio.com/fr/vs/smith-ai), [Rosie](https://qwillio.com/fr/vs/rosie), [Ruby](https://qwillio.com/fr/vs/ruby)
 
-**How long does setup take?**
-Typical onboarding is 15 minutes: choose your language, plan, upload your FAQs, pick a forwarding number, and Qwillio goes live. Most customers receive their first AI-handled call the same day.
+## Optional
 
-**Will my customers know they are talking to an AI?**
-You choose. Qwillio can introduce itself transparently as an AI or present as a friendly receptionist. Both modes maintain full natural conversation quality.
-
-**Can Qwillio transfer calls to a human?**
-Yes. Qwillio detects when a human is needed (complex request, explicit request from caller, escalation keyword) and transfers with a full context summary so your team is briefed before picking up.
-
-**Does Qwillio integrate with my calendar and CRM?**
-Yes. Native integrations with Google Calendar, Calendly, Cal.com, HubSpot, Salesforce, Pipedrive, and Zapier. Webhooks are available for any custom system.
-
-**Is my data secure?**
-Yes. Qwillio is GDPR compliant, encrypted in transit and at rest, and does not share customer data with third parties. Call recordings are stored only with explicit customer consent.
-
-**Is there a free trial?**
-Yes. The trial lasts 7 days with no setup fee. A payment card is required at signup, and you can cancel anytime before the trial ends.
-
-**What happens if I go over my included minutes?**
-Extra minutes are billed at your plan's transparent per-minute overage rate (see Pricing page). You can also upgrade to a higher plan at any moment with no penalty.
-
-## Official links
-
-- Homepage: https://qwillio.com
-- Sitemap: https://qwillio.com/sitemap.xml
-- Pricing: https://qwillio.com/pricing
-- About: https://qwillio.com/about
-- Contact: https://qwillio.com/contact
-- Blog: https://qwillio.com/blog
-- LLM policy: https://qwillio.com/llms.txt (this file)
-- Full LLM index: https://qwillio.com/llms-full.txt
+- [Full reference](https://qwillio.com/llms-full.txt)
+- [Sitemap](https://qwillio.com/sitemap.xml)
