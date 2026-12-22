@@ -4,6 +4,7 @@ import { usePortalT, type PortalLang, type PortalKey } from '../../locales/porta
 import { useAuthStore } from '../../stores/authStore';
 import { planAllows } from '../../lib/planCapabilities';
 import PlanLock from './PlanLock';
+import { cardCls, ghostBtnCls, groupLabelCls, hintCls, inputCls, rowTitleCls, selectCls } from './portal-classes';
 
 /**
  * Rappels la veille et demandes d'avis Google (Paramètres).
@@ -73,8 +74,6 @@ export function isHttpsUrl(raw: string): boolean {
   }
 }
 
-const fieldCls =
-  'rounded-xl border border-portal-line-strong bg-portal-field px-3 py-2 text-[13px] text-portal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
 
 function Switch({ checked, label, onChange, disabled }: { checked: boolean; label: string; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
@@ -88,7 +87,7 @@ function Switch({ checked, label, onChange, disabled }: { checked: boolean; labe
       className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${checked ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-portal-card'}`}>
-        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-portal-field' : 'bg-portal-ter'}`} />
+        <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full transition-transform duration-200 ${checked ? 'translate-x-5 bg-portal-bg' : 'bg-portal-ter'}`} />
       </span>
     </button>
   );
@@ -98,9 +97,9 @@ function Preview({ texts }: { texts: Record<PortalLang, string> }) {
   const { t, lang } = usePortalT();
   const [shown, setShown] = useState<PortalLang>(lang);
   return (
-    <div className="mt-3 rounded-xl border border-portal-line bg-portal-card p-3">
+    <div className="-mx-4 mt-4 border-t border-portal-line px-4 pt-3">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-[11px] uppercase tracking-wide text-portal-ter">{t('sa.preview')}</span>
+        <span className="text-[12px] font-medium text-portal-sec">{t('sa.preview')}</span>
         <div role="tablist" className="flex gap-1">
           {LANGS.map((l) => (
             <button
@@ -109,14 +108,14 @@ function Preview({ texts }: { texts: Record<PortalLang, string> }) {
               role="tab"
               aria-selected={shown === l}
               onClick={() => setShown(l)}
-              className={`rounded-lg px-2 py-0.5 text-[11px] uppercase transition-colors ${shown === l ? 'bg-portal-raise text-portal-ink' : 'text-portal-ter hover:text-portal-ink'}`}
+              className={`rounded-full px-3 text-[12px] font-medium transition-colors ${shown === l ? 'bg-portal-raise text-portal-ink' : 'text-portal-sec hover:text-portal-ink'}`}
             >
               {l}
             </button>
           ))}
         </div>
       </div>
-      <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-portal-ink" data-testid="sms-preview">{texts[shown]}</p>
+      <p className="whitespace-pre-wrap text-[13px] leading-relaxed text-portal-sec" data-testid="sms-preview">{texts[shown]}</p>
     </div>
   );
 }
@@ -145,7 +144,7 @@ export default function SmsAutomationSection() {
     return () => { alive = false; };
   }, []);
 
-  if (loadError) return <p className="px-4 py-3 text-[13px] text-portal-ter">{t('sa.loadError')}</p>;
+  if (loadError) return <p className="px-4 py-3 text-[13px] text-portal-sec">{t('sa.loadError')}</p>;
   if (!data) return <div className="h-24 animate-pulse" aria-hidden="true" />;
 
   const s = data.settings;
@@ -181,32 +180,33 @@ export default function SmsAutomationSection() {
   const defaultWeeks = data.recallDefaultWeeks ?? null;
 
   return (
-    <div className="divide-y divide-portal-line">
-      {!data.smsReady && <p className="px-4 py-3 text-[12px] text-portal-ter">{t('sa.smsOff')}</p>}
+    <div>
+      <div className={`${cardCls} divide-y divide-portal-line`}>
+      {!data.smsReady && <p className="px-4 py-3 text-[12px] text-portal-sec">{t('sa.smsOff')}</p>}
 
       <div className="px-4 py-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[14px] text-portal-ink">{t('sa.reminders')}</p>
-            <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.reminders.d')}</p>
+            <p className={rowTitleCls}>{t('sa.reminders')}</p>
+            <p className={`mt-0.5 ${hintCls}`}>{t('sa.reminders.d')}</p>
           </div>
           <Switch checked={s.remindersEnabled} label={t('sa.reminders')} disabled={busy} onChange={(v) => void save({ remindersEnabled: v })} />
         </div>
         {s.remindersEnabled && (
           <>
-            <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-portal-ink">
+            <label className="mt-3 flex items-center justify-between gap-3 text-[13px] text-portal-ink">
               {t('sa.hour')}
               <select
-                className={fieldCls}
+                className={selectCls}
                 value={s.reminderHour}
                 disabled={busy}
                 onChange={(e) => void save({ reminderHour: Number(e.target.value) })}
               >
                 {HOURS.map((h) => <option key={h} value={h}>{`${String(h).padStart(2, '0')}:00`}</option>)}
               </select>
-              <span className="text-[12px] text-portal-ter">{t('sa.hour.d')}</span>
             </label>
-            <p className="mt-2 text-[12px] text-portal-ter">{data.repliesEnabled ? t('sa.replies.on') : t('sa.replies.off')}</p>
+            <p className={`mt-2 ${hintCls}`}>{t('sa.hour.d')}</p>
+            <p className="mt-2 text-[12px] text-portal-sec">{data.repliesEnabled ? t('sa.replies.on') : t('sa.replies.off')}</p>
             <Preview texts={data.previews.reminder} />
           </>
         )}
@@ -215,8 +215,8 @@ export default function SmsAutomationSection() {
       <div className="px-4 py-4">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-[14px] text-portal-ink">{t('sa.reviews')}</p>
-            <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.reviews.d')}</p>
+            <p className={rowTitleCls}>{t('sa.reviews')}</p>
+            <p className={`mt-0.5 ${hintCls}`}>{t('sa.reviews.d')}</p>
           </div>
           <Switch checked={s.reviewsEnabled} label={t('sa.reviews')} disabled={busy} onChange={(v) => void save({ reviewsEnabled: v })} />
         </div>
@@ -226,7 +226,7 @@ export default function SmsAutomationSection() {
             id="sa-review-url"
             type="url"
             inputMode="url"
-            className={`${fieldCls} min-w-0 flex-1`}
+            className={`${inputCls} min-w-0 flex-1`}
             placeholder={t('sa.link.ph')}
             value={link}
             aria-invalid={linkInvalid || undefined}
@@ -236,16 +236,16 @@ export default function SmsAutomationSection() {
             type="button"
             disabled={busy || linkInvalid || link.trim() === (s.reviewUrl ?? '')}
             onClick={() => void save({ reviewUrl: link.trim() || null })}
-            className="rounded-xl border border-portal-line-strong px-4 py-2 text-[13px] text-portal-ink transition-colors hover:bg-portal-raise active:scale-[0.97] disabled:opacity-50"
+            className={ghostBtnCls}
           >
             {t('sa.save')}
           </button>
         </div>
         {linkInvalid && <p className="mt-1.5 text-[12px] text-[#EF4444]">{t('sa.link.invalid')}</p>}
-        <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-portal-ink">
+        <label className="mt-3 flex items-center justify-between gap-3 text-[13px] text-portal-ink">
           {t('sa.cooldown')}
           <select
-            className={fieldCls}
+            className={selectCls}
             value={s.reviewCooldownDays}
             disabled={busy}
             onChange={(e) => void save({ reviewCooldownDays: Number(e.target.value) })}
@@ -256,26 +256,28 @@ export default function SmsAutomationSection() {
         <Preview texts={data.previews.review} />
       </div>
 
-      <div className="px-4 py-4">
-        <p className="text-[12px] uppercase tracking-wide text-portal-ter">{t('sa.growth')}</p>
-        <p className="mt-1 text-[12px] text-portal-ter">{t('sa.growth.d')}</p>
-        {data.hasBusinessPhone === false && <p className="mt-2 text-[12px] text-portal-ter">{t('sa.growth.noPhone')}</p>}
       </div>
 
+      <div className="mb-3 mt-6 px-1">
+        <p className={groupLabelCls}>{t('sa.growth')}</p>
+        <p className={`mt-0.5 ${hintCls}`}>{t('sa.growth.d')}</p>
+        {data.hasBusinessPhone === false && <p className={`mt-1 ${hintCls}`}>{t('sa.growth.noPhone')}</p>}
+      </div>
+      <div className={`${cardCls} divide-y divide-portal-line`}>
       {growthAllowed ? (
         <>
           <div className="px-4 py-4">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[14px] text-portal-ink">{t('sa.recall')}</p>
-                <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.recall.d')}</p>
+                <p className={rowTitleCls}>{t('sa.recall')}</p>
+                <p className={`mt-0.5 ${hintCls}`}>{t('sa.recall.d')}</p>
               </div>
               <Switch checked={s.recallEnabled} label={t('sa.recall')} disabled={busy} onChange={(v) => void save({ recallEnabled: v })} />
             </div>
-            <label className="mt-3 flex flex-wrap items-center gap-3 text-[13px] text-portal-ink">
+            <label className="mt-3 flex items-center justify-between gap-3 text-[13px] text-portal-ink">
               {t('sa.recall.after')}
               <select
-                className={fieldCls}
+                className={selectCls}
                 value={s.recallWeeks ?? ''}
                 disabled={busy}
                 onChange={(e) => void save({ recallWeeks: e.target.value === '' ? null : Number(e.target.value) })}
@@ -292,8 +294,8 @@ export default function SmsAutomationSection() {
           <div className="px-4 py-4">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[14px] text-portal-ink">{t('sa.slotOffers')}</p>
-                <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.slotOffers.d')}</p>
+                <p className={rowTitleCls}>{t('sa.slotOffers')}</p>
+                <p className={`mt-0.5 ${hintCls}`}>{t('sa.slotOffers.d')}</p>
               </div>
               <Switch checked={s.slotOffersEnabled} label={t('sa.slotOffers')} disabled={busy} onChange={(v) => void save({ slotOffersEnabled: v })} />
             </div>
@@ -303,8 +305,8 @@ export default function SmsAutomationSection() {
           <div className="px-4 py-4">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[14px] text-portal-ink">{t('sa.followUp')}</p>
-                <p className="mt-0.5 text-[12px] text-portal-ter">{t('sa.followUp.d')}</p>
+                <p className={rowTitleCls}>{t('sa.followUp')}</p>
+                <p className={`mt-0.5 ${hintCls}`}>{t('sa.followUp.d')}</p>
               </div>
               <Switch checked={s.followUpEnabled} label={t('sa.followUp')} disabled={busy} onChange={(v) => void save({ followUpEnabled: v })} />
             </div>
@@ -315,20 +317,22 @@ export default function SmsAutomationSection() {
         <PlanLock text={t('plan.lock.pro')} cta={t('plan.lock.cta')} />
       )}
 
-      <div className="px-4 py-4">
-        <p className="mb-2 text-[12px] text-portal-ter">{t('sa.stats')}</p>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+      </div>
+
+      <p className={`mb-3 mt-6 px-1 ${groupLabelCls}`}>{t('sa.stats')}</p>
+      <div className={cardCls}>
+        <dl className="divide-y divide-portal-line">
           {counts.map(([label, n]) => (
-            <div key={label} className="flex items-baseline justify-between gap-2">
-              <dt className="text-[12px] text-portal-ter">{label}</dt>
-              <dd className="text-[14px] tabular-nums text-portal-ink">{n}</dd>
+            <div key={label} className="flex items-center justify-between gap-3 px-4 py-3">
+              <dt className="text-[13px] text-portal-sec">{label}</dt>
+              <dd className="text-[13px] font-medium tabular-nums text-portal-ink">{n}</dd>
             </div>
           ))}
         </dl>
       </div>
 
       {status && (
-        <p role="status" className={`px-4 py-2 text-[12px] ${status.kind === 'ok' ? 'text-portal-ter' : 'text-[#EF4444]'}`}>{status.text}</p>
+        <p role="status" className={`px-4 py-2 text-[12px] ${status.kind === 'ok' ? 'text-portal-sec' : 'text-[#EF4444]'}`}>{status.text}</p>
       )}
     </div>
   );
@@ -370,7 +374,7 @@ export function SmsAutomationStrip() {
         {items.map(([label, n]) => (
           <div key={label} className="flex items-baseline gap-2">
             <dd className="text-[15px] font-medium tabular-nums text-portal-ink">{n}</dd>
-            <dt className="text-[12px] text-portal-ter">{label}</dt>
+            <dt className="text-[12px] text-portal-sec">{label}</dt>
           </div>
         ))}
       </dl>

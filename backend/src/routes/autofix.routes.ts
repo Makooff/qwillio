@@ -135,8 +135,8 @@ router.get('/approve/:id', async (req: Request, res: Response) => {
   res.send(`
     <html>
       <head><title>Fix approved</title>
-        <style>body { font-family: system-ui; background: #0a0a0a; color: white; text-align: center; padding: 80px; }
-        .box { max-width: 500px; margin: auto; background: #161616; padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        <style>body { font-family: Outfit, system-ui; background: #0a0a0a; color: white; text-align: center; padding: 80px; }
+        .box { max-width: 500px; margin: auto; background: #111111; padding: 40px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.07); }
         h2 { color: #22c55e; } p { color: rgba(255,255,255,0.6); }</style>
       </head>
       <body>
@@ -169,8 +169,8 @@ router.get('/reject/:id', async (req: Request, res: Response) => {
   res.send(`
     <html>
       <head><title>Fix rejected</title>
-        <style>body { font-family: system-ui; background: #0a0a0a; color: white; text-align: center; padding: 80px; }
-        .box { max-width: 500px; margin: auto; background: #161616; padding: 40px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+        <style>body { font-family: Outfit, system-ui; background: #0a0a0a; color: white; text-align: center; padding: 80px; }
+        .box { max-width: 500px; margin: auto; background: #111111; padding: 40px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.07); }
         h2 { color: #ef4444; } p { color: rgba(255,255,255,0.6); }</style>
       </head>
       <body>

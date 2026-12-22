@@ -601,8 +601,8 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
 
       {error && (
         <div className="rounded-2xl border border-portal-line bg-portal-card px-5 py-4">
-          <p className="text-sm text-portal-ter" role="alert">{error}</p>
-          <button type="button" onClick={load} className="mt-3 h-9 rounded-full bg-portal-raise px-4 text-sm text-white hover:bg-portal-strong transition-colors">{t('common.retry')}</button>
+          <p className="text-[13px] text-portal-ter" role="alert">{error}</p>
+          <button type="button" onClick={load} className="mt-3 h-9 rounded-full bg-portal-raise px-4 text-[13px] text-white hover:bg-portal-strong transition-colors">{t('common.retry')}</button>
         </div>
       )}
       {problem && <p className="text-[12.5px] text-red-400" role="alert">{problem}</p>}

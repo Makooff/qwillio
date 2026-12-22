@@ -356,7 +356,7 @@ export default function ClientBilling() {
         </motion.div>
         {loadError && (
           <div
-            className="flex items-start gap-3 rounded-xl border px-5 py-4"
+            className="flex items-start gap-3 rounded-2xl border px-5 py-4"
             style={{ background: `color-mix(in oklab, ${t.danger} 8%, transparent)`, borderColor: `color-mix(in oklab, ${t.danger} 25%, transparent)` }}
             role="alert"
           >
@@ -401,7 +401,7 @@ export default function ClientBilling() {
           qui s'excuse: le client croit connaître son plan. */}
       {loadError && (
         <div
-          className="flex items-start gap-3 rounded-xl border px-5 py-4"
+          className="flex items-start gap-3 rounded-2xl border px-5 py-4"
           style={{ background: `color-mix(in oklab, ${t.danger} 8%, transparent)`, borderColor: `color-mix(in oklab, ${t.danger} 25%, transparent)` }}
           role="alert"
         >
@@ -415,12 +415,12 @@ export default function ClientBilling() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex items-start gap-3 rounded-xl border px-5 py-4"
+          className="flex items-start gap-3 rounded-2xl border px-5 py-4"
           style={{ background: t.panel, borderColor: t.accentBrd }}
         >
           <Shield size={18} className="mt-0.5 shrink-0" style={{ color: t.brand }} />
           <div>
-            <p className="text-sm font-medium" style={{ color: t.text }}>
+            <p className="text-[13px] font-medium" style={{ color: t.text }}>
               {tr('bill.trialRunning')}
             </p>
             {overview.trialEndsAt && (
@@ -446,8 +446,8 @@ export default function ClientBilling() {
                   type="button"
                   onClick={() => handleUpgrade(overview.plan)}
                   disabled={upgrading !== null}
-                  className="mt-3 inline-flex items-center rounded-lg px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
-                  style={{ background: t.brand, color: '#0B0B0D' }}
+                  className="mt-3 inline-flex items-center rounded-full px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
+                  style={{ background: t.brand, color: '#0A0A0A' }}
                 >
                   {upgrading === overview.plan ? tr('bill.opening') : tr('bill.addPayment')}
                 </button>
@@ -458,9 +458,9 @@ export default function ClientBilling() {
       )}
 
       {overview.setupService?.offered && !overview.setupService.purchased && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-4" style={{ background: t.panel, borderColor: t.border }}>
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-4" style={{ background: t.panel, borderColor: t.border }}>
           <div className="min-w-0">
-            <p className="text-sm font-medium" style={{ color: t.text }}>{tr('bill.setupTitle')}</p>
+            <p className="text-[13px] font-medium" style={{ color: t.text }}>{tr('bill.setupTitle')}</p>
             <p className="text-xs mt-0.5" style={{ color: t.textSec }}>
               {tr('bill.setupBody', { price: String(overview.setupService.priceEur) })}
             </p>
@@ -469,7 +469,7 @@ export default function ClientBilling() {
             type="button"
             onClick={buySetupService}
             disabled={buyingSetup}
-            className="rounded-lg border px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
+            className="rounded-full border px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
             style={{ borderColor: t.accentBrd, color: t.text }}
           >
             {buyingSetup ? tr('bill.opening') : tr('bill.setupCta')}
@@ -485,7 +485,7 @@ export default function ClientBilling() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.05 }}
-        className="rounded-xl border p-6"
+        className="rounded-2xl border p-6"
         style={{ borderColor: t.accentBrd, background: t.panel }}
       >
         <div className="flex items-start justify-between gap-4 mb-5">
@@ -579,7 +579,7 @@ export default function ClientBilling() {
       {/* Plan grid */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 className="text-sm font-semibold" style={{ color: t.text }}>{tr('bill.plans')}</h2>
+          <h2 className="text-[13px] font-semibold" style={{ color: t.text }}>{tr('bill.plans')}</h2>
 
           {/* Même geste que le sélecteur de la page tarifs, et comme lui il ne
               s'anime PAS: un contrôle qu'on bascule pour comparer doit répondre
@@ -591,9 +591,7 @@ export default function ClientBilling() {
             style={{ borderColor: t.border, background: 'rgba(255,255,255,0.03)' }}
           >
             {(['monthly', 'annual'] as const).map(période => (
-              /* L'option choisie ne se peint PLUS en mauve plein (demande
-                 utilisateur): lavage neutre + contour mauve en boîte
-                 interne, donc aucun décalage de mise en page au bascule. */
+              /* L'option choisie est la pilule pleine, comme partout dans le portail. */
               <button
                 key={période}
                 type="button"
@@ -601,7 +599,7 @@ export default function ClientBilling() {
                 aria-pressed={billingChoice === période}
                 className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12px] font-medium active:scale-[0.97] transition-transform"
                 style={billingChoice === période
-                  ? { background: 'rgba(255,255,255,0.10)', color: '#fff', boxShadow: `inset 0 0 0 1px ${t.brand}` }
+                  ? { background: '#F5F5F7', color: '#0A0A0A' }
                   : { color: t.textSec }}
               >
                 {période === 'monthly' ? tr('bill.monthly') : tr('bill.annual')}
@@ -609,7 +607,7 @@ export default function ClientBilling() {
                   <span
                     className="text-[12px] font-medium px-1.5 py-0.5 rounded-full"
                     style={billingChoice === 'annual'
-                      ? { background: 'rgba(255,255,255,0.16)', color: '#fff' }
+                      ? { background: 'rgba(0,0,0,0.10)', color: '#0A0A0A' }
                       : { background: 'rgba(255,255,255,0.06)', color: t.textSec }}
                   >
                     −20&nbsp;%
@@ -629,7 +627,7 @@ export default function ClientBilling() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.05 + i * 0.06 }}
-                className="relative rounded-xl border p-5 flex flex-col"
+                className="relative rounded-2xl border p-5 flex flex-col"
                 style={{
                   borderColor: isCurrent ? t.brand : t.border,
                   background: isCurrent
@@ -722,10 +720,10 @@ export default function ClientBilling() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
-        className="rounded-xl border p-6"
+        className="rounded-2xl border p-6"
         style={{ borderColor: t.border, background: 'rgba(255,255,255,0.025)' }}
       >
-        <h2 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: t.text }}>
+        <h2 className="text-[13px] font-semibold mb-4 flex items-center gap-2" style={{ color: t.text }}>
           <FileText size={15} style={{ color: t.brand }} />
           {tr('bill.history')}
         </h2>
@@ -746,7 +744,7 @@ export default function ClientBilling() {
           <p className="text-[12.5px]" style={{ color: t.textSec }}>{tr('bill.noPayments')}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-[13px]">
               <thead>
                 <tr
                   className="text-left text-[12px] border-b"
@@ -809,10 +807,10 @@ export default function ClientBilling() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.18 }}
-        className="rounded-xl border p-6"
+        className="rounded-2xl border p-6"
         style={{ borderColor: t.border, background: 'rgba(255,255,255,0.025)' }}
       >
-        <h2 className="text-sm font-semibold mb-1 flex items-center gap-2" style={{ color: t.text }}>
+        <h2 className="text-[13px] font-semibold mb-1 flex items-center gap-2" style={{ color: t.text }}>
           <CreditCard size={15} style={{ color: t.brand }} />
           {tr('bill.paymentMethod')}
         </h2>
@@ -823,10 +821,10 @@ export default function ClientBilling() {
             transite jamais par nous. */}
         {overview?.paymentMethod ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
-            <span className="text-sm font-medium" style={{ color: t.text }}>
+            <span className="text-[13px] font-medium" style={{ color: t.text }}>
               {CARD_BRANDS[overview.paymentMethod.brand] || overview.paymentMethod.brand}
             </span>
-            <span className="text-sm tabular-nums" style={{ color: t.text }}>
+            <span className="text-[13px] tabular-nums" style={{ color: t.text }}>
               •••• {overview.paymentMethod.last4}
             </span>
             <span className="text-xs tabular-nums" style={{ color: t.textSec }}>
@@ -870,10 +868,10 @@ export default function ClientBilling() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="rounded-xl border p-6"
+        className="rounded-2xl border p-6"
         style={{ borderColor: `color-mix(in oklab, ${t.danger} 20%, transparent)`, background: `color-mix(in oklab, ${t.danger} 4%, transparent)` }}
       >
-        <h2 className="text-sm font-semibold mb-1 flex items-center gap-2" style={{ color: t.danger }}>
+        <h2 className="text-[13px] font-semibold mb-1 flex items-center gap-2" style={{ color: t.danger }}>
           <AlertTriangle size={15} />
           {tr('bill.danger')}
         </h2>
@@ -896,7 +894,7 @@ export default function ClientBilling() {
             className="space-y-3"
           >
             <p className="text-xs" style={{ color: t.textSec }}>
-              {tr('bill.typeBefore')} <span className="font-mono font-semibold" style={{ color: t.text }}>{cancelWord}</span> {tr('bill.typeAfter')}
+              {tr('bill.typeBefore')} <span className="tabular-nums font-semibold" style={{ color: t.text }}>{cancelWord}</span> {tr('bill.typeAfter')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 max-w-sm">
               <input

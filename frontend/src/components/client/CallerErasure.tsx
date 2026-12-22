@@ -50,7 +50,7 @@ export default function CallerErasure({ number, onErased }: { number: string; on
 
   if (done) {
     return (
-      <div className="rounded-xl border border-portal-line bg-portal-card p-4" role="status">
+      <div className="rounded-2xl border border-portal-line bg-portal-card p-4" role="status">
         <p className="text-[13px] font-medium text-portal-ink">{t('erase.done')}</p>
         <p className="mt-1 text-[12px] leading-relaxed text-portal-sec">
           {done.calls === 1 ? t('erase.anonOne') : t('erase.anonMany', { n: done.calls })}
@@ -61,7 +61,7 @@ export default function CallerErasure({ number, onErased }: { number: string; on
   }
 
   return (
-    <div className="rounded-xl border border-portal-line p-4">
+    <div className="rounded-2xl border border-portal-line p-4">
       {!confirming ? (
         <button
           type="button"
@@ -81,14 +81,14 @@ export default function CallerErasure({ number, onErased }: { number: string; on
               type="button"
               onClick={() => { void erase(); }}
               disabled={busy}
-              className="rounded-lg bg-[#ef4444] px-3.5 py-2 text-[12.5px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
+              className="rounded-full bg-[#ef4444] px-3.5 py-2 text-[12.5px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
             >
               {busy ? t('erase.erasing') : t('erase.go')}
             </button>
             <button
               type="button"
               onClick={() => { setConfirming(false); setError(null); }}
-              className="rounded-lg px-3 py-2 text-[12.5px] text-portal-sec hover:text-portal-ink transition-colors"
+              className="rounded-full px-3 py-2 text-[12.5px] text-portal-sec hover:text-portal-ink transition-colors"
             >
               {t('common.cancel')}
             </button>

@@ -81,7 +81,7 @@ export default function AgentMarketing() {
               <select
                 value={contentType}
                 onChange={e => setContentType(e.target.value as typeof contentType)}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <option value="social_post">Post réseaux sociaux</option>
@@ -94,7 +94,7 @@ export default function AgentMarketing() {
               <select
                 value={channel}
                 onChange={e => setChannel(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <option value="facebook">Facebook</option>
@@ -110,7 +110,7 @@ export default function AgentMarketing() {
                 value={topic}
                 onChange={e => setTopic(e.target.value)}
                 placeholder="ex: promo été, lancement nouveau service…"
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>

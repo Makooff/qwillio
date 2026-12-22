@@ -41,8 +41,8 @@ type Step =
 const GUIDED = new Set(['transferNumber', 'hours', 'faq']);
 
 const inputCls = 'w-full h-11 px-3.5 text-[14px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
-const textareaCls = 'w-full min-h-[96px] px-3.5 py-3 text-[14px] leading-relaxed rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors resize-y';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-portal-line bg-portal-card text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-30';
+const textareaCls = 'w-full min-h-[96px] px-3.5 py-3 text-[14px] leading-relaxed rounded-2xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors resize-y';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-xl border border-portal-line bg-portal-card text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-30';
 
 function buildSteps(missing: SetupItem[], fields: PresetField[]): Step[] {
   const byId = new Map(fields.map(f => [f.id, f]));
@@ -190,8 +190,8 @@ export default function ClientSetupGuide() {
   if (error) {
     return (
       <div className="max-w-[720px] space-y-4">
-        <p className="text-sm text-portal-ter" role="alert">{error}</p>
-        <button type="button" onClick={() => navigate(0)} className="rounded-full bg-portal-raise px-4 h-9 text-sm text-white hover:bg-portal-strong transition-colors">{t('common.retry')}</button>
+        <p className="text-[13px] text-portal-ter" role="alert">{error}</p>
+        <button type="button" onClick={() => navigate(0)} className="rounded-full bg-portal-raise px-4 h-9 text-[13px] text-white hover:bg-portal-strong transition-colors">{t('common.retry')}</button>
       </div>
     );
   }
@@ -215,10 +215,10 @@ export default function ClientSetupGuide() {
               : t('sg.donePartHint')}
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/dashboard" className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-portal-bg transition-opacity hover:opacity-90 active:scale-[0.97]">
+            <Link to="/dashboard" className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-[13px] font-medium text-portal-bg transition-opacity hover:opacity-90 active:scale-[0.97]">
               {t('sg.backOverview')} <ChevronRight size={14} aria-hidden="true" />
             </Link>
-            <Link to="/dashboard/receptionist#connaissances" className="inline-flex min-h-[40px] items-center rounded-full border border-portal-line-strong px-5 text-sm text-portal-sec hover:bg-portal-field transition-colors">
+            <Link to="/dashboard/receptionist#connaissances" className="inline-flex min-h-[40px] items-center rounded-full border border-portal-line-strong px-5 text-[13px] text-portal-sec hover:bg-portal-field transition-colors">
               {t('sg.services')}
             </Link>
           </div>
@@ -302,7 +302,7 @@ export default function ClientSetupGuide() {
             )}
 
             {step.kind === 'hours' && (
-              <div className="rounded-xl border border-portal-line overflow-hidden divide-y divide-portal-line">
+              <div className="rounded-2xl border border-portal-line overflow-hidden divide-y divide-portal-line">
                 {DAYS.map((d, di) => {
                   const h = hours[d.k];
                   return (
@@ -312,7 +312,7 @@ export default function ClientSetupGuide() {
                         type="button"
                         onClick={() => setHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
                         aria-pressed={h.open}
-                        className="col-span-3 h-8 px-3 rounded-lg text-[12px] font-medium transition-colors"
+                        className="col-span-3 h-8 px-3 rounded-full text-[12px] font-medium transition-colors"
                         style={{ background: h.open ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.08)', color: h.open ? '#22C55E' : '#EF4444' }}
                       >
                         {h.open ? t('sg.open') : t('sg.closed')}
@@ -369,7 +369,7 @@ export default function ClientSetupGuide() {
               {t('sg.skip')}
             </button>
             <button type="button" onClick={save} disabled={saving || !canSave}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-portal-bg transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-white px-5 text-[13px] font-medium text-portal-bg transition-opacity hover:opacity-90 active:scale-[0.97] disabled:opacity-40">
               {saving ? t('sg.saving') : index + 1 >= steps.length ? t('sg.saveFinish') : t('sg.saveNext')}
               <ChevronRight size={14} aria-hidden="true" />
             </button>

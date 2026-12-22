@@ -106,7 +106,7 @@ export function renderWeeklySummary(p: {
       : '',
     brandButton(tr(l, 'Ouvrir le tableau de bord', 'Dashboard openen', 'Open the dashboard'), p.portalUrl),
     p.optOutUrl
-      ? brandSmall(`<a href="${p.optOutUrl}" style="color:#777169;">${tr(l, 'Ne plus recevoir ce récapitulatif', 'Dit overzicht niet meer ontvangen', 'Stop receiving this summary')}</a>`)
+      ? brandSmall(`<a href="${p.optOutUrl}" style="color:#504B45;">${tr(l, 'Ne plus recevoir ce récapitulatif', 'Dit overzicht niet meer ontvangen', 'Stop receiving this summary')}</a>`)
       : '',
   ].join('');
   return {

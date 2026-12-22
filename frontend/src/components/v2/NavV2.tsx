@@ -123,7 +123,7 @@ function PanelItem({ link, onNavigate }: { link: PanelLink; onNavigate: () => vo
       className="group flex items-start gap-3 rounded-2xl px-3 py-3 hover:bg-q2-band focus:outline-none focus-visible:bg-q2-band transition-colors duration-150"
     >
       <span className="mt-0.5 w-8 h-8 shrink-0 rounded-full bg-q2-band border border-q2-plate flex items-center justify-center group-hover:bg-q2-canvas transition-colors duration-150">
-        <Icon size={15} className="text-q2-indigo" aria-hidden="true" />
+        <Icon size={15} className="text-q2-ink" aria-hidden="true" />
       </span>
       <span className="min-w-0">
         <span className="flex items-center gap-1.5 text-[14px] text-q2-ink">
@@ -236,7 +236,7 @@ function NavPanel({ label, links, aside, open, hovered, onDark, onOpen, onClose,
               transformOrigin: `${geo ? geo.origin : 0}px top`,
               boxShadow: 'var(--q2-shadow-hover)',
             }}
-            className="absolute top-full mt-2.5 z-50 w-[min(760px,calc(100vw-3rem))] rounded-[22px] border border-q2-plate bg-q2-canvas p-2.5"
+            className="absolute top-full mt-2.5 z-50 w-[min(760px,calc(100vw-3rem))] rounded-2xl border border-q2-plate bg-q2-canvas p-2.5"
           >
             <div className="grid sm:grid-cols-[1fr_228px] gap-2.5">
               <div className="grid sm:grid-cols-2 gap-1">
@@ -505,7 +505,7 @@ export default function NavV2() {
   const companyAside = (
     <div className="hidden sm:flex flex-col justify-between rounded-2xl bg-q2-band p-4">
       <div>
-        <p className="q2-eyebrow text-[color:var(--q2-indigo-ink)]">Qwillio</p>
+        <p className="q2-eyebrow text-q2-body">Qwillio</p>
         <p className="mt-2 text-[12px] leading-snug text-q2-body q2-body-text">
           {tr('Construit à Bruxelles. Chaque premier client est accompagné personnellement.', 'Built in Brussels. Every first customer is onboarded personally.', 'Gebouwd in Brussel. Elke eerste klant wordt persoonlijk begeleid.')}
         </p>
@@ -674,7 +674,7 @@ export default function NavV2() {
           )}
           <Link
             to={lp('/')}
-            className="flex items-center gap-2 min-h-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+            className="flex items-center gap-2 min-h-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-full"
           >
             <QwillioLogo size={26} />
             <span className={`text-[15px] font-semibold tracking-tight transition-colors duration-200 ${chromeDark ? 'text-white' : 'text-q2-ink'}`}>Qwillio</span>
@@ -753,7 +753,7 @@ export default function NavV2() {
                  CLAUDE.md documente), si bien que le libellé passait en
                  #F5F4F2 sur un fond blanc — invisible. `q2-void` ne bascule
                  pas avec le thème, il est noir dans les deux. */
-              className={`q2-pill inline-flex items-center rounded-full text-sm font-medium px-5 py-2 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 focus-visible:ring-offset-2 ${
+              className={`q2-pill inline-flex items-center rounded-full text-sm font-medium px-5 py-2 transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus focus-visible:ring-offset-2 ${
                 overDark ? 'bg-white text-q2-void hover:bg-white/90' : 'bg-q2-ink text-q2-canvas hover:opacity-90'
               }`}
             >
@@ -860,7 +860,7 @@ export default function NavV2() {
                     >
                       <Link
                         to={link.to}
-                        className={`block py-3.5 text-[28px] font-light tracking-tight text-q2-ink ${
+                        className={`block py-3.5 text-[28px] font-medium tracking-tight text-q2-ink ${
                           i > 0 ? 'border-t border-q2-plate' : ''
                         }`}
                       >

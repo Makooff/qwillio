@@ -63,7 +63,7 @@ export default function ForgotPassword() {
       >
         <div className="flex flex-col gap-6">
           <span className={AUTH_ICON_PLATE}>
-            <MailCheck size={20} className="text-q2-indigo" aria-hidden="true" />
+            <MailCheck size={20} className="text-q2-ink" aria-hidden="true" />
           </span>
           <Link to="/login" className={`${AUTH_LINK} inline-flex items-center gap-1.5 text-[14px] font-medium`}>
             {tr('Retour à la connexion', 'Back to log in', 'Terug naar inloggen')} <ArrowRight size={15} aria-hidden="true" />

@@ -77,23 +77,22 @@ const btnBase = {
 } as const;
 
 /* L'action primaire ne porte plus aucun mauve (demande utilisateur:
-   « enlève tout les contour et fond mauve partout »). Fond
-   transparent, contour et texte neutres clairs. Le blanc cassé
-   (#F5F5F7) passe largement WCAG AA sur #0a0a0a. */
+   « enlève tout les contour et fond mauve partout »). Pilule PLEINE claire,
+   texte noir: le bouton « Enregistrer » de Compte, la référence validée
+   le 21/12/2026. */
 export const btnPrimary = {
   ...btnBase,
   padding: '9px 16px',
-  background: 'transparent',
-  color: t.brandHi,
-  border: `1px solid ${t.brandHi}`,
+  background: '#F5F5F7',
+  color: '#0A0A0A',
+  border: '1px solid #F5F5F7',
 } as const;
 
-/* Au survol: AUCUN remplissage mauve (demande utilisateur). Un léger lavage
-   neutre + un contour/texte qui s'éclaircissent disent le survol. */
+/* Au survol: le blanc plein. */
 export const btnPrimaryHover = {
-  background: hoverWash,
-  color: t.brandHi,
-  borderColor: t.brandHi,
+  background: '#FFFFFF',
+  color: '#0A0A0A',
+  borderColor: '#FFFFFF',
 } as const;
 
 /** Destructive confirm — danger red, white text. */

@@ -156,12 +156,12 @@ export default function OnboardingPage() {
   /* ── Error state ── */
   if (error && !completed) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-6">
+      <div className="min-h-screen bg-q2-canvas flex items-center justify-center px-6">
         <LangToggle className="fixed top-4 right-4 z-50" />
         <div className="text-center">
           <AlertCircle size={48} className="mx-auto text-red-400 mb-4" />
-          <h2 className="text-2xl font-semibold text-[#1d1d1f] mb-2">{t('onboard.error.title')}</h2>
-          <p className="text-[#86868b]">{error}</p>
+          <h2 className="text-2xl font-semibold text-q2-ink mb-2">{t('onboard.error.title')}</h2>
+          <p className="text-q2-body">{error}</p>
         </div>
       </div>
     );
@@ -170,11 +170,11 @@ export default function OnboardingPage() {
   /* ── Loading state ── */
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-q2-canvas flex items-center justify-center">
         <LangToggle className="fixed top-4 right-4 z-50" />
         <div className="text-center">
-          <Loader2 size={40} className="mx-auto text-[#1D1D1F] mb-4" />
-          <p className="text-[#86868b]">{t('onboard.loading')}</p>
+          <Loader2 size={40} className="mx-auto text-q2-ink mb-4" />
+          <p className="text-q2-body">{t('onboard.loading')}</p>
         </div>
       </div>
     );
@@ -183,16 +183,16 @@ export default function OnboardingPage() {
   /* ── Completed state ── */
   if (completed) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center px-6 relative">
+      <div className="min-h-screen bg-q2-canvas flex items-center justify-center px-6 relative">
         <LangToggle className="fixed top-4 right-4 z-50" />
         <canvas ref={confettiRef} className="fixed inset-0 pointer-events-none z-50" />
         <div className="text-center max-w-md">
-          <div className="w-20 h-20 rounded-full bg-white/[0.06] flex items-center justify-center mx-auto mb-6">
-            <PartyPopper size={40} className="text-[#1D1D1F]" />
+          <div className="w-20 h-20 rounded-full bg-q2-plate flex items-center justify-center mx-auto mb-6">
+            <PartyPopper size={40} className="text-q2-ink" />
           </div>
-          <h2 className="text-3xl font-semibold tracking-tight text-[#1d1d1f] mb-3">{t('onboard.done.title')}</h2>
-          <p className="text-[#86868b] leading-relaxed mb-6">{t('onboard.done.text')}</p>
-          <div className="inline-flex items-center gap-2 text-sm text-[#1D1D1F] font-medium">
+          <h2 className="text-3xl font-semibold tracking-tight text-q2-ink mb-3">{t('onboard.done.title')}</h2>
+          <p className="text-q2-body leading-relaxed mb-6">{t('onboard.done.text')}</p>
+          <div className="inline-flex items-center gap-2 text-sm text-q2-ink font-medium">
             <Sparkles size={16} />
             <span>{t('onboard.done.agent')}</span>
           </div>
@@ -205,24 +205,24 @@ export default function OnboardingPage() {
 
   /* ── Form ── */
   return (
-    <div className="min-h-screen bg-white text-[#1d1d1f]">
+    <div className="min-h-screen bg-q2-canvas text-q2-ink">
 
       {/* ── Header ── */}
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-[#d2d2d7]/60">
+      <header className="sticky top-0 z-40 bg-q2-canvas/80 backdrop-blur-xl border-b border-q2-plate">
         <div className="max-w-[640px] mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <QwillioLogo size={28} />
             <span className="text-xl font-semibold tracking-tight">Qwillio</span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm text-[#86868b]">{t('onboard.step')} {currentSection + 1} / {sections.length}</span>
+            <span className="text-sm text-q2-body">{t('onboard.step')} {currentSection + 1} / {sections.length}</span>
             <LangToggle />
           </div>
         </div>
         {/* Progress bar */}
-        <div className="h-1 bg-[#d2d2d7]/30">
+        <div className="h-1 bg-q2-plate">
           <div
-            className="h-full bg-[#F5F5F7] transition-colors duration-500 ease-out"
+            className="h-full bg-q2-ink transition-colors duration-500 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -235,10 +235,10 @@ export default function OnboardingPage() {
             key={i}
             className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold transition-colors ${
               i < currentSection
-                ? 'bg-[#1d1d1f] text-white'
+                ? 'bg-q2-ink text-q2-canvas'
                 : i === currentSection
-                ? 'bg-white text-[#1D1D1F] border-2 border-white/[0.14]'
-                : 'bg-[#f5f5f7] text-[#86868b]'
+                ? 'bg-q2-canvas text-q2-ink border border-q2-ink'
+                : 'bg-q2-band text-q2-body'
             }`}
           >
             {i < currentSection ? <Check size={14} /> : i + 1}
@@ -248,10 +248,10 @@ export default function OnboardingPage() {
 
       {/* ── Form card ── */}
       <main className="max-w-[640px] mx-auto px-6 pb-12">
-        <div className="rounded-2xl border border-[#d2d2d7]/60 bg-[#f5f5f7] p-8">
+        <div className="rounded-2xl border border-q2-plate bg-q2-band p-8">
           <h2 className="text-2xl font-semibold tracking-tight mb-2">{section?.title}</h2>
           {section?.description && (
-            <p className="text-[#86868b] text-sm mb-8">{section.description}</p>
+            <p className="text-q2-body text-sm mb-8">{section.description}</p>
           )}
 
           <div className="space-y-6">
@@ -264,7 +264,7 @@ export default function OnboardingPage() {
 
                 {field.type === 'textarea' ? (
                   <textarea
-                    className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors resize-none"
+                    className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors resize-none"
                     placeholder={field.placeholder}
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
@@ -272,7 +272,7 @@ export default function OnboardingPage() {
                   />
                 ) : field.type === 'select' ? (
                   <select
-                    className="w-full px-4 py-3 rounded-full border border-[#d2d2d7] bg-white text-[#1d1d1f] focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors"
+                    className="w-full px-4 py-3 rounded-full border border-q2-plate bg-q2-canvas text-q2-ink focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors"
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
                   >
@@ -294,8 +294,8 @@ export default function OnboardingPage() {
                           onClick={() => handleMultiSelect(field.name, opt)}
                           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-colors ${
                             selected
-                              ? 'bg-[#f5f5f7] border border-white/[0.14] text-[#1D1D1F]'
-                              : 'bg-white border border-[#d2d2d7] text-[#1d1d1f] hover:border-white/[0.14]'
+                              ? 'bg-q2-ink border border-q2-ink text-q2-canvas'
+                              : 'bg-q2-canvas border border-q2-plate text-q2-ink hover:border-q2-faint'
                           }`}
                         >
                           {selected && <Check size={14} />}
@@ -307,7 +307,7 @@ export default function OnboardingPage() {
                 ) : (
                   <input
                     type={field.type}
-                    className="w-full px-4 py-3 rounded-xl border border-[#d2d2d7] bg-white text-[#1d1d1f] placeholder-[#86868b]/50 focus:outline-none focus:ring-2 focus:ring-white/30 focus:border-white/[0.14] transition-colors"
+                    className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors"
                     placeholder={field.placeholder}
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
@@ -318,10 +318,10 @@ export default function OnboardingPage() {
           </div>
 
           {/* ── Navigation ── */}
-          <div className="flex items-center justify-between mt-10 pt-6 border-t border-[#d2d2d7]/40">
+          <div className="flex items-center justify-between mt-10 pt-6 border-t border-q2-plate">
             {currentSection > 0 ? (
               <button
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#86868b] hover:text-[#1d1d1f] transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-q2-body hover:text-q2-ink transition-colors"
                 onClick={() => setCurrentSection(prev => prev - 1)}
               >
                 <ChevronLeft size={18} /> {t('onboard.prev')}
@@ -330,7 +330,7 @@ export default function OnboardingPage() {
 
             {currentSection < sections.length - 1 ? (
               <button
-                className="inline-flex items-center gap-1.5 bg-white border border-white/[0.14] text-[#1D1D1F] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 bg-q2-ink text-q2-canvas text-sm font-medium px-6 py-3 rounded-full hover:bg-q2-ink/85 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 disabled={!canAdvance()}
                 onClick={() => setCurrentSection(prev => prev + 1)}
               >
@@ -338,7 +338,7 @@ export default function OnboardingPage() {
               </button>
             ) : (
               <button
-                className="inline-flex items-center gap-1.5 bg-white border border-white/[0.14] text-[#1D1D1F] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#f5f5f7] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 bg-q2-ink text-q2-canvas text-sm font-medium px-6 py-3 rounded-full hover:bg-q2-ink/85 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 disabled={!canAdvance() || submitting}
                 onClick={handleSubmit}
               >

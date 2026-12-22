@@ -319,7 +319,7 @@ export function CircularCarousel({
            téléphone (retour utilisateur). */
         style={{ transform: `scale(${k})` }}
       >
-        <span className="text-4xl font-light tracking-tight text-q2-ink/80 tabular-nums">
+        <span className="text-4xl font-medium tracking-tight text-q2-ink/80 tabular-nums">
           {String(activeIndex + 1).padStart(2, '0')}
         </span>
         {/* « of 10 » du fichier remplacé par « / 10 » : le site est FR et EN,
@@ -337,7 +337,7 @@ export function CircularCarousel({
           whileTap={{ scale: 0.95 }}
           onClick={prev}
           aria-label="Previous item"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-q2-plate bg-q2-canvas text-q2-graphite transition-colors hover:bg-q2-band hover:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-q2-plate bg-q2-canvas text-q2-graphite transition-colors hover:bg-q2-band hover:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-focus"
         >
           <ChevronLeft className="size-5" />
         </motion.button>
@@ -368,7 +368,7 @@ export function CircularCarousel({
           whileTap={{ scale: 0.95 }}
           onClick={next}
           aria-label="Next item"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-q2-plate bg-q2-canvas text-q2-graphite transition-colors hover:bg-q2-band hover:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-q2-plate bg-q2-canvas text-q2-graphite transition-colors hover:bg-q2-band hover:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-focus"
         >
           <ChevronRight className="size-5" />
         </motion.button>

@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { overlayHost } from '../ui/overlay-host';
 import { AlertTriangle, X } from '../icons';
 import { t } from '../../styles/admin-theme';
 import Button from '../ui/Button';
@@ -64,7 +65,7 @@ export default function ConfirmDialog({
           )}
           <div>
             <h3 id={`${id}-title`} className="text-base font-semibold pr-6" style={{ color: t.text }}>{title}</h3>
-            <p id={`${id}-message`} className="text-sm leading-relaxed mt-2" style={{ color: t.textSec }}>{message}</p>
+            <p id={`${id}-message`} className="text-[13px] leading-relaxed mt-2" style={{ color: t.textSec }}>{message}</p>
           </div>
         </div>
         <div className="flex flex-wrap justify-end gap-2 mt-6">
@@ -78,6 +79,6 @@ export default function ConfirmDialog({
           </Button>
         </div>
       </div>
-    </div>, document.body
+    </div>, overlayHost()
   );
 }

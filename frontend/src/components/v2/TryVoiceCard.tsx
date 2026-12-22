@@ -218,7 +218,7 @@ export default function TryVoiceCard({
             aria-label={isFr
               ? `Essai en direct avec ${receptionniste?.name ?? 'Marie'}`
               : `Live trial with ${receptionniste?.name ?? 'Marie'}`}
-            className="relative w-full max-w-[360px] rounded-[28px] border border-q2-plate bg-q2-canvas p-6 shadow-[0_24px_70px_-20px_rgba(20,16,50,0.45)]"
+            className="relative w-full max-w-[360px] rounded-2xl border border-q2-plate bg-q2-canvas p-6 shadow-[0_24px_70px_-20px_rgba(20,16,50,0.45)]"
           >
             <button
               type="button"

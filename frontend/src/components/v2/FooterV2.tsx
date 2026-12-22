@@ -76,12 +76,12 @@ export default function FooterV2() {
           <div>
             <Link
               to={localizedPath('/', lang)}
-              className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 mb-3 sm:mb-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 focus-visible:ring-offset-2 rounded-full"
+              className="inline-flex items-center gap-2 min-h-[44px] sm:min-h-0 mb-3 sm:mb-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus focus-visible:ring-offset-2 rounded-full"
             >
               <QwillioLogo size={26} />
               <span className="text-[15px] font-semibold tracking-tight text-q2-ink">Qwillio</span>
             </Link>
-            <p className="text-[clamp(1.3rem,2.4vw,1.8rem)] font-light tracking-[-0.02em] leading-[1.2] text-q2-ink max-w-[380px]">
+            <p className="text-[clamp(1.3rem,2.4vw,1.8rem)] font-medium tracking-[-0.02em] leading-[1.2] text-q2-ink max-w-[380px]">
               {tr(
                 <>
                   L'IA qui ne dort jamais.{' '}
@@ -142,7 +142,7 @@ export default function FooterV2() {
             <button
               type="button"
               onClick={openConsentPreferences}
-              className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-q2-body hover:text-q2-ink underline decoration-q2-faint underline-offset-4 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-sm"
+              className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs text-q2-body hover:text-q2-ink underline decoration-q2-faint underline-offset-4 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-sm"
             >
               {pickCopy(COOKIE_PREFS_LABEL, lang)}
             </button>

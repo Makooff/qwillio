@@ -126,7 +126,7 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
             <Display>
               {isFr ? (
                 <>
-                  15&nbsp;% récurrent.
+                  {COMMISSION_PCT}&nbsp;% récurrent.
                   <br />
                   À vie du client.
                 </>
@@ -170,8 +170,8 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
                     <div
                       className={`flex items-start gap-3 ${flipped ? 'md:col-start-2' : 'md:col-start-1'}`}
                     >
-                      <Check size={16} className="shrink-0 mt-1 text-q2-indigo" aria-hidden="true" />
-                      <span className="text-[17px] leading-relaxed text-q2-ink font-light tracking-tight">{b}</span>
+                      <Check size={16} className="shrink-0 mt-1 text-q2-ink" aria-hidden="true" />
+                      <span className="text-[17px] leading-relaxed text-q2-ink font-medium tracking-tight">{b}</span>
                     </div>
                   </div>
                 </RevealV2>
@@ -198,10 +198,10 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
               <RevealV2 key={s.title} index={i} as="li" className="border-b border-q2-graphite-d">
                 <div className="grid md:grid-cols-[1fr_1.6fr] gap-3 md:gap-10 py-8 md:py-10 items-baseline">
                   <div>
-                    <p className="text-white text-lg font-light tracking-tight">{s.title}</p>
+                    <p className="text-white text-lg font-medium tracking-tight">{s.title}</p>
                     <p className="mt-1.5 text-[13px] text-q2-fog tabular-nums q2-body-text">{s.math}</p>
                   </div>
-                  <p className="text-[clamp(1.2rem,2vw,1.7rem)] font-light tracking-[-0.02em] leading-[1.2] text-q2-mist tabular-nums">
+                  <p className="text-[clamp(1.2rem,2vw,1.7rem)] font-medium tracking-[-0.02em] leading-[1.2] text-q2-mist tabular-nums">
                     {s.detail}
                   </p>
                 </div>
@@ -235,10 +235,10 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
             {stepRows.map(([num, text], i) => (
               <RevealV2 key={num} index={i} as="li" className="border-b border-q2-plate">
                 <div className="grid grid-cols-[64px_1fr] gap-4 md:gap-8 py-7 items-baseline">
-                  <p className="q2-price text-q2-plate select-none tabular-nums" aria-hidden="true">
+                  <p className="q2-price text-q2-faint select-none tabular-nums" aria-hidden="true">
                     {num}
                   </p>
-                  <p className="text-[17px] leading-relaxed text-q2-ink font-light tracking-tight">{text}</p>
+                  <p className="text-[17px] leading-relaxed text-q2-ink font-medium tracking-tight">{text}</p>
                 </div>
               </RevealV2>
             ))}

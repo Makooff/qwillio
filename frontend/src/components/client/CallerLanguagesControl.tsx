@@ -69,7 +69,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
   };
 
   return (
-    <div className="mt-4 rounded-xl border border-portal-line p-3.5">
+    <div className="mt-4 rounded-2xl border border-portal-line p-3.5">
       <p className="text-[11px] font-medium text-portal-ter">{t('as.callerLangs')}</p>
       <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={t('as.callerLangs')}>
         {ALL.map((l) => {
@@ -78,7 +78,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
           return (
             <label
               key={l}
-              className={`flex min-h-[44px] items-center gap-2 rounded-lg border px-3 text-[13px] text-portal-ink ${checked ? 'border-portal-focus' : 'border-portal-line'} ${isPrimary || busy ? 'opacity-70' : 'cursor-pointer'}`}
+              className={`flex min-h-[44px] items-center gap-2 rounded-2xl border px-3 text-[13px] text-portal-ink ${checked ? 'border-portal-focus' : 'border-portal-line'} ${isPrimary || busy ? 'opacity-70' : 'cursor-pointer'}`}
             >
               <input
                 type="checkbox"
@@ -110,7 +110,7 @@ export default function CallerLanguagesControl({ primary, initialLanguages, init
           className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span aria-hidden="true" className={`relative h-6 w-11 rounded-full border ${auto && canAuto ? 'border-portal-ink bg-portal-ink' : 'border-portal-ter bg-portal-card'}`}>
-            <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${auto && canAuto ? 'translate-x-5 bg-portal-field' : 'bg-portal-ter'}`} />
+            <span className={`absolute left-0.5 top-0.5 h-[18px] w-[18px] rounded-full ${auto && canAuto ? 'translate-x-5 bg-portal-bg' : 'bg-portal-ter'}`} />
           </span>
         </button>
       </div>

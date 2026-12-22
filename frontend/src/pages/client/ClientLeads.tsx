@@ -277,19 +277,19 @@ export default function ClientLeads() {
             onClick={() => { void handleExport(); }}
             disabled={exporting}
             aria-label={t('leads.exportAria')}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-portal-ink bg-portal-raise hover:bg-portal-strong rounded-xl transition-colors disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium text-portal-ink bg-portal-raise hover:bg-portal-strong rounded-full transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
             {exporting ? t('leads.preparing') : t('leads.exportCsv')}
           </button>
-          <div className="flex items-center gap-1 bg-portal-field rounded-xl p-1">
+          <div className="flex items-center gap-1 rounded-full border border-portal-line bg-portal-card p-1">
             <button onClick={() => setView('table')} aria-label={t('leads.viewList')}
-              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'table' ? 'bg-portal-ink text-portal-bg' : 'text-portal-sec hover:text-portal-ink'}`}
+              className={`px-3 py-1.5 rounded-full transition-colors ${view === 'table' ? 'bg-portal-ink text-portal-bg' : 'text-portal-sec hover:text-portal-ink'}`}
             >
               <List size={14} />
             </button>
             <button onClick={() => setView('kanban')} aria-label={t('leads.viewKanban')}
-              className={`px-3 py-1.5 rounded-lg transition-colors ${view === 'kanban' ? 'bg-portal-ink text-portal-bg' : 'text-portal-sec hover:text-portal-ink'}`}
+              className={`px-3 py-1.5 rounded-full transition-colors ${view === 'kanban' ? 'bg-portal-ink text-portal-bg' : 'text-portal-sec hover:text-portal-ink'}`}
             >
               <Columns3 size={14} />
             </button>
@@ -342,7 +342,7 @@ export default function ClientLeads() {
                         type="button"
                         onClick={() => setStatusFilter(f)}
                         aria-pressed={active}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                        className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                           active
                             ? 'bg-portal-ink text-portal-bg'
                             : 'bg-portal-field text-portal-sec hover:bg-portal-raise'
@@ -362,8 +362,8 @@ export default function ClientLeads() {
         }}
       />
 
-      {loadError && <div role="alert" className="mb-4 text-sm text-red-400">{loadError} <button onClick={() => fetchLeads()}>{t('common.retry')}</button></div>}
-      {contactsUnavailable && <div role="alert" className="mb-4 text-sm text-amber-400">{t('leads.crmDown')}</div>}
+      {loadError && <div role="alert" className="mb-4 text-[13px] text-red-400">{loadError} <button onClick={() => fetchLeads()}>{t('common.retry')}</button></div>}
+      {contactsUnavailable && <div role="alert" className="mb-4 text-[13px] text-amber-400">{t('leads.crmDown')}</div>}
       <div className={isDesktop && view === 'table' && selectedLead ? 'grid grid-cols-[minmax(0,1fr)_400px] gap-6 items-start' : undefined}>
       <div className="min-w-0">
       {loading ? (
@@ -456,7 +456,7 @@ export default function ClientLeads() {
                     </div>
                     <div className="flex-1 min-w-0 md:flex md:items-center md:gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-portal-ink truncate">{shownName(r.name)}</p>
+                        <p className="text-[13px] font-semibold text-portal-ink truncate">{shownName(r.name)}</p>
                         <p className="text-[12px] text-portal-sec truncate">
                           {r.phone}
                           {r.email && ` · ${r.email}`}
@@ -508,19 +508,19 @@ export default function ClientLeads() {
               <div key={col.key}>
                 <div className="flex items-center gap-2 mb-3 px-1">
                   <div className="w-2.5 h-2.5 rounded-full" style={{ background: col.color }} />
-                  <span className="text-sm font-semibold text-portal-ink">{stLabel(col.key)}</span>
+                  <span className="text-[13px] font-semibold text-portal-ink">{stLabel(col.key)}</span>
                   <span className="text-xs text-portal-sec bg-portal-raise px-2 py-0.5 rounded-full">{items.length}</span>
                 </div>
                 <div className="space-y-2 min-h-[200px] rounded-xl bg-portal-card border border-portal-line p-2">
                   {items.map(r => (
                     <motion.div key={r.id} layout
-                      className="rounded-xl bg-portal-card border border-portal-line p-3.5 cursor-pointer hover:border-portal-line-strong transition-colors"
+                      className="rounded-2xl bg-portal-card border border-portal-line p-3.5 cursor-pointer hover:border-portal-line-strong transition-colors"
                       onClick={() => {
                         if (r.lead) { setSelectedLead(r.lead); setNoteText(r.lead.notes || ''); }
                         else if (r.contactId) navigate(`/dashboard/crm/${r.contactId}`);
                       }}
                     >
-                      <p className="text-sm font-semibold text-portal-ink truncate mb-1">{shownName(r.name)}</p>
+                      <p className="text-[13px] font-semibold text-portal-ink truncate mb-1">{shownName(r.name)}</p>
                       <p className="text-[12px] text-portal-sec mb-2 truncate">{r.phone}</p>
                       <div className="flex items-center justify-between">
                         {r.lead ? <SentimentBadge sentiment={r.lead.sentiment} /> : <span className="text-[12px] text-portal-sec">{t('leads.record')}</span>}
@@ -569,15 +569,15 @@ export default function ClientLeads() {
 
                 <div className="space-y-2">
                   {(selectedLead.callerNumber || selectedLead.phoneCollected) && (
-                    <div className="flex items-center gap-3 rounded-xl bg-portal-field border border-portal-line px-4 py-3">
+                    <div className="flex items-center gap-3 rounded-xl bg-portal-field px-4 py-3">
                       <Phone size={14} className="text-portal-sec" />
-                      <span className="text-sm text-portal-ink">{selectedLead.phoneCollected || selectedLead.callerNumber}</span>
+                      <span className="text-[13px] text-portal-ink">{selectedLead.phoneCollected || selectedLead.callerNumber}</span>
                     </div>
                   )}
                   {selectedLead.emailCollected && (
-                    <div className="flex items-center gap-3 rounded-xl bg-portal-field border border-portal-line px-4 py-3">
+                    <div className="flex items-center gap-3 rounded-xl bg-portal-field px-4 py-3">
                       <Mail size={14} className="text-portal-sec" />
-                      <span className="text-sm text-portal-ink">{selectedLead.emailCollected}</span>
+                      <span className="text-[13px] text-portal-ink">{selectedLead.emailCollected}</span>
                     </div>
                   )}
                 </div>
@@ -610,7 +610,7 @@ export default function ClientLeads() {
                       const sc = col;
                       return (
                         <button key={col.key} onClick={() => handleStatusChange(selectedLead.id, col.key)}
-                          className={`px-3 py-2 text-xs font-medium rounded-xl border transition-colors ${
+                          className={`px-3 py-2 text-xs font-medium rounded-full border transition-colors ${
                             isActive
                               ? `${sc.pill} ${sc.border}`
                               : 'bg-portal-field border-portal-line text-portal-sec hover:bg-portal-raise'
@@ -626,7 +626,7 @@ export default function ClientLeads() {
                 {selectedLead.summary && (
                   <div>
                     <p className="text-xs text-portal-sec mb-2">{t('leads.callSummary')}</p>
-                    <p className="text-sm text-portal-ink leading-relaxed bg-portal-field rounded-xl p-4 border border-portal-line">{selectedLead.summary}</p>
+                    <p className="text-[13px] text-portal-ink leading-relaxed bg-portal-field rounded-xl p-4">{selectedLead.summary}</p>
                   </div>
                 )}
 

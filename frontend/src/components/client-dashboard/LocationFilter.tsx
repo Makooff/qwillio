@@ -63,7 +63,7 @@ export default function LocationFilter() {
           else next.delete('locationId');
           setParams(next, { replace: true });
         }}
-        className="h-8 px-2.5 rounded-lg border border-portal-line-strong bg-portal-field text-portal-ink text-[12.5px] focus:outline-none transition-colors"
+        className="h-8 px-2.5 rounded-xl border border-portal-line-strong bg-portal-field text-portal-ink text-[12.5px] focus:outline-none transition-colors"
       >
         <option value="">{t('sites.filter.all')}</option>
         {options.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}

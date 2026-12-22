@@ -223,7 +223,7 @@ export default function ClientTeam() {
                   <option value="member">{t('team.role.member')}</option>
                   {me.role === 'owner' && <option value="admin">{t('team.role.admin')}</option>}
                 </select>
-                <button type="submit" disabled={busy || !email.trim()} className={`${primaryBtn} shrink-0 inline-flex items-center justify-center gap-1.5`} style={{ background: C.text, color: '#0B0B0D' }}>
+                <button type="submit" disabled={busy || !email.trim()} className={`${primaryBtn} shrink-0 inline-flex items-center justify-center gap-1.5`} style={{ background: C.text, color: '#0A0A0A' }}>
                   <UserPlus size={14} aria-hidden="true" /> {t('team.inviteBtn')}
                 </button>
               </div>
@@ -257,7 +257,7 @@ export default function ClientTeam() {
                           id={`role-${m.id}`}
                           value={m.role}
                           onChange={(e) => changeRole(m, e.target.value as 'admin' | 'member')}
-                          className="px-2.5 py-1.5 text-[12px] rounded-lg border bg-portal-field text-portal-ink focus:outline-none transition-colors"
+                          className="px-2.5 py-1.5 text-[12px] rounded-xl border bg-portal-field text-portal-ink focus:outline-none transition-colors"
                           style={{ borderColor: C.border }}
                         >
                           <option value="member">{t('team.role.member')}</option>

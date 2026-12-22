@@ -16,7 +16,7 @@ function renderCell(text: string) {
   if (text === 'Yes' || text === 'Oui') {
     return (
       <span className="inline-flex items-center gap-1.5 text-q2-ink font-medium">
-        <Check size={14} aria-hidden="true" className="text-q2-indigo" /> {text}
+        <Check size={14} aria-hidden="true" className="text-q2-ink" /> {text}
       </span>
     );
   }
@@ -31,7 +31,7 @@ function renderCell(text: string) {
 }
 
 const VERDICT_TONE: Record<'good' | 'bad' | 'neutral', string> = {
-  good: 'text-q2-indigo',
+  good: 'text-q2-ink',
   bad: 'text-q2-graphite',
   neutral: 'text-q2-body',
 };
@@ -66,7 +66,7 @@ export default function ComparisonPage() {
             <RevealV2 y={12}>
               <Link
                 to="/pricing"
-                className="inline-flex items-center gap-2 text-sm text-q2-body hover:text-q2-ink transition-colors duration-150 mb-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+                className="inline-flex items-center gap-2 text-sm text-q2-body hover:text-q2-ink transition-colors duration-150 mb-10 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-full"
               >
                 <ArrowLeft size={14} aria-hidden="true" />
                 {isFr ? 'Retour aux tarifs' : 'Back to pricing'}
@@ -119,7 +119,7 @@ export default function ComparisonPage() {
                       {block.items.map((it, j) => (
                         <li
                           key={j}
-                          className="text-[18px] leading-[1.7] text-q2-body q2-body-text pl-5 relative before:absolute before:left-0 before:top-[0.7em] before:w-1.5 before:h-1.5 before:rounded-full before:bg-q2-indigo"
+                          className="text-[18px] leading-[1.7] text-q2-body q2-body-text pl-5 relative before:absolute before:left-0 before:top-[0.7em] before:w-1.5 before:h-1.5 before:rounded-full before:bg-q2-ink"
                         >
                           {it}
                         </li>
@@ -175,7 +175,7 @@ export default function ComparisonPage() {
               if (block.type === 'verdict') {
                 return (
                   <RevealV2 key={i} y={16}>
-                    <aside role="note" className="my-10 rounded-[20px] bg-q2-band p-7 md:p-8">
+                    <aside role="note" className="my-10 rounded-2xl border border-q2-plate bg-q2-band p-7 md:p-8">
                       <p className={`q2-eyebrow mb-3 ${VERDICT_TONE[block.tone]}`}>{block.title}</p>
                       <p className="text-[17px] leading-[1.6] text-q2-ink q2-body-text max-w-[620px]">
                         {block.text}

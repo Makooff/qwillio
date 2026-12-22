@@ -61,7 +61,7 @@ function Section({ title, icon: Icon, children, action }: { title: string; icon?
     <section className="py-5" style={{ borderTop: `1px solid ${pro.border}` }}>
       <div className="mb-3 flex items-center gap-2">
         {Icon && <Icon size={14} style={{ color: pro.textTer }} aria-hidden="true" />}
-        <h3 className="text-[12px] font-medium uppercase tracking-[0.06em]" style={{ color: pro.textTer }}>{title}</h3>
+        <h3 className="text-[12px] font-medium" style={{ color: pro.textTer }}>{title}</h3>
         {action && <div className="ml-auto">{action}</div>}
       </div>
       {children}
@@ -78,9 +78,9 @@ function Line({ k, v }: { k: string; v: React.ReactNode }) {
   );
 }
 
-const smallBtn = 'inline-flex items-center justify-center gap-1.5 h-10 sm:h-8 px-3 rounded-lg text-[12.5px] transition-[transform,background-color] duration-150 active:scale-[0.97] hover:bg-white/[0.07] disabled:opacity-40';
+const smallBtn = 'inline-flex items-center justify-center gap-1.5 h-10 sm:h-8 px-3 rounded-full text-[12.5px] transition-[transform,background-color] duration-150 active:scale-[0.97] hover:bg-portal-raise disabled:opacity-40';
 const smallBtnStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text };
-const inputCls = 'w-full h-10 px-3 rounded-lg text-[13.5px] outline-none focus-visible:outline-none focus:border-white/25';
+const inputCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none focus-visible:outline-none focus:border-portal-focus';
 const inputStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text };
 
 const EDIT_FIELDS: Array<{ key: string; label: string; type?: string }> = [

@@ -72,7 +72,7 @@ export default function AgentLocalSeo() {
             value={topic}
             onChange={e => setTopic(e.target.value)}
             placeholder="Sujet du post (ex: promo été, nouveau service)"
-            className="w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+            className="w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
             style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
           />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">

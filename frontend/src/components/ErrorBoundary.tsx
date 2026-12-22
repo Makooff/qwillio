@@ -112,15 +112,15 @@ export default class ErrorBoundary extends Component<Props, State> {
       if (fallback && typeof fallback !== 'function') return fallback;
       const chunkError = isChunkLoadError(this.state.error);
       return (
-        <div className="min-h-screen flex items-center justify-center bg-white px-6">
+        <div className="min-h-screen flex items-center justify-center bg-q2-canvas px-6">
           <div className="text-center max-w-sm">
             <div className="w-16 h-16 rounded-2xl bg-red-50 flex items-center justify-center mx-auto mb-4">
-              {chunkError ? <RefreshCw size={28} className="text-[#F5F5F7] animate-spin" /> : <AlertTriangle size={28} className="text-red-500" />}
+              {chunkError ? <RefreshCw size={28} className="text-q2-ink animate-spin" /> : <AlertTriangle size={28} className="text-red-500" />}
             </div>
             <h2 className="text-xl font-semibold mb-2">
               {chunkError ? 'Nouvelle version disponible' : 'Une erreur est survenue'}
             </h2>
-            <p className="text-sm text-[#86868b] mb-4">
+            <p className="text-sm text-q2-body mb-4">
               {chunkError
                 ? 'Mise à jour de l\'application, rechargement en cours…'
                 : 'L’application n’a pas pu s’afficher. Réessayez ; si ça se reproduit, écrivez à support@qwillio.com.'}
@@ -128,14 +128,14 @@ export default class ErrorBoundary extends Component<Props, State> {
             <div className="flex items-center justify-center gap-3">
               <button
                 onClick={this.handleRetry}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-[#0B0B0D] bg-[#F5F5F7] rounded-xl hover:bg-white transition-colors"
+                className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-q2-canvas bg-q2-ink rounded-full hover:opacity-90 transition-colors"
               >
                 <RefreshCw size={14} />
                 Réessayer
               </button>
               <button
                 onClick={() => window.location.href = '/'}
-                className="px-4 py-2.5 text-sm font-medium text-[#86868b] rounded-xl hover:bg-[#f5f5f7] transition-colors"
+                className="px-4 py-2.5 text-sm font-medium text-q2-body rounded-full hover:bg-q2-band transition-colors"
               >
                 Retour à l’accueil
               </button>

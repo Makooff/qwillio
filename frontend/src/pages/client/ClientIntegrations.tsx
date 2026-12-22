@@ -278,7 +278,7 @@ export default function ClientIntegrations() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2.5 py-16 text-sm text-portal-sec" aria-busy="true">
+      <div className="flex items-center gap-2.5 py-16 text-[13px] text-portal-sec" aria-busy="true">
         <Loader2 className="w-4 h-4 animate-spin" />
         {t('int.loading')}
       </div>
@@ -287,7 +287,7 @@ export default function ClientIntegrations() {
 
   if (failed) {
     return (
-      <p className="py-16 text-sm text-portal-sec">
+      <p className="py-16 text-[13px] text-portal-sec">
         {t('int.loadFailed')}
       </p>
     );
@@ -295,7 +295,7 @@ export default function ClientIntegrations() {
 
   return (
     <div className="max-w-3xl space-y-12 pb-16">
-      <p className="text-sm leading-relaxed text-portal-sec">
+      <p className="text-[13px] leading-relaxed text-portal-sec">
         {t('int.intro')}
       </p>
 
@@ -340,7 +340,7 @@ export default function ClientIntegrations() {
                     /* La lecture en direct est la seule section qui change ce
                        que l'appelant ENTEND: elle est posée sur une surface
                        plus marquée, les deux autres restent en retrait. */
-                    className={`rounded-xl border px-4 py-3.5 ${
+                    className={`rounded-2xl border px-4 py-3.5 ${
                       live
                         ? 'border-portal-line-strong bg-portal-raise'
                         : 'border-portal-line bg-portal-card'
@@ -348,7 +348,7 @@ export default function ClientIntegrations() {
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-portal-ink">{entry.name}</p>
+                        <p className="text-[13px] font-medium text-portal-ink">{entry.name}</p>
                         {entry.connected && entry.accountEmail && (
                           <p className="mt-0.5 truncate text-[12px] text-portal-sec" title={entry.accountEmail}>
                             {t('int.account')} <span className="text-portal-sec">{entry.accountEmail}</span>
@@ -420,19 +420,19 @@ export default function ClientIntegrations() {
                             value={secret}
                             onChange={e => setSecret(e.target.value)}
                             placeholder={entry.id === CALCOM ? t('bb.calcomKeyPh') : entry.setup === 'apiKey' ? 'pat-eu1-...' : 'https://hook.eu2.make.com/...'}
-                            className="flex-1 min-w-0 rounded-lg border border-portal-line bg-portal-card px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:border-portal-focus focus:outline-none transition-colors"
+                            className="flex-1 min-w-0 rounded-xl border border-portal-line bg-portal-card px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:border-portal-focus focus:outline-none transition-colors"
                           />
                           <button
                             onClick={() => connect(entry)}
                             disabled={saving || !secret.trim()}
-                            className="shrink-0 rounded-lg border border-portal-line-strong bg-transparent px-3.5 py-2 text-[13px] font-medium text-portal-ink disabled:opacity-40 hover:bg-portal-raise transition-colors"
+                            className="shrink-0 rounded-full border border-portal-line-strong bg-transparent px-3.5 py-2 text-[13px] font-medium text-portal-ink disabled:opacity-40 hover:bg-portal-raise transition-colors"
                           >
                             {saving ? t('int.connecting') : t('int.connect')}
                           </button>
                           <button
                             onClick={() => { setOpening(null); setProblem(null); }}
                             aria-label={t('common.cancel')}
-                            className="shrink-0 rounded-lg border border-portal-line px-2 text-portal-sec hover:text-portal-ink transition-colors"
+                            className="shrink-0 rounded-full border border-portal-line px-2 text-portal-sec hover:text-portal-ink transition-colors"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>

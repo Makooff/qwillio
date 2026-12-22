@@ -106,8 +106,8 @@ export default function CrmActivities() {
           type="button"
           onClick={() => setTypeFilter('')}
           aria-pressed={typeFilter === ''}
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-            typeFilter === '' ? 'bg-portal-raise text-portal-ink border-portal-line-strong' : 'bg-portal-field border-portal-line text-portal-sec hover:bg-portal-raise'
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+            typeFilter === '' ? 'bg-portal-ink text-portal-bg border-portal-ink' : 'bg-portal-field border-portal-line text-portal-sec hover:bg-portal-raise'
           }`}
         >
           {t('crm.act.all', { n: activities.length })}
@@ -121,8 +121,8 @@ export default function CrmActivities() {
               type="button"
               onClick={() => setTypeFilter(type)}
               aria-pressed={typeFilter === type}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium border transition-colors ${
-                typeFilter === type ? `${cfg.bg} ${cfg.text} border-current` : 'bg-portal-field border-portal-line text-portal-sec hover:bg-portal-raise'
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                typeFilter === type ? 'bg-portal-ink text-portal-bg border-portal-ink' : 'bg-portal-field border-portal-line text-portal-sec hover:bg-portal-raise'
               }`}
             >
               <Icon size={12} /> {t(cfg.label)} ({typeCounts[type] || 0})
@@ -135,7 +135,7 @@ export default function CrmActivities() {
       {loading ? (
         <div className="py-16 text-center">
           <Loader2 size={24} className="mx-auto text-portal-ink mb-3" />
-          <p className="text-sm text-portal-sec">{t('crm.act.loading')}</p>
+          <p className="text-[13px] text-portal-sec">{t('crm.act.loading')}</p>
         </div>
       ) : Object.keys(grouped).length === 0 ? (
         /* Le meme etat vide que les autres pages: une icone, un titre, une
@@ -186,7 +186,7 @@ export default function CrmActivities() {
                               <span className={`text-[12px] font-medium px-2 py-0.5 rounded-full ${cfg.bg} ${cfg.text}`}>
                                 {t(cfg.label)}
                               </span>
-                              <span className="text-sm font-semibold text-portal-ink">{activity.contactName}</span>
+                              <span className="text-[13px] font-semibold text-portal-ink">{activity.contactName}</span>
                             </div>
                             <span className="text-[12px] text-portal-sec flex-shrink-0">{activity.timestamp}</span>
                           </div>

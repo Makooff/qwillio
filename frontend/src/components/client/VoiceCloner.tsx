@@ -167,7 +167,7 @@ export default function VoiceCloner({
 
   if (voice) {
     return (
-      <div className="mt-3 rounded-xl border border-[rgba(255,255,255,0.12)] bg-[rgba(255,255,255,0.06)] px-3 py-3">
+      <div className="mt-3 rounded-2xl border border-portal-line-strong bg-portal-field px-3 py-3">
         <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[13px] font-semibold text-portal-ink">Votre voix est clonée</p>
@@ -179,7 +179,7 @@ export default function VoiceCloner({
             type="button"
             onClick={() => setConfirmRemove(true)}
             disabled={busy || confirmRemove}
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-1.5 text-[12px] text-portal-sec transition-colors hover:text-portal-ink disabled:opacity-50 active:scale-[0.97]"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-full border border-portal-line-strong px-2.5 py-1.5 text-[12px] text-portal-sec transition-colors hover:text-portal-ink disabled:opacity-50 active:scale-[0.97]"
           >
             {busy ? <Loader2 size={13} /> : <Trash2 size={13} />}
             Supprimer
@@ -191,11 +191,11 @@ export default function VoiceCloner({
               Supprimer votre voix clonée ? Vos appels reprendront la voix du personnage, et il faudra réenregistrer pour la retrouver.
             </p>
             <button type="button" onClick={() => { void remove(); }}
-              className="rounded-lg bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white active:scale-[0.97] transition-colors">
+              className="rounded-full bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white active:scale-[0.97] transition-colors">
               Supprimer
             </button>
             <button type="button" onClick={() => setConfirmRemove(false)}
-              className="rounded-lg px-2.5 py-1.5 text-[12px] text-portal-sec hover:text-portal-ink transition-colors">
+              className="rounded-full px-2.5 py-1.5 text-[12px] text-portal-sec hover:text-portal-ink transition-colors">
               Annuler
             </button>
           </div>
@@ -206,7 +206,7 @@ export default function VoiceCloner({
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-[rgba(255,255,255,0.08)] px-3 py-3">
+    <div className="mt-3 rounded-2xl border border-portal-line px-3 py-3">
       <p className="text-[13px] font-semibold text-portal-ink">Ou clonez votre propre voix</p>
       <p className="text-[12px] text-portal-sec mt-0.5 leading-relaxed">
         Lisez un texte à voix haute pendant {MIN_SECONDS} à {MAX_SECONDS} secondes, dans un endroit calme.
@@ -231,7 +231,7 @@ export default function VoiceCloner({
             type="button"
             onClick={start}
             disabled={!consent || busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-[rgba(255,255,255,0.12)] px-3 py-2 text-[12px] font-semibold text-portal-ink transition-opacity disabled:opacity-40 active:scale-[0.97]"
+            className="inline-flex items-center gap-2 rounded-full bg-portal-strong px-3 py-2 text-[12px] font-semibold text-portal-ink transition-opacity disabled:opacity-40 active:scale-[0.97]"
           >
             {busy ? <Loader2 size={14} /> : <Mic size={14} />}
             {busy ? 'Clonage en cours…' : 'Enregistrer ma voix'}
@@ -240,7 +240,7 @@ export default function VoiceCloner({
           <button
             type="button"
             onClick={stop}
-            className="inline-flex items-center gap-2 rounded-lg bg-[rgba(255,90,90,0.14)] px-3 py-2 text-[12px] font-semibold text-[#ffb0b0] transition-colors active:scale-[0.97]"
+            className="inline-flex items-center gap-2 rounded-full bg-[rgba(255,90,90,0.14)] px-3 py-2 text-[12px] font-semibold text-[#ffb0b0] transition-colors active:scale-[0.97]"
           >
             <Square size={13} />
             Arrêter ({seconds} s)
@@ -255,7 +255,7 @@ export default function VoiceCloner({
           type="button"
           onClick={() => fileRef.current?.click()}
           disabled={!consent || busy || recording}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[rgba(255,255,255,0.12)] px-2.5 py-2 text-[12px] text-portal-sec transition-colors hover:text-portal-ink disabled:opacity-40 active:scale-[0.97]"
+          className="inline-flex items-center gap-1.5 rounded-full border border-portal-line-strong px-2.5 py-2 text-[12px] text-portal-sec transition-colors hover:text-portal-ink disabled:opacity-40 active:scale-[0.97]"
         >
           <Upload size={13} />
           Importer un fichier

@@ -98,7 +98,7 @@ function VoicePreviewButton({
       }
       /* Pastille de 32px visuels, mais une zone tactile de 44px étendue par
          un pseudo-élément: le doigt n'a pas à viser le glyphe. */
-      className={`relative w-10 h-10 sm:w-8 sm:h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-q2-ink text-q2-canvas ring-2 ring-q2-canvas hover:bg-q2-indigo transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo after:absolute after:-inset-1.5 after:content-[''] ${className}`}
+      className={`relative w-10 h-10 sm:w-8 sm:h-8 shrink-0 inline-flex items-center justify-center rounded-full bg-q2-ink text-q2-canvas ring-2 ring-q2-canvas hover:bg-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus after:absolute after:-inset-1.5 after:content-[''] ${className}`}
     >
       {speaking ? (
         <Square size={10} fill="currentColor" aria-hidden="true" />
@@ -137,11 +137,11 @@ function PersonaCard({
       role="tabpanel"
       aria-label={preset.name}
       tabIndex={0}
-      className="bg-q2-band rounded-3xl p-6 sm:p-8 max-w-[640px] mx-auto text-center sm:text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
+      className="border border-q2-plate bg-q2-band rounded-2xl p-6 sm:p-8 max-w-[640px] mx-auto text-center sm:text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus"
     >
       <div className="flex items-center gap-3 mb-1.5 flex-wrap justify-center sm:justify-start">
         <p className="text-xl text-q2-ink font-normal">{preset.name}</p>
-        <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)]">
+        <span className="q2-eyebrow text-q2-body">
           {tr(preset.personalityFr, preset.personalityEn, preset.personalityNl)}
         </span>
         {preview}
@@ -243,8 +243,8 @@ export default function CircularReceptionists({ lang }: { lang: Lang }) {
               aria-controls="recep-panel"
               aria-label={`${p.name}, ${tr(p.personalityFr, p.personalityEn, p.personalityNl)}`}
               onClick={() => setActive(i)}
-              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo focus-visible:ring-offset-2 ${
-                active === i ? 'ring-2 ring-q2-indigo ring-offset-2 ring-offset-q2-canvas' : ''
+              className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus focus-visible:ring-offset-2 ${
+                active === i ? 'ring-2 ring-q2-focus ring-offset-2 ring-offset-q2-canvas' : ''
               }`}
             >
               <img

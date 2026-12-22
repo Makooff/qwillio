@@ -217,7 +217,7 @@ export default function VoicePicker({
       {removeError && (
         <p role="status" className="mb-2 text-[12px] text-[#f0a0a0]">{removeError}</p>
       )}
-      <div className="rounded-xl border border-[rgba(255,255,255,0.08)] divide-y divide-[rgba(255,255,255,0.06)]">
+      <div className="rounded-2xl border border-portal-line divide-y divide-portal-line">
         {rows.map(r => {
           const sel = (value?.voiceId ?? null) === (r.voice?.voiceId ?? null);
           const url = previewUrl(characterId, r.voice);
@@ -243,7 +243,7 @@ export default function VoicePicker({
                     background: sel ? 'rgba(245,245,247,0.85)' : 'transparent',
                   }}
                 >
-                  {sel && <Check size={11} color="#0A0A0C" strokeWidth={3} />}
+                  {sel && <Check size={11} color="#0A0A0A" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0">
                   <span className="block text-[13px] font-semibold truncate" style={{ color: sel ? '#F5F5F7' : '#F5F5F7' }}>
@@ -304,7 +304,7 @@ export default function VoicePicker({
       */}
       <p className="mt-2 text-[12px] leading-snug text-portal-ter">
         Pas de son ? Sur iPhone, l'interrupteur silence coupe l'audio du navigateur, et le volume média se règle pendant la lecture.
-        {debug && <span className="block mt-0.5 font-mono">{debug}</span>}
+        {debug && <span className="block mt-0.5 tabular-nums">{debug}</span>}
       </p>
     </div>
   );

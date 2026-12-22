@@ -112,7 +112,7 @@ export default function RecordingPlayer({ callId }: Props) {
           onClick={toggle}
           disabled={loading}
           aria-label={label}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full pl-4 pr-5 text-sm font-medium text-portal-bg transition-opacity hover:opacity-80 active:scale-[0.97] disabled:opacity-60"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full pl-4 pr-5 text-[13px] font-medium text-portal-bg transition-opacity hover:opacity-80 active:scale-[0.97] disabled:opacity-60"
         >
           {loading
             ? <RefreshCw size={14} className="animate-spin" aria-hidden="true" />

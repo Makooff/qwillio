@@ -68,7 +68,7 @@ const BUSINESS_TYPES = [
 ];
 
 const inputCls = 'w-full px-4 py-3 text-[15px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
-const compactInputCls = 'h-10 px-3 text-[14px] rounded-lg border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-30';
+const compactInputCls = 'h-10 px-3 text-[14px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-30';
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
@@ -160,10 +160,10 @@ export default function ClientSetupCustomize() {
                 return (
                   <button key={opt.v} type="button"
                           onClick={() => setAgentLanguage(opt.v)}
-                          className="text-left p-4 rounded-xl border transition-colors"
+                          data-radius="keep" className="text-left p-4 rounded-xl border transition-colors"
                           style={{
-                            background: sel ? `${pro.accent}1A` : pro.bg,
-                            borderColor: sel ? `${pro.accent}77` : pro.border,
+                            background: sel ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
+                            borderColor: sel ? '#F5F5F7' : pro.border,
                             color: sel ? pro.accent : pro.text,
                           }}>
                     <p className="text-[14px] font-semibold">{opt.l}</p>
@@ -201,10 +201,10 @@ export default function ClientSetupCustomize() {
                 return (
                   <button key={opt.v} type="button"
                           onClick={() => setBusinessType(opt.v)}
-                          className="text-left p-3 rounded-xl border transition-colors text-[13px] font-medium"
+                          data-radius="keep" className="text-left p-3 rounded-xl border transition-colors text-[13px] font-medium"
                           style={{
-                            background: sel ? `${pro.accent}1A` : pro.bg,
-                            borderColor: sel ? `${pro.accent}77` : pro.border,
+                            background: sel ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
+                            borderColor: sel ? '#F5F5F7' : pro.border,
                             color: sel ? pro.accent : pro.text,
                           }}>
                     {opt.l}
@@ -251,10 +251,10 @@ export default function ClientSetupCustomize() {
             return (
               <button key={p.v} type="button"
                       onClick={() => setPersonalityPreset(p.v)}
-                      className="text-left p-4 rounded-xl border transition-colors"
+                      data-radius="keep" className="text-left p-4 rounded-xl border transition-colors"
                       style={{
-                        background: sel ? `${pro.accent}1A` : pro.bg,
-                        borderColor: sel ? `${pro.accent}77` : pro.border,
+                        background: sel ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
+                        borderColor: sel ? '#F5F5F7' : pro.border,
                         color: sel ? pro.accent : pro.text,
                       }}>
                 <p className="text-[14px] font-semibold">{p.l}</p>
@@ -297,7 +297,7 @@ export default function ClientSetupCustomize() {
         <div>
           <div className="space-y-2 mb-3">
             {items.length === 0 && (
-              <div className="rounded-xl border border-dashed p-4 text-center"
+              <div className="rounded-2xl border border-dashed p-4 text-center"
                    style={{ borderColor: pro.border, color: pro.textTer }}>
                 <p className="text-[13px]">Aucun élément. Ajoutez un service ou un tarif.</p>
               </div>
@@ -319,7 +319,7 @@ export default function ClientSetupCustomize() {
                        className={`${compactInputCls} col-span-3`} />
                 <button type="button"
                         onClick={() => setItems(arr => arr.filter(x => x.id !== it.id))}
-                        className="col-span-1 h-10 rounded-lg flex items-center justify-center hover:bg-red-500/[0.08] hover:text-red-400 transition-colors"
+                        className="col-span-1 h-10 rounded-full flex items-center justify-center hover:bg-red-500/[0.08] hover:text-red-400 transition-colors"
                         style={{ color: pro.textTer }}>
                   <X size={15} />
                 </button>
@@ -328,7 +328,7 @@ export default function ClientSetupCustomize() {
           </div>
           <button type="button"
                   onClick={() => setItems(arr => [...arr, { id: newId(), category: 'service', name: '', price: '' }])}
-                  className="inline-flex items-center gap-1.5 px-3 h-10 rounded-lg text-[13px] font-medium border transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 h-10 rounded-full text-[13px] font-medium border transition-colors"
                   style={{ borderColor: pro.border, color: pro.text, background: pro.bg }}>
             <Plus size={14} /> Ajouter un élément
           </button>
@@ -345,7 +345,7 @@ export default function ClientSetupCustomize() {
       hint: 'L\'IA répondra "fermé" en dehors de ces créneaux',
       isValid: () => true,
       render: () => (
-        <div className="rounded-xl border overflow-hidden divide-y divide-portal-line"
+        <div className="rounded-2xl border overflow-hidden divide-y divide-portal-line"
              style={{ borderColor: pro.border }}>
           {DAYS.map(d => {
             const h = weekHours[d.k];
@@ -355,7 +355,7 @@ export default function ClientSetupCustomize() {
                 <span className="col-span-3 text-[13.5px] font-medium" style={{ color: pro.text }}>{d.l}</span>
                 <button type="button"
                         onClick={() => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
-                        className="col-span-3 h-9 px-3 rounded-lg text-[12px] font-medium transition-colors"
+                        className="col-span-3 h-9 px-3 rounded-full text-[12px] font-medium transition-colors"
                         style={{
                           background: h.open ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.08)',
                           color:      h.open ? pro.ok : pro.bad,
@@ -496,13 +496,13 @@ export default function ClientSetupCustomize() {
       {/* Footer — next / finish */}
       <div className="flex items-center justify-between gap-2">
         <button onClick={prev} disabled={saving}
-                className="px-4 h-11 inline-flex items-center gap-1.5 text-[13px] font-medium rounded-xl disabled:opacity-40"
+                className="px-4 h-11 inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full disabled:opacity-40"
                 style={{ background: pro.panel, color: pro.text, border: `1px solid ${pro.border}` }}>
           <ArrowLeft size={14} /> Précédent
         </button>
         <button onClick={next} disabled={!currentStep.isValid() || saving}
-                className="flex-1 h-11 inline-flex items-center justify-center gap-1.5 text-[13px] font-medium rounded-xl disabled:opacity-40"
-                style={{ background: pro.text, color: '#0B0B0D' }}>
+                className="flex-1 h-11 inline-flex items-center justify-center gap-1.5 text-[13px] font-medium rounded-full disabled:opacity-40"
+                style={{ background: pro.text, color: '#0A0A0A' }}>
           {step === totalSteps - 1
             ? (<><Check size={14} /> {saving ? 'Enregistrement…' : 'Terminer'}</>)
             : (<>Suivant <ArrowRight size={14} /></>)}

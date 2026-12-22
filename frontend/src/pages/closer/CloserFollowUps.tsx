@@ -110,7 +110,7 @@ export default function CloserFollowUps() {
             const sent = !!it.sentAt;
             return (
               <div key={it.id}
-                   className="flex items-center gap-3 px-4 py-3 hover:bg-white/[0.02]"
+                   className="flex items-center gap-3 px-4 py-3 hover:bg-portal-card"
                    style={{ borderTop: i > 0 ? `1px solid ${pro.border}` : undefined }}>
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
                      style={{ background: pro.panelHi }}>
@@ -128,7 +128,7 @@ export default function CloserFollowUps() {
                 {!sent && (
                   <button type="button"
                           onClick={() => cancel(it.id)}
-                          className="p-1.5 rounded hover:bg-white/[0.06]"
+                          className="p-1.5 rounded-full hover:bg-portal-field"
                           style={{ color: pro.textTer }}
                           aria-label="Annuler ce follow-up">
                     <Trash2 size={13} />

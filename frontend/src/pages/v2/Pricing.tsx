@@ -363,7 +363,7 @@ export default function Pricing() {
 
   const yes = (
     <span className="inline-flex items-center gap-1.5 text-q2-ink font-medium">
-      <Check size={14} className="text-q2-indigo" aria-hidden="true" />
+      <Check size={14} className="text-q2-ink" aria-hidden="true" />
       {tr('Oui', 'Yes', 'Ja')}
     </span>
   );
@@ -515,7 +515,7 @@ export default function Pricing() {
                 <RevealV2 key={tier.id} index={i} as="li" className="border-b border-q2-plate">
                   <article className="py-8 md:py-10">
                     {tier.flag && (
-                      <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)] inline-flex items-center rounded-full border border-q2-plate px-3 py-1.5 mb-5">
+                      <span className="q2-eyebrow text-q2-body inline-flex items-center rounded-full border border-q2-plate px-3 py-1.5 mb-5">
                         {tier.flag}
                       </span>
                     )}
@@ -526,7 +526,7 @@ export default function Pricing() {
                         <p className="text-sm text-q2-body mt-1 q2-body-text">{tier.description}</p>
                       </div>
                       <div className="text-left sm:text-right">
-                        <p className="text-[clamp(1.7rem,2.4vw,2.2rem)] font-light tracking-[-0.04em] tabular-nums text-q2-ink leading-none">
+                        <p className="text-[clamp(1.7rem,2.4vw,2.2rem)] font-medium tracking-[-0.04em] tabular-nums text-q2-ink leading-none">
                           {lang === 'nl' ? formatEuro(priceFor(tier.monthly), 'nl') : <>{priceFor(tier.monthly).toLocaleString('fr-FR')}&nbsp;€</>}
                           <span className="text-sm text-q2-body font-normal tracking-normal">/{perLabel}</span>
                         </p>
@@ -543,7 +543,7 @@ export default function Pricing() {
                     <ul role="list" className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
                       {tier.features.map((f) => (
                         <li key={f} className="flex items-start gap-2.5 text-sm text-q2-graphite leading-relaxed">
-                          <Check size={14} className="shrink-0 mt-1 text-q2-indigo" aria-hidden="true" />
+                          <Check size={14} className="shrink-0 mt-1 text-q2-ink" aria-hidden="true" />
                           {f}
                         </li>
                       ))}
@@ -569,7 +569,7 @@ export default function Pricing() {
             <RevealV2 index={1} className="lg:sticky lg:top-24">
               <CardV2 variant="canvas" large hover className="md:p-10">
                 {pro.badge && (
-                  <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)] inline-flex items-center rounded-full border border-q2-indigo/30 px-3 py-1.5 mb-7">
+                  <span className="q2-eyebrow text-q2-body inline-flex items-center rounded-full border border-q2-ink/30 px-3 py-1.5 mb-7">
                     {pro.badge}
                   </span>
                 )}
@@ -590,7 +590,7 @@ export default function Pricing() {
                       key={f}
                       className="flex items-start gap-3 text-[15px] text-q2-graphite leading-relaxed border-b border-q2-plate py-3.5"
                     >
-                      <Check size={16} className="shrink-0 mt-0.5 text-q2-indigo" aria-hidden="true" />
+                      <Check size={16} className="shrink-0 mt-0.5 text-q2-ink" aria-hidden="true" />
                       {f}
                     </li>
                   ))}
@@ -710,7 +710,7 @@ export default function Pricing() {
             {compareGroups.map((group, gi) => (
               <RevealV2 key={group.label} index={gi}>
                 <details className="group border-b border-q2-plate" open={gi === 0}>
-                  <summary className="flex items-center justify-between gap-4 py-5 cursor-pointer list-none text-[15px] font-medium text-q2-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full">
+                  <summary className="flex items-center justify-between gap-4 py-5 cursor-pointer list-none text-[15px] font-medium text-q2-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-full">
                     {group.label}
                     <ChevronDown
                       size={16}

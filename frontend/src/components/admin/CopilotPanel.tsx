@@ -98,7 +98,7 @@ function AgentMark({ size = 32 }: { size?: number }) {
       style={{
         width: size, height: size,
         background: `linear-gradient(135deg, ${pro.accent}, ${pro.violet})`,
-        color: '#0B0B0D',
+        color: '#0A0A0A',
         boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.25)',
       }}
     >
@@ -189,7 +189,7 @@ function DraftCard({ draft, onOpen }: { draft: CopilotDraft; onOpen: (d: Copilot
       {!sent && <button
         type="button"
         onClick={() => onOpen(draft)}
-        className="mt-3 w-full h-10 rounded-xl text-[13.5px] font-medium transition-transform active:scale-[0.97]"
+        className="mt-3 w-full h-10 rounded-full text-[13.5px] font-medium transition-transform active:scale-[0.97]"
         style={{ background: '#fff', color: '#0a0a0a' }}
       >
         Relire et envoyer
@@ -222,7 +222,7 @@ function PendingCard({ item, busy, onConfirm, onCancel }: {
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="flex-1 h-10 rounded-xl text-[13.5px] font-medium transition-[transform,opacity] active:scale-[0.97] disabled:opacity-50"
+            className="flex-1 h-10 rounded-full text-[13.5px] font-medium transition-[transform,opacity] active:scale-[0.97] disabled:opacity-50"
             style={{ background: '#fff', color: '#0a0a0a' }}
           >
             {busy ? 'En cours…' : 'Confirmer'}
@@ -231,7 +231,7 @@ function PendingCard({ item, busy, onConfirm, onCancel }: {
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="h-10 px-4 rounded-xl text-[13.5px] transition-colors hover:bg-white/[0.08] disabled:opacity-50"
+            className="h-10 px-4 rounded-full text-[13.5px] transition-colors hover:bg-portal-raise disabled:opacity-50"
             style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text }}
           >
             Annuler
@@ -348,7 +348,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
       onSubmit={e => { e.preventDefault(); void ask(input); }}
     >
       <div
-        className="flex items-end gap-2 rounded-2xl p-1.5 pl-3.5 transition-colors focus-within:border-white/25"
+        className="flex items-end gap-2 rounded-2xl p-1.5 pl-3.5 transition-colors focus-within:border-portal-focus"
         style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}` }}
       >
         <label htmlFor="copilot-input" className="sr-only">Votre demande</label>
@@ -369,7 +369,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
           type="submit"
           disabled={!input.trim() || pending}
           aria-label="Envoyer la demande"
-          className="w-9 h-9 shrink-0 grid place-items-center rounded-xl transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-30"
+          className="w-9 h-9 shrink-0 grid place-items-center rounded-full transition-[transform,opacity] duration-150 active:scale-[0.97] disabled:opacity-30"
           style={{ background: '#fff', color: '#0a0a0a' }}
         >
           <ArrowUp className="w-4 h-4" />
@@ -387,7 +387,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
       onClick={() => setTurns([])}
       aria-label="Nouvelle conversation"
       title="Nouvelle conversation"
-      className="w-8 h-8 grid place-items-center rounded-lg transition-colors hover:bg-white/[0.06] active:scale-[0.97]"
+      className="w-8 h-8 grid place-items-center rounded-full transition-colors hover:bg-portal-field active:scale-[0.97]"
       style={{ color: pro.textSec }}
     >
       <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -419,7 +419,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
             </div>
             {SUGGESTION_GROUPS.map(group => (
               <section key={group.title} aria-label={group.title}>
-                <h3 className="mb-1.5 px-1 text-[11.5px] font-medium uppercase tracking-[0.06em]" style={{ color: pro.textTer }}>
+                <h3 className="mb-1.5 px-1 text-[12px] font-medium" style={{ color: pro.textTer }}>
                   {group.title}
                 </h3>
                 <ul className="flex flex-col rounded-2xl overflow-hidden" style={{ border: `1px solid ${pro.border}` }}>
@@ -430,7 +430,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
                         <button
                           type="button"
                           onClick={() => suggest(s)}
-                          className="group flex w-full items-center gap-3 px-3.5 h-11 text-left text-[13.5px] transition-colors hover:bg-white/[0.04] active:bg-white/[0.06]"
+                          className="group flex w-full items-center gap-3 px-3.5 h-11 text-left text-[13.5px] transition-colors hover:bg-portal-field active:bg-portal-field"
                           style={{ color: pro.text }}
                         >
                           <Icon className="w-4 h-4 shrink-0" style={{ color: pro.textSec }} aria-hidden="true" />

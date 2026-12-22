@@ -264,7 +264,7 @@ export default function Gdpr() {
               className="grid grid-cols-[40px_1fr] gap-x-5 gap-y-1 py-6 border-b border-q2-plate"
             >
               <span
-                className="text-2xl font-light tracking-tight text-q2-body tabular-nums leading-none pt-1"
+                className="text-2xl font-medium tracking-tight text-q2-body tabular-nums leading-none pt-1"
                 aria-hidden="true"
               >
                 {String(i + 1).padStart(2, '0')}
@@ -289,8 +289,8 @@ export default function Gdpr() {
           </a>
           {tr(" avec l'objet suivant :", ' with the following subject:', ' met het volgende onderwerp:')}
         </LegalP>
-        <div className="rounded-[20px] bg-q2-band p-6 mb-5">
-          <p className="q2-eyebrow text-[color:var(--q2-indigo-ink)] mb-2">{tr('Modèle', 'Template', 'Sjabloon')}</p>
+        <div className="rounded-2xl border border-q2-plate bg-q2-band p-6 mb-5">
+          <p className="q2-eyebrow text-q2-body mb-2">{tr('Modèle', 'Template', 'Sjabloon')}</p>
           <code className="font-mono text-sm text-q2-ink block">
             {tr('RGPD : [votre droit]', 'GDPR request: [right]', 'AVG: [uw recht]')}
           </code>

@@ -61,7 +61,7 @@ export default function Dashboard() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center px-6">
         <AlertCircle className="w-9 h-9 mb-3" style={{ color: pro.bad }} />
-        <p className="text-sm mb-4" style={{ color: pro.textSec }}>{error}</p>
+        <p className="text-[13px] mb-4" style={{ color: pro.textSec }}>{error}</p>
         <PrimaryBtn onClick={refetch}>Réessayer</PrimaryBtn>
       </div>
     );
@@ -131,7 +131,7 @@ export default function Dashboard() {
         </div>
 
         <div className="space-y-5 xl:col-start-2 xl:row-start-2 xl:sticky xl:top-6">
-          <div className="rounded-2xl px-4 sm:px-5 divide-y divide-white/[0.06]" style={{ background: pro.panel, border: `1px solid ${pro.border}` }}>
+          <div className="rounded-2xl px-4 sm:px-5 divide-y divide-portal-line" style={{ background: pro.panel, border: `1px solid ${pro.border}` }}>
             <DetailCard
               title="Plateforme"
               rows={[

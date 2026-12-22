@@ -19,7 +19,7 @@ interface CardV2Props extends HTMLAttributes<HTMLDivElement> {
 }
 
 const VARIANTS: Record<CardVariant, string> = {
-  band: 'bg-q2-band',
+  band: 'bg-q2-band border border-q2-plate',
   canvas: 'bg-q2-canvas border border-q2-plate',
   drenched: 'bg-q2-carbon border border-q2-graphite-d',
 };
@@ -33,13 +33,12 @@ export default function CardV2({
   className = '',
   ...rest
 }: CardV2Props) {
-  const radius = variant === 'drenched' ? 'rounded-xl' : large ? 'rounded-[24px] sm:rounded-[28px]' : 'rounded-[20px]';
   const glowRef = useGlow<HTMLDivElement>(glow);
   return (
     <div
       ref={glowRef}
       {...rest}
-      className={`${VARIANTS[variant]} ${radius} p-6 sm:p-8 ${hover ? 'q2-card-hover' : ''} ${
+      className={`${VARIANTS[variant]} rounded-2xl ${large ? 'p-7 sm:p-8' : 'p-6 sm:p-8'} ${hover ? 'q2-card-hover' : ''} ${
         glow ? 'q2-glow' : ''
       } ${className}`}
     >

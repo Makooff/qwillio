@@ -145,10 +145,10 @@ export default function Home() {
       body: tr('Vous pouvez l’interrompre pour préciser votre demande, sans reprendre toute la conversation.', 'You can interrupt to clarify your request without starting the conversation again.', 'U kunt haar onderbreken om uw vraag te verduidelijken, zonder het hele gesprek te herbeginnen.'),
       /* Gris du site, adapté au thème, sans noir bleuté hors palette. */
       pad: 'p-6 md:p-7',
-      bg: 'rgb(var(--q2-plate))',
+      bg: 'rgb(var(--q2-band))',
       fg: 'rgb(var(--q2-ink))',
       bodyFg: 'rgb(var(--q2-graphite))',
-      accent: 'var(--q2-indigo)',
+      accent: 'rgb(var(--q2-ink))',
       /* Hauteur PROPRE à chaque bloc, et retrait propre à chaque bloc.
          Les quatre partageaient `minHeight: 240` et `h-full`: sur un téléphone,
          où la grille retombe sur une colonne, cela donnait quatre rectangles
@@ -158,35 +158,33 @@ export default function Home() {
          la pile ne soit pas une colonne au cordeau. */
       minH: 208,
       edge: 'mr-5 sm:mr-0',
-      /* Le seul bloc à porter un filet, et il lui faut: en thème sombre son
-         noir (#111111) et le fond de la page (#0A0A0A) ne sont séparés que par
-         un point de luminance, donc sans arête il n'existe plus. Les trois
-         autres se détachent tout seuls. */
-      ring: 'ring-1 ring-white/[0.07]',
+      ring: 'border border-q2-plate',
     },
     {
       icon: MessageSquare,
       title: tr('Elle suit le fil de l’échange', 'She follows the conversation', 'Ze volgt de draad van het gesprek'),
       body: tr('Le motif de l’appel, vos précisions et le créneau discuté restent dans le contexte de la conversation.', 'The reason for the call, your clarifications and the time discussed stay in the conversation context.', 'De reden van de oproep, uw verduidelijkingen en het besproken tijdslot blijven deel van het gesprek.'),
       pad: 'p-6 md:p-8',
-      bg: '#F5F3F1',
-      fg: '#1D1D1F',
-      accent: '#7A5FFF',
+      bg: 'rgb(var(--q2-band))',
+      fg: 'rgb(var(--q2-ink))',
+      bodyFg: 'rgb(var(--q2-body))',
+      accent: 'rgb(var(--q2-ink))',
       minH: 286,
       edge: 'ml-4 sm:ml-0',
-      ring: '',
+      ring: 'border border-q2-plate',
     },
     {
       icon: Clock,
       title: tr('Un blanc ne la fait pas raccrocher', 'Silence does not make her hang up', 'Een stilte doet haar niet inhaken'),
       body: tr('Après quelques secondes sans réponse, elle relance « vous êtes toujours là ? ».', 'After a few seconds of nothing, she asks “are you still there?”.', 'Na enkele seconden zonder antwoord vraagt ze: “Bent u er nog?”'),
       pad: 'p-6 md:p-8',
-      bg: '#F5F3F1',
-      fg: '#1D1D1F',
-      accent: '#CD6BFB',
+      bg: 'rgb(var(--q2-band))',
+      fg: 'rgb(var(--q2-ink))',
+      bodyFg: 'rgb(var(--q2-body))',
+      accent: 'rgb(var(--q2-ink))',
       minH: 240,
       edge: 'mr-8 sm:mr-0',
-      ring: '',
+      ring: 'border border-q2-plate',
     },
     {
       icon: Headphones,
@@ -196,16 +194,14 @@ export default function Home() {
          du noir. C'est l'asymétrie demandée — les quatre blocs ne respirent
          pas pareil, c'est ce qui empêche la grille de ressembler à un tableau. */
       pad: 'p-8 md:p-11',
-      /* q2-deep et non l'indigo de marque: le blanc fait 4,3:1 sur #7A5FFF,
-         5,1:1 sur #7349FE (WCAG AA texte courant). Le corps passe en blanc plein
-         pour la même raison (72 % de blanc tombait à 3:1). */
-      bg: '#7349FE',
+      /* La carte pleine: le noir des sections sombres, dans les deux thèmes. */
+      bg: '#111111',
       fg: 'white',
-      bodyFg: '#ffffff',
-      accent: 'rgba(255,255,255,0.62)',
+      bodyFg: '#A1A1A8',
+      accent: '#F5F5F7',
       minH: 324,
       edge: '',
-      ring: '',
+      ring: 'border border-q2-plate',
     },
   ];
 
@@ -294,18 +290,18 @@ export default function Home() {
                 className="relative grid md:grid-cols-[56px_1fr] gap-4 md:gap-8 py-6 sm:py-8 md:py-9 items-start lg:min-h-[32vh] lg:content-center"
               >
                 {/* L'étape courante ne se contente pas d'être moins pâle: sa
-                    pastille se remplit et son numéro passe à l'indigo. Une
+                    pastille se remplit et son numéro s'éclaircit. Une
                     différence d'opacité seule se lit mal quand quatre étapes
                     tiennent à l'écran en même temps. */}
                 <div className="flex md:flex-col items-center md:items-start gap-3">
-                  <span className="w-11 h-11 rounded-full bg-q2-canvas border border-q2-plate flex items-center justify-center transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:bg-q2-indigo group-data-[active=true]:border-q2-indigo">
+                  <span className="w-11 h-11 rounded-full bg-q2-canvas border border-q2-plate flex items-center justify-center transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:bg-q2-ink group-data-[active=true]:border-q2-ink">
                     <item.icon
                       size={17}
-                      className="text-q2-indigo transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-white"
+                      className="text-q2-ink transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-q2-canvas"
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-[color:var(--q2-indigo-ink)]">
+                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-q2-body">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>
@@ -395,7 +391,7 @@ export default function Home() {
               </p>
               <Link
                 to="/receptionist"
-                className="inline-flex items-center gap-1.5 mt-[18px] py-2.5 -mb-2.5 text-sm font-semibold text-[color:var(--q2-indigo-ink)] underline decoration-q2-indigo/30 decoration-2 underline-offset-8 hover:decoration-q2-indigo transition-colors duration-150"
+                className="inline-flex items-center gap-1.5 mt-[18px] py-2.5 -mb-2.5 text-sm font-semibold text-q2-body underline decoration-q2-ink/30 decoration-2 underline-offset-8 hover:decoration-q2-ink transition-colors duration-150"
               >
                 {tr('Comment elle tient un appel', 'How she holds a call', 'Hoe ze een gesprek voert')}
                 <ArrowRight size={14} aria-hidden="true" />
@@ -449,7 +445,7 @@ export default function Home() {
                     className={`list-none ${feat.edge ?? ''}`}
                   >
                       <article
-                        className={`rounded-3xl flex flex-col ${feat.pad} ${feat.ring}`}
+                        className={`rounded-2xl flex flex-col ${feat.pad} ${feat.ring}`}
                         style={{
                           background: feat.bg,
                           color: feat.fg,
@@ -459,7 +455,7 @@ export default function Home() {
                         <span
                           className="w-11 h-11 rounded-2xl flex items-center justify-center mb-5"
                           style={{
-                            background: feat.fg === 'white' ? 'rgba(255,255,255,0.10)' : 'rgba(122,95,255,0.10)',
+                            background: feat.fg === 'white' ? 'rgba(255,255,255,0.10)' : 'rgb(var(--q2-plate))',
                           }}
                         >
                           <feat.icon size={18} style={{ color: feat.accent }} aria-hidden="true" />
@@ -469,7 +465,7 @@ export default function Home() {
                         </h3>
                         <p
                           className="text-[14.5px] leading-relaxed q2-body-text"
-                          style={{ color: feat.bodyFg ?? (feat.fg === 'white' ? 'rgba(255,255,255,0.72)' : '#525257') }}
+                          style={{ color: feat.bodyFg ?? (feat.fg === 'white' ? 'rgba(255,255,255,0.72)' : 'rgb(var(--q2-body))') }}
                         >
                           {feat.body}
                         </p>
@@ -538,14 +534,14 @@ export default function Home() {
                 className="relative grid md:grid-cols-[56px_1fr] gap-4 md:gap-8 py-6 sm:py-8 md:py-9 items-start lg:min-h-[32vh] lg:content-center"
               >
                 <div className="flex md:flex-col items-center md:items-start gap-3">
-                  <span className="w-11 h-11 rounded-full bg-q2-canvas border border-q2-plate flex items-center justify-center transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:bg-q2-violet group-data-[active=true]:border-q2-violet">
+                  <span className="w-11 h-11 rounded-full bg-q2-canvas border border-q2-plate flex items-center justify-center transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:bg-q2-ink group-data-[active=true]:border-q2-ink">
                     <item.icon
                       size={17}
-                      className="text-q2-violet transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-white"
+                      className="text-q2-ink transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-q2-canvas"
                       aria-hidden="true"
                     />
                   </span>
-                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-[color:var(--q2-violet-ink)]">
+                  <span className="q2-eyebrow text-q2-body tabular-nums transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-data-[active=true]:text-q2-body">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                 </div>

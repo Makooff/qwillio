@@ -142,7 +142,7 @@ export default function ClientNotifications() {
               {defaultPhone ? t('notify.smsPhoneHint', { phone: defaultPhone }) : t('notify.smsPhoneNone')}
             </p>
           </div>
-          <button type="button" onClick={save} disabled={busy} className="px-4 h-9 text-[12.5px] font-medium rounded-full transition-opacity disabled:opacity-40 active:scale-[0.97]" style={{ background: C.text, color: '#0B0B0D' }}>
+          <button type="button" onClick={save} disabled={busy} className="px-4 h-9 text-[12.5px] font-medium rounded-full transition-opacity disabled:opacity-40 active:scale-[0.97]" style={{ background: C.text, color: '#0A0A0A' }}>
             {t('notify.save')}
           </button>
         </>

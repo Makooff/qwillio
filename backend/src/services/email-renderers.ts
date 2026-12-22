@@ -14,9 +14,9 @@ function L(lang?: Lang): Lang {
  *  eyebrow indigo, valeur en Outfit léger et chiffres tabulaires. */
 export function brandHighlight(label: string, value: string, valueSize = 24): string {
   const font = "'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif";
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px 0;"><tr><td bgcolor="#F5F3F1" style="background:#F5F3F1;border-radius:20px;padding:22px 24px;">
-    <p style="margin:0 0 6px 0;font-family:${font};font-size:13px;font-weight:500;color:#7349FE;">${label}</p>
-    <p style="margin:0;font-family:${font};font-size:${valueSize + 4}px;font-weight:300;letter-spacing:-0.02em;line-height:1.2;color:#1D1D1F;font-variant-numeric:tabular-nums;font-feature-settings:'tnum';">${value}</p>
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px 0;"><tr><td bgcolor="#F6F6F5" style="background:#F6F6F5;border:1px solid #E0E0DE;border-radius:16px;padding:22px 24px;">
+    <p style="margin:0 0 6px 0;font-family:${font};font-size:13px;font-weight:500;color:#504B45;">${label}</p>
+    <p style="margin:0;font-family:${font};font-size:${valueSize + 4}px;font-weight:500;letter-spacing:-0.02em;line-height:1.2;color:#1D1D1F;font-variant-numeric:tabular-nums;font-feature-settings:'tnum';">${value}</p>
   </td></tr></table>`;
 }
 
@@ -347,7 +347,7 @@ export function renderTrialWelcomeTemplate(data: {
       preheader: `${trialDays} jours pour tester Qwillio pour ${data.businessName}.`,
       body: [
         brandTitle('Votre essai gratuit est actif'),
-        brandText(`Bonjour ${data.contactName}, votre <strong>essai gratuit de ${trialDays} jours</strong> pour <strong>${data.businessName}</strong> vient d'être activé. Sans engagement, sans carte de crédit.`),
+        brandText(`Bonjour ${data.contactName}, votre <strong>essai gratuit de ${trialDays} jours</strong> pour <strong>${data.businessName}</strong> vient d'être activé. Rien n'est débité avant la fin, et vous annulez en un clic.`),
         brandText('Ce qui est inclus dans votre essai :'),
         brandList([
           'Réceptionniste IA disponible 24 h/24',
@@ -369,7 +369,7 @@ export function renderTrialWelcomeTemplate(data: {
       preheader: `${trialDays} dagen om Qwillio te testen voor ${data.businessName}.`,
       body: [
         brandTitle('Uw gratis proefperiode loopt'),
-        brandText(`Dag ${data.contactName}, uw <strong>gratis proefperiode van ${trialDays} dagen</strong> voor <strong>${data.businessName}</strong> is net gestart. Zonder verbintenis.`),
+        brandText(`Dag ${data.contactName}, uw <strong>gratis proefperiode van ${trialDays} dagen</strong> voor <strong>${data.businessName}</strong> is net gestart. Er wordt niets aangerekend voor het einde en u zegt op met één klik.`),
         brandText('Wat inbegrepen is tijdens uw proefperiode:'),
         brandList([
           'AI-receptionist die dag en nacht opneemt',
@@ -390,7 +390,7 @@ export function renderTrialWelcomeTemplate(data: {
     preheader: `${trialDays} days to test Qwillio for ${data.businessName}.`,
     body: [
       brandTitle('Your free trial is active'),
-      brandText(`Hi ${data.contactName}, your <strong>${trialDays}-day free trial</strong> for <strong>${data.businessName}</strong> has just been activated. No commitment, no card required.`),
+      brandText(`Hi ${data.contactName}, your <strong>${trialDays}-day free trial</strong> for <strong>${data.businessName}</strong> has just been activated. Nothing is charged before it ends, and you can cancel in one click.`),
       brandText("What's included in your trial:"),
       brandList([
         'AI receptionist available 24/7',

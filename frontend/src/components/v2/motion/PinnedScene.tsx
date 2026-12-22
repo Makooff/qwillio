@@ -77,7 +77,7 @@ export default function PinnedScene({ aside, children, className = '' }: PinnedS
               <span
                 key={i}
                 className={`h-[2px] rounded-full transition-[width,background-color] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-                  i === active ? 'w-8 bg-q2-indigo' : 'w-4 bg-q2-plate'
+                  i === active ? 'w-8 bg-q2-ink' : 'w-4 bg-q2-plate'
                 }`}
               />
             ))}

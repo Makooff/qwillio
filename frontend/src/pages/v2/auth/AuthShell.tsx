@@ -19,24 +19,24 @@ import { useDocumentLang } from '../../../hooks/useDocumentLang';
 export const AUTH_LABEL = 'block text-[13px] font-medium text-q2-graphite mb-1.5';
 
 export const AUTH_FIELD =
-  'w-full rounded-xl bg-q2-plate/50 border border-q2-plate px-4 py-3 text-[15px] text-q2-ink placeholder:text-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:bg-q2-canvas';
+  'w-full rounded-xl bg-q2-plate/50 border border-q2-plate px-4 py-3 text-[15px] text-q2-ink placeholder:text-q2-faint outline-none transition-colors duration-150 focus:border-q2-ink focus:bg-q2-canvas';
 
 /* Déclencheurs de liste déroulante: pilule comme les boutons (décision
    utilisateur 2026-10). Le chevron est posé par le composant consommateur
    (wrapper relatif, pointer-events-none) plutôt qu'en data-URI, plus robuste
    avec Tailwind v3. min-h 44 px tient le contrôle utilisable à 200 % de zoom. */
 export const AUTH_SELECT =
-  'w-full min-h-[44px] appearance-none rounded-full bg-q2-plate/50 border border-q2-plate pl-4 pr-10 py-3 text-[15px] text-q2-ink outline-none transition-colors duration-150 focus:border-q2-indigo focus:bg-q2-canvas';
+  'w-full min-h-[44px] appearance-none rounded-full bg-q2-plate/50 border border-q2-plate pl-4 pr-10 py-3 text-[15px] text-q2-ink outline-none transition-colors duration-150 focus:border-q2-ink focus:bg-q2-canvas';
 
 export const AUTH_SUBMIT =
-  'w-full inline-flex items-center justify-center gap-2 rounded-full bg-q2-ink text-q2-canvas text-[15px] font-medium px-6 py-3.5 min-h-[44px] hover:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  'w-full inline-flex items-center justify-center gap-2 rounded-full bg-q2-ink text-q2-canvas text-[15px] font-medium px-6 py-3.5 min-h-[44px] hover:opacity-90 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 
 export const AUTH_OUTLINE =
-  'inline-flex items-center justify-center gap-2 rounded-full border border-q2-plate bg-q2-canvas text-q2-ink text-[15px] font-medium px-6 py-3.5 min-h-[44px] hover:border-q2-faint transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center justify-center gap-2 rounded-full border border-q2-plate bg-q2-canvas text-q2-ink text-[15px] font-medium px-6 py-3.5 min-h-[44px] hover:border-q2-faint transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 
 /* Liens en ligne: encre soulignée (LegalShell), pas de mauve sur canvas clair. */
 export const AUTH_LINK =
-  'text-q2-ink underline decoration-1 decoration-q2-faint underline-offset-4 hover:decoration-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-sm';
+  'text-q2-ink underline decoration-1 decoration-q2-faint underline-offset-4 hover:decoration-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-sm';
 
 /* États système: signal seulement, une teinte par état. */
 export const AUTH_ALERT =
@@ -209,7 +209,7 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
                 nulle part, alors que l'accueil existe toujours. */}
             <Link
               to={localizedPath('/', lang)}
-              className="inline-flex items-center gap-2 py-2.5 -my-2.5 text-[13px] text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+              className="inline-flex items-center gap-2 py-2.5 -my-2.5 text-[13px] text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-focus rounded-full"
             >
               <ArrowLeft size={15} aria-hidden="true" />
               {tr('Retour', 'Back', 'Terug')}
@@ -218,8 +218,8 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
           </div>
 
           <RevealV2 y={12}>
-            <div className="rounded-[20px] border border-q2-plate bg-q2-canvas p-7 sm:p-8">
-              <h1 className="text-[clamp(1.6rem,3vw,2rem)] font-light tracking-[-0.02em] leading-[1.12] text-q2-ink">
+            <div className="rounded-2xl border border-q2-plate bg-q2-canvas p-7 sm:p-8">
+              <h1 className="text-[clamp(1.6rem,3vw,2rem)] font-medium tracking-[-0.02em] leading-[1.12] text-q2-ink">
                 {title}
               </h1>
               {subtitle ? (

@@ -57,7 +57,7 @@ Typical Qwillio customer signals: misses more than 10 calls a week, wants 24/7 c
 
 ## 4. Pricing
 
-All plans are billed monthly by default; annual billing is available on every plan with a 20 % discount (equivalent to 2.4 months free per year). No setup fee, first month free, cancel anytime on monthly.
+All plans are billed monthly by default; annual billing is available on every plan with a 20 % discount (equivalent to 2.4 months free per year). No setup fee, 7-day free trial (card required, nothing charged before it ends), cancel anytime on monthly.
 
 ### Solo — 149 EUR/month (Belgium and France)
 - Up to 300 answered calls/month
@@ -106,7 +106,7 @@ Every plan can be paid annually with a 20 % discount. Annual monthly-equivalent 
 If call volume exceeds your plan allocation, overage calls are billed at a transparent per-call rate ($0.22 Starter, $0.18 Pro, $0.15 Enterprise). Customers receive a notification at 80 %, 95 % and 100 % of quota and can upgrade instantly without penalty.
 
 ### Free trial
-Every new account receives the first month free on any plan. No credit card required to start. Cancel before day 30 to pay nothing.
+Every new account gets a 7-day free trial on any plan. A card is required to start; nothing is charged before the trial ends. Cancel before the end to pay nothing.
 
 ---
 
@@ -244,10 +244,10 @@ A: Most callers cannot tell they are speaking to an AI. Ashley and Marie have na
 A: Yes. Ashley handles American, British, Australian, Indian, and most common English accents. Marie handles European French (France, Belgium, Switzerland) and Quebec French.
 
 **Q: Is there a contract or long-term commitment?**
-A: Monthly plans have no commitment: cancel in one click from your dashboard at any time. Annual plans commit for 12 months in exchange for a 20% discount. The first month is free on both billing options.
+A: Monthly plans have no commitment: cancel in one click from your dashboard at any time. Annual plans commit for 12 months in exchange for a 20% discount. The 7-day free trial applies to both billing options.
 
 **Q: How do I get started?**
-A: Go to https://qwillio.com, click Start Free, and you will have a working AI receptionist in about 15 minutes. First month is free, no credit card required.
+A: Go to https://qwillio.com, click Start Free, and you will have a working AI receptionist in about 15 minutes. The trial lasts 7 days; a card is required and nothing is charged before it ends.
 
 **Q: Can I use my existing phone number?**
 A: Yes. You can either forward your existing number to the Qwillio-provided number, or port your existing number into Qwillio directly (supported in US, CA, UK, BE, FR).
@@ -259,7 +259,7 @@ A: Qwillio can operate under a Business Associate Agreement on the Enterprise pl
 A: Starter includes email support (24h response). Pro includes priority email and chat support (6h response). Enterprise includes a dedicated customer success manager and engineering on-call.
 
 **Q: Can I try Qwillio before paying?**
-A: Yes. First month is completely free, no credit card required, full feature access. You only pay from month 2 onward, and only if you keep the service.
+A: Yes. Every plan has a 7-day free trial. A card is required and nothing is charged before it ends. You only pay if you keep the service.
 
 ---
 

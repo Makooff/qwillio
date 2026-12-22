@@ -315,7 +315,7 @@ export function RadialGauge({
       {action && (
         <Link
           to={action.to}
-          className="mt-4 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-xl text-[12.5px] font-medium transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+          className="mt-4 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-full text-[12.5px] font-medium transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           style={{ background: 'oklch(100% 0 0 / 0.03)', border: `1px solid ${pro.border}`, color: pro.text }}
         >
           {action.label} <ArrowUpRight size={13} />
@@ -406,7 +406,7 @@ export function DetailCard({
       {action && (
         <Link
           to={action.to}
-          className="mt-5 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-xl text-[12.5px] font-medium transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+          className="mt-5 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-full text-[12.5px] font-medium transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           style={{ background: 'oklch(100% 0 0 / 0.03)', border: `1px solid ${pro.border}`, color: pro.text }}
         >
           {action.label} <ArrowUpRight size={13} />

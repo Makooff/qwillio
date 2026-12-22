@@ -135,7 +135,7 @@ export default function ApiKeysSection() {
       {state.kind === 'ready' && (
         <div className="mt-4 space-y-4">
           {created && (
-            <div className="rounded-xl border border-[#4ade80]/25 bg-[#4ade80]/[0.05] p-4" role="status">
+            <div className="rounded-2xl border border-[#4ade80]/25 bg-[#4ade80]/[0.05] p-4" role="status">
               <p className="text-[13px] font-medium text-portal-ink">{t('api.created', { name: created.name })}</p>
               <p className="mt-1 text-[12px] text-portal-sec">
                 {t('api.copyNow')}
@@ -147,7 +147,7 @@ export default function ApiKeysSection() {
                 <button
                   type="button"
                   onClick={() => { void copy(); }}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-portal-line-strong px-3 py-2 text-[12px] text-portal-ink hover:bg-portal-raise active:scale-[0.97] transition-colors"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-portal-line-strong px-3 py-2 text-[12px] text-portal-ink hover:bg-portal-raise active:scale-[0.97] transition-colors"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? t('api.copied') : t('api.copy')}
@@ -166,13 +166,13 @@ export default function ApiKeysSection() {
               placeholder={t('api.namePh')}
               aria-label={t('api.nameAria')}
               maxLength={120}
-              className="h-10 min-w-0 flex-1 rounded-lg border border-portal-line bg-portal-card px-3 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
+              className="h-10 min-w-0 flex-1 rounded-xl border border-portal-line bg-portal-card px-3 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
             />
             <button
               type="button"
               onClick={() => { void create(); }}
               disabled={creating}
-              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-portal-line-strong px-3.5 text-[13px] font-medium text-portal-ink hover:bg-portal-raise disabled:opacity-40 transition-colors"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-portal-line-strong px-3.5 text-[13px] font-medium text-portal-ink hover:bg-portal-raise disabled:opacity-40 transition-colors"
             >
               <Plus className="w-3.5 h-3.5" /> {creating ? t('api.creating') : t('api.create')}
             </button>
@@ -183,14 +183,14 @@ export default function ApiKeysSection() {
           {state.keys.length === 0 ? (
             <p className="text-[13px] text-portal-sec">{t('api.none')}</p>
           ) : (
-            <ul className="divide-y divide-portal-line rounded-xl border border-portal-line">
+            <ul className="divide-y divide-portal-line rounded-2xl border border-portal-line">
               {state.keys.map(k => (
                 <li key={k.id} className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13px] font-medium text-portal-ink">{k.name}</p>
                       <p className="mt-0.5 text-[11.5px] text-portal-sec">
-                        <span className="font-mono">{MASKED_KEY}</span>
+                        <span className="tabular-nums">{MASKED_KEY}</span>
                         {' · '}{t('api.createdOn', { date: fmtDate(k.createdAt, i18n) })}
                         {' · '}{t('api.lastUsed', { date: fmtDate(k.lastUsedAt, i18n) })}
                       </p>
@@ -199,7 +199,7 @@ export default function ApiKeysSection() {
                       <button
                         type="button"
                         onClick={() => setConfirming(k.id)}
-                        className="shrink-0 rounded-lg px-3 py-1.5 text-[12px] text-[#f87171] hover:bg-red-500/[0.08] transition-colors"
+                        className="shrink-0 rounded-full px-3 py-1.5 text-[12px] text-[#f87171] hover:bg-red-500/[0.08] transition-colors"
                       >
                         {t('api.revoke')}
                       </button>
@@ -214,7 +214,7 @@ export default function ApiKeysSection() {
                         type="button"
                         onClick={() => { void revoke(k.id); }}
                         disabled={revoking === k.id}
-                        className="rounded-lg bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
+                        className="rounded-full bg-[#ef4444] px-3 py-1.5 text-[12px] font-medium text-white disabled:opacity-50 active:scale-[0.97] transition-colors"
                       >
                         {revoking === k.id ? t('api.revoking') : t('api.revokeGo')}
                       </button>
@@ -222,7 +222,7 @@ export default function ApiKeysSection() {
                         type="button"
                         onClick={() => setConfirming(null)}
                         aria-label={t('api.revokeCancel')}
-                        className="rounded-lg px-2 py-1.5 text-portal-sec hover:text-portal-ink transition-colors"
+                        className="rounded-full px-2 py-1.5 text-portal-sec hover:text-portal-ink transition-colors"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>

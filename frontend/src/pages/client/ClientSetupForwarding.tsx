@@ -124,8 +124,8 @@ export default function ClientSetupForwarding() {
             <button key={p.id} onClick={() => setPlatform(p.id)}
               className="flex-1 flex items-center justify-center gap-2 h-9 rounded-full text-[13px] font-medium transition-colors"
               style={{
-                background: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-                color: active ? '#F5F5F7' : '#A1A1A8',
+                background: active ? '#F5F5F7' : 'transparent',
+                color: active ? '#0A0A0A' : '#A1A1A8',
               }}>
               <p.icon size={14} /> {p.label}
             </button>
@@ -165,7 +165,7 @@ export default function ClientSetupForwarding() {
           <a
             href={forwardLink}
             onClick={e => { if (!forwardLink) e.preventDefault(); }}
-            className={`flex-1 flex items-center justify-center gap-2 h-11 rounded-xl text-[13px] font-semibold transition-colors ${
+            className={`flex-1 flex items-center justify-center gap-2 h-11 rounded-full text-[13px] font-semibold transition-colors ${
               forwardLink
                 ? 'bg-portal-ink text-portal-bg hover:bg-white'
                 : 'bg-portal-field text-portal-sec cursor-not-allowed'
@@ -174,7 +174,7 @@ export default function ClientSetupForwarding() {
             <Phone size={14} /> Composer {forwardMmi}
           </a>
           <button onClick={() => copy(forwardMmi)}
-            className="w-11 h-11 rounded-xl border border-portal-line bg-portal-card hover:bg-portal-raise text-portal-sec flex items-center justify-center transition-colors"
+            className="w-11 h-11 rounded-full border border-portal-line bg-portal-card hover:bg-portal-raise text-portal-sec flex items-center justify-center transition-colors"
             title="Copier le code">
             {copied ? <Check size={15} className="text-emerald-400" /> : <Copy size={15} />}
           </button>
@@ -246,7 +246,7 @@ export default function ClientSetupForwarding() {
       <button
         onClick={confirmForwarding}
         disabled={confirming}
-        className="w-full flex items-center justify-center gap-2 h-11 rounded-xl bg-portal-ink text-portal-bg text-[13px] font-semibold hover:bg-white disabled:opacity-60 transition-colors">
+        className="w-full flex items-center justify-center gap-2 h-11 rounded-full bg-portal-ink text-portal-bg text-[13px] font-semibold hover:bg-white disabled:opacity-60 transition-colors">
         {confirming ? 'Enregistrement…' : (<>J'ai configuré mon téléphone <ArrowRight size={14} /></>)}
       </button>
     </div>

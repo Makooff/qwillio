@@ -14,13 +14,13 @@ import { usePortalT, type PortalKey } from '../../locales/portal';
    rejoignent le panneau de la Réceptionniste, sous la FAQ. */
 
 const C = {
-  bg: '#0A0A0C', border: 'rgba(255,255,255,0.07)', borderHi: 'rgba(255,255,255,0.12)',
+  bg: '#0A0A0A', border: 'rgba(255,255,255,0.07)', borderHi: 'rgba(255,255,255,0.12)',
   text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#A1A1A8', bad: '#EF4444',
 };
 const inputCls =
   'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-2xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors appearance-none';
 
 /**
  * Base de connaissance — ce que l'agent sait de l'entreprise.
@@ -166,7 +166,7 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                       onClick={importPreset}
                       disabled={kbBusy || !businessType}
                       className="px-3.5 h-9 text-[12.5px] font-medium rounded-full inline-flex items-center gap-2 disabled:opacity-40 transition-colors active:scale-[0.97]"
-                      style={{ background: C.text, color: '#0B0B0D' }}
+                      style={{ background: C.text, color: '#0A0A0A' }}
                     >
                       <Sparkles size={13} />
                       {t('as.kbImport')}
@@ -200,7 +200,7 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                       <motion.div
                         initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }}
                         transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                        className="rounded-xl border p-4 space-y-3"
+                        className="rounded-2xl border p-4 space-y-3"
                         style={{ borderColor: C.borderHi, background: 'rgba(255,255,255,0.02)' }}
                       >
                         <div>
@@ -262,7 +262,7 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                           <button
                             type="button" onClick={submitDraft} disabled={kbBusy}
                             className="px-4 h-9 text-[12.5px] font-medium rounded-full disabled:opacity-50 transition-colors active:scale-[0.97]"
-                            style={{ background: C.text, color: '#0B0B0D' }}
+                            style={{ background: C.text, color: '#0A0A0A' }}
                           >
                             {kbBusy ? t('as.saving') : draft.id ? t('as.update') : t('as.add')}
                           </button>
@@ -282,7 +282,7 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                   {knowledge === null ? (
                     <p className="text-[12.5px]" style={{ color: C.textTer }}>{t('as.loading')}</p>
                   ) : knowledge.length === 0 ? (
-                    <div className="rounded-xl border border-dashed p-5 text-center" style={{ borderColor: C.border }}>
+                    <div className="rounded-2xl border border-dashed p-5 text-center" style={{ borderColor: C.border }}>
                       <p className="text-[12.5px]" style={{ color: C.textSec }}>{t('as.kbNone')}</p>
                       <p className="text-[12px] mt-1" style={{ color: C.textTer }}>
                         {t('as.kbNoneHint')}
@@ -293,7 +293,7 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                       {knowledge.map(entry => (
                         <li
                           key={entry.id}
-                          className="rounded-xl border p-3.5"
+                          className="rounded-2xl border p-3.5"
                           style={{ borderColor: C.border, background: 'rgba(255,255,255,0.02)' }}
                         >
                           <div className="flex items-start gap-3">
@@ -328,14 +328,14 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                                   setDraftOpen(true);
                                   setKbError('');
                                 }}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-portal-raise transition-colors active:scale-[0.97]"
+                                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-portal-raise transition-colors active:scale-[0.97]"
                               >
                                 <Pencil size={13} style={{ color: C.textSec }} />
                               </button>
                               <button
                                 type="button" aria-label={t('as.delete')}
                                 onClick={() => setConfirmDelete(entry.id)}
-                                className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-red-500/[0.10] transition-colors active:scale-[0.97]"
+                                className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-red-500/[0.10] transition-colors active:scale-[0.97]"
                               >
                                 <Trash2 size={13} style={{ color: C.bad }} />
                               </button>
@@ -356,14 +356,14 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                                 <span className="text-[12px] flex-1" style={{ color: C.textSec }}>{t('as.deleteConfirm')}</span>
                                 <button
                                   type="button" onClick={() => removeEntry(entry.id)} disabled={kbBusy}
-                                  className="px-3 h-8 text-[12px] font-medium rounded-lg disabled:opacity-50 transition-colors active:scale-[0.97]"
+                                  className="px-3 h-8 text-[12px] font-medium rounded-full disabled:opacity-50 transition-colors active:scale-[0.97]"
                                   style={{ background: C.bad, color: '#FFF' }}
                                 >
                                   {t('as.delete')}
                                 </button>
                                 <button
                                   type="button" onClick={() => setConfirmDelete(null)}
-                                  className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-portal-raise transition-colors"
+                                  className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-portal-raise transition-colors"
                                   aria-label={t('as.cancel')}
                                 >
                                   <X size={13} style={{ color: C.textSec }} />

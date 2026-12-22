@@ -16,7 +16,7 @@ const limiter = rateLimit({ windowMs: 60_000, max: 20, standardHeaders: true, le
 
 const PAGE = (title: string, text: string) => `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>`
   + `<body style="font-family:Outfit,-apple-system,Segoe UI,Arial,sans-serif;background:#FDFCFC;color:#1D1D1F;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0">`
-  + `<main style="max-width:420px;padding:32px;text-align:center"><h1 style="font-size:20px;font-weight:600">${title}</h1><p style="color:#777169;line-height:1.5">${text}</p></main></body></html>`;
+  + `<main style="max-width:420px;padding:32px;text-align:center"><h1 style="font-size:20px;font-weight:500">${title}</h1><p style="color:#504B45;line-height:1.5">${text}</p></main></body></html>`;
 
 router.get('/notifications/weekly-unsubscribe', limiter, async (req, res) => {
   const c = String(req.query.c || '');

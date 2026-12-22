@@ -74,7 +74,7 @@ export default function CookieConsent() {
       role="region"
       aria-labelledby={titleId}
       data-testid="cookie-consent"
-      className="fixed z-[60] bottom-3 left-3 right-3 sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-[420px] rounded-[20px] border border-q2-plate bg-q2-canvas text-q2-ink p-5 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.18)] font-outfit"
+      className="fixed z-[60] bottom-3 left-3 right-3 sm:left-5 sm:right-auto sm:bottom-5 sm:max-w-[420px] rounded-2xl border border-q2-plate bg-q2-canvas text-q2-ink p-5 shadow-[0_12px_40px_-12px_rgb(0_0_0/0.18)] font-outfit"
       style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
     >
       <h2 id={titleId} className="text-[15px] font-medium text-q2-ink mb-2">
@@ -93,7 +93,7 @@ export default function CookieConsent() {
           <label className="flex items-start gap-3 py-3 border-b border-q2-plate text-[13px] leading-snug text-q2-graphite cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-[#7A5FFF]"
+              className="mt-0.5 h-4 w-4 accent-q2-ink"
               checked={attribution}
               onChange={(e) => setAttribution(e.target.checked)}
             />
@@ -102,7 +102,7 @@ export default function CookieConsent() {
           <label className="flex items-start gap-3 py-3 border-b border-q2-plate text-[13px] leading-snug text-q2-graphite cursor-pointer">
             <input
               type="checkbox"
-              className="mt-0.5 h-4 w-4 accent-[#7A5FFF]"
+              className="mt-0.5 h-4 w-4 accent-q2-ink"
               checked={replay}
               onChange={(e) => setReplay(e.target.checked)}
             />

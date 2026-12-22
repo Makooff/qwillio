@@ -13,13 +13,12 @@ describe('EmptyState (design system)', () => {
     expect(screen.getByText('Les enregistrements apparaîtront ici.')).toHaveStyle({ color: t.textSec });
   });
 
-  /* Décision utilisateur 2026-10: contour mauve, fond transparent — plus de
-     remplissage mauve sur les actions. */
-  it('action button is outlined brand (transparent, brand border) and fires onClick', () => {
+  /* Référence validée le 21/12/2026: la pilule pleine claire de Compte. */
+  it('action button is the filled light pill and fires onClick', () => {
     const onClick = vi.fn();
     render(<EmptyState title="Vide" action={{ label: 'Créer', onClick }} />);
     const btn = screen.getByRole('button', { name: 'Créer' });
-    expect(btn).toHaveStyle({ background: 'transparent', border: `1px solid ${t.brandHi}` });
+    expect(btn).toHaveStyle({ background: '#F5F5F7', border: '1px solid #F5F5F7' });
     fireEvent.click(btn);
     expect(onClick).toHaveBeenCalledOnce();
   });

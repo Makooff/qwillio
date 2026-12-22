@@ -10,13 +10,15 @@ export default {
            `portal-bg`, ce qui les garde neutres. Toute nouvelle page du
            portail lit ces jetons, jamais un hex écrit à la main. */
         portal: {
-          bg: '#0B0B0D',
+          // La valeur exacte de la page (`admin-theme.ts`): à un point près, une
+          // fenêtre posée dessus ne tombait pas sur le même noir.
+          bg: '#0A0A0A',
           ink: '#F5F5F7',
           sec: '#A1A1A8',
           ter: '#8E8E93',
           // Une carte du tableau de bord (blanc 3 % sur portal-bg) rendue
           // opaque, pour les fenêtres posées au-dessus de la page.
-          panel: '#141416',
+          panel: '#111111',
           // Le thème du portail tient en QUATRE fonds et TROIS traits,
           // tous des blancs posés sur portal-bg. Aucune autre nuance:
           // une carte, un champ, un survol et un état fort, c'est tout.
@@ -64,14 +66,18 @@ export default {
           faint: 'rgb(var(--q2-faint) / <alpha-value>)',
           // La marque et le registre drenched ne basculent pas: ils sont les
           // mêmes dans les deux thèmes.
+          // Le mauve ne vit plus que dans le logo (21/12/2026): ces quatre-là
+          // ne servent plus qu'à `v2/app`, non routé.
           indigo: '#7A5FFF',
           violet: '#CD6BFB',
           deep: '#7349FE',
           lift: '#B9A8FF',
-          void: '#08090A',
-          carbon: '#0F1011',
-          obsidian: '#161718',
-          'graphite-d': '#23252A',
+          // L'anneau de focus: un gris lisible sur la crème (3,2:1) et sur le noir.
+          focus: '#8A8A90',
+          void: '#0A0A0A',
+          carbon: '#111111',
+          obsidian: '#1A1A1A',
+          'graphite-d': '#1B1B1B',
           'smoke-d': '#383B3F',
           mist: '#D0D6E0',
           fog: '#8A8F98',

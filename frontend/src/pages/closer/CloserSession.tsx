@@ -272,12 +272,12 @@ export default function CloserSession() {
           </p>
           <div className="flex items-center justify-center gap-2 mt-5">
             <button type="button" onClick={() => loadQueue()}
-                    className="px-4 h-9 text-[12.5px] font-medium rounded-full bg-[#161616] hover:bg-[#1c1c1c] transition-colors"
+                    className="px-4 h-9 text-[12.5px] font-medium rounded-full bg-portal-raise hover:bg-portal-strong transition-colors"
                     style={{ color: pro.accentHi, border: `1px solid ${pro.accentBrd}` }}>
               Recharger
             </button>
             <Link to="/closer/prospects"
-                  className="px-4 h-9 inline-flex items-center text-[12.5px] font-medium rounded-full bg-[#161616] hover:bg-[#1c1c1c] transition-colors"
+                  className="px-4 h-9 inline-flex items-center text-[12.5px] font-medium rounded-full bg-portal-raise hover:bg-portal-strong transition-colors"
                   style={{ color: pro.accentHi, border: `1px solid ${pro.accentBrd}` }}>
               <List size={13} className="mr-1.5" /> Voir tous
             </Link>
@@ -293,7 +293,7 @@ export default function CloserSession() {
       {/* Top strip — queue progress + phase chips */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: pro.textSec }}>
+          <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>
             Session
           </span>
           <span className="text-[11px] tabular-nums" style={{ color: pro.textTer }}>
@@ -309,7 +309,7 @@ export default function CloserSession() {
       {/* Phase progress bar */}
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: pro.textSec }}>
+          <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>
             Étape {phaseIdx + 1} / {PHASES.length} · {PHASE_LABELS[phase]}
           </span>
           <span className="text-[11px] truncate max-w-[60%] text-right" style={{ color: pro.textTer }}>
@@ -354,19 +354,19 @@ export default function CloserSession() {
       <div className="flex items-center gap-2">
         {phaseIdx > 0 ? (
           <button type="button" onClick={goPrev} disabled={saving}
-                  className="px-4 h-11 inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full bg-[#161616] hover:bg-[#1c1c1c] transition-colors disabled:opacity-40"
+                  className="px-4 h-11 inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full bg-portal-raise hover:bg-portal-strong transition-colors disabled:opacity-40"
                   style={{ color: pro.accentHi, border: `1px solid ${pro.accentBrd}` }}>
             <ArrowLeft size={14} /> Précédent
           </button>
         ) : (
           <button type="button" onClick={skip} disabled={saving}
-                  className="px-4 h-11 inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full bg-[#161616] hover:bg-[#1c1c1c] transition-colors disabled:opacity-40"
+                  className="px-4 h-11 inline-flex items-center gap-1.5 text-[13px] font-medium rounded-full bg-portal-raise hover:bg-portal-strong transition-colors disabled:opacity-40"
                   style={{ color: pro.accentHi, border: `1px solid ${pro.accentBrd}` }}>
             <SkipForward size={14} /> Passer
           </button>
         )}
         <button type="button" onClick={goNext} disabled={!canGoNext() || saving}
-                className="flex-1 h-11 inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold rounded-full bg-[#161616] hover:bg-[#1c1c1c] transition-colors disabled:opacity-40"
+                className="flex-1 h-11 inline-flex items-center justify-center gap-1.5 text-[13px] font-semibold rounded-full bg-portal-raise hover:bg-portal-strong transition-colors disabled:opacity-40"
                 style={{ color: pro.accentHi, border: `1px solid ${pro.accentBrd}` }}>
           {phase === 'info'     && (<><Phone size={14} /> Appeler maintenant</>)}
           {phase === 'calling'  && (<><PhoneOff size={14} /> Fin d'appel</>)}
@@ -441,7 +441,7 @@ function InfoStep({ p, onStart: _, onError }: { p: Prospect; onStart: () => void
                 Score {p.score ?? '—'}/22
               </span>
               {isMine && (
-                <span className="inline-flex items-center text-[9.5px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
+                <span className="inline-flex items-center text-[12px] font-medium px-1.5 py-0.5 rounded-full"
                       style={{ background: `${pro.accent}1F`, color: pro.accent }}>
                   À moi
                 </span>
@@ -479,7 +479,7 @@ function InfoStep({ p, onStart: _, onError }: { p: Prospect; onStart: () => void
         {(p.address || p.postalCode) && (
           <div className="text-[12px] leading-relaxed px-3 py-2.5 rounded-xl"
                style={{ background: pro.panelHi, color: pro.textSec }}>
-            <span className="font-semibold uppercase tracking-wider text-[10.5px] mr-2"
+            <span className="font-medium text-[12px] mr-2"
                   style={{ color: pro.textTer }}>Adresse</span>
             {[p.address, p.postalCode, p.city].filter(Boolean).join(', ')}
           </div>
@@ -527,7 +527,7 @@ function EditableRow({
          }}>
       <Icon size={13} style={{ color: accent && value ? pro.accent : pro.textTer }} />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] uppercase tracking-wider leading-none" style={{ color: pro.textTer }}>
+        <p className="text-[12px] leading-none" style={{ color: pro.textTer }}>
           {label}{saving && <span className="ml-1.5" style={{ color: pro.accent }}>· saving…</span>}
           {error && <span className="ml-1.5" style={{ color: pro.bad }}>· {error}</span>}
         </p>
@@ -562,7 +562,7 @@ function InfoRow({ icon: Icon, label, value, accent, tabular }: InfoRowProps) {
          style={{ background: pro.panelHi }}>
       <Icon size={13} style={{ color: accent ? pro.accent : pro.textTer }} />
       <div className="min-w-0 flex-1">
-        <p className="text-[10px] uppercase tracking-wider leading-none" style={{ color: pro.textTer }}>{label}</p>
+        <p className="text-[12px] leading-none" style={{ color: pro.textTer }}>{label}</p>
         <p className={`text-[12.5px] truncate leading-tight mt-0.5 ${tabular ? 'tabular-nums' : ''}`}
            style={{ color: accent ? pro.text : pro.textSec, fontWeight: accent ? 600 : 500 }}>
           {value}
@@ -636,12 +636,12 @@ function CallingStep({
                 boxShadow: `inset 0 1px 0 rgba(255,255,255,0.18)`,
               }}
             >
-              <Phone size={28} color="#0B0B0D" />
+              <Phone size={28} color="#0A0A0A" />
             </motion.div>
           </div>
         </div>
 
-        <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: pro.accent }}>
+        <p className="text-[12px] font-medium" style={{ color: pro.accent }}>
           Appel en cours
         </p>
         <h2 className="text-[18px] font-semibold tracking-tight mt-1 break-words" style={{ color: pro.text }}>
@@ -667,7 +667,7 @@ function OutcomeStep({
   return (
     <Card>
       <div className="p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider mb-3" style={{ color: pro.textSec }}>
+        <p className="text-[12px] font-medium mb-3" style={{ color: pro.textSec }}>
           Comment s'est passé l'appel ?
         </p>
         <div className="grid grid-cols-2 gap-2">
@@ -677,7 +677,7 @@ function OutcomeStep({
               <button key={o.v} type="button"
                       onClick={() => _(o.v)}
                       aria-pressed={sel}
-                      className="flex items-center gap-2 h-12 px-3 rounded-full bg-[#161616] hover:bg-[#1c1c1c] transition-colors active:scale-[0.98]"
+                      className="flex items-center gap-2 h-12 px-3 rounded-full bg-portal-raise hover:bg-portal-strong transition-colors active:scale-[0.98]"
                       style={{
                         border: `1px solid ${sel ? `${o.color}88` : pro.border}`,
                         color: sel ? o.color : pro.text,
@@ -697,7 +697,7 @@ function NotesStep({ notes, onChange }: { notes: string; onChange: (v: string) =
   return (
     <Card>
       <div className="p-5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: pro.textSec }}>
+        <p className="text-[12px] font-medium mb-2" style={{ color: pro.textSec }}>
           Note de l'appel
         </p>
         <div className="relative">
@@ -757,7 +757,7 @@ function FollowupStep({
       <div className="p-5 space-y-4">
         {!prospect.email && (
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: pro.textSec }}>
+            <p className="text-[12px] font-medium mb-2" style={{ color: pro.textSec }}>
               Email du prospect
             </p>
             <div className="flex items-center gap-2">
@@ -766,7 +766,7 @@ function FollowupStep({
                 value={emailDraft}
                 onChange={e => setEmailDraft(e.target.value)}
                 placeholder="contact@entreprise.com"
-                className="flex-1 px-3 h-10 rounded-lg text-[13px] outline-none"
+                className="flex-1 px-3 h-10 rounded-xl text-[13px] outline-none"
                 style={{
                   background: pro.panelHi,
                   color: pro.text,
@@ -774,7 +774,7 @@ function FollowupStep({
                 }}
               />
               <button type="button" onClick={saveEmail} disabled={savingEmail || !emailDraft.trim()}
-                      className="px-3 h-10 text-[12.5px] font-medium rounded-full bg-[#161616] hover:bg-[#1c1c1c] transition-colors disabled:opacity-40"
+                      className="px-3 h-10 text-[12.5px] font-medium rounded-full bg-portal-raise hover:bg-portal-strong transition-colors disabled:opacity-40"
                       style={{ color: pro.accentHi, border: `1px solid ${pro.accentBrd}` }}>
                 {savingEmail ? '…' : 'Enregistrer'}
               </button>
@@ -784,7 +784,7 @@ function FollowupStep({
         )}
 
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: pro.textSec }}>
+          <p className="text-[12px] font-medium mb-2" style={{ color: pro.textSec }}>
             Envoyer un message
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -822,7 +822,7 @@ function FollowupStep({
         </div>
 
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wider mb-2" style={{ color: pro.textSec }}>
+          <p className="text-[12px] font-medium mb-2" style={{ color: pro.textSec }}>
             Ou planifier (optionnel)
           </p>
           <div className="flex flex-wrap gap-1.5">

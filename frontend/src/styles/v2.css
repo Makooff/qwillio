@@ -39,18 +39,18 @@
   --q2-faint: 88 83 76;
 
   /* Marque (DA/couleurs.md) */
-  --q2-indigo: #7a5fff;
-  --q2-violet: #cd6bfb;
-  --q2-deep: #7349fe;
-  --q2-lift: #b9a8ff;
+  --q2-indigo: rgb(var(--q2-ink));
+  --q2-violet: rgb(var(--q2-ink));
+  --q2-deep: rgb(var(--q2-ink));
+  --q2-lift: #f5f5f7;
   /* Le mauve écrit en TEXTE sur le canvas. Le violet de marque fait 2,9:1 sur
      le crème, l'indigo 4,2:1: lisibles en aplat, pas en lettres de 13 px. Ces
      deux encres sont la même teinte assombrie juste au-dessus de 4,5:1, et
      reprennent la valeur de marque sur le canvas sombre, où elle passe. */
   /* Mesurées sur la BANDE (#d0d0d0), la surface la plus foncée du registre
      clair: #7349fe et #9b3fd0 y tombaient à 3,3:1 et 3,4:1. */
-  --q2-indigo-ink: #5627db;
-  --q2-violet-ink: #7529aa;
+  --q2-indigo-ink: rgb(var(--q2-body));
+  --q2-violet-ink: rgb(var(--q2-body));
   /* Registre drenched */
   /* DEUX NOIRS, ET RIEN ENTRE LES DEUX (demande utilisateur: « les couleurs de
      fond, les gris, remplace-les par ces deux couleurs #111111 et plus sombre
@@ -121,11 +121,11 @@
 :root[data-theme='dark'] {
   --q2-canvas: 10 10 10;
   --q2-band: 17 17 17;
-  --q2-plate: 26 26 26;
-  --q2-ink: 245 244 242;
-  --q2-graphite: 201 198 193;
-  --q2-body: 152 148 142;
-  --q2-faint: 138 134 127; /* 4,8:1 sur obsidian, 5,5:1 sur void */
+  --q2-plate: 27 27 27;
+  --q2-ink: 245 245 247;
+  --q2-graphite: 199 199 204;
+  --q2-body: 161 161 168;
+  --q2-faint: 142 142 147;
 
   /* Sur fond sombre l'élévation vient des bordures, pas des ombres (Linear).
      L'ombre « whisper », calibrée pour du noir sur crème, ne se voit plus et
@@ -154,8 +154,8 @@
      couche de plus entre l'oeil et l'image, là où l'opacité laisse la vidéo
      seule à l'écran. */
   --q2-hero-media: 0.36;
-  --q2-indigo-ink: #b9a8ff;
-  --q2-violet-ink: #cd6bfb;
+  --q2-indigo-ink: rgb(var(--q2-body));
+  --q2-violet-ink: rgb(var(--q2-body));
 }
 
 /* Le thème suit le système tant que personne n'a tranché. Dès qu'un choix est
@@ -164,11 +164,11 @@
   :root:not([data-theme='light']) {
     --q2-canvas: 10 10 10;
     --q2-band: 17 17 17;
-    --q2-plate: 26 26 26;
-    --q2-ink: 245 244 242;
-    --q2-graphite: 201 198 193;
-    --q2-body: 152 148 142;
-    --q2-faint: 138 134 127; /* 4,8:1 sur obsidian, 5,5:1 sur void */
+    --q2-plate: 27 27 27;
+    --q2-ink: 245 245 247;
+    --q2-graphite: 199 199 204;
+    --q2-body: 161 161 168;
+    --q2-faint: 142 142 147;
     --q2-shadow-whisper: 0 0 0 1px rgb(var(--q2-plate));
     --q2-shadow-hover: 0 30px 80px rgba(0, 0, 0, 0.45);
     --q2-bad-ink: #ffb4ab;
@@ -179,8 +179,8 @@
     --q2-ok-brd: #1f4433;
     /* Voir le bloc `[data-theme='dark']`: même mesure, même valeur. */
     --q2-hero-media: 0.36;
-    --q2-indigo-ink: #b9a8ff;
-    --q2-violet-ink: #cd6bfb;
+    --q2-indigo-ink: rgb(var(--q2-body));
+    --q2-violet-ink: rgb(var(--q2-body));
   }
 }
 
@@ -196,21 +196,21 @@ html {
    display de 44px mangeait deux tiers de la hauteur utile avant même la
    première phrase. Au-delà de 690px la courbe est celle d'origine. */
 .q2-display {
-  font-weight: 300;
+  font-weight: 500;
   font-size: clamp(2.35rem, 6.5vw, 5.8rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
 
 .q2-h2 {
-  font-weight: 300;
+  font-weight: 500;
   font-size: clamp(1.75rem, 4.5vw, 3.4rem);
   line-height: 1.13;
   letter-spacing: -0.02em;
 }
 
 .q2-h3 {
-  font-weight: 400;
+  font-weight: 500;
   font-size: clamp(1.3rem, 3.4vw, 1.5rem);
   line-height: 1.33;
   letter-spacing: -0.012em;
@@ -223,7 +223,7 @@ html {
 }
 
 .q2-price {
-  font-weight: 300;
+  font-weight: 500;
   font-size: clamp(2.2rem, 3.2vw, 3rem);
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
