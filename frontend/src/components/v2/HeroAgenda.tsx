@@ -4,6 +4,8 @@ import type { Lang } from '../../i18n';
 import { pick } from '../../lib/locale';
 import ScaledDevice from './ios/ScaledDevice';
 import { H, Notification, StatusBar, W, sf } from './ios/IosKit';
+import { IOS_GLYPHS } from './ios/ios-glyphs';
+import { IosGlyph } from './ios/IosGlyph';
 
 /**
  * L'illustration du hero de la page Réceptionniste (demande utilisateur: le
@@ -89,12 +91,12 @@ function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
           arrondis laissaient dépasser le chevron rouge */}
       <div style={{ position: 'absolute', left: 10, right: 16, top: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: RED, opacity: step === 'done' ? 1 : 0, transition: 'opacity 300ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
         <span style={{ fontSize: 17, letterSpacing: -0.4, display: 'flex', alignItems: 'center', gap: 4 }}>
-          <svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" stroke={RED} strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <IosGlyph glyph={IOS_GLYPHS.chevronBack} size={24} color={RED} style={{ marginLeft: -4 }} />
           {L.month}
         </span>
         <span style={{ display: 'flex', gap: 22 }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={RED} strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={RED} strokeWidth="2.2" strokeLinecap="round"><path d="M12 4v16M4 12h16" /></svg>
+          <IosGlyph glyph={IOS_GLYPHS.search} size={22} color={RED} />
+          <IosGlyph glyph={IOS_GLYPHS.add} size={26} color={RED} />
         </span>
       </div>
       {/* bande de la semaine: le 23 est aujourd'hui (rouge), le 26 est choisi (noir) */}
