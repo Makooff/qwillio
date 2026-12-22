@@ -16,6 +16,8 @@ import {
   Users,
 } from '../icons';
 import './product-illustration.css';
+import type { Lang } from '../../i18n';
+import { pick } from '../../lib/locale';
 
 export type ProductIllustrationKind =
   | 'overview'
@@ -31,7 +33,7 @@ export type ProductIllustrationKind =
 
 export interface ProductIllustrationProps {
   kind: ProductIllustrationKind;
-  isFr: boolean;
+  lang: Lang;
   compact?: boolean;
 }
 
@@ -56,13 +58,13 @@ function rise(i: number): CSSProperties {
    champ de formulaire réel — uniquement des <span>. Le dessin est
    aria-hidden; c'est le <figure> qui porte le libellé accessible. */
 
-function Overview({ isFr }: { isFr: boolean }) {
+function Overview({ lang }: { lang: Lang }) {
   const t = {
-    phone: isFr ? 'Appel entrant' : 'Incoming call',
-    caller: isFr ? '« Table pour 2, ce soir ? »' : '“Table for 2 tonight?”',
-    booking: isFr ? 'Réservation proposée' : 'Proposed booking',
-    date: isFr ? 'Ce soir · 19:30' : 'Tonight · 7:30 pm',
-    slots: isFr ? ['19:00', '19:30', '20:00'] : ['7:00', '7:30', '8:00'],
+    phone: pick(lang, 'Appel entrant', 'Incoming call', 'Inkomende oproep'),
+    caller: pick(lang, '« Table pour 2, ce soir ? »', '“Table for 2 tonight?”', '“Een tafel voor 2, vanavond?”'),
+    booking: pick(lang, 'Réservation proposée', 'Proposed booking', 'Voorgestelde reservatie'),
+    date: pick(lang, 'Ce soir · 19:30', 'Tonight · 7:30 pm', 'Vanavond · 19:30'),
+    slots: pick(lang, ['19:00', '19:30', '20:00'], ['7:00', '7:30', '8:00'], ['19:00', '19:30', '20:00']),
   };
   return (
     <span className="pi-overview">
@@ -111,18 +113,22 @@ function Overview({ isFr }: { isFr: boolean }) {
   );
 }
 
-function Booking({ isFr }: { isFr: boolean }) {
+function Booking({ lang }: { lang: Lang }) {
   const t = {
-    title: isFr ? 'Choix de l’horaire' : 'Pick a time slot',
-    hours: isFr
-      ? ['12:00', '12:30', '13:00', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30']
-      : ['12:00', '12:30', '1:00', '7:00', '7:30', '8:00', '8:30', '9:00', '9:30'],
-    cond: isFr ? 'Agenda connecté requis' : 'Connected calendar required',
-    condText: isFr
-      ? 'Les créneaux libres ne sont proposés que si votre agenda est relié.'
-      : 'Free slots are only offered once your calendar is connected.',
-    confirm: isFr ? 'Créneau confirmé au client' : 'Slot confirmed to the caller',
-    ok: isFr ? 'Confirmé' : 'Confirmed',
+    title: pick(lang, 'Choix de l’horaire', 'Pick a time slot', 'Kies een uur'),
+    hours: pick(lang, 
+      ['12:00', '12:30', '13:00', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30'],
+      ['12:00', '12:30', '1:00', '7:00', '7:30', '8:00', '8:30', '9:00', '9:30'],
+      ['12:00', '12:30', '13:00', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30'],
+    ),
+    cond: pick(lang, 'Agenda connecté requis', 'Connected calendar required', 'Gekoppelde agenda vereist'),
+    condText: pick(lang, 
+      'Les créneaux libres ne sont proposés que si votre agenda est relié.',
+      'Free slots are only offered once your calendar is connected.',
+      'Vrije momenten worden alleen voorgesteld als uw agenda gekoppeld is.',
+    ),
+    confirm: pick(lang, 'Créneau confirmé au client', 'Slot confirmed to the caller', 'Moment bevestigd aan de klant'),
+    ok: pick(lang, 'Confirmé', 'Confirmed', 'Bevestigd'),
   };
   const off = [1, 6, 8];
   return (
@@ -169,16 +175,16 @@ function Booking({ isFr }: { isFr: boolean }) {
   );
 }
 
-function Transfer({ isFr }: { isFr: boolean }) {
+function Transfer({ lang }: { lang: Lang }) {
   const t = {
-    from: isFr ? 'Qwillio' : 'Qwillio',
-    fromSub: isFr ? 'Réceptionne l’appel' : 'Answers the call',
-    brief: isFr ? 'Brief de la demande' : 'Request brief',
-    name: isFr ? 'Nom de l’appelant' : 'Caller name',
-    need: isFr ? 'Objet de la demande' : 'What they need',
-    when: isFr ? 'Moment souhaité' : 'Preferred time',
-    to: isFr ? 'Votre équipe' : 'Your team',
-    toSub: isFr ? 'Reprend la main' : 'Takes over',
+    from: pick(lang, 'Qwillio', 'Qwillio', 'Qwillio'),
+    fromSub: pick(lang, 'Réceptionne l’appel', 'Answers the call', 'Neemt de oproep aan'),
+    brief: pick(lang, 'Brief de la demande', 'Request brief', 'Samenvatting van de vraag'),
+    name: pick(lang, 'Nom de l’appelant', 'Caller name', 'Naam van de beller'),
+    need: pick(lang, 'Objet de la demande', 'What they need', 'Onderwerp van de vraag'),
+    when: pick(lang, 'Moment souhaité', 'Preferred time', 'Gewenst moment'),
+    to: pick(lang, 'Votre équipe', 'Your team', 'Uw team'),
+    toSub: pick(lang, 'Reprend la main', 'Takes over', 'Neemt over'),
   };
   return (
     <span className="pi-transfer">
@@ -200,15 +206,15 @@ function Transfer({ isFr }: { isFr: boolean }) {
         </span>
         <span>
           <span className="pi__field-label">{t.name}</span>
-          <span className="pi__field">{isFr ? 'Client au téléphone' : 'Caller on the line'}</span>
+          <span className="pi__field">{pick(lang, 'Client au téléphone', 'Caller on the line', 'Klant aan de lijn')}</span>
         </span>
         <span>
           <span className="pi__field-label">{t.need}</span>
-          <span className="pi__field">{isFr ? 'Événement privé' : 'Private event'}</span>
+          <span className="pi__field">{pick(lang, 'Événement privé', 'Private event', 'Privé-evenement')}</span>
         </span>
         <span>
           <span className="pi__field-label">{t.when}</span>
-          <span className="pi__field">{isFr ? 'Vendredi soir' : 'Friday evening'}</span>
+          <span className="pi__field">{pick(lang, 'Vendredi soir', 'Friday evening', 'Vrijdagavond')}</span>
         </span>
       </span>
       <span className="pi__link pi-transfer__link2" aria-hidden="true" />
@@ -226,19 +232,17 @@ function Transfer({ isFr }: { isFr: boolean }) {
   );
 }
 
-function Intake({ isFr }: { isFr: boolean }) {
+function Intake({ lang }: { lang: Lang }) {
   const t = {
-    title: isFr ? 'Votre établissement' : 'Your establishment',
-    sub: isFr ? 'Informations partagées aux appelants' : 'Details shared with callers',
-    name: isFr ? 'Nom affiché' : 'Displayed name',
-    hours: isFr ? 'Horaires d’ouverture' : 'Opening hours',
-    hoursVal: isFr ? 'Mar–Dim · 12:00–14:30 · 19:00–22:30' : 'Tue–Sun · 12–2:30 pm · 7–10:30 pm',
-    addr: isFr ? 'Adresse' : 'Address',
-    addrVal: isFr ? 'Votre adresse' : 'Your address',
-    notes: isFr ? 'Instructions particulières' : 'Special instructions',
-    notesVal: isFr
-      ? 'Terrasse accessible · chiens acceptés'
-      : 'Patio accessible · dogs welcome',
+    title: pick(lang, 'Votre établissement', 'Your establishment', 'Uw zaak'),
+    sub: pick(lang, 'Informations partagées aux appelants', 'Details shared with callers', 'Informatie die bellers te horen krijgen'),
+    name: pick(lang, 'Nom affiché', 'Displayed name', 'Weergegeven naam'),
+    hours: pick(lang, 'Horaires d’ouverture', 'Opening hours', 'Openingsuren'),
+    hoursVal: pick(lang, 'Mar–Dim · 12:00–14:30 · 19:00–22:30', 'Tue–Sun · 12–2:30 pm · 7–10:30 pm', 'Di–zo · 12:00–14:30 · 19:00–22:30'),
+    addr: pick(lang, 'Adresse', 'Address', 'Adres'),
+    addrVal: pick(lang, 'Votre adresse', 'Your address', 'Uw adres'),
+    notes: pick(lang, 'Instructions particulières', 'Special instructions', 'Bijzondere instructies'),
+    notesVal: pick(lang, 'Terrasse accessible · chiens acceptés', 'Patio accessible · dogs welcome', 'Terras toegankelijk · honden welkom'),
   };
   return (
     <span className="pi-intake">
@@ -277,52 +281,64 @@ function Intake({ isFr }: { isFr: boolean }) {
   );
 }
 
-function Setup({ isFr }: { isFr: boolean }) {
+function Setup({ lang }: { lang: Lang }) {
   return <span className="pi-setup pi-configuration">
-    <span className="pi__card pi__rise" style={rise(0)}><span className="pi__chip"><MessageSquare />{isFr ? 'Votre consigne' : 'Your instruction'}</span><span className="pi__text">{isFr ? '« Le samedi, nous ouvrons de 9 h à 13 h. »' : '“On Saturdays, we open from 9 am to 1 pm.”'}</span></span>
-    <span className="pi__card pi__rise" style={rise(1)}><span className="pi__chip"><Clock />{isFr ? 'Horaires du samedi' : 'Saturday hours'}</span><span className="pi__title">09:00–13:00</span><span className="pi__ok"><Check />{isFr ? 'Consigne appliquée et relue' : 'Instruction applied and read back'}</span></span>
+    <span className="pi__card pi__rise" style={rise(0)}><span className="pi__chip"><MessageSquare />{pick(lang, 'Votre consigne', 'Your instruction', 'Uw instructie')}</span><span className="pi__text">{pick(lang, 
+      '« Le samedi, nous ouvrons de 9 h à 13 h. »',
+      '“On Saturdays, we open from 9 am to 1 pm.”',
+      '“Op zaterdag zijn we open van 9 tot 13 uur.”',
+    )}</span></span>
+    <span className="pi__card pi__rise" style={rise(1)}><span className="pi__chip"><Clock />{pick(lang, 'Horaires du samedi', 'Saturday hours', 'Openingsuren op zaterdag')}</span><span className="pi__title">09:00–13:00</span><span className="pi__ok"><Check />{pick(lang, 'Consigne appliquée et relue', 'Instruction applied and read back', 'Instructie toegepast en nagelezen')}</span></span>
   </span>;
 }
 
-function Knowledge({ isFr }: { isFr: boolean }) {
+function Knowledge({ lang }: { lang: Lang }) {
   return <span className="pi-knowledge">
     <span className="pi__card pi__rise" style={rise(0)}>
-      <span className="pi__chip"><FileText />{isFr ? 'Base de connaissances' : 'Knowledge base'}</span>
-      <span className="pi__text pi__text--small">{isFr ? 'Horaires · Services · Règles d’accueil' : 'Hours · Services · House rules'}</span>
-      <span className="pi__field pi__field--active"><span className="pi__chip">FAQ</span><span className="pi__title">{isFr ? 'Les chiens sont-ils acceptés ?' : 'Are dogs allowed?'}</span><span className="pi__text">{isFr ? 'Oui, uniquement sur la terrasse.' : 'Yes, on the patio only.'}</span></span>
+      <span className="pi__chip"><FileText />{pick(lang, 'Base de connaissances', 'Knowledge base', 'Kennisbank')}</span>
+      <span className="pi__text pi__text--small">{pick(lang, 'Horaires · Services · Règles d’accueil', 'Hours · Services · House rules', 'Openingsuren · Diensten · Huisregels')}</span>
+      <span className="pi__field pi__field--active"><span className="pi__chip">FAQ</span><span className="pi__title">{pick(lang, 'Les chiens sont-ils acceptés ?', 'Are dogs allowed?', 'Zijn honden toegelaten?')}</span><span className="pi__text">{pick(lang, 'Oui, uniquement sur la terrasse.', 'Yes, on the patio only.', 'Ja, alleen op het terras.')}</span></span>
     </span>
     <span className="pi__card pi-knowledge__answer pi__rise" style={rise(1)}>
-      <span className="pi__chip"><Mic />Qwillio</span><span className="pi__text">{isFr ? '« Votre chien est le bienvenu sur la terrasse. »' : '“Your dog is welcome on the patio.”'}</span><span className="pi__ok"><Check />{isFr ? 'Réponse fondée sur votre FAQ' : 'Answer based on your FAQ'}</span>
+      <span className="pi__chip"><Mic />Qwillio</span><span className="pi__text">{pick(lang, 
+        '« Votre chien est le bienvenu sur la terrasse. »',
+        '“Your dog is welcome on the patio.”',
+        '“Uw hond is welkom op het terras.”',
+      )}</span><span className="pi__ok"><Check />{pick(lang, 'Réponse fondée sur votre FAQ', 'Answer based on your FAQ', 'Antwoord op basis van uw FAQ')}</span>
     </span>
   </span>;
 }
 
-function ReturningCaller({ isFr }: { isFr: boolean }) {
+function ReturningCaller({ lang }: { lang: Lang }) {
   return <span className="pi-intake pi-returning">
     <span className="pi__card pi__rise" style={rise(0)}>
-      <span className="pi__chip"><UserVoice />{isFr ? 'Client déjà connu' : 'Returning caller'}</span>
+      <span className="pi__chip"><UserVoice />{pick(lang, 'Client déjà connu', 'Returning caller', 'Bekende klant')}</span>
       <span className="pi__title">Camille</span>
-      <span className="pi__text"><Check /> {isFr ? 'Résumé du dernier appel disponible' : 'Previous call summary available'}</span>
-      <span className="pi__text"><CalendarCheck /> {isFr ? 'Rendez-vous à venir retrouvé' : 'Upcoming appointment on hand'}</span>
+      <span className="pi__text"><Check /> {pick(lang, 
+        'Résumé du dernier appel disponible',
+        'Previous call summary available',
+        'Samenvatting van het vorige gesprek beschikbaar',
+      )}</span>
+      <span className="pi__text"><CalendarCheck /> {pick(lang, 'Rendez-vous à venir retrouvé', 'Upcoming appointment on hand', 'Komende afspraak teruggevonden')}</span>
     </span>
     <span className="pi__card pi__rise" style={rise(1)}>
       <span className="pi__chip"><Mic />Qwillio</span>
-      <span className="pi__text">{isFr ? '« Bonjour Camille, je vous écoute. »' : '“Hello Camille, how can I help?”'}</span>
+      <span className="pi__text">{pick(lang, 
+        '« Bonjour Camille, je vous écoute. »',
+        '“Hello Camille, how can I help?”',
+        '“Dag Camille, waarmee kan ik u helpen?”',
+      )}</span>
     </span>
   </span>;
 }
 
-function Conversation({ isFr }: { isFr: boolean }) {
+function Conversation({ lang }: { lang: Lang }) {
   const t = {
-    caller: isFr ? 'Appelant' : 'Caller',
-    callerMsg: isFr
-      ? '« Pardon, je voulais dire vendredi… »'
-      : '“Sorry, I meant Friday…”',
-    qwillio: isFr ? 'Qwillio' : 'Qwillio',
-    reply: isFr
-      ? '« Bien sûr, allez-y. »'
-      : '“Of course, go ahead.”',
-    live: isFr ? 'Elle vous laisse la parole' : 'She gives you room to speak',
+    caller: pick(lang, 'Appelant', 'Caller', 'Beller'),
+    callerMsg: pick(lang, '« Pardon, je voulais dire vendredi… »', '“Sorry, I meant Friday…”', '“Sorry, ik bedoelde vrijdag…”'),
+    qwillio: pick(lang, 'Qwillio', 'Qwillio', 'Qwillio'),
+    reply: pick(lang, '« Bien sûr, allez-y. »', '“Of course, go ahead.”', '“Natuurlijk, zegt u maar.”'),
+    live: pick(lang, 'Elle vous laisse la parole', 'She gives you room to speak', 'Ze laat u aan het woord'),
   };
   return (
     <span className="pi-conv">
@@ -355,17 +371,19 @@ function Conversation({ isFr }: { isFr: boolean }) {
   );
 }
 
-function Summary({ isFr }: { isFr: boolean }) {
+function Summary({ lang }: { lang: Lang }) {
   const t = {
-    title: isFr ? 'Note de fin d’appel' : 'End-of-call note',
-    duration: isFr ? 'Durée' : 'Duration',
-    durationVal: isFr ? '2 min 10' : '2 min 10 s',
-    contact: isFr ? 'Contact' : 'Contact',
-    contactPh: isFr ? 'nom + numéro' : 'name + number',
-    lines: isFr
-      ? ['Demande : table pour 2, ce soir.', 'Créneau proposé : 19 h 30.']
-      : ['Request: table for 2, tonight.', 'Slot offered: 7:30 pm.'],
-    ph: isFr ? 'coordonnées de rappel…' : 'callback details…',
+    title: pick(lang, 'Note de fin d’appel', 'End-of-call note', 'Nota na het gesprek'),
+    duration: pick(lang, 'Durée', 'Duration', 'Duur'),
+    durationVal: pick(lang, '2 min 10', '2 min 10 s', '2 min 10'),
+    contact: pick(lang, 'Contact', 'Contact', 'Contact'),
+    contactPh: pick(lang, 'nom + numéro', 'name + number', 'naam + nummer'),
+    lines: pick(lang, 
+      ['Demande : table pour 2, ce soir.', 'Créneau proposé : 19 h 30.'],
+      ['Request: table for 2, tonight.', 'Slot offered: 7:30 pm.'],
+      ['Vraag: tafel voor 2, vanavond.', 'Voorgesteld uur: 19.30 uur.'],
+    ),
+    ph: pick(lang, 'coordonnées de rappel…', 'callback details…', 'gegevens om terug te bellen…'),
   };
   return (
     <span className="pi-summary">
@@ -397,19 +415,17 @@ function Summary({ isFr }: { isFr: boolean }) {
   );
 }
 
-function Insight({ isFr }: { isFr: boolean }) {
+function Insight({ lang }: { lang: Lang }) {
   const t = {
-    found: isFr ? 'Question identifiée' : 'Spotted question',
-    quote: isFr
-      ? '« Vous ouvrez le dimanche soir ? »'
-      : '“Are you open on Sunday evenings?”',
-    ctx: isFr
-      ? 'Une question récurrente, absente de vos instructions.'
-      : 'A recurring question not covered by your instructions.',
-    suggest: isFr ? 'Instruction suggérée' : 'Suggested instruction',
-    suggestVal: isFr
-      ? '« Le dimanche, service uniquement le midi. »'
-      : '“On Sundays, lunch service only.”',
+    found: pick(lang, 'Question identifiée', 'Spotted question', 'Vraag opgemerkt'),
+    quote: pick(lang, '« Vous ouvrez le dimanche soir ? »', '“Are you open on Sunday evenings?”', '“Bent u open op zondagavond?”'),
+    ctx: pick(lang, 
+      'Une question récurrente, absente de vos instructions.',
+      'A recurring question not covered by your instructions.',
+      'Een terugkerende vraag die niet in uw instructies staat.',
+    ),
+    suggest: pick(lang, 'Instruction suggérée', 'Suggested instruction', 'Voorgestelde instructie'),
+    suggestVal: pick(lang, '« Le dimanche, service uniquement le midi. »', '“On Sundays, lunch service only.”', '“Op zondag alleen lunch.”'),
   };
   return (
     <span className="pi-insight">
@@ -433,7 +449,7 @@ function Insight({ isFr }: { isFr: boolean }) {
   );
 }
 
-const DRAWINGS: Record<ProductIllustrationKind, (p: { isFr: boolean }) => ReactNode> = {
+const DRAWINGS: Record<ProductIllustrationKind, (p: { lang: Lang }) => ReactNode> = {
   overview: Overview,
   booking: Booking,
   transfer: Transfer,
@@ -446,46 +462,56 @@ const DRAWINGS: Record<ProductIllustrationKind, (p: { isFr: boolean }) => ReactN
   insight: Insight,
 };
 
-const LABELS: Record<ProductIllustrationKind, { fr: string; en: string }> = {
+const LABELS: Record<ProductIllustrationKind, { fr: string; en: string; nl: string }> = {
   overview: {
     fr: 'Illustration du fonctionnement : de l’appel entrant à la réservation proposée',
     en: 'How it works illustration: from the incoming call to the proposed booking',
+    nl: 'Illustratie van de werking: van de inkomende oproep tot de voorgestelde reservatie',
   },
   booking: {
     fr: 'Illustration du fonctionnement : sélection d’un horaire selon l’agenda connecté',
     en: 'How it works illustration: picking a slot based on the connected calendar',
+    nl: 'Illustratie van de werking: een uur kiezen volgens de gekoppelde agenda',
   },
   transfer: {
     fr: 'Illustration du fonctionnement : Qwillio transmet un brief à votre équipe',
     en: 'How it works illustration: Qwillio hands a brief to your team',
+    nl: 'Illustratie van de werking: Qwillio geeft een samenvatting door aan uw team',
   },
   intake: {
     fr: 'Illustration du fonctionnement : la fiche de votre établissement renseignée',
     en: 'How it works illustration: your establishment profile filled in',
+    nl: 'Illustratie van de werking: de ingevulde fiche van uw zaak',
   },
   knowledge: {
     fr: 'Illustration du fonctionnement : FAQ et base de connaissances utilisées pour répondre',
     en: 'How it works illustration: answering from your FAQs and knowledge base',
+    nl: 'Illustratie van de werking: antwoorden op basis van uw FAQ en kennisbank',
   },
   returning: {
     fr: 'Illustration du fonctionnement : un client habituel reconnu et son contexte retrouvé',
     en: 'How it works illustration: a returning caller recognised with their context',
+    nl: 'Illustratie van de werking: een vaste klant wordt herkend, met de context erbij',
   },
   setup: {
     fr: 'Illustration du fonctionnement : une consigne dans le chat met à jour les horaires',
     en: 'How it works illustration: a chat instruction updates opening hours',
+    nl: 'Illustratie van de werking: een instructie in de chat past de openingsuren aan',
   },
   conversation: {
     fr: 'Illustration du fonctionnement : la conversation entre l’appelant et Qwillio',
     en: 'How it works illustration: the conversation between caller and Qwillio',
+    nl: 'Illustratie van de werking: het gesprek tussen de beller en Qwillio',
   },
   summary: {
     fr: 'Illustration du fonctionnement : la note de fin d’appel',
     en: 'How it works illustration: the end-of-call note',
+    nl: 'Illustratie van de werking: de nota na het gesprek',
   },
   insight: {
     fr: 'Illustration du fonctionnement : une question identifiée devient une instruction',
     en: 'How it works illustration: a spotted question becomes an instruction',
+    nl: 'Illustratie van de werking: een opgemerkte vraag wordt een instructie',
   },
 };
 
@@ -493,11 +519,11 @@ export { KINDS as PRODUCT_ILLUSTRATION_KINDS };
 
 export default function ProductIllustration({
   kind,
-  isFr,
+  lang,
   compact = false,
 }: ProductIllustrationProps) {
   const Draw = DRAWINGS[kind];
-  const label = isFr ? LABELS[kind].fr : LABELS[kind].en;
+  const label = pick(lang, LABELS[kind].fr, LABELS[kind].en, LABELS[kind].nl);
   return (
     <figure
       className={compact ? 'pi pi--compact' : 'pi'}
@@ -507,7 +533,7 @@ export default function ProductIllustration({
     >
       <span className="pi__frame">
         <span className="pi__draw" aria-hidden="true">
-          <Draw isFr={isFr} />
+          <Draw lang={lang} />
         </span>
       </span>
 

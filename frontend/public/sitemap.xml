@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Marketing pages exist under /fr and /nl (fr-BE, nl-BE). The un-prefixed
      URL is x-default: it sends French and Dutch readers to their prefix and
-     serves the English page. Articles, comparisons and a few pages are written
+     serves the English page. Articles and comparisons are written
      in French (/fr) and English (un-prefixed) only. Kept in sync with src/lib/public-paths.ts
      (checked by sitemap.test.ts). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
@@ -53,6 +53,17 @@
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/receptionist"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/receptionist"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/receptionist"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/receptionist</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/receptionist"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/receptionist"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/receptionist"/>
   </url>
 
@@ -462,6 +473,17 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/affiliate"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/affiliate"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/affiliate"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/affiliate</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/affiliate"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/affiliate"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/affiliate"/>
   </url>
 
@@ -471,6 +493,17 @@
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/partenaires-fiduciaires"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/partenaires-fiduciaires"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/partenaires-fiduciaires"/>
+  </url>
+
+  <url>
+    <loc>https://qwillio.com/nl/partenaires-fiduciaires</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="fr-BE" href="https://qwillio.com/fr/partenaires-fiduciaires"/>
+    <xhtml:link rel="alternate" hreflang="nl-BE" href="https://qwillio.com/nl/partenaires-fiduciaires"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://qwillio.com/partenaires-fiduciaires"/>
   </url>
 

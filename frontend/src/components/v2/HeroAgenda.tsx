@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
+import type { Lang } from '../../i18n';
+import { pick } from '../../lib/locale';
 import ScaledDevice from './ios/ScaledDevice';
 import { H, Notification, StatusBar, W, sf } from './ios/IosKit';
 
@@ -41,6 +43,12 @@ const TXT = {
     lines: { call: '"Anything Thursday around noon?"', scan: 'Checking the calendar…', write: '"Thursday at noon, you’re booked."' },
     caller: 'Julie Martin', service: 'Cut and blow-dry', tabs: ['Today', 'Calendars', 'Inbox'], added: 'Appointment added', addedDesc: 'Julie Martin · Thu 26 · 12:00', now: 'now',
     events: [['Cut', 'Marc Dubois'], ['Colour', 'Sarah Leroy'], ['Highlights', 'Inès Haddad'], ['Beard', 'Tom Lemaire']],
+  },
+  nl: {
+    month: 'November', days: ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'], title: 'donderdag 26 november 2026',
+    lines: { call: '“Donderdag rond de middag nog vrij?”', scan: 'Ik kijk in de agenda…', write: '“Donderdag om 12 uur, genoteerd.”' },
+    caller: 'Julie Martin', service: 'Knippen en brushen', tabs: ['Vandaag', 'Agenda’s', 'Inkomend'], added: 'Afspraak toegevoegd', addedDesc: 'Julie Martin · do 26 · 12:00', now: 'nu',
+    events: [['Knippen', 'Marc Dubois'], ['Kleuring', 'Sarah Leroy'], ['Highlights', 'Inès Haddad'], ['Baard', 'Tom Lemaire']],
   },
 };
 
@@ -179,8 +187,8 @@ function CallIsland({ open, line, agent, sec }: { open: boolean; line: string; a
   );
 }
 
-export default function HeroAgenda({ isFr, className = '', fill = false }: { isFr: boolean; className?: string; fill?: boolean }) {
-  const L = isFr ? TXT.fr : TXT.en;
+export default function HeroAgenda({ lang, className = '', fill = false }: { lang: Lang; className?: string; fill?: boolean }) {
+  const L = pick(lang, TXT.fr, TXT.en, TXT.nl);
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, { margin: '0px 0px -10% 0px' });
@@ -205,9 +213,11 @@ export default function HeroAgenda({ isFr, className = '', fill = false }: { isF
 
   return (
     <div ref={ref} className={`relative ${className}`} role="img"
-      aria-label={isFr
-        ? 'Illustration: pendant l’appel, Qwillio trouve un créneau libre et inscrit le rendez-vous dans l’agenda.'
-        : 'Illustration: during the call, Qwillio finds a free slot and writes the appointment into the calendar.'}>
+      aria-label={pick(lang, 
+        'Illustration: pendant l’appel, Qwillio trouve un créneau libre et inscrit le rendez-vous dans l’agenda.',
+        'Illustration: during the call, Qwillio finds a free slot and writes the appointment into the calendar.',
+        'Illustratie: tijdens het gesprek vindt Qwillio een vrij moment en noteert ze de afspraak in de agenda.',
+      )}>
       {/* `fill`: le téléphone prend toute la largeur reçue, pour servir de fond au hero */}
       <div className={`relative mx-auto ${fill ? 'w-full' : 'w-[68%] max-w-[330px] sm:w-[52%] lg:w-[78%]'}`} style={{ perspective: 1600 }}>
         {/* la rotation sur une enveloppe, le flottement dessous: Framer écrit `transform` en ligne */}
