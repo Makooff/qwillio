@@ -14,6 +14,7 @@
          compris le mode systEme, qui RETIRE l'attribut pour laisser la
          requete media trancher. -->
     <script>
+      document.documentElement.classList.add('js');
       (function () {
         try {
           var raw = localStorage.getItem('qwillio.theme');
@@ -25,6 +26,9 @@
       /* Les memes valeurs que les tokens `q2-canvas` et `q2-ink`, ecrites ici
          parce que la feuille de styles arrive plus tard. Elles ne font que
          peindre le fond: tout le reste attend le vrai CSS. */
+      /* Le texte prérendu (scripts/prerender.mjs) sert aux robots et aux
+         lecteurs sans JavaScript; sinon React affiche la vraie page. */
+      html.js [data-prerendered], html.js [data-prerendered] ~ footer { display: none; }
       html { background: #FDFCFC; color: #1D1D1F; }
       html[data-theme="dark"] { background: #0A0A0A; color: #F5F4F2; }
       @media (prefers-color-scheme: dark) {
@@ -52,8 +56,8 @@
          page /sla dit elle-meme qu'aucune disponibilite n'est garantie hors
          Enterprise, et un balisage ne peut pas promettre l'inverse. -->
     <title>Qwillio, réceptionniste IA en Belgique et en France, 24/7</title>
-    <meta name="description" content="Qwillio répond à vos appels en français et en anglais, à toute heure. Prise de rendez-vous, qualification des demandes, transfert des urgences. Conforme RGPD." />
-    <meta name="keywords" content="réceptionniste IA, secrétaire téléphonique IA, standard téléphonique IA, réceptionniste IA Belgique, réceptionniste IA France, prise de rendez-vous automatique, answerphone AI receptionist" />
+    <meta name="description" content="Qwillio répond à vos appels en français, en néerlandais ou en anglais, à toute heure. Prise de rendez-vous, qualification des demandes, transfert des urgences. Conforme RGPD." />
+    <meta name="keywords" content="réceptionniste IA, AI-receptionist, secrétaire téléphonique IA, standard téléphonique IA, réceptionniste IA Belgique, réceptionniste IA France, prise de rendez-vous automatique" />
     <meta name="author" content="Qwillio" />
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
     <link rel="canonical" href="https://qwillio.com/" />
@@ -62,21 +66,20 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Qwillio" />
     <meta property="og:title" content="Qwillio, réceptionniste IA en Belgique et en France, 24/7" />
-    <meta property="og:description" content="Vos appels reçoivent une réponse en français et en anglais, à toute heure. Prise de rendez-vous, qualification, transfert des urgences." />
+    <meta property="og:description" content="Vos appels reçoivent une réponse en français, en néerlandais ou en anglais, à toute heure. Prise de rendez-vous, qualification, transfert des urgences." />
     <meta property="og:url" content="https://qwillio.com/" />
     <meta property="og:image" content="https://qwillio.com/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Qwillio, réceptionniste IA" />
-    <meta property="og:locale" content="fr_FR" />
-    <meta property="og:locale:alternate" content="en_US" />
+    <meta property="og:locale" content="fr_BE" />
 
     <!-- ═══ Twitter / X Card ═══ -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@qwillio" />
     <meta name="twitter:creator" content="@qwillio" />
     <meta name="twitter:title" content="Qwillio, réceptionniste IA en Belgique et en France, 24/7" />
-    <meta name="twitter:description" content="Vos appels reçoivent une réponse en français et en anglais, à toute heure." />
+    <meta name="twitter:description" content="Vos appels reçoivent une réponse en français, en néerlandais ou en anglais, à toute heure." />
     <meta name="twitter:image" content="https://qwillio.com/og-image.png" />
     <meta name="twitter:image:alt" content="Qwillio, réceptionniste IA" />
 
@@ -102,6 +105,7 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
+      "@id": "https://qwillio.com#organization",
       "name": "Qwillio",
       "url": "https://qwillio.com",
       "logo": {
@@ -111,7 +115,7 @@
         "height": 512
       },
       "image": "https://qwillio.com/og-image.png",
-      "description": "Réceptionniste IA francophone et anglophone pour les entreprises belges et françaises: elle répond aux appels en continu, prend les rendez-vous et qualifie les demandes.",
+      "description": "Réceptionniste IA en français, néerlandais ou anglais pour les entreprises belges et françaises: elle répond aux appels en continu, prend les rendez-vous et qualifie les demandes.",
       "knowsAbout": [
         "réceptionniste IA",
         "standard téléphonique automatisé",
@@ -119,7 +123,7 @@
         "agent vocal IA",
         "traitement des appels entrants"
       ],
-      "knowsLanguage": ["fr", "en"],
+      "knowsLanguage": ["fr", "nl", "en"],
       "areaServed": [
         { "@type": "Country", "name": "Belgium" },
         { "@type": "Country", "name": "France" }
@@ -130,7 +134,7 @@
           "contactType": "customer support",
           "email": "hello@qwillio.com",
           "url": "https://qwillio.com/contact",
-          "availableLanguage": ["French", "English"]
+          "availableLanguage": ["French", "Dutch", "English"]
         }
       ]
     }
@@ -147,7 +151,7 @@
       "name": "Qwillio",
       "alternateName": ["Qwillio, réceptionniste IA", "Qwillio.com"],
       "url": "https://qwillio.com",
-      "inLanguage": ["fr", "en"],
+      "inLanguage": ["fr", "nl", "en"],
       "publisher": { "@type": "Organization", "name": "Qwillio", "url": "https://qwillio.com" }
     }
     </script>
@@ -165,8 +169,8 @@
       "serviceType": "Réceptionniste IA et prise de rendez-vous",
       "provider": { "@type": "Organization", "name": "Qwillio", "url": "https://qwillio.com" },
       "areaServed": ["BE", "FR"],
-      "availableLanguage": ["French", "English"],
-      "description": "Réceptionniste IA qui répond aux appels entrants en français et en anglais, prend les rendez-vous, qualifie les demandes et transfère les urgences à votre équipe.",
+      "availableLanguage": ["French", "Dutch", "English"],
+      "description": "Réceptionniste IA qui répond aux appels entrants en français, en néerlandais ou en anglais, prend les rendez-vous, qualifie les demandes et transfère les urgences à votre équipe.",
       "hasOfferCatalog": {
         "@type": "OfferCatalog",
         "name": "Offres Qwillio",
@@ -174,7 +178,7 @@
           {
             "@type": "Offer",
             "name": "Solo",
-            "description": "500 minutes d'appels incluses par mois, français et anglais, prise de rendez-vous et synchronisation d'agenda, conforme RGPD.",
+            "description": "500 minutes d'appels incluses par mois, puis 0,29 € la minute. Prise de rendez-vous, agenda, page de réservation, rappel la veille, transfert des urgences.",
             "price": "99",
             "priceCurrency": "EUR",
             "priceSpecification": {
@@ -188,7 +192,7 @@
           {
             "@type": "Offer",
             "name": "Starter",
-            "description": "1 400 minutes d'appels incluses par mois, capture des prospects, transcription et analyse de sentiment.",
+            "description": "1 400 minutes d'appels incluses par mois, puis 0,25 € la minute. Tout Solo, plus la capture de leads et le chat écrit sur le site et par SMS.",
             "price": "249",
             "priceCurrency": "EUR",
             "priceSpecification": {
@@ -202,7 +206,7 @@
           {
             "@type": "Offer",
             "name": "Pro",
-            "description": "3 500 minutes d'appels incluses par mois, priorité de traitement et routage intelligent des appels.",
+            "description": "3 500 minutes d'appels incluses par mois, puis 0,22 € la minute. Tout Starter, plus les relances, les analytiques avancées, HubSpot et les webhooks.",
             "price": "599",
             "priceCurrency": "EUR",
             "priceSpecification": {
@@ -216,7 +220,7 @@
           {
             "@type": "Offer",
             "name": "Enterprise",
-            "description": "8 000 minutes d'appels incluses par mois, engagement de disponibilité contractuel et accès complet à l'API.",
+            "description": "8 000 minutes d'appels incluses par mois, puis 0,20 € la minute. Tout Pro, plus un SLA contractuel de 99,5 %, un responsable dédié et l'API.",
             "price": "1290",
             "priceCurrency": "EUR",
             "priceSpecification": {
@@ -256,103 +260,10 @@
     }
     </script>
 
-    <!-- Schema.org JSON-LD, FAQPage
-         Les questions sont celles de `pages/v2/Faq.tsx`, en francais. Le bloc
-         precedent etait une traduction anglaise ecrite ici, et il contredisait
-         la page sur trois points au moins: l'essai (7 jours, pas « le premier
-         mois gratuit »), l'assistance en langues supplementaires, et le prix
-         du plan Solo (99 EUR, pas 149). Deux sources pour la meme reponse
-         finissent toujours par diverger. -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "inLanguage": "fr",
-      "mainEntity": [
-        {
-                "@type": "Question",
-                "name": "Est-ce qu'il prend vraiment le rendez-vous pendant l'appel ?",
-                "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Oui, si votre agenda Google est connecte. Des qu'un jour est prononce, Qwillio interroge vos disponibilites sans attendre la fin de la phrase, propose les creneaux reellement libres, puis ecrit la reservation confirmee. Deux appels simultanes ne peuvent pas repartir avec le meme creneau. Sans agenda connecte, il note la demande et vos coordonnees."
-                }
-        },
-        {
-                "@type": "Question",
-                "name": "Que se passe-t-il quand il me passe l'appel ?",
-                "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Avant de faire le pont, Qwillio vous resume a l'oral qui est en ligne et pourquoi, puis vous envoie le meme brief par SMS: le nom, le numero, le motif et l'etat d'esprit de l'appelant. Si le transfert saute en route, vous avez deja le numero pour rappeler."
-                }
-        },
-        {
-                "@type": "Question",
-                "name": "Reconnait-il un client qui rappelle ?",
-                "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Oui. Un appelant deja connu est salue par son prenom, et ce qui a ete dit lors du precedent appel est disponible des le decrochage, tout comme son rendez-vous a venir. Cette memoire se limite a ce qui sert l'appel suivant, n'est ni vendue ni utilisee pour entrainer un modele externe sans votre accord, et peut etre effacee sur demande, conformement au RGPD."
-                }
-        },
-        {
-                "@type": "Question",
-                "name": "Combien ca coute ?",
-                "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Le plan Solo est a 99 euros par mois: 500 minutes incluses. Au-dela, la minute supplementaire est a 0,29 euro. Les plans superieurs ajoutent du volume et des fonctions avancees: Starter 249 euros (1 400 minutes), Pro 599 euros (3 500 minutes), Enterprise 1 290 euros (8 000 minutes). Sept jours d'essai gratuit, resiliable au mois, remise de 20 pour cent en annuel."
-                }
-        },
-        {
-                "@type": "Question",
-                "name": "Puis-je resilier facilement ?",
-                "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Oui. Tous les plans sont sans engagement, resilisables au mois en un clic depuis votre tableau de bord. Aucun frais d'installation, aucune periode minimale."
-                }
-        },
-        {
-                "@type": "Question",
-                "name": "Parle-t-il d'autres langues que le francais et l'anglais ?",
-                "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Non. Francais et anglais, et c'est un choix. Les deux fonctionnent sur le meme appel, sans menu a choisir: si l'appelant passe a l'anglais en cours de conversation, Qwillio suit. Deux langues bien tenues valent mieux qu'une longue liste mal tenue."
-                }
-        },
-        {
-                "@type": "Question",
-                "name": "Les appels spam comptent-ils dans mes minutes ?",
-                "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Non, sur tous les plans. Le bouclier anti-spam detecte les robocalls, les appels silencieux et les numeros qui inondent la ligne, les ecarte de vos rendez-vous et de vos prospects, et ne les decompte pas de vos minutes incluses."
-                }
-        },
-        {
-                "@type": "Question",
-                "name": "Puis-je utiliser ma propre voix ?",
-                "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": "Oui. Depuis le tableau de bord, enregistrez entre 20 et 90 secondes au micro, ou importez un fichier audio, et la voix clonee est utilisable dans la foulee. Le clonage exige votre consentement explicite, la voix doit etre la votre ou enregistree avec l'accord ecrit de la personne. Vous pouvez la remplacer ou la supprimer a tout moment."
-                }
-        }
-]
-    }
-    </script>
-
-    <!-- Schema.org JSON-LD, SpeakableSpecification -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      "url": "https://qwillio.com/",
-      "name": "Qwillio, réceptionniste IA en Belgique et en France",
-      "inLanguage": "fr",
-      "speakable": {
-        "@type": "SpeakableSpecification",
-        "cssSelector": ["h1", "h2", ".hero-subtitle", ".faq-question", ".faq-answer"]
-      },
-      "mainContentOfPage": { "@type": "WebPageElement", "cssSelector": "main" }
-    }
-    </script>
-
+    <!-- Pas de FAQPage ni de WebPage ici: ce fichier sert de base à TOUTES les
+         adresses, et chaque page se déclarait donc FAQ et accueil à la fois. La
+         FAQ porte son balisage dans `pages/v2/Faq.tsx`, écrit au build par
+         `scripts/prerender.mjs`. -->
     <!-- ═══ Fonts ═══ -->
     <!-- Plus de preconnect vers api.vapi.ai ni c.daily.co: la voix passe par
          LiveKit (VOICE_RUNTIME=core), Vapi n'est qu'un retour arriere. Ces deux
@@ -381,25 +292,6 @@
         size-adjust: 99.12%; ascent-override: 100.89%; descent-override: 26.23%; line-gap-override: 0%; }
     </style>
 
-    <!-- Schema.org JSON-LD, Product -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "Product",
-      "name": "Qwillio, réceptionniste IA",
-      "image": "https://qwillio.com/qwillio-logo-512.svg",
-      "description": "Réceptionniste IA qui répond aux appels entrants en français et en anglais, prend les rendez-vous et alimente le suivi commercial.",
-      "brand": { "@type": "Brand", "name": "Qwillio" },
-      "offers": {
-        "@type": "AggregateOffer",
-        "priceCurrency": "EUR",
-        "lowPrice": "99",
-        "highPrice": "1290",
-        "offerCount": "4",
-        "url": "https://qwillio.com/pricing"
-      }
-    }
-    </script>
   </head>
   <body>
     <div id="root"></div>

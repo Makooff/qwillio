@@ -2880,6 +2880,25 @@ CHOISI. L'appel test lit la ligne (prénom, accueil, consignes) comme le
 décroché réel. Le mode `setup` (assistant de configuration à la voix) n'est
 toujours pas servi par le worker : il décroche en réceptionniste.
 
+### 6noniesseptuagesies. Google et les IA lisaient une page vide (22/12/2026)
+Les robots des IA (GPTBot, ClaudeBot, PerplexityBot) et les aperçus de liens
+n'exécutent pas le JavaScript. Chaque adresse leur servait le même HTML vide,
+avec le titre de l'accueil et une canonique vers l'accueil. Et `llms.txt`
+annonçait encore 149 €, 497 $ et des résultats clients inventés.
+- **`scripts/prerender.mjs`** (dernière étape de `npm run build`) monte la vraie
+  app dans jsdom et écrit `dist/<adresse>/index.html` pour chaque page de
+  `lib/public-paths.ts` : titre, description, canonique, hreflang, JSON-LD et
+  texte. Le texte est caché dès que JavaScript tourne (`html.js`), rien ne
+  change à l'écran. Il FAIT ÉCHOUER le build si une page est vide.
+- **Le repli Vercel est `/app.html`**, une coquille sans canonique, plus
+  `/index.html`, qui est maintenant la page d'accueil.
+- **Une nouvelle page publique** s'ajoute à `SITEMAP_PATHS` et à
+  `public/sitemap.xml`. Une page pas traduite en néerlandais va dans
+  `NOT_IN_DUTCH` (`locale-routing.ts`) : `/nl` y pointe vers la page française.
+- **`llms.txt`, `llms-full.txt`, les prix du JSON-LD et `robots.txt`** sont
+  tenus par `lib/ai-facts.test.ts`, qui les compare à `pricing-plans.ts`. Un
+  robot nommé ignore le groupe `*` : tous partagent donc UN groupe.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

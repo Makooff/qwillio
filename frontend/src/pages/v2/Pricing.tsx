@@ -86,7 +86,7 @@ export default function Pricing() {
     `${effectivePerMinute(priceFor(t.monthly), t.minutes).toFixed(2).replace('.', ',')} €`;
 
   useSEO({
-    title: tr('Tarifs Qwillio', 'Qwillio Pricing', 'Tarieven Qwillio'),
+    title: tr('Tarifs de la réceptionniste IA, dès 99 € par mois · Qwillio', 'AI receptionist pricing, from €99 a month · Qwillio', 'Tarieven AI-receptionist, vanaf € 99 per maand · Qwillio'),
     description: tr('Tarifs par minute, simples et transparents. Facturation à la minute, minutes incluses par plan. 7 jours d\'essai gratuit, sans engagement en mensuel. Économisez 20 % en annuel (engagement 12 mois).', 'Simple transparent per-minute pricing. Billed by the minute, minutes included per plan. 7-day free trial, no commitment on monthly. Save 20% on annual billing (12-month commitment).', 'Eenvoudige en transparante tarieven per minuut. Facturatie per minuut, met inbegrepen minuten per formule. 7 dagen gratis proberen, zonder verbintenis bij maandelijkse betaling. Bespaar 20 % met jaarlijkse betaling (verbintenis van 12 maanden).'),
     canonical: 'https://qwillio.com/pricing',
   });
@@ -290,7 +290,7 @@ export default function Pricing() {
         {
           label: 'Capabilities',
           rows: [
-            ['24/7 bilingual AI, FR + EN', '✓', '✓', '✓', '✓'],
+            ['24/7 AI in French, Dutch or English', '✓', '✓', '✓', '✓'],
             ['Booking + calendar', '✓', '✓', '✓', '✓'],
             ['Automatic day-before reminder', '✓', '✓', '✓', '✓'],
             ['No-show follow-up', '✓', '✓', '✓', '✓'],
@@ -331,7 +331,7 @@ export default function Pricing() {
         {
           label: 'Mogelijkheden',
           rows: [
-            ['Tweetalige AI 24/7, FR + EN', '✓', '✓', '✓', '✓'],
+            ['AI 24/7 in het Nederlands, Frans of Engels', '✓', '✓', '✓', '✓'],
             ['Afspraken + agenda', '✓', '✓', '✓', '✓'],
             ['Automatische herinnering de dag voordien', '✓', '✓', '✓', '✓'],
             ['Opvolging na een gemiste afspraak', '✓', '✓', '✓', '✓'],
@@ -388,13 +388,6 @@ export default function Pricing() {
             rosie: tr('À confirmer selon offre', 'Confirm for the selected service', 'Te bevestigen volgens aanbod'),
             smith: tr('À confirmer selon offre', 'Confirm for the selected service', 'Te bevestigen volgens aanbod'),
             yelda: tr('Selon périmètre du projet', 'According to project scope', 'Volgens de omvang van het project'),
-    },
-    {
-      label: tr('Bilingue sur un même appel', 'Bilingual on the same call', 'Tweetalig in hetzelfde gesprek'),
-      qwillio: yes,
-      rosie: no,
-      smith: no,
-      yelda: no,
     },
     {
       label: tr('Conformité RGPD', 'GDPR compliant', 'AVG-conform'),

@@ -51,8 +51,8 @@ export default function Receptionist() {
 
   useSEO({
     title: isFr
-      ? 'Prise de rendez-vous pendant l’appel'
-      : 'Appointment booking during the call',
+      ? 'Réceptionniste IA : rendez-vous pris pendant l’appel'
+      : 'AI receptionist that books during the call',
     description: isFr
       ? 'Qwillio répond, lit votre agenda Google ou Outlook en direct, inscrit le rendez-vous pendant l’appel, vous résume l’appelant avant de vous le passer et reconnaît vos habitués. Français, néerlandais ou anglais, conforme RGPD, à partir de 99 € par mois.'
       : 'Qwillio answers, reads your Google or Outlook calendar live, books the appointment during the call, briefs you before handing the caller over and recognises your regulars. French, Dutch or English, GDPR compliant, from €99 a month.',

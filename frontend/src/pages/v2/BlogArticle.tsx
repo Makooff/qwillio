@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useParams, Link, Navigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from '../../components/icons';
 import { useLang } from '../../stores/langStore';
@@ -24,6 +25,33 @@ export default function BlogArticle() {
     canonical: article ? `https://qwillio.com/blog/${article.slug}` : 'https://qwillio.com/blog',
     noindex: !article,
   });
+
+  // BlogPosting: date, langue et éditeur, pour que Google et les IA puissent citer l'article.
+  useEffect(() => {
+    if (!article) return;
+    const id = 'qwillio-article-jsonld';
+    document.getElementById(id)?.remove();
+    const l = isFr ? 'fr' : 'en';
+    const url = `https://qwillio.com${isFr ? '/fr' : ''}/blog/${article.slug}`;
+    const script = document.createElement('script');
+    script.id = id;
+    script.type = 'application/ld+json';
+    script.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: article.title[l],
+      description: article.excerpt[l],
+      datePublished: article.date,
+      inLanguage: l,
+      url,
+      mainEntityOfPage: url,
+      image: 'https://qwillio.com/og-image.png',
+      author: { '@type': 'Organization', name: 'Qwillio', url: 'https://qwillio.com' },
+      publisher: { '@id': 'https://qwillio.com#organization' },
+    });
+    document.head.appendChild(script);
+    return () => script.remove();
+  }, [article, isFr]);
 
   if (!article) {
     return <Navigate to="/blog" replace />;
@@ -125,8 +153,8 @@ export default function BlogArticle() {
           <RevealV2 index={1} className="flex flex-col items-start gap-5 lg:items-end pb-1">
             <p className="text-q2-fog text-[15px] leading-relaxed max-w-[320px] lg:text-right q2-body-text">
               {isFr
-                ? 'Testez Qwillio gratuitement pendant 7 jours. Sans engagement en mensuel, configuration en 15 minutes.'
-                : 'Try Qwillio free for 7 days. No commitment on monthly, set up in 15 minutes.'}
+                ? 'Testez Qwillio gratuitement pendant 7 jours. Sans engagement en mensuel, carte requise, rien n’est débité avant la fin.'
+                : 'Try Qwillio free for 7 days. No commitment on monthly, card required, nothing charged before the end.'}
             </p>
             <PillLink to="/register" variant="chromatic" size="lg">
               {isFr ? 'Créer un compte' : 'Create account'}

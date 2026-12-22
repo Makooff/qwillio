@@ -43,8 +43,8 @@ export default function About() {
           '@id': 'https://qwillio.com/about#page',
           url: 'https://qwillio.com/about',
           name: 'About Qwillio',
-          description: 'Qwillio is an AI receptionist for small and medium businesses in Belgium, answering calls in French, Dutch or English.',
-          inLanguage: ['en', 'fr'],
+          description: 'Qwillio is an AI receptionist for small and medium businesses in Belgium and France, answering calls in French, Dutch or English.',
+          inLanguage: ['fr', 'nl', 'en'],
           isPartOf: { '@id': 'https://qwillio.com#website' },
         },
         {
@@ -55,8 +55,8 @@ export default function About() {
           /* Ni date ni lieu de fondation, ni adresse: aucune n'est vérifiable
              tant que config/company.ts ne porte pas l'identité légale. Un
              JSON-LD faux est lu par les moteurs comme un fait. */
-          areaServed: { '@type': 'Country', name: 'Belgium' },
-          knowsLanguage: ['en', 'fr'],
+          areaServed: [{ '@type': 'Country', name: 'Belgium' }, { '@type': 'Country', name: 'France' }],
+          knowsLanguage: ['fr', 'nl', 'en'],
         },
       ],
     });

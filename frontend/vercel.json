@@ -83,7 +83,7 @@
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/(index|app).html",
       "headers": [
         {
           "key": "Cache-Control",
@@ -111,7 +111,7 @@
     },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/app.html"
     }
   ]
 }

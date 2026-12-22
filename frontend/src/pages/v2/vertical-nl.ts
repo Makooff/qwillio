@@ -147,7 +147,7 @@ export const OBJECTIONS_NL: FaqEntry[] = [
   },
   {
     q: 'Hoelang duurt de installatie van Qwillio?',
-    a: 'Ongeveer 15 minuten. U houdt uw bestaande nummer en schakelt het door naar Qwillio. Wij stellen uw agent in met uw activiteit, uw openingsuren en uw regels. Dezelfde avond neemt de AI uw oproepen aan.',
+    a: "Enkele instellingen: uw openingsuren, uw antwoorden, uw agenda. U houdt uw nummer en schakelt het door naar Qwillio zodra een testoproep u bevalt. De ingebruikname hangt af van de beschikbaarheid van het nummer, het doorschakelen bij uw operator en een test van de lijn.",
   },
   {
     q: 'Kan ik gemakkelijk opzeggen?',
