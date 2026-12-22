@@ -162,19 +162,13 @@ export interface HreflangLink {
 }
 
 /**
- * Pages whose copy is not written in Dutch yet. Take a page out of this list
- * the day it is translated, and add its `/nl` URL to the sitemap.
- */
-const NOT_IN_DUTCH = new Set(['/receptionist', '/affiliate', '/partenaires-fiduciaires']);
-
-/**
- * Those pages, and every article and comparison, show the French text under
- * `/nl`. That URL is neither announced as Dutch nor indexed on its own: its
- * canonical is the French page.
+ * Every article and comparison shows the French text under `/nl`. That URL is
+ * neither announced as Dutch nor indexed on its own: its canonical is the
+ * French page. All other marketing pages are written in Dutch.
  */
 export function hasDutchVersion(pathname: string): boolean {
   const { rest } = splitLocale(pathname);
-  return !NOT_IN_DUTCH.has(rest) && !/^\/(blog|vs)\/./.test(rest);
+  return !/^\/(blog|vs)\/./.test(rest);
 }
 
 /** hreflang alternates for a marketing page, or `[]` for any other page. */

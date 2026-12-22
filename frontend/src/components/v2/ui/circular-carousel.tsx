@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from '../../icons';
+import { useLang } from '../../../stores/langStore';
+import { pick } from '../../../lib/locale';
 
 /* PORT VERBATIM du Circular Carousel de nexus-ui
    (DA/references/21st/circular-carousel/source.tsx, collé par l'utilisateur).
@@ -108,6 +110,8 @@ export function CircularCarousel({
   pauseSignal = false,
   className,
 }: CircularCarouselProps) {
+  const { lang } = useLang();
+  const tr = (fr: string, en: string, nl: string) => pick(lang, fr, en, nl);
   const [internalIndex, setInternalIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -184,7 +188,7 @@ export function CircularCarousel({
       ref={containerRef}
       tabIndex={0}
       role="region"
-      aria-label="Circular carousel"
+      aria-label={tr('Choix de la réceptionniste', 'Choose a receptionist', 'Kies een receptionist')}
       aria-roledescription="carousel"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -336,7 +340,7 @@ export function CircularCarousel({
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.95 }}
           onClick={prev}
-          aria-label="Previous item"
+          aria-label={tr('Précédent', 'Previous', 'Vorige')}
           className="flex h-10 w-10 items-center justify-center rounded-full border border-q2-plate bg-q2-canvas text-q2-graphite transition-colors hover:bg-q2-band hover:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
         >
           <ChevronLeft className="size-5" />
@@ -358,7 +362,7 @@ export function CircularCarousel({
                   ? 'w-6 bg-q2-ink/80'
                   : 'w-1.5 bg-q2-plate hover:bg-q2-faint',
               )}
-              aria-label={`Go to item ${i + 1}`}
+              aria-label={tr(`Aller au ${i + 1}`, `Go to ${i + 1}`, `Ga naar ${i + 1}`)}
             />
           ))}
         </div>
@@ -367,7 +371,7 @@ export function CircularCarousel({
           whileHover={{ scale: 1.08 }}
           whileTap={{ scale: 0.95 }}
           onClick={next}
-          aria-label="Next item"
+          aria-label={tr('Suivant', 'Next', 'Volgende')}
           className="flex h-10 w-10 items-center justify-center rounded-full border border-q2-plate bg-q2-canvas text-q2-graphite transition-colors hover:bg-q2-band hover:text-q2-ink focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
         >
           <ChevronRight className="size-5" />

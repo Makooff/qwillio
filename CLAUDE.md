@@ -2893,8 +2893,10 @@ annonçait encore 149 €, 497 $ et des résultats clients inventés.
 - **Le repli Vercel est `/app.html`**, une coquille sans canonique, plus
   `/index.html`, qui est maintenant la page d'accueil.
 - **Une nouvelle page publique** s'ajoute à `SITEMAP_PATHS` et à
-  `public/sitemap.xml`. Une page pas traduite en néerlandais va dans
-  `NOT_IN_DUTCH` (`locale-routing.ts`) : `/nl` y pointe vers la page française.
+  `public/sitemap.xml`, dans les trois langues. Seuls les articles et les
+  comparatifs n'existent pas en néerlandais (`hasDutchVersion`) : `/nl` y pointe
+  vers la page française. `dutch-pages.test.tsx` compare les langues texte par
+  texte sur les pages traduites en dernier.
 - **`llms.txt`, `llms-full.txt`, les prix du JSON-LD et `robots.txt`** sont
   tenus par `lib/ai-facts.test.ts`, qui les compare à `pricing-plans.ts`. Un
   robot nommé ignore le groupe `*` : tous partagent donc UN groupe.
