@@ -347,7 +347,7 @@ export function renderTrialWelcomeTemplate(data: {
       preheader: `${trialDays} jours pour tester Qwillio pour ${data.businessName}.`,
       body: [
         brandTitle('Votre essai gratuit est actif'),
-        brandText(`Bonjour ${data.contactName}, votre <strong>essai gratuit de ${trialDays} jours</strong> pour <strong>${data.businessName}</strong> vient d'être activé. Sans engagement, sans carte de crédit.`),
+        brandText(`Bonjour ${data.contactName}, votre <strong>essai gratuit de ${trialDays} jours</strong> pour <strong>${data.businessName}</strong> vient d'être activé. Rien n'est débité avant la fin, et vous annulez en un clic.`),
         brandText('Ce qui est inclus dans votre essai :'),
         brandList([
           'Réceptionniste IA disponible 24 h/24',
@@ -369,7 +369,7 @@ export function renderTrialWelcomeTemplate(data: {
       preheader: `${trialDays} dagen om Qwillio te testen voor ${data.businessName}.`,
       body: [
         brandTitle('Uw gratis proefperiode loopt'),
-        brandText(`Dag ${data.contactName}, uw <strong>gratis proefperiode van ${trialDays} dagen</strong> voor <strong>${data.businessName}</strong> is net gestart. Zonder verbintenis.`),
+        brandText(`Dag ${data.contactName}, uw <strong>gratis proefperiode van ${trialDays} dagen</strong> voor <strong>${data.businessName}</strong> is net gestart. Er wordt niets aangerekend voor het einde en u zegt op met één klik.`),
         brandText('Wat inbegrepen is tijdens uw proefperiode:'),
         brandList([
           'AI-receptionist die dag en nacht opneemt',
@@ -390,7 +390,7 @@ export function renderTrialWelcomeTemplate(data: {
     preheader: `${trialDays} days to test Qwillio for ${data.businessName}.`,
     body: [
       brandTitle('Your free trial is active'),
-      brandText(`Hi ${data.contactName}, your <strong>${trialDays}-day free trial</strong> for <strong>${data.businessName}</strong> has just been activated. No commitment, no card required.`),
+      brandText(`Hi ${data.contactName}, your <strong>${trialDays}-day free trial</strong> for <strong>${data.businessName}</strong> has just been activated. Nothing is charged before it ends, and you can cancel in one click.`),
       brandText("What's included in your trial:"),
       brandList([
         'AI receptionist available 24/7',

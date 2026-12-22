@@ -126,7 +126,7 @@ const COMMISSION_RATIO = COMMISSION_PCT / 100;
             <Display>
               {isFr ? (
                 <>
-                  15&nbsp;% récurrent.
+                  {COMMISSION_PCT}&nbsp;% récurrent.
                   <br />
                   À vie du client.
                 </>
