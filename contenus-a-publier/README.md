@@ -24,9 +24,10 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 14 | samedi 26 décembre 2026 | 12:00 | carrousel : Fermé pour les fêtes, joignable quand même | [ouvrir](14_sam-26-dec_carrousel-fetes/) |
 | 15 | mardi 29 décembre 2026 | 19:00 | photo : Réserver, sans appeler | [ouvrir](15_mar-29-dec_photo-reservation-en-ligne/) |
 | 16 | vendredi 1 janvier 2027 | 12:00 | affiche : 2027, bonne année | [ouvrir](16_ven-1-jan_affiche-2027/) |
-| 17 | lundi 4 janvier 2027 | 19:00 | vidéo : La fiduciaire en rendez-vous | [ouvrir](17_lun-4-jan_video-fiduciaire/) |
+| 17 | lundi 4 janvier 2027 | 19:00 | film : Signal, Qwillio en 25 secondes | [ouvrir](17_lun-4-jan_film-signal/) |
 | 18 | jeudi 7 janvier 2027 | 12:00 | photo : Vos données restent en Europe | [ouvrir](18_jeu-7-jan_photo-europe/) |
 | 19 | dimanche 10 janvier 2027 | 12:00 | photo : Elle parle français, Ze spreekt Nederlands | [ouvrir](19_dim-10-jan_photo-neerlandais/) |
+| 20 | mercredi 13 janvier 2027 | 19:00 | film : Affiliation, 30 % à vie | [ouvrir](20_mer-13-jan_film-affiliation/) |
 
 Quel fichier pour quel réseau :
 
