@@ -28,6 +28,15 @@ Données hébergées en Europe (Francfort), conformité RGPD. Essai gratuit de 7
 
 En paiement annuel, le client a 20 % de remise.
 
+## Ce que chaque forfait contient
+
+- **Tous les forfaits** : réponse 24 h sur 24, prise de rendez-vous dans l'agenda, transfert des urgences, SMS de confirmation, rappel la veille du rendez-vous, relance après un rendez-vous manqué, résumé par courriel après chaque appel, page de réservation en ligne, filtre anti-démarchage (les appels de spam ne sont pas facturés).
+- **Starter, en plus** : la prise de contacts (leads), et le chat écrit sur le site du commerce et par SMS.
+- **Pro, en plus** : le chat avec photos et dictée, le rappel des clients qui ne sont pas revenus, la proposition d'un créneau libéré par une annulation, la relance après un appel, le bilan du mois et la connexion au CRM.
+- **Enterprise, en plus** : plusieurs sites et plusieurs numéros, un interlocuteur dédié, un engagement de disponibilité et l'accès API.
+
+Le bon réflexe : Solo pour un indépendant seul, Starter pour un commerce avec une équipe, Pro pour qui veut remplir son agenda sans y penser.
+
 ## Ce que vous gagnez
 
 **30 % de chaque facture payée hors TVA**, minutes supplémentaires comprises, tant que le client reste abonné. Aucun plafond, aucune baisse avec le temps, aucun minimum à atteindre.
@@ -56,6 +65,21 @@ L'essai gratuit ne rapporte rien : la première commission arrive avec la premi�
 - **Le client doit passer par votre lien au moment où il crée son compte.** Le lien est retenu 90 jours sur son appareil s'il accepte les cookies du site. Le plus sûr est qu'il s'inscrive directement depuis votre lien. Un client déjà inscrit ne peut plus être rattaché.
 - **Pas de promesse qui n'est pas sur le site** : ni remise, ni fonctionnalité, ni résultat garanti. Pas de spam, pas de publicité sur le nom « Qwillio ».
 - **Vous déclarez vous-même vos commissions** aux impôts. En Belgique, une activité régulière d'apporteur d'affaires se fait en général comme indépendant (complémentaire, par exemple). Votre comptable vous dira ce qui s'applique à votre cas.
+
+## La stratégie, en quatre temps
+
+1. **Partir du problème, pas du produit.** Demandez combien d'appels il rate quand il a les mains prises, est fermé ou en rendez-vous. Chaque appel manqué est un client qui appelle le concurrent suivant.
+2. **Faire entendre plutôt qu'expliquer.** Sur qwillio.com, la démo se lance depuis le navigateur : il parle à la réceptionniste en trente secondes. C'est l'argument le plus fort.
+3. **Lever le risque.** 7 jours d'essai, résiliable au mois, il garde son numéro (il renvoie simplement ses appels vers Qwillio), et il peut tout couper en une minute.
+4. **L'inscrire avec votre lien, tout de suite.** Le plus simple est de l'inscrire avec lui, depuis votre lien, pendant que vous êtes ensemble. La configuration prend quelques minutes : son métier, ses horaires, ses prestations.
+
+## Les questions qu'on vous posera
+
+- **« Ça sonne comme un robot ? »** Faites-lui essayer la démo du site : la réponse est dans ses oreilles.
+- **« Et si elle ne sait pas répondre ? »** Elle ne l'invente pas : elle note la question, prend les coordonnées et prévient le commerçant. Il complète ses réponses dans son espace, et elle s'en sert dès l'appel suivant.
+- **« Je dois changer de numéro ? »** Non. Il garde le sien et renvoie ses appels vers Qwillio (tous, ou seulement quand il ne décroche pas).
+- **« Et mes données ? »** Elles sont hébergées en Europe, à Francfort, conformément au RGPD.
+- **« Je suis engagé ? »** Non. Abonnement mensuel, résiliable à tout moment depuis son espace.
 
 ## À qui le proposer
 

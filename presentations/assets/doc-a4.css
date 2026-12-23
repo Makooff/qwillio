@@ -1,0 +1,218 @@
+/* ============================================================
+   Documents longs (guides, contrats, brochures) en A4.
+
+   La couverture est la planche sombre des decks (deck-a4.css), à
+   l'identique. Le texte qui suit coule sur des pages claires : une
+   page nommée `doc` porte ses marges et le pied de page des planches
+   (libellé à gauche, numéro à droite), dessinés par les boîtes de
+   marge de @page.
+   ============================================================ */
+
+@import url('deck-a4.css');
+
+@page doc {
+  size: A4;
+  background: #fdfcfc;
+  margin: 26mm 22mm 24mm;
+
+  @bottom-left {
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 8pt;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: #a59f97;
+    vertical-align: top;
+    padding-top: 6mm;
+  }
+
+  @bottom-right {
+    content: counter(page, decimal-leading-zero);
+    font-family: 'Outfit', system-ui, sans-serif;
+    font-size: 8pt;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: #a59f97;
+    vertical-align: top;
+    padding-top: 6mm;
+  }
+
+}
+
+html,
+body {
+  background: var(--canvas);
+}
+
+.doc {
+  page: doc;
+  font-size: 10.5pt;
+  line-height: 1.6;
+  color: var(--graphite);
+}
+
+/* Titre de section : la voix des h2 des planches, une taille sous la page. */
+.doc h2 {
+  margin: 30px 0 12px;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  break-after: avoid;
+}
+
+.doc h2:first-child {
+  margin-top: 0;
+}
+
+.doc h3,
+.doc h4 {
+  margin: 22px 0 8px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  break-after: avoid;
+}
+
+.doc p {
+  margin: 0 0 9px;
+}
+
+.doc strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.doc code {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-size: 0.95em;
+  color: var(--deep);
+  background: rgba(122, 95, 255, 0.08);
+  border-radius: 6px;
+  padding: 1px 6px;
+}
+
+/* Listes : un point mauve, la seule couleur de la page avec les titres d'article. */
+.doc ul,
+.doc ol {
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.doc li {
+  position: relative;
+  padding-left: 18px;
+  margin: 0 0 6px;
+}
+
+.doc ul > li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--indigo);
+}
+
+.doc ol {
+  counter-reset: step;
+}
+
+.doc ol > li {
+  counter-increment: step;
+  padding-left: 30px;
+}
+
+.doc ol > li::before {
+  content: counter(step, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--indigo);
+}
+
+/* Un article de contrat commence par son titre en gras : on le teinte. */
+.doc p > strong:first-child {
+  color: var(--ink);
+}
+
+.doc hr {
+  border: 0;
+  border-top: var(--hairline);
+  margin: 22px 0;
+}
+
+/* Tableaux : des filets, jamais de carte dans une carte. */
+.doc table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 16px;
+  font-size: 10pt;
+  break-inside: avoid;
+}
+
+.doc th {
+  text-align: left;
+  font-size: 8.5pt;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+  padding: 0 10px 8px 0;
+  border-bottom: 1px solid var(--plate);
+}
+
+.doc td {
+  padding: 9px 10px 9px 0;
+  border-bottom: 1px solid var(--plate);
+  vertical-align: top;
+}
+
+.doc .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc tbody tr:first-child td strong {
+  color: var(--ink);
+}
+
+/* Le bloc de signatures : deux colonnes et de la place pour signer. */
+.doc table.sign {
+  margin-top: 18px;
+}
+
+.doc table.sign td {
+  width: 50%;
+  border-bottom: 0;
+  padding: 6px 16px 6px 0;
+}
+
+.doc table.sign tr:last-child td {
+  height: 70px;
+  border-bottom: 1px solid var(--plate);
+}
+
+/* ── Pas de coupure au milieu d'un bloc ────────────────────── */
+
+.doc .sec {
+  break-inside: avoid;
+}
+
+.doc .keep,
+.doc p,
+.doc li,
+.doc tr,
+.doc table {
+  break-inside: avoid;
+}
+
+.doc p {
+  orphans: 3;
+  widows: 3;
+}
