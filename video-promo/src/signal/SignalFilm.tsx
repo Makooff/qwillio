@@ -1,5 +1,7 @@
 import React from 'react';
-import { AbsoluteFill, Audio, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { AbsoluteFill, Audio, Easing, Img, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { J, Mark } from '../pub2/Pub2';
+import voices from './voices';
 import { useOutfit } from '../lib';
 import { Device, IncomingCall, LockScreen, Notification } from '../pub3/ios';
 
@@ -15,7 +17,7 @@ export type SignalKind = 'produit' | 'affiliation';
 export type SignalFormat = '9x16' | '4x5';
 export const SIGNAL_FPS = 30;
 export const SIGNAL_SIZE: Record<SignalFormat, { w: number; h: number }> = { '9x16': { w: 1080, h: 1920 }, '4x5': { w: 1080, h: 1350 } };
-export const SIGNAL_DURATION: Record<SignalKind, number> = { produit: 25, affiliation: 20 };
+export const SIGNAL_DURATION: Record<SignalKind, number> = { produit: 28.5, affiliation: 26 };
 
 const VOID = '#0A0A0A';
 const DEEP = '#7349FE';
@@ -75,7 +77,7 @@ function Produit({ t, w, h }: { t: number; w: number; h: number }) {
   const shown = OUTCOMES.filter((_, i) => t >= 7.4 + i * 1.1).length;
   const glow = ramp(t, 7.2, 3);
   // la fin : un disque mauve grandit jusqu'à remplir l'écran
-  const disc = interpolate(t, [18.2, 19.6], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.77, 0, 0.175, 1) });
+  const disc = interpolate(t, [17.6, 18.9], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.bezier(0.77, 0, 0.175, 1) });
   const discR = disc * Math.hypot(w, h);
   return (
     <AbsoluteFill style={{ background: VOID }}>
@@ -97,18 +99,15 @@ function Produit({ t, w, h }: { t: number; w: number; h: number }) {
         </div>
       )}
       <Line t={t} a={0.4} b={3.6} size={tall ? 120 : 104} y={titleY}>Il sonne.</Line>
-      <Line t={t} a={3.8} b={7.0} size={tall ? 96 : 84} y={titleY}>Vous avez<br />les mains prises.</Line>
+      <Line t={t} a={3.8} b={7.0} size={tall ? 96 : 84} y={titleY}>Et vous avez<br />les mains prises.</Line>
       <Line t={t} a={7.2} b={13.6} size={tall ? 120 : 104} y={titleY}>Elle répond.</Line>
       {/* une idée par plan : les trois canaux */}
-      <Line t={t} a={14.2} b={15.8} size={tall ? 132 : 112} y={h * 0.4} sub="Votre réceptionniste">Au téléphone.</Line>
-      <Line t={t} a={15.8} b={17.4} size={tall ? 132 : 112} y={h * 0.4} sub="Votre page de réservation">En ligne.</Line>
-      <Line t={t} a={17.4} b={19.0} size={tall ? 132 : 112} y={h * 0.4} sub="Le chat de votre site">Par écrit.</Line>
+      <Line t={t} a={14.1} b={15.4} size={tall ? 132 : 112} y={h * 0.4} sub="Votre réceptionniste">Au téléphone.</Line>
+      <Line t={t} a={15.3} b={16.5} size={tall ? 132 : 112} y={h * 0.4} sub="Votre page de réservation">En ligne.</Line>
+      <Line t={t} a={16.4} b={18.0} size={tall ? 132 : 112} y={h * 0.4} sub="Le chat de votre site">Par écrit.</Line>
       <div style={{ position: 'absolute', left: w / 2 - discR, top: h / 2 - discR, width: discR * 2, height: discR * 2, borderRadius: 9999, background: DEEP }} />
-      <Line t={t} a={19.6} b={26} size={tall ? 116 : 100} y={h * 0.36}>Votre téléphone,<br />tenu.</Line>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: tall ? 220 : 130, textAlign: 'center', opacity: ramp(t, 21.2, 0.8) }}>
-        <Logo size={tall ? 76 : 64} />
-        <div style={{ ...ff, letterSpacing: 0, marginTop: 26, fontSize: tall ? 36 : 32, color: 'rgba(255,255,255,0.85)' }}>Essai gratuit 7 jours · qwillio.com</div>
-      </div>
+      <Line t={t} a={18.9} b={22.4} size={tall ? 116 : 100} y={h * 0.36}>Votre téléphone,<br />tenu.</Line>
+      <Outro t={t} h={h} at={22.0} slogan="Essai gratuit de 7 jours" url="qwillio.com" />
     </AbsoluteFill>
   );
 }
@@ -131,10 +130,10 @@ function Affiliation({ t, w, h }: { t: number; w: number; h: number }) {
     <AbsoluteFill style={{ background: VOID }}>
       <Line t={t} a={0.3} b={3.4} size={tall ? 98 : 86} y={h * 0.34}>Vous connaissez<br />un gérant qui rate<br />des appels&nbsp;?</Line>
       {/* le chiffre, posé sur le disque mauve */}
-      <div style={{ position: 'absolute', left: w / 2 - 330, top: h * 0.42 - 330, width: 660, height: 660, borderRadius: 9999, background: DEEP, opacity: orb, transform: `scale(${0.7 + 0.3 * orb})` }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: h * 0.42 - (tall ? 190 : 170), textAlign: 'center', opacity: numK, ...ff, letterSpacing: '-0.05em', fontSize: tall ? 330 : 290, fontWeight: 500, color: '#fff' }}>{pct}&nbsp;%</div>
-      <Line t={t} a={6.0} b={8.4} size={tall ? 58 : 50} y={h * 0.42 + (tall ? 380 : 345)} weight={400}>de chaque facture qu’il paie.</Line>
-      <Line t={t} a={8.4} b={10.4} size={tall ? 96 : 84} y={h * 0.42 + (tall ? 370 : 335)} color={LIFT}>À vie.</Line>
+      <div style={{ position: 'absolute', left: w / 2 - 400, top: h * 0.42 - 400, width: 800, height: 800, borderRadius: 9999, background: DEEP, opacity: orb, transform: `scale(${0.7 + 0.3 * orb})` }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: h * 0.42 - 200, height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: numK, ...ff, letterSpacing: '-0.05em', fontSize: tall ? 240 : 220, lineHeight: 1, fontWeight: 500, color: '#fff' }}>{pct}&nbsp;%</div>
+      <Line t={t} a={5.4} b={7.5} size={tall ? 58 : 50} y={h * 0.42 + (tall ? 450 : 420)} weight={400}>de chaque facture qu’il paie.</Line>
+      <Line t={t} a={7.4} b={10.4} size={tall ? 96 : 84} y={h * 0.42 + (tall ? 440 : 410)} color={LIFT}>À vie.</Line>
       {/* le calcul, une ligne à la fois */}
       <div style={{ position: 'absolute', left: 90, right: 90, top: tall ? h * 0.28 : h * 0.2, opacity: calc }}>
         {rows.map(([a, b], i) => {
@@ -151,25 +150,62 @@ function Affiliation({ t, w, h }: { t: number; w: number; h: number }) {
         </div>
       </div>
       <div style={{ position: 'absolute', left: w / 2 - discR, top: h / 2 - discR, width: discR * 2, height: discR * 2, borderRadius: 9999, background: DEEP }} />
-      <Line t={t} a={16.8} b={21} size={tall ? 104 : 90} y={h * 0.3}>Recommandez.<br />On vous reverse 30&nbsp;%.</Line>
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: tall ? 220 : 120, textAlign: 'center', opacity: ramp(t, 17.6, 0.8) }}>
-        <Logo size={tall ? 76 : 64} />
-        <div style={{ ...ff, letterSpacing: 0, marginTop: 26, fontSize: tall ? 38 : 34, color: '#fff', fontWeight: 500 }}>qwillio.com/affiliate</div>
-        <div style={{ ...ff, letterSpacing: 0, marginTop: 12, fontSize: tall ? 28 : 26, color: 'rgba(255,255,255,0.78)' }}>Sans plafond · Cookie 90 jours</div>
-      </div>
+      <Line t={t} a={16.8} b={20.2} size={tall ? 104 : 90} y={h * 0.34}>Recommandez.<br />On vous reverse 30&nbsp;%.</Line>
+      <Outro t={t} h={h} at={19.8} slogan="Le programme d’affiliation" url="qwillio.com/affiliate" note="30 % à vie · Sans plafond · Cookie 90 jours" />
     </AbsoluteFill>
   );
 }
 
+/* ------------------------------------------------------------------ la fin des pubs : le logo se forme */
+
+const CREAM = '#FDFCFC';
+const INK = '#1D1D1F';
+const BODY = '#504B45';
+
+/** La fin des pubs Qwillio : fond clair, le logo se forme, le nom, le slogan dit par Sarah. */
+function Outro({ t, h, at, slogan, url, note }: { t: number; h: number; at: number; slogan: string; url: string; note?: string }) {
+  if (t < at) return null;
+  const bg = ramp(t, at, 0.5);
+  const k = interpolate(t, [at + 0.3, at + 2.1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const dy = (h - 1920) / 2; // le logo est dessiné dans un cadre 1080 x 1920, centré
+  const base = J.close.y + J.close.R + dy;
+  const reveal = (a: number) => ({ opacity: ramp(t, a, 0.5), filter: `blur(${(1 - ramp(t, a, 0.5)) * 10}px)` });
+  return (
+    <AbsoluteFill style={{ background: CREAM, opacity: bg }}>
+      <div style={{ position: 'absolute', left: 0, top: dy, width: 1080, height: 1920 }}><Mark which="close" id={`signal-${at}`} k={k} /></div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: base + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: INK, ...ff, ...reveal(at + 1.8) }}>Qwillio</div>
+      <div style={{ position: 'absolute', left: 60, right: 60, top: base + 230, textAlign: 'center', fontSize: 52, fontWeight: 500, color: INK, ...ff, ...reveal(at + 2.8) }}>{slogan}</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: base + 330, textAlign: 'center', fontSize: 36, color: BODY, ...ff, letterSpacing: 0, ...reveal(at + 3.4) }}>{url}</div>
+      {note && <div style={{ position: 'absolute', left: 0, right: 0, top: base + 390, textAlign: 'center', fontSize: 28, color: BODY, ...ff, letterSpacing: 0, ...reveal(at + 3.8) }}>{note}</div>}
+    </AbsoluteFill>
+  );
+}
+
+/** Quand Sarah dit chaque phrase, et quand la signature sonore part. */
+const SPEECH: Record<SignalKind, [string, number][]> = {
+  produit: [['p1', 0.5], ['p2', 3.9], ['p3', 7.4], ['p4', 14.1], ['p5', 19.1], ['p6', 24.8]],
+  affiliation: [['a1', 0.4], ['a2', 3.6], ['a3', 10.8], ['a4', 17.0], ['a5', 22.6]],
+};
+const OUTRO_AT: Record<SignalKind, number> = { produit: 22.0, affiliation: 19.8 };
+
 export function SignalFilm({ kind }: { kind: SignalKind; format: SignalFormat }) {
   useOutfit();
   const frame = useCurrentFrame();
-  const { fps, width, height, durationInFrames } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const t = frame / fps;
-  const vol = (f: number) => interpolate(f, [0, fps, durationInFrames - fps * 1.5, durationInFrames], [0, 0.55, 0.55, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const end = OUTRO_AT[kind];
+  const lines = SPEECH[kind];
+  // la musique baisse sous la voix et s'efface quand la signature prend le relais, comme dans les pubs
+  const vol = (f: number) => {
+    const s = f / fps;
+    const talking = Math.max(0, ...lines.map(([id, a]) => ramp(s, a - 0.2, 0.2) * (1 - ramp(s, a + voices[id].duration, 0.4))));
+    return 0.5 * ramp(s, 0, 0.8) * (1 - ramp(s, end - 0.3, 0.8)) * (1 - 0.6 * talking);
+  };
   return (
     <AbsoluteFill style={{ background: VOID }}>
       <Audio src={staticFile('music-minimal.mp3')} volume={vol} />
+      {lines.map(([id, a]) => <Sequence key={id} from={Math.round(a * fps)} layout="none"><Audio src={staticFile(voices[id].file)} /></Sequence>)}
+      <Sequence from={Math.round((end + 0.8) * fps)} layout="none"><Audio src={staticFile('jingle.mp3')} volume={0.9} /></Sequence>
       {kind === 'produit' ? <Produit t={t} w={width} h={height} /> : <Affiliation t={t} w={width} h={height} />}
     </AbsoluteFill>
   );
