@@ -21,12 +21,12 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 11 | jeudi 17 décembre 2026 | 19:00 | vidéo : Dimanche soir (kiné) | [ouvrir](11_jeu-17-dec_video-dimanche/) |
 | 12 | dimanche 20 décembre 2026 | 12:00 | photo : Lundi se prépare dimanche soir | [ouvrir](12_dim-20-dec_photo-lundi-dimanche-soir/) |
 | 13 | mercredi 23 décembre 2026 | 12:00 | vidéo : Fermé pour congés (boulangerie) | [ouvrir](13_mer-23-dec_video-conges/) |
-| 14 | samedi 26 décembre 2026 | 12:00 | photo : Fermé, pas injoignable | [ouvrir](14_sam-26-dec_photo-ferme-pas-injoignable/) |
-| 15 | mardi 29 décembre 2026 | 19:00 | vidéo : Le bip | [ouvrir](15_mar-29-dec_video-le-bip/) |
-| 16 | vendredi 1 janvier 2027 | 12:00 | photo : Bonne année (rediffusion p01) | [ouvrir](16_ven-1-jan_photo-bonne-annee/) |
+| 14 | samedi 26 décembre 2026 | 12:00 | carrousel : Fermé pour les fêtes, joignable quand même | [ouvrir](14_sam-26-dec_carrousel-fetes/) |
+| 15 | mardi 29 décembre 2026 | 19:00 | photo : Réserver, sans appeler | [ouvrir](15_mar-29-dec_photo-reservation-en-ligne/) |
+| 16 | vendredi 1 janvier 2027 | 12:00 | affiche : 2027, bonne année | [ouvrir](16_ven-1-jan_affiche-2027/) |
 | 17 | lundi 4 janvier 2027 | 19:00 | vidéo : La fiduciaire en rendez-vous | [ouvrir](17_lun-4-jan_video-fiduciaire/) |
-| 18 | jeudi 7 janvier 2027 | 12:00 | photo : Un code | [ouvrir](18_jeu-7-jan_photo-un-code/) |
-| 19 | dimanche 10 janvier 2027 | 12:00 | vidéo : Un code (installation) | [ouvrir](19_dim-10-jan_video-un-code/) |
+| 18 | jeudi 7 janvier 2027 | 12:00 | photo : Vos données restent en Europe | [ouvrir](18_jeu-7-jan_photo-europe/) |
+| 19 | dimanche 10 janvier 2027 | 12:00 | photo : Elle parle français, Ze spreekt Nederlands | [ouvrir](19_dim-10-jan_photo-neerlandais/) |
 
 Quel fichier pour quel réseau :
 
@@ -38,6 +38,9 @@ Quel fichier pour quel réseau :
 | `instagram-facebook.png` | Fil Instagram, Facebook |
 | `linkedin.png` | LinkedIn |
 | `story-tiktok.png` | Stories, TikTok en mode photo |
+| `carrousel-1.png` à `carrousel-5.png` | Carrousel Instagram, Facebook, TikTok (mode photo) et LinkedIn |
+
+La série affiliation (3 posts à placer librement) est dans [affiliation/](affiliation/). Les visuels se régénèrent avec `node _sources/designs-decembre/build.mjs`.
 | `youtube-16x9.mp4` | Vidéo YouTube classique (le Short se poste avec `reel-tiktok-story.mp4`) |
 
 Le reste (scripts de démo à tourner, photos sans texte, publicité multilingue) est rangé à part dans [autres-contenus/](autres-contenus/).
