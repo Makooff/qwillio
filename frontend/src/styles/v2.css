@@ -22,10 +22,13 @@
      Passe DA du 12/12/2026: 208/198 faisait lire chaque bande, champ et carte
      comme un bloc désactivé, et chaque filet comme un trait tiré à la règle
      (45 points d'écart avec le canvas). On garde un gris NEUTRE et visible,
-     un cran sous la référence ElevenLabs (#F5F3F1). */
+     un cran sous la référence ElevenLabs (#F5F3F1).
+     23/12/2026 (« les gris se voient pas vraiment sur le site »): 239 ne
+     faisait que 14 points d'écart avec le canvas, donc du blanc sur un grand
+     écran. 226 en fait 27, à mi-chemin du 208 jugé trop lourd. */
   --q2-canvas: 253 252 252;
-  --q2-band: 239 239 238;
-  --q2-plate: 224 224 222;
+  --q2-band: 226 226 225;
+  --q2-plate: 203 203 201;
   --q2-ink: 29 29 31;
   --q2-graphite: 68 64 59;
   /* body et faint assombris le 04/12/2026 (audit axe, WCAG AA) : faint
