@@ -246,7 +246,7 @@ export default function Faq() {
         </Container>
       </Section>
 
-      <Section variant="drenched-indigo" aria-label={tr('Essayer Qwillio', 'Try Qwillio', 'Qwillio proberen')}>
+      <Section variant="brand" aria-label={tr('Essayer Qwillio', 'Try Qwillio', 'Qwillio proberen')}>
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <RevealV2>
             <h2 className="q2-h2 text-white max-w-[560px]">

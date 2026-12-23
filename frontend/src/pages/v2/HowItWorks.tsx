@@ -323,7 +323,7 @@ export default function HowItWorks() {
         </Container>
       </Section>
 
-      <Section variant="drenched-violet" aria-labelledby="hiw-cta" className="border-t border-q2-graphite-d">
+      <Section variant="brand" aria-labelledby="hiw-cta">
         <Container className="grid lg:grid-cols-[1.5fr_1fr] gap-10 items-end">
           <RevealV2>
             <Display as="h2" id="hiw-cta" onDark>

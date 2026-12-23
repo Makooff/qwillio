@@ -117,18 +117,22 @@ export default function Contact() {
 
   const labelCls = 'block text-[13px] font-medium text-q2-graphite mb-2';
   const inputCls =
-    'w-full rounded-xl border border-q2-plate bg-q2-plate/50 px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:ring-2 focus:ring-q2-indigo/25';
+    'w-full rounded-xl border border-q2-plate bg-q2-canvas px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:ring-2 focus:ring-q2-indigo/25';
 
   return (
     <PublicShell>
-      {/* HERO: titre whisper asymétrique */}
-      <Section aria-label="Contact" className="relative !pt-16 md:!pt-24 !pb-12 md:!pb-16">
-        <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-16 items-end">
-          <RevealV2>
+      {/* Titre et coordonnées à gauche, formulaire à droite, sur la même ligne:
+          le formulaire se voit dès l'arrivée, sans défiler. */}
+      <Section
+        aria-label={tr('Méthodes de contact et formulaire', 'Contact methods and form', 'Contactmogelijkheden en formulier')}
+        className="relative !pt-16 md:!pt-24"
+      >
+        <Container className="grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-20 items-start">
+          <RevealV2 as="div">
             <Eyebrow tone="indigo" className="mb-6">
               Contact
             </Eyebrow>
-            <Display>
+            <Display className="lg:!text-[clamp(2.6rem,4.6vw,4.2rem)]">
               {tr(
                 <>
                   Parlons. Aux humains, pas aux bots.
@@ -143,18 +147,7 @@ export default function Contact() {
                 </>,
 )}
             </Display>
-          </RevealV2>
-        </Container>
-      </Section>
-
-      {/* SPLIT: coordonnées en rangées hairline à gauche, formulaire à droite */}
-      <Section
-        aria-label={tr('Méthodes de contact et formulaire', 'Contact methods and form', 'Contactmogelijkheden en formulier')}
-        className="!pt-0"
-      >
-        <Container className="grid lg:grid-cols-[1fr_1.3fr] gap-12 lg:gap-20 items-start">
-          <RevealV2 as="div">
-            <Eyebrow tone="neutral" className="mb-6">
+            <Eyebrow tone="neutral" className="mt-10 lg:mt-12 mb-5">
               {tr('Joignez-nous directement', 'Reach us directly', 'Neem rechtstreeks contact op')}
             </Eyebrow>
             <ul role="list" className="border-t border-q2-plate">
@@ -184,7 +177,7 @@ export default function Contact() {
           </RevealV2>
 
           <RevealV2 index={1}>
-            <CardV2 variant="canvas" large className="md:p-10">
+            <CardV2 large>
               {submitted ? (
                 <div className="py-8 text-center">
                   <span className="w-14 h-14 rounded-full bg-q2-plate flex items-center justify-center mx-auto mb-5">
