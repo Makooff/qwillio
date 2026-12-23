@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { ArrowRight, Heart, Compass, Zap, type LucideIcon } from '../../components/icons';
+import { ArrowRight, Heart, Compass, MapPin, PhoneOff, Zap, type LucideIcon } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
 import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
+import LogoOrbs from '../../components/v2/LogoOrbs';
 import RevealV2 from '../../components/v2/RevealV2';
 import { pick } from '../../lib/locale';
 
@@ -14,7 +15,9 @@ import { pick } from '../../lib/locale';
 interface Value {
   num: string;
   icon: LucideIcon;
-  tone: 'indigo' | 'violet';
+  /* Fond et largeur de la carte: trois cartes, trois gabarits. */
+  bg: string;
+  span: string;
   title: string;
   desc: string;
 }
@@ -67,21 +70,24 @@ export default function About() {
   const values: Value[] = [
     {
       num: '01',
-      tone: 'indigo',
+      bg: 'bg-[color:var(--q2-tint-indigo)]',
+      span: 'md:col-span-7 md:min-h-[320px]',
       icon: Heart,
       title: tr('Humain d\'abord', 'Human first', 'Eerst de mens'),
       desc: tr('L\'IA est là pour libérer du temps, pas pour remplacer la relation. Chaque appel garde la chaleur d\'un échange réel.', 'AI is here to free your time, not replace human connection. Every call keeps the warmth of a real conversation.', 'AI is er om tijd vrij te maken, niet om de relatie te vervangen. Elke oproep houdt de warmte van een echt gesprek.'),
     },
     {
       num: '02',
-      tone: 'violet',
+      bg: 'bg-[color:var(--q2-tint-violet)]',
+      span: 'md:col-span-5 md:min-h-[320px]',
       icon: Compass,
       title: tr('Honnêteté radicale', 'Radical honesty', 'Volledige eerlijkheid'),
       desc: tr('Pas de fausses promesses. Pas de jargon. On dit ce que l\'IA fait, ce qu\'elle ne fait pas, et combien ça coûte.', 'No false promises. No jargon. We say what the AI does, what it doesn\'t, and what it costs.', 'Geen valse beloftes. Geen jargon. We zeggen wat de AI doet, wat ze niet doet en wat het kost.'),
     },
     {
       num: '03',
-      tone: 'indigo',
+      bg: 'bg-q2-band border border-q2-plate',
+      span: 'md:col-span-12',
       icon: Zap,
       title: tr('Dire ce qu’elle ne fait pas', 'Saying what she does not do', 'Zeggen wat ze niet doet'),
       /* Sans chiffres inventés: aucune mesure publique ne justifie une
@@ -95,7 +101,7 @@ export default function About() {
     <PublicShell>
       {/* HERO: titre whisper à gauche, description à droite */}
       <Section aria-label={tr('À propos de Qwillio', 'About Qwillio', 'Over Qwillio')} className="!pt-16 md:!pt-24">
-        <Container className="grid lg:grid-cols-[1.45fr_1fr] gap-10 lg:gap-16 items-end">
+        <Container className="grid lg:grid-cols-[1fr_1fr] gap-10 lg:gap-16 items-center">
           <RevealV2>
             <Eyebrow tone="indigo" className="mb-6">
               {tr('À propos', 'About', 'Over ons')}
@@ -115,45 +121,94 @@ export default function About() {
                 </>,
 )}
             </Display>
-          </RevealV2>
-          <RevealV2 index={1}>
-            <Lead className="max-w-[460px] lg:pb-3 q2-body-text">
+            <Lead className="max-w-[460px] mt-7 q2-body-text">
               {tr("Construit et opéré depuis Bruxelles. Un outil qui répond vraiment au téléphone, pas une démo.", 'Built and run from Brussels. A tool that actually answers the phone, not a demo.', "Gebouwd en beheerd vanuit Brussel. Een tool die echt de telefoon opneemt, geen demo.")}
             </Lead>
           </RevealV2>
-        </Container>
-      </Section>
-
-      {/* HISTOIRE: deux colonnes, intitulé à gauche, récit à droite */}
-      <Section variant="band" hairline aria-labelledby="story-heading" className="relative">
-        <Container className="grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-20 items-start">
-          <RevealV2>
-            <Eyebrow tone="neutral" className="mb-4">
-              {tr('Origine', 'Origin', 'Oorsprong')}
-            </Eyebrow>
-            <H2 id="story-heading" className="max-w-[380px]">
-              {tr('Notre histoire.', 'Our story.', 'Ons verhaal.')}
-            </H2>
-          </RevealV2>
-
-          <RevealV2 index={1}>
-            <div className="space-y-6 text-q2-body text-[17px] leading-[1.7] max-w-[640px] q2-body-text">
-              <p>
-                {tr('Qwillio est né d\'une observation simple : les petites et moyennes entreprises perdent une part importante de leurs appels entrants par manque de personnel. Chaque appel manqué est un client qui va chez le concurrent.', 'Qwillio started from a simple observation: small and mid-sized businesses miss a significant share of inbound calls due to lack of staff. Every missed call is a customer going to a competitor.', 'Qwillio is ontstaan uit een eenvoudige vaststelling: kleine en middelgrote bedrijven missen een groot deel van hun inkomende oproepen door een gebrek aan personeel. Elke gemiste oproep is een klant die naar de concurrent gaat.')}
-              </p>
-              <p>
-                {tr('Les solutions existantes coûtaient trop cher (un réceptionniste humain coûte couramment plusieurs dizaines de milliers d\'euros par an une fois charges, congés et turnover compris) ou étaient trop primitives (répondeurs sans intelligence). Personne ne proposait l\'évidence : une IA vocale capable de tenir une vraie conversation, prendre un rendez-vous, et qualifier un lead.', 'Existing solutions were either too expensive (a human receptionist commonly costs tens of thousands of euros a year once social charges, holidays and turnover are counted) or too primitive (dumb voicemail). Nobody offered the obvious: a voice AI that could hold a real conversation, book an appointment, and qualify a lead.', 'De bestaande oplossingen waren te duur (een menselijke receptionist kost al snel enkele tienduizenden euro per jaar, met lasten, verlof en verloop erbij) of te primitief (antwoordapparaten zonder intelligentie). Niemand bood het voor de hand liggende aan: een stem-AI die een echt gesprek kan voeren, een afspraak kan vastleggen en een lead kan inschatten.')}
-              </p>
-              <p>
-                {tr('Qwillio est conçu pour les cliniques, garages, salons, restaurants et cabinets d\'avocats, avec un script propre à chaque métier. Nous sommes en tout début de lancement, et l\'engagement est simple : un outil qui marche, sans engagement de durée en mensuel, sans frais cachés.', 'Qwillio is built for clinics, garages, salons, restaurants and law firms, with a script of its own for each trade. We are very early in launch, and the commitment is simple: a tool that works, no term commitment on monthly billing, no hidden fees.', 'Qwillio is gemaakt voor praktijken, garages, salons, restaurants en advocatenkantoren, met een eigen script per beroep. We staan nog maar aan het begin van de lancering, en onze belofte is eenvoudig: een tool die werkt, zonder verbintenis bij maandelijkse betaling, zonder verborgen kosten.')}
-              </p>
+          <RevealV2 index={1} className="grid grid-cols-[1.25fr_1fr] gap-4 sm:gap-5">
+            <img
+              src="/marketing/owner-phone.webp"
+              alt={tr('Une personne consulte son téléphone, photo d’illustration', 'A person checking their phone, illustrative photo', 'Iemand bekijkt de gsm, illustratiefoto')}
+              width={1200}
+              height={1800}
+              decoding="async"
+              className="row-span-2 h-full max-h-[520px] w-full rounded-2xl object-cover"
+            />
+            {/* Fond clair dans les deux thèmes: les orbes se fondent en « multiply »,
+                qui noircit le violet sur un fond sombre. */}
+            <div className="flex items-center justify-center rounded-2xl bg-[#e8e3ff] p-4">
+              <LogoOrbs className="w-full max-w-[190px]" />
+            </div>
+            <div className="q2-brand flex min-h-[150px] flex-col justify-between gap-6 rounded-2xl p-5 sm:p-6">
+              <MapPin size={22} aria-hidden="true" />
+              <p className="text-lg font-medium leading-snug">{tr('Bruxelles, Belgique', 'Brussels, Belgium', 'Brussel, België')}</p>
             </div>
           </RevealV2>
         </Container>
       </Section>
 
-      {/* PRINCIPE FONDATEUR: drenched indigo, la citation reprise de la V1 */}
-      <Section variant="drenched-indigo" aria-label={tr('Notre principe', 'Our principle', 'Ons uitgangspunt')}>
+      {/* HISTOIRE: trois chapitres, trois fonds */}
+      <Section aria-labelledby="story-heading" className="!pt-6 md:!pt-10">
+        <Container>
+          <RevealV2 className="mb-10 md:mb-12">
+            <H2 id="story-heading">{tr('Notre histoire.', 'Our story.', 'Ons verhaal.')}</H2>
+          </RevealV2>
+          <div className="grid gap-5 md:grid-cols-12">
+            <RevealV2 className="md:col-span-12">
+              <div className="grid h-full items-center gap-8 rounded-2xl bg-[color:var(--q2-tint-violet)] p-6 sm:p-9 lg:grid-cols-[1.2fr_1fr] lg:gap-14 lg:p-11">
+                <div>
+                  <h3 className="q2-h3 text-q2-ink">{tr('Le constat', 'What we saw', 'De vaststelling')}</h3>
+                  <p className="mt-4 text-[17px] leading-[1.65] text-q2-body q2-body-text">
+                    {tr('Qwillio est né d\'une observation simple : les petites et moyennes entreprises perdent une part importante de leurs appels entrants par manque de personnel. Chaque appel manqué est un client qui va chez le concurrent.', 'Qwillio started from a simple observation: small and mid-sized businesses miss a significant share of inbound calls due to lack of staff. Every missed call is a customer going to a competitor.', 'Qwillio is ontstaan uit een eenvoudige vaststelling: kleine en middelgrote bedrijven missen een groot deel van hun inkomende oproepen door een gebrek aan personeel. Elke gemiste oproep is een klant die naar de concurrent gaat.')}
+                  </p>
+                </div>
+                <ul className="space-y-3" aria-hidden="true">
+                  {['12:04', '12:11', '12:26'].map((time, i) => (
+                    <li key={time} className={`flex items-center gap-4 rounded-2xl bg-q2-canvas px-5 py-4 ${['mr-8', 'ml-4 mr-4', 'ml-8'][i]}`}>
+                      <PhoneOff size={20} className="shrink-0 text-[#EF4444]" />
+                      <span className="text-[15px] font-medium text-q2-ink">{tr('Appel manqué', 'Missed call', 'Gemiste oproep')}</span>
+                      <span className="ml-auto text-sm tabular-nums text-q2-body">{time}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </RevealV2>
+            <RevealV2 className="md:col-span-7">
+              <div className="flex h-full flex-col rounded-2xl border border-q2-plate bg-q2-band p-6 sm:p-9">
+                <h3 className="q2-h3 text-q2-ink">{tr('Ce qui existait', 'What existed', 'Wat er bestond')}</h3>
+                <p className="mt-4 text-base leading-[1.65] text-q2-body q2-body-text">
+                  {tr('Les solutions existantes coûtaient trop cher (un réceptionniste humain coûte couramment plusieurs dizaines de milliers d\'euros par an une fois charges, congés et turnover compris) ou étaient trop primitives (répondeurs sans intelligence). Personne ne proposait l\'évidence : une IA vocale capable de tenir une vraie conversation, prendre un rendez-vous, et qualifier un lead.', 'Existing solutions were either too expensive (a human receptionist commonly costs tens of thousands of euros a year once social charges, holidays and turnover are counted) or too primitive (dumb voicemail). Nobody offered the obvious: a voice AI that could hold a real conversation, book an appointment, and qualify a lead.', 'De bestaande oplossingen waren te duur (een menselijke receptionist kost al snel enkele tienduizenden euro per jaar, met lasten, verlof en verloop erbij) of te primitief (antwoordapparaten zonder intelligentie). Niemand bood het voor de hand liggende aan: een stem-AI die een echt gesprek kan voeren, een afspraak kan vastleggen en een lead kan inschatten.')}
+                </p>
+                <dl className="mt-auto pt-9">
+                  {[
+                    [tr('Un réceptionniste', 'A receptionist', 'Een receptionist'), tr('Trop cher', 'Too expensive', 'Te duur')],
+                    [tr('Un répondeur', 'Voicemail', 'Een antwoordapparaat'), tr('Aucune conversation', 'No conversation', 'Geen gesprek')],
+                  ].map(([k, v]) => (
+                    <div key={k} className="flex items-baseline justify-between gap-4 border-t border-q2-plate py-4 last:pb-0">
+                      <dt className="text-[17px] font-medium text-q2-ink">{k}</dt>
+                      <dd className="text-right text-[15px] text-q2-body">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </RevealV2>
+            <RevealV2 index={1} className="md:col-span-5">
+              <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-[color:var(--q2-tint-indigo)]">
+                <img src="/marketing/restaurant.webp" alt="" loading="lazy" decoding="async" className="h-44 w-full object-cover" />
+                <div className="p-6 sm:p-9">
+                  <h3 className="q2-h3 text-q2-ink">{tr('Ce que nous construisons', 'What we are building', 'Wat wij bouwen')}</h3>
+                  <p className="mt-4 text-base leading-[1.65] text-q2-body q2-body-text">
+                    {tr('Qwillio est conçu pour les cliniques, garages, salons, restaurants et cabinets d\'avocats, avec un script propre à chaque métier. Nous sommes en tout début de lancement, et l\'engagement est simple : un outil qui marche, sans engagement de durée en mensuel, sans frais cachés.', 'Qwillio is built for clinics, garages, salons, restaurants and law firms, with a script of its own for each trade. We are very early in launch, and the commitment is simple: a tool that works, no term commitment on monthly billing, no hidden fees.', 'Qwillio is gemaakt voor praktijken, garages, salons, restaurants en advocatenkantoren, met een eigen script per beroep. We staan nog maar aan het begin van de lancering, en onze belofte is eenvoudig: een tool die werkt, zonder verbintenis bij maandelijkse betaling, zonder verborgen kosten.')}
+                  </p>
+                </div>
+              </div>
+            </RevealV2>
+          </div>
+        </Container>
+      </Section>
+
+      {/* PRINCIPE FONDATEUR: aplat mauve, la citation reprise de la V1 */}
+      <Section variant="brand" aria-label={tr('Notre principe', 'Our principle', 'Ons uitgangspunt')}>
         <Container>
           <RevealV2>
             <Eyebrow tone="indigo" onDark className="mb-8">
@@ -181,7 +236,7 @@ export default function About() {
         </Container>
       </Section>
 
-      {/* VALEURS: rangées hairline numérotées, jamais une grille de tuiles */}
+      {/* VALEURS: trois cartes de largeurs et de fonds différents */}
       <Section aria-labelledby="values-heading">
         <Container>
           <RevealV2 className="mb-14">
@@ -205,24 +260,15 @@ export default function About() {
             </H2>
           </RevealV2>
 
-          <ol className="border-t border-q2-plate" role="list">
+          <ol className="grid gap-5 md:grid-cols-12" role="list">
             {values.map((v, i) => (
-              <RevealV2 key={v.num} index={i} as="li" className="border-b border-q2-plate">
-                <div className="grid md:grid-cols-[110px_1fr_1.4fr] gap-4 md:gap-10 py-10 md:py-12 items-start">
-                  <p className="q2-price text-q2-faint select-none tabular-nums" aria-hidden="true">
-                    {v.num}
-                  </p>
-                  <div className="flex items-center gap-3 md:pt-1">
-                    <v.icon
-                      size={18}
-                      aria-hidden="true"
-                      className={`shrink-0 ${v.tone === 'indigo' ? 'text-q2-indigo' : 'text-q2-violet'}`}
-                    />
-                    <h3 className="q2-h3 text-q2-ink">{v.title}</h3>
-                  </div>
-                  <p className="text-q2-body text-[15px] leading-relaxed max-w-[480px] q2-body-text md:pt-1.5">
-                    {v.desc}
-                  </p>
+              <RevealV2 key={v.num} index={i} as="li" className={`flex flex-col justify-between gap-10 rounded-2xl p-6 sm:p-9 ${v.bg} ${v.span}`}>
+                <span className="q2-brand inline-flex h-12 w-12 items-center justify-center rounded-full" aria-hidden="true">
+                  <v.icon size={22} />
+                </span>
+                <div>
+                  <h3 className="q2-h3 text-q2-ink">{v.title}</h3>
+                  <p className="mt-3 max-w-[560px] text-base leading-relaxed text-q2-body q2-body-text">{v.desc}</p>
                 </div>
               </RevealV2>
             ))}
@@ -230,10 +276,12 @@ export default function About() {
         </Container>
       </Section>
 
-      {/* MOT DU FONDATEUR: bande taupe, prose éditoriale */}
-      <Section variant="band" hairline aria-labelledby="founder-heading" className="relative">
-        <Container className="grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-20 items-start">
+      {/* MOT DU FONDATEUR: une carte lavande, le nom à gauche, la lettre à droite */}
+      <Section aria-labelledby="founder-heading" className="!pt-0 md:!pt-0">
+        <Container>
+          <div className="grid items-start gap-10 rounded-2xl bg-[color:var(--q2-tint-indigo)] p-6 sm:p-9 lg:grid-cols-[1fr_1.7fr] lg:gap-16 lg:p-14">
           <RevealV2>
+            <span className="q2-brand mb-6 inline-flex h-16 w-16 items-center justify-center rounded-full text-2xl font-medium" aria-hidden="true">M</span>
             <Eyebrow tone="violet" className="mb-4">
               {tr('Mot du fondateur', 'Founder note', 'Woord van de oprichter')}
             </Eyebrow>
@@ -253,6 +301,7 @@ export default function About() {
               </p>
             </div>
           </RevealV2>
+          </div>
         </Container>
       </Section>
 
@@ -260,7 +309,6 @@ export default function About() {
       <Section
         variant="brand"
         aria-label={tr('Nous contacter', 'Contact us', 'Contact opnemen')}
-        className="border-t border-q2-graphite-d"
       >
         <Container className="grid lg:grid-cols-[1.5fr_1fr] gap-10 items-end">
           <RevealV2>
@@ -281,7 +329,7 @@ export default function About() {
             </Display>
           </RevealV2>
           <RevealV2 index={1} className="flex flex-col items-start gap-5 lg:items-end pb-2">
-            <PillLink to="/contact" variant="chromatic" size="lg">
+            <PillLink to="/contact" variant="onDark" size="lg">
               {tr('Nous contacter', 'Contact us', 'Contact opnemen')}
               <ArrowRight size={16} aria-hidden="true" />
             </PillLink>

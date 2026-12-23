@@ -300,6 +300,35 @@ html {
   color: #fff;
 }
 
+/* Curseur sur l'aplat mauve: la piste du navigateur y sortait noire. La part
+   parcourue est `background-size`, posée par la page. */
+.q2-range {
+  appearance: none;
+  height: 32px;
+  cursor: pointer;
+  border-radius: 9999px;
+  background: linear-gradient(#fff, #fff) left center / 0 6px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.35)) center / 100% 6px no-repeat;
+}
+.q2-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+}
+.q2-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.q2-range:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
 /* --- Entrées (RevealV2 s'appuie sur framer-motion; keyframes de secours CSS) --- */
 @keyframes q2In {
   from {
