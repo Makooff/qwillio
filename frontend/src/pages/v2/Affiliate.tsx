@@ -1,7 +1,9 @@
-import { ArrowRight, Share2, Wallet, UserPlus, type LucideIcon } from '../../components/icons';
+import { useId, useState } from 'react';
+import { ArrowRight, Link2, Share2, Wallet, UserPlus, type LucideIcon } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
-import { pick } from '../../lib/locale';
+import { formatEuro, pick } from '../../lib/locale';
+import { PLAN_MONTHLY_EUR, type PlanId } from './pricing-plans';
 import PublicShell from '../../components/v2/PublicShell';
 import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
@@ -15,9 +17,80 @@ import FaqAccordion, { type FaqEntry } from '../../components/v2/FaqAccordion';
 interface Step {
   num: string;
   icon: LucideIcon;
-  tone: 'indigo' | 'violet';
+  bg: string;
+  span: string;
   title: string;
   desc: string;
+}
+
+/* Le taux par défaut du backend (Affiliate.commissionPct). */
+const RATE = 0.3;
+const PLANS: { id: PlanId; name: string }[] = [
+  { id: 'solo', name: 'Solo' },
+  { id: 'starter', name: 'Starter' },
+  { id: 'pro', name: 'Pro' },
+  { id: 'enterprise', name: 'Enterprise' },
+];
+const commission = (id: PlanId, clients = 1) => Math.round(PLAN_MONTHLY_EUR[id] * RATE * clients * 100) / 100;
+
+/* Le calcul de la page, posé sur les prix publics: rien n'y est promis d'autre
+   que 30 % du forfait mensuel, multiplié par le nombre de clients. */
+function CommissionCalculator() {
+  const { lang } = useLang();
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
+  const [plan, setPlan] = useState<PlanId>('starter');
+  const [clients, setClients] = useState(5);
+  const id = useId();
+  return (
+    <div className="q2-brand rounded-2xl p-6 sm:p-9">
+      <p className="text-[15px] font-medium">{tr('Votre commission par mois', 'Your commission per month', 'Uw commissie per maand')}</p>
+      <p className="mt-2 text-[clamp(2.75rem,6vw,4.25rem)] font-medium leading-none tracking-[-0.04em] tabular-nums" aria-live="polite">
+        {formatEuro(commission(plan, clients), lang, 2)}
+      </p>
+
+      <fieldset className="mt-9">
+        <legend className="mb-3 text-sm">{tr('Forfait de vos clients', 'Your customers’ plan', 'Abonnement van uw klanten')}</legend>
+        <div className="flex flex-wrap gap-2">
+          {PLANS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              aria-pressed={plan === p.id}
+              onClick={() => setPlan(p.id)}
+              className={`min-h-[44px] rounded-full border px-4 text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#7349fe] ${plan === p.id ? 'border-white bg-white text-q2-void' : 'border-white/45 text-white hover:border-white'}`}
+            >
+              {p.name}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="mt-8">
+        <label htmlFor={id} className="flex items-baseline justify-between text-sm">
+          {tr('Clients recommandés', 'Referred customers', 'Doorverwezen klanten')}
+          <span className="text-xl font-medium tabular-nums">{clients}</span>
+        </label>
+        <input
+          id={id}
+          type="range"
+          min={1}
+          max={30}
+          value={clients}
+          onChange={(e) => setClients(Number(e.target.value))}
+          className="q2-range mt-3 w-full"
+          style={{ backgroundSize: `${((clients - 1) / 29) * 100}% 6px, 100% 6px` }}
+        />
+      </div>
+
+      <p className="mt-6 text-sm leading-relaxed">
+        {tr(
+          'Calcul sur le forfait mensuel public, tant que ces clients restent actifs.',
+          'Based on the public monthly price, for as long as those customers stay active.',
+          'Berekend op de openbare maandprijs, zolang die klanten actief blijven.',
+        )}
+      </p>
+    </div>
+  );
 }
 
 export default function Affiliate() {
@@ -37,7 +110,8 @@ export default function Affiliate() {
   const steps: Step[] = [
     {
       num: '01',
-      tone: 'indigo',
+      bg: 'bg-[color:var(--q2-tint-indigo)]',
+      span: 'md:col-span-5',
       icon: UserPlus,
       title: tr('Inscrivez-vous', 'Sign up', 'Schrijf u in'),
       desc: tr(
@@ -48,7 +122,8 @@ export default function Affiliate() {
     },
     {
       num: '02',
-      tone: 'violet',
+      bg: 'bg-[color:var(--q2-tint-violet)]',
+      span: 'md:col-span-7',
       icon: Share2,
       title: tr('Partagez', 'Share', 'Deel uw link'),
       desc: tr(
@@ -59,7 +134,8 @@ export default function Affiliate() {
     },
     {
       num: '03',
-      tone: 'indigo',
+      bg: 'bg-q2-canvas border border-q2-plate',
+      span: 'md:col-span-12',
       icon: Wallet,
       title: tr('Gagnez', 'Earn', 'Verdien'),
       /* Le backend n'automatise aucun versement (Prisma: les commissions sont
@@ -101,24 +177,17 @@ export default function Affiliate() {
      modifiables via l'API) et aucune logique Gold/Platinum n'existe côté
      serveur. Afficher 35 % / 40 % promettait un taux qui n'aurait jamais été
      versé — le même défaut que la page Partenaires corrigé le 02/10. */
-  const tiers = [
-    {
-      name: tr('Tous les affiliés', 'Every affiliate', 'Alle affiliates'),
-      desc: tr(
-        'Dès le premier client actif. Pas de palier, pas de minimum de volume.',
-        'From the very first active customer. No tier, no volume minimum.',
-        'Vanaf de eerste actieve klant. Geen niveaus, geen minimumvolume.',
-      ),
-      rate: '30%',
-      popular: true,
-    },
-  ];
+  const flatRate = tr(
+    'Dès le premier client actif. Pas de palier, pas de minimum de volume.',
+    'From the very first active customer. No tier, no volume minimum.',
+    'Vanaf de eerste actieve klant. Geen niveaus, geen minimumvolume.',
+  );
 
   return (
     <PublicShell>
       {/* HERO: titre whisper à gauche, promesse à droite */}
       <Section aria-label={tr('Programme d\'affiliation', 'Affiliate program', 'Affiliateprogramma')} className="!pt-16 md:!pt-24">
-        <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-16 items-end">
+        <Container className="grid lg:grid-cols-[1.1fr_1fr] gap-10 lg:gap-16 items-center">
           <RevealV2>
             <Eyebrow tone="violet" className="mb-6">
               {tr('Programme d\'affiliation', 'Affiliate program', 'Affiliateprogramma')}
@@ -142,20 +211,25 @@ export default function Affiliate() {
                 </>,
               )}
             </Display>
-          </RevealV2>
-          <RevealV2 index={1}>
-            <Lead className="max-w-[460px] pb-3 q2-body-text">
+            <Lead className="max-w-[460px] mt-7 q2-body-text">
               {tr(
                 'Pas de plafond. Pas de dégressivité. Pas de minimum mensuel. Recommandez Qwillio, vos commissions s\'accumulent chaque mois.',
                 'No cap. No decay. No monthly minimum. Recommend Qwillio, your commissions accrue every month.',
                 'Geen plafond. Geen dalend percentage. Geen maandelijks minimum. Beveel Qwillio aan en uw commissies lopen elke maand op.',
               )}
             </Lead>
+            <PillLink to="/affiliate/dashboard" variant="primary" size="lg" className="mt-8">
+              {tr('Devenir affilié', 'Become an affiliate', 'Affiliate worden')}
+              <ArrowRight size={16} aria-hidden="true" />
+            </PillLink>
+          </RevealV2>
+          <RevealV2 index={1}>
+            <CommissionCalculator />
           </RevealV2>
         </Container>
       </Section>
 
-      {/* FONCTIONNEMENT: rangées hairline numérotées */}
+      {/* FONCTIONNEMENT: trois cartes, chacune montre son geste */}
       <Section variant="band" hairline aria-labelledby="how-heading" className="relative">
         <Container>
           <RevealV2 className="mb-14">
@@ -177,65 +251,61 @@ export default function Affiliate() {
             </H2>
           </RevealV2>
 
-          <ol className="border-t border-q2-plate" role="list">
+          <ol className="grid gap-5 md:grid-cols-12" role="list">
             {steps.map((s, i) => (
-              <RevealV2 key={s.num} index={i} as="li" className="border-b border-q2-plate">
-                <div className="grid md:grid-cols-[110px_1fr_1.4fr] gap-4 md:gap-10 py-10 md:py-12 items-start">
-                  <p className="q2-price text-q2-faint select-none tabular-nums" aria-hidden="true">
-                    {s.num}
-                  </p>
-                  <div className="flex items-center gap-3 md:pt-1">
-                    <s.icon
-                      size={18}
-                      aria-hidden="true"
-                      className={`shrink-0 ${s.tone === 'indigo' ? 'text-q2-indigo' : 'text-q2-violet'}`}
-                    />
-                    <h3 className="q2-h3 text-q2-ink">{s.title}</h3>
-                  </div>
-                  <p className="text-q2-body text-[15px] leading-relaxed max-w-[440px] q2-body-text md:pt-1.5">
-                    {s.desc}
-                  </p>
+              <RevealV2 key={s.num} index={i} as="li" className={`rounded-2xl p-6 sm:p-9 ${s.bg} ${s.span} ${i === 2 ? 'grid items-center gap-8 lg:grid-cols-2 lg:gap-14' : 'flex flex-col justify-between gap-9'}`}>
+                <div>
+                  <span className="q2-brand mb-6 inline-flex h-12 w-12 items-center justify-center rounded-full" aria-hidden="true">
+                    <s.icon size={22} />
+                  </span>
+                  <h3 className="q2-h3 text-q2-ink">{s.title}</h3>
+                  <p className="mt-3 max-w-[480px] text-base leading-relaxed text-q2-body q2-body-text">{s.desc}</p>
                 </div>
+                {i === 0 && (
+                  <p className="flex min-w-0 items-center gap-3 rounded-full bg-q2-canvas px-5 py-3.5 text-sm text-q2-ink" aria-hidden="true">
+                    <Link2 size={18} className="shrink-0 text-q2-indigo" />
+                    <span className="truncate">{tr('Votre lien unique', 'Your unique link', 'Uw unieke link')}</span>
+                  </p>
+                )}
+                {i === 1 && (
+                  <p className="flex flex-wrap gap-2.5" aria-hidden="true">
+                    {['E-mail', 'LinkedIn', tr('Votre site', 'Your website', 'Uw website')].map((c) => (
+                      <span key={c} className="rounded-full bg-q2-canvas px-5 py-3.5 text-sm text-q2-ink">{c}</span>
+                    ))}
+                  </p>
+                )}
+                {i === 2 && (
+                  <dl>
+                    {PLANS.map((p) => (
+                      <div key={p.id} className="flex items-baseline justify-between gap-4 border-b border-q2-plate py-3.5 last:border-0">
+                        <dt className="text-[15px] text-q2-body">
+                          <span className="font-medium text-q2-ink">{p.name}</span>, {formatEuro(PLAN_MONTHLY_EUR[p.id], lang)}{tr('/mois', '/month', '/maand')}
+                        </dt>
+                        <dd className="text-lg font-medium tabular-nums text-[color:var(--q2-indigo-ink)]">+{formatEuro(commission(p.id), lang, 2)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
               </RevealV2>
             ))}
           </ol>
         </Container>
       </Section>
 
-      {/* PALIERS: drenched indigo, rangées hairline, taux en tabular-nums */}
-      <Section variant="drenched-indigo" aria-labelledby="tiers-heading">
+      {/* TAUX UNIQUE: une seule ligne, une seule carte */}
+      <Section aria-labelledby="tiers-heading" className="!pb-0 md:!pb-0 lg:!pb-0">
         <Container>
-          <RevealV2 className="mb-14">
-            <Eyebrow tone="indigo" onDark className="mb-4">
-              {tr('Paliers', 'Tiers', 'Niveaus')}
-            </Eyebrow>
-            <H2 id="tiers-heading" onDark className="max-w-[640px]">
-              {tr(
-                <>
-                  Un taux unique. Sans palier.
-                </>,
-                <>
-                  One flat rate. No tiers.
-                </>,
-                <>
-                  Eén vast percentage. Geen niveaus.
-                </>,
-              )}
-            </H2>
+          <RevealV2 className="grid items-center gap-8 rounded-2xl bg-[color:var(--q2-tint-violet)] p-6 sm:p-9 md:grid-cols-[1.4fr_auto] lg:p-14">
+            <div>
+              <H2 id="tiers-heading" className="max-w-[640px]">
+                {tr('Un taux unique. Sans palier.', 'One flat rate. No tiers.', 'Eén vast percentage. Geen niveaus.')}
+              </H2>
+              <p className="mt-4 max-w-[480px] text-base leading-relaxed text-q2-body q2-body-text">{flatRate}</p>
+            </div>
+            <p className="text-[clamp(5rem,13vw,9.5rem)] font-medium leading-none tracking-[-0.05em] tabular-nums text-[color:var(--q2-violet-ink)]">
+              {tr('30 %', '30%', '30%')}
+            </p>
           </RevealV2>
-
-          <ul className="border-t border-q2-graphite-d" role="list">
-            {tiers.map((t, i) => (
-              <RevealV2 key={t.name} index={i} as="li" className="border-b border-q2-graphite-d">
-                <div className="grid md:grid-cols-[1fr_1fr_auto] gap-3 md:gap-10 py-8 md:py-10 items-baseline">
-                  <p className="text-white text-lg font-medium tracking-tight">{t.name}</p>
-                  <p className="text-q2-fog text-[15px] q2-body-text">{t.desc}</p>
-                  {/* Le seul élément chromatique de la section drenched: le palier central */}
-                  <p className={`q2-price md:text-right ${t.popular ? 'text-q2-lift' : 'text-white'}`}>{t.rate}</p>
-                </div>
-              </RevealV2>
-            ))}
-          </ul>
         </Container>
       </Section>
 
@@ -258,9 +328,8 @@ export default function Affiliate() {
 
       {/* CTA FINAL: drenched, une seule action chromatique */}
       <Section
-        variant="drenched-violet"
+        variant="brand"
         aria-label={tr('Devenir affilié', 'Become an affiliate', 'Affiliate worden')}
-        className="border-t border-q2-graphite-d"
       >
         <Container className="grid lg:grid-cols-[1.5fr_1fr] gap-10 items-end">
           <RevealV2>
@@ -292,7 +361,7 @@ export default function Affiliate() {
                 'Uw account staat klaar in 30 seconden. U krijgt meteen uw unieke link.',
               )}
             </p>
-            <PillLink to="/affiliate/dashboard" variant="chromatic" size="lg">
+            <PillLink to="/affiliate/dashboard" variant="onDark" size="lg">
               {tr('Devenir affilié', 'Become an affiliate', 'Affiliate worden')}
               <ArrowRight size={16} aria-hidden="true" />
             </PillLink>

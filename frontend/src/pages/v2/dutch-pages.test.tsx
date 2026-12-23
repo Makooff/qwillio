@@ -36,7 +36,7 @@ function copyOf(page: ReactElement, lang: Lang): Set<string> {
 }
 
 /* Names and words written the same way in both languages. */
-const SAME = /^(Qwillio|FAQ|Contact|Camille|Julie Martin|(Marc|Sarah|Inès|Tom) \p{L}+|AI|FR\/NL\/EN|2 min 10|November|Highlights|Marie|Nour|Lucas|Théo|Hugo|Léa|Sofia|Adrien|Julien)$/u;
+const SAME = /^(Qwillio|FAQ|Contact|Camille|Julie Martin|(Marc|Sarah|Inès|Tom) \p{L}+|AI|FR\/NL\/EN|2 min 10|November|Highlights|Marie|Nour|Lucas|Théo|Hugo|Léa|Sofia|Adrien|Julien|Solo|Starter|Pro|Enterprise|LinkedIn|E-mail)$/u;
 
 describe('the pages announced as Dutch are written in Dutch', () => {
   it.each([
