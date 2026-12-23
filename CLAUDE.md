@@ -38,8 +38,8 @@ The **seven surface/text tokens are CSS variables written as RGB channels**, so 
 | Token | Light | Dark |
 |---|---|---|
 | `q2-canvas` | `#FDFCFC` | `#0E0F11` |
-| `q2-band` | `#EFEFEE` | `#111111` |
-| `q2-plate` | `#E0E0DE` | `#1B1B1B` |
+| `q2-band` | `#E2E2E1` | `#111111` |
+| `q2-plate` | `#CBCBC9` | `#1B1B1B` |
 | `q2-ink` | `#1D1D1F` | `#F5F5F7` |
 | `q2-graphite` | `#44403B` | `#C7C7CC` |
 | `q2-body` | `#504B45` | `#A1A1A8` |
