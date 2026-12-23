@@ -5,6 +5,7 @@ import {
   findIntegration,
   isConnectable,
   NATIVE_SYNC_PROVIDERS,
+  CLIENT_CALENDAR_INTEGRATIONS,
   URL_SETUP_PROVIDERS,
 } from '../integrations';
 
@@ -25,7 +26,7 @@ describe('honnêteté du catalogue', () => {
        client (`googleCalendarRefreshToken` / `outlookRefreshToken`) et non dans
        `crmIntegration`, donc `NATIVE_SYNC_PROVIDERS` — qui décrit les
        fournisseurs traités par `crm-sync.service.ts` — ne peut pas les lister. */
-    const traites = new Set<string>([...NATIVE_SYNC_PROVIDERS, 'google-calendar', 'outlook-calendar']);
+    const traites = new Set<string>([...NATIVE_SYNC_PROVIDERS, ...CLIENT_CALENDAR_INTEGRATIONS]);
 
     for (const entry of natifs) {
       expect(traites.has(entry.id), `${entry.id} annoncé natif sans gestionnaire`).toBe(true);

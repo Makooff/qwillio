@@ -173,50 +173,38 @@ describe('ClientAccount boolean settings', () => {
     expect(put).toHaveBeenCalledTimes(1);
   });
 
-  it('should disable all notification switches and hide unconfirmed defaults while settings load', async () => {
-    const pending = deferred<typeof settings>();
-    fetchLive.mockReturnValueOnce(pending.promise);
-    mount();
-    fireEvent.click(screen.getByRole('button', { name: /Notifications Emails/ }));
-    const switches = screen.getAllByRole('switch');
-    expect(switches).toHaveLength(6);
-    switches.forEach(control => { expect(control).toBeDisabled(); expect(control).not.toBeChecked(); });
-    await act(async () => pending.resolve(settings));
-    expect(screen.getByRole('switch', { name: 'Notifications SMS' })).toBeChecked();
-  });
+});
 
-  it('should restore notification state and show the server error if saving fails', async () => {
-    put.mockRejectedValueOnce({ response: { data: { error: 'Notifications refusées' } } });
+describe('ClientAccount, rangée sans doublon', () => {
+  it('ne porte plus ni notifications ni mot de passe, qui vivent sur leurs pages', async () => {
     mount();
     await waitFor(() => expect(recording()).toBeEnabled());
-    fireEvent.click(screen.getByRole('button', { name: /Notifications Emails/ }));
-    const email = screen.getByRole('switch', { name: 'Notifications email' });
-    fireEvent.click(email);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Notifications refusées');
-    expect(email).not.toBeChecked();
-    expect(email).toBeEnabled();
-    expect(screen.getByRole('switch', { name: 'Notifications SMS' })).toBeChecked();
+    expect(screen.queryByRole('button', { name: /Notifications Emails/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Sécurité/ })).toBeNull();
+    expect(screen.queryByLabelText('Nouveau')).toBeNull();
+    expect(screen.queryByText('Moyens de paiement')).toBeNull();
+    expect(screen.queryByText('Support & aide')).toBeNull();
+    expect(screen.getAllByRole('switch')).toHaveLength(1);
   });
 
-  it('should give notification switches accessible names, explicit states and pending protection', async () => {
-    const pending = deferred<{ data: { success: boolean } }>();
-    put.mockReturnValueOnce(pending.promise);
+  it('range le fuseau avec l’entreprise et l’export avec les données, une seule fois chacun', async () => {
     mount();
-    await waitFor(() => expect(recording()).toBeEnabled());
-    fireEvent.click(screen.getByRole('button', { name: /Notifications Emails/ }));
-    const email = screen.getByRole('switch', { name: 'Notifications email' });
-    expect(email).not.toBeChecked();
-    expect(screen.getAllByRole('switch')).toHaveLength(6);
-    expect(within(email.parentElement!).getByText('Désactivé')).toBeInTheDocument();
-    fireEvent.click(screen.getByText('Notifications email'));
-    expect(put).not.toHaveBeenCalled();
-    get.mockResolvedValue({ data: { ...settings, vapiConfig: { notifications: { ...notifications, notifEmail: true } } } });
-    fireEvent.click(email);
-    expect(email).toBeDisabled();
-    fireEvent.click(email);
-    expect(put).toHaveBeenCalledTimes(1);
-    await act(async () => pending.resolve({ data: { success: true } }));
-    await waitFor(() => expect(email).toBeEnabled());
-    expect(email).toBeChecked();
+    expect(screen.getAllByRole('button', { name: /Fuseau horaire/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /Confidentialité/ }));
+    expect(screen.getAllByRole('button', { name: 'Télécharger mes données' })).toHaveLength(1);
+    expect(screen.getAllByText('Supprimer mon compte').length).toBeGreaterThan(0);
+    expect(screen.getByLabelText('Langue de l’interface')).toBeInTheDocument();
+  });
+});
+
+describe('ClientAccount, en néerlandais', () => {
+  it('rend les sections Bedrijf et Gegevens dans la langue du portail', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    mount();
+    expect(screen.getByRole('heading', { name: 'Bedrijf' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Gegevens' })).toBeInTheDocument();
+    expect(await screen.findByRole('switch', { name: 'Opname van oproepen' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Privacy/ })).toBeInTheDocument();
   });
 });

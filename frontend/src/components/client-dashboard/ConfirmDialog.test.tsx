@@ -34,7 +34,7 @@ describe('Confirmation du portail', () => {
   it('le bouton Fermer porte une couleur d’anneau de focus explicite', () => {
     render(<ConfirmDialog {...props} />);
     expect(screen.getByRole('button', { name: 'Fermer' })).toHaveClass(
-      'focus-visible:outline-[rgba(115,73,254,0.6)]'
+      'focus-visible:outline-[rgba(245,245,247,0.6)]'
     );
   });
 });

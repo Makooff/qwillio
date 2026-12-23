@@ -4,11 +4,12 @@ import { Link } from 'react-router-dom';
 /* Pilules V2 — 9999px non négociable (DA/v2-direction.md).
    Sur canvas clair le CTA primaire est encre pleine, jamais mauve.
    Décision utilisateur (2026-10): PLUS de fond mauve sur les CTA — la variante
-   `chromatic` passe en contour mauve, fond transparent. Elle ne vit QUE dans
+   `chromatic` passe en contour, fond transparent. Elle ne vit QUE dans
    les sections drenched (toujours sombres): son texte est donc blanc fixe, pas
-   `q2-ink` (qui serait encre sombre en thème clair sur fond noir). Le contour
-   mauve (#7a5fff) tient ≥ 3:1 sur noir; le survol lave en neutre (blanc 10 %),
-   jamais en mauve. */
+   `q2-ink` (qui serait encre sombre en thème clair sur fond noir).
+   Décision utilisateur (18/12/2026): le contour mauve est retiré, il devient
+   GRIS (blanc 30 % sur noir, 3:1 tenu); le survol l'éclaircit et lave le fond
+   en neutre (blanc 10 %), jamais en mauve. */
 
 type Variant = 'primary' | 'outline' | 'ghost' | 'onDark' | 'chromatic';
 
@@ -22,7 +23,7 @@ const STYLES: Record<Variant, string> = {
   onDark:
     'bg-white text-q2-void hover:bg-q2-mist focus-visible:ring-white/50',
   chromatic:
-    'bg-transparent text-white border border-q2-indigo hover:border-q2-deep hover:bg-white/10 focus-visible:ring-q2-indigo/40',
+    'bg-transparent text-white border border-white/30 hover:border-white/55 hover:bg-white/10 focus-visible:ring-white/50',
 };
 
 const SIZES = {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import home from './Home.tsx?raw';
+import signalHero from '../../components/v2/signal/SignalHero.tsx?raw';
 import receptionist from './Receptionist.tsx?raw';
 import faq from './Faq.tsx?raw';
 import pricing from './Pricing.tsx?raw';
@@ -11,7 +12,9 @@ import voices from '../../components/v2/CircularReceptionists.tsx?raw';
 // not establish acoustic immunity, delivery guarantees or production uptime.
 describe('Marketing promises match supported product paths', () => {
   it('keeps the hero calendar-dependent without an unconditional SMS promise', () => {
-    const hero = home.match(/<Lead\b[^>]*>[\s\S]*?<\/Lead>/)?.[0];
+    /* le hero vit dans SignalHero depuis le 18/12/2026 ; l'accueil le monte */
+    expect(home).toContain('<SignalHero />');
+    const hero = signalHero.match(/<motion\.p data-hero-lead[^>]*>[\s\S]*?<\/motion\.p>/)?.[0];
     expect(hero).toBeDefined();
     expect(hero).toContain('agenda connecté');
     expect(hero).toContain('connected calendar');
@@ -21,8 +24,8 @@ describe('Marketing promises match supported product paths', () => {
 
   it('qualifies the shared voice-gallery cloning note, not only the FAQ', () => {
     const note = voices.split('function VoiceCloneNote(')[1]?.split('export default')[0];
-    expect(note).toContain('mode cascade');
-    expect(note).toContain('cascade mode');
+    expect(note).toContain('confirmons à la mise en route');
+    expect(note).toContain('confirm during setup');
     expect(note).toContain('consentement');
     expect(note).toContain('consent');
   });
@@ -75,8 +78,8 @@ describe('Marketing promises match supported product paths', () => {
   });
 
   it('documents cloned-voice engine compatibility instead of instant availability', () => {
-    expect(faq).toContain('mode cascade');
-    expect(faq).toContain('cascade mode');
+    expect(faq).toContain('confirmons à la mise en route');
+    expect(faq).toContain('confirm during setup');
     expect(faq).not.toContain('la voix clonée est utilisable dans la foulée');
     expect(faq).not.toContain('the cloned voice is usable right away');
     expect(home).not.toContain('clonée en 90 secondes');

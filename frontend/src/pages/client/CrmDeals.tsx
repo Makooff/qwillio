@@ -18,7 +18,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { usePortalT, type PortalKey } from '../../locales/portal';
 import api from '../../services/api';
+import { useToast } from '../../hooks/useToast';
+import ToastContainer from '../../components/ui/Toast';
 import PageHeader from '../../components/dashboard/PageHeader';
 
 type DealStage = 'new' | 'qualified' | 'appointment' | 'client' | 'inactive' | 'lost';
@@ -57,24 +60,24 @@ interface NewDealState {
 type NewDealTextField = 'title' | 'value' | 'closeDate';
 
 /* Les entetes de colonne portaient des aplats PASTEL (`bg-amber-50`,
-   `bg-violet-300`, ...) heriteés d'un theme clair: sur le noir du portail ils
+   `bg-portal-ink`, ...) heriteés d'un theme clair: sur le noir du portail ils
    ressortaient comme des bandes lumineuses, et le libelle colore posé dessus
    devenait illisible. Chaque etape garde donc SA teinte, mais en voile: le
    fond a 10 % et le filet a 20 % de la meme couleur, ce que la page Leads fait
    deja pour ses etats. */
 const STAGES: { key: DealStage; label: string; color: string; bgLight: string; border: string }[] = [
-  { key: 'new',         label: 'Nouveau',     color: '#3b82f6', bgLight: 'bg-[#3b82f6]/10', border: 'border-[#3b82f6]/20' },
-  { key: 'qualified',   label: 'Qualifié',    color: '#7349fe', bgLight: 'bg-[#7349fe]/10', border: 'border-[#7349fe]/20' },
-  { key: 'appointment', label: 'Rendez-vous', color: '#f59e0b', bgLight: 'bg-[#f59e0b]/10', border: 'border-[#f59e0b]/20' },
-  { key: 'client',      label: 'Client',      color: '#10b981', bgLight: 'bg-[#10b981]/10', border: 'border-[#10b981]/20' },
-  { key: 'inactive',    label: 'Inactif',     color: '#9ca3af', bgLight: 'bg-white/[0.06]', border: 'border-white/[0.10]' },
-  { key: 'lost',        label: 'Perdu',       color: '#ef4444', bgLight: 'bg-[#ef4444]/10', border: 'border-[#ef4444]/20' },
+  { key: 'new',         label: 'crm.stage.new', color: '#38BDF8', bgLight: 'bg-[#38BDF8]/10', border: 'border-[#38BDF8]/20' },
+  { key: 'qualified',   label: 'crm.stage.qualified', color: '#F5F5F7', bgLight: 'bg-portal-raise', border: 'border-portal-line-strong' },
+  { key: 'appointment', label: 'crm.stage.appointment', color: '#f59e0b', bgLight: 'bg-[#f59e0b]/10', border: 'border-[#f59e0b]/20' },
+  { key: 'client',      label: 'crm.stage.client', color: '#10b981', bgLight: 'bg-[#10b981]/10', border: 'border-[#10b981]/20' },
+  { key: 'inactive',    label: 'crm.stage.inactive', color: '#A1A1A8', bgLight: 'bg-portal-raise', border: 'border-portal-line-strong' },
+  { key: 'lost',        label: 'crm.stage.lost', color: '#ef4444', bgLight: 'bg-[#ef4444]/10', border: 'border-[#ef4444]/20' },
 ];
 
-const MODAL_FIELDS: Array<{ label: string; key: NewDealTextField; type: string; placeholder: string }> = [
-  { label: 'Intitulé *',     key: 'title',       type: 'text',   placeholder: 'Installation réceptionniste' },
-  { label: 'Montant (€)',    key: 'value',       type: 'number', placeholder: '2500' },
-  { label: 'Date de clôture', key: 'closeDate',  type: 'text',   placeholder: '15 avril' },
+const MODAL_FIELDS: Array<{ label: PortalKey; key: NewDealTextField; type: string; placeholder: PortalKey | '' }> = [
+  { label: 'crm.deal.title',     key: 'title',     type: 'text',   placeholder: 'crm.deal.titlePh' },
+  { label: 'crm.deal.amount',    key: 'value',     type: 'number', placeholder: '' },
+  { label: 'crm.deal.closeDate', key: 'closeDate', type: 'text',   placeholder: 'crm.deal.closeDatePh' },
 ];
 
 function fmt(n: number) {
@@ -93,40 +96,40 @@ function DealCard({ deal, stage, overlay = false }: { deal: Deal; stage: typeof 
 
   const card = (
     <div
-      className={`bg-white/[0.04] rounded-xl border border-white/[0.07] p-3.5 transition-colors group
-        ${overlay ? 'shadow-2xl rotate-1 scale-[1.02]' : 'hover:bg-white/[0.06] hover:border-white/[0.14]'}`}
+      className={`bg-portal-field rounded-xl p-3.5 transition-colors group
+ ${overlay ? 'shadow-2xl rotate-1 scale-[1.02]' : 'hover:bg-portal-raise hover:border-portal-line-strong'}`}
     >
       <div className="flex items-start gap-2">
         <button
           type="button"
           {...(overlay ? {} : listeners)}
           {...(overlay ? {} : attributes)}
-          className="mt-0.5 cursor-grab active:cursor-grabbing text-white/25 hover:text-[#A1A1A8] transition-colors flex-shrink-0"
+          className="mt-0.5 cursor-grab active:cursor-grabbing text-portal-ter hover:text-portal-sec transition-colors flex-shrink-0"
           tabIndex={-1}
         >
           <GripVertical size={14} />
         </button>
         <div className="flex-1 min-w-0">
-          <p className="text-[11px] font-semibold text-[#F5F5F7] mb-0.5 truncate">{deal.title}</p>
+          <p className="text-[12px] font-semibold text-portal-ink mb-0.5 truncate">{deal.title}</p>
           <div className="flex items-center gap-1 mb-2">
-            <User size={10} className="text-[#A1A1A8]" />
-            <p className="text-[10px] text-[#A1A1A8] truncate">{deal.contactName}</p>
+            <User size={10} className="text-portal-sec" />
+            <p className="text-[12px] text-portal-sec truncate">{deal.contactName}</p>
           </div>
           <div className="flex items-center justify-between mb-2">
             {/* Pas d'icone dollar devant un montant en euros: `fmt` porte deja
                 le symbole, et ce n'etait pas le bon. */}
-            <span className="text-xs font-semibold text-[#7349fe]">{fmt(deal.value)}</span>
+            <span className="text-xs font-semibold text-portal-ink">{fmt(deal.value)}</span>
             <div className="flex items-center gap-1">
-              <TrendingUp size={11} className="text-[#cd6afb]" />
-              <span className="text-[10px] font-semibold text-[#cd6afb]">{deal.probability}%</span>
+              <TrendingUp size={11} className="text-portal-ink" />
+              <span className="text-[12px] font-semibold text-portal-ink">{deal.probability}%</span>
             </div>
           </div>
-          <div className="h-1 bg-white/[0.08] rounded-full overflow-hidden mb-2">
+          <div className="h-1 bg-portal-raise rounded-full overflow-hidden mb-2">
             <div className="h-full rounded-full" style={{ width: `${deal.probability}%`, background: stage.color }} />
           </div>
           <div className="flex items-center gap-1">
-            <Calendar size={10} className="text-[#A1A1A8]" />
-            <span className="text-[10px] text-[#A1A1A8]">{deal.closeDate}</span>
+            <Calendar size={10} className="text-portal-sec" />
+            <span className="text-[12px] text-portal-sec">{deal.closeDate}</span>
           </div>
         </div>
       </div>
@@ -162,7 +165,7 @@ function StageBar({ rows, total }: { rows: { key: DealStage; label: string; colo
   return (
     <div className="mb-6">
       <div
-        className="flex h-2 rounded-full overflow-hidden bg-white/[0.05]"
+        className="flex h-2 rounded-full overflow-hidden bg-portal-field"
         role="img"
         aria-label={live.map(r => `${r.label}: ${fmt(r.value)}`).join(', ')}
       >
@@ -204,8 +207,9 @@ function StageAccordion({
   onToggle: (s: DealStage) => void;
   onMove: (dealId: string, stage: DealStage) => void;
 }) {
+  const { t } = usePortalT();
   return (
-    <div className="lg:hidden divide-y divide-white/[0.06] border-y border-white/[0.06]">
+    <div className="lg:hidden divide-y divide-portal-line border-y border-portal-line">
       {stages.map(stage => {
         const rows = dealsByStage(stage.key);
         const total = rows.reduce((s, d) => s + d.value, 0);
@@ -221,12 +225,12 @@ function StageAccordion({
               className="w-full flex items-center gap-3 py-3.5 text-left"
             >
               <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: stage.color }} aria-hidden="true" />
-              <span className="text-[13px] font-medium text-[#F5F5F7] flex-1 min-w-0 truncate">{stage.label}</span>
-              <span className="text-[11px] tabular-nums text-white/40">{rows.length}</span>
-              <span className="text-[13px] font-semibold tabular-nums text-white/80 w-[72px] text-right">{fmt(total)}</span>
+              <span className="text-[13px] font-medium text-portal-ink flex-1 min-w-0 truncate">{stage.label}</span>
+              <span className="text-[12px] tabular-nums text-portal-ter">{rows.length}</span>
+              <span className="text-[13px] font-semibold tabular-nums text-portal-sec w-[72px] text-right">{fmt(total)}</span>
               <ChevronDown
                 size={15}
-                className={`text-white/30 flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                className={`text-portal-ter flex-shrink-0 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
                 aria-hidden="true"
               />
             </button>
@@ -234,23 +238,23 @@ function StageAccordion({
             {open && (
               <div className="pb-3 space-y-2">
                 {rows.length === 0 ? (
-                  <p className="text-[12px] text-white/35 py-2">Aucune affaire à cette étape.</p>
+                  <p className="text-[12px] text-portal-ter py-2">{t('crm.deal.noneAtStage')}</p>
                 ) : rows.map(deal => (
-                  <div key={deal.id} className="rounded-xl border border-white/[0.07] bg-white/[0.03] px-3.5 py-3">
-                    <p className="text-[13px] font-medium text-[#F5F5F7] truncate">{deal.title}</p>
-                    <p className="text-[11px] text-[#A1A1A8] mt-0.5 truncate">{deal.contactName}</p>
+                  <div key={deal.id} className="rounded-2xl border border-portal-line bg-portal-card px-3.5 py-3">
+                    <p className="text-[13px] font-medium text-portal-ink truncate">{deal.title}</p>
+                    <p className="text-[12px] text-portal-sec mt-0.5 truncate">{deal.contactName}</p>
                     <div className="flex items-center justify-between mt-2.5 gap-3">
-                      <span className="text-[13px] font-semibold tabular-nums text-[#7349fe]">{fmt(deal.value)}</span>
-                      <span className="text-[11px] text-white/35 tabular-nums">{deal.closeDate}</span>
+                      <span className="text-[13px] font-semibold tabular-nums text-portal-ink">{fmt(deal.value)}</span>
+                      <span className="text-[12px] text-portal-ter tabular-nums">{deal.closeDate}</span>
                     </div>
-                    <label className="sr-only" htmlFor={`stage-${deal.id}`}>Étape de {deal.title}</label>
+                    <label className="sr-only" htmlFor={`stage-${deal.id}`}>{t('crm.deal.stageOf', { title: deal.title })}</label>
                     <select
                       id={`stage-${deal.id}`}
                       value={deal.stage}
                       onChange={e => onMove(deal.id, e.target.value as DealStage)}
                       className="mt-3 w-full text-[12px] py-2 px-3"
                     >
-                      {STAGES.map(s => (
+                      {stages.map(s => (
                         <option key={s.key} value={s.key}>{s.label}</option>
                       ))}
                     </select>
@@ -276,30 +280,31 @@ function StageColumn({
   isOver: boolean;
 }) {
   const total = deals.reduce((s, d) => s + d.value, 0);
+  const { t } = usePortalT();
 
   return (
     <div className="w-64 flex-shrink-0">
-      <div className={`flex items-center justify-between mb-2 px-3 py-2 rounded-xl ${stage.bgLight} ${stage.border} border`}>
+      <div className={`flex items-center justify-between mb-2 px-3 py-2 rounded-2xl ${stage.bgLight} ${stage.border} border`}>
         <div className="flex items-center gap-2">
           <div className="w-2 h-2 rounded-full" style={{ background: stage.color }} />
           <span className="text-xs font-semibold" style={{ color: stage.color }}>{stage.label}</span>
-          <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-white/[0.08] text-[#A1A1A8]">{deals.length}</span>
+          <span className="text-[12px] font-medium px-1.5 py-0.5 rounded-full bg-portal-raise text-portal-sec">{deals.length}</span>
         </div>
-        <span className="text-xs font-semibold text-[#F5F5F7]">{fmt(total)}</span>
+        <span className="text-xs font-semibold text-portal-ink">{fmt(total)}</span>
       </div>
 
       <SortableContext items={deals.map(d => d.id)} strategy={verticalListSortingStrategy}>
         <div
           className={`space-y-2 min-h-[120px] rounded-2xl p-2 transition-colors
-            ${isOver ? 'bg-[#7349fe]/[0.06] ring-1 ring-[#7349fe]/30' : 'bg-white/[0.02]'}`}
+            ${isOver ? 'bg-portal-raise ring-1 ring-white/30' : 'bg-portal-card'}`}
           data-stage={stage.key}
         >
           {deals.map(deal => (
             <DealCard key={deal.id} deal={deal} stage={stage} />
           ))}
           {deals.length === 0 && (
-            <p className="text-[11px] text-[#A1A1A8] text-center py-6">
-              {isOver ? 'Déposer ici' : 'Aucune affaire'}
+            <p className="text-[12px] text-portal-sec text-center py-6">
+              {isOver ? t('crm.deal.dropHere') : t('crm.deal.none')}
             </p>
           )}
         </div>
@@ -309,7 +314,16 @@ function StageColumn({
 }
 
 // --- Main component ---
+/** Le message du serveur quand il en donne un, sinon un repli qui dit quoi faire. */
+function serverError(e: unknown, fallback: string): string {
+  const msg = (e as { response?: { data?: { error?: unknown } } })?.response?.data?.error;
+  return typeof msg === 'string' && msg.trim() ? msg : fallback;
+}
+
 export default function CrmDeals() {
+  const { toasts, add: addToast, remove: removeToast } = useToast();
+  const { t, locale, number: num } = usePortalT();
+  const stages = STAGES.map(s => ({ ...s, label: t(s.label as PortalKey) }));
   const [deals, setDeals] = useState<Deal[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -337,11 +351,11 @@ export default function CrmDeals() {
       const rows: RawDeal[] = Array.isArray(data) ? data : (data?.deals || []);
       const mapped = rows.map((d: RawDeal): Deal => ({
         id: d.id,
-        contactName: d.contact?.name || d.contactName || 'Contact inconnu',
+        contactName: d.contact?.name || d.contactName || t('crm.unknownContact'),
         title: d.title || '',
         value: Number(d.value) || 0,
         probability: d.probability ?? 50,
-        closeDate: d.closeDate ? new Date(d.closeDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : 'À définir',
+        closeDate: d.closeDate ? new Date(d.closeDate).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) : t('crm.deal.tbd'),
         stage: (d.stage || 'new') as DealStage,
         company: d.contact?.niche || '',
       }));
@@ -353,7 +367,8 @@ export default function CrmDeals() {
     }
   };
 
-  useEffect(() => { fetchDeals(); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { fetchDeals(); }, [locale]);
 
   /* Une affaire appartient a un contact: le selecteur a besoin de la liste. */
   useEffect(() => {
@@ -413,8 +428,9 @@ export default function CrmDeals() {
     setDeals(prev => prev.map(d => d.id === dealId ? { ...d, stage: targetStage } : d));
     try {
       await api.put(`/crm/deals/${dealId}`, { stage: targetStage });
-    } catch {
+    } catch (e) {
       setDeals(prev => prev.map(d => d.id === dealId ? { ...d, stage: current.stage } : d));
+      addToast(serverError(e, t('crm.deal.moveFailed')), 'error');
     }
   };
 
@@ -435,21 +451,27 @@ export default function CrmDeals() {
       setNewDeal({ contactId: '', title: '', value: '', probability: '50', closeDate: '', stage: 'new' });
       setShowAddModal(false);
       fetchDeals();
-    } catch { /* silent */ }
+      addToast(t('crm.deal.created'), 'success');
+    } catch (e) {
+      // Le modal reste ouvert avec la saisie: rien n'est perdu, et le client
+      // sait enfin pourquoi le bouton « ne faisait rien ».
+      addToast(serverError(e, t('crm.deal.createFailed')), 'error');
+    }
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20">
-        <Loader2 className=" text-[#7349fe]" size={32} />
+        <Loader2 className=" text-portal-ink" size={32} />
       </div>
     );
   }
 
-  const activeStageConfig = activeDeal ? STAGES.find(s => s.key === activeDeal.stage)! : null;
+  const activeStageConfig = activeDeal ? stages.find(s => s.key === activeDeal.stage)! : null;
 
   return (
     <div>
+      <ToastContainer toasts={toasts} remove={removeToast} />
       {/* La MÊME entête que les autres pages du portail, et non plus la sienne.
           Elle portait un titre en `text-2xl font-semibold` là où le reste du
           dashboard est en `22px semibold`, et trois cartes encadrées là où les
@@ -457,35 +479,35 @@ export default function CrmDeals() {
           Deux grammaires pour la même chose: on lisait deux produits. */}
       <PageHeader
         title="Pipeline"
-        subtitle={`${deals.length} affaire${deals.length > 1 ? 's' : ''} · ${totalPipeline.toLocaleString('fr-FR')} € au total`}
+        subtitle={deals.length === 1 ? t('crm.deal.count1', { total: num(totalPipeline) }) : t('crm.deal.countN', { n: deals.length, total: num(totalPipeline) })}
         action={
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="flex items-center gap-2 px-4 py-2 bg-transparent border border-[#8a6fff] text-[#8a6fff] text-sm font-medium rounded-xl hover:bg-white/[0.06] transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-transparent border border-portal-line-strong text-portal-ink text-[13px] font-medium rounded-full hover:bg-portal-raise transition-colors"
           >
-            <Plus size={16} /> Nouvelle affaire
+            <Plus size={16} /> {t('crm.deal.new')}
           </button>
         }
         /* Les montants passent par la rangée partagée: nombre en blanc, teinte
            sur la pastille du libellé. Trois cellules, donc `grid-cols-3` côté
            composant, sans rien à régler ici. */
         kpis={[
-          { label: 'Pipeline total', value: `${totalPipeline.toLocaleString('fr-FR')} €`, icon: TrendingUp,  color: '#7349fe' },
-          { label: 'Gagné',          value: `${wonValue.toLocaleString('fr-FR')} €`,      icon: CheckCircle2, color: '#10b981' },
-          { label: 'Perdu',          value: `${stageTotal('lost').toLocaleString('fr-FR')} €`, icon: XCircle,  color: '#ef4444' },
+          { label: t('crm.deal.kpiTotal'), value: `${num(totalPipeline)} €`, icon: TrendingUp,  color: '#F5F5F7' },
+          { label: t('crm.deal.kpiWon'), value: `${num(wonValue)} €`,      icon: CheckCircle2, color: '#10b981' },
+          { label: t('crm.deal.kpiLost'), value: `${num(stageTotal('lost'))} €`, icon: XCircle,  color: '#ef4444' },
         ]}
       />
 
       {/* La repartition d'abord, quel que soit l'ecran: c'est la reponse a
           « ou en est le pipeline », et elle ne demandait aucun defilement. */}
       <StageBar
-        rows={STAGES.map(st => ({ key: st.key, label: st.label, color: st.color, value: stageTotal(st.key) }))}
+        rows={stages.map(st => ({ key: st.key, label: st.label, color: st.color, value: stageTotal(st.key) }))}
         total={totalPipeline}
       />
 
       <StageAccordion
-        stages={STAGES}
+        stages={stages}
         dealsByStage={stageDeals}
         openStage={openStage}
         onToggle={(st) => setOpenStage(prev => (prev === st ? null : st))}
@@ -504,7 +526,7 @@ export default function CrmDeals() {
       >
         <div className="hidden lg:block overflow-x-auto pb-4">
           <div className="flex gap-3 min-w-max">
-            {STAGES.map(stage => (
+            {stages.map(stage => (
               <StageColumn
                 key={stage.key}
                 stage={stage}
@@ -531,68 +553,68 @@ export default function CrmDeals() {
             <motion.div
               role="dialog"
               aria-modal="true"
-              aria-label="Nouvelle affaire"
+              aria-label={t('crm.deal.new')}
               initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-[#141416] border border-white/[0.08] rounded-2xl w-full max-w-md p-6"
+              className="bg-portal-panel border border-portal-line rounded-2xl w-full max-w-md p-6"
               onClick={e => e.stopPropagation()}>
               <div className="flex items-center justify-between mb-5">
-                <h2 className="text-lg font-semibold">Nouvelle affaire</h2>
+                <h2 className="text-lg font-semibold">{t('crm.deal.new')}</h2>
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="w-8 h-8 rounded-lg bg-white/[0.06] text-[#A1A1A8] flex items-center justify-center hover:bg-white/[0.10]"
+                  className="w-8 h-8 rounded-full bg-portal-raise text-portal-sec flex items-center justify-center hover:bg-portal-strong"
                 >
                   <X size={16} />
                 </button>
               </div>
               <div className="space-y-3">
                 <div>
-                  <label className="text-xs font-medium text-[#A1A1A8] mb-1 block">Contact *</label>
+                  <label className="text-xs font-medium text-portal-sec mb-1 block">{t('crm.deal.contact')}</label>
                   <select
                     value={newDeal.contactId}
                     onChange={e => setNewDeal(p => ({ ...p, contactId: e.target.value }))}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#6B6B75] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 transition-colors"
+                    className="w-full px-4 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-sec focus:outline-none focus:ring-2 focus:ring-white/30 transition-colors"
                   >
-                    <option value="">Choisir un contact…</option>
+                    <option value="">{t('crm.deal.pickContact')}</option>
                     {contacts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                   {contacts.length === 0 && (
-                    <p className="text-[11px] text-[#A1A1A8] mt-1">
-                      Aucun contact pour l’instant. Ils apparaissent tout seuls après vos premiers appels.
+                    <p className="text-[12px] text-portal-sec mt-1">
+                      {t('crm.deal.noContacts')}
                     </p>
                   )}
                 </div>
                 {MODAL_FIELDS.map(f => (
                   <div key={f.key}>
-                    <label className="text-xs font-medium text-[#A1A1A8] mb-1 block">{f.label}</label>
+                    <label className="text-xs font-medium text-portal-sec mb-1 block">{t(f.label)}</label>
                     <input
                       type={f.type}
-                      placeholder={f.placeholder}
+                      placeholder={f.placeholder ? t(f.placeholder) : '2500'}
                       value={newDeal[f.key]}
                       onChange={e => setNewDeal(p => ({ ...p, [f.key]: e.target.value }))}
-                      className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] placeholder:text-[#6B6B75] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30 transition-colors"
+                      className="w-full px-4 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-sec focus:outline-none focus:ring-2 focus:ring-white/30 transition-colors"
                     />
                   </div>
                 ))}
                 <div>
-                  <label className="text-xs font-medium text-[#A1A1A8] mb-1 block">Probabilité : {newDeal.probability} %</label>
+                  <label className="text-xs font-medium text-portal-sec mb-1 block">{t('crm.deal.probability', { n: newDeal.probability })}</label>
                   <input
                     type="range"
                     min={0}
                     max={100}
                     value={newDeal.probability}
                     onChange={e => setNewDeal(p => ({ ...p, probability: e.target.value }))}
-                    className="w-full accent-[#7349fe]"
+                    className="w-full accent-[#F5F5F7]"
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-[#A1A1A8] mb-1 block">Étape</label>
+                  <label className="text-xs font-medium text-portal-sec mb-1 block">{t('crm.deal.stage')}</label>
                   <select
                     value={newDeal.stage}
                     onChange={e => setNewDeal(p => ({ ...p, stage: e.target.value as DealStage }))}
-                    className="w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-white/[0.04] text-[#F5F5F7] focus:outline-none focus:ring-2 focus:ring-[#7349fe]/30"
+                    className="w-full px-4 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink focus:outline-none focus:ring-2 focus:ring-white/30"
                   >
-                    {STAGES.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+                    {stages.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
                   </select>
                 </div>
               </div>
@@ -600,16 +622,16 @@ export default function CrmDeals() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 px-4 py-2.5 text-sm font-medium rounded-xl border border-white/[0.08] text-[#A1A1A8] hover:bg-white/[0.06] transition-colors"
+                  className="flex-1 px-4 py-2.5 text-[13px] font-medium rounded-full border border-portal-line text-portal-sec hover:bg-portal-raise transition-colors"
                 >
-                  Annuler
+                  {t('crm.cancel')}
                 </button>
                 <button
                   type="button"
                   onClick={handleAddDeal}
-                  className="flex-1 px-4 py-2.5 text-sm font-medium text-[#8a6fff] bg-transparent border border-[#8a6fff] rounded-xl hover:bg-white/[0.06] transition-colors"
+                  className="flex-1 px-4 py-2.5 text-[13px] font-medium text-portal-ink bg-transparent border border-portal-line-strong rounded-full hover:bg-portal-raise transition-colors"
                 >
-                  Ajouter
+                  {t('crm.deal.add')}
                 </button>
               </div>
             </motion.div>

@@ -149,14 +149,14 @@ export default function VoicePicker({
 
   if (loading) {
     return (
-      <p className="mt-3 flex items-center gap-2 text-[12px] text-[#8B8BA7]">
+      <p className="mt-3 flex items-center gap-2 text-[12px] text-portal-sec">
         <Loader2 size={13} />
         Chargement des voix…
       </p>
     );
   }
 
-  if (error) return <p role="status" className="mt-3 text-[11px] text-[#f0a0a0]">{error}</p>;
+  if (error) return <p role="status" className="mt-3 text-[12px] text-[#f0a0a0]">{error}</p>;
 
   const GROUP_LABEL: Record<VoiceGroup, string> = isFr
     ? { cloned: 'Vos voix clonées', female: 'Voix féminines', male: 'Voix masculines', other: 'Autres voix' }
@@ -199,7 +199,7 @@ export default function VoicePicker({
 
   return (
     <div className="mt-3">
-      <p className="text-[11px] font-medium text-[#9A9AA5] mb-2">
+      <p className="text-[12px] font-medium text-portal-sec mb-2">
         Voix du personnage
       </p>
       {notice && (
@@ -208,23 +208,23 @@ export default function VoicePicker({
           // Scrolled to on purpose: the list is long enough that the banner sat
           // off-screen, so a failed preview looked like a dead button.
           ref={el => el?.scrollIntoView({ block: 'nearest' })}
-          className="mb-2 rounded-lg px-3 py-2 text-[11px] leading-snug"
-          style={{ background: 'rgba(221,147,252,0.10)', border: '1px solid rgba(221,147,252,0.30)', color: '#e7bafd' }}
+          className="mb-2 rounded-lg px-3 py-2 text-[12px] leading-snug"
+          style={{ background: 'rgba(255,255,255,0.1)', border: '1px solid rgba(255,255,255,0.12)', color: '#F5F5F7' }}
         >
           {notice}
         </p>
       )}
       {removeError && (
-        <p role="status" className="mb-2 text-[11px] text-[#f0a0a0]">{removeError}</p>
+        <p role="status" className="mb-2 text-[12px] text-[#f0a0a0]">{removeError}</p>
       )}
-      <div className="rounded-xl border border-[rgba(255,255,255,0.08)] divide-y divide-[rgba(255,255,255,0.06)]">
+      <div className="rounded-2xl border border-portal-line divide-y divide-portal-line">
         {rows.map(r => {
           const sel = (value?.voiceId ?? null) === (r.voice?.voiceId ?? null);
           const url = previewUrl(characterId, r.voice);
           return (
             <div key={r.key}>
               {r.header && (
-                <p className="px-3 pt-2.5 pb-1 text-[11px] font-medium text-[#6D6D7A]">
+                <p className="px-3 pt-2.5 pb-1 text-[12px] font-medium text-portal-ter">
                   {r.header}
                 </p>
               )}
@@ -239,17 +239,17 @@ export default function VoicePicker({
                   aria-hidden
                   className="flex-shrink-0 w-4 h-4 rounded-full grid place-items-center transition-colors"
                   style={{
-                    border: sel ? '1px solid rgba(122,95,255,0.85)' : '1px solid rgba(255,255,255,0.20)',
-                    background: sel ? 'rgba(122,95,255,0.85)' : 'transparent',
+                    border: sel ? '1px solid rgba(245,245,247,0.85)' : '1px solid rgba(255,255,255,0.20)',
+                    background: sel ? 'rgba(245,245,247,0.85)' : 'transparent',
                   }}
                 >
-                  {sel && <Check size={11} color="#0A0A0C" strokeWidth={3} />}
+                  {sel && <Check size={11} color="#0A0A0A" strokeWidth={3} />}
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[13px] font-semibold truncate" style={{ color: sel ? '#7349fe' : '#F2F2F2' }}>
+                  <span className="block text-[13px] font-semibold truncate" style={{ color: sel ? '#F5F5F7' : '#F5F5F7' }}>
                     {r.label}
                   </span>
-                  <span className="block text-[11px] truncate" style={{ color: sel ? 'rgba(122,95,255,0.85)' : '#8B8BA7' }}>
+                  <span className="block text-[12px] truncate" style={{ color: sel ? 'rgba(245,245,247,0.85)' : '#A1A1A8' }}>
                     {r.sub}
                   </span>
                 </span>
@@ -259,7 +259,7 @@ export default function VoicePicker({
                 onClick={() => toggle(`v:${r.key}`, url, sampleText)}
                 aria-label={isFr ? `Écouter ${r.label}` : `Preview ${r.label}`}
                 className="flex-shrink-0 w-8 h-8 rounded-full grid place-items-center transition-colors"
-                style={{ background: 'rgba(122,95,255,0.14)', color: '#b9a8ff' }}
+                style={{ background: 'rgba(255,255,255,0.12)', color: '#F5F5F7' }}
               >
                 {playing === `v:${r.key}` ? <Square size={13} /> : <Play size={13} />}
               </button>
@@ -273,7 +273,7 @@ export default function VoicePicker({
                     onBlur={() => setConfirming(c => (c === r.key ? null : c))}
                     disabled={removing === r.key}
                     autoFocus
-                    className="flex-shrink-0 h-8 px-2.5 rounded-full text-[11px] font-semibold transition-colors"
+                    className="flex-shrink-0 h-8 px-2.5 rounded-full text-[12px] font-semibold transition-colors"
                     style={{ background: 'rgba(240,160,160,0.16)', color: '#f0a0a0' }}
                   >
                     {removing === r.key
@@ -286,7 +286,7 @@ export default function VoicePicker({
                     onClick={() => setConfirming(r.key)}
                     aria-label={isFr ? `Supprimer ${r.label}` : `Delete ${r.label}`}
                     className="flex-shrink-0 w-8 h-8 rounded-full grid place-items-center transition-colors"
-                    style={{ background: 'rgba(255,255,255,0.05)', color: '#8B8BA7' }}
+                    style={{ background: 'rgba(255,255,255,0.05)', color: '#A1A1A8' }}
                   >
                     <Trash2 size={13} />
                   </button>
@@ -302,9 +302,9 @@ export default function VoicePicker({
         so a working preview and a muted phone look identical. Saying it once,
         here, costs a line and answers the question before it is asked.
       */}
-      <p className="mt-2 text-[10px] leading-snug text-[#6D6D7A]">
+      <p className="mt-2 text-[12px] leading-snug text-portal-ter">
         Pas de son ? Sur iPhone, l'interrupteur silence coupe l'audio du navigateur, et le volume média se règle pendant la lecture.
-        {debug && <span className="block mt-0.5 font-mono">{debug}</span>}
+        {debug && <span className="block mt-0.5 tabular-nums">{debug}</span>}
       </p>
     </div>
   );

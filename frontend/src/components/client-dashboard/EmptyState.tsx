@@ -19,9 +19,9 @@ export default function EmptyState({ icon: Icon = Inbox, title, description, act
       >
         <Icon size={24} />
       </div>
-      <h3 className="text-base font-semibold mb-1" style={{ color: t.text }}>{title}</h3>
+      <h2 className="text-base font-semibold mb-1" style={{ color: t.text }}>{title}</h2>
       {description && (
-        <p className="text-sm max-w-sm" style={{ color: t.textSec }}>{description}</p>
+        <p className="text-[13px] max-w-sm" style={{ color: t.textSec }}>{description}</p>
       )}
       {action && (
         <div className="mt-4">

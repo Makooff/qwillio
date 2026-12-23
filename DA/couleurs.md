@@ -41,6 +41,25 @@ Les fichiers `CLAUDE.md`, `DESIGN.md` et `PRODUCT.md` ont longtemps documenté `
 
 Le noir n'est jamais pur : il est teinté vers l'indigo (chroma 0.009 sur la teinte 265). C'est ce qui empêche le dashboard de paraître gris et mort.
 
+## Gris du portail client
+
+Le portail (tableau de bord du commerce) n'a qu'UN thème gris, déclaré dans `frontend/tailwind.config.js` sous `portal`. Tout gris du portail est l'un de ceux-ci, et rien d'autre :
+
+| Rôle | Jeton | Valeur |
+|---|---|---|
+| Page | `portal-bg` | #0B0B0D |
+| Panneau opaque (fenêtre, menu, volet) | `portal-panel` | #141416 |
+| Carte | `portal-card` | blanc 3 % |
+| Champ, pastille | `portal-field` | blanc 5 % |
+| Survol, sélection | `portal-raise` | blanc 8 % |
+| État fort | `portal-strong` | blanc 12 % |
+| Trait, séparateur | `portal-line` | blanc 7 % |
+| Trait appuyé | `portal-line-strong` | blanc 12 % |
+| Champ actif | `portal-focus` | blanc 20 % |
+| Texte | `portal-ink` / `portal-sec` / `portal-ter` | #F5F5F7 / #A1A1A8 / #8E8E93 |
+
+Bouton principal : `bg-portal-ink text-portal-bg`. Pas de mauve dans le portail.
+
 ## États système
 
 Ces couleurs ne sont pas de la marque, elles sont du signal. Elles ne se substituent jamais au mauve pour décorer.

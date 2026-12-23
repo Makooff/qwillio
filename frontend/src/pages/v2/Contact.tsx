@@ -3,11 +3,12 @@ import { Mail, Phone, MapPin, Send, CheckCircle2, type LucideIcon } from '../../
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display } from '../../components/v2/Primitives';
 import { PillButton } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
 import api from '../../services/api';
+import { pick } from '../../lib/locale';
 
 /* Contact V2 « Papier & Signal », voir DA/v2-direction.md.
    Le formulaire poste réellement sur `POST /api/contact` (server.ts): la note
@@ -22,12 +23,23 @@ interface Method {
   href: string | null;
 }
 
+/* Le sujet part dans `subject` (route POST /api/contact): la boîte de
+   réception trie sans lire le message. Toujours en français côté équipe. */
+const topics = [
+  { id: 'demo', fr: 'Démo', en: 'Demo', nl: 'Demo' },
+  { id: 'sales', fr: 'Question commerciale', en: 'Sales question', nl: 'Commerciële vraag' },
+  { id: 'support', fr: 'Support', en: 'Support', nl: 'Support' },
+  { id: 'press', fr: 'Presse', en: 'Press', nl: 'Pers' },
+  { id: 'partner', fr: 'Partenariat', en: 'Partnership', nl: 'Partnerschap' },
+];
+
 export default function Contact() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
+  const [topic, setTopic] = useState('demo');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
@@ -36,8 +48,8 @@ export default function Contact() {
   const [honeypot, setHoneypot] = useState('');
 
   useSEO({
-    title: isFr ? 'Contact · Qwillio' : 'Contact · Qwillio',
-    description: isFr ? 'Une question ? Une démo ? Écrivez-nous.' : 'A question? A demo? Write to us.',
+    title: tr('Contact · Qwillio', 'Contact · Qwillio', 'Contact · Qwillio'),
+    description: tr('Une question ? Une démo ? Écrivez-nous.', 'A question? A demo? Write to us.', 'Een vraag? Een demo? Schrijf ons.'),
     canonical: 'https://qwillio.com/contact',
   });
 
@@ -45,7 +57,7 @@ export default function Contact() {
     e.preventDefault();
     setError('');
     if (!name.trim() || !email.trim() || !message.trim()) {
-      setError(isFr ? 'Veuillez remplir tous les champs requis.' : 'Please fill all required fields.');
+      setError(tr('Veuillez remplir tous les champs requis.', 'Please fill all required fields.', 'Vul alle verplichte velden in.'));
       return;
     }
     setSending(true);
@@ -59,16 +71,14 @@ export default function Contact() {
       await api.post('/contact', {
         name: name.trim(),
         email: email.trim(),
-        subject: company.trim() || 'Site',
+        subject: [topics.find((t) => t.id === topic)?.fr ?? 'Site', company.trim()].filter(Boolean).join(' · '),
         message: message.trim(),
         website: honeypot,
       });
       setSubmitted(true);
     } catch {
       setError(
-        isFr
-          ? "L'envoi a échoué. Réessayez, ou écrivez-nous directement à hello@qwillio.com."
-          : 'Sending failed. Try again, or email us directly at hello@qwillio.com.',
+        tr("L'envoi a échoué. Réessayez, ou écrivez-nous directement à hello@qwillio.com.", 'Sending failed. Try again, or email us directly at hello@qwillio.com.', "Het verzenden is mislukt. Probeer opnieuw, of schrijf ons rechtstreeks op hello@qwillio.com."),
       );
     } finally {
       setSending(false);
@@ -86,7 +96,7 @@ export default function Contact() {
     {
       icon: Phone,
       tone: 'violet',
-      label: isFr ? 'Téléphone' : 'Phone',
+      label: tr('Téléphone', 'Phone', 'Telefoon'),
       /* Le numéro affiché jusqu'ici (+32 2 808 80 80) n'existait nulle part
          ailleurs dans le code: ni variable d'environnement, ni ligne Vapi, ni
          Twilio. Un prospect qui appelle une société d'accueil téléphonique et
@@ -99,49 +109,46 @@ export default function Contact() {
     {
       icon: MapPin,
       tone: 'indigo',
-      label: isFr ? 'Bureau' : 'Office',
-      value: 'Brussels, Belgium',
+      label: tr('Bureau', 'Office', 'Kantoor'),
+      value: tr('Bruxelles, Belgique', 'Brussels, Belgium', 'Brussel, België'),
       href: null,
     },
   ];
 
   const labelCls = 'block text-[13px] font-medium text-q2-graphite mb-2';
   const inputCls =
-    'w-full rounded-full border border-q2-plate bg-q2-plate/50 px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:ring-2 focus:ring-q2-indigo/25';
+    'w-full rounded-xl border border-q2-plate bg-q2-canvas px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:ring-2 focus:ring-q2-indigo/25';
 
   return (
     <PublicShell>
-      {/* HERO: titre whisper asymétrique */}
-      <Section aria-label="Contact" className="relative !pt-16 md:!pt-24 !pb-12 md:!pb-16">
-        <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 lg:gap-16 items-end">
-          <RevealV2>
+      {/* Titre et coordonnées à gauche, formulaire à droite, sur la même ligne:
+          le formulaire se voit dès l'arrivée, sans défiler. */}
+      <Section
+        aria-label={tr('Méthodes de contact et formulaire', 'Contact methods and form', 'Contactmogelijkheden en formulier')}
+        className="relative !pt-16 md:!pt-24"
+      >
+        <Container className="grid lg:grid-cols-[1fr_1.1fr] gap-12 lg:gap-20 items-start">
+          <RevealV2 as="div">
             <Eyebrow tone="indigo" className="mb-6">
               Contact
             </Eyebrow>
-            <Display>
-              {isFr ? (
+            <Display className="lg:!text-[clamp(2.6rem,4.6vw,4.2rem)]">
+              {tr(
                 <>
-                  <SerifWord>Parlons.</SerifWord> Aux humains, pas aux bots.
+                  Parlons. Aux humains, pas aux bots.
                 </>
-              ) : (
+              ,
                 <>
-                  <SerifWord>Let's talk.</SerifWord> Humans, not bots.
+                  Let's talk. Humans, not bots.
                 </>
-              )}
+              ,
+<>
+                  Laten we praten. Met mensen, niet met bots.
+                </>,
+)}
             </Display>
-          </RevealV2>
-        </Container>
-      </Section>
-
-      {/* SPLIT: coordonnées en rangées hairline à gauche, formulaire à droite */}
-      <Section
-        aria-label={isFr ? 'Méthodes de contact et formulaire' : 'Contact methods and form'}
-        className="!pt-0"
-      >
-        <Container className="grid lg:grid-cols-[1fr_1.3fr] gap-12 lg:gap-20 items-start">
-          <RevealV2 as="div">
-            <Eyebrow tone="neutral" className="mb-6">
-              {isFr ? 'Joignez-nous directement' : 'Reach us directly'}
+            <Eyebrow tone="neutral" className="mt-10 lg:mt-12 mb-5">
+              {tr('Joignez-nous directement', 'Reach us directly', 'Neem rechtstreeks contact op')}
             </Eyebrow>
             <ul role="list" className="border-t border-q2-plate">
               {contactMethods.map((m) => (
@@ -157,12 +164,12 @@ export default function Contact() {
                   {m.href ? (
                     <a
                       href={m.href}
-                      className="text-lg font-light tracking-tight text-q2-ink hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+                      className="inline-block py-2 -my-2 text-lg font-medium tracking-tight text-q2-ink hover:text-q2-graphite transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
                     >
                       {m.value}
                     </a>
                   ) : (
-                    <p className="text-lg font-light tracking-tight text-q2-ink">{m.value}</p>
+                    <p className="text-lg font-medium tracking-tight text-q2-ink">{m.value}</p>
                   )}
                 </li>
               ))}
@@ -170,25 +177,25 @@ export default function Contact() {
           </RevealV2>
 
           <RevealV2 index={1}>
-            <CardV2 variant="canvas" large className="md:p-10">
+            <CardV2 large>
               {submitted ? (
                 <div className="py-8 text-center">
                   <span className="w-14 h-14 rounded-full bg-q2-plate flex items-center justify-center mx-auto mb-5">
                     <CheckCircle2 size={22} className="text-q2-indigo" aria-hidden="true" />
                   </span>
-                  <h2 className="q2-h3 text-q2-ink mb-2">{isFr ? 'Message envoyé.' : 'Message sent.'}</h2>
+                  <h2 className="q2-h3 text-q2-ink mb-2">{tr('Message envoyé.', 'Message sent.', 'Bericht verzonden.')}</h2>
                   <p className="text-q2-body text-[15px] q2-body-text">
-                    {isFr ? 'Réponse dans la journée.' : 'Reply within the day.'}
+                    {tr('Réponse dans la journée.', 'Reply within the day.', 'Antwoord binnen de dag.')}
                   </p>
                 </div>
               ) : (
-                <form onSubmit={onSubmit} aria-label={isFr ? 'Formulaire de contact' : 'Contact form'}>
-                  <h2 className="q2-h3 text-q2-ink mb-6">{isFr ? 'Écrivez-nous' : 'Drop us a line'}</h2>
+                <form onSubmit={onSubmit} aria-label={tr('Formulaire de contact', 'Contact form', 'Contactformulier')}>
+                  <h2 className="q2-h3 text-q2-ink mb-6">{tr('Écrivez-nous', 'Drop us a line', 'Schrijf ons')}</h2>
 
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="contact-name" className={labelCls}>
-                        {isFr ? 'Nom' : 'Name'} *
+                        {tr('Nom', 'Name', 'Naam')} *
                       </label>
                       <input
                         id="contact-name"
@@ -218,7 +225,7 @@ export default function Contact() {
                       </div>
                       <div>
                         <label htmlFor="contact-company" className={labelCls}>
-                          {isFr ? 'Entreprise' : 'Company'}
+                          {tr('Entreprise', 'Company', 'Bedrijf')}
                         </label>
                         <input
                           id="contact-company"
@@ -229,6 +236,22 @@ export default function Contact() {
                           className={inputCls}
                         />
                       </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="contact-topic" className={labelCls}>
+                        {tr('Sujet', 'Topic', 'Onderwerp')}
+                      </label>
+                      <select
+                        id="contact-topic"
+                        value={topic}
+                        onChange={(e) => setTopic(e.target.value)}
+                        className={inputCls}
+                      >
+                        {topics.map((t) => (
+                          <option key={t.id} value={t.id}>{tr(t.fr, t.en, t.nl)}</option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>
@@ -272,7 +295,7 @@ export default function Contact() {
 
                     <PillButton type="submit" disabled={sending} size="lg" className="disabled:opacity-60">
                       <Send size={14} aria-hidden="true" />
-                      {sending ? (isFr ? 'Envoi…' : 'Sending…') : isFr ? 'Envoyer' : 'Send'}
+                      {sending ? (tr('Envoi…', 'Sending…', 'Verzenden…')) : tr('Envoyer', 'Send', 'Verzenden')}
                     </PillButton>
                   </div>
                 </form>

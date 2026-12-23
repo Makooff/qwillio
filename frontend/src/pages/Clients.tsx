@@ -1,462 +1,304 @@
-﻿// === FILE: Clients.tsx ===
-import { useEffect, useState } from 'react';
-import { RefreshCw, Search, Plus, ArrowRight, TrendingUp, Loader2 } from '../components/icons';
+﻿import { useCallback, useEffect, useMemo, useState } from 'react';
+import api from '../services/api';
+import { pro } from '../styles/pro-theme';
+import { PageHeader, Card, GhostBtn, IconBtn, Pill } from '../components/pro/ProBlocks';
+import { RefreshCw, Search, Plus, X, Loader2, ChevronRight } from '../components/icons';
 import Modal from '../components/ui/Modal';
-import SlideSheet from '../components/ui/SlideSheet';
 import ToastContainer from '../components/ui/Toast';
 import { useToast } from '../hooks/useToast';
+import ClientSheet, { statusOf } from '../components/admin/ClientSheet';
 
-const API = (import.meta.env.VITE_API_URL || 'https://qwillio-eu.onrender.com').replace(/\/$/, '').replace(/\/api$/, '');
-const getH = (): Record<string, string> => {
-  const tok = localStorage.getItem('token');
-  return tok ? { Authorization: `Bearer ${tok}` } : {};
-};
+/**
+ * Les clients, côté admin. Une liste qu'on filtre par état (ce qui demande une
+ * action d'abord), une recherche serveur (nom, contact, e-mail, ville, numéro),
+ * et la fiche complète au clic. Téléphone : une ligne par client, lisible au
+ * pouce. Ordinateur : des colonnes, pour comparer d'un coup d'œil.
+ */
 
-const fmtDate = (iso?: string) => {
-  if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
-};
-
-const toNum = (v: unknown): number => {
-  const n = typeof v === 'number' ? v : parseFloat(String(v ?? 0));
-  return Number.isFinite(n) ? n : 0;
-};
-
-const initials = (name: string) =>
-  (name || '?').split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase();
-
-const planLabel = (plan: string) => {
-  const labels: Record<string, string> = { starter: 'Starter', pro: 'Pro', enterprise: 'Enterprise', growth: 'Growth' };
-  return labels[plan?.toLowerCase()] ?? plan ?? 'Standard';
-};
-
-interface Cl {
-  id: string; businessName: string; contactName: string; email: string;
-  plan: string; monthlyFee: number | string; city: string; createdAt: string;
-  status?: string; callCount?: number;
+export interface ClientRow {
+  id: string; businessName: string; contactName?: string; contactEmail?: string; contactPhone?: string | null;
+  city?: string | null; planType?: string; subscriptionStatus?: string; monthlyFee: number;
+  trialEndDate?: string | null; phoneSetupState?: string; vapiPhoneNumber?: string | null;
+  lastCallDate?: string | null; createdAt: string; calls30d: number;
 }
 
-type ClientStatus = 'active' | 'inactive' | 'trial';
-
-const getClientStatus = (c: Cl): ClientStatus => {
-  if (c.status) return c.status as ClientStatus;
-  return 'active';
-};
-
-const STATUS_META: Record<ClientStatus, { label: string; bg: string; fg: string }> = {
-  active:   { label: 'Actif',    bg: 'rgba(34,197,94,0.12)',  fg: '#4ADE80' },
-  inactive: { label: 'Inactif',  bg: 'rgba(239,68,68,0.10)',  fg: '#F87171' },
-  trial:    { label: 'Essai',    bg: 'rgba(234,179,8,0.12)',  fg: '#FDE047' },
-};
-
-const AVATAR_COLORS = [
-  ['rgba(122,95,255,0.25)',  '#9D8BFF'],
-  ['rgba(205,106,251,0.20)',  '#DD93FC'],
-  ['rgba(59,130,246,0.20)',  '#60A5FA'],
-  ['rgba(16,185,129,0.18)',  '#34D399'],
-  ['rgba(245,158,11,0.18)',  '#FCD34D'],
+const FILTERS: Array<{ value: string; label: string; match: (c: ClientRow) => boolean }> = [
+  { value: 'all', label: 'Tous', match: () => true },
+  { value: 'active', label: 'Actifs', match: c => c.subscriptionStatus === 'active' },
+  { value: 'trialing', label: 'Essais', match: c => c.subscriptionStatus === 'trialing' || c.subscriptionStatus === 'trial_expired' },
+  { value: 'issue', label: 'À traiter', match: c => ['past_due', 'unpaid', 'incomplete'].includes(c.subscriptionStatus ?? '') || c.phoneSetupState === 'failed' },
+  { value: 'canceled', label: 'Résiliés', match: c => c.subscriptionStatus === 'canceled' },
 ];
-
-const avatarColor = (id: string) => {
-  const idx = id.charCodeAt(0) % AVATAR_COLORS.length;
-  return AVATAR_COLORS[idx];
-};
-
-function SkeletonCard() {
-  return (
-    <li className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-5 animate-pulse">
-      <div className="flex items-start gap-3 mb-4">
-        <div className="w-12 h-12 rounded-xl bg-white/[0.08] flex-shrink-0" />
-        <div className="flex-1 space-y-2 min-w-0">
-          <div className="h-3.5 bg-white/[0.08] rounded w-3/5" />
-          <div className="h-3 bg-white/[0.05] rounded w-2/5" />
-        </div>
-      </div>
-      <div className="h-3 bg-white/[0.05] rounded w-1/3 mb-3" />
-      <div className="h-8 bg-white/[0.04] rounded-lg" />
-    </li>
-  );
-}
 
 const PLAN_OPTIONS = [
-  { key: 'solo', label: 'Solo — 99 €/mois' },
-  { key: 'starter', label: 'Starter — 249 €/mois' },
-  { key: 'pro', label: 'Pro — 599 €/mois' },
-  { key: 'enterprise', label: 'Enterprise — 1290 €/mois' },
+  { key: 'solo', label: 'Solo, 99 €/mois' },
+  { key: 'starter', label: 'Starter, 249 €/mois' },
+  { key: 'pro', label: 'Pro, 599 €/mois' },
+  { key: 'enterprise', label: 'Enterprise, 1290 €/mois' },
 ];
-
-const fieldCls =
-  'w-full px-3 py-2.5 rounded-lg border border-white/[0.1] bg-white/[0.04] text-[13px] text-white ' +
-  'placeholder-white/25 outline-none transition-colors focus:border-primary-500';
-
-interface ClientCardProps { client: Cl; onOpen: (c: Cl) => void }
-
-function ClientCard({ client, onOpen }: ClientCardProps) {
-  const status = getClientStatus(client);
-  const sm = STATUS_META[status] ?? STATUS_META.active;
-  const [bg, fg] = avatarColor(client.id);
-  const fee = toNum(client.monthlyFee);
-
-  return (
-    <li className="rounded-xl border border-white/[0.06] bg-white/[0.03] p-5 flex flex-col gap-4
-                   hover:bg-white/[0.055] hover:border-white/[0.10] transition-colors group">
-      {/* Top: avatar + name + status */}
-      <div className="flex items-start gap-3">
-        <div
-          className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-[15px] font-bold"
-          style={{ background: bg, color: fg }}
-          aria-hidden="true"
-        >
-          {initials(client.businessName)}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="text-[14px] font-semibold text-white truncate leading-snug">
-            {client.businessName || '—'}
-          </p>
-          {client.contactName && (
-            <p className="text-[12px] text-white/40 truncate mt-0.5">{client.contactName}</p>
-          )}
-        </div>
-        <span
-          aria-label={`Statut: ${sm.label}`}
-          className="text-[10.5px] font-medium px-2 py-0.5 rounded-full shrink-0"
-          style={{ background: sm.bg, color: sm.fg }}
-        >
-          {sm.label}
-        </span>
-      </div>
-
-      {/* Plan badge */}
-      {client.plan && (
-        <div className="flex items-center gap-2">
-          <span className="text-[11px] px-2 py-0.5 rounded-md bg-primary-500/10 text-primary-300 border border-primary-500/20 font-medium">
-            {planLabel(client.plan)}
-          </span>
-          {client.city && (
-            <span className="text-[11.5px] text-white/30">{client.city}</span>
-          )}
-        </div>
-      )}
-
-      {/* Key stat */}
-      <div className="rounded-lg bg-white/[0.03] border border-white/[0.05] px-3 py-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <TrendingUp className="w-3.5 h-3.5 text-primary-400" aria-hidden="true" />
-          <span className="text-[11.5px] text-white/40">MRR</span>
-        </div>
-        <span className="text-[14px] font-semibold text-white tabular-nums">
-          {fee > 0 ? `${fee.toFixed(0)} €` : '—'}
-        </span>
-      </div>
-
-      {/* Footer */}
-      <div className="flex items-center justify-between">
-        <span className="text-[11px] text-white/25">{fmtDate(client.createdAt)}</span>
-        <button
-          aria-label={`Voir le client ${client.businessName}`}
-          onClick={() => onOpen(client)}
-          className="flex items-center gap-1 text-[12px] text-primary-400 hover:text-primary-300 transition-colors
-                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 rounded"
-        >
-          Voir
-          <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
-        </button>
-      </div>
-    </li>
-  );
-}
 
 const EMPTY_FORM = {
   businessName: '', contactName: '', contactEmail: '',
   contactPhone: '', city: '', businessType: '', planType: 'starter',
 };
 
+const eur = (n: number) => `${Math.round(n).toLocaleString('fr-BE')} €`;
+const initials = (name: string) => (name || '?').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const ago = (iso?: string | null) => {
+  if (!iso) return 'jamais';
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
+  return d <= 0 ? 'aujourd’hui' : d === 1 ? 'hier' : `il y a ${d} j`;
+};
+const fieldCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none focus-visible:outline-none focus:border-portal-focus mt-1';
+const fieldStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text };
+
 export default function Clients() {
-  const [items, setItems] = useState<Cl[]>([]);
+  const [items, setItems] = useState<ClientRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
+  const [debounced, setDebounced] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [openId, setOpenId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
   const [formError, setFormError] = useState('');
-  const [detail, setDetail] = useState<Cl | null>(null);
   const { toasts, add: toast, remove } = useToast();
 
-  const load = () => {
-    setRefreshing(true);
-    fetch(`${API}/api/admin/clients`, { headers: getH() })
-      .then(r => r.json())
-      .then(d => setItems(Array.isArray(d) ? d : d.clients ?? []))
-      .catch(() => {})
-      .finally(() => { setLoading(false); setRefreshing(false); });
-  };
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebounced(q.trim()), 250);
+    return () => window.clearTimeout(id);
+  }, [q]);
 
-  useEffect(() => { load(); }, []);
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.get('/admin/clients', { params: debounced ? { search: debounced } : {} });
+      setItems(Array.isArray(data) ? data : []);
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }, [debounced]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map(f => [f.value, items.filter(f.match).length])), [items]);
+  const shown = useMemo(() => items.filter(FILTERS.find(f => f.value === filter)!.match), [items, filter]);
+  const mrr = useMemo(() => items.filter(c => c.subscriptionStatus === 'active').reduce((s, c) => s + (c.monthlyFee || 0), 0), [items]);
 
   const submitNewClient = async () => {
     setFormError('');
     if (!form.businessName.trim() || !form.contactEmail.trim()) {
-      setFormError('Le nom de l’entreprise et l’email sont obligatoires.');
+      setFormError('Le nom du commerce et l’e-mail sont obligatoires.');
       return;
     }
     setSaving(true);
     try {
-      const res = await fetch(`${API}/api/admin/clients`, {
-        method: 'POST',
-        headers: { ...getH(), 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setFormError(
-          res.status === 409
-            ? 'Un client existe déjà avec cet email.'
-            : (data?.error || 'La création a échoué.'),
-        );
-        return;
-      }
+      const { data } = await api.post('/admin/clients', form);
       setCreating(false);
       setForm(EMPTY_FORM);
-      toast(`${form.businessName} ajouté`);
-      load();
-    } catch {
-      setFormError('La création a échoué. Réessayez.');
+      toast(`${form.businessName} ajouté.`);
+      await load();
+      if (data?.clientId) setOpenId(data.clientId);
+    } catch (err: any) {
+      setFormError(err?.response?.status === 409 ? 'Un client existe déjà avec cet e-mail.' : err?.response?.data?.error || 'La création a échoué.');
     } finally {
       setSaving(false);
     }
   };
 
-  const filtered = items.filter(c =>
-    !q ||
-    c.businessName?.toLowerCase().includes(q.toLowerCase()) ||
-    c.contactName?.toLowerCase().includes(q.toLowerCase())
-  );
-
-  const mrr = items.reduce((s, c) => s + toNum(c.monthlyFee), 0);
-  const active = items.filter(c => getClientStatus(c) === 'active').length;
-
   return (
-    <main className="space-y-6 max-w-[1100px]">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
-        <div>
-          <h1 className="text-[22px] font-semibold tracking-tight text-white">Clients</h1>
-          <p className="text-[13px] text-white/40 mt-0.5">
-            {filtered.length} client{filtered.length !== 1 ? 's' : ''}
-            {q ? ` sur ${items.length}` : ''}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            aria-label="Rafraîchir la liste des clients"
-            onClick={load}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-white/[0.04]
-                       text-[12px] text-white/60 hover:text-white hover:bg-white/[0.07] transition-colors
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            Actualiser
-          </button>
-          <button
-            aria-label="Ajouter un nouveau client"
-            onClick={() => { setForm(EMPTY_FORM); setFormError(''); setCreating(true); }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary-500 hover:bg-primary-400
-                       text-[12px] text-white font-medium transition-colors
-                       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
-          >
-            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            Nouveau client
-          </button>
-        </div>
-      </div>
+    <div className="space-y-5 max-w-[1200px]">
+      <ToastContainer toasts={toasts} remove={remove} />
 
-      {/* Stats strip */}
-      <section aria-label="Statistiques des clients">
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
-            <p className="text-[11px] text-white/35 uppercase tracking-wider">MRR Total</p>
-            <p className="text-[22px] font-semibold text-white tabular-nums mt-0.5">{mrr.toFixed(0)} €</p>
-          </div>
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
-            <p className="text-[11px] text-white/35 uppercase tracking-wider">Clients actifs</p>
-            <p className="text-[22px] font-semibold text-white tabular-nums mt-0.5">{active}</p>
-          </div>
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 col-span-2 sm:col-span-1">
-            <p className="text-[11px] text-white/35 uppercase tracking-wider">Ticket moyen</p>
-            <p className="text-[22px] font-semibold text-white tabular-nums mt-0.5">
-              {items.length ? `${Math.round(mrr / items.length)} €` : '—'}
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHeader
+        title="Clients"
+        subtitle={loading && !items.length ? 'Chargement…' : `${counts.active ?? 0} actif${(counts.active ?? 0) > 1 ? 's' : ''} · ${eur(mrr)} par mois`}
+        right={
+          <>
+            <IconBtn onClick={() => void load()} title="Actualiser">
+              <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+            </IconBtn>
+            <GhostBtn onClick={() => { setForm(EMPTY_FORM); setFormError(''); setCreating(true); }}>
+              <Plus size={13} /> <span className="sr-only sm:not-sr-only">Nouveau client</span>
+            </GhostBtn>
+          </>
+        }
+      />
 
-      {/* Search */}
-      <div className="relative max-w-sm">
-        <label htmlFor="client-search" className="sr-only">Rechercher un client</label>
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/25 pointer-events-none" aria-hidden="true" />
+      <div className="relative">
+        <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: pro.textTer }} />
         <input
-          id="client-search"
           type="search"
           value={q}
           onChange={e => setQ(e.target.value)}
-          placeholder="Rechercher par entreprise ou contact…"
-          className="w-full pl-9 pr-3 h-9 rounded-lg bg-white/[0.05] border border-white/[0.08] text-[13px] text-white
-                     placeholder-white/25 outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50"
+          placeholder="Nom, contact, e-mail, ville ou numéro"
+          aria-label="Rechercher un client"
+          enterKeyHint="search"
+          className="w-full h-12 pl-11 pr-11 rounded-xl text-[14.5px] outline-none focus-visible:outline-none focus:border-portal-focus [&::-webkit-search-cancel-button]:appearance-none"
+          style={{ background: pro.panel, color: pro.text, border: `1px solid ${pro.border}` }}
         />
+        {q && (
+          <button onClick={() => setQ('')} aria-label="Effacer" className="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 grid place-items-center" style={{ color: pro.textTer }}>
+            <X size={15} />
+          </button>
+        )}
       </div>
 
-      {/* Grid */}
-      <section aria-label="Annuaire des clients">
-        {loading ? (
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-4" aria-label="Chargement">
-            {Array.from({ length: 6 }).map((_, i) => <SkeletonCard key={i} />)}
-          </ul>
-        ) : filtered.length === 0 ? (
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.03] py-20 text-center">
-            {q ? (
-              <>
-                <p className="text-[14px] text-white/30">Aucun résultat pour &ldquo;{q}&rdquo;</p>
-                <button
-                  onClick={() => setQ('')}
-                  className="mt-3 text-[12px] text-primary-400 hover:text-primary-300 transition-colors
-                             focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 rounded"
-                >
-                  Effacer la recherche
-                </button>
-              </>
-            ) : (
-              <p className="text-[14px] text-white/30">Aucun client pour le moment</p>
-            )}
+      {/* Les états, comme des onglets : « À traiter » est celui qu'on ouvre le matin. */}
+      <div className="-mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto [scrollbar-width:none]">
+        <div className="flex gap-1.5 w-max" role="tablist" aria-label="Filtrer par état">
+          {FILTERS.map(f => {
+            const active = filter === f.value;
+            return (
+              <button
+                key={f.value}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(f.value)}
+                className="h-9 px-3.5 rounded-full text-[12.5px] font-medium whitespace-nowrap transition-colors"
+                style={{
+                  background: active ? pro.text : 'rgba(255,255,255,0.03)',
+                  color: active ? '#0A0A0A' : pro.textSec,
+                  border: `1px solid ${active ? pro.text : pro.border}`,
+                }}
+              >
+                {f.label}
+                <span className="ml-1.5 tabular-nums" style={{ opacity: 0.6 }}>{counts[f.value] ?? 0}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <Card>
+        {loading && !items.length ? (
+          <div className="py-20 grid place-items-center"><Loader2 size={20} className="animate-spin" style={{ color: pro.textTer }} /></div>
+        ) : failed ? (
+          <div className="py-16 text-center">
+            <p className="text-[14px]" style={{ color: pro.textSec }}>La liste n’a pas pu être chargée.</p>
+            <button onClick={() => void load()} className="mt-3 text-[13px]" style={{ color: pro.text }}>Réessayer</button>
+          </div>
+        ) : shown.length === 0 ? (
+          <div className="py-16 text-center">
+            <p className="text-[14px]" style={{ color: pro.textSec }}>
+              {debounced ? `Aucun client pour « ${debounced} ».` : filter === 'issue' ? 'Rien à traiter. Tout tourne.' : 'Aucun client ici.'}
+            </p>
           </div>
         ) : (
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filtered.map(c => <ClientCard key={c.id} client={c} onOpen={setDetail} />)}
-          </ul>
+          <>
+            {/* En-têtes de colonnes : ordinateur seulement. */}
+            <div
+              className="hidden lg:grid grid-cols-[minmax(0,2.2fr)_110px_110px_90px_110px_100px_24px] gap-4 px-5 py-2.5 text-[12px] font-medium"
+              style={{ color: pro.textTer, borderBottom: `1px solid ${pro.border}` }}
+            >
+              <span>Client</span><span>État</span><span>Forfait</span><span className="text-right">Appels 30 j</span><span>Dernier appel</span><span className="text-right">Mensuel</span><span />
+            </div>
+            <ul>
+              {shown.map(c => {
+                const st = statusOf(c.subscriptionStatus);
+                return (
+                  <li key={c.id} style={{ borderBottom: `1px solid ${pro.border}` }} className="last:border-0">
+                    <button
+                      type="button"
+                      onClick={() => setOpenId(c.id)}
+                      aria-label={`Ouvrir la fiche de ${c.businessName}`}
+                      className="w-full text-left px-4 lg:px-5 py-3.5 transition-colors hover:bg-portal-card active:bg-portal-field
+                                 flex items-center gap-3 lg:grid lg:grid-cols-[minmax(0,2.2fr)_110px_110px_90px_110px_100px_24px] lg:gap-4"
+                    >
+                      <span className="flex items-center gap-3 min-w-0 flex-1">
+                        <span className="w-10 h-10 shrink-0 grid place-items-center rounded-xl text-[13px] font-semibold"
+                              style={{ background: 'rgba(255,255,255,0.06)', color: pro.text }} aria-hidden="true">
+                          {initials(c.businessName)}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[14px] font-medium truncate" style={{ color: pro.text }}>{c.businessName}</span>
+                          <span className="block text-[12px] truncate" style={{ color: pro.textTer }}>
+                            {/* Sur téléphone, la ligne porte ce que les colonnes portent ailleurs. */}
+                            <span className="lg:hidden">{[st.label, `${c.calls30d} appels`, c.city].filter(Boolean).join(' · ')}</span>
+                            <span className="hidden lg:inline">{[c.contactName, c.city].filter(Boolean).join(' · ') || c.contactEmail}</span>
+                          </span>
+                        </span>
+                      </span>
+                      <span className="hidden lg:block"><Pill color={st.color}>{st.label}</Pill></span>
+                      <span className="hidden lg:block text-[13px] capitalize" style={{ color: pro.textSec }}>{c.planType || '—'}</span>
+                      <span className="hidden lg:block text-[13px] text-right tabular-nums" style={{ color: pro.text }}>{c.calls30d}</span>
+                      <span className="hidden lg:block text-[13px]" style={{ color: pro.textSec }}>{ago(c.lastCallDate)}</span>
+                      <span className="shrink-0 text-[13px] text-right tabular-nums" style={{ color: pro.text }}>{c.monthlyFee > 0 ? eur(c.monthlyFee) : '—'}</span>
+                      <ChevronRight size={16} className="shrink-0" style={{ color: pro.textTer }} aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
         )}
-      </section>
+      </Card>
 
-      {/* Create a customer by hand — the founder signs people up by phone,
-          long before they ever create a login. */}
+      <ClientSheet
+        clientId={openId}
+        onClose={() => setOpenId(null)}
+        onChanged={() => void load()}
+        onDeleted={() => { setOpenId(null); void load(); }}
+        notify={(m, k) => toast(m, k ?? 'success')}
+      />
+
+      {/* Créer un client à la main : le fondateur signe au téléphone, bien avant que le client ne crée son accès. */}
       <Modal
         open={creating}
         onClose={() => setCreating(false)}
         title="Nouveau client"
-        subtitle="Le compte peut être créé avant que le client ne s’inscrive."
+        subtitle="Le compte peut exister avant que le client ne s’inscrive."
         footer={
           <div className="flex items-center justify-end gap-2">
-            <button
-              onClick={() => setCreating(false)}
-              className="px-4 py-2 rounded-lg text-[13px] text-white/60 hover:text-white transition-colors"
-            >
-              Annuler
-            </button>
+            <GhostBtn onClick={() => setCreating(false)}>Annuler</GhostBtn>
             <button
               onClick={submitNewClient}
               disabled={saving}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-500 hover:bg-primary-400
-                         text-[13px] text-white font-medium transition-colors disabled:opacity-40"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-full text-[12.5px] font-medium transition-[transform,opacity] active:scale-[0.97] disabled:opacity-40"
+              style={{ background: '#fff', color: '#0a0a0a' }}
             >
-              {saving && <Loader2 className="w-3.5 h-3.5" />}
-              Créer le client
+              {saving && <Loader2 size={13} className="animate-spin" />} Créer le client
             </button>
           </div>
         }
       >
         <div className="space-y-3">
-          {formError && (
-            <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12.5px] text-red-300">
-              {formError}
-            </p>
-          )}
+          {formError && <p role="alert" className="text-[13px]" style={{ color: pro.bad }}>{formError}</p>}
           <label className="block">
-            <span className="text-[12px] text-white/50">Entreprise *</span>
-            <input
-              className={`${fieldCls} mt-1`}
-              value={form.businessName}
-              onChange={e => setForm({ ...form, businessName: e.target.value })}
-              placeholder="Fiduciaire Dupont"
-            />
+            <span className="text-[12px]" style={{ color: pro.textSec }}>Commerce *</span>
+            <input className={fieldCls} style={fieldStyle} value={form.businessName} onChange={e => setForm({ ...form, businessName: e.target.value })} placeholder="Fiduciaire Dupont" />
           </label>
           <label className="block">
-            <span className="text-[12px] text-white/50">Email du contact *</span>
-            <input
-              type="email"
-              className={`${fieldCls} mt-1`}
-              value={form.contactEmail}
-              onChange={e => setForm({ ...form, contactEmail: e.target.value })}
-              placeholder="contact@exemple.be"
-            />
+            <span className="text-[12px]" style={{ color: pro.textSec }}>E-mail du contact *</span>
+            <input type="email" className={fieldCls} style={fieldStyle} value={form.contactEmail} onChange={e => setForm({ ...form, contactEmail: e.target.value })} placeholder="contact@exemple.be" />
           </label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-[12px] text-white/50">Nom du contact</span>
-              <input
-                className={`${fieldCls} mt-1`}
-                value={form.contactName}
-                onChange={e => setForm({ ...form, contactName: e.target.value })}
-              />
+              <span className="text-[12px]" style={{ color: pro.textSec }}>Nom du contact</span>
+              <input className={fieldCls} style={fieldStyle} value={form.contactName} onChange={e => setForm({ ...form, contactName: e.target.value })} />
             </label>
             <label className="block">
-              <span className="text-[12px] text-white/50">Téléphone</span>
-              <input
-                type="tel"
-                className={`${fieldCls} mt-1`}
-                value={form.contactPhone}
-                onChange={e => setForm({ ...form, contactPhone: e.target.value })}
-                placeholder="+32 470 12 34 56"
-              />
-            </label>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
-            <label className="block">
-              <span className="text-[12px] text-white/50">Ville</span>
-              <input
-                className={`${fieldCls} mt-1`}
-                value={form.city}
-                onChange={e => setForm({ ...form, city: e.target.value })}
-              />
+              <span className="text-[12px]" style={{ color: pro.textSec }}>Téléphone</span>
+              <input type="tel" className={fieldCls} style={fieldStyle} value={form.contactPhone} onChange={e => setForm({ ...form, contactPhone: e.target.value })} placeholder="+32 470 12 34 56" />
             </label>
             <label className="block">
-              <span className="text-[12px] text-white/50">Forfait</span>
-              <select
-                className={`${fieldCls} mt-1`}
-                value={form.planType}
-                onChange={e => setForm({ ...form, planType: e.target.value })}
-              >
+              <span className="text-[12px]" style={{ color: pro.textSec }}>Ville</span>
+              <input className={fieldCls} style={fieldStyle} value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} />
+            </label>
+            <label className="block">
+              <span className="text-[12px]" style={{ color: pro.textSec }}>Forfait</span>
+              <select className={fieldCls} style={fieldStyle} value={form.planType} onChange={e => setForm({ ...form, planType: e.target.value })}>
                 {PLAN_OPTIONS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
               </select>
             </label>
           </div>
         </div>
       </Modal>
-
-      <SlideSheet
-        open={!!detail}
-        onClose={() => setDetail(null)}
-        title={detail?.businessName || ''}
-        subtitle={detail?.contactName || undefined}
-      >
-        {detail && (
-          <dl className="space-y-3 text-[13px]">
-            {[
-              ['Email', detail.email],
-              ['Ville', detail.city],
-              ['Forfait', planLabel(detail.plan)],
-              ['MRR', toNum(detail.monthlyFee) > 0 ? `${toNum(detail.monthlyFee).toFixed(0)} €` : '—'],
-              ['Appels', detail.callCount != null ? String(detail.callCount) : '—'],
-              ['Client depuis', fmtDate(detail.createdAt)],
-            ].map(([k, v]) => (
-              <div key={k} className="flex items-center justify-between gap-4 border-b border-white/[0.05] pb-2.5">
-                <dt className="text-white/40">{k}</dt>
-                <dd className="text-white text-right truncate">{v || '—'}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
-      </SlideSheet>
-
-      <ToastContainer toasts={toasts} remove={remove} />
-    </main>
+    </div>
   );
 }

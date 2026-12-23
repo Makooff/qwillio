@@ -37,11 +37,11 @@ interface DashboardSettings {
 }
 
 const ICON_STYLES: Record<string, { color: string; background: string }> = {
-  blue:       { color: 'oklch(60% 0.20 230)', background: 'oklch(60% 0.20 230 / 0.12)' },
-  emerald:    { color: 'oklch(65% 0.17 162)', background: 'oklch(65% 0.17 162 / 0.12)' },
-  indigo:     { color: 'oklch(60.4% 0.213 285.5)', background: 'oklch(60.4% 0.213 285.5 / 0.12)' },
-  violet:     { color: 'oklch(70.5% 0.213 316)', background: 'oklch(70.5% 0.213 316 / 0.12)' },
-  amber:      { color: 'oklch(75% 0.18 85)',  background: 'oklch(75% 0.18 85 / 0.12)'  },
+  blue:       { color: '#F5F5F7', background: 'rgba(255,255,255,0.05)' },
+  emerald:    { color: '#22C55E', background: 'rgba(255,255,255,0.05)' },
+  indigo:     { color: '#F5F5F7', background: 'rgba(255,255,255,0.05)' },
+  violet:     { color: '#F5F5F7', background: 'rgba(255,255,255,0.05)' },
+  amber:      { color: '#F59E0B',  background: 'rgba(255,255,255,0.05)'  },
 };
 
 const INITIAL_MODULES: Module[] = [
@@ -195,18 +195,18 @@ const INITIAL_MODULES: Module[] = [
 ];
 
 const STATUS_CONFIG: Record<ModuleStatus, { label: string; dotColor: string; labelColor: string; bgColor: string }> = {
-  active:         { label: 'Actif',          dotColor: 'oklch(65% 0.17 162)',        labelColor: 'oklch(65% 0.17 162)',        bgColor: 'oklch(65% 0.17 162 / 0.10)' },
-  setup_required: { label: 'À configurer',   dotColor: 'oklch(75% 0.18 85)',         labelColor: 'oklch(75% 0.18 85)',         bgColor: 'oklch(75% 0.18 85 / 0.10)'  },
+  active:         { label: 'Actif',          dotColor: '#22C55E',        labelColor: '#22C55E',        bgColor: 'rgba(34,197,94,0.10)' },
+  setup_required: { label: 'À configurer',   dotColor: '#F59E0B',         labelColor: '#F59E0B',         bgColor: 'rgba(245,158,11,0.10)'  },
   paused:         { label: 'En pause',       dotColor: 'oklch(55% 0.00 0)',          labelColor: 'oklch(60% 0.00 0)',          bgColor: 'oklch(55% 0.00 0 / 0.10)'   },
 };
 
-const SURFACE  = 'oklch(8% 0 0)';
-const CARD_BG  = 'rgba(255,255,255,0.025)';
+const SURFACE  = '#0A0A0A';
+const CARD_BG  = 'rgba(255,255,255,0.03)';
 const CARD_BORDER = 'rgba(255,255,255,0.07)';
-const TEXT_PRIMARY   = '#F2F2F2';
-const TEXT_SECONDARY = '#9A9AA5';
-const INDIGO = 'oklch(60.4% 0.213 285.5)';
-const INDIGO_HOVER = 'oklch(52% 0.21 285)';
+const TEXT_PRIMARY   = '#F5F5F7';
+const TEXT_SECONDARY = '#A1A1A8';
+const INDIGO = '#F5F5F7';
+const INDIGO_HOVER = '#F5F5F7';
 
 export default function AgentDashboard() {
   const [modules, setModules] = useState<Module[]>(INITIAL_MODULES);
@@ -245,7 +245,7 @@ export default function AgentDashboard() {
   };
 
   return (
-    <main aria-label="AI Agent Hub">
+    <div aria-label="AI Agent Hub">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -267,7 +267,7 @@ export default function AgentDashboard() {
           <Link
             to="/dashboard/billing"
             aria-label="Ajouter un module"
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium rounded-xl transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
             style={{
               background: INDIGO,
               color: '#fff',
@@ -333,7 +333,7 @@ export default function AgentDashboard() {
                           piège pour qui relira. */}
                       {(
                         <span
-                          className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full text-[10px] font-medium"
+                          className="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded-full text-[12px] font-medium"
                           style={{ background: statusCfg.bgColor, color: statusCfg.labelColor }}
                           aria-label={`Status: ${statusCfg.label}`}
                         >
@@ -407,6 +407,6 @@ export default function AgentDashboard() {
           +1 (555) 234-5678 »), sous une pastille « Live ». Elles décrivaient
           l'activité de modules qui, par construction, ne tournent pas. */}
 
-    </main>
+    </div>
   );
 }

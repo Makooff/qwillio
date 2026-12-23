@@ -4,6 +4,7 @@ import { authMiddleware, adminMiddleware, AuthRequest } from '../middleware/auth
 import { prospectWorkbenchService, savedSearchService } from '../services/prospect-workbench.service';
 import { logger } from '../config/logger';
 import { outreachService, type OutreachRequest } from '../services/outreach.service';
+import { outreachLogService } from '../services/outreach-log.service';
 import { callListService } from '../services/call-list.service';
 
 const router = Router();
@@ -90,6 +91,20 @@ router.post('/outreach/preview', async (req: AuthRequest, res: Response) => {
   }
 });
 
+// Le fil des échanges : envois manuels (avec leur statut Resend) et réponses.
+router.get('/outreach/messages', async (req: AuthRequest, res: Response) => {
+  try {
+    const prospectId = typeof req.query.prospectId === 'string' && /^[0-9a-f-]{36}$/i.test(req.query.prospectId)
+      ? req.query.prospectId : null;
+    const direction = req.query.direction === 'in' || req.query.direction === 'out' ? req.query.direction : null;
+    const limit = Number(req.query.limit) || 50;
+    res.json(await outreachLogService.list({ prospectId, direction, limit }));
+  } catch (err: any) {
+    logger.error('[prospects] outreach messages failed', err);
+    res.status(500).json({ error: 'messages_failed' });
+  }
+});
+
 router.post('/outreach/send', async (req: AuthRequest, res: Response) => {
   try {
     const result = await outreachService.send(outreachRequest(req.body));
@@ -128,6 +143,60 @@ router.get('/call-list/stats', async (req: AuthRequest, res: Response) => {
 // ─── Prospects ────────────────────────────────────────────
 
 router.get('/', (req, res) => prospectsController.list(req, res));
+
+/**
+ * Ajout à la main (formulaire « Ajouter » de Prospection). Même chemin que
+ * l'agent : un doublon (mail, numéro, site ou nom connu) complète la fiche
+ * existante au lieu d'en créer une seconde. `research` lance les recherches
+ * (site, fiche Google) après la réponse, pour ne pas faire attendre l'écran.
+ */
+router.post('/', async (req: AuthRequest, res: Response) => {
+  const { createProspect, researchProspect } = await import('../services/admin-copilot-intake');
+  try {
+    const { research, ...fields } = (req.body ?? {}) as Record<string, unknown>;
+    const out: any = await createProspect({ source: 'ajout manuel', ...fields }, { activity: [] });
+    if (!out.ok) return res.status(400).json({ error: out.error });
+    if (research === true) {
+      setImmediate(() => {
+        researchProspect(out.prospectId, { activity: [] })
+          .catch(err => logger.warn(`[Prospects] recherches en échec pour ${out.prospectId}: ${(err as Error).message}`));
+      });
+    }
+    return res.status(out.dejaExistant ? 200 : 201).json(out);
+  } catch (err) {
+    logger.error('[Prospects] ajout manuel en échec:', err);
+    return res.status(500).json({ error: 'Ajout impossible pour le moment.' });
+  }
+});
+/** Cherche un commerce sur Google Maps par son NOM, sans rien écrire. */
+router.get('/google-lookup', async (req: AuthRequest, res: Response) => {
+  const { lookupPlaces } = await import('../services/admin-copilot-intake');
+  try {
+    const out = await lookupPlaces(String(req.query.q ?? ''));
+    if (!out.ok) return res.status(400).json({ error: out.error });
+    return res.json(out);
+  } catch (err) {
+    logger.error('[Prospects] recherche Google par nom en échec:', err);
+    return res.status(502).json({ error: 'Google ne répond pas pour le moment.' });
+  }
+});
+
+/** Ajoute le commerce choisi parmi les résultats Google, puis lance les recherches. */
+router.post('/from-google', async (req: AuthRequest, res: Response) => {
+  const { addProspectFromPlace, researchProspect } = await import('../services/admin-copilot-intake');
+  try {
+    const out: any = await addProspectFromPlace(String(req.body?.placeId ?? ''), { activity: [] });
+    if (!out.ok) return res.status(400).json({ error: out.error });
+    setImmediate(() => {
+      researchProspect(out.prospectId, { activity: [] })
+        .catch(err => logger.warn(`[Prospects] recherches en échec pour ${out.prospectId}: ${(err as Error).message}`));
+    });
+    return res.status(out.dejaExistant ? 200 : 201).json(out);
+  } catch (err) {
+    logger.error('[Prospects] ajout depuis Google en échec:', err);
+    return res.status(500).json({ error: 'Ajout impossible pour le moment.' });
+  }
+});
 router.get('/stats', (req, res) => prospectsController.getStats(req, res));
 router.get('/:id', (req, res) => prospectsController.getById(req, res));
 router.put('/:id', (req, res) => prospectsController.update(req, res));

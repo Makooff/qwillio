@@ -26,6 +26,22 @@ Sans frais d'installation. Sans engagement.
 
 ---
 
+Offerte op maat voor ${data.businessName}.
+
+---
+
+Dag ${data.contactName || ''}, zoals besproken vindt u hier uw offerte voor ${data.businessName}.
+
+---
+
+Formule ${data.packageType.toUpperCase()}
+
+---
+
+Geen installatiekosten. Geen verbintenis.
+
+---
+
 Personalized quote for ${data.businessName}.
 
 ---

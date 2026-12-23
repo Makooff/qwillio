@@ -42,6 +42,38 @@ Sans frais d'installation, sans engagement.
 
 ---
 
+Even opvolgen: uw voorstel van Qwillio voor ${data.businessName}.
+
+---
+
+Dag ${data.contactName}, ik wou even nagaan of u ons voorstel voor ${data.businessName} goed ontvangen hebt.
+
+---
+
+Geen installatiekosten, geen verbintenis. Uw AI-receptionist neemt de oproepen op die u nu mist.
+
+---
+
+Uw aanbod van Qwillio voor ${data.businessName} loopt binnenkort af.
+
+---
+
+Dag ${data.contactName}, uw aanbod op maat voor ${data.businessName} loopt over 4 dagen af.
+
+---
+
+Uw aanbod van Qwillio voor ${data.businessName} loopt vandaag af.
+
+---
+
+Dag ${data.contactName}, vandaag is de laatste dag van uw aanbod op maat voor ${data.businessName}.
+
+---
+
+Geen installatiekosten, geen verbintenis.
+
+---
+
 Quick follow-up on your Qwillio proposal for ${data.businessName}.
 
 ---

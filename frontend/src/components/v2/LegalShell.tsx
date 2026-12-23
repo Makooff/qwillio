@@ -4,6 +4,7 @@ import PublicShell from './PublicShell';
 import { Container, Eyebrow, Display } from './Primitives';
 import RevealV2 from './RevealV2';
 import { useLang } from '../../stores/langStore';
+import { pick } from '../../lib/locale';
 
 /* Shell des pages légales V2 « Papier & Signal », voir DA/v2-direction.md.
    Header éditorial (eyebrow, display whisper, date), puis grille [TOC sticky | mesure 680px].
@@ -47,7 +48,7 @@ export default function LegalShell({
   children,
 }: LegalShellProps) {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
 
   useEffect(() => {
@@ -99,7 +100,7 @@ export default function LegalShell({
                 {updatedLabel && (
                   <>
                     <span className="text-q2-body">
-                      {isFr ? 'Dernière mise à jour' : 'Last updated'}
+                      {tr('Dernière mise à jour', 'Last updated', 'Laatst bijgewerkt')}
                     </span>
                     <time className="font-medium text-q2-ink" dateTime={updatedISO}>
                       {updatedLabel}
@@ -113,11 +114,11 @@ export default function LegalShell({
 
           <div className="grid lg:grid-cols-[240px_1fr] gap-12 lg:gap-20">
             <aside
-              aria-label={isFr ? 'Table des matières' : 'Table of contents'}
+              aria-label={tr('Table des matières', 'Table of contents', 'Inhoudstafel')}
               className="lg:sticky lg:top-24 lg:self-start print:hidden"
             >
-              <p className="q2-eyebrow text-q2-body mb-4">{isFr ? 'Sommaire' : 'Contents'}</p>
-              <nav aria-label={isFr ? 'Navigation des sections' : 'Section navigation'}>
+              <p className="q2-eyebrow text-q2-body mb-4">{tr('Sommaire', 'Contents', 'Inhoud')}</p>
+              <nav aria-label={tr('Navigation des sections', 'Section navigation', 'Navigatie tussen de onderdelen')}>
                 <ol className="border-l border-q2-plate" role="list">
                   {sections.map((section) => {
                     const isActive = activeId === section.id;
@@ -226,7 +227,7 @@ export function LegalTable({
   caption: string;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tableau (défile horizontalement)">
       <table className="w-full text-sm border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -274,7 +275,7 @@ export function LegalNote({
   children: ReactNode;
 }) {
   return (
-    <aside role="note" aria-label={ariaLabel} className="mb-14 rounded-[20px] bg-q2-band p-8">
+    <aside role="note" aria-label={ariaLabel} className="mb-14 rounded-2xl border border-q2-plate bg-q2-band p-8">
       <p className="q2-eyebrow text-[color:var(--q2-indigo-ink)] mb-3">{label}</p>
       <div className="text-[15px] leading-[1.6] text-q2-graphite">{children}</div>
     </aside>
@@ -283,10 +284,10 @@ export function LegalNote({
 
 export function LegalCloser({ children }: { children: ReactNode }) {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   return (
     <div className="mt-20 pt-8 border-t border-q2-plate text-[13px] text-q2-body flex flex-wrap items-baseline gap-x-4 gap-y-1 print:hidden">
-      <span className="q2-serif-word">{isFr ? 'Fin du document.' : 'End of document.'}</span>
+      <span>{tr('Fin du document.', 'End of document.', 'Einde van het document.')}</span>
       <span>{children}</span>
     </div>
   );

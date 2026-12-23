@@ -43,18 +43,24 @@ export function clientLocale(client: {
 }
 
 /**
- * La langue des E-MAILS, qui n'a que deux gabarits.
+ * La langue des E-MAILS et des SMS envoyés au client ou à ses appelants.
  *
- * Le rétrécissement est EXPLICITE et porte son nom, plutôt que d'être un
- * `=== 'fr' ? 'fr' : 'en'` recopié au fil des fichiers. Un client néerlandophone
- * reçoit donc l'anglais, et c'est visible ici au lieu d'être une surprise: le
- * jour où les gabarits néerlandais existeront, une seule ligne change.
+ * Elle valait jadis un rétrécissement à deux gabarits (un client néerlandophone
+ * recevait l'anglais). Les gabarits existent désormais en fr, nl et en, donc la
+ * langue d'un envoi est exactement celle du client: une seule règle, celle
+ * d'au-dessus, et aucun rétrécissement à recopier ailleurs.
  */
-export type EmailLang = 'fr' | 'en';
+export type EmailLang = ClientLocale;
 
 export function emailLocale(client: { agentLanguage?: string | null; country?: string | null }): EmailLang {
-  const locale = clientLocale(client);
-  return locale === 'fr' ? 'fr' : 'en';
+  return clientLocale(client);
+}
+
+/** Une langue reçue de l'extérieur (corps de requête, colonne libre), bornée
+ *  aux trois que les gabarits connaissent. `fallback` quand elle n'en est pas une. */
+export function asEmailLang(raw: unknown, fallback: EmailLang = 'fr'): EmailLang {
+  const v = String(raw ?? '').trim().toLowerCase().slice(0, 2);
+  return v === 'fr' || v === 'nl' || v === 'en' ? v : fallback;
 }
 
 /**

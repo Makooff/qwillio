@@ -15,12 +15,12 @@ export default function CloserAccount() {
       <Card>
         <div className="p-5 flex items-center gap-4">
           <div className="w-14 h-14 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: `${pro.accent}30` }}>
-            <span className="text-[16px] font-bold" style={{ color: pro.accent }}>{initials}</span>
+            <span className="text-[16px] font-semibold" style={{ color: pro.accent }}>{initials}</span>
           </div>
           <div className="min-w-0">
             <p className="text-[15px] font-semibold" style={{ color: pro.text }}>{user?.name ?? 'Closeuse'}</p>
             <p className="text-[12px] truncate" style={{ color: pro.textSec }}>{user?.email}</p>
-            <p className="text-[10.5px] mt-1 font-semibold uppercase tracking-wider" style={{ color: pro.accent }}>
+            <p className="text-[12px] mt-1 font-medium" style={{ color: pro.accent }}>
               Closeuse
             </p>
           </div>

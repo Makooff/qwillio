@@ -1,3 +1,5 @@
+import { isNoCardTrial, trialMinutesUsed } from './trial-no-card.service';
+import { SETUP_SERVICE_PRICE_EUR, setupServiceOffered } from '../config/setup-service';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { planFeatures } from '../config/plan-features';
@@ -75,6 +77,28 @@ export class ClientDashboardService {
          Stripe pour savoir quelle carte paie son abonnement. Chez Stripe,
          Linear ou ElevenLabs, cette ligne est toujours à l'écran. */
       ...(await this.defaultPaymentMethod(client)),
+      /* L'essai SANS carte: le portail affiche le compte à rebours, le plafond
+         de minutes et « Ajouter un moyen de paiement ». Les minutes se
+         comptent depuis le début de l'essai, c'est ce que le plafond borne. */
+      noCardTrial: isNoCardTrial(client),
+      ...(isNoCardTrial(client)
+        ? {
+            trialMinutesUsed: await trialMinutesUsed(client.id, client.trialStartDate),
+            trialMinutesLimit: plan.trialMinutes,
+          }
+        : {}),
+      /* L'installation par nos soins: proposée tant qu'elle n'est pas achetée
+         et que le propriétaire en a fixé le prix. */
+      setupService: {
+        offered: setupServiceOffered(),
+        priceEur: setupServiceOffered() ? SETUP_SERVICE_PRICE_EUR : null,
+        purchased: Boolean(
+          await prisma.payment.findFirst({
+            where: { clientId, paymentType: 'setup_service', status: 'succeeded' },
+            select: { id: true },
+          }),
+        ),
+      },
     };
   }
 
@@ -152,9 +176,6 @@ export class ClientDashboardService {
   // CLIENT OVERVIEW - Main dashboard stats for a specific client
   // ═══════════════════════════════════════════════════════════
   async getClientOverview(clientId: string) {
-    const client = await prisma.client.findUnique({ where: { id: clientId } });
-    if (!client) throw new Error('Client not found');
-
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
     const startOfWeek = new Date(now);
@@ -163,7 +184,24 @@ export class ClientDashboardService {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    /* Série des 30 derniers jours, pour la courbe de l'aperçu (voir plus bas).
+       UTC de bout en bout: la borne etait posee a minuit LOCAL alors que les
+       cles sont derivees de `toISOString()`, donc en UTC. Sur un hote qui n'est
+       pas en UTC, la serie commencait un jour trop tot et perdait les appels du
+       jour courant. */
+    const seriesEnd = new Date();
+    seriesEnd.setUTCHours(0, 0, 0, 0);
+    const seriesStart = new Date(seriesEnd);
+    seriesStart.setUTCDate(seriesStart.getUTCDate() - 29);
+
+    /* TOUT part en un seul lot: la fiche client, les compteurs, la série et
+       les lacunes ouvertes ne dépendent pas les uns des autres. Les lire en
+       trois vagues (fiche, compteurs, puis série et lacunes) coûtait trois
+       allers-retours base à chaque ouverture du portail au lieu d'un. */
     const [
+      client,
+      seriesCalls,
+      openGaps,
       totalCallsAllTime,
       callsThisMonth,
       callsToday,
@@ -178,6 +216,12 @@ export class ClientDashboardService {
       spamBlockedTotal,
       minutesThisMonthAgg,
     ] = await Promise.all([
+      prisma.client.findUnique({ where: { id: clientId } }),
+      prisma.clientCall.findMany({
+        where: { clientId, isSpam: false, createdAt: { gte: seriesStart } },
+        select: { createdAt: true },
+      }),
+      knowledgeGapService.openCount(clientId),
       // Real-call metrics exclude spam so the client's numbers (and quota) only
       // reflect genuine calls. Spam is surfaced separately below.
       prisma.clientCall.count({ where: { clientId, isSpam: false } }),
@@ -205,6 +249,7 @@ export class ClientDashboardService {
         _sum: { durationSeconds: true },
       }),
     ]);
+    if (!client) throw new Error('Client not found');
 
     const minutesUsedThisMonth = Math.round((minutesThisMonthAgg._sum.durationSeconds ?? 0) / 60);
 
@@ -214,19 +259,8 @@ export class ClientDashboardService {
        « données de démonstration », mais un client paie pour voir SES appels, et
        un prospect à qui on montre l'écran voit une invention.
        Le regroupement se fait en mémoire: Prisma ne sait pas grouper par jour
-       sans SQL brut, et trente jours d'appels d'un client tiennent largement. */
-    /* UTC de bout en bout: la borne etait posee a minuit LOCAL alors que les
-       cles sont derivees de `toISOString()`, donc en UTC. Sur un hote qui n'est
-       pas en UTC, la serie commencait un jour trop tot et perdait les appels du
-       jour courant. */
-    const seriesEnd = new Date();
-    seriesEnd.setUTCHours(0, 0, 0, 0);
-    const seriesStart = new Date(seriesEnd);
-    seriesStart.setUTCDate(seriesStart.getUTCDate() - 29);
-    const seriesCalls = await prisma.clientCall.findMany({
-      where: { clientId, isSpam: false, createdAt: { gte: seriesStart } },
-      select: { createdAt: true },
-    });
+       sans SQL brut, et trente jours d'appels d'un client tiennent largement.
+       La lecture elle-même part avec les compteurs, plus haut. */
     const perDay = new Map<string, number>();
     for (const c of seriesCalls) {
       const key = c.createdAt.toISOString().slice(0, 10);
@@ -263,7 +297,7 @@ export class ClientDashboardService {
        réglage ; ceci dit combien il en manque (13/09/2026). */
     const setup = setupCompleteness(
       { businessType: client.businessType, transferNumber: client.transferNumber, vapiConfig: client.vapiConfig },
-      await knowledgeGapService.openCount(clientId),
+      openGaps,
     );
 
     return {
@@ -334,32 +368,18 @@ export class ClientDashboardService {
   // ═══════════════════════════════════════════════════════════
   // CALL HISTORY - Paginated list of client calls
   // ═══════════════════════════════════════════════════════════
-  async getClientCalls(clientId: string, page = 1, limit = 20, filters?: {
-    status?: string;
-    sentiment?: string;
-    isLead?: boolean;
-    isSpam?: boolean;
-    startDate?: Date;
-    endDate?: Date;
-    /** Les appels d'UN numéro, sous ses deux écritures (chiffres seuls, ou avec +). */
-    phone?: string;
-  }) {
-    const where: any = { clientId };
-    if (filters?.status) where.status = filters.status;
-    if (filters?.sentiment) where.sentiment = filters.sentiment;
-    if (filters?.phone) where.callerNumber = { in: phoneForms(filters.phone) };
-    if (filters?.isLead !== undefined) where.isLead = filters.isLead;
-    // Default view hides spam; pass isSpam=true to see the spam-only list.
-    where.isSpam = filters?.isSpam === true;
-    if (filters?.startDate || filters?.endDate) {
-      where.createdAt = {};
-      if (filters.startDate) where.createdAt.gte = filters.startDate;
-      if (filters.endDate) where.createdAt.lte = filters.endDate;
-    }
+  async getClientCalls(clientId: string, page = 1, limit = 20, filters?: ClientCallFilters) {
+    const where = clientCallsWhere(clientId, filters);
 
     const [calls, total] = await Promise.all([
       prisma.clientCall.findMany({
         where,
+        /* `metadata` reste en base: c'est le journal interne de l'appel
+           (métriques de latence, coûts fournisseurs, file de reprise), qui
+           pèse souvent plus lourd que le transcript, qu'aucun écran du
+           portail ne lit, et qui n'a pas à voyager vers le navigateur d'un
+           client. Le transcript, lui, reste: la fiche d'appel l'affiche. */
+        omit: { metadata: true },
         orderBy: { createdAt: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
@@ -373,6 +393,24 @@ export class ClientDashboardService {
     };
   }
 
+  /**
+   * Tous les appels qui répondent aux filtres de la page, pour l'export CSV.
+   * Même WHERE que la liste (une seule fonction le construit), donc le fichier
+   * contient exactement ce que l'écran filtre, sur toutes les pages.
+   */
+  async exportClientCalls(clientId: string, filters?: ClientCallFilters) {
+    return prisma.clientCall.findMany({
+      where: clientCallsWhere(clientId, filters),
+      orderBy: { createdAt: 'desc' },
+      take: EXPORT_MAX_ROWS,
+      select: {
+        createdAt: true, callerNumber: true, callerName: true, nameCollected: true,
+        durationSeconds: true, status: true, sentiment: true, outcome: true,
+        isLead: true, leadScore: true, bookingRequested: true, summary: true,
+      },
+    });
+  }
+
   // ═══════════════════════════════════════════════════════════
   // BOOKINGS - Upcoming & past bookings for client
   // ═══════════════════════════════════════════════════════════
@@ -384,28 +422,10 @@ export class ClientDashboardService {
     range?: { from: Date; to: Date },
     /** Recherche libre: nom du client, sujet, ou numéro. */
     q?: string,
+    locationId?: string,
   ) {
-    const now = new Date();
-    const where: any = { clientId };
+    const where = clientBookingsWhere(clientId, upcoming, range, q, locationId);
     const search = bookingSearch(q);
-    /* Une RECHERCHE traverse les mois: chercher « Dupont » dans le seul mois
-       affiché rendrait « aucun résultat » alors que le rendez-vous existe en
-       novembre, et c'est exactement le piège que le filtre par numéro des
-       pages Appels et Leads a déjà coûté. La plage et « à venir » sont donc
-       ignorées tant qu'une recherche est posée; seuls les annulés sortent. */
-    if (search) {
-      where.OR = search;
-      where.status = { not: 'cancelled' };
-    } else if (range) {
-      /* Une PLAGE (le calendrier du portail, 15/09/2026): tous les rendez-vous
-         du mois, passés compris, sauf les annulés. « À venir » reste le défaut
-         des autres lecteurs. */
-      where.bookingDate = { gte: range.from, lte: range.to };
-      where.status = { not: 'cancelled' };
-    } else if (upcoming) {
-      where.bookingDate = { gte: now };
-      where.status = 'confirmed';
-    }
 
     const [bookings, total] = await Promise.all([
       prisma.clientBooking.findMany({
@@ -427,6 +447,19 @@ export class ClientDashboardService {
     };
   }
 
+  /** Les rendez-vous que la page affiche (mois, recherche, ou à venir), pour l'export CSV. */
+  async exportClientBookings(clientId: string, upcoming = true, range?: { from: Date; to: Date }, q?: string, locationId?: string) {
+    return prisma.clientBooking.findMany({
+      where: clientBookingsWhere(clientId, upcoming, range, q, locationId),
+      orderBy: [{ bookingDate: 'asc' }, { bookingTime: 'asc' }],
+      take: EXPORT_MAX_ROWS,
+      select: {
+        bookingDate: true, bookingTime: true, customerName: true, customerPhone: true,
+        customerEmail: true, serviceType: true, status: true, notes: true, createdAt: true,
+      },
+    });
+  }
+
   // ═══════════════════════════════════════════════════════════
   // LEADS - People who showed interest during calls
   // ═══════════════════════════════════════════════════════════
@@ -443,43 +476,74 @@ export class ClientDashboardService {
    * perdus: chaque ligne expose `callIds`/`callCount` et toutes les dates
    * d'interaction. Le total de pagination compte les groupes, pas les appels.
    */
-  async getClientLeads(clientId: string, page = 1, limit = 20, phone?: string) {
-    const client = await prisma.client.findUnique({ where: { id: clientId }, select: { id: true, country: true } });
+  async getClientLeads(clientId: string, page = 1, limit = 20, phone?: string, locationId?: string) {
+    const groups = await this.getClientLeadGroups(clientId, phone, locationId);
+    const { page: p, limit: l } = clampLeadPage(page, limit);
+    const total = groups.length;
+    return {
+      /* `leadStatus` is the explicit contract for the frontend; `status` stays
+         for older consumers. Rows are canonical groups — the frontend must
+         NOT re-group: callIds/callCount/identityKey are already correct. */
+      data: groups
+        .slice((p - 1) * l, (p - 1) * l + l)
+        .map(g => ({
+          ...g,
+          leadStatus: g.status,
+          callerName: g.name,
+          nameCollected: g.name,
+          callerNumber: g.phone,
+          emailCollected: g.email,
+          createdAt: g.lastInteractionAt,
+        })),
+      pagination: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
+    };
+  }
+
+  /**
+   * Tous les groupes de leads du client, filtrés par numéro si demandé. La
+   * liste paginée et l'export CSV lisent ici: un export qui regrouperait à sa
+   * façon rendrait un autre nombre de leads que l'écran.
+   */
+  async getClientLeadGroups(clientId: string, phone?: string, locationId?: string) {
+    const where: any = { clientId, isLead: true, isSpam: false, status: 'completed' };
+    if (locationId) where.locationId = locationId;
+    /* La fiche, les appels leads et les contacts ne dépendent pas les uns des
+       autres: une seule vague de lectures au lieu de trois à la suite. */
+    const [client, leads, contacts] = await Promise.all([
+      prisma.client.findUnique({ where: { id: clientId }, select: { id: true, country: true } }),
+      prisma.clientCall.findMany({
+        where,
+        orderBy: { createdAt: 'asc' },
+        select: {
+          id: true,
+          callerName: true,
+          callerNumber: true,
+          emailCollected: true,
+          nameCollected: true,
+          phoneCollected: true,
+          summary: true,
+          leadScore: true,
+          bookingRequested: true,
+          bookingDetails: true,
+          sentiment: true,
+          durationSeconds: true,
+          status: true,
+          createdAt: true,
+          tags: true,
+          metadata: true,
+        },
+      }),
+      /* contactId uniquement sur égalité E.164 exacte après normalisation —
+         jamais de rapprochement flou. */
+      prisma.contact.findMany({
+        where: { clientId },
+        select: { id: true, phone: true },
+      }),
+    ]);
     if (!client) throw new Error('Client not found');
     /* Le pays du TENANT donne le contexte de normalisation. 'BE' n'est plus
        qu'un repli legacy quand le client n'a pas de pays enregistré. */
     const country = client.country || 'BE';
-
-    const where: any = { clientId, isLead: true, isSpam: false, status: 'completed' };
-    const leads = await prisma.clientCall.findMany({
-      where,
-      orderBy: { createdAt: 'asc' },
-      select: {
-        id: true,
-        callerName: true,
-        callerNumber: true,
-        emailCollected: true,
-        nameCollected: true,
-        phoneCollected: true,
-        summary: true,
-        leadScore: true,
-        bookingRequested: true,
-        bookingDetails: true,
-        sentiment: true,
-        durationSeconds: true,
-        status: true,
-        createdAt: true,
-        tags: true,
-        metadata: true,
-      },
-    });
-
-    /* contactId uniquement sur égalité E.164 exacte après normalisation —
-       jamais de rapprochement flou. */
-    const contacts = await prisma.contact.findMany({
-      where: { clientId },
-      select: { id: true, phone: true },
-    });
     const contactByPhone = new Map<string, string>();
     for (const c of contacts) {
       const normalized = normalizeLeadPhone(c.phone, country);
@@ -507,26 +571,7 @@ export class ClientDashboardService {
     if (phone && phone.trim()) {
       groups = groups.filter(g => leadPhoneFilterMatches(g.phone, phone, country));
     }
-
-    const { page: p, limit: l } = clampLeadPage(page, limit);
-    const total = groups.length;
-    return {
-      /* `leadStatus` is the explicit contract for the frontend; `status` stays
-         for older consumers. Rows are canonical groups — the frontend must
-         NOT re-group: callIds/callCount/identityKey are already correct. */
-      data: groups
-        .slice((p - 1) * l, (p - 1) * l + l)
-        .map(g => ({
-          ...g,
-          leadStatus: g.status,
-          callerName: g.name,
-          nameCollected: g.name,
-          callerNumber: g.phone,
-          emailCollected: g.email,
-          createdAt: g.lastInteractionAt,
-        })),
-      pagination: { total, page: p, limit: l, totalPages: Math.ceil(total / l) },
-    };
+    return groups;
   }
 
   /**
@@ -845,6 +890,106 @@ export function bookingSearch(q?: string | null): Array<Record<string, unknown>>
     if (digits.startsWith('0') && digits.length >= 4) or.push({ customerPhone: { contains: digits.slice(1) } });
   }
   return or;
+}
+
+/**
+ * Un export porte au plus ce nombre de lignes. Au-delà, le fichier ne
+ * s'ouvrirait plus confortablement dans un tableur et la requête tiendrait la
+ * base trop longtemps; l'export des données complètes (RGPD) reste le JSON.
+ */
+export const EXPORT_MAX_ROWS = 10_000;
+
+/** Les filtres de la page Appels, partagés par la liste et l'export. */
+export interface ClientCallFilters {
+  status?: string;
+  sentiment?: string;
+  isLead?: boolean;
+  isSpam?: boolean;
+  startDate?: Date;
+  endDate?: Date;
+  /** Les appels d'UN numéro, sous ses deux écritures (chiffres seuls, ou avec +). */
+  phone?: string;
+  /** Recherche libre: nom, numéro ou résumé, sur TOUS les appels et non sur la page chargée. */
+  q?: string;
+  /** Les appels d'UN site (multi-sites), déjà validé en uuid par l'appelant. */
+  locationId?: string;
+}
+
+/**
+ * Le WHERE de la page Appels, écrit une fois. `clientId` en tête, toujours:
+ * c'est le jeton qui le fournit, jamais la requête.
+ */
+export function clientCallsWhere(clientId: string, filters?: ClientCallFilters): Record<string, any> {
+  const where: Record<string, any> = { clientId };
+  if (filters?.status) where.status = filters.status;
+  if (filters?.sentiment) where.sentiment = filters.sentiment;
+  if (filters?.phone) where.callerNumber = { in: phoneForms(filters.phone) };
+  if (filters?.isLead !== undefined) where.isLead = filters.isLead;
+  if (filters?.locationId) where.locationId = filters.locationId;
+  // Default view hides spam; pass isSpam=true to see the spam-only list.
+  where.isSpam = filters?.isSpam === true;
+  if (filters?.startDate || filters?.endDate) {
+    where.createdAt = {};
+    if (filters.startDate) where.createdAt.gte = filters.startDate;
+    if (filters.endDate) where.createdAt.lte = filters.endDate;
+  }
+  const search = callSearch(filters?.q);
+  if (search) where.OR = search;
+  return where;
+}
+
+/**
+ * La recherche d'appels, côté SERVEUR. Elle filtrait la seule page chargée
+ * (vingt appels): un appel de la semaine dernière répondait « aucun
+ * résultat ». Même règle que les rendez-vous pour le numéro, cherché sur ses
+ * chiffres, avec la forme sans zéro initial.
+ */
+export function callSearch(q?: string | null): Array<Record<string, unknown>> | null {
+  const term = String(q ?? '').trim();
+  if (term.length < 2) return null;
+  const or: Array<Record<string, unknown>> = [
+    { callerName: { contains: term, mode: 'insensitive' } },
+    { nameCollected: { contains: term, mode: 'insensitive' } },
+    { summary: { contains: term, mode: 'insensitive' } },
+  ];
+  const digits = term.replace(/\D/g, '');
+  if (digits.length >= 3) {
+    or.push({ callerNumber: { contains: digits } });
+    if (digits.startsWith('0') && digits.length >= 4) or.push({ callerNumber: { contains: digits.slice(1) } });
+  }
+  return or;
+}
+
+/** Le WHERE de la page Rendez-vous, partagé par la liste et l'export. */
+export function clientBookingsWhere(
+  clientId: string,
+  upcoming = true,
+  range?: { from: Date; to: Date },
+  q?: string,
+  locationId?: string,
+): Record<string, any> {
+  const where: Record<string, any> = { clientId };
+  if (locationId) where.locationId = locationId;
+  const search = bookingSearch(q);
+  /* Une RECHERCHE traverse les mois: chercher « Dupont » dans le seul mois
+     affiché rendrait « aucun résultat » alors que le rendez-vous existe en
+     novembre, et c'est exactement le piège que le filtre par numéro des
+     pages Appels et Leads a déjà coûté. La plage et « à venir » sont donc
+     ignorées tant qu'une recherche est posée; seuls les annulés sortent. */
+  if (search) {
+    where.OR = search;
+    where.status = { not: 'cancelled' };
+  } else if (range) {
+    /* Une PLAGE (le calendrier du portail, 15/09/2026): tous les rendez-vous
+       du mois, passés compris, sauf les annulés. « À venir » reste le défaut
+       des autres lecteurs. */
+    where.bookingDate = { gte: range.from, lte: range.to };
+    where.status = { not: 'cancelled' };
+  } else if (upcoming) {
+    where.bookingDate = { gte: new Date() };
+    where.status = 'confirmed';
+  }
+  return where;
 }
 
 export { phoneForms } from '../utils/phone-forms';

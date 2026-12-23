@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
+import type { Lang } from '../../i18n';
+import { pick } from '../../lib/locale';
 import ScaledDevice from './ios/ScaledDevice';
 import { H, Notification, StatusBar, W, sf } from './ios/IosKit';
+import { IOS_GLYPHS } from './ios/ios-glyphs';
+import { IosGlyph } from './ios/IosGlyph';
 
 /**
  * L'illustration du hero de la page Réceptionniste (demande utilisateur: le
@@ -33,14 +37,20 @@ const TXT = {
   fr: {
     month: 'Novembre', days: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], title: 'jeudi 26 novembre 2026',
     lines: { call: '« Un créneau jeudi, vers midi ? »', scan: 'Je regarde l’agenda…', write: '« Jeudi à midi, c’est noté. »' },
-    caller: 'Julie Martin', service: 'Coupe brushing', added: 'Rendez-vous ajouté', addedDesc: 'Julie Martin · jeudi 26 · 12:00', now: 'maintenant',
+    caller: 'Julie Martin', service: 'Coupe brushing', tabs: ['Aujourd’hui', 'Calendriers', 'Boîte de réception'], added: 'Rendez-vous ajouté', addedDesc: 'Julie Martin · jeudi 26 · 12:00', now: 'maintenant',
     events: [['Coupe', 'Marc Dubois'], ['Couleur', 'Sarah Leroy'], ['Mèches', 'Inès Haddad'], ['Barbe', 'Tom Lemaire']],
   },
   en: {
     month: 'November', days: ['M', 'T', 'W', 'T', 'F', 'S', 'S'], title: 'Thursday 26 November 2026',
     lines: { call: '"Anything Thursday around noon?"', scan: 'Checking the calendar…', write: '"Thursday at noon, you’re booked."' },
-    caller: 'Julie Martin', service: 'Cut and blow-dry', added: 'Appointment added', addedDesc: 'Julie Martin · Thu 26 · 12:00', now: 'now',
+    caller: 'Julie Martin', service: 'Cut and blow-dry', tabs: ['Today', 'Calendars', 'Inbox'], added: 'Appointment added', addedDesc: 'Julie Martin · Thu 26 · 12:00', now: 'now',
     events: [['Cut', 'Marc Dubois'], ['Colour', 'Sarah Leroy'], ['Highlights', 'Inès Haddad'], ['Beard', 'Tom Lemaire']],
+  },
+  nl: {
+    month: 'November', days: ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'], title: 'donderdag 26 november 2026',
+    lines: { call: '“Donderdag rond de middag nog vrij?”', scan: 'Ik kijk in de agenda…', write: '“Donderdag om 12 uur, genoteerd.”' },
+    caller: 'Julie Martin', service: 'Knippen en brushen', tabs: ['Vandaag', 'Agenda’s', 'Inkomend'], added: 'Afspraak toegevoegd', addedDesc: 'Julie Martin · do 26 · 12:00', now: 'nu',
+    events: [['Knippen', 'Marc Dubois'], ['Kleuring', 'Sarah Leroy'], ['Highlights', 'Inès Haddad'], ['Baard', 'Tom Lemaire']],
   },
 };
 
@@ -55,14 +65,21 @@ const BOOKED: { from: number; to: number; color: string }[] = [
 ];
 const SLOT = { from: 12, to: 13 }; // haut dans la journée: en fond de hero, le bas du téléphone est coupé
 
+/* un événement de la vue Jour d'iOS : fond teinté, filet plein de la couleur du
+   calendrier sur le bord gauche, titre en gras dans une version foncée de la teinte */
 function EventBlock({ from, to, color, title, sub }: { from: number; to: number; color: string; title: string; sub: string }) {
+  const ink = `color-mix(in srgb, ${color} 72%, #000)`;
   return (
-    <div style={{ position: 'absolute', left: 64, right: 10, top: y(from) + 1, height: (to - from) * ROW - 2, borderRadius: 6, background: `color-mix(in srgb, ${color} 16%, #fff)`, padding: '5px 9px', ...sf }}>
-      <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '17px', color }}>{title}</div>
-      <div style={{ fontSize: 12, lineHeight: '16px', color, opacity: 0.8 }}>{sub}</div>
+    <div style={{ position: 'absolute', left: 64, right: 10, top: y(from) + 1, height: (to - from) * ROW - 2, borderRadius: 5, background: `color-mix(in srgb, ${color} 18%, #fff)`, padding: '4px 8px 4px 11px', overflow: 'hidden', ...sf }}>
+      <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3.5, background: color }} />
+      <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '16px', letterSpacing: -0.08, color: ink }}>{title}</div>
+      <div style={{ fontSize: 12, lineHeight: '15px', color: ink, opacity: 0.85 }}>{sub}</div>
     </div>
   );
 }
+
+/* l'heure de la barre d'état (16:42), en vue Jour : la ligne rouge de l'heure courante */
+const NOW = 16 + 42 / 60;
 
 /** L'app Calendrier, vue Jour. */
 function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
@@ -70,15 +87,16 @@ function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
   return (
     <div style={{ position: 'relative', width: W, height: H, background: '#fff', overflow: 'hidden', ...sf }}>
       <StatusBar time="16:42" />
-      {/* barre de navigation */}
-      <div style={{ position: 'absolute', left: 10, right: 16, top: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: RED }}>
+      {/* barre de navigation : elle s'efface sous l'île ouverte, dont les coins
+          arrondis laissaient dépasser le chevron rouge */}
+      <div style={{ position: 'absolute', left: 10, right: 16, top: 66, display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: RED, opacity: step === 'done' ? 1 : 0, transition: 'opacity 300ms cubic-bezier(0.23, 1, 0.32, 1)' }}>
         <span style={{ fontSize: 17, letterSpacing: -0.4, display: 'flex', alignItems: 'center', gap: 4 }}>
-          <svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2L2 10l8 8" stroke={RED} strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <IosGlyph glyph={IOS_GLYPHS.chevronBack} size={24} color={RED} style={{ marginLeft: -4 }} />
           {L.month}
         </span>
         <span style={{ display: 'flex', gap: 22 }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={RED} strokeWidth="2" strokeLinecap="round"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={RED} strokeWidth="2.2" strokeLinecap="round"><path d="M12 4v16M4 12h16" /></svg>
+          <IosGlyph glyph={IOS_GLYPHS.search} size={22} color={RED} />
+          <IosGlyph glyph={IOS_GLYPHS.add} size={26} color={RED} />
         </span>
       </div>
       {/* bande de la semaine: le 23 est aujourd'hui (rouge), le 26 est choisi (noir) */}
@@ -108,23 +126,36 @@ function CalendarDay({ L, step }: { L: typeof TXT.fr; step: Step }) {
         )}
         {written && (
           <motion.div key="event" initial={{ opacity: 0, clipPath: 'inset(0 0 100% 0 round 6px)' }} animate={{ opacity: 1, clipPath: 'inset(0 0 0% 0 round 6px)' }} exit={{ opacity: 0, transition: { duration: 0.35 } }} transition={{ duration: 0.7, ease: EASE }}
-            style={{ position: 'absolute', left: 64, right: 10, top: y(SLOT.from) + 1, height: (SLOT.to - SLOT.from) * ROW - 2, borderRadius: 6, background: INDIGO, padding: '5px 9px', color: '#fff' }}>
-            <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '17px' }}>{L.caller}</div>
-            <div style={{ fontSize: 12, lineHeight: '16px', opacity: 0.85 }}>{L.service} · 12:00</div>
+            /* l'événement tout juste créé est sélectionné : iOS le montre plein, texte blanc */
+            style={{ position: 'absolute', left: 64, right: 10, top: y(SLOT.from) + 1, height: (SLOT.to - SLOT.from) * ROW - 2, borderRadius: 5, background: INDIGO, padding: '4px 8px 4px 11px', color: '#fff', overflow: 'hidden' }}>
+            <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3.5, background: 'color-mix(in srgb, #7A5FFF 70%, #000)' }} />
+            <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '16px', letterSpacing: -0.08 }}>{L.caller}</div>
+            <div style={{ fontSize: 12, lineHeight: '15px', opacity: 0.9 }}>{L.service} · 12:00</div>
           </motion.div>
         )}
       </AnimatePresence>
+      {/* l'heure courante : pastille rouge dans la colonne des heures, ligne rouge sur la journée */}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: y(NOW) - 8, height: 16, display: 'flex', alignItems: 'center' }}>
+        <span style={{ marginLeft: 12, width: 44, textAlign: 'center', fontSize: 11, fontWeight: 600, lineHeight: '15px', color: '#fff', background: RED, borderRadius: 8, fontVariantNumeric: 'tabular-nums' }}>16:42</span>
+        <span style={{ flex: 1, height: 1.5, background: RED }} />
+      </div>
+      {/* la barre d'onglets du bas de l'app Calendrier */}
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 83, background: 'rgba(249,249,249,0.94)', borderTop: '0.5px solid rgba(60,60,67,0.29)', display: 'flex', justifyContent: 'space-between', padding: '12px 18px 0', fontSize: 17, letterSpacing: -0.4, color: RED }}>
+        {L.tabs.map((t) => <span key={t}>{t}</span>)}
+      </div>
       <div style={{ position: 'absolute', left: '50%', bottom: 8, width: 134, height: 5, marginLeft: -67, borderRadius: 100, background: '#000' }} />
     </div>
   );
 }
 
-/** L'île dynamique pendant l'appel: elle s'ouvre et dit ce qui se passe au téléphone. */
+/** L'île dynamique pendant l'appel: elle s'ouvre et dit ce qui se passe au téléphone.
+ *  Ouverte, elle s'arrête à 103 pt, au-dessus des initiales de la semaine (108 pt) :
+ *  à 104 de haut elle les coupait à moitié. */
 function CallIsland({ open, line, agent, sec }: { open: boolean; line: string; agent: boolean; sec: number }) {
   return (
     <motion.div
       initial={false}
-      animate={open ? { width: 373, height: 104, borderRadius: 46 } : { width: 125, height: 37, borderRadius: 100 }}
+      animate={open ? { width: 373, height: 92, borderRadius: 42 } : { width: 125, height: 37, borderRadius: 100 }}
       transition={{ type: 'spring', stiffness: 260, damping: 28 }}
       style={{ position: 'absolute', top: 11, left: '50%', x: '-50%', background: '#000', overflow: 'hidden', ...sf }}
     >
@@ -158,8 +189,8 @@ function CallIsland({ open, line, agent, sec }: { open: boolean; line: string; a
   );
 }
 
-export default function HeroAgenda({ isFr, className = '', fill = false }: { isFr: boolean; className?: string; fill?: boolean }) {
-  const L = isFr ? TXT.fr : TXT.en;
+export default function HeroAgenda({ lang, className = '', fill = false }: { lang: Lang; className?: string; fill?: boolean }) {
+  const L = pick(lang, TXT.fr, TXT.en, TXT.nl);
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, { margin: '0px 0px -10% 0px' });
@@ -184,9 +215,11 @@ export default function HeroAgenda({ isFr, className = '', fill = false }: { isF
 
   return (
     <div ref={ref} className={`relative ${className}`} role="img"
-      aria-label={isFr
-        ? 'Illustration: pendant l’appel, Qwillio trouve un créneau libre et inscrit le rendez-vous dans l’agenda.'
-        : 'Illustration: during the call, Qwillio finds a free slot and writes the appointment into the calendar.'}>
+      aria-label={pick(lang, 
+        'Illustration: pendant l’appel, Qwillio trouve un créneau libre et inscrit le rendez-vous dans l’agenda.',
+        'Illustration: during the call, Qwillio finds a free slot and writes the appointment into the calendar.',
+        'Illustratie: tijdens het gesprek vindt Qwillio een vrij moment en noteert ze de afspraak in de agenda.',
+      )}>
       {/* `fill`: le téléphone prend toute la largeur reçue, pour servir de fond au hero */}
       <div className={`relative mx-auto ${fill ? 'w-full' : 'w-[68%] max-w-[330px] sm:w-[52%] lg:w-[78%]'}`} style={{ perspective: 1600 }}>
         {/* la rotation sur une enveloppe, le flottement dessous: Framer écrit `transform` en ligne */}

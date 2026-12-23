@@ -1,11 +1,12 @@
 /**
  * Le gabarit commun des mails transactionnels, dans la direction V2
  * « Papier & Signal » (`DA/v2-direction.md`) : papier coquille d'œuf, encre
- * jamais noire, titres en Outfit léger (300), pilule d'encre pour l'action.
+ * jamais noire, titres en Outfit 500, pilule d'encre pour l'action.
  *
- * Trois règles de la DA qui comptent plus dans un mail que sur le site :
- * - Le mauve n'habille JAMAIS un bouton ni un lien sur fond clair. Il vit
- *   dans le logo, l'eyebrow et le puce de liste. Le CTA est une pilule d'encre.
+ * Les règles de la DA qui comptent plus dans un mail que sur le site :
+ * - Le mauve ne vit que dans le logo (21/12/2026). Tout le reste est en encre
+ *   ou en gris, comme le portail. Le CTA est une pilule d'encre.
+ * - Un bloc mis en avant est la CARTE du portail en clair: filet, rayon 16.
  * - Pas de fond blanc pur ni de texte noir pur : canvas #FDFCFC, encre #1D1D1F.
  * - Aligné à gauche, comme une lettre. Un mail centré se lit comme une pub.
  *
@@ -20,20 +21,20 @@ const BRAND = {
   supportUrl: 'mailto:support@qwillio.com',
   // q2, registre clair
   canvas:     '#FDFCFC',
-  band:       '#F5F3F1',
-  plate:      '#EBE8E4',
+  band:       '#F6F6F5',
+  plate:      '#E0E0DE',
   ink:        '#1D1D1F',
   graphite:   '#44403B',
-  body:       '#777169',
-  // Marque : seulement en accent (eyebrow, puce), jamais en bouton
-  indigo:     '#7A5FFF',
-  indigoInk:  '#7349FE',
+  body:       '#504B45',
+  // Anciens accents de marque, désormais neutres
+  indigo:     '#1D1D1F',
+  indigoInk:  '#504B45',
   // Alias conservés pour les appelants historiques
-  violet:     '#7A5FFF',
+  violet:     '#1D1D1F',
   wordmark:   '#1D1D1F',
   pageBg:     '#FDFCFC',
   textMain:   '#1D1D1F',
-  textMuted:  '#777169',
+  textMuted:  '#504B45',
 };
 
 const FONT = "'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif";
@@ -57,7 +58,7 @@ export function brandLink(label: string, url: string): string {
   return `<a href="${url}" style="color:${BRAND.ink};font-weight:500;text-decoration:underline;text-underline-offset:2px;">${label}</a>`;
 }
 
-/** Liste : petite puce indigo, texte graphite. */
+/** Liste : petite puce d'encre, texte graphite. */
 export function brandList(items: string[]): string {
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 20px 0;">${
     items.map(it => `
@@ -75,9 +76,9 @@ export function brandSmall(html: string): string {
   return `<p style="margin:16px 0 0 0;font-family:${FONT};font-size:13px;line-height:1.55;color:${BRAND.body};">${html}</p>`;
 }
 
-/** Titre : Outfit léger (300), la signature V2. */
+/** Titre : Outfit 500, comme les titres du portail et du site. */
 export function brandTitle(text: string): string {
-  return `<h1 style="margin:0 0 20px 0;font-family:${FONT};font-size:30px;font-weight:300;letter-spacing:-0.02em;line-height:1.15;color:${BRAND.ink};">${text}</h1>`;
+  return `<h1 style="margin:0 0 20px 0;font-family:${FONT};font-size:26px;font-weight:500;letter-spacing:-0.02em;line-height:1.15;color:${BRAND.ink};">${text}</h1>`;
 }
 
 /** Paragraphe : 16 px, graphite (plus lisible que le gris « body » sur un écran de téléphone). */
@@ -85,17 +86,17 @@ export function brandText(html: string): string {
   return `<p style="margin:0 0 16px 0;font-family:${FONT};font-size:16px;line-height:1.6;color:${BRAND.graphite};">${html}</p>`;
 }
 
-/** Eyebrow : 13 px, casse de phrase, encre indigo. Une seule par mail. */
+/** Eyebrow : 13 px, casse de phrase, gris du corps. Une seule par mail. */
 export function brandEyebrow(text: string): string {
   return `<p style="margin:0 0 10px 0;font-family:${FONT};font-size:13px;font-weight:500;line-height:1.4;color:${BRAND.indigoInk};">${text}</p>`;
 }
 
-/** Bloc mis en avant (numéro, prix, date) : plaque taupe sans bordure ni ombre. */
+/** Bloc mis en avant (numéro, prix, date) : la carte du portail, en clair. */
 export function brandCard(html: string): string {
   return `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 28px 0;">
       <tr>
-        <td bgcolor="${BRAND.band}" style="background:${BRAND.band};border-radius:20px;padding:24px 24px;">${html}</td>
+        <td bgcolor="${BRAND.band}" style="background:${BRAND.band};border:1px solid ${BRAND.plate};border-radius:16px;padding:20px 24px;">${html}</td>
       </tr>
     </table>`;
 }
@@ -118,12 +119,14 @@ export function brandWrap(opts: {
   unsubscribeHtml?: string;
   /* La langue du mail, pour le pied de page et l'attribut `lang`. Par défaut
      l'anglais, pour ne rien changer aux appels qui ne la passent pas encore. */
-  lang?: 'fr' | 'en';
+  lang?: 'fr' | 'nl' | 'en';
 }): string {
   const { title, preheader: ph, body, unsubscribeHtml = '', lang = 'en' } = opts;
   const tagline = lang === 'fr'
     ? 'Qwillio, la réceptionniste IA des métiers de service. Bruxelles.'
-    : 'Qwillio, the AI receptionist for service businesses. Brussels.';
+    : lang === 'nl'
+      ? 'Qwillio, de AI-receptionist voor dienstverlenende zaken. Brussel.'
+      : 'Qwillio, the AI receptionist for service businesses. Brussels.';
 
   return `<!DOCTYPE html>
 <html lang="${lang}">

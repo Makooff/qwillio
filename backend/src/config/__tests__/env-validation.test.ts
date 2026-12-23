@@ -13,6 +13,8 @@ function baseEnv(overrides: Record<string, unknown> = {}) {
     VAPI_PRIVATE_KEY: 'vapi_x',
     VAPI_WEBHOOK_SECRET: 'vapi_whsec_x',
     RESEND_API_KEY: 're_x',
+    VOICE_RUNTIME: 'core',
+    VOICE_CORE_API_KEY: 'vc_x',
     ...overrides,
   } as any;
 }
@@ -52,9 +54,28 @@ describe('validateEnv — production secret guards', () => {
   /* Ces deux clés provoquent des pannes MUETTES et totales: aucun appel traité,
      aucune inscription possible. Un démarrage refusé se voit dans Render, une
      production silencieusement inutile ne se voit nulle part. */
-  it('refuse de démarrer sans VAPI_WEBHOOK_SECRET en production', () => {
-    const { errors } = validateEnv(baseEnv({ VAPI_WEBHOOK_SECRET: '' }));
+  it('refuse de démarrer sans VAPI_WEBHOOK_SECRET en production quand Vapi décroche', () => {
+    const { errors } = validateEnv(baseEnv({ VOICE_RUNTIME: 'vapi', VAPI_WEBHOOK_SECRET: '' }));
     expect(errors.some((e) => e.includes('VAPI_WEBHOOK_SECRET'))).toBe(true);
+  });
+
+  it("n'exige plus VAPI_WEBHOOK_SECRET sur le core (défaut)", () => {
+    const { errors, warnings } = validateEnv(baseEnv({ VOICE_RUNTIME: undefined, VAPI_WEBHOOK_SECRET: '' }));
+    expect(errors).toEqual([]);
+    expect([...errors, ...warnings].some((m) => m.includes('VAPI_WEBHOOK_SECRET'))).toBe(false);
+  });
+
+  it('refuse de démarrer sans VOICE_CORE_API_KEY sur le core', () => {
+    const { errors } = validateEnv(baseEnv({ VOICE_CORE_API_KEY: '  ' }));
+    expect(errors.some((e) => e.includes('VOICE_CORE_API_KEY'))).toBe(true);
+    // Le runtime absent vaut core, comme dans env.ts.
+    const sansRuntime = validateEnv(baseEnv({ VOICE_RUNTIME: undefined, VOICE_CORE_API_KEY: '' }));
+    expect(sansRuntime.errors.some((e) => e.includes('VOICE_CORE_API_KEY'))).toBe(true);
+  });
+
+  it("n'exige pas VOICE_CORE_API_KEY en retour arrière Vapi", () => {
+    const { errors } = validateEnv(baseEnv({ VOICE_RUNTIME: 'vapi', VOICE_CORE_API_KEY: '' }));
+    expect(errors).toEqual([]);
   });
 
   it('refuse de démarrer sans RESEND_API_KEY en production', () => {
@@ -65,10 +86,18 @@ describe('validateEnv — production secret guards', () => {
   it('ALLOW_DEGRADED_BOOT fait redescendre ces deux points en avertissements', () => {
     // La soupape: un oubli ne doit jamais immobiliser un déploiement d'urgence.
     const { errors, warnings } = validateEnv(
-      baseEnv({ VAPI_WEBHOOK_SECRET: '', RESEND_API_KEY: '', ALLOW_DEGRADED_BOOT: '1' }),
+      baseEnv({ VOICE_CORE_API_KEY: '', RESEND_API_KEY: '', ALLOW_DEGRADED_BOOT: '1' }),
+    );
+    expect(errors).toEqual([]);
+    expect(warnings.some((w) => w.includes('VOICE_CORE_API_KEY'))).toBe(true);
+    expect(warnings.some((w) => w.includes('RESEND_API_KEY'))).toBe(true);
+  });
+
+  it('ALLOW_DEGRADED_BOOT vaut aussi pour VAPI_WEBHOOK_SECRET en retour arrière', () => {
+    const { errors, warnings } = validateEnv(
+      baseEnv({ VOICE_RUNTIME: 'vapi', VAPI_WEBHOOK_SECRET: '', ALLOW_DEGRADED_BOOT: '1' }),
     );
     expect(errors).toEqual([]);
     expect(warnings.some((w) => w.includes('VAPI_WEBHOOK_SECRET'))).toBe(true);
-    expect(warnings.some((w) => w.includes('RESEND_API_KEY'))).toBe(true);
   });
 });

@@ -39,7 +39,7 @@ const VERDICT_TONE: Record<'good' | 'bad' | 'neutral', string> = {
 export default function ComparisonPage() {
   const { slug } = useParams<{ slug: string }>();
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const page = slug ? getComparisonBySlug(slug) : undefined;
 
   useSEO({
@@ -133,7 +133,7 @@ export default function ComparisonPage() {
                 return (
                   <RevealV2 key={i} y={16}>
                     <figure className="my-10">
-                      <div className="overflow-x-auto">
+                      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tableau (défile horizontalement)">
                         <table className="w-full border-collapse text-[14px] q2-body-text">
                           <thead>
                             <tr>
@@ -175,7 +175,7 @@ export default function ComparisonPage() {
               if (block.type === 'verdict') {
                 return (
                   <RevealV2 key={i} y={16}>
-                    <aside role="note" className="my-10 rounded-[20px] bg-q2-band p-7 md:p-8">
+                    <aside role="note" className="my-10 rounded-2xl border border-q2-plate bg-q2-band p-7 md:p-8">
                       <p className={`q2-eyebrow mb-3 ${VERDICT_TONE[block.tone]}`}>{block.title}</p>
                       <p className="text-[17px] leading-[1.6] text-q2-ink q2-body-text max-w-[620px]">
                         {block.text}
@@ -192,14 +192,14 @@ export default function ComparisonPage() {
               );
             })}
             {page.sources?.length > 0 && <p className="text-xs text-[var(--q2-muted)]">
-            {lang === 'fr' ? 'Sources officielles : ' : 'Official sources: '}
+            {lang !== 'en' ? 'Sources officielles : ' : 'Official sources: '}
             {page.sources.map(source => <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{source.label}</a>)}
           </p>}
         </article>
         </Container>
       </Section>
 
-      <Section variant="drenched-indigo" aria-label={isFr ? 'Essayer Qwillio' : 'Try Qwillio'}>
+      <Section variant="brand" aria-label={isFr ? 'Essayer Qwillio' : 'Try Qwillio'}>
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <RevealV2>
             <h2 className="q2-h2 text-white max-w-[640px]">

@@ -21,6 +21,16 @@ The marketing site and the client portal were rebuilt as **« Papier & Signal »
 - Client portal: `pages/client/*` under `components/layout/ClientLayout` (V1 pages kept on purpose, the owner prefers them). `pages/v2/app/*` exists but is **not routed**.
 - Auth: `pages/v2/auth/*` on `AuthShell`, which mounts the full site nav plus a « Retour » link.
 
+### LE design système, unique (validé le 21/12/2026)
+
+Référence : Paramètres › Compte, Rendez-vous, hub Réceptionniste. Il vaut pour le portail, l'admin, l'espace closer, le site ET les mails.
+
+- **Carte** : rayon 16, un filet de 1 px, un seul remplissage (`#111111` sur `#0A0A0A` en sombre ; `q2-band` + filet `q2-plate` en clair). Jamais de carte dans une carte : des lignes séparées par des filets.
+- **Commandes** : pilule. Primaire et option choisie = pilule PLEINE (`#F5F5F7` texte `#0A0A0A` en sombre, encre en clair). Champ : rayon 12. Une grande tuile cliquable garde rayon 12 avec `data-radius="keep"`.
+- **Typo** : Outfit, titres 500, jamais 300. Libellé de groupe 12 px 500 gris, sans capitales, sans mono.
+- **Couleur** : pas de mauve dans le portail, l'admin, le closer ni les mails. Sur le SITE, le mauve est de retour (demande du propriétaire, 22/12/2026) : `q2-indigo`, `q2-violet` et leurs encres, et **les illustrations prennent le mauve du rond de gauche du logo, `#7A5FFF` (`q2-indigo`)**, jamais un gris à la place. Depuis le 23/12/2026 (« y'a que blanc et noir »), chaque page publique se ferme sur un aplat mauve (`Section variant="brand"`, `#7349FE`, texte blanc), la carte Pro porte le même aplat, et les cartes alternent gris (`q2-band`) et teintes `--q2-tint-indigo` / `--q2-tint-violet`. `q2-focus` reste l'anneau de focus du portail. Statuts : `#22C55E` `#F59E0B` `#EF4444` `#38BDF8`.
+- **Classes** : `components/client/portal-classes.ts` (portail), `styles/pro-theme.ts` et `admin-theme.ts` (admin), `CardV2` (site), `services/email-template.ts` (mails, toujours en clair).
+
 ### q2 tokens (`frontend/src/styles/v2.css` + `tailwind.config.js`)
 
 The **seven surface/text tokens are CSS variables written as RGB channels**, so the site can switch to dark from one place while keeping Tailwind opacity modifiers (`border-q2-plate/70`):
@@ -28,20 +38,43 @@ The **seven surface/text tokens are CSS variables written as RGB channels**, so 
 | Token | Light | Dark |
 |---|---|---|
 | `q2-canvas` | `#FDFCFC` | `#0E0F11` |
-| `q2-band` | `#F5F3F1` | `#131417` |
-| `q2-plate` | `#EBE8E4` | `#232529` |
-| `q2-ink` | `#1D1D1F` | `#F5F4F2` |
-| `q2-graphite` | `#44403B` | `#C9C6C1` |
-| `q2-body` | `#777169` | `#98948E` |
-| `q2-faint` | `#A59F97` | `#6B6862` |
+| `q2-band` | `#E2E2E1` | `#111111` |
+| `q2-plate` | `#CBCBC9` | `#1B1B1B` |
+| `q2-ink` | `#1D1D1F` | `#F5F5F7` |
+| `q2-graphite` | `#44403B` | `#C7C7CC` |
+| `q2-body` | `#504B45` | `#A1A1A8` |
+| `q2-faint` | `#58534C` | `#8E8E93` |
 
-**Do NOT flip with the theme** (same value in both): the brand mauve (`q2-indigo`, `q2-violet`, `q2-deep`, `q2-lift`) and the drenched register (`q2-void #08090A`, `q2-carbon`, `q2-obsidian`). Drenched sections are dark in *both* themes: that is their job in the narrative.
+Valeurs relevées dans `v2.css` le 12/12/2026 après l'audit axe (WCAG 2.2 AA) : body et faint ont été foncés pour tenir le contraste sur la bande. `npm run a11y` (frontend) rejoue l'audit sur le build.
+
+`q2-body` et `q2-faint` ont été assombris le 04/12/2026 pour passer WCAG AA (4,5:1) sur la crème ET sur la bande grise ; `--q2-indigo-ink` et `--q2-violet-ink` valent désormais `q2-body`. Deux audits ayant tourné en parallèle, la fusion du 12/12 a gardé pour chaque jeton la valeur la plus sombre des deux, donc le contraste le plus fort. Les remonter refait tomber l'audit axe.
+
+**Do NOT flip with the theme** (same value in both): the brand mauve (`q2-indigo`, `q2-violet`, `q2-deep`, `q2-lift`) and the drenched register (`q2-void #0A0A0A`, `q2-carbon`, `q2-obsidian`). Drenched sections are dark in *both* themes: that is their job in the narrative.
 
 Two traps the dark theme sets, both already fixed once:
 - **`bg-q2-ink text-white` becomes white on white.** Ink is light in dark mode. Use `text-q2-canvas`, which is correct both ways.
 - **A literal cream (`#fdfcfc`) in a gradient repaints the page light** over the switched canvas. Any veil or section gradient must use `rgb(var(--q2-canvas))`.
 
 Theme state: `stores/themeStore.ts`, three values (`light` / `dark` / `system`, default system). In system mode the `data-theme` attribute is *removed* and the media query decides, so a live OS switch follows. `bootTheme()` runs in `main.tsx` before first render to avoid a white flash.
+
+### Portal palette (client portal, dark)
+
+The portal has ONE gray theme, defined in `tailwind.config.js` under `portal`. Use only these; never `bg-white/[0.0x]`, a hex gray, or a `q2-*` dark token:
+
+| Role | Token |
+|---|---|
+| Page | `portal-bg` #0A0A0A |
+| Opaque panel (modal, menu, slide-over) | `portal-panel` #111111 |
+| Card / subtle surface | `portal-card` (white 3 %) |
+| Field, chip | `portal-field` (white 5 %) |
+| Hover, selected | `portal-raise` (white 8 %) |
+| Strong state, hover on a raised element | `portal-strong` (white 12 %) |
+| Line / divider | `portal-line` (white 7 %) |
+| Emphasized line | `portal-line-strong` (white 12 %) |
+| Focused field | `portal-focus` (white 20 %) |
+| Text | `portal-ink` / `portal-sec` / `portal-ter` |
+
+A primary button is `bg-portal-ink text-portal-bg`. No brand mauve in the portal.
 
 ### Motion, V2
 
@@ -109,9 +142,11 @@ appelant → numéro Twilio (mobile belge 04xx)
 **Hébergement** : l'API de production est `qwillio-eu` sur Render à **Francfort**
 (`render.yaml` à la racine, URL par défaut du front
 `https://qwillio-eu.onrender.com`), à côté du worker et de LiveKit.
-`backend/render.yaml` (Oregon) est l'ancien blueprint. Avant de réannoncer
-« hébergement UE » sur le site, vérifier aussi la région de la base Neon
-(`docs/MIGRATION-UE-RUNBOOK.md`).
+`backend/render.yaml` (Oregon) est l'ancien blueprint. La base Neon est
+aussi à Francfort (projet `qwillio-eu`, `eu-central-1`, lu dans la console et
+sur la `DATABASE_URL` de Render le 16/12/2026) : le site annonce donc des
+données hébergées en Europe, depuis `DATABASE_REGION` (`config/company.ts`).
+Remettre cette constante à `null` retire la promesse de toutes les pages.
 
 **Coûts** : les chiffres « Vapi = 76 % de la facture » (6quinquesexagesies) et
 `config/voice-economics.ts` décrivent la chaîne Vapi. Le coût à la minute du
@@ -2721,17 +2756,166 @@ filtre de transcription : après deux paroles distinctes de l'agent revenues en
 écho, l'appel est tenu pour un haut-parleur et les fragments courts sont écartés
 à leur tour. Avant cette preuve, rien ne change. `VC_SPEAKER_MODE=0` coupe.
 
+### 6terseptuagesies. Deux décisions du propriétaire (13/12/2026)
+- **Absences (« 1B »)** : par défaut, la personne est VENUE. Plus aucune tâche
+  ne passe un rendez-vous en `no_show` toute seule ; le commerce clique
+  « Absent » (`POST /my-dashboard/bookings/:id/no-show`,
+  `bookingReminderService.markNoShow`), et la relance « reprendre rendez-vous »
+  part à ce moment-là, dans les 24 h. La demande d'avis Google part 1 h après
+  un « venu », 3 h après un rendez-vous resté « confirmé »
+  (`ATTENDANCE_GRACE_MS`). Le prix assumé : un absent jamais signalé reçoit un
+  « merci pour votre visite ».
+- **Multi-sites (« 2B »)** : l'index anti-double-réservation porte le site,
+  `client_bookings_slot_site_unique` sur
+  `(client_id, COALESCE(location_id, uuid nul), booking_date, booking_time)`.
+  COALESCE et pas la colonne nue : deux NULL sont distincts dans un index
+  unique, la colonne nue aurait rouvert les doubles réservations à tout client
+  sans site. `takenSlots(clientId, jour, site)` lit la grille du site, et
+  écarte une plage d'agenda ENTIÈREMENT couverte par des rendez-vous d'autres
+  sites (un seul agenda Google pour tous les sites). Le worker envoie
+  `trunkNumber` et `room` (`platform.LIGNE_APPEL`) ; sans eux, tout le client
+  occupe la grille, comme avant. Le chemin Vapi lit toujours le client entier.
+
+### 6quaterseptuagesies. Le système va chercher le patron (14/12/2026)
+Suite de 1B : un bouton dans le portail ne suffisait pas, le patron n'ouvre
+pas son portail tous les soirs. `services/sms-automation/attendance-recap.service.ts`
+envoie, entre 19 h et 23 h du commerce et seulement s'il y a eu des
+rendez-vous, un courriel (et un SMS si la préférence `attendanceRecap` le
+dit, par défaut comme les rendez-vous) avec la liste du jour et UN lien vers
+`/api/public/attendance`, une page sans connexion, signée par HMAC du client
+et du jour, valable sept jours. Une ligne `attendance_recaps` (unique client +
+jour) empêche le second envoi. **La page ne marque rien à l'ouverture** : les
+antivirus de messagerie ouvrent tous les liens, donc le geste est un bouton
+(POST) qui revient en 303, et un test le garde. « Finalement venu » corrige
+une erreur. La demande d'avis d'un rendez-vous resté « confirmé » part le
+LENDEMAIN à partir de 10 h (`REVIEW_NEXT_DAY_HOUR`), après le récapitulatif ;
+« venu » reste à une heure.
+
+### 6quinquiesseptuagesies. Remplir l'agenda sans le patron (14/12/2026)
+Quatre automatisations de plus, toutes éteintes par défaut, réglées dans la
+section SMS du portail (`SmsAutomationSettings`), et une alerte côté admin.
+- **Rappel de retour** (`recall.service.ts`) : quand le DERNIER rendez-vous d'un
+  numéro a `recallWeeks` semaines (sinon le défaut du métier,
+  `RECALL_WEEKS_BY_NICHE` : dentiste 26, salon 6, garage 52…) et qu'aucun
+  rendez-vous plus récent n'existe. Un métier sans rythme connu (restaurant,
+  avocat) doit choisir un délai, sinon le PUT refuse (`recall_weeks_required`) :
+  allumé sans délai, il n'enverrait jamais rien, en silence.
+- **Créneau libéré** (`slot-offer.service.ts`), branché dans `cancelBooking`
+  (portail, agent, SMS « 2 », réconciliation d'agenda, une seule porte) : les
+  trois rendez-vous suivants du même site reçoivent la proposition d'avancer.
+  Le SMS ne déplace RIEN, il dit d'appeler ; c'est l'agent qui relit l'agenda et
+  déplace. Réserver par SMS sur une place offerte à trois ferait trois
+  rendez-vous au même créneau.
+- **Relance d'appel sans rendez-vous** (`follow-up.service.ts`) : le lendemain,
+  seulement si aucun lead n'a été pris (un lead est une promesse de rappel, et
+  « rappelez-nous » la contredirait) et si aucun rendez-vous du numéro n'a bougé
+  depuis l'appel (une personne qui a annulé ne veut pas qu'on lui écrive).
+- Les trois passent par `claimAndSend` : STOP, délai par numéro, ligne réclamée
+  sous index unique AVANT l'envoi (`automation_sends`), statut réel après.
+- **Bilan du mois** (`monthly-report.service.ts`, le 1er à 8 h UTC) : ne répète
+  pas la semaine. Il compte les appels décrochés HORS des heures d'ouverture
+  (ceux qu'une messagerie aurait pris), ce que les automatisations ont rattrapé,
+  et la tendance contre le mois d'avant. Aucun montant en euros : on ne connaît
+  pas le panier du commerce.
+- **Clients en danger** (`client-health.service.ts`) : une ligne qui recevait
+  (3 appels ou plus dans le mois) et ne reçoit plus depuis 4 jours, ou un client
+  inscrit depuis 7 jours sans un appel. Discord au palier de 4, 7 et 14 jours, et
+  la liste sur la page admin « Lignes ». Un renvoi coupé ne casse rien chez nous :
+  c'est le seul endroit où il se voit avant le départ du client.
+
+### 6sexiesseptuagesies. La page de réservation en ligne (14/12/2026)
+`/reserver/<publicKey>` : le lien que le commerce met sur Google, Instagram ou
+son site. La clé est celle du widget de chat (`chat_channel_settings`), elle
+DÉSIGNE sans autoriser ; ce qui ouvre la page, c'est `bookingPageEnabled`
+(éteint par défaut), un abonnement actif ou en essai, et un agenda connecté
+avec la prise de rendez-vous allumée. Les trois refus rendent le même 404 :
+la page ne dit pas à un inconnu pourquoi. Elle n'a aucune règle à elle : les
+créneaux viennent de `availableSlots`, l'écriture de `createWrittenBooking`
+(le chemin du chat), donc mêmes horaires, mêmes fermetures, et Postgres reste
+le seul juge du doublon entre le téléphone et la page. Gardes : horizon de
+60 jours, prénom ET nom (`nameProblem`), téléphone obligatoire (confirmation
+et rappel SMS), service pris dans la liste du commerce seulement, pot de miel,
+5 réservations par heure et par IP, 60 par jour et par commerce. La ligne porte
+« Réservé en ligne. » en demandes particulières, et le gérant est prévenu par
+l'événement `booking` (cloche, courriel ou SMS selon ses préférences).
+Multi-sites : la page réserve pour le client entier (`locationId` nul), comme
+avant 2B ; choisir le site sur la page reste à faire.
+
+### 6septiesseptuagesies. Les mails de prospection laissent une trace (16/12/2026)
+Un mail envoyé depuis la fiche d'un lead partait chez Resend et ne laissait
+RIEN dans l'app. La table `outreach_messages` porte désormais chaque envoi
+manuel (mail et SMS, réussi ou refusé) avec l'identifiant Resend, et les
+événements `email.delivered / opened / clicked / bounced / complained` la font
+avancer (`nextStatus` : jamais de recul, rejet final). Une réponse arrive par
+l'événement `email.received` (le corps est relu sur `GET /emails/receiving/:id`,
+le webhook n'en porte que les métadonnées) et se relie au lead par l'adresse
+de l'expéditeur. Elle s'affiche comme du TEXTE, jamais en HTML, et ne change
+pas le statut du lead (une réponse peut être un refus). Prospection → bouton
+« Échanges », la section « Échanges » de chaque fiche, et l’agent admin
+(`outreach_messages`, les échanges dans `get_prospect`, les réponses des deux
+derniers jours dans `today_briefing`).
+**Les réponses n'arrivent que si Resend les reçoit** : `replyTo` reste l'alias
+de la boîte principale (hello@…), donc il faut soit transférer cette boîte vers
+une adresse d'un sous-domaine dont Resend assure la réception (MX sur
+`reply.qwillio.com`, jamais sur `qwillio.com`, qui casserait la vraie boîte),
+soit changer `replyTo`, ce qui déplace l'endroit où les prospects répondent :
+décision du propriétaire. Et le webhook Resend doit être abonné à ces six
+événements plus `email.received`.
+
+### 6octiesseptuagesies. La démo du site décrochait sur le profil de repli (19/12/2026)
+« La démo marche mais n'est pas branchée sur les scripts, les prénoms et les
+voix. » Exact, et la cause était dans l'AUTRE dépôt : la plateforme signait une
+charge `qwillioWeb` (prénom, voix, métier, consignes, connaissance) dans le
+dispatch LiveKit, et le worker ne la lisait jamais. Le fichier
+`session_web.py` que nos commentaires citaient n'existait sur aucune branche
+de `qwillio-voice-core`. Sans numéro appelé, le worker prenait le profil de
+repli (« Léa », sa voix à lui, aucune consigne), pour la démo publique ET pour
+l'appel test du portail. Il est écrit : charge absente = appel téléphonique,
+charge malformée = refus (room fermée), et une session navigateur n'écrit
+RIEN (pas de `clientId`, pas d'agenda, pas de transfert, pas de compte rendu),
+quoi que dise la charge. La durée accordée est tenue par le worker.
+Côté plateforme, la démo core n'envoyait que « Ville : X » : elle porte
+maintenant le scénario du métier (`coreDemoNotes`), et renvoie le prénom
+CHOISI. L'appel test lit la ligne (prénom, accueil, consignes) comme le
+décroché réel. Le mode `setup` (assistant de configuration à la voix) n'est
+toujours pas servi par le worker : il décroche en réceptionniste.
+
+### 6noniesseptuagesies. Google et les IA lisaient une page vide (22/12/2026)
+Les robots des IA (GPTBot, ClaudeBot, PerplexityBot) et les aperçus de liens
+n'exécutent pas le JavaScript. Chaque adresse leur servait le même HTML vide,
+avec le titre de l'accueil et une canonique vers l'accueil. Et `llms.txt`
+annonçait encore 149 €, 497 $ et des résultats clients inventés.
+- **`scripts/prerender.mjs`** (dernière étape de `npm run build`) monte la vraie
+  app dans jsdom et écrit `dist/<adresse>/index.html` pour chaque page de
+  `lib/public-paths.ts` : titre, description, canonique, hreflang, JSON-LD et
+  texte. Le texte est caché dès que JavaScript tourne (`html.js`), rien ne
+  change à l'écran. Il FAIT ÉCHOUER le build si une page est vide.
+- **Le repli Vercel est `/app.html`**, une coquille sans canonique, plus
+  `/index.html`, qui est maintenant la page d'accueil.
+- **Une nouvelle page publique** s'ajoute à `SITEMAP_PATHS` et à
+  `public/sitemap.xml`, dans les trois langues. Seuls les articles et les
+  comparatifs n'existent pas en néerlandais (`hasDutchVersion`) : `/nl` y pointe
+  vers la page française. `dutch-pages.test.tsx` compare les langues texte par
+  texte sur les pages traduites en dernier.
+- **`llms.txt`, `llms-full.txt`, les prix du JSON-LD et `robots.txt`** sont
+  tenus par `lib/ai-facts.test.ts`, qui les compare à `pricing-plans.ts`. Un
+  robot nommé ignore le groupe `*` : tous partagent donc UN groupe.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).
 - Géométrie de l'arc du carrousel en 390 px : le compteur ne domine plus, mais l'anneau entier n'a pas été vu à cette largeur.
 - Le flou de la nav sur iOS est corrigé mais **ne peut être validé que sur un vrai iPhone**.
 - Vidéo de fond du hero (`/hero-loop.mp4`) : absente, le hero s'en passe proprement.
-- Région Render : l'API tourne désormais à Francfort (`qwillio-eu`, voir plus haut). Le site ne promet toujours pas d'hébergement UE : vérifier la région de la base Neon avant de réécrire la promesse.
+- Région : l'API ET la base tournent à Francfort (vérifié le 16/12/2026), et le site l'annonce depuis `DATABASE_REGION`.
 - CRM : **corrigé**, les appels remplissent bien les contacts, et les pages sont reliées au menu. Seul le **pipeline** reste alimenté à la main (« Nouvelle affaire ») : rien ne crée d'affaire automatiquement, et c'est assumé tant qu'on ne sait pas à quelle condition un lead en mérite une.
-- **RLS Postgres : toujours absente.** L'isolation entre clients est applicative,
-  75 `req.clientId` posés à la main dans les WHERE. C'est le point qui tombe au
-  premier questionnaire de sécurité d'un client entreprise.
+- **RLS Postgres : posée, pas encore allumée.** Chaque table à `client_id` a sa
+  politique (`tenant-rls-policies.test.ts` refuse une table qui n'en a pas), et
+  `config/tenant-rls.ts` pose le contexte par requête. Elle reste INERTE tant que
+  `TENANT_RLS` ne vaut pas `enforce` et que le rôle `qwillio_app` n'existe pas :
+  les gestes sont dans `docs/RLS-RUNBOOK.md`, à faire par le propriétaire, d'abord
+  en `TENANT_RLS=log`. Tant que ce n'est pas fait, l'isolation reste applicative
+  et c'est le point qui tombe au premier questionnaire de sécurité.
   Depuis le 09/09, un test **lit le source** du contrôleur client et impose deux
   règles : une table ordinaire porte toujours un `clientId` dans le WHERE d'une
   écriture, et une **racine** de locataire (`client`, `user`) n'est jamais
@@ -2764,9 +2948,8 @@ Trois lots livrés (PR #118). Ce qu'il faut en retenir pour ne pas défaire le t
   est une liste séparée par des virgules, et `/client-portal/:id` n'existe pas.
 - **Plus aucune donnée inventée dans le portail.** La courbe de l'aperçu trace
   `dailyCalls`, et affiche un état vide plutôt qu'une progression écrite en dur.
-- **Le site ne promet plus d'hébergement UE.** Écrit quand Render était en Oregon ;
-  l'API est depuis passée à Francfort (`qwillio-eu`). Vérifier la base Neon avant
-  de réécrire la promesse.
+- **Hébergement UE : de nouveau annoncé (16/12/2026)**, une fois l'API ET la base
+  Neon vérifiées à Francfort. La promesse se lit sur `DATABASE_REGION`.
 - **Compte de démonstration** : `npm run db:seed:demo` (refuse de tourner en
   production). C'est ce qui donne un tableau de bord peuplé pour une démonstration.
 
@@ -2817,6 +3000,15 @@ sur le portail Stripe.
   avec un numéro belge libre qui les attend en base. `npm run phone:assign`
   (simulation) puis `--confirm` leur donne leur ligne, en passant par la même
   fonction que l'inscription. `--email=` cible un seul compte.
+- **Les SMS entrants n'arrivaient nulle part (21/12/2026).** `phone:buy` et
+  `phone:adopt` réglaient la voix (trunk) et jamais l'adresse SMS du numéro :
+  Twilio recevait le SMS et ne le transmettait à personne, donc la conversation
+  SMS avec l'IA, les réponses « 1 / 2 » aux rappels et STOP étaient mortes sans
+  erreur. Un numéro acheté naît désormais avec `smsUrl`
+  (`config/twilio-sms-webhook.ts`, dérivée de `API_BASE_URL`, que la signature
+  Twilio exige), et `npm run phone:sms-webhook` (simulation) puis `--confirm`
+  la pose sur les numéros existants. Une adresse qui n'est pas la nôtre est
+  signalée et laissée en place.
 - **Une résiliation rend le numéro au lot**, elle ne le rend pas à Twilio : il est
   déjà payé et déjà couvert. Sans ce geste, chaque départ retirerait une ligne du
   stock pour toujours.

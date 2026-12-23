@@ -304,7 +304,7 @@ export default function IntegrationsOrbit({ isFr }: { isFr: boolean }) {
         <div
           key={n.id}
           data-orbit-node={n.id}
-          className={`q2-lit absolute ${n.corner} w-[120px] sm:w-[168px] rounded-[18px] bg-q2-canvas border border-q2-plate px-3 py-3 shadow-[var(--q2-shadow-whisper)]`}
+          className={`q2-lit absolute ${n.corner} w-[120px] sm:w-[168px] rounded-2xl bg-q2-canvas border border-q2-plate px-3 py-3 shadow-[var(--q2-shadow-whisper)]`}
         >
           {/* La pastille est éteinte au repos (retour utilisateur : les quatre
               halos allumés en permanence ne voulaient rien dire). Le halo et

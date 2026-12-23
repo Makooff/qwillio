@@ -51,7 +51,7 @@ export default function StatStrip({ items, label }: { items: StatCell[]; label?:
 
   return (
     <div
-      className="flex items-stretch justify-between divide-x divide-white/[0.06]"
+      className="flex items-stretch justify-between divide-x divide-portal-line"
       role={filtering ? 'group' : undefined}
       aria-label={label}
     >
@@ -72,7 +72,7 @@ export default function StatStrip({ items, label }: { items: StatCell[]; label?:
                      BASE ferait flotter l'icône, l'aligner au centre la
                      décalerait vers le bas des chiffres. Ce demi-pixel la pose
                      sur la hauteur d'x. */
-                  className="text-white/30 flex-shrink-0 translate-y-[-1px] self-center"
+                  className="text-portal-ter flex-shrink-0 translate-y-[-1px] self-center"
                   aria-hidden="true"
                 />
               )}
@@ -89,17 +89,17 @@ export default function StatStrip({ items, label }: { items: StatCell[]; label?:
                   contrepartie de cette insécabilité: une durée de six signes
                   mesure 96 px en 18 px gras, pour une colonne de 87 px, et elle
                   débordait sur l'icône de la cellule voisine. */}
-              <p className="text-[16px] sm:text-[26px] font-medium tabular-nums leading-none text-white/90 whitespace-nowrap">
+              <p className="text-[16px] sm:text-[26px] font-medium tabular-nums leading-none text-portal-ink whitespace-nowrap">
                 {k.value}
               </p>
               {k.delta !== undefined && k.delta !== 0 && (
-                <span className={`flex items-center gap-0.5 text-[10px] font-semibold self-center ${k.delta > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                <span className={`flex items-center gap-0.5 text-[12px] font-semibold self-center ${k.delta > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
                   {k.delta > 0 ? <ArrowUp size={10} aria-hidden="true" /> : <ArrowDown size={10} aria-hidden="true" />}
                   {Math.abs(k.delta)}%
                 </span>
               )}
             </div>
-            <p className="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-white/40 mt-1.5 leading-tight">
+            <p className="flex items-center gap-1.5 text-[12px] text-portal-ter mt-1.5 leading-tight">
               {k.color && (
                 <span
                   className="w-1.5 h-1.5 rounded-full flex-shrink-0"
@@ -121,7 +121,7 @@ export default function StatStrip({ items, label }: { items: StatCell[]; label?:
             onClick={k.onClick}
             aria-pressed={!!k.active}
             data-radius="keep"
-            className={`${box} transition-opacity ${k.active ? 'opacity-100' : 'opacity-55 hover:opacity-100'}`}
+            className={`${box} transition-opacity ${k.active ? 'opacity-100' : 'opacity-80 hover:opacity-100'}`}
           >
             {inner}
           </button>

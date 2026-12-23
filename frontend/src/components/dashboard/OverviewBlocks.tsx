@@ -43,14 +43,14 @@ export function SubPageHeader({
 export function DeltaTag({ pct, dir, suffix }: { pct: number; dir: Dir; suffix?: string }) {
   if (dir === 'flat' || pct === 0) {
     return (
-      <span className="text-[11.5px]" style={{ color: pro.textTer }}>
+      <span className="text-[12px]" style={{ color: pro.textTer }}>
         Stable{suffix ? ` ${suffix}` : ''}
       </span>
     );
   }
   const up = dir === 'up';
   return (
-    <span className="inline-flex items-center gap-1 text-[11.5px] font-medium" style={{ color: up ? pro.ok : pro.bad }}>
+    <span className="inline-flex items-center gap-1 text-[12px] font-medium" style={{ color: up ? pro.ok : pro.bad }}>
       {up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
       {pct}%
       {suffix && <span className="font-normal ml-1" style={{ color: pro.textTer }}>{suffix}</span>}
@@ -83,14 +83,19 @@ export function KpiSplit({ items }: { items: KpiCell[] }) {
        de « Total appels », contre le bord de la page (retour utilisateur, et
        le bandeau latéral en accent est banni par la charte). La cellule 3, la
        seule que cette règle devait rattraper, garde le sien. */
-    ? 'grid-cols-2 sm:grid-cols-4 [&>*:nth-child(2n+1)]:border-l-0 sm:[&>*:nth-child(2n+1):not(:first-child)]:border-l [&>*:nth-child(3)]:pl-0 sm:[&>*:nth-child(3)]:pl-6'
+    ? 'grid-cols-2 sm:grid-cols-4 [&>*:nth-child(2n+1)]:!border-l-0 sm:[&>*:nth-child(2n+1):not(:first-child)]:!border-l [&>*:nth-child(3)]:pl-0 sm:[&>*:nth-child(3)]:pl-6'
     : 'grid-cols-3';
   return (
-    <div className={`grid ${cols} gap-y-4 divide-x divide-white/[0.06]`}>
+    <div className={`grid ${cols} gap-y-4 divide-x divide-portal-line`}>
       {items.map((k, i) => (
         <div key={i} className="py-1 px-3 sm:px-6 first:pl-0 last:pr-0">
-          <p className="text-[11px] sm:text-[12px] leading-tight" style={{ color: pro.textSec }}>{k.label}</p>
-          <p className="text-[20px] sm:text-[26px] font-medium tabular-nums leading-none mt-2" style={{ color: pro.text }}>
+          <p className="truncate whitespace-nowrap text-[12px] leading-tight" style={{ color: pro.textSec }}>{k.label}</p>
+          {/* Une valeur sans chiffre (« Non mesuré ») est un état, pas un
+              nombre: en corps de chiffre elle débordait de sa colonne. */}
+          <p
+            className={`truncate whitespace-nowrap font-medium tabular-nums leading-none mt-2 ${/\d/.test(String(k.value)) ? 'text-[20px] sm:text-[26px]' : 'text-[15px] sm:text-[18px] h-5 sm:h-[26px] flex items-end'}`}
+            style={{ color: /\d/.test(String(k.value)) ? pro.text : pro.textSec }}
+          >
             {k.value}
           </p>
           {k.delta ? (
@@ -98,7 +103,7 @@ export function KpiSplit({ items }: { items: KpiCell[] }) {
               <DeltaTag pct={k.delta.pct} dir={k.delta.dir} suffix={k.deltaSuffix} />
             </div>
           ) : k.hint ? (
-            <p className="text-[11.5px] mt-2.5" style={{ color: pro.textTer }}>{k.hint}</p>
+            <p className="text-[12px] mt-2.5" style={{ color: pro.textTer }}>{k.hint}</p>
           ) : null}
         </div>
       ))}
@@ -123,10 +128,10 @@ function HeroTooltip({ active, payload, label, unit }: {
       className="px-3 py-2 rounded-xl"
       style={{ background: pro.panelHi, border: `1px solid ${pro.borderHi}`, boxShadow: proShadow.float }}
     >
-      <p className="text-[11px] mb-1" style={{ color: pro.textTer }}>{label}</p>
+      <p className="text-[12px] mb-1" style={{ color: pro.textTer }}>{label}</p>
       <p className="text-[15px] font-medium tabular-nums" style={{ color: pro.text }}>
         {payload[0].value.toLocaleString('fr-FR')}
-        {unit && <span className="text-[11px] font-normal ml-1" style={{ color: pro.textSec }}>{unit}</span>}
+        {unit && <span className="text-[12px] font-normal ml-1" style={{ color: pro.textSec }}>{unit}</span>}
       </p>
     </div>
   );
@@ -134,9 +139,13 @@ function HeroTooltip({ active, payload, label, unit }: {
 
 export function HeroTrendPanel({
   value, label, delta, deltaSuffix, series, unit,
+  emptyTitle = 'Aucun appel sur les 30 derniers jours.',
+  emptyHint = 'La courbe se remplit dès le premier appel reçu par votre réceptionniste.',
 }: {
   value: string;
   label: string;
+  emptyTitle?: string;
+  emptyHint?: string;
   delta?: { pct: number; dir: Dir };
   deltaSuffix?: string;
   series: SeriesPoint[];
@@ -176,10 +185,10 @@ export function HeroTrendPanel({
             style={{ border: `1px dashed ${pro.border}` }}
           >
             <p className="text-[13px]" style={{ color: pro.textSec }}>
-              Aucun appel sur les 30 derniers jours.
+              {emptyTitle}
             </p>
             <p className="text-[12px] mt-1.5 max-w-[320px]" style={{ color: pro.textTer }}>
-              La courbe se remplit dès le premier appel reçu par votre réceptionniste.
+              {emptyHint}
             </p>
           </div>
         ) : (
@@ -283,7 +292,7 @@ export function RadialGauge({
               <Icon size={15} style={{ color: pro.textSec }} />
             </div>
           )}
-          <p className="text-[11px] " style={{ color: pro.textTer }}>{caption}</p>
+          <p className="text-[12px] " style={{ color: pro.textTer }}>{caption}</p>
           <p className="text-[26px] font-medium tabular-nums leading-none mt-2" style={{ color: pro.text }}>{value}</p>
         </div>
       </div>
@@ -291,7 +300,7 @@ export function RadialGauge({
       {legend && legend.length > 0 && (
         <div className="flex items-center justify-center gap-5 mt-1">
           {legend.map((l, i) => (
-            <span key={i} className="inline-flex items-center gap-2 text-[11.5px]" style={{ color: pro.textSec }}>
+            <span key={i} className="inline-flex items-center gap-2 text-[12px]" style={{ color: pro.textSec }}>
               <span
                 className="w-2 h-2 rounded-full"
                 style={{ background: l.bright ? pro.text : 'oklch(40% 0 0)' }}
@@ -306,7 +315,7 @@ export function RadialGauge({
       {action && (
         <Link
           to={action.to}
-          className="mt-4 flex items-center justify-center gap-1.5 w-full h-9 rounded-xl text-[12.5px] font-medium transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+          className="mt-4 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-full text-[12.5px] font-medium transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           style={{ background: 'oklch(100% 0 0 / 0.03)', border: `1px solid ${pro.border}`, color: pro.text }}
         >
           {action.label} <ArrowUpRight size={13} />
@@ -344,7 +353,7 @@ export function TallyMeter({
       {legend && legend.length > 0 && (
         <div className="flex items-center gap-5 mt-4">
           {legend.map((l, i) => (
-            <span key={i} className="inline-flex items-center gap-2 text-[11.5px]" style={{ color: pro.textSec }}>
+            <span key={i} className="inline-flex items-center gap-2 text-[12px]" style={{ color: pro.textSec }}>
               <span
                 className="w-2 h-2 rounded-full"
                 style={{ background: l.bright ? pro.text : 'oklch(40% 0 0)' }}
@@ -376,14 +385,14 @@ export function DetailCard({
 }) {
   return (
     <div className="py-6">
-      <h3 className="text-[12px] font-medium " style={{ color: pro.textSec }}>{title}</h3>
+      <h2 className="text-[12px] font-medium " style={{ color: pro.textSec }}>{title}</h2>
       <dl className="mt-4 space-y-3">
         {rows.map((r, i) => (
           <div key={i} className="flex items-center justify-between gap-3">
             <dt className="text-[12.5px]" style={{ color: pro.textTer }}>{r.k}</dt>
             {r.status ? (
               <dd
-                className="text-[11px] font-medium px-2.5 py-1 rounded-full"
+                className="text-[12px] font-medium px-2.5 py-1 rounded-full"
                 style={{ background: toneMap[r.status].bg, color: toneMap[r.status].fg }}
               >
                 {r.v}
@@ -397,7 +406,7 @@ export function DetailCard({
       {action && (
         <Link
           to={action.to}
-          className="mt-5 flex items-center justify-center gap-1.5 w-full h-9 rounded-xl text-[12.5px] font-medium transition-colors hover:bg-white/[0.04] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
+          className="mt-5 flex items-center justify-center gap-1.5 w-full h-11 md:h-9 rounded-full text-[12.5px] font-medium transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20"
           style={{ background: 'oklch(100% 0 0 / 0.03)', border: `1px solid ${pro.border}`, color: pro.text }}
         >
           {action.label} <ArrowUpRight size={13} />
@@ -430,7 +439,7 @@ export function AttentionList({ title, items, empty }: { title: string; items: A
               <li key={i}>
                 <Link
                   to={it.to}
-                  className="flex items-center gap-3 px-2 py-2.5 rounded-xl transition-colors hover:bg-white/[0.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20 group"
+                  className="flex items-center gap-3 px-2 py-2.5 rounded-xl transition-colors hover:bg-portal-field focus:outline-none focus-visible:ring-2 focus-visible:ring-white/20 group"
                 >
                   <span
                     className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
@@ -440,7 +449,7 @@ export function AttentionList({ title, items, empty }: { title: string; items: A
                   </span>
                   <span className="text-[12.5px] flex-1 min-w-0 truncate" style={{ color: pro.text }}>{it.label}</span>
                   {typeof it.count === 'number' && (
-                    <span className="text-[11px] font-semibold tabular-nums" style={{ color: pro.textSec }}>{it.count}</span>
+                    <span className="text-[12px] font-semibold tabular-nums" style={{ color: pro.textSec }}>{it.count}</span>
                   )}
                   <ChevronRight size={14} className="transition-colors flex-shrink-0" style={{ color: pro.textTer }} />
                 </Link>
@@ -468,11 +477,11 @@ export function SegmentBar({
   return (
     <div className="py-6 h-full">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[12px] font-medium " style={{ color: pro.textSec }}>{title}</h3>
+        <h2 className="text-[12px] font-medium " style={{ color: pro.textSec }}>{title}</h2>
         {action && (
           <Link
             to={action.to}
-            className="text-[11.5px] font-medium transition-colors hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded"
+            className="text-[12px] font-medium transition-colors hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded py-3 -my-3"
             style={{ color: pro.textSec }}
           >
             {action.label}
@@ -480,7 +489,7 @@ export function SegmentBar({
         )}
       </div>
       <p className="text-[28px] font-medium tabular-nums leading-none mt-2" style={{ color: pro.text }}>{value}</p>
-      {hint && <p className="text-[11.5px] mt-1.5" style={{ color: pro.textTer }}>{hint}</p>}
+      {hint && <p className="text-[12px] mt-1.5" style={{ color: pro.textTer }}>{hint}</p>}
 
       <div className="flex items-center gap-1.5 mt-4">
         {segments.map((s, i) => (
@@ -497,7 +506,7 @@ export function SegmentBar({
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-3">
         {segments.map((s, i) => (
-          <span key={i} className="inline-flex items-center gap-2 text-[11.5px]" style={{ color: pro.textSec }}>
+          <span key={i} className="inline-flex items-center gap-2 text-[12px]" style={{ color: pro.textSec }}>
             <span
               className="w-2 h-2 rounded-full"
               style={{ background: s.bright ? pro.text : 'oklch(40% 0 0)' }}
@@ -529,7 +538,7 @@ export function InsightCard({
         {action && (
           <Link
             to={action.to}
-            className="text-[11.5px] font-medium transition-colors hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded"
+            className="text-[12px] font-medium transition-colors hover:text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 rounded py-3 -my-3"
             style={{ color: pro.textSec }}
           >
             {action.label}

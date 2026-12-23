@@ -123,7 +123,7 @@ export default function AgentCrm() {
                     <Pill color={a.status === 'completed' ? 'ok' : 'info'}>{a.status}</Pill>
                   </div>
                   {a.content.summary && (
-                    <p className="text-[11px]" style={{ color: pro.textSec }}>{String(a.content.summary).slice(0, 240)}</p>
+                    <p className="text-[12px]" style={{ color: pro.textSec }}>{String(a.content.summary).slice(0, 240)}</p>
                   )}
                 </li>
               ))}

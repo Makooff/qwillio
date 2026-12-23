@@ -6,10 +6,13 @@ import {
 } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
+import { pick } from '../../lib/locale';
+import type { Lang } from '../../i18n';
 import PublicShell from '../../components/v2/PublicShell';
+import HospitalityBackdrop from '../../components/v2/HospitalityBackdrop';
 import HeroAgenda from '../../components/v2/HeroAgenda';
 import ProductIllustration from '../../components/v2/ProductIllustration';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 
@@ -38,28 +41,32 @@ interface Pillar {
   panelNote?: string;
 }
 
-function Panel({ pillar, isFr }: { pillar: Pillar; isFr: boolean }) {
+function Panel({ pillar, lang }: { pillar: Pillar; lang: Lang }) {
   const kind = pillar.num === '01' ? 'booking' : pillar.num === '02' ? 'transfer' : pillar.num === '03' ? 'returning' : 'conversation';
-  return <ProductIllustration kind={kind} isFr={isFr} />;
+  return <ProductIllustration kind={kind} lang={lang} />;
 }
 
 export default function Receptionist() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
   const pillarsRef = useRef<HTMLDivElement>(null);
 
   useSEO({
-    title: isFr
-      ? 'Prise de rendez-vous pendant l’appel'
-      : 'Appointment booking during the call',
-    description: isFr
-      ? 'Qwillio répond, lit votre agenda Google ou Outlook en direct, inscrit le rendez-vous pendant l’appel, vous résume l’appelant avant de vous le passer et reconnaît vos habitués. Français et anglais, conforme RGPD, à partir de 99 € par mois.'
-      : 'Qwillio answers, reads your Google or Outlook calendar live, books the appointment during the call, briefs you before handing the caller over and recognises your regulars. French and English, GDPR compliant, from €99 a month.',
+    title: tr(
+      'Réceptionniste IA : rendez-vous pris pendant l’appel',
+      'AI receptionist that books during the call',
+      'AI-receptionist die boekt tijdens het gesprek',
+    ),
+    description: tr(
+      'Qwillio répond, lit votre agenda Google ou Outlook en direct, inscrit le rendez-vous pendant l’appel, vous résume l’appelant avant de vous le passer et reconnaît vos habitués. Français, néerlandais ou anglais, conforme RGPD, à partir de 99 € par mois.',
+      'Qwillio answers, reads your Google or Outlook calendar live, books the appointment during the call, briefs you before handing the caller over and recognises your regulars. French, Dutch or English, GDPR compliant, from €99 a month.',
+      'Qwillio neemt op, leest uw Google Agenda of Outlook live, noteert de afspraak tijdens het gesprek, vat de beller voor u samen voor ze doorverbindt en herkent uw vaste klanten. Nederlands, Frans of Engels, conform de AVG, vanaf € 99 per maand.',
+    ),
     canonical: 'https://qwillio.com/receptionist',
   });
 
-  const pillars: Pillar[] = isFr
-    ? [
+  const pillars: Pillar[] = tr(
+    [
         {
           icon: CalendarCheck,
           num: '01',
@@ -112,8 +119,8 @@ export default function Receptionist() {
           ],
           panelNote: 'Les actions demandées restent soumises aux confirmations prévues.',
         },
-      ]
-    : [
+      ],
+    [
         {
           icon: CalendarCheck,
           num: '01',
@@ -166,10 +173,65 @@ export default function Receptionist() {
           ],
           panelNote: 'Requested actions still require the relevant confirmations.',
         },
-      ];
+      ],
+    [
+        {
+          icon: CalendarCheck,
+          num: '01',
+          title: 'De afspraak staat genoteerd voor de beller ophangt',
+          body: 'Ze raadpleegt uw Google Agenda of Outlook en bevestigt het gekozen moment tijdens het gesprek. Vragen om een afspraak op te zoeken, te verplaatsen of te annuleren gaan naar uw team, na controle van de identiteit. Is het moment net ingenomen, dan stelt ze een ander uur voor.',
+          panelLabel: 'Wat er gebeurt tijdens de zin',
+          panelRows: [
+            { label: 'Er wordt een dag genoemd, de agenda wordt geraadpleegd', meta: 'vooraf' },
+            { label: 'Het gekozen moment wordt genoteerd en bevestigd' },
+            { label: 'Verplaatsen en annuleren: controle door uw team' },
+          ],
+          panelNote: 'Werkt als uw Google Agenda of Outlook gekoppeld is: anders noteert ze de vraag en belt u terug.',
+        },
+        {
+          icon: PhoneForwarded,
+          num: '02',
+          title: 'Ze zegt wie er belt voor ze doorverbindt',
+          body: 'U neemt niet meer blind op. Voor ze doorverbindt, vertelt ze u wie er aan de lijn is en waarom. Daarna kan ze u dezelfde samenvatting per sms sturen, als dat kanaal actief is en uw nummer is ingevuld.',
+          panelLabel: 'De sms met de samenvatting',
+          panelRows: [
+            { label: 'Wie er belt', meta: 'naam en nummer' },
+            { label: 'Wat de beller wil', meta: 'reden' },
+            { label: 'In welke stemming', meta: 'gehaast, ontevreden' },
+          ],
+          panelNote: 'Valt de doorverbinding weg, dan hebt u het nummer voor u.',
+        },
+        {
+          icon: UserCheck,
+          num: '03',
+          title: 'Uw vaste klanten worden herkend, niet opnieuw ondervraagd',
+          body: 'Een klant die terugbelt, wordt met de voornaam begroet. Wat die vorige keer zei, is er al, net als de komende afspraak. Ze vraagt niet opnieuw wat ze al weet, en dat hoort u vanaf de eerste seconde.',
+          panelLabel: 'Van het ene gesprek naar het andere',
+          panelRows: [
+            { label: 'Begroet met de voornaam bij het opnemen' },
+            { label: 'Samenvatting van het vorige gesprek beschikbaar' },
+            { label: 'Komende afspraak bekend' },
+          ],
+          panelNote: 'Het geheugen beperkt zich tot wat nuttig is voor het volgende gesprek en is op verzoek wisbaar.',
+        },
+        {
+          icon: MessagesSquare,
+          num: '04',
+          title: 'Een gesprek, geen keuzemenu',
+          body: 'U kunt haar onderbreken om iets te verduidelijken. Na een lange stilte vraagt ze of u er nog bent. Bij een geërgerde beller kiest ze volgens haar instructies voor korte antwoorden en voor doorverbinden met een medewerker.',
+          panelLabel: 'Wat ze echt zegt',
+          panelRows: [
+            { label: '“Sorry, zegt u maar.”', meta: 'onderbroken' },
+            { label: '“Bent u er nog?”', meta: 'stilte' },
+            { label: '“Ik kan u met iemand doorverbinden.”', meta: 'naar een medewerker' },
+          ],
+          panelNote: 'Gevraagde acties blijven onderworpen aan de voorziene bevestigingen.',
+        },
+      ],
+  );
 
-  const configFacts: { icon: LucideIcon; title: string; body: string }[] = isFr
-    ? [
+  const configFacts: { icon: LucideIcon; title: string; body: string }[] = tr(
+    [
         {
           icon: Mic,
           title: 'Dictée vocale',
@@ -185,8 +247,8 @@ export default function Receptionist() {
           title: 'Appel test',
           body: 'Appelez-le depuis votre navigateur avant de brancher votre vraie ligne.',
         },
-      ]
-    : [
+      ],
+    [
         {
           icon: Mic,
           title: 'Voice dictation',
@@ -202,10 +264,28 @@ export default function Receptionist() {
           title: 'Test call',
           body: 'Call it from your browser before you point your real line at it.',
         },
-      ];
+      ],
+    [
+        {
+          icon: Mic,
+          title: 'Dicteren',
+          body: 'Zeg de instructie in plaats van ze te typen. Zelfde chat, zelfde effect.',
+        },
+        {
+          icon: Camera,
+          title: 'Tarieven via een foto',
+          body: 'Fotografeer uw prijslijst, lees de herkende regels na en bevestig. Er wordt geen afbeelding bewaard.',
+        },
+        {
+          icon: PhoneCall,
+          title: 'Testoproep',
+          body: 'Bel haar vanuit uw browser voor u uw echte lijn koppelt.',
+        },
+      ],
+  );
 
-  const afterCall = isFr
-    ? [
+  const afterCall = tr(
+    [
         {
           title: 'Le lead est écrit pendant l’appel',
           body: 'Pas à la fin. Une ligne qui coupe en pleine phrase laisse quand même de quoi rappeler.',
@@ -222,8 +302,8 @@ export default function Receptionist() {
           title: 'Chaque semaine, il vous dit ce qui cloche',
           body: 'Trop bavard, agenda déconnecté, questions revenues sans réponse dans sa base. Le bilan peut arriver par email et par SMS selon vos coordonnées et les canaux activés. Vous décidez des changements.',
         },
-      ]
-    : [
+      ],
+    [
         {
           title: 'The lead is written during the call',
           body: 'Not at the end. A line that drops mid-sentence still leaves you something to call back.',
@@ -240,64 +320,98 @@ export default function Receptionist() {
           title: 'Every week it tells you what is off',
           body: 'Too talkative, calendar disconnected, questions its knowledge base could not answer. The report can arrive by email and text depending on your contact details and enabled channels. You decide what changes.',
         },
-      ];
+      ],
+    [
+        {
+          title: 'De lead wordt tijdens het gesprek genoteerd',
+          body: 'Niet pas op het einde. Valt de lijn midden in een zin weg, dan kunt u toch terugbellen.',
+        },
+        {
+          title: 'Een terugbelverzoek in plaats van een doodlopend gesprek',
+          body: 'Mislukt een actie, dan kan ze de gegevens van de beller noteren zodat u kunt terugbellen. Een verbroken lijn kan ze daarmee niet openhouden.',
+        },
+        {
+          title: 'Bij elk gesprek hoort een analyse',
+          body: 'Samenvatting en contactgegevens staan samen in het portaal. Bevestiging, herinnering en opvolging na een no-show hangen af van de actieve kanalen en de beschikbare gegevens.',
+        },
+        {
+          title: 'Elke week zegt ze wat er misloopt',
+          body: 'Te praatgraag, agenda losgekoppeld, vragen waarop ze in haar kennisbank geen antwoord vond. Het overzicht kan per e-mail en per sms komen, afhankelijk van uw gegevens en de actieve kanalen. U beslist wat er verandert.',
+        },
+      ],
+  );
 
   return (
     <PublicShell>
       {/* HERO, asymétrique: titre à gauche, l'iPhone dont l'agenda se remplit pendant l'appel à droite */}
       <Section
-        aria-label={isFr ? 'Réceptionniste IA Qwillio' : 'Qwillio AI receptionist'}
+        aria-label={tr('Réceptionniste IA Qwillio', 'Qwillio AI receptionist', 'AI-receptionist van Qwillio')}
         className="relative -mt-16 !pt-32 md:!pt-40 overflow-hidden"
       >
-        {/* Fond papier, sans la vidéo de l’accueil (demande utilisateur: les deux heros se ressemblaient trop). */}
+        {/* Les vidéos des métiers en fond (demande utilisateur, 18/12/2026). Elles
+            avaient quitté cette page parce qu'elles doublaient celles de l'accueil ;
+            l'accueil est passé au ciel « Signal », elles reviennent ici seules. Un
+            voile aux couleurs du fond garde le texte lisible dans les deux thèmes ;
+            il reste léger (la vidéo doit se voir derrière le texte, retour du
+            18/12) et s'ouvre entièrement à droite. */}
+        <HospitalityBackdrop />
         <div
           className="absolute inset-0 pointer-events-none"
           aria-hidden="true"
-          style={{ background: 'linear-gradient(180deg, rgb(var(--q2-canvas)) 0%, rgb(var(--q2-band)) 14%, rgb(var(--q2-band)) 58%, rgb(var(--q2-canvas)) 100%)' }}
+          style={{ background: 'linear-gradient(90deg, rgb(var(--q2-canvas) / 0.78) 0%, rgb(var(--q2-canvas) / 0.6) 34%, rgb(var(--q2-canvas) / 0.18) 62%, rgb(var(--q2-canvas) / 0) 85%)' }}
+        />
+        <div
+          className="absolute inset-0 pointer-events-none"
+          aria-hidden="true"
+          style={{ background: 'linear-gradient(180deg, rgb(var(--q2-canvas) / 0.45) 0%, rgb(var(--q2-canvas) / 0) 18%, rgb(var(--q2-canvas) / 0) 78%, rgb(var(--q2-canvas)) 100%)' }}
         />
         {/* L'iPhone EN FOND du hero (demande utilisateur): grand, à droite, coupé par
             le bas de la section, derrière le texte. Sur téléphone il passe sous le
             texte et le bas de la section le coupe de même. */}
         <div className="pointer-events-none absolute right-[-3%] top-24 hidden w-[44%] max-w-[620px] lg:block xl:right-[2%]">
-          <HeroAgenda isFr={isFr} fill />
+          <HeroAgenda lang={lang} fill />
         </div>
         {/* Sur téléphone, le même iPhone passe DERRIÈRE le texte (demande utilisateur),
             décalé à droite; un voile aux couleurs du fond garde le texte lisible
             dans les deux thèmes. */}
         <div className="pointer-events-none absolute right-[-36%] top-36 w-[86%] max-w-[460px] sm:right-[-6%] sm:w-[60%] lg:hidden">
-          <HeroAgenda isFr={isFr} fill />
+          <HeroAgenda lang={lang} fill />
         </div>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 lg:hidden" style={{ background: 'linear-gradient(90deg, rgb(var(--q2-band) / 0.96) 0%, rgb(var(--q2-band) / 0.88) 50%, rgb(var(--q2-band) / 0.45) 100%)' }} />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 lg:hidden" style={{ background: 'linear-gradient(90deg, rgb(var(--q2-canvas) / 0.82) 0%, rgb(var(--q2-canvas) / 0.68) 50%, rgb(var(--q2-canvas) / 0.3) 100%)' }} />
         <Container className="relative">
           <RevealV2>
             <div className="lg:max-w-[600px]">
               <Eyebrow tone="indigo" className="mb-4 sm:mb-6">
-                {isFr ? 'Réceptionniste IA' : 'AI receptionist'}
+                {tr('Réceptionniste IA', 'AI receptionist', 'AI-receptionist')}
               </Eyebrow>
               <Display className="mb-5 sm:mb-7 !text-[clamp(2rem,4.6vw,3.9rem)]">
-                {isFr ? (
+                {tr(
                   <>
-                    Votre agenda se remplit <SerifWord>pendant l’appel</SerifWord>
-                  </>
-                ) : (
+                    Votre agenda se remplit pendant l’appel
+                  </>,
                   <>
-                    Your calendar fills up <SerifWord>during the call</SerifWord>
-                  </>
+                    Your calendar fills up during the call
+                  </>,
+                  <>
+                  Uw agenda loopt vol tijdens het gesprek
+                </>,
                 )}
               </Display>
               <Lead className="max-w-[500px] mb-7 sm:mb-10 q2-body-text">
-                {isFr
-                  ? `Il répond, lit votre agenda Google ou Outlook en direct et inscrit le créneau avant la fin de la conversation. Il vous résume l’appelant avant de vous le passer, et reconnaît ceux qui rappellent. Français et anglais sur le même appel, à partir de 99${NB}€ par mois.`
-                  : 'It answers, reads your Google or Outlook calendar live and writes the slot in before the conversation ends. It briefs you on the caller before handing over, and recognises the ones who call back. French and English on the same call, from €99 a month.'}
+                {tr(
+                  `Il répond, lit votre agenda Google ou Outlook en direct et inscrit le créneau avant la fin de la conversation. Il vous résume l’appelant avant de vous le passer, et reconnaît ceux qui rappellent. En français, néerlandais ou anglais, à partir de 99${NB}€ par mois.`,
+                  'It answers, reads your Google or Outlook calendar live and writes the slot in before the conversation ends. It briefs you on the caller before handing over, and recognises the ones who call back. In French, Dutch or English, from €99 a month.',
+                  `Ze neemt op, leest uw Google Agenda of Outlook live en noteert het moment voor het gesprek voorbij is. Ze vat de beller voor u samen voor ze doorverbindt, en herkent wie terugbelt. In het Nederlands, Frans of Engels, vanaf €${NB}99 per maand.`,
+                )}
               </Lead>
 
               <div className="flex flex-wrap items-center gap-3 mb-8 sm:mb-12">
                 <TryVoiceButton variant="primary">
                   <Play size={13} fill="currentColor" aria-hidden="true" />
-                  {isFr ? 'Écouter une démo' : 'Hear a demo'}
+                  {tr('Écouter une démo', 'Hear a demo', 'Een demo beluisteren')}
                 </TryVoiceButton>
                 <PillLink to="/register" variant="outline" size="lg">
-                  {isFr ? 'Essayer gratuitement' : 'Try it free'}
+                  {tr('Essayer gratuitement', 'Try it free', 'Gratis proberen')}
                   <ArrowRight size={15} aria-hidden="true" />
                 </PillLink>
               </div>
@@ -305,19 +419,19 @@ export default function Receptionist() {
               {/* Propriétés vérifiables du produit uniquement (DA/voix.md) */}
               <dl className="grid grid-cols-3 gap-x-3 sm:gap-x-6 gap-y-3 text-sm text-q2-body border-t border-q2-plate pt-5 sm:pt-6 max-w-[540px]">
                 <div className="flex min-w-0 flex-col items-start gap-1 break-words">
-                  <dt className="sr-only">{isFr ? 'Mode d’accueil' : 'Reception mode'}</dt>
-                  <dd className="text-2xl font-light tracking-tight text-q2-ink">{isFr ? 'IA' : 'AI'}</dd>
-                  <span>{isFr ? 'sans menu vocal' : 'no phone menus'}</span>
+                  <dt className="sr-only">{tr('Mode d’accueil', 'Reception mode', 'Onthaal')}</dt>
+                  <dd className="text-2xl font-medium tracking-tight text-q2-ink">{tr('IA', 'AI', 'AI')}</dd>
+                  <span>{tr('sans menu vocal', 'no phone menus', 'zonder keuzemenu')}</span>
                 </div>
                 <div className="flex min-w-0 flex-col items-start gap-1 break-words">
-                  <dt className="sr-only">{isFr ? 'Langues' : 'Languages'}</dt>
-                  <dd className="text-2xl font-light tracking-tight text-q2-ink">FR/EN</dd>
-                  <span>{isFr ? 'même appel' : 'same call'}</span>
+                  <dt className="sr-only">{tr('Langues', 'Languages', 'Talen')}</dt>
+                  <dd className="text-2xl font-medium tracking-tight text-q2-ink">FR/NL/EN</dd>
+                  <span>{tr('une langue par ligne', 'one language per line', 'één taal per lijn')}</span>
                 </div>
                 <div className="flex min-w-0 flex-col items-start gap-1 break-words">
-                  <dt className="sr-only">{isFr ? 'Disponibilité' : 'Uptime'}</dt>
-                  <dd className="text-2xl font-light tracking-tight text-q2-ink tabular-nums">24/7</dd>
-                  <span>{isFr ? 'horaires configurables' : 'configurable hours'}</span>
+                  <dt className="sr-only">{tr('Disponibilité', 'Uptime', 'Beschikbaarheid')}</dt>
+                  <dd className="text-2xl font-medium tracking-tight text-q2-ink tabular-nums">24/7</dd>
+                  <span>{tr('horaires configurables', 'configurable hours', 'uren instelbaar')}</span>
                 </div>
               </dl>
             </div>
@@ -333,24 +447,28 @@ export default function Receptionist() {
             <div className="grid lg:grid-cols-[1fr_1fr] gap-6 sm:gap-8 lg:gap-16 items-end">
               <div>
                 <Eyebrow tone="indigo" className="mb-3 sm:mb-4">
-                  {isFr ? 'Pendant l’appel' : 'During the call'}
+                  {tr('Pendant l’appel', 'During the call', 'Tijdens het gesprek')}
                 </Eyebrow>
                 <H2 id="pillars-heading" className="max-w-[560px]">
-                  {isFr ? (
+                  {tr(
                     <>
-                      La conversation avance, <SerifWord>le travail aussi</SerifWord>
-                    </>
-                  ) : (
+                      La conversation avance, le travail aussi
+                    </>,
                     <>
-                      The conversation moves, <SerifWord>so does the work</SerifWord>
-                    </>
+                      The conversation moves, so does the work
+                    </>,
+                    <>
+                  Het gesprek vordert, het werk ook
+                </>,
                   )}
                 </H2>
               </div>
               <p className="text-q2-body text-base leading-relaxed max-w-[440px] q2-body-text lg:pb-2">
-                {isFr
-                  ? 'La plupart des répondeurs intelligents notent une demande et vous la repassent. Celui-ci ouvre l’agenda, écrit le rendez-vous, envoie la confirmation et vous brieffe. Vous récupérez un dossier, pas une liste de rappels à faire.'
-                  : 'Most smart answering services take a request and hand it back to you. This one opens the calendar, writes the appointment, sends the confirmation and briefs you. What you get back is a handled case, not a callback list.'}
+                {tr(
+                  'La plupart des répondeurs intelligents notent une demande et vous la repassent. Celui-ci ouvre l’agenda, écrit le rendez-vous, envoie la confirmation et vous brieffe. Vous récupérez un dossier, pas une liste de rappels à faire.',
+                  'Most smart answering services take a request and hand it back to you. This one opens the calendar, writes the appointment, sends the confirmation and briefs you. What you get back is a handled case, not a callback list.',
+                  'De meeste slimme antwoordapparaten noteren een vraag en geven ze aan u door. Deze opent de agenda, noteert de afspraak, stuurt de bevestiging en brieft u. U krijgt een afgehandeld dossier, geen lijst met mensen om terug te bellen.',
+                )}
               </p>
             </div>
           </RevealV2>
@@ -415,7 +533,7 @@ export default function Receptionist() {
                         de ce panneau au lieu de le frôler en travers de la
                         scène. C'est ce qui évite les coins des cartes. */}
                     <div data-step-mask className={flip ? 'lg:order-1' : ''}>
-                      <Panel pillar={pillar} isFr={isFr} />
+                      <Panel pillar={pillar} lang={lang} />
                     </div>
                   </div>
                 </RevealV2>
@@ -432,23 +550,27 @@ export default function Receptionist() {
         <Container className="grid lg:grid-cols-[1fr_1.55fr] gap-9 sm:gap-12 lg:gap-20 items-center">
           <RevealV2>
             <Eyebrow tone="indigo" onDark className="mb-3 sm:mb-4">
-              {isFr ? 'Configuration' : 'Setup'}
+              {tr('Configuration', 'Setup', 'Instellen')}
             </Eyebrow>
             <H2 id="config-heading" onDark className="max-w-[520px]">
-              {isFr ? (
+              {tr(
                 <>
-                  Dites-lui ce qui change, <SerifWord>il change</SerifWord>
-                </>
-              ) : (
+                  Dites-lui ce qui change, il change
+                </>,
                 <>
-                  Tell it what changed, <SerifWord>it changes</SerifWord>
-                </>
+                  Tell it what changed, it changes
+                </>,
+                <>
+                  Zeg wat er verandert, en ze past zich aan
+                </>,
               )}
             </H2>
             <p className="mt-5 sm:mt-6 text-q2-mist text-base leading-relaxed max-w-[440px] q2-body-text">
-              {isFr
-                ? 'Pas de formulaire à quinze champs. Vous écrivez ou vous dictez une phrase, le réglage est appliqué et relu devant vous. Ce qui touche vos tarifs demande toujours une confirmation avant d’être écrit.'
-                : 'No fifteen-field form. You write or dictate one sentence, the setting is applied and read back to you. Anything touching your rates always asks for confirmation before it is written.'}
+              {tr(
+                'Pas de formulaire à quinze champs. Vous écrivez ou vous dictez une phrase, le réglage est appliqué et relu devant vous. Ce qui touche vos tarifs demande toujours une confirmation avant d’être écrit.',
+                'No fifteen-field form. You write or dictate one sentence, the setting is applied and read back to you. Anything touching your rates always asks for confirmation before it is written.',
+                'Geen formulier met vijftien velden. U typt of dicteert één zin, de instelling wordt toegepast en aan u voorgelegd. Wat uw tarieven raakt, vraagt altijd een bevestiging voor het wordt bewaard.',
+              )}
             </p>
 
             <ul className="mt-8 sm:mt-10 border-t border-q2-graphite-d" role="list">
@@ -474,7 +596,7 @@ export default function Receptionist() {
                 parce qu'une capture réduite à 350 px se lisait comme une
                 grille de gris; le cadrage sur le haut de l'image règle ce
                 point sans avoir à redessiner l'écran. */}
-            <ProductIllustration kind="setup" isFr={isFr} />
+            <ProductIllustration kind="setup" lang={lang} />
           </RevealV2>
         </Container>
       </Section>
@@ -487,29 +609,33 @@ export default function Receptionist() {
         <Container className="relative z-10">
           <RevealV2 className="mb-8 sm:mb-12 max-w-[640px]">
             <Eyebrow tone="indigo" className="mb-3 sm:mb-4">
-              {isFr ? 'Vos réceptionnistes' : 'Your receptionists'}
+              {tr('Vos réceptionnistes', 'Your receptionists', 'Uw receptionisten')}
             </Eyebrow>
             <H2 id="team-heading">
               <TextReveal>
-                {isFr ? (
+                {tr(
                   <>
-                    Choisissez qui <SerifWord>décroche</SerifWord>
-                  </>
-                ) : (
+                    Choisissez qui décroche
+                  </>,
                   <>
-                    Choose who <SerifWord>answers</SerifWord>
-                  </>
+                    Choose who answers
+                  </>,
+                  <>
+                  Kies wie er opneemt
+                </>,
                 )}
               </TextReveal>
             </H2>
             <p className="text-q2-body text-base leading-relaxed mt-4 q2-body-text">
-              {isFr
-                ? 'Un ton chaleureux, posé ou plus direct : écoutez les voix et choisissez celle qui correspond à votre accueil.'
-                : 'Warm, composed or more direct: hear the voices and choose the one that fits your welcome.'}
+              {tr(
+                'Un ton chaleureux, posé ou plus direct : écoutez les voix et choisissez celle qui correspond à votre accueil.',
+                'Warm, composed or more direct: hear the voices and choose the one that fits your welcome.',
+                'Een warme, rustige of directere toon: beluister de stemmen en kies wie bij uw onthaal past.',
+              )}
             </p>
           </RevealV2>
           <RevealV2 index={1}>
-            <CircularReceptionists isFr={isFr} />
+            <CircularReceptionists lang={lang} />
           </RevealV2>
         </Container>
       </Section>
@@ -519,28 +645,32 @@ export default function Receptionist() {
         <Container className="grid lg:grid-cols-[1fr_1.1fr] gap-9 sm:gap-12 lg:gap-20 items-start">
           <RevealV2>
             <Eyebrow tone="indigo" className="mb-3 sm:mb-4">
-              {isFr ? 'Vos réponses' : 'Your answers'}
+              {tr('Vos réponses', 'Your answers', 'Uw antwoorden')}
             </Eyebrow>
             <H2 id="knowledge-heading" className="max-w-[460px]">
-              {isFr ? (
+              {tr(
                 <>
-                  Il répond avec vos mots, <SerifWord>pas les nôtres</SerifWord>
-                </>
-              ) : (
+                  Il répond avec vos mots, pas les nôtres
+                </>,
                 <>
-                  It answers in your words, <SerifWord>not ours</SerifWord>
-                </>
+                  It answers in your words, not ours
+                </>,
+                <>
+                  Ze antwoordt met uw woorden, niet met de onze
+                </>,
               )}
             </H2>
             <p className="mt-5 sm:mt-6 text-q2-body text-base leading-relaxed max-w-[420px] q2-body-text">
-              {isFr
-                ? 'Vos règles de maison et vos réponses les plus utilisées sont dans sa tête en permanence. Le reste, il va le chercher quand la question tombe, et il retrouve la bonne réponse même formulée autrement. Vous pouvez donc en avoir des centaines sans alourdir chaque appel.'
-                : 'Your house rules and your most-used answers sit in its head permanently. The rest it looks up when the question lands, and it finds the right answer even when the wording differs. So you can keep hundreds of entries without weighing down every call.'}
+              {tr(
+                'Vos règles de maison et vos réponses les plus utilisées sont dans sa tête en permanence. Le reste, il va le chercher quand la question tombe, et il retrouve la bonne réponse même formulée autrement. Vous pouvez donc en avoir des centaines sans alourdir chaque appel.',
+                'Your house rules and your most-used answers sit in its head permanently. The rest it looks up when the question lands, and it finds the right answer even when the wording differs. So you can keep hundreds of entries without weighing down every call.',
+                'Uw huisregels en uw meest gebruikte antwoorden kent ze altijd uit het hoofd. De rest zoekt ze op wanneer de vraag komt, en ze vindt het juiste antwoord ook als het anders wordt verwoord. U kunt er dus honderden hebben zonder elk gesprek te verzwaren.',
+              )}
             </p>
           </RevealV2>
 
           <RevealV2 index={1}>
-            <ProductIllustration kind="knowledge" isFr={isFr} />
+            <ProductIllustration kind="knowledge" lang={lang} />
           </RevealV2>
         </Container>
       </Section>
@@ -550,17 +680,19 @@ export default function Receptionist() {
         <Container>
           <RevealV2>
             <Eyebrow tone="indigo" className="mb-3 sm:mb-4">
-              {isFr ? 'Après l’appel' : 'After the call'}
+              {tr('Après l’appel', 'After the call', 'Na het gesprek')}
             </Eyebrow>
             <H2 id="after-heading" className="max-w-[520px] mb-7 sm:mb-10">
-              {isFr ? (
+              {tr(
                 <>
-                  Ce qui vous revient, <SerifWord>et ce qui est cadré</SerifWord>
-                </>
-              ) : (
+                  Ce qui vous revient, et ce qui est cadré
+                </>,
                 <>
-                  What comes back to you, <SerifWord>and what is fenced in</SerifWord>
-                </>
+                  What comes back to you, and what is fenced in
+                </>,
+                <>
+                  Wat u terugkrijgt, en wat is afgebakend
+                </>,
               )}
             </H2>
             <ol className="border-t border-q2-plate" role="list">
@@ -586,40 +718,44 @@ export default function Receptionist() {
 
       {/* CTA FINAL, drenched violet: une seule action chromatique */}
       <Section
-        variant="drenched-violet"
-        aria-label={isFr ? 'Démarrer avec Qwillio' : 'Get started with Qwillio'}
-        className="relative overflow-hidden border-t border-q2-graphite-d"
+        variant="brand"
+        aria-label={tr('Démarrer avec Qwillio', 'Get started with Qwillio', 'Beginnen met Qwillio')}
+        className="relative overflow-hidden"
       >
         {/* Plus de lueur mauve en clôture ni de filet lumineux entre sections
             (demande utilisateur), comme sur la Home. */}
         <Container className="relative grid lg:grid-cols-[1.5fr_1fr] gap-8 sm:gap-10 items-end">
           <RevealV2>
             <Display as="h2" onDark>
-              {isFr ? (
+              {tr(
                 <>
-                  Votre ligne sonne déjà. <SerifWord>Autant qu’on décroche.</SerifWord>
-                </>
-              ) : (
+                  Votre ligne sonne déjà. Autant qu’on décroche.
+                </>,
                 <>
-                  Your line is already ringing. <SerifWord>Someone may as well answer.</SerifWord>
-                </>
+                  Your line is already ringing. Someone may as well answer.
+                </>,
+                <>
+                  Uw lijn rinkelt al. Laat dan ook iemand opnemen.
+                </>,
               )}
             </Display>
           </RevealV2>
           <RevealV2 index={1} className="flex flex-col items-start gap-5 lg:items-end pb-2">
             <p className="text-q2-fog text-[15px] leading-relaxed max-w-[320px] lg:text-right q2-body-text">
-              {isFr
-                ? '7 jours d’essai gratuit. En mensuel, sans engagement, annulez en un clic.'
-                : '7-day free trial. No commitment on monthly, cancel in one click.'}
+              {tr(
+                '7 jours d’essai gratuit. En mensuel, sans engagement, annulez en un clic.',
+                '7-day free trial. No commitment on monthly, cancel in one click.',
+                '7 dagen gratis proberen. Bij maandbetaling zonder verbintenis, opzeggen met één klik.',
+              )}
             </p>
             <div className="flex flex-wrap gap-3 lg:justify-end">
               <PillLink to="/register" variant="chromatic" size="lg">
-                {isFr ? 'Créer un compte' : 'Create an account'}
+                {tr('Créer un compte', 'Create an account', 'Account aanmaken')}
                 <ArrowRight size={16} aria-hidden="true" />
               </PillLink>
               <TryVoiceButton variant="onDark">
                 <Phone size={14} aria-hidden="true" />
-                {isFr ? 'Appeler la démo' : 'Call the demo'}
+                {tr('Appeler la démo', 'Call the demo', 'De demo bellen')}
               </TryVoiceButton>
             </div>
           </RevealV2>

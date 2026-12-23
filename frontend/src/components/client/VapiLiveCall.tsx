@@ -4,6 +4,7 @@ import { PhoneCall, PhoneOff, Loader2 } from '../icons';
 import api from '../../services/api';
 import CallOrb from '../ui/CallOrb';
 import { CoreLiveCallTransport, loadCoreSdk } from './CoreLiveCall';
+import { prepareCaptureSession } from './useVoicePreview';
 
 type CallState = 'idle' | 'connecting' | 'active' | 'ending';
 
@@ -219,8 +220,8 @@ const ENDED_REASONS: Array<[RegExp, string, string]> = [
     "Le modèle vocal a refusé l'appel.",
     'The voice model refused the call.'],
   [/assistant[-_ ]?(not[-_ ]?valid|request)/i,
-    "La configuration de l'agent a été refusée par Vapi.",
-    'The agent configuration was rejected by Vapi.'],
+    "La configuration de l'agent a été refusée par notre fournisseur vocal. C'est chez nous, pas chez vous.",
+    'The agent configuration was rejected by our voice provider. That is on our side, not yours.'],
   [/microphone/i,
     "Le micro n'a pas été autorisé.",
     'The microphone was not allowed.'],
@@ -541,8 +542,8 @@ export default function VapiLiveCall({
       ? "L'essai en direct est momentanément indisponible. Réessayez dans un moment."
       : 'The live trial is temporarily unavailable. Please try again shortly.')
     : (isFr
-      ? 'Appel impossible : le crédit Vapi est épuisé. Rechargez le solde du compte Vapi.'
-      : 'Call unavailable: the Vapi credit is exhausted. Top up the Vapi account balance.');
+      ? "Appel impossible : le crédit de notre fournisseur vocal est épuisé. C'est chez nous, pas chez vous, réessayez un peu plus tard."
+      : 'Call unavailable: our voice provider ran out of credit. That is on our side, not yours, please try again later.');
 
   /**
    * The dial config, fetched on mount rather than on press.
@@ -759,6 +760,7 @@ export default function VapiLiveCall({
     }, 25000);
     try {
       // FIRST await: Safari iOS microphone permission stays inside the click.
+      prepareCaptureSession();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       if (!current()) { stream.getTracks().forEach(track => track.stop()); return; }
       micHoldRef.current = stream;
@@ -954,10 +956,10 @@ export default function VapiLiveCall({
         aria-label={active
           ? (isFr ? 'Raccrocher' : 'Hang up')
           : (isFr ? 'Appeler ma réceptionniste' : 'Call my receptionist')}
-        className="flex items-center gap-1.5 h-9 px-3 rounded-xl text-[12.5px] font-medium transition-colors duration-150 active:scale-[0.97] disabled:opacity-60"
+        className="flex items-center gap-1.5 h-9 px-3 rounded-full text-[12.5px] font-medium transition-colors duration-150 active:scale-[0.97] disabled:opacity-60"
         style={busy
           ? { background: 'rgba(220,38,38,0.16)', color: '#F5A5A5' }
-          : { background: 'rgba(122,95,255,0.16)', color: '#b9a8ff' }}
+          : { background: 'rgba(255,255,255,0.08)', color: '#F5F5F7' }}
       >
         {state === 'connecting'
           ? <Loader2 size={14} aria-hidden="true" />
@@ -1011,7 +1013,7 @@ export default function VapiLiveCall({
       }`}
       style={onSite
         ? (active ? { borderColor: 'color-mix(in srgb, var(--q2-indigo) 50%, transparent)' } : undefined)
-        : { borderColor: active ? 'rgba(20,184,166,0.5)' : 'rgba(255,255,255,0.10)', background: '#0D0D10' }}
+        : { borderColor: active ? 'rgba(20,184,166,0.5)' : 'rgba(255,255,255,0.10)', background: '#0A0A0A' }}
     >
       {/* Le bouton, et l'anneau qui respire avec la voix.
           Le turquoise a disparu des deux registres: il n'appartient pas à la
@@ -1048,7 +1050,7 @@ export default function VapiLiveCall({
              la seule couleur qui doit se distinguer d'un coup d'oeil. */
           style={active || state === 'connecting'
             ? { background: '#dc2626', color: '#fff' }
-            : { background: '#fff', color: '#0B0B0D', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.10)' }}
+            : { background: '#fff', color: '#0A0A0A', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.10)' }}
         >
           {state === 'connecting'
             ? <Loader2 size={18} />
@@ -1057,7 +1059,7 @@ export default function VapiLiveCall({
       </span>
 
       <div className="flex-1 min-w-0">
-        <p className={`text-[13px] font-semibold ${onSite ? 'text-q2-ink' : 'text-[#F2F2F2]'}`}>
+        <p className={`text-[13px] font-semibold ${onSite ? 'text-q2-ink' : 'text-portal-ink'}`}>
           {active
             ? (isFr ? 'En ligne' : 'On the line')
             : state === 'connecting'
@@ -1079,8 +1081,8 @@ export default function VapiLiveCall({
             Voir `payload`: les deux vivaient dans ce paragraphe, et le JSON y
             poussait la raison de Vapi hors de l'écran sur un téléphone. */}
         <p
-          className={`text-[11px] ${onSite && !error ? 'text-q2-body' : ''}`}
-          style={error ? { color: '#dc2626' } : onSite ? undefined : { color: '#8B8BA7' }}
+          className={`text-[12px] ${onSite && !error ? 'text-q2-body' : ''}`}
+          style={error ? { color: '#dc2626' } : onSite ? undefined : { color: '#A1A1A8' }}
         >
           {error
             ? error
@@ -1093,14 +1095,14 @@ export default function VapiLiveCall({
         {error && payload && (
           <details className="mt-1">
             <summary
-              className={`text-[11px] cursor-pointer ${onSite ? 'text-q2-faint' : ''}`}
-              style={onSite ? undefined : { color: '#8B8BA7' }}
+              className={`text-[12px] cursor-pointer ${onSite ? 'text-q2-faint' : ''}`}
+              style={onSite ? undefined : { color: '#A1A1A8' }}
             >
               {isFr ? 'Détails techniques' : 'Technical details'}
             </summary>
             <p
-              className={`mt-1 text-[10px] break-all ${onSite ? 'text-q2-faint' : ''}`}
-              style={onSite ? undefined : { color: '#6E6E85' }}
+              className={`mt-1 text-[12px] break-all ${onSite ? 'text-q2-faint' : ''}`}
+              style={onSite ? undefined : { color: '#8E8E93' }}
             >
               {payload}
             </p>
@@ -1113,7 +1115,7 @@ export default function VapiLiveCall({
           de le supposer: préparation (SDK et config, normalement nulle grâce au
           préchauffage), création chez Vapi, puis ouverture de la liaison. */}
       {active && timing && !onSite && (
-        <p className="text-[10px] tabular-nums shrink-0 hidden sm:block" style={{ color: '#6B6B84' }}>
+        <p className="text-[12px] tabular-nums shrink-0 hidden sm:block" style={{ color: '#8E8E93' }}>
           {timing}
         </p>
       )}

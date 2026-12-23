@@ -93,11 +93,11 @@ export default function AgentDocument() {
           <SectionHead title="Générer un document" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Type</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Type</span>
               <select
                 value={docType}
                 onChange={e => setDocType(e.target.value as typeof docType)}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <option value="quote">Devis</option>
@@ -107,22 +107,22 @@ export default function AgentDocument() {
               </select>
             </label>
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Nom client</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Nom client</span>
               <input
                 type="text"
                 value={customerName}
                 onChange={e => setCustomerName(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Email client</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Email client</span>
               <input
                 type="email"
                 value={customerEmail}
                 onChange={e => setCustomerEmail(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>
@@ -130,7 +130,7 @@ export default function AgentDocument() {
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[11.5px] font-semibold" style={{ color: pro.textSec }}>Items</span>
+              <span className="text-[12px] font-semibold" style={{ color: pro.textSec }}>Items</span>
               <GhostBtn onClick={addItem}><Plus size={12} /> Ajouter</GhostBtn>
             </div>
             {items.map((it, i) => (
@@ -140,7 +140,7 @@ export default function AgentDocument() {
                   placeholder="Description"
                   value={it.description}
                   onChange={e => updateItem(i, { description: e.target.value })}
-                  className="px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30"
+                  className="px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30"
                   style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
                 />
                 <input
@@ -150,7 +150,7 @@ export default function AgentDocument() {
                   placeholder="Qté"
                   value={it.qty}
                   onChange={e => updateItem(i, { qty: parseFloat(e.target.value) || 0 })}
-                  className="px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30 tabular-nums"
+                  className="px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30 tabular-nums"
                   style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
                 />
                 <input
@@ -160,7 +160,7 @@ export default function AgentDocument() {
                   placeholder="Prix unit."
                   value={it.unitPrice}
                   onChange={e => updateItem(i, { unitPrice: parseFloat(e.target.value) || 0 })}
-                  className="px-3 py-2 rounded-lg text-[12px] outline-none focus:ring-2 focus:ring-white/30 tabular-nums"
+                  className="px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30 tabular-nums"
                   style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
                 />
                 <button
@@ -204,7 +204,7 @@ export default function AgentDocument() {
                       <Pill color={a.status === 'signed' ? 'ok' : a.status === 'sent_for_signature' ? 'warn' : 'info'}>{a.status}</Pill>
                     </div>
                     {a.content.total != null && (
-                      <p className="text-[11px] tabular-nums" style={{ color: pro.textSec }}>Total: {a.content.total}</p>
+                      <p className="text-[12px] tabular-nums" style={{ color: pro.textSec }}>Total: {a.content.total}</p>
                     )}
                   </div>
                   {a.status === 'draft' && a.recipientEmail && (

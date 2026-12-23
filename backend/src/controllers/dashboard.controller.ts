@@ -4,31 +4,30 @@ import { botLoop } from '../jobs/bot-loop';
 import { prisma } from '../config/database';
 
 export class DashboardController {
-  // 7-day calls history, normalized so days with zero calls still appear
+  /** Appels RECUS par les clients sur 30 jours, un point par jour (zero
+   *  compris). Ce graphe montrait les appels du bot de prospection, retire. */
   async getCallsChart(_req: Request, res: Response) {
     try {
+      const DAYS = 30;
       const end = new Date();
-      end.setHours(23, 59, 59, 999);
+      end.setUTCHours(23, 59, 59, 999);
       const start = new Date(end);
-      start.setDate(start.getDate() - 6);
-      start.setHours(0, 0, 0, 0);
+      start.setUTCDate(start.getUTCDate() - (DAYS - 1));
+      start.setUTCHours(0, 0, 0, 0);
 
       const rows = await prisma.$queryRaw<Array<{ day: Date; count: bigint }>>`
-        SELECT DATE_TRUNC('day', "startedAt") AS day, COUNT(*)::bigint AS count
-        FROM "Call"
-        WHERE "startedAt" >= ${start} AND "startedAt" <= ${end}
+        SELECT DATE_TRUNC('day', created_at) AS day, COUNT(*)::bigint AS count
+        FROM client_calls
+        WHERE created_at >= ${start} AND created_at <= ${end}
         GROUP BY 1
         ORDER BY 1 ASC
       `;
       const byDay = new Map<string, number>();
-      for (const r of rows) {
-        const key = r.day.toISOString().slice(0, 10);
-        byDay.set(key, Number(r.count));
-      }
+      for (const r of rows) byDay.set(new Date(r.day).toISOString().slice(0, 10), Number(r.count));
       const data: Array<{ date: string; calls: number }> = [];
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < DAYS; i++) {
         const d = new Date(start);
-        d.setDate(d.getDate() + i);
+        d.setUTCDate(d.getUTCDate() + i);
         const key = d.toISOString().slice(0, 10);
         data.push({ date: key, calls: byDay.get(key) ?? 0 });
       }
@@ -54,8 +53,6 @@ export class DashboardController {
       res.json({
         ...stats,
         servicesStatus: {
-          prospection: toSvcStatus('prospection'),
-          calling: toSvcStatus('calling'),
           reminders: toSvcStatus('reminders'),
           analytics: toSvcStatus('analytics'),
           dailyReset: toSvcStatus('dailyReset'),

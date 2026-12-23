@@ -4,6 +4,32 @@ export default {
   theme: {
     extend: {
       colors: {
+        /* PORTAIL CLIENT: trois gris de texte et un fond, rien d'autre
+           (retour du propriétaire, 21/12). Les surfaces et les bords restent
+           des blancs translucides (white/[0.03], [0.06], [0.08]) posés sur
+           `portal-bg`, ce qui les garde neutres. Toute nouvelle page du
+           portail lit ces jetons, jamais un hex écrit à la main. */
+        portal: {
+          // La valeur exacte de la page (`admin-theme.ts`): à un point près, une
+          // fenêtre posée dessus ne tombait pas sur le même noir.
+          bg: '#0A0A0A',
+          ink: '#F5F5F7',
+          sec: '#A1A1A8',
+          ter: '#8E8E93',
+          // Une carte du tableau de bord (blanc 3 % sur portal-bg) rendue
+          // opaque, pour les fenêtres posées au-dessus de la page.
+          panel: '#111111',
+          // Le thème du portail tient en QUATRE fonds et TROIS traits,
+          // tous des blancs posés sur portal-bg. Aucune autre nuance:
+          // une carte, un champ, un survol et un état fort, c'est tout.
+          card: 'rgb(255 255 255 / 0.03)',
+          field: 'rgb(255 255 255 / 0.05)',
+          raise: 'rgb(255 255 255 / 0.08)',
+          strong: 'rgb(255 255 255 / 0.12)',
+          line: 'rgb(255 255 255 / 0.07)',
+          'line-strong': 'rgb(255 255 255 / 0.12)',
+          focus: 'rgb(255 255 255 / 0.2)',
+        },
         // Qwillio brand — #7a5fff primary, #7349fe deep, #cd6afb violet
         primary: {
           50: '#f4f0ff',
@@ -40,21 +66,25 @@ export default {
           faint: 'rgb(var(--q2-faint) / <alpha-value>)',
           // La marque et le registre drenched ne basculent pas: ils sont les
           // mêmes dans les deux thèmes.
+          // Le mauve de marque du SITE (rendu le 22/12/2026). Les illustrations
+          // prennent `indigo`, le rond de gauche du logo. Jamais dans le portail.
           indigo: '#7A5FFF',
           violet: '#CD6BFB',
           deep: '#7349FE',
           lift: '#B9A8FF',
-          void: '#08090A',
-          carbon: '#0F1011',
-          obsidian: '#161718',
-          'graphite-d': '#23252A',
+          // L'anneau de focus: un gris lisible sur la crème (3,2:1) et sur le noir.
+          focus: '#8A8A90',
+          void: '#0A0A0A',
+          carbon: '#111111',
+          obsidian: '#1A1A1A',
+          'graphite-d': '#1B1B1B',
           'smoke-d': '#383B3F',
           mist: '#D0D6E0',
           fog: '#8A8F98',
         },
       },
       fontFamily: {
-        outfit: ['Outfit', 'system-ui', '-apple-system', 'sans-serif'],
+        outfit: ['Outfit', 'Outfit Fallback', 'system-ui', '-apple-system', 'sans-serif'],
       },
     },
   },

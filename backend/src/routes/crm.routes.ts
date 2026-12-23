@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import { findIntegration, isConnectable, catalogueForBusinessType } from '../config/integrations';
+import { findIntegration, isConnectable, catalogueForBusinessType, CLIENT_CALENDAR_INTEGRATIONS } from '../config/integrations';
 import { authMiddleware, clientMiddleware } from '../middleware/auth.middleware';
 import { requireCapability } from '../middleware/plan.middleware';
 import { prisma } from '../config/database';
@@ -460,7 +460,7 @@ router.get('/integrations/catalog', async (req: Request, res: Response) => {
     const [client, connected] = await Promise.all([
       prisma.client.findUnique({
         where: { id: clientId },
-        select: { businessType: true, googleCalendarRefreshToken: true, outlookRefreshToken: true },
+        select: { businessType: true, googleCalendarRefreshToken: true, outlookRefreshToken: true, calcomCredentials: true, calendlyCredentials: true },
       }),
       prisma.crmIntegration.findMany({
         where: { clientId },
@@ -484,6 +484,9 @@ router.get('/integrations/catalog', async (req: Request, res: Response) => {
        client dont l'agenda Microsoft est branché, et cette page lui proposerait
        de le rebrancher. */
     if (client?.outlookRefreshToken) connectedIds.add('outlook-calendar');
+    // Calendly et Cal.com: même règle, leurs identifiants vivent sur la fiche client.
+    if (client?.calcomCredentials) connectedIds.add('cal-com');
+    if (client?.calendlyCredentials) connectedIds.add('calendly');
 
     /* L'adresse du compte branché — pour afficher QUEL agenda est connecté.
      *
@@ -592,6 +595,9 @@ router.post('/integrations/:provider/connect', async (req: Request, res: Respons
     const entry = findIntegration(provider);
     if (!entry) {
       return res.status(404).json({ error: `Unknown integration "${provider}"` });
+    }
+    if ((CLIENT_CALENDAR_INTEGRATIONS as readonly string[]).includes(provider)) {
+      return res.status(409).json({ error: 'calendar_has_own_route' });
     }
     if (!isConnectable(provider)) {
       return res.status(409).json({

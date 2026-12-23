@@ -47,14 +47,14 @@ interface Options {
   models: { tts: string[]; cartesia: string[]; realtime: string[]; llm: string[] };
 }
 
-const label = { color: pro.textSec, fontSize: 11, letterSpacing: '0.04em', textTransform: 'uppercase' as const };
+const label = { color: pro.textSec, fontSize: 12, fontWeight: 500 };
 
 function Field({ title, children, help }: { title: string; children: React.ReactNode; help?: string }) {
   return (
     <div className="mb-4">
       <div style={label} className="mb-1.5 font-semibold">{title}</div>
       {children}
-      {help && <p className="mt-1 text-[11px] leading-snug" style={{ color: pro.textTer }}>{help}</p>}
+      {help && <p className="mt-1 text-[12px] leading-snug" style={{ color: pro.textTer }}>{help}</p>}
     </div>
   );
 }
@@ -156,7 +156,7 @@ export default function VoiceLab() {
           <div className="p-4 pt-0">
             <Field title="Client de référence" help="Son profil, ses horaires, ses services. Rien n'y sera modifié.">
               <select value={clientId} onChange={e => setClientId(e.target.value)}
-                className="w-full h-9 px-3 text-[13px] rounded-lg" style={selectStyle}>
+                className="w-full h-9 px-3 text-[13px] rounded-xl" style={selectStyle}>
                 {opts.clients.map(c => <option key={c.id} value={c.id}>{c.businessName}</option>)}
               </select>
             </Field>
@@ -166,7 +166,7 @@ export default function VoiceLab() {
                 {(['classic', 'realtime', 'auto'] as const).map(m => (
                   <button key={m} type="button" onClick={() => setEngine(m)}
                     aria-pressed={engine === m}
-                    className="flex-1 h-9 text-[12px] rounded-lg transition-colors"
+                    className="flex-1 h-9 text-[12px] transition-colors"
                     style={{
                       background: engine === m ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
                       border: `1px solid ${engine === m ? pro.accentBrd : pro.border}`,
@@ -185,7 +185,7 @@ export default function VoiceLab() {
                     {(['cartesia', '11labs'] as const).map(p => (
                       <button key={p} type="button" onClick={() => { setProvider(p); setVoiceId(''); }}
                         aria-pressed={provider === p}
-                        className="flex-1 h-9 text-[12px] rounded-lg transition-colors"
+                        className="flex-1 h-9 text-[12px] transition-colors"
                         style={{
                           background: provider === p ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.03)',
                           border: `1px solid ${provider === p ? pro.accentBrd : pro.border}`,
@@ -199,7 +199,7 @@ export default function VoiceLab() {
 
                 <Field title="Voix" help={voiceError ? `Catalogue indisponible : ${voiceError}` : undefined}>
                   <select value={voiceId} onChange={e => setVoiceId(e.target.value)}
-                    className="w-full h-9 px-3 text-[13px] rounded-lg" style={selectStyle}>
+                    className="w-full h-9 px-3 text-[13px] rounded-xl" style={selectStyle}>
                     <option value="">Voix du personnage</option>
                     {voices.map(v => (
                       <option key={v.voiceId} value={v.voiceId}>
@@ -213,7 +213,7 @@ export default function VoiceLab() {
 
             <Field title="Personnage">
               <select value={characterId} onChange={e => setCharacterId(e.target.value)}
-                className="w-full h-9 px-3 text-[13px] rounded-lg" style={selectStyle}>
+                className="w-full h-9 px-3 text-[13px] rounded-xl" style={selectStyle}>
                 <option value="">Celui du client</option>
                 {opts.characters.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
@@ -232,7 +232,7 @@ export default function VoiceLab() {
               <Field key={key} title={title}>
                 <input list={`l-${key}`} value={models[key] ?? ''}
                   onChange={e => setModels(m => ({ ...m, [key]: e.target.value }))}
-                  className="w-full h-9 px-3 text-[13px] rounded-lg" style={selectStyle} />
+                  className="w-full h-9 px-3 text-[13px] rounded-xl" style={selectStyle} />
                 <datalist id={`l-${key}`}>{list.map(v => <option key={v} value={v} />)}</datalist>
               </Field>
             ))}
@@ -303,7 +303,7 @@ export default function VoiceLab() {
                     value={tuning[k.key] ?? k.min}
                     onChange={e => setTuning(t => ({ ...t, [k.key]: Number(e.target.value) }))}
                     className="w-full" style={{ accentColor: pro.accent }} />
-                  <p className="mt-0.5 text-[11px] leading-snug" style={{ color: pro.textTer }}>{k.help}</p>
+                  <p className="mt-0.5 text-[12px] leading-snug" style={{ color: pro.textTer }}>{k.help}</p>
                 </div>
               ))}
             </div>
@@ -316,7 +316,7 @@ export default function VoiceLab() {
             {sessionId ? 'session ouverte' : 'en attente'}
           </Pill>} />
           <div className="p-4 pt-0">
-            <p className="text-[11.5px] leading-relaxed mb-3" style={{ color: pro.textTer }}>
+            <p className="text-[12px] leading-relaxed mb-3" style={{ color: pro.textTer }}>
               Ce que l'agent fait, et ce que ça aurait déclenché sur un vrai appel.
               Les lectures s'exécutent pour de bon, les écritures et les envois sont décrits sans avoir lieu.
             </p>
@@ -336,13 +336,13 @@ export default function VoiceLab() {
                     <Pill color={e.mode === 'simulated' ? 'warn' : 'info'}>
                       {e.mode === 'simulated' ? 'simulé' : 'réel'}
                     </Pill>
-                    <span className="ml-auto text-[10.5px] tabular-nums" style={{ color: pro.textTer }}>
+                    <span className="ml-auto text-[12px] tabular-nums" style={{ color: pro.textTer }}>
                       {new Date(e.at).toLocaleTimeString('fr-FR')}
                     </span>
                   </div>
-                  <p className="text-[11.5px] leading-snug" style={{ color: pro.textSec }}>{e.wouldHave}</p>
+                  <p className="text-[12px] leading-snug" style={{ color: pro.textSec }}>{e.wouldHave}</p>
                   {e.args && Object.keys(e.args).length > 0 && (
-                    <pre className="mt-1.5 text-[10.5px] overflow-x-auto" style={{ color: pro.textTer }}>
+                    <pre className="mt-1.5 text-[12px] overflow-x-auto" style={{ color: pro.textTer }}>
                       {JSON.stringify(e.args)}
                     </pre>
                   )}

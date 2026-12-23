@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { Search, Filter } from '../icons';
+import { usePortalT } from '../../locales/portal';
 import StatStrip, { type StatCell } from './StatStrip';
 
 /**
@@ -74,19 +75,20 @@ export default function PageHeader({
 }: PageHeaderProps) {
   const strip = stats ?? (kpis && kpis.length ? <StatStrip items={kpis} /> : null);
   const count = filters?.count ?? 0;
+  const { t } = usePortalT();
 
   return (
     <header className="mb-4">
-      <Layer i={0} className="flex items-start justify-between gap-4 mb-6">
+      <Layer i={0} className="flex items-center md:items-start justify-between gap-3 mb-5 md:mb-6">
         <div className="min-w-0">
-          <h1 className="text-[22px] font-medium tracking-tight text-[#F5F5F7]">{title}</h1>
-          {subtitle && <p className="text-[12.5px] mt-0.5 text-[#A1A1A8]">{subtitle}</p>}
+          <h1 className="max-md:sr-only text-[22px] font-medium tracking-tight text-portal-ink">{title}</h1>
+          {subtitle && <p className="text-[12.5px] md:mt-0.5 text-portal-sec">{subtitle}</p>}
         </div>
         {action && <div className="flex items-center gap-2 flex-shrink-0">{action}</div>}
       </Layer>
 
       {strip && (
-        <Layer i={1} className="pb-6 mb-6 border-b border-white/[0.06]">
+        <Layer i={1} className="pb-6 mb-6 border-b border-portal-line">
           {strip}
         </Layer>
       )}
@@ -98,7 +100,7 @@ export default function PageHeader({
               <Search
                 size={16}
                 aria-hidden="true"
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A1A1A8]"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-portal-sec"
               />
               <input
                 type="search"
@@ -108,7 +110,7 @@ export default function PageHeader({
                 aria-label={search.label}
                 /* 16 px sur téléphone: en dessous, iOS zoome au focus et la
                    page reste décalée après la saisie. */
-                className="w-full pl-9 pr-4 py-2.5 text-[16px] sm:text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-[#F5F5F7] placeholder:text-white/35 focus:outline-none focus:border-white/[0.28] focus:bg-white/[0.06] transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 text-[16px] sm:text-sm rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus focus:bg-portal-raise transition-colors"
               />
             </div>
           )}
@@ -118,19 +120,19 @@ export default function PageHeader({
               type="button"
               onClick={filters.onToggle}
               aria-expanded={filters.open}
-              aria-label="Filtres avancés"
-              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-sm font-medium rounded-xl border transition-colors ${
+              aria-label={t('ui.advancedFilters')}
+              className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-[13px] font-medium rounded-full border transition-colors ${
                 filters.open || count > 0
-                  ? 'bg-[#7349fe]/10 border-[#7349fe]/30 text-[#7349fe]'
-                  : 'bg-white/[0.03] border-white/[0.07] text-[#A1A1A8] hover:text-[#F5F5F7]'
+                  ? 'bg-portal-raise border-portal-line-strong text-portal-ink'
+                  : 'bg-portal-card border-portal-line text-portal-sec hover:text-portal-ink'
               }`}
             >
               <Filter size={14} aria-hidden="true" />
-              Filtres
+              {t('ui.filters')}
               {count > 0 && (
                 <span
-                  className="w-5 h-5 rounded-full bg-[#7349fe] text-white text-[10px] flex items-center justify-center font-semibold"
-                  aria-label={`${count} filtre(s) actif(s)`}
+                  className="w-5 h-5 rounded-full bg-portal-ink text-portal-bg text-[12px] flex items-center justify-center font-semibold"
+                  aria-label={t('ui.activeFilters', { n: count })}
                 >
                   {count}
                 </span>
@@ -151,7 +153,7 @@ export default function PageHeader({
               transition={{ duration: 0.22, ease: EASE }}
               className="overflow-hidden"
             >
-              <div className="mt-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+              <div className="mt-3 rounded-2xl border border-portal-line bg-portal-card p-4">
                 {filters.children}
               </div>
             </motion.div>

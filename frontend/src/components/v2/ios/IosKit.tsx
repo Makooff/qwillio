@@ -11,6 +11,8 @@
  * pubs montrent le même téléphone.
  */
 import React from 'react';
+import { IOS_GLYPHS } from './ios-glyphs';
+import { IosGlyph } from './IosGlyph';
 
 export const W = 393, H = 852;
 export const sf: React.CSSProperties = { fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif' };
@@ -57,15 +59,18 @@ export function AppIcon({ kind }: { kind: 'phone' | 'qwillio' | 'messages' }) {
 }
 
 /** La notification du kit (1259:11286) : 370 pt, rayon 23, verre clair flouté à 40. */
+/* Fond OPAQUE : translucide, la barre de l'agenda (« < » et « + ») se lisait
+   au travers de « Rendez-vous ajouté » et la carte avait l'air cassée. */
 export function Notification({ kind, title, desc, time, top }: { kind: 'phone' | 'qwillio' | 'messages'; title: string; desc: string; time: string; top?: string }) {
   return (
-    <div style={{ width: 373, borderRadius: 23, padding: '14px 18px 14px 14px', background: 'rgba(246,246,248,0.94)', boxShadow: '0 6px 20px -10px rgba(0,0,0,0.35)', display: 'flex', gap: 10, alignItems: 'center', ...sf }}>
+    <div style={{ width: 373, borderRadius: 23, padding: '14px 18px 14px 14px', background: '#F6F6F8', boxShadow: '0 0 0 0.5px rgba(0,0,0,0.06), 0 6px 20px -10px rgba(0,0,0,0.35)', display: 'flex', gap: 10, alignItems: 'center', ...sf }}>
       <AppIcon kind={kind} />
       <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
         {top && <div style={{ fontSize: 13, fontWeight: 600, lineHeight: '18px', letterSpacing: -0.078, color: 'rgba(0,0,0,0.55)' }}>{top}</div>}
-        <div style={{ fontSize: 16, fontWeight: 600, lineHeight: '20px', letterSpacing: -0.5, color: '#000', paddingRight: 70 }}>{title}</div>
-        <div style={{ fontSize: 13, lineHeight: '18px', letterSpacing: -0.078, color: '#000' }}>{desc}</div>
-        <div style={{ position: 'absolute', right: 4, top: 0, fontSize: 13, lineHeight: '18px', letterSpacing: -0.078, color: 'rgba(0,0,0,0.5)' }}>{time}</div>
+        {/* gabarit des notifications d'iOS 17 : titre et corps en 15 pt, l'heure en 13 pt secondaire */}
+        <div style={{ fontSize: 15, fontWeight: 600, lineHeight: '20px', letterSpacing: -0.24, color: '#000', paddingRight: 70 }}>{title}</div>
+        <div style={{ fontSize: 15, lineHeight: '20px', letterSpacing: -0.24, color: '#000' }}>{desc}</div>
+        <div style={{ position: 'absolute', right: 0, top: 1, fontSize: 13, lineHeight: '18px', letterSpacing: -0.078, color: 'rgba(60,60,67,0.6)' }}>{time}</div>
       </div>
     </div>
   );
@@ -118,8 +123,21 @@ export function Device({ children, scale }: { children: React.ReactNode; scale: 
   const b = 13; // épaisseur du cadre, en points
   return (
     <div style={{ width: (W + b * 2) * scale, height: (H + b * 2) * scale, position: 'relative' }}>
-      <div style={{ position: 'absolute', inset: 0, transformOrigin: '0 0', transform: `scale(${scale})`, width: W + b * 2, height: H + b * 2 }}>
-        <div style={{ position: 'absolute', inset: 0, borderRadius: 68, background: '#0B0B0C', boxShadow: 'inset 0 0 0 1.5px #5A5A60, inset 0 0 0 3px #1A1A1C, 0 40px 80px -20px rgba(0,0,0,0.32), 0 18px 36px -12px rgba(0,0,0,0.25)' }} />
+      {/* `zoom` et non `transform: scale()` : agrandi par une transformation
+          (×1,5 en fond du hero Réceptionniste, sous une rotation 3D), l'écran
+          était tramé à sa taille d'origine puis étiré, donc flou de près.
+          `zoom` met le contenu en page à la taille finale : texte et traits
+          restent nets à toutes les tailles. */}
+      <div style={{ position: 'absolute', left: 0, top: 0, zoom: scale, width: W + b * 2, height: H + b * 2 }}>
+        {/* les boutons latéraux, côté gauche (Action, volume +, volume -) et droit
+            (alimentation), aux hauteurs du vrai boîtier ; ils dépassent du cadre de 2 pt */}
+        {[[-2, 150, 32], [-2, 210, 62], [-2, 290, 62], [W + b * 2 - 1, 240, 96]].map(([x, top, h], k) => (
+          <div key={k} style={{ position: 'absolute', left: x, top, width: 3, height: h, borderRadius: 2, background: 'linear-gradient(90deg,#3c3c42,#8a8a92 50%,#3c3c42)' }} />
+        ))}
+        {/* le cadre : une bande de métal (dégradé qui accroche la lumière en haut à
+            gauche), puis le verre noir de l'écran */}
+        <div style={{ position: 'absolute', inset: 0, borderRadius: 68, background: 'linear-gradient(145deg,#9a9aa2 0%,#4a4a50 22%,#2a2a2e 50%,#55555c 78%,#8e8e96 100%)', boxShadow: '0 40px 80px -20px rgba(0,0,0,0.32), 0 18px 36px -12px rgba(0,0,0,0.25)' }} />
+        <div style={{ position: 'absolute', inset: 2.5, borderRadius: 65.5, background: '#0B0B0C', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.06)' }} />
         <div style={{ position: 'absolute', left: b, top: b, width: W, height: H, borderRadius: 55, overflow: 'hidden', isolation: 'isolate', WebkitMaskImage: '-webkit-radial-gradient(white, black)' }}>{children}</div>
       </div>
     </div>
@@ -137,11 +155,11 @@ export function Device({ children, scale }: { children: React.ReactNode; scale: 
  */
 export function InCallScreen({ name, duration, labels, banner }: { name: string; duration: string; labels: [string, string, string, string, string, string]; banner?: React.ReactNode }) {
   const glyph = (k: number) => {
-    const s = { width: 30, height: 30, display: 'block' } as React.CSSProperties;
-    if (k === 0) return <svg viewBox="0 0 24 24" style={s} fill="white"><path d="M3 9h4l5-4v14l-5-4H3z" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="white" strokeWidth="1.8" fill="none" strokeLinecap="round" /></svg>;
-    if (k === 1) return <svg viewBox="0 0 24 24" style={s} fill="white"><rect x="2" y="6" width="14" height="12" rx="3" /><path d="M17 10.5l5-3v9l-5-3z" /></svg>;
-    if (k === 2) return <svg viewBox="0 0 24 24" style={s} fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="white" stroke="none" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16" /></svg>;
-    if (k === 3) return <svg viewBox="0 0 24 24" style={s} fill="none" stroke="white" strokeWidth="2" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>;
+    /* glyphes partagés avec les iPhones 3D de l'accueil (ios-glyphs) */
+    if (k === 0) return <IosGlyph glyph={IOS_GLYPHS.speaker} size={32} />;
+    if (k === 1) return <IosGlyph glyph={IOS_GLYPHS.video} size={32} />;
+    if (k === 2) return <IosGlyph glyph={IOS_GLYPHS.mute} size={32} />;
+    if (k === 3) return <IosGlyph glyph={IOS_GLYPHS.add} size={30} />;
     return <img alt="" src={icon('keypad-white')} style={{ width: 27, height: 27 }} />;
   };
   const key = (k: number) => (

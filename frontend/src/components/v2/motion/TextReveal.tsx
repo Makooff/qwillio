@@ -10,8 +10,8 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 /* Révélation de titre au scroll via GSAP SplitText: les mots montent depuis
    un masque de ligne (yPercent 110 -> 0), la signature des sites référence.
    Le découpage attend document.fonts.ready (sinon les lignes se calculent
-   sur la mauvaise fonte), respecte les éléments imbriqués (SerifWord reste
-   une unité), et se révert proprement au démontage. Statique si
+   sur la mauvaise fonte), respecte les éléments imbriqués (un élément
+   imbriqué reste une unité), et se révert proprement au démontage. Statique si
    reduced-motion. API inchangée: children, delay, stagger, className. */
 
 interface TextRevealProps {
@@ -62,9 +62,18 @@ export default function TextReveal({
     };
   }, [delay, stagger]);
 
+  /* Deux copies du titre : une pour les lecteurs d'écran, une pour l'œil.
+     SplitText pose `aria-label` sur l'élément qu'il découpe, or un `<span>`
+     sans rôle n'a pas le droit d'en porter (relevé axe, 30 occurrences sur
+     l'accueil) : le titre était lu de travers ou pas du tout. La copie
+     animée est donc masquée aux technologies d'assistance, et la copie
+     `sr-only` porte le texte, intact, dans le flux du titre. */
   return (
-    <span ref={ref} className={className} style={{ display: 'block' }}>
-      {children}
-    </span>
+    <>
+      <span className="sr-only">{children}</span>
+      <span ref={ref} aria-hidden="true" className={className} style={{ display: 'block' }}>
+        {children}
+      </span>
+    </>
   );
 }

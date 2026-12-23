@@ -5,7 +5,7 @@ import {
   Activity, Power, Globe, User, Clock, Shield, Calendar,
   Volume2, Languages, Building2, Settings,
   CheckCircle2, XCircle,
-  BookOpen, Tag, HelpCircle, Clock3, Plus, X,
+  BookOpen, Tag, HelpCircle, Clock3, Plus, X, CalendarDays, Megaphone,
 } from '../../components/icons';
 import api from '../../services/api';
 import { DAYS, DEFAULT_HOURS, type WeekHours } from '../../utils/week-hours';
@@ -15,12 +15,23 @@ import { DAYS, DEFAULT_HOURS, type WeekHours } from '../../utils/week-hours';
 import { invalidateLive, fetchLive, peekLive } from '../../services/liveData';
 import { type Character } from '../../components/client/CharacterPicker';
 import CharacterCarousel from '../../components/v2/app/CharacterCarousel';
-import AssistantChat from '../../components/client/AssistantChat';
 import KnowledgeGaps from '../../components/client/KnowledgeGaps';
+import KnowledgeImport from '../../components/client/KnowledgeImport';
 import { type CustomVoice } from '../../components/client/VoiceCloner';
 import OwnNumber from '../../components/client/OwnNumber';
+import ClosuresPanel, { Switch } from '../../components/client/ClosuresPanel';
+import KnowledgeEntries from '../../components/client/KnowledgeEntries';
+import { cardCls, ghostBtnCls } from '../../components/client/portal-classes';
+import SmsAutomationSection from '../../components/client/SmsAutomationSection';
 import { HubGroup, HubRow, HubPanel } from '../../components/client/SettingsHub';
 import { transferAdvice, type ForwardingType } from '../../lib/forwarding-codes';
+import { Link, useNavigate } from 'react-router-dom';
+import { RECEPTIONIST_CHANGED } from '../../components/client/assistant-events';
+import { usePortalT, type PortalKey } from '../../locales/portal';
+import { WEEKDAYS } from '../../utils/month-grid';
+import {
+  INTEGRATIONS_CATALOG_URL, integrationBadge, type IntegrationEntry,
+} from '../../components/client/integration-status';
 
 /**
  * The endpoints this tab reads, as the cache knows them.
@@ -36,9 +47,12 @@ const RECEPTIONIST_KEYS = {
   characters: '/my-dashboard/characters',
 };
 
-const inputCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder:text-white/35 focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
-const selectCls = 'w-full px-4 py-2.5 text-sm rounded-xl border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-lg border border-white/[0.08] bg-q2-carbon text-[#F8F8FF] placeholder-[#6B6B75] focus:outline-none focus:border-q2-smoke-d transition-colors disabled:opacity-50';
+/** Les intégrations qui n'ont pas déjà leur propre carte sur cette page. */
+const OTHER_INTEGRATIONS = ['outlook-calendar', 'hubspot'];
+
+const inputCls = 'w-full px-3.5 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+const selectCls = 'w-full px-3.5 py-2.5 text-[13px] rounded-xl bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
 
 interface KbItem { id: string; category: string; name: string; price: string; }
 interface FaqEntry { q: string; a: string; }
@@ -55,43 +69,20 @@ interface KnowledgePresets {
   fields: { id: string; label: string; placeholder: string; multiline?: boolean }[];
   faq: FaqEntry[];
 }
+const timeCls = 'block h-10 w-[128px] min-w-0 appearance-none rounded-xl bg-portal-field px-3 text-center text-[13px] tabular-nums text-portal-ink [color-scheme:dark] focus:outline-none focus:border-portal-focus transition-colors';
 /* Le modèle d'horaires est partagé avec le parcours guidé (`utils/week-hours`). */
 
 /**
  * Pour AFFICHER le métier, pas pour le choisir: le choix est dans Paramètres,
  * qui porte la liste. Ici on ne fait que traduire la valeur enregistrée.
  */
-const BUSINESS_TYPE_LABELS: Record<string, string> = {
-  dental: 'Dentaire',
-  medical: 'Médical',
-  law: 'Juridique',
-  salon: 'Salon',
-  restaurant: 'Restaurant',
-  garage: 'Garage auto',
-  hotel: 'Hôtel',
-  home_services: 'Services maison',
-  other: 'Autre',
-};
+const BUSINESS_TYPES = ['dental', 'medical', 'law', 'salon', 'restaurant', 'garage', 'hotel', 'home_services', 'other'];
 
-const ITEM_CATEGORIES: { v: string; l: string }[] = [
-  { v: 'service',    l: 'Service' },
-  { v: 'menu',       l: 'Menu' },
-  { v: 'tarif',      l: 'Tarif' },
-  { v: 'produit',    l: 'Produit' },
-  { v: 'prestation', l: 'Prestation' },
-  { v: 'autre',      l: 'Autre' },
-];
+const ITEM_CATEGORY_KEYS = ['service', 'menu', 'tarif', 'produit', 'prestation', 'autre'];
 
 const newId = () => Math.random().toString(36).slice(2, 10);
 
-const PERSONALITY_PRESETS: { v: string; l: string; d: string }[] = [
-  { v: 'warm',         l: 'Chaleureux',   d: 'Accueillant, empathique, sourire dans la voix' },
-  { v: 'professional', l: 'Professionnel', d: 'Direct, précis, cadre formel' },
-  { v: 'casual',       l: 'Décontracté',  d: 'Détendu, fluide, ton conversationnel' },
-  { v: 'energetic',    l: 'Énergique',    d: 'Dynamique, enthousiaste, upbeat' },
-  { v: 'luxury',       l: 'Premium',      d: 'Soigné, raffiné, langage soutenu' },
-  { v: 'caring',       l: 'Bienveillant', d: 'Doux, rassurant, idéal pour santé / médical' },
-];
+const PERSONALITY_KEYS = ['warm', 'professional', 'casual', 'energetic', 'luxury', 'caring'];
 
 /**
  * Une rangée du hub, et son panneau.
@@ -131,9 +122,9 @@ function Section({ title, hint, icon, children, id, openId, setOpenId, right, ch
 
 function Row({ l, v, c }: { l: string; v: string; c?: string }) {
   return (
-    <div className="flex justify-between py-2 border-b border-white/[0.03] last:border-0">
-      <span className="text-[11px] text-[#8B8BA7]">{l}</span>
-      <span className="text-[11px] font-semibold" style={{ color: c ?? '#F8F8FF' }}>{v}</span>
+    <div className="flex justify-between py-2 border-b border-portal-line last:border-0">
+      <span className="text-[12px] text-portal-sec">{l}</span>
+      <span className="text-[12px] font-semibold" style={{ color: c ?? '#F5F5F7' }}>{v}</span>
     </div>
   );
 }
@@ -159,6 +150,7 @@ function WebhookIntegration({
   connected: { provider: string; syncStatus?: string; lastSync?: string | null }[];
   onChanged: () => void;
 }) {
+  const { t, locale } = usePortalT();
   const existing = connected.find(i => i.provider === provider);
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState('');
@@ -174,7 +166,7 @@ function WebhookIntegration({
     } catch (e: any) {
       // Le message du serveur, pas un générique: c'est lui qui dit « HTTPS
       // obligatoire » ou « réseau interne », donc ce qu'il faut corriger.
-      setErr(e?.response?.data?.error || 'Connexion impossible');
+      setErr(e?.response?.data?.error || t('rc.connectError'));
     } finally { setBusy(false); }
   };
 
@@ -182,49 +174,53 @@ function WebhookIntegration({
     setBusy(true);
     try {
       await api.post(`/crm/integrations/${provider}/disconnect`);
+      setErr(null);
       onChanged();
-    } catch { /* l'état reste, le client peut réessayer */ }
-    finally { setBusy(false); }
+    } catch (e: any) {
+      // L'état reste, et le client sait que rien n'a été déconnecté.
+      setErr(e?.response?.data?.error || t('rc.disconnectError'));
+    } finally { setBusy(false); }
   };
 
   return (
-    <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
+    <div className="rounded-2xl border border-portal-line bg-portal-card p-4">
       <div className="flex items-center gap-3">
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-          <Icon size={16} className="text-white/60" />
+        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-portal-raise">
+          <Icon size={16} className="text-portal-ter" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-[#F8F8FF]">{name}</p>
-          <p className="text-[11px] text-[#8B8BA7] leading-snug">{desc}</p>
+          <p className="text-[13px] font-medium text-portal-ink">{name}</p>
+          <p className="text-[12px] text-portal-sec leading-snug">{desc}</p>
         </div>
         {existing ? (
           <button
             type="button" onClick={disconnect} disabled={busy}
-            className="flex-shrink-0 rounded-lg px-3 py-1.5 text-[11px] font-medium text-[#8B8BA7] transition-colors hover:bg-white/[0.06] hover:text-[#F8F8FF] disabled:opacity-40"
+            className="flex-shrink-0 rounded-full px-3 py-1.5 text-[12px] font-medium text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink disabled:opacity-40"
           >
-            Déconnecter
+            {t('rc.disconnect')}
           </button>
         ) : (
           <button
             type="button" onClick={() => setOpen(o => !o)}
             aria-pressed={open}
-            className="flex-shrink-0 rounded-full border border-[#7a5fff]/50 px-3 py-1.5 text-[11px] font-semibold text-[#b9a8ff] transition-colors hover:bg-white/[0.06]"
+            className="flex-shrink-0 rounded-full border border-portal-line-strong px-3 py-1.5 text-[12px] font-semibold text-portal-ink transition-colors hover:bg-portal-raise"
           >
-            {open ? 'Annuler' : 'Connecter'}
+            {open ? t('common.cancel') : t('rc.connect')}
           </button>
         )}
       </div>
 
+      {existing && err && <p className="mt-2 text-[11px] text-red-400">{err}</p>}
       {existing && (
         /* La dernière synchro, parce qu'une intégration « connectée » qui
            n'a rien envoyé depuis trois jours n'est pas connectée. */
-        <p className="mt-2 flex items-center gap-1.5 text-[11px] text-emerald-400">
+        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-emerald-400">
           <CheckCircle2 size={12} aria-hidden="true" />
-          Connecté
-          <span className="text-[#8B8BA7]">
+          {t('rc.connected')}
+          <span className="text-portal-sec">
             {existing.lastSync
-              ? `· dernière synchro le ${new Date(existing.lastSync).toLocaleDateString('fr-FR')}`
-              : '· première synchro dans les 15 minutes'}
+              ? t('rc.lastSync', { date: new Date(existing.lastSync).toLocaleDateString(locale) })
+              : t('rc.firstSync')}
           </span>
         </p>
       )}
@@ -235,14 +231,14 @@ function WebhookIntegration({
             type="password" value={url} onChange={e => setUrl(e.target.value)}
             placeholder="https://…" autoComplete="off" className={compactInputCls + ' w-full'}
           />
-          <p className="text-[11px] leading-snug text-[#8B8BA7]">{help}</p>
-          {err && <p className="text-[11px] text-red-400">{err}</p>}
+          <p className="text-[12px] leading-snug text-portal-sec">{help}</p>
+          {err && <p className="text-[12px] text-red-400">{err}</p>}
           <button
             type="button" onClick={connect} disabled={busy || !url.trim()}
-            className="rounded-lg px-3 py-1.5 text-[11px] font-semibold disabled:opacity-40"
-            style={{ background: '#7A5FFF', color: '#fff' }}
+            className="rounded-full px-3 py-1.5 text-[12px] font-semibold disabled:opacity-40"
+            style={{ background: '#F5F5F7', color: '#0A0A0A' }}
           >
-            {busy ? 'Connexion…' : 'Enregistrer'}
+            {busy ? t('rc.connecting') : t('rc.save')}
           </button>
         </div>
       )}
@@ -251,6 +247,13 @@ function WebhookIntegration({
 }
 
 export default function ClientReceptionist() {
+  const { t, lang, locale, date } = usePortalT();
+  const navigate = useNavigate();
+  const dayName = (i: number) => {
+    const s = date(new Date(2024, 0, 1 + i), { weekday: 'long' });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+  const tones = PERSONALITY_KEYS.map(v => ({ v, l: t(`rc.tone.${v}` as PortalKey), d: t(`rc.tone.${v}.d` as PortalKey) }));
   const [overview, setOverview] = useState<any>(null);
   const [settings, setSettings] = useState<any>(null);
   // Held data means no spinner, on the very first render as much as on the
@@ -259,6 +262,9 @@ export default function ClientReceptionist() {
   const hydrated = useRef(false);
   const skipAutosave = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  /* L'échec de l'enregistrement automatique. Il était avalé: le client
+     modifiait un réglage, rien ne partait, et rien ne le lui disait. */
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   // Editable fields
   /* Lus, jamais écrits ici: ils se règlent dans Paramètres. Cette page en a
@@ -284,6 +290,9 @@ export default function ClientReceptionist() {
   const [googleCalendarId, setGoogleCalendarId] = useState('');
   // Google Calendar OAuth integration
   const [integrations, setIntegrations] = useState<{ provider: string; syncStatus?: string; lastSync?: string | null }[]>([]);
+  /* Le catalogue, même source que la page Intégrations: c'est lui qui dit si
+     Outlook ou HubSpot sont branchés, disponibles ou réellement à venir. */
+  const [catalog, setCatalog] = useState<IntegrationEntry[] | null>(null);
   const [gcal, setGcal] = useState<{ connected: boolean; revoked?: boolean; upcoming?: { id: string; summary: string; start: string | null }[] } | null>(null);
   const [gcalBusy, setGcalBusy] = useState(false);
   /* Lue une fois au montage: elle n'est écrite qu'avant un départ vers Google,
@@ -322,7 +331,9 @@ export default function ClientReceptionist() {
   }, []);
 
   /* Les catégories du métier quand il y en a, la liste générique sinon. */
-  const itemCategories = presets?.itemCategories?.length ? presets.itemCategories : ITEM_CATEGORIES;
+  const itemCategories = presets?.itemCategories?.length
+    ? presets.itemCategories
+    : ITEM_CATEGORY_KEYS.map(v => ({ v, l: t(`rc.cat.${v}` as PortalKey) }));
 
   /* On ne propose que ce qui n'est pas déjà là: reproposer une question que le
      client vient d'ajouter fait douter qu'elle ait été prise. */
@@ -395,7 +406,7 @@ export default function ClientReceptionist() {
       hydrated.current = true;
       skipAutosave.current = true;
     } catch (err: any) {
-      setError(err?.response?.data?.error || 'Erreur de chargement');
+      setError(err?.response?.data?.error || t('rc.loadError'));
     } finally {
       setLoading(false);
     }
@@ -408,7 +419,26 @@ export default function ClientReceptionist() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+  /* Le chat vit dans un panneau global: quand il change un réglage, la page
+     ouverte derrière se relit au lieu de garder sa copie périmée. */
+  useEffect(() => {
+    const reload = () => { void load(); };
+    window.addEventListener(RECEPTIONIST_CHANGED, reload);
+    return () => window.removeEventListener(RECEPTIONIST_CHANGED, reload);
+  }, [load]);
+  /* Intégrations et Abonnement ont quitté cette page: un ancien lien (courriel,
+     favori) qui les visait mène à leur page à eux. */
+  useEffect(() => {
+    const moved: Record<string, string> = { '#integrations': '/dashboard/integrations', '#abonnement': '/dashboard/billing' };
+    const to = moved[window.location.hash];
+    if (to && !new URLSearchParams(window.location.search).get('code')) navigate(to, { replace: true });
+  }, [navigate]);
   useEffect(() => { loadIntegrations(); }, [loadIntegrations]);
+  useEffect(() => {
+    api.get(INTEGRATIONS_CATALOG_URL)
+      .then(({ data }) => setCatalog(Array.isArray(data?.integrations) ? data.integrations : []))
+      .catch(() => setCatalog([]));
+  }, []);
 
   /* Le fragment de l'URL ouvre un panneau, pour qui en vise un explicitement
    * (`/dashboard/receptionist#integrations` depuis un email, par exemple). La
@@ -474,8 +504,8 @@ export default function ClientReceptionist() {
         return load();
       })
       .catch(() => setError(estOutlook
-        ? 'Échec de la connexion Outlook / Microsoft 365'
-        : 'Échec de la connexion Google Calendar'))
+        ? t('rc.outlookError')
+        : t('rc.gcalError')))
       .finally(() => setGcalBusy(false));
   }, [load]);
 
@@ -490,7 +520,7 @@ export default function ClientReceptionist() {
       if (data.redirectUri) sessionStorage.setItem('gcalRedirectUri', data.redirectUri);
       window.location.href = data.url;
     } catch {
-      setError('OAuth Google non configuré côté serveur');
+      setError(t('rc.oauthMissing'));
       setGcalBusy(false);
     }
   };
@@ -501,7 +531,7 @@ export default function ClientReceptionist() {
       await api.delete('/my-dashboard/integrations/google-calendar');
       setGcal({ connected: false });
     } catch {
-      setError('Échec de la déconnexion Google Calendar');
+      setError(t('rc.gcalDisconnectError'));
     } finally {
       setGcalBusy(false);
     }
@@ -550,7 +580,11 @@ export default function ClientReceptionist() {
       // The dashboard is holding a copy of these settings, and it is wrong from
       // the instant this call returns.
       invalidateLive('/my-dashboard/');
-    } catch { /* silent — the next edit retries */ }
+      setSaveError(null);
+    } catch (e: any) {
+      // La prochaine modification retente; d'ici là, le client le sait.
+      setSaveError(e?.response?.data?.error || t('rc.saveError'));
+    }
   }, [transferNumber, agentName, transferMode, humanFirst, forwardingType, googleCalendarId,
       items, weekHours, faqEntries, knowledge, personalityPreset, characterId, customVoice]);
 
@@ -570,17 +604,17 @@ export default function ClientReceptionist() {
     /* MÊME largeur que la page chargée: sinon elle s'élargit d'un coup à la
        fin du chargement, sur un grand écran. */
     <div className="max-w-[1600px] space-y-4" aria-busy="true">
-      <div className="space-y-2"><div className="h-6 w-48 rounded-lg bg-white/[0.06] animate-pulse" /><div className="h-4 w-64 rounded bg-white/[0.05] animate-pulse" /></div>
-      <div className="h-40 rounded-2xl bg-white/[0.04] animate-pulse" />
-      <div className="h-40 rounded-2xl bg-white/[0.04] animate-pulse" />
+      <div className="space-y-2"><div className="h-6 w-48 rounded-lg bg-portal-raise animate-pulse" /><div className="h-4 w-64 rounded bg-portal-field animate-pulse" /></div>
+      <div className="h-40 rounded-2xl bg-portal-field animate-pulse" />
+      <div className="h-40 rounded-2xl bg-portal-field animate-pulse" />
     </div>
   );
 
   if (error) return (
     <div className="flex flex-col items-center justify-center py-20 text-center px-6">
       <AlertCircle className="w-10 h-10 text-[#EF4444] mb-3" />
-      <p className="text-sm text-[#8B8BA7]">{error}</p>
-      <button onClick={load} className="mt-4 px-4 py-2 rounded-full border border-[#8a6fff] bg-transparent text-[#8a6fff] text-sm hover:bg-white/[0.06] transition-colors">Réessayer</button>
+      <p className="text-[13px] text-portal-sec">{error}</p>
+      <button onClick={load} className="mt-4 px-4 py-2 rounded-full border border-portal-line-strong bg-transparent text-portal-ink text-[13px] hover:bg-portal-raise transition-colors">{t('common.retry')}</button>
     </div>
   );
 
@@ -595,7 +629,6 @@ export default function ClientReceptionist() {
      les cinq valeurs connues et retombe sur la plus exigeante pour tout le
      reste, donc un transtypage ici ne cache aucun cas. */
   const advice = transferAdvice(forwardingType as ForwardingType, transferNumber.trim().length > 0);
-  // Per-minute billing: the gauge is rendered by AssistantChat's header.
   const quota = overview?.minutes?.quota || settings?.monthlyMinutesQuota || 0;
   const used = overview?.minutes?.used || 0;
   // `planType` is a lowercase key ('starter'); shown to a customer it becomes
@@ -606,89 +639,32 @@ export default function ClientReceptionist() {
   })();
 
   return (
-    /* Deux colonnes à partir de `lg`: le chat À DROITE sur deux tiers, les
-       réglages À DROITE sur un tiers (demande utilisateur).
-       La page prend la LARGEUR de la fenêtre, plus les 1152 px de `max-w-6xl`
-       (demande utilisateur: « met en plein écran le chat »). Le cap laissait
-       plus de 100 px de vide à droite sur un portable de 1512, pendant que le
-       chat, lui, restait à 763. Le plafond de 1600 px reste, non pour la
-       fenêtre mais pour la LIGNE: au delà, une bulle de conversation devient
-       une bande de texte qu'on ne relit plus.
-       Le chat reste PREMIER dans le DOM: c'est ce qu'on vient faire ici neuf
-       fois sur dix, donc il doit rester en tête au clavier et en haut sur
-       mobile, où la grille retombe à une colonne. `order` ne déplace que le
-       rendu, à partir de `lg`. */
-    <div className="max-w-[1600px] pb-2">
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
-      {/* LE CHAT À GAUCHE, les réglages à droite (demande utilisateur: c'était
-          l'inverse). Il est aussi COLLANT: à pleine hauteur, il resterait
-          autrement à défiler avec une colonne de réglages bien plus longue que
-          lui, et on perdrait de vue ce qu'on est venu faire. */}
-      {/* `lg:top-8` et non `top-2`: c'est la marge de `<main>` (`md:p-8`), donc
-          la position que la carte occupe DÉJÀ avant tout défilement. Avec
-          `top-2`, elle remontait de 24 px en se collant, et sa hauteur pleine
-          fenêtre lui faisait alors dépasser le bas de l'écran. */}
-      <div className="lg:order-1 lg:col-span-2 lg:sticky lg:top-8">
-      {/* Assistant conversationnel : parler pour configurer et onboarder.
-          Il porte aussi l'identité de la page (titre, entreprise, plan), le
-          numéro copiable, l'appel test live et la jauge de minutes, pour que
-          tout ce qui décrit la réceptionniste soit au même endroit. */}
-      <AssistantChat
-        /* L'état du transfert, posé sur la ligne du numéro: même sujet, même
-           endroit. « Transfert » plutôt que « Transfert d'appel »: à côté du
-           numéro, le mot suffit. */
-        numberBadge={
-          fwdVerified && transferNumber ? (
-            <span className="flex items-center gap-1 text-[11px] text-emerald-400 flex-shrink-0">
-              <CheckCircle2 size={12} aria-hidden="true" /> Transfert
-            </span>
-          ) : fwdStatus === 'pending' ? (
-            <span className="flex items-center gap-1 text-[11px] text-amber-400 flex-shrink-0">
-              <Clock size={12} aria-hidden="true" /> Transfert
-            </span>
-          ) : (
-            <span className="flex items-center gap-1 text-[11px] text-[#6B6B75] flex-shrink-0">
-              <XCircle size={12} aria-hidden="true" /> Transfert
-            </span>
-          )
-        }
-        isFr={agentLanguage !== 'en'}
-        /* Le portrait du personnage choisi, pour que l'entête du chat dise à
-           qui l'on parle. Il vient de la même source que le carrousel. */
-        avatarUrl={selectedCharacter?.avatar || null}
-        onConfigChanged={load}
-        businessName={client.businessName || businessName}
-        planLabel={planName}
-        isTrial={!!client.isTrial}
-        phone={phone}
-        quota={{ used, total: quota }}
-        /* Setup counts as done once the agent knows who it answers for and
-           when. Those two are what every other answer depends on. */
-        setupComplete={!!(businessName && businessType && weekHours)}
-        /* Confirmed price lines land in the same knowledge base the form
-           edits, so they stay reviewable and editable afterwards. */
-        onItemsExtracted={(rows) => setItems(prev => [
-          ...prev,
-          ...rows.map(r => ({ id: newId(), category: r.category, name: r.name, price: r.price })),
-        ])}
-      />
-      </div>
+    /* Une page de RÉGLAGES, rangée dans Paramètres (demande du 21/12/2026:
+       « plus simple, pas de doublon »). Le chat n'y vit plus: il s'ouvre de
+       partout, depuis la barre du bas ou la bulle en coin
+       (`ClientAssistantPanel`). Intégrations et Abonnement ont quitté la page,
+       ils ont chacun la leur dans Paramètres. */
+    <div className="max-w-[760px] pb-2">
+      {saveError && (
+        <div role="alert" className="mb-4 flex items-start gap-2 rounded-2xl border border-red-500/20 bg-red-500/[0.06] px-4 py-3 text-[12.5px] text-red-300">
+          <AlertCircle size={14} className="mt-0.5 flex-shrink-0" aria-hidden="true" />
+          <span>{saveError}</span>
+        </div>
+      )}
+      {/* Le titre de la page est dans l'entête du portail; celui-ci sert aux
+          lecteurs d'écran. */}
+      <h1 className="max-md:sr-only mb-6 text-[22px] font-semibold tracking-tight text-portal-ink">{t('nav.receptionist')}</h1>
+      <div>
+      <div className="space-y-4">
 
-      {/* La colonne des réglages. Tout ce qui se règle vit ici, à droite du
-          chat sur grand écran, et sous lui sur mobile. */}
-      <div className="lg:order-2 lg:col-span-1 space-y-4">
-
-      {/* Bande d'état. Le numéro, le plan et la jauge de minutes sont
-          désormais dans l'entête du chat ; les compteurs d'appels et de leads
-          vivent sur la page Appels et sur l'accueil. Il ne reste ici que ce
-          qui n'existe nulle part ailleurs : l'état du transfert d'appel, et
-          l'attente d'attribution du numéro. */}
+      {/* Le numéro en attente d'attribution, seul état qui n'existe nulle
+          part ailleurs. */}
       <div className="space-y-3">
         {!phone && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }}
-            className="flex items-center gap-2 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3">
+            className="flex items-center gap-2 rounded-2xl border border-portal-line bg-portal-card px-4 py-3">
             <AlertCircle size={13} className="text-amber-400 flex-shrink-0" />
-            <p className="text-[12px] text-[#9A9AA5]">Numéro IA en cours d'attribution</p>
+            <p className="text-[12px] text-portal-sec">{t('rc.numberPending')}</p>
           </motion.div>
         )}
 
@@ -703,20 +679,20 @@ export default function ClientReceptionist() {
           qu'il fait des appels ensuite, le compte à la fin. Trois groupes de
           deux, deux et une: on lit une intention par groupe au lieu de cinq
           titres à la file. */}
-      <HubGroup label="L'agent">
+      <HubGroup label={t('rc.grp.agent')}>
       {/* En TÊTE du groupe, avant même l'identité de l'agent: tant que ce
           numéro n'est pas déclaré, le renvoi d'appel ne peut pas être
           reconnu, et le client n'a qu'une ligne qu'il ne peut souvent même
           pas composer depuis son pays. Régler la voix d'une réceptionniste
           que personne ne peut joindre vient après. */}
-      <Section title="Votre numéro" hint="Celui que vos clients composent déjà" id="mon-numero" openId={openId} setOpenId={setOpenId} icon={Phone}>
+      <Section title={t('rc.sec.number')} hint={t('rc.sec.number.h')} id="mon-numero" openId={openId} setOpenId={setOpenId} icon={Phone}>
         <OwnNumber isFr={agentLanguage !== 'en'} />
       </Section>
       {/* Carte seule (demande utilisateur): la fiche du personnage EST le
           panneau. L'entête, le titre, la flèche et le fond autour la faisaient
           lire comme une page dans une page; il ne reste que la carte grise et
           une croix. */}
-      <Section title="Identité de l'agent" hint="Nom, voix et caractère" id="identite" openId={openId} setOpenId={setOpenId} icon={Bot} chrome="close">
+      <Section title={t('rc.sec.identity')} hint={t('rc.sec.identity.h')} id="identite" openId={openId} setOpenId={setOpenId} icon={Bot} chrome="close">
         {/* Le champ « Nom de l'agent », le rappel entreprise/métier/langue et
             le titre du personnage sont partis (demande utilisateur). Chacun
             disait deux fois la même chose: le nom se change au crayon, sur le
@@ -752,7 +728,7 @@ export default function ClientReceptionist() {
                  est décrit, et il n'a plus de section à lui. */
               toneId={personalityPreset}
               onTone={setPersonalityPreset}
-              tones={PERSONALITY_PRESETS}
+              tones={tones}
             />
 
           </div>
@@ -761,10 +737,9 @@ export default function ClientReceptionist() {
       </Section>
 
       {/* —— Connaissances IA — items list + week schedule —— */}
-      <Section title="Base de connaissances" hint="Services, tarifs, horaires et FAQ" id="connaissances" openId={openId} setOpenId={setOpenId} icon={BookOpen}>
-        <p className="text-[12px] text-[#9A9AA5] mb-5 leading-relaxed">
-          Ce que l'IA doit savoir pour répondre aux appelants : services, menu,
-          tarifs, horaires, FAQ. Plus c'est précis, plus elle sera précise.
+      <Section title={t('rc.sec.kb')} hint={t('rc.sec.kb.h')} id="connaissances" openId={openId} setOpenId={setOpenId} icon={BookOpen}>
+        <p className="text-[12px] text-portal-sec mb-5 leading-relaxed">
+          {t('rc.kb.intro')}
         </p>
 
         {/* En TÊTE de la section, avant les champs à remplir de tête.
@@ -774,99 +749,141 @@ export default function ClientReceptionist() {
             écrans de champs. Il ne s'affiche pas quand il n'y a rien. */}
         <KnowledgeGaps />
 
+        {/* Les propositions lues sur le site ou un document remplissent les
+            champs de CETTE page; la sauvegarde habituelle les enregistre. */}
+        <KnowledgeImport
+          current={knowledge}
+          onApply={({ fields, items: imported, faq }) => {
+            if (fields.length) setKnowledge(k => ({ ...k, ...Object.fromEntries(fields.map(f => [f.id, f.value])) }));
+            if (imported.length) setItems(prev => [
+              ...prev,
+              ...imported
+                .filter(r => !prev.some(p => p.name.trim().toLowerCase() === r.name.trim().toLowerCase()))
+                .map(r => ({ id: newId(), category: r.category, name: r.name, price: r.price })),
+            ]);
+            if (faq.length) setFaqEntries(prev => [
+              ...prev,
+              ...faq
+                .filter(e => !prev.some(p => p.q.trim().toLowerCase() === e.q.trim().toLowerCase()))
+                .map(e => ({ q: e.q, a: e.a })),
+            ]);
+          }}
+        />
+
         {/* —— Services / Menu / Tarifs —— */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-3">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
-              <Tag size={12} /> Services, menu, tarifs
+            <label className="flex items-center gap-2 text-[12px] font-medium text-portal-sec">
+              {t('rc.kb.items')}
             </label>
-            <span className="text-[11px] text-[#6B6B75]">{items.length} élément{items.length > 1 ? 's' : ''}</span>
+            <span className="text-[12px] text-portal-sec">{items.length === 1 ? t('rc.kb.itemsOne') : t('rc.kb.itemsMany', { n: items.length })}</span>
           </div>
 
-          <div className="space-y-2">
-            {items.length === 0 && (
-              <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">Aucun élément — ajoutez votre premier service.</p>
-              </div>
-            )}
-            {items.map(it => (
-              <div key={it.id} className="grid grid-cols-12 gap-2 items-center">
-                <select
-                  value={it.category}
-                  onChange={e => setItems(arr => arr.map(x => x.id === it.id ? { ...x, category: e.target.value } : x))}
-                  className={`${compactInputCls} col-span-3`}
-                >
-                  {itemCategories.map(c => <option key={c.v} value={c.v}>{c.l}</option>)}
-                </select>
-                <input
-                  value={it.name}
-                  onChange={e => setItems(arr => arr.map(x => x.id === it.id ? { ...x, name: e.target.value } : x))}
-                  placeholder="Nom (ex. Coupe homme)"
-                  className={`${compactInputCls} col-span-5`}
-                />
-                <input
-                  value={it.price}
-                  onChange={e => setItems(arr => arr.map(x => x.id === it.id ? { ...x, price: e.target.value } : x))}
-                  placeholder="Prix (ex. 25â‚¬)"
-                  className={`${compactInputCls} col-span-3`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setItems(arr => arr.filter(x => x.id !== it.id))}
-                  className="col-span-1 h-9 rounded-lg flex items-center justify-center hover:bg-red-500/[0.08] hover:text-red-400 transition-colors text-[#6B6B75]"
-                  title="Supprimer"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            ))}
-          </div>
+          {items.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-portal-line p-5 text-center">
+              <p className="text-[12px] text-portal-sec">{t('rc.kb.noItems')}</p>
+            </div>
+          ) : (
+            /* Une rangée par ligne de carte, comme partout: le nom sur toute la
+               largeur, la catégorie dessous, le prix à droite. En trois champs
+               côte à côte, « Chicken Wings barbecue » et « Menus et formules »
+               étaient coupés sur téléphone. */
+            <ul className={`${cardCls} divide-y divide-portal-line`}>
+              {items.map(it => (
+                <li key={it.id} className="flex items-center gap-2 py-2.5 pl-4 pr-2">
+                  <div className="min-w-0 flex-1">
+                    <input
+                      data-compact
+                      value={it.name}
+                      onChange={e => setItems(arr => arr.map(x => x.id === it.id ? { ...x, name: e.target.value } : x))}
+                      placeholder={t('rc.kb.namePh')}
+                      aria-label={t('rc.kb.namePh')}
+                      className="-ml-2 block h-7 w-full rounded-xl bg-transparent px-2 text-[13px] font-medium text-portal-ink placeholder:text-portal-ter transition-colors hover:bg-portal-field focus:bg-portal-field focus:outline-none"
+                    />
+                    <select
+                      data-compact
+                      value={it.category}
+                      onChange={e => setItems(arr => arr.map(x => x.id === it.id ? { ...x, category: e.target.value } : x))}
+                      aria-label={it.name}
+                      className="block h-6 max-w-full truncate text-[12px] text-portal-sec focus:outline-none"
+                      style={{ background: 'none', border: 0, padding: 0, color: '#A1A1A8' }}
+                    >
+                      {itemCategories.map(c => <option key={c.v} value={c.v}>{c.l}</option>)}
+                    </select>
+                  </div>
+                  <input
+                    value={it.price}
+                    onChange={e => setItems(arr => arr.map(x => x.id === it.id ? { ...x, price: e.target.value } : x))}
+                    placeholder={t('rc.kb.pricePh')}
+                    aria-label={t('rc.kb.pricePh')}
+                    className="h-9 w-[92px] flex-shrink-0 rounded-xl bg-transparent px-2 text-right text-[13px] tabular-nums text-portal-ink placeholder:text-portal-ter transition-colors hover:bg-portal-field focus:bg-portal-field focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setItems(arr => arr.filter(x => x.id !== it.id))}
+                    className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-portal-sec transition-colors hover:bg-red-500/[0.08] hover:text-red-400 active:scale-[0.97]"
+                    aria-label={t('rc.kb.delete')}
+                    title={t('rc.kb.delete')}
+                  >
+                    <X size={14} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <button
             type="button"
             onClick={() => setItems(arr => [...arr, { id: newId(), category: 'service', name: '', price: '' }])}
-            className="mt-3 inline-flex items-center gap-1.5 px-3 h-9 rounded-lg text-[12.5px] font-medium border border-white/[0.08] hover:bg-white/[0.04] transition-colors text-[#F2F2F2]"
+            className={`mt-3 ${ghostBtnCls}`}
           >
-            <Plus size={13} /> Ajouter un élément
+            <Plus size={13} /> {t('rc.kb.addItem')}
           </button>
         </div>
 
         {/* —— Horaires hebdomadaires —— */}
         <div className="mb-6">
-          <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5] mb-3">
-            <Clock3 size={12} /> Horaires d'ouverture
+          <label className="flex items-center gap-2 text-[12px] font-medium text-portal-sec mb-3">
+            {t('rc.kb.hours')}
           </label>
-          <div className="rounded-xl border border-white/[0.06] overflow-hidden divide-y divide-white/[0.04]">
-            {DAYS.map(d => {
+          <div className="rounded-2xl border border-portal-line bg-portal-card overflow-hidden divide-y divide-portal-line">
+            {DAYS.map((d, di) => {
               const h = weekHours[d.k];
               return (
-                <div key={d.k} className="grid grid-cols-12 gap-2 items-center px-3 py-2.5">
-                  <span className="col-span-3 text-[13px] font-medium text-[#F2F2F2]">{d.l}</span>
-                  <button
-                    type="button"
-                    onClick={() => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: !w[d.k].open } }))}
-                    className="col-span-3 h-8 px-3 rounded-lg text-[11.5px] font-medium transition-colors"
-                    style={{
-                      background: h.open ? 'rgba(34,197,94,0.10)' : 'rgba(239,68,68,0.08)',
-                      color:      h.open ? '#22C55E' : '#EF4444',
-                    }}
-                  >
-                    {h.open ? 'Ouvert' : 'Fermé'}
-                  </button>
-                  <input
-                    type="time"
-                    value={h.from}
-                    disabled={!h.open}
-                    onChange={e => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], from: e.target.value } }))}
-                    className={`${compactInputCls} col-span-3 disabled:opacity-30`}
+                /* Une ligne par jour: le nom et l'interrupteur, puis la plage
+                   (sous le nom sur téléphone, à côté sur poste). Les champs
+                   d'heure ont une largeur FIXE et `appearance-none`: en
+                   douze colonnes ils étaient coupés sur iPhone (« 09: »). */
+                <div key={d.k} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-3 sm:grid-cols-[110px_auto_1fr]">
+                  <span className="text-[13.5px] font-medium text-portal-ink">{dayName(di)}</span>
+                  <Switch
+                    checked={h.open}
+                    label={`${dayName(di)}: ${h.open ? t('rc.kb.open') : t('rc.kb.closed')}`}
+                    onChange={v => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], open: v } }))}
                   />
-                  <input
-                    type="time"
-                    value={h.to}
-                    disabled={!h.open}
-                    onChange={e => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], to: e.target.value } }))}
-                    className={`${compactInputCls} col-span-3 disabled:opacity-30`}
-                  />
+                  <div className="col-span-2 flex items-center gap-2 sm:col-span-1 sm:justify-end">
+                    {h.open ? (
+                      <>
+                        <input
+                          type="time"
+                          aria-label={`${dayName(di)}: ${t('rc.kb.open')}`}
+                          value={h.from}
+                          onChange={e => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], from: e.target.value } }))}
+                          className={timeCls}
+                        />
+                        <span className="text-portal-sec" aria-hidden="true">–</span>
+                        <input
+                          type="time"
+                          aria-label={`${dayName(di)}: ${t('rc.kb.closed')}`}
+                          value={h.to}
+                          onChange={e => setWeekHours(w => ({ ...w, [d.k]: { ...w[d.k], to: e.target.value } }))}
+                          className={timeCls}
+                        />
+                      </>
+                    ) : (
+                      <span className="text-[13px] text-portal-sec">{t('rc.kb.closed')}</span>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -882,16 +899,16 @@ export default function ClientReceptionist() {
             niches, et ne peut donc pas diverger de celle du backend. */}
         {presets?.fields?.length ? (
           <div className="mb-6">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5] mb-1">
-              <BookOpen size={12} /> Précisions {businessType ? `« ${BUSINESS_TYPE_LABELS[businessType] ?? businessType} »` : 'métier'}
+            <label className="flex items-center gap-2 text-[12px] font-medium text-portal-sec mb-1">
+              {t('rc.kb.details', { what: businessType ? (lang === 'fr' ? `« ${BUSINESS_TYPES.includes(businessType) ? t(`rc.biz.${businessType}` as PortalKey) : businessType} »` : BUSINESS_TYPES.includes(businessType) ? t(`rc.biz.${businessType}` as PortalKey) : businessType) : t('rc.kb.trade') })}
             </label>
-            <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
-              Ce que vos appelants demandent le plus souvent. Laissez vide ce qui ne vous concerne pas.
+            <p className="text-[12px] text-portal-sec mb-3 leading-relaxed">
+              {t('rc.kb.detailsHint')}
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {presets.fields.map(f => (
                 <div key={f.id} className={f.multiline ? 'md:col-span-2' : undefined}>
-                  <label className="text-xs text-[#8B8BA7] mb-1.5 block">{f.label}</label>
+                  <label className="text-[12px] font-medium text-portal-sec mb-1.5 block">{f.label}</label>
                   {f.multiline ? (
                     <textarea
                       value={knowledge[f.id] ?? ''}
@@ -917,36 +934,36 @@ export default function ClientReceptionist() {
         {/* —— FAQ —— */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-2">
-            <label className="flex items-center gap-2 text-[11px] font-medium text-[#9A9AA5]">
-              <HelpCircle size={12} /> FAQ
+            <label className="flex items-center gap-2 text-[12px] font-medium text-portal-sec">
+              FAQ
             </label>
-            <span className="text-[11px] text-[#6B6B75]">{faqEntries.length} question{faqEntries.length > 1 ? 's' : ''}</span>
+            <span className="text-[12px] text-portal-sec">{faqEntries.length === 1 ? t('rc.kb.questionsOne') : t('rc.kb.questionsMany', { n: faqEntries.length })}</span>
           </div>
-          <p className="text-[11.5px] text-[#6B6B75] mb-3 leading-relaxed">
-            Une question, sa réponse. C'est mot pour mot ce que l'IA répondra.
+          <p className="text-[12px] text-portal-sec mb-3 leading-relaxed">
+            {t('rc.kb.faqHint')}
           </p>
 
-          <div className="space-y-2">
-            {faqEntries.length === 0 && (
-              <div className="rounded-xl border border-dashed border-white/[0.08] p-4 text-center">
-                <p className="text-[12px] text-[#6B6B75]">Aucune question. Ajoutez-en une, ou piochez ci-dessous.</p>
-              </div>
-            )}
+          {faqEntries.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-portal-line p-5 text-center">
+              <p className="text-[12px] text-portal-sec">{t('rc.kb.noFaq')}</p>
+            </div>
+          ) : (
+          <ul className={`${cardCls} divide-y divide-portal-line`}>
             {faqEntries.map((entry, i) => (
-              <div key={i} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3">
-                <div className="flex items-start gap-2">
+              <li key={i} className="py-3 pl-4 pr-2">
+                <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={entry.q}
                     onChange={e => setFaqEntries(list => list.map((x, j) => j === i ? { ...x, q: e.target.value } : x))}
-                    placeholder="Faut-il réserver ?"
+                    placeholder={t('rc.kb.qPh')}
                     className={`${inputCls} font-medium`}
                   />
                   <button
                     type="button"
                     onClick={() => setFaqEntries(list => list.filter((_, j) => j !== i))}
-                    aria-label={`Supprimer la question « ${entry.q || 'sans titre'} »`}
-                    className="mt-1.5 flex-shrink-0 text-[#6B6B75] hover:text-[#EF4444] transition-colors"
+                    aria-label={t('rc.kb.deleteQ', { q: entry.q || t('rc.kb.untitled') })}
+                    className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-portal-sec transition-colors hover:bg-red-500/[0.08] hover:text-red-400 active:scale-[0.97]"
                   >
                     <X size={14} />
                   </button>
@@ -955,19 +972,20 @@ export default function ClientReceptionist() {
                   value={entry.a}
                   onChange={e => setFaqEntries(list => list.map((x, j) => j === i ? { ...x, a: e.target.value } : x))}
                   rows={2}
-                  placeholder="Oui, on privilégie le rendez-vous, mais on accepte les passages si le créneau est libre."
-                  className={`${inputCls} mt-2 resize-y leading-relaxed`}
+                  placeholder={t('rc.kb.aPh')}
+                  className={`${inputCls} mt-2 block !w-[calc(100%-48px)] resize-y leading-relaxed`}
                 />
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
+          )}
 
           <button
             type="button"
             onClick={() => setFaqEntries(list => [...list, { q: '', a: '' }])}
-            className="mt-2 flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium rounded-lg text-[#C6C6D0] bg-white/[0.04] hover:bg-white/[0.08] transition-colors"
+            className={`mt-3 ${ghostBtnCls}`}
           >
-            <Plus size={13} /> Ajouter une question
+            <Plus size={13} /> {t('rc.kb.addQ')}
           </button>
 
           {/* Les suggestions du métier. Elles arrivent avec une réponse par
@@ -975,14 +993,14 @@ export default function ClientReceptionist() {
               rectifier demande moins que partir d'un champ vide. */}
           {suggestedFaq.length > 0 && (
             <div className="mt-4">
-              <p className="text-[11px] text-[#6B6B75] mb-2">Suggestions pour votre métier</p>
+              <p className="text-[12px] text-portal-sec mb-2">{t('rc.kb.suggestions')}</p>
               <div className="flex flex-wrap gap-1.5">
                 {suggestedFaq.map(s => (
                   <button
                     key={s.q}
                     type="button"
                     onClick={() => setFaqEntries(list => [...list, { q: s.q, a: s.a }])}
-                    className="flex items-center gap-1 px-2.5 py-1.5 text-[11.5px] rounded-lg text-[#9A9AA5] bg-white/[0.03] border border-white/[0.06] hover:bg-white/[0.07] hover:text-[#F8F8FF] transition-colors"
+                    className="flex items-center gap-1 px-3 py-1.5 text-left text-[12px] rounded-full text-portal-sec border border-portal-line hover:bg-portal-raise hover:text-portal-ink transition-colors"
                   >
                     <Plus size={11} /> {s.q}
                   </button>
@@ -992,21 +1010,39 @@ export default function ClientReceptionist() {
           )}
         </div>
 
+        {/* Les fiches détaillées (personnel, règles, réponses longues): elles
+            vivaient dans Compte sous le même nom de « base de connaissance »
+            (21/12/2026). Un seul endroit répond désormais à « que sait mon
+            agent ? ». */}
+        <div className="mt-8 border-t border-portal-line pt-6">
+          <p className="flex items-center gap-1.5 text-[12px] font-medium text-portal-sec mb-3">
+            {t('rc.kb.entries')}
+          </p>
+          <KnowledgeEntries businessType={businessType} />
+        </div>
+      </Section>
+
+      {/* Fermetures et congés: c'était une page à part dans Paramètres,
+          loin des horaires qu'elles corrigent (21/12/2026). Elles vivent
+          maintenant juste sous la base de connaissances, qui porte les
+          horaires de la semaine. */}
+      <Section title={t('closures.title')} hint={t('rc.sec.closures.h')} id="fermetures" openId={openId} setOpenId={setOpenId} icon={CalendarDays}>
+        <ClosuresPanel />
       </Section>
 
       </HubGroup>
 
       {/* —— Transfert d'appel —— */}
-      <HubGroup label="Les appels">
+      <HubGroup label={t('rc.grp.calls')}>
       <div id="transfer" style={{ scrollMarginTop: 80 }}>
-      <Section title="Transfert d'appel" hint="Vers qui basculer, et quand" id="transfert" openId={openId} setOpenId={setOpenId} icon={PhoneForwarded}>
+      <Section title={t('rc.sec.transfer')} hint={t('rc.sec.transfer.h')} id="transfert" openId={openId} setOpenId={setOpenId} icon={PhoneForwarded}>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             {/* Le `htmlFor` n'est pas décoratif: sans lui le lecteur d'écran ne
                 sait pas nommer ce champ, et Playwright ne peut le viser que par
                 son texte d'exemple. C'est ce qui a cassé deux tests quand ce
                 texte est passé du format américain au format belge. */}
-            <label htmlFor="transferNumber" className="text-xs text-[#8B8BA7] mb-1.5 block">Numéro de transfert</label>
+            <label htmlFor="transferNumber" className="text-xs text-portal-sec mb-1.5 block">{t('rc.tr.number')}</label>
             <input id="transferNumber" type="tel" value={transferNumber} onChange={e => setTransferNumber(e.target.value)}
               placeholder="+32 470 12 34 56" className={inputCls} />
             {/* Deux lignes, et jamais une de plus: ce qui ARRIVE à l'appel, puis
@@ -1016,19 +1052,19 @@ export default function ClientReceptionist() {
                 Pas d'animation au changement: du texte d'aide qui fond se lit
                 plus mal, et ce changement n'a ni continuité spatiale ni
                 rétroaction à porter. */}
-            <p className="text-[10px] text-[#8B8BA7] mt-1">{advice.effect}</p>
-            <p className="text-[10px] text-[#8B8BA7]/80 mt-1">{advice.constraint}</p>
+            <p className="text-[12px] text-portal-sec mt-1">{advice.effect}</p>
+            <p className="text-[12px] text-portal-sec/80 mt-1">{advice.constraint}</p>
           </div>
           <div>
-            <label className="text-xs text-[#8B8BA7] mb-1.5 block">Type de renvoi</label>
+            <label className="text-xs text-portal-sec mb-1.5 block">{t('rc.tr.type')}</label>
             <select value={forwardingType} onChange={e => setForwardingType(e.target.value)} className={selectCls}>
-              <option value="">Automatique</option>
-              <option value="unconditional">Inconditionnel (tous les appels)</option>
-              <option value="busy">Si occupé</option>
-              <option value="no_answer">Si pas de réponse</option>
-              <option value="scheduled">Programmé (hors heures)</option>
+              <option value="">{t('rc.tr.auto')}</option>
+              <option value="unconditional">{t('rc.tr.unconditional')}</option>
+              <option value="busy">{t('rc.tr.busy')}</option>
+              <option value="no_answer">{t('rc.tr.noAnswer')}</option>
+              <option value="scheduled">{t('rc.tr.scheduled')}</option>
             </select>
-            <p className="text-[10px] text-[#8B8BA7] mt-1">Comment votre opérateur renvoie vos appels vers l'IA</p>
+            <p className="text-[12px] text-portal-sec mt-1">{t('rc.tr.typeHint')}</p>
           </div>
         </div>
 
@@ -1036,67 +1072,60 @@ export default function ClientReceptionist() {
             le renvoi ci-dessus: l'un dit comment l'appel ARRIVE, l'autre ce que
             l'agent en fait. Les deux libellés disaient la seconde chose. */}
         <div className="mt-4">
-          <label className="text-xs text-[#8B8BA7] mb-1.5 block">Quand l'IA vous passe l'appel</label>
+          <label className="text-xs text-portal-sec mb-1.5 block">{t('rc.tr.when')}</label>
           <div className="flex flex-wrap gap-2">
             {([
-              { key: 'always' as const, label: 'Toujours',        hint: "Dès qu'un appelant demande un humain" },
-              { key: 'hours'  as const, label: 'Heures ouvrées',  hint: 'Sinon elle prend un message' },
-              { key: 'never'  as const, label: 'Jamais',          hint: 'Elle prend toujours un message' },
+              { key: 'always' as const, label: t('rc.tr.always'), hint: t('rc.tr.always.h') },
+              { key: 'hours' as const, label: t('rc.tr.hours'), hint: t('rc.tr.hours.h') },
+              { key: 'never' as const, label: t('rc.tr.never'), hint: t('rc.tr.never.h') },
             ]).map(opt => (
               <button
                 key={opt.key}
                 type="button"
                 onClick={() => setTransferMode(opt.key)}
                 aria-pressed={transferMode === opt.key}
-                className={`h-9 px-4 rounded-xl text-[12.5px] font-medium transition-colors border ${
+                className={`h-9 px-4 rounded-full text-[12.5px] font-medium transition-colors border ${
                   transferMode === opt.key
-                    ? 'bg-white/[0.08] text-[#F5F5F7] border-[#8a6fff]'
-                    : 'bg-white/[0.04] text-[#8B8BA7] border-transparent hover:text-[#F5F5F7]'
+                    ? 'bg-portal-raise text-portal-ink border-portal-line-strong'
+                    : 'bg-portal-field text-portal-sec border-transparent hover:text-portal-ink'
                 }`}
                 >
                 {opt.label}
               </button>
             ))}
           </div>
-          <p className="text-[10px] text-[#8B8BA7] mt-2">
-            {transferMode === 'always' && "L'IA transfère dès qu'un appelant demande à parler à quelqu'un."}
-            {transferMode === 'hours' && "L'IA ne transfère que pendant vos heures d'ouverture. En dehors, elle prend un message et vous prévient."}
-            {transferMode === 'never' && "L'IA ne transfère jamais. Elle prend le message et vous prévient."}
+          <p className="text-[12px] text-portal-sec mt-2">
+            {transferMode === 'always' && t('rc.tr.alwaysNote')}
+            {transferMode === 'hours' && t('rc.tr.hoursNote')}
+            {transferMode === 'never' && t('rc.tr.neverNote')}
           </p>
         </div>
         {/* QUI DÉCROCHE EN PREMIER, selon l'heure. Troisième question de cette
             section, et la seule qui dépende de l'horloge: le renvoi dit comment
             l'appel arrive, le bouton du dessus quand l'IA passe la main, celui-ci
             quand elle ne décroche pas du tout. */}
-        <div className="mt-5 pt-5 border-t border-white/[0.06]">
+        <div className="mt-5 pt-5 border-t border-portal-line">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-xs text-[#F5F5F7] font-medium">Mon téléphone d'abord, sur une plage horaire</p>
-              <p className="text-[10px] text-[#8B8BA7] mt-1 leading-relaxed">
-                Pendant cette plage, l'appel est passé directement à votre numéro de transfert, sans conversation. En dehors, la réceptionniste décroche.
+              <p className="text-xs text-portal-ink font-medium">{t('rc.hf.title')}</p>
+              <p className="text-[12px] text-portal-sec mt-1 leading-relaxed">
+                {t('rc.hf.desc')}
               </p>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={humanFirst.enabled}
-              aria-label="Mon téléphone d'abord, sur une plage horaire"
-              onClick={() => setHumanFirst(h => ({ ...h, enabled: !h.enabled }))}
-              className={`relative flex-shrink-0 h-6 w-11 rounded-full transition-colors ${humanFirst.enabled ? 'bg-[#8a6fff]' : 'bg-white/[0.12]'}`}
-            >
-              <span
-                className="absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white transition-transform duration-150 ease-out"
-                style={{ transform: humanFirst.enabled ? 'translateX(20px)' : 'translateX(0)' }}
-              />
-            </button>
+            <Switch
+              checked={humanFirst.enabled}
+              label={t('rc.hf.title')}
+              onChange={v => setHumanFirst(h => ({ ...h, enabled: v }))}
+            />
           </div>
 
           {humanFirst.enabled && (
             <div className="mt-4 space-y-4">
               <div>
-                <p className="text-xs text-[#8B8BA7] mb-1.5">Jours</p>
+                <p className="text-xs text-portal-sec mb-1.5">{t('rc.hf.days')}</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {([[1, 'Lun'], [2, 'Mar'], [3, 'Mer'], [4, 'Jeu'], [5, 'Ven'], [6, 'Sam'], [0, 'Dim']] as const).map(([day, label]) => {
+                  {([1, 2, 3, 4, 5, 6, 0] as const).map((day, wi) => {
+                    const label = WEEKDAYS[lang][wi];
                     const on = humanFirst.days.includes(day);
                     return (
                       <button
@@ -1107,10 +1136,10 @@ export default function ClientReceptionist() {
                           ...h,
                           days: on ? h.days.filter(d => d !== day) : [...h.days, day].sort((a, b) => a - b),
                         }))}
-                        className={`h-9 px-3.5 rounded-xl text-[12.5px] font-medium transition-colors border ${
+                        className={`h-9 px-3.5 rounded-full text-[12.5px] font-medium transition-colors border ${
                           on
-                            ? 'bg-white/[0.08] text-[#F5F5F7] border-[#8a6fff]'
-                            : 'bg-white/[0.04] text-[#8B8BA7] border-transparent hover:text-[#F5F5F7]'
+                            ? 'bg-portal-raise text-portal-ink border-portal-line-strong'
+                            : 'bg-portal-field text-portal-sec border-transparent hover:text-portal-ink'
                         }`}
                       >
                         {label}
@@ -1122,13 +1151,13 @@ export default function ClientReceptionist() {
 
               <div className="grid grid-cols-2 gap-4 max-w-[320px]">
                 <div>
-                  <label htmlFor="humanFirstFrom" className="text-xs text-[#8B8BA7] mb-1.5 block">De</label>
+                  <label htmlFor="humanFirstFrom" className="text-xs text-portal-sec mb-1.5 block">{t('rc.hf.from')}</label>
                   <input id="humanFirstFrom" type="time" value={humanFirst.from}
                     onChange={e => setHumanFirst(h => ({ ...h, from: e.target.value }))}
                     className={inputCls} style={{ colorScheme: 'dark' }} />
                 </div>
                 <div>
-                  <label htmlFor="humanFirstTo" className="text-xs text-[#8B8BA7] mb-1.5 block">À</label>
+                  <label htmlFor="humanFirstTo" className="text-xs text-portal-sec mb-1.5 block">{t('rc.hf.to')}</label>
                   <input id="humanFirstTo" type="time" value={humanFirst.to}
                     onChange={e => setHumanFirst(h => ({ ...h, to: e.target.value }))}
                     className={inputCls} style={{ colorScheme: 'dark' }} />
@@ -1138,16 +1167,16 @@ export default function ClientReceptionist() {
               {/* Ce qui empêche la plage de s'appliquer, dit avant le premier appel
                   plutôt que découvert quand le téléphone ne sonne pas. */}
               {humanFirst.days.length === 0 || humanFirst.from === humanFirst.to || !humanFirst.from || !humanFirst.to ? (
-                <p className="text-[11px] text-amber-300/90 leading-relaxed">
-                  Choisissez au moins un jour, et une heure de fin différente de l'heure de début. Tant que ce n'est pas le cas, la réceptionniste décroche tout le temps.
+                <p className="text-[12px] text-amber-300/90 leading-relaxed">
+                  {t('rc.hf.incomplete')}
                 </p>
               ) : !transferNumber.trim() ? (
-                <p className="text-[11px] text-amber-300/90 leading-relaxed">
-                  Indiquez un numéro de transfert ci-dessus. Sans lui, il n'y a personne à qui passer l'appel et la réceptionniste décroche.
+                <p className="text-[12px] text-amber-300/90 leading-relaxed">
+                  {t('rc.hf.noNumber')}
                 </p>
               ) : (
-                <p className="text-[10px] text-[#8B8BA7] leading-relaxed">
-                  Le numéro de transfert doit être une autre ligne que celle renvoyée vers Qwillio, sinon la réceptionniste décroche pour éviter une boucle. Si vous ne répondez pas, l'appelant tombe sur la messagerie de ce numéro.
+                <p className="text-[12px] text-portal-sec leading-relaxed">
+                  {t('rc.hf.note')}
                 </p>
               )}
             </div>
@@ -1155,166 +1184,28 @@ export default function ClientReceptionist() {
         </div>
 
         {fwdVerified && transferNumber && (
-          <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-400/5 border border-emerald-400/15">
+          <div className="mt-3 flex items-center gap-2 px-3 py-2 rounded-2xl bg-emerald-400/5 border border-emerald-400/15">
             <CheckCircle2 size={14} className="text-emerald-400" />
-            <span className="text-xs text-emerald-400">Transfert vérifié le {new Date(fwdVerified).toLocaleDateString('fr-FR')}</span>
+            <span className="text-xs text-emerald-400">{t('rc.tr.verified', { date: new Date(fwdVerified).toLocaleDateString(locale) })}</span>
           </div>
         )}
       </Section>
       </div>
+
+      {/* Rappels de rendez-vous, demandes d'avis et relances: ce que la
+          réceptionniste ENVOIE après un appel. C'était une section de Compte,
+          loin de tout ce qui décrit son travail (21/12/2026). */}
+      <Section title={t('sa.section')} hint={t('rc.sec.sms.h')} id="rappels-avis" openId={openId} setOpenId={setOpenId} icon={Megaphone}>
+        <SmsAutomationSection />
+      </Section>
 
       {/* La section « Coordonnées » est partie dans Paramètres, avec l'identité
           de l'entreprise: adresse, ville, code postal et téléphone de contact
           décrivent le client, et n'avaient rien à faire au milieu des réglages
           de sa réceptionniste. */}
 
-      {/* —— Intégrations —— */}
-      <Section title="Intégrations" hint="Agenda et outils connectés" id="integrations" openId={openId} setOpenId={setOpenId} icon={Calendar}>
-        <div className="space-y-3">
-          {/* Google Calendar — real OAuth connect */}
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                <Calendar size={16} className="text-white/70" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[#F8F8FF]">Google Calendar</p>
-                <p className="text-[11px] text-[#8B8BA7] leading-snug">
-                  L'IA note les rendez-vous dans votre agenda et lit vos disponibilités
-                </p>
-              </div>
-              {gcal?.connected ? (
-                <div className="flex items-center gap-2">
-                  <span className="flex items-center gap-1 text-[11px] font-medium text-[#22C55E]">
-                    <CheckCircle2 size={13} /> Connecté
-                  </span>
-                  <button
-                    onClick={disconnectGcal}
-                    disabled={gcalBusy}
-                    className="px-3 py-1.5 text-[11px] font-medium rounded-lg text-white/60 bg-white/[0.06] hover:bg-white/[0.10] transition-colors disabled:opacity-50"
-                  >
-                    Déconnecter
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={connectGcal}
-                  disabled={gcalBusy}
-                  className="px-3.5 py-2 text-[12px] font-medium rounded-lg text-[#8a6fff] bg-transparent border border-[#8a6fff] hover:bg-white/[0.06] transition-colors disabled:opacity-50"
-                >
-                  {gcalBusy ? 'Connexion…' : 'Connecter'}
-                </button>
-              )}
-            </div>
-
-            {gcal?.revoked && (
-              <p className="mt-2 text-[11px] text-[#F59E0B]">
-                Accès révoqué côté Google : reconnectez votre calendrier.
-              </p>
-            )}
-
-            {/* L'adresse de retour, en toutes lettres.
-                « Erreur 400 : redirect_uri_mismatch » est le refus le plus
-                opaque de Google: il ne dit pas QUELLE adresse a été envoyée,
-                alors que la comparaison se fait caractère par caractère — un
-                `www`, un slash final, un `http` suffisent. L'afficher ici
-                permet de la coller telle quelle dans la console Google au lieu
-                de deviner ce que le serveur a en mémoire. */}
-            {!gcal?.connected && gcalRedirectUri && (
-              <p className="mt-2 text-[10.5px] leading-snug text-[#6B6B75] break-all">
-                Adresse de retour envoyée à Google :{' '}
-                <span className="font-mono text-[#8B8BA7]">{gcalRedirectUri}</span>
-                <br />
-                Elle doit figurer, à l'identique, dans « URI de redirection autorisés » de la console Google.
-              </p>
-            )}
-
-            {/* Read proof: next events from the connected calendar */}
-            {gcal?.connected && (gcal.upcoming?.length ?? 0) > 0 && (
-              <div className="mt-3 pt-3 border-t border-white/[0.04] space-y-1.5">
-                <p className="text-[11px] text-[#8B8BA7]">Prochains rendez-vous</p>
-                {gcal.upcoming!.map(ev => (
-                  <div key={ev.id} className="flex items-center justify-between gap-3 text-[12px]">
-                    <span className="truncate text-white/80">{ev.summary}</span>
-                    <span className="flex-shrink-0 tabular-nums text-white/40">
-                      {ev.start ? new Date(ev.start).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Les intégrations qui se branchent avec une URL.
-              Elles étaient affichées « Bientôt » alors que le service de
-              synchronisation savait déjà les servir, et que le cron tourne
-              toutes les quinze minutes: il manquait la porte, pas la pièce. */}
-          <WebhookIntegration
-            icon={Activity}
-            provider="slack"
-            name="Slack"
-            desc="Chaque nouveau lead annoncé dans votre canal"
-            help="Slack → Applications → Incoming Webhooks → Ajouter. Copiez l'URL qui commence par https://hooks.slack.com/."
-            connected={integrations}
-            onChanged={loadIntegrations}
-          />
-          <WebhookIntegration
-            icon={Settings}
-            provider="zapier"
-            name="Zapier, Make ou n8n"
-            desc="Vos contacts, appels et affaires envoyés vers 6000+ outils"
-            help="Créez un déclencheur « Webhooks by Zapier → Catch Hook » (ou un webhook Make / n8n) et collez l'URL fournie."
-            connected={integrations}
-            onChanged={loadIntegrations}
-          />
-
-          {/* Ce qui reste réellement à faire. Ces trois-là demandent un
-              parcours OAuth complet chez le fournisseur, pas une URL. */}
-          {([
-            { icon: Clock3,     name: 'Calendly',            desc: 'Synchronisez vos liens de réservation' },
-            { icon: Globe,      name: 'Outlook / Microsoft 365', desc: 'Agenda et contacts Microsoft' },
-            { icon: Tag,        name: 'Stripe',              desc: 'Encaissements et factures liés aux appels' },
-          ] as { icon: typeof Calendar; name: string; desc: string }[]).map(intg => (
-            <div key={intg.name} className="flex items-center gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 opacity-70">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
-                <intg.icon size={16} className="text-white/60" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[#F8F8FF]">{intg.name}</p>
-                <p className="text-[11px] text-[#8B8BA7] leading-snug">{intg.desc}</p>
-              </div>
-              <span className="flex-shrink-0 rounded-full bg-white/[0.06] px-2.5 py-1 text-[10px] font-medium text-white/50">
-                Bientôt
-              </span>
-            </div>
-          ))}
-
-          <div className="pt-3 border-t border-white/[0.04]">
-            <Row l="VAPI Assistant" v={settings?.vapiAssistantId ? 'Configuré' : 'En attente'} c={settings?.vapiAssistantId ? '#22C55E' : '#F59E0B'} />
-          </div>
-        </div>
-      </Section>
-
-      {/* —— Subscription info —— */}
       </HubGroup>
 
-      <HubGroup label="Le compte">
-      <Section title="Abonnement" hint="Plan, minutes et facturation" id="abonnement" openId={openId} setOpenId={setOpenId} icon={Shield}>
-        <Row l="Plan" v={planName} c="#7349fe" />
-        <Row l="Statut" v={
-          status === 'active' ? 'Actif' : status === 'trialing' ? 'Essai' : status === 'paused' ? 'En pause' : status === 'cancelled' ? 'Annulé' : status
-        } c={isActive ? '#22C55E' : isPaused ? '#F59E0B' : '#EF4444'} />
-        {client.isTrial && client.trialEndDate && (
-          <Row l="Fin de l'essai" v={new Date(client.trialEndDate).toLocaleDateString('fr-FR')} c="#F59E0B" />
-        )}
-        {/* Minutes, not calls: billing is per minute, and the same two values
-            feed the gauge in the chat header. */}
-        <Row l="Quota mensuel" v={`${quota} min`} />
-        <Row l="Utilisées ce mois" v={`${used} min`} />
-        {settings?.activationDate && <Row l="Activé le" v={new Date(settings.activationDate).toLocaleDateString('fr-FR')} />}
-        {settings?.lastCallDate && <Row l="Dernier appel" v={new Date(settings.lastCallDate).toLocaleDateString('fr-FR')} />}
-      </Section>
-      </HubGroup>
 
       {/* Le pavé « Besoin d'aide ? » est parti (demande utilisateur). Il
           invitait à écrire au support pour changer la voix et le script, deux

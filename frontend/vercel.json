@@ -6,7 +6,22 @@
     {
       "source": "/(.*)",
       "destination": "https://qwillio.com/$1",
-      "has": [{ "type": "host", "value": "www.qwillio.com" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "www.qwillio.com"
+        }
+      ],
+      "permanent": true
+    },
+    {
+      "source": "/demo.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/demo-marie.html",
+      "destination": "/",
       "permanent": true
     }
   ],
@@ -14,38 +29,89 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Cross-Origin-Opener-Policy", "value": "same-origin-allow-popups" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), geolocation=(), payment=(self), microphone=(self), usb=()"
+        }
       ]
     },
     {
-      "source": "/privacy",
+      "source": "/assets/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
-      "source": "/gdpr",
+      "source": "/fonts/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
       ]
     },
     {
-      "source": "/terms",
+      "source": "/(marketing|characters|ios-kit|screens)/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(index|app).html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
       ]
     }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://qwillio-eu.onrender.com/api/$1" },
-    { "source": "/demo.html", "destination": "/demo.html" },
-    { "source": "/demo-marie.html", "destination": "/demo-marie.html" },
-    { "source": "/onboarding.html", "destination": "/onboarding.html" },
-    { "source": "/client-portal.html", "destination": "/client-portal.html" },
-    { "source": "/assets/(.*)", "destination": "/assets/$1" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/api/(.*)",
+      "destination": "https://qwillio-eu.onrender.com/api/$1"
+    },
+    {
+      "source": "/onboarding.html",
+      "destination": "/onboarding.html"
+    },
+    {
+      "source": "/client-portal.html",
+      "destination": "/client-portal.html"
+    },
+    {
+      "source": "/assets/(.*)",
+      "destination": "/assets/$1"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/app.html"
+    }
   ]
 }

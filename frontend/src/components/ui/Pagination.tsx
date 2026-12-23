@@ -28,7 +28,7 @@ export default function Pagination({ page, total, limit, onChange }: Props) {
           onClick={() => onChange(page - 1)}
           disabled={page <= 1}
           aria-label="Page précédente"
-          className="p-1.5 rounded-lg hover:bg-white/[0.06] disabled:opacity-30 transition-colors"
+          className="p-1.5 rounded-full hover:bg-portal-field disabled:opacity-30 transition-colors"
           style={{ color: t.textSec }}
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
@@ -41,10 +41,10 @@ export default function Pagination({ page, total, limit, onChange }: Props) {
               key={p}
               onClick={() => onChange(p as number)}
               aria-current={p === page ? 'page' : undefined}
-              className={`w-8 h-8 rounded-lg text-xs font-medium transition-colors ${
+              className={`w-8 h-8 rounded-full text-xs font-medium transition-colors ${
                 p === page
-                  ? 'bg-white/[0.10]'
-                  : 'hover:bg-white/[0.06]'
+                  ? 'bg-portal-raise'
+                  : 'hover:bg-portal-field'
               }`}
               style={{ color: p === page ? t.text : t.textSec }}
             >
@@ -56,7 +56,7 @@ export default function Pagination({ page, total, limit, onChange }: Props) {
           onClick={() => onChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Page suivante"
-          className="p-1.5 rounded-lg hover:bg-white/[0.06] disabled:opacity-30 transition-colors"
+          className="p-1.5 rounded-full hover:bg-portal-field disabled:opacity-30 transition-colors"
           style={{ color: t.textSec }}
         >
           <ChevronRight className="w-4 h-4" aria-hidden="true" />

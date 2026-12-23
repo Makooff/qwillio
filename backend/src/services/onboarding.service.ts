@@ -1,6 +1,6 @@
 import type { Client } from '@prisma/client';
 import { prisma } from '../config/database';
-import { clientLocale } from '../utils/client-locale';
+import { clientLocale, emailLocale } from '../utils/client-locale';
 import { endCallFarewell } from './voice/system-prompt';
 import { vapiClient } from '../config/vapi';
 import { logger } from '../config/logger';
@@ -65,7 +65,7 @@ export class OnboardingService {
       to: client.contactEmail, contactName: client.contactName,
       businessName: client.businessName, planType: client.planType,
       vapiPhoneNumber: line.number, dashboardUrl: clientPortalUrl(client.id, client.dashboardToken),
-      lang: this.isFrenchClient(client) ? 'fr' : 'en',
+      lang: emailLocale(client),
     });
     await discordService.notify(`Core onboarding completed: ${client.id}; assigned SIP line and tenant profile ready. Telephony acceptance remains separate.`);
   }
@@ -294,7 +294,7 @@ export class OnboardingService {
         // Sans ligne attribuée, on ne promet pas un numéro à appeler.
         vapiPhoneNumber: effectivePhoneNumber ?? '',
         dashboardUrl: clientPortalUrl(client.id, client.dashboardToken),
-        lang: this.isFrenchClient(client) ? 'fr' : 'en',
+        lang: emailLocale(client),
       });
 
       // ── STEP 6: Discord notification ──

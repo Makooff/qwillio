@@ -1,8 +1,10 @@
 import { Router } from 'express';
+import { isNoCardTrial, serviceState, suspendedMessage, trialMinutesUsed } from '../services/trial-no-card.service';
+import { outboundWebhookService } from '../services/webhooks/outbound-webhook.service';
 import { humanFirstActive } from '../utils/human-first';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
-import { voiceCoreAuth } from '../middleware/voice-core.middleware';
+import { voiceCoreAuth, voiceCoreIdempotency, voiceCoreSignature } from '../middleware/voice-core.middleware';
 import webSetupRouter from './voice-core-web-setup.routes';
 import { realtimeContextService, shouldRecord } from '../services/voice/realtime-context.service';
 import { twilioRecordingService } from '../services/voice/twilio-recording.service';
@@ -27,6 +29,12 @@ import {
   voiceCompletionInbox,
   type VoiceCompletionPayload,
 } from '../services/voice/voice-completion-inbox.service';
+import { deadCallWatchService, isSilentCall } from '../services/voice/dead-call-watch.service';
+import { workerHeartbeatService } from '../services/voice/worker-heartbeat.service';
+import { coreCallCost } from '../config/core-economics';
+import { overlayLocation, closedReason, loadLocation, locationIdForLine } from '../services/client-location.service';
+import { callerLanguagesPayload } from '../utils/caller-languages';
+import { canonicalCallerNumber } from '../services/voice/caller-memory-policy';
 
 /**
  * Le pont vers `qwillio-voice-core` — /api/voice-core/*
@@ -47,9 +55,41 @@ import {
  */
 
 const router = Router();
+
+/** Délais des reprises (ms). Twilio finalise d'ordinaire en moins de 30 s;
+ *  la dernière reprise couvre un appel long ou une file chargée. */
+const RECORDING_RETRY_MS = [5_000, 15_000, 30_000, 60_000, 120_000];
+
+async function rattacherEnregistrementPlusTard(
+  clientId: string,
+  salle: string,
+  lire: () => Promise<{ sid: string; url: string } | null>,
+): Promise<void> {
+  for (const attente of RECORDING_RETRY_MS) {
+    await new Promise((r) => setTimeout(r, attente));
+    try {
+      const rec = await lire();
+      if (!rec?.url) continue;
+      // Ne remplace jamais une adresse déjà posée, et reste dans le locataire.
+      await prisma.clientCall.updateMany({
+        where: { clientId, vapiCallId: salle, recordingUrl: null },
+        data: { recordingUrl: rec.url },
+      });
+      logger.info(`[voice-core] enregistrement rattaché après coup à ${salle}`);
+      return;
+    } catch (e) {
+      logger.warn(`[voice-core] reprise d'enregistrement ${salle}: ${(e as Error).message}`);
+    }
+  }
+  logger.warn(`[voice-core] aucun enregistrement prêt pour ${salle} après ${RECORDING_RETRY_MS.length} reprises`);
+}
+
 import {persistCompletedVoiceMetadata} from '../services/voice/voice-core-metadata';
 import { signRuntimeScope } from '../services/voice/learning-runtime-scope';
+import { parseClosureRules, closureOn, upcomingClosures, todayIn } from '../utils/closures';
 router.use(voiceCoreAuth);
+/* Vérifiée si présente, exigée avec VOICE_CORE_REQUIRE_SIGNATURE=true. */
+router.use(voiceCoreSignature);
 router.use('/web-setup', webSetupRouter);
 
 /**
@@ -76,6 +116,13 @@ export function ecrituresDuNumero(brut: string): string[] {
   return [...formes].filter(Boolean);
 }
 
+/** La phrase de consigne qui nomme le site, dans la langue de l'agent. */
+export function siteInstruction(language: string, name: string, address: string | null): string {
+  if (language === 'nl') return `U antwoordt voor de vestiging "${name}"${address ? `, adres: ${address}` : ''}.`;
+  if (language === 'en') return `You answer for the location "${name}"${address ? `, address: ${address}` : ''}.`;
+  return `Vous répondez pour le site « ${name} »${address ? `, adresse : ${address}` : ''}.`;
+}
+
 /** GET /api/voice-core/context/by-number/:trunkNumber — le profil au décroché. */
 router.get('/context/by-number/:trunkNumber', async (req, res) => {
   const appele = String(req.params.trunkNumber || '');
@@ -90,30 +137,74 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
           { phoneNumbers: { some: { number: { in: formes }, isActive: true } } },
         ],
       },
-      select: { id: true },
+      /* Le périmètre d'apprentissage (métier, pays, langue) est lu sur CETTE
+         ligne, celle que le numéro appelé a désignée : jamais sur un
+         paramètre envoyé par l'appelant. Le lire ici plutôt que par une
+         seconde requête sur le même id économise un aller-retour base au
+         décroché, quand l'appelant attend déjà la sonnerie. */
+      select: { id: true, businessType: true, country: true, agentLanguage: true,
+                isTrial: true, stripeSubscriptionId: true, vapiConfig: true,
+                subscriptionStatus: true, trialEndDate: true, trialStartDate: true, planType: true },
     });
     if (!client) return res.status(404).json({ error: 'unknown_number' });
+
+    /* LA LIGNE SUSPENDUE (essai terminé, ou plafond de minutes d'un essai sans
+       carte atteint). On rend le même profil, plus un drapeau et la phrase à
+       dire: le moteur décroche, la dit et raccroche. Un 404 ferait décrocher
+       sur le profil générique « Qwillio », chez un commerce qui n'est plus
+       servi. Les minutes ne se comptent QUE pour un essai sans carte: une
+       requête de plus au décroché, et seulement pour eux. */
+    const used = isNoCardTrial(client) ? await trialMinutesUsed(client.id, client.trialStartDate) : 0;
+    const etat = serviceState(client, used);
 
     /* On NE RECONSTRUIT PAS le profil ici. `realtimeContextService` est déjà
        la source de vérité du portail et de l'agent Vapi : une seconde lecture
        écrite à la main divergerait de la première au premier réglage ajouté,
-       et l'écart ne se verrait qu'en appel. */
-    const profil = await realtimeContextService.getClientProfile(client.id);
-    if (!profil) return res.status(404).json({ error: 'unknown_client' });
+       et l'écart ne se verrait qu'en appel.
 
-    /* LA SURCHARGE PAR LIGNE. Un client peut avoir « Boutique Ixelles » et
+       LA SURCHARGE PAR LIGNE. Un client peut avoir « Boutique Ixelles » et
        « Ligne urgences », chacune avec son agent, ses consignes et son numéro
        de transfert. L'ignorer ferait répondre l'atelier au nom de la boutique
-       — et le produit vend déjà cette distinction. */
-    const ligne = await prisma.clientPhoneNumber.findFirst({
-      where: { clientId: client.id, number: { in: formes }, isActive: true },
-      select: { agentName: true, greeting: true, instructions: true, transferNumber: true },
-    });
+       — et le produit vend déjà cette distinction.
+
+       Les deux lectures sont indépendantes : en parallèle, au décroché. */
+    const [profilClient, ligne] = await Promise.all([
+      realtimeContextService.getClientProfile(client.id),
+      prisma.clientPhoneNumber.findFirst({
+        where: { clientId: client.id, number: { in: formes }, isActive: true },
+        select: {
+          agentName: true, greeting: true, instructions: true, transferNumber: true,
+          /* LE SITE de la ligne (Enterprise, multi-sites), lu dans la MÊME
+             requête: pas d'aller-retour de plus au décroché. */
+          location: {
+            select: { id: true, name: true, address: true, timezone: true, weekHours: true,
+                      transferNumber: true, forwardingType: true, isActive: true },
+          },
+        },
+      }),
+    ]);
+    if (!profilClient) return res.status(404).json({ error: 'unknown_client' });
 
     /* Les consignes de la ligne S'AJOUTENT à celles du client, elles ne les
        remplacent pas : c'est ce que dit le schéma, et un client qui règle une
        ligne ne veut pas perdre ses consignes générales. */
-    const consignes = [profil.instructions, ligne?.instructions]
+    /* LA SURCHARGE PAR SITE. Une ligne rattachée à un site actif répond avec
+       les horaires, le fuseau, le transfert et l'adresse de CE site, chaque
+       champ vide gardant celui du client. Sans site, `site` est nul et la
+       charge ci-dessous est octet pour octet celle d'avant. */
+    const site = ligne?.location?.isActive ? overlayLocation(profilClient, ligne.location) : null;
+    /* Le profil VU depuis la ligne: celui du client, dont le site remplace
+       horaires, fuseau, transfert et type de renvoi. Tout ce qui suit le lit
+       comme avant, sans savoir qu'un site existe. */
+    const profil = site
+      ? { ...profilClient, weekHours: site.weekHours, openingHours: site.openingHours, timezone: site.timezone,
+          transferNumber: site.transferNumber, forwardingType: site.forwardingType }
+      : profilClient;
+    /* Le nom et l'adresse du site voyagent AUSSI dans les consignes, que le
+       moteur pose déjà dans son prompt: l'agent peut les dire sans qu'aucun
+       champ nouveau soit lu côté worker. */
+    const consigneSite = site ? siteInstruction(profil.language, site.locationName, site.locationAddress) : null;
+    const consignes = [profil.instructions, consigneSite, ligne?.instructions]
       .filter((x): x is string => Boolean(x && x.trim()))
       .join('\n');
 
@@ -126,11 +217,15 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
       ...(profil.inboundLines || []).map((l: { number: string }) => l.number),
     ].filter((n): n is string => Boolean(n));
 
-    // Scope comes from the authoritative client row selected by the called line.
-    // It is NOT copied from line instructions, a caller marker or profile fallback.
-    const learningClient = await prisma.client.findFirst({
-      where: { id: client.id }, select: { id: true, businessType: true, country: true, agentLanguage: true },
-    });
+    // Scope comes from the authoritative client row selected by the called line
+    // (the lookup above). It is NOT copied from line instructions, a caller
+    // marker or profile fallback.
+    /* Le périmètre signé ne porte QUE ses quatre champs: la même lecture sert
+       aussi l'état de facturation, qui n'a rien à faire dans une assertion. */
+    const learningClient = {
+      id: client.id, businessType: client.businessType,
+      country: client.country, agentLanguage: client.agentLanguage,
+    };
 
     /* LA VOIX CHOISIE PAR LE CLIENT, pour le TTS de voice-core.
        Un clone enregistré vit chez ElevenLabs (consentement exigé à la
@@ -194,10 +289,36 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
          `businessTimezone`. Un agent qui calcule « demain » dans un autre
          fuseau se trompe de jour une nuit sur deux. */
       timezone: profil.timezone || null,
+      /* FERMETURES EXCEPTIONNELLES ET CONGÉS (additif). Le pont refuse de
+         toute façon une réservation sur un jour fermé (POST /bookings): ces
+         champs servent à ce que l'agent le DISE au lieu de proposer un
+         créneau qu'on lui refusera. `closedToday` est recalculé à chaque
+         décroché, comme `humanFirstNow`. */
+      ...(() => {
+        const regles = profil.closures ?? { closures: [], vacation: null };
+        const aujourdHui = todayIn(profil.timezone || 'Europe/Brussels');
+        const ferme = closureOn(regles, aujourdHui);
+        return {
+          closures: upcomingClosures(regles, aujourdHui),
+          vacation: regles.vacation?.enabled ? regles.vacation : null,
+          closedToday: ferme ? { message: ferme.message ?? null, until: ferme.to } : null,
+        };
+      })(),
       services: profil.services || [],
       bookingEnabled: profil.bookingEnabled !== false,
       lines: [...new Set(lignes)],
       phoneNumber: profil.inboundNumber,
+      serviceSuspended: etat.suspended,
+      suspendedReason: etat.suspended ? etat.reason : null,
+      suspendedMessage: etat.suspended ? suspendedMessage(profil.language, profil.businessName) : null,
+      /* ADDITIF: présent seulement quand la ligne appelée dessert un site. */
+      ...(site ? { location: { id: site.locationId, name: site.locationName, address: site.locationAddress } } : {}),
+      /* LES LANGUES DE L'APPELANT (additif). `language` ci-dessus reste la
+         langue principale ; `callerLanguages` dit lesquelles l'agent peut
+         prendre et si la bascule automatique est allumée. Le pont ne
+         connaît pas les voix du worker : il nomme la variable qui la porte,
+         et le worker retire de la liste toute langue sans voix. */
+      callerLanguages: callerLanguagesPayload(profil, ligne?.greeting || null),
     });
   } catch (error) {
     logger.error('[voice-core] contexte illisible:', error);
@@ -225,6 +346,11 @@ router.post('/calls/start', async (req, res) => {
 
   try {
     const salle = String(room);
+    /* Le SITE appelé, pour filtrer appels et leads par site au portail. Une
+       ligne sans site rend null: la fiche est celle d'avant. */
+    const locationId = trunkNumber
+      ? await locationIdForLine(String(clientId), ecrituresDuNumero(String(trunkNumber))).catch(() => null)
+      : null;
     const appel = await prisma.clientCall.upsert({
       where: { vapiCallId: salle, clientId: String(clientId) },
       create: {
@@ -234,6 +360,7 @@ router.post('/calls/start', async (req, res) => {
         direction: 'inbound',
         status: 'in-progress',
         startedAt: new Date(),
+        ...(locationId ? { locationId } : {}),
         metadata: { source: 'voice-core', room: salle, brain: brain ?? null,
                     trunkNumber: trunkNumber ?? null, live: true },
       },
@@ -326,9 +453,34 @@ router.post('/calls/start', async (req, res) => {
  * qui, lui, se déroule parfaitement.
  */
 router.post('/calls/transcript', (req, res) => {
-  const { room, role, text } = req.body || {};
+  const { room, role, text, clientId } = req.body || {};
   if (!room || !text) return res.status(400).json({ error: 'missing_room_or_text' });
+  /* LA SALLE DOIT AVOIR ÉTÉ OUVERTE PAR `/calls/start`. C'est là seulement
+     que le store apprend à quel client elle appartient ; une ligne pour une
+     salle inconnue n'est jamais retenue (204, voir plus haut : redémarrage
+     pendant l'appel). Et quand le worker nomme le client, il doit être
+     celui de la salle : sinon une ligne s'afficherait dans le direct d'un
+     autre commerce. */
+  const proprietaire = liveTranscripts.proprietaire(String(room));
+  if (!proprietaire) return res.status(204).end();
+  if (clientId !== undefined && String(clientId) !== proprietaire) {
+    return res.status(403).json({ error: 'room_client_mismatch' });
+  }
   liveTranscripts.ajouter(String(room), role === 'user' ? 'user' : 'assistant', String(text));
+  return res.status(204).end();
+});
+
+/**
+ * POST /api/voice-core/heartbeat — le pouls du worker, toutes les 60 s.
+ *
+ * Le seul signal qui ne dépend d'aucun appel : sans lui, un worker tombé ne
+ * produit aucune fin d'appel, donc aucun canari ne bouge (voir
+ * `worker-heartbeat.service`). Répond 204 sans attendre la base : un pouls
+ * qui traîne ne doit jamais bloquer la boucle du worker.
+ * Corps optionnel : `{ workerId, agentName, version, region, activeCalls }`.
+ */
+router.post('/heartbeat', (req, res) => {
+  workerHeartbeatService.record(req.body && typeof req.body === 'object' ? req.body : {});
   return res.status(204).end();
 });
 
@@ -442,6 +594,23 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
         ? await twilioRecordingService.parSid(sidRepli)
         : null;
 
+    /* L'AUDIO N'EST PAS ENCORE PRÊT au moment où la fin d'appel arrive:
+       Twilio finalise un enregistrement quelques secondes après le
+       raccroché (statut « processing »). La lecture ci-dessus l'écartait et
+       personne ne repassait, donc un client qui avait activé
+       l'enregistrement n'avait JAMAIS de lecteur dans le portail (retour du
+       21/12). On repasse en arrière-plan, à intervalles croissants, et on
+       rattache l'audio à la fiche dès qu'il est prêt. */
+    if (!enregistrement && (twilioCallSid || sidRepli)) {
+      void rattacherEnregistrementPlusTard(
+        String(clientId),
+        salle,
+        () => twilioCallSid
+          ? twilioRecordingService.delAppel(String(twilioCallSid))
+          : twilioRecordingService.parSid(String(sidRepli)),
+      );
+    }
+
     const liveLead = captureLive
       ? {
           name: captureLive.content.contact?.name ?? null,
@@ -503,7 +672,18 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
   await persistCompletedVoiceMetadata(
     prisma, salle, clientId,
     debutReel && !Number.isNaN(debutReel.getTime()) ? debutReel : null,
-    { brain: brain ?? null, trunkNumber: trunkNumber ?? null, latency: latency ?? null },
+    {
+      brain: brain ?? null, trunkNumber: trunkNumber ?? null, latency: latency ?? null,
+      /* L'USAGE RÉEL et son coût, à côté des latences. Le coût est calculé
+         ICI, au moment de l'écriture, avec les tarifs sourcés de
+         `core-economics.ts` ; un tarif inconnu laisse `totalUsd` à null et
+         nomme le poste, il n'est jamais estimé. Absent : la clé n'est pas
+         écrite, un ancien worker ne laisse pas un « usage vide » qui se lirait
+         comme un appel gratuit. */
+      ...(payload.usage ? { usage: { ...payload.usage, cost: coreCallCost(payload.usage) } } : {}),
+      /* La langue réellement parlée, pour la fiche d'appel du portail. */
+      ...(payload.callerLanguage ? { callerLanguage: payload.callerLanguage } : {}),
+    },
   );
 
   /* LA MÉMOIRE DE L'APPELANT, écrite à la fin de CHAQUE appel. Jamais
@@ -527,6 +707,19 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
       outcome: fiche?.outcome ?? null,
     })
     .catch((e: Error) => logger.warn(`[voice-core] mémoire d'appelant non écrite: ${e.message}`));
+
+  /* LA LANGUE DE L'APPELANT, retenue sur sa mémoire (colonne `language`).
+     C'est elle que lisent les envois suivants (rappel SMS, accueil du
+     prochain appel) : un appelant flamand ne doit pas recevoir son rappel en
+     français parce que le commerce est francophone. Écrite APRÈS `remember`,
+     qui crée la ligne ; un appelant bloqué garde sa ligne, la langue n'y nuit
+     pas. Jamais bloquante. */
+  const cleMemoire = canonicalCallerNumber(caller ?? null);
+  if (payload.callerLanguage && cleMemoire) {
+    await prisma.callerMemory
+      .updateMany({ where: { clientId, callerNumber: cleMemoire }, data: { language: payload.callerLanguage } })
+      .catch((e: Error) => logger.warn(`[voice-core] langue d'appelant non écrite: ${e.message}`));
+  }
 
   logger.info(`[voice-core] appel enregistré : ${salle} (${duree}s, ${brain ?? 'cerveau inconnu'})`);
 }
@@ -560,9 +753,9 @@ export function assurerRepriseInbox(): void {
  * reprise (bail de 5 minutes, 5 essais, recul borné) reprend SANS jamais
  * ré-analyser un appel déjà fichié.
  */
-router.post('/calls', async (req, res) => {
+router.post('/calls', voiceCoreIdempotency, async (req, res) => {
   const { room, caller, trunkNumber, clientId, brain, startedAt, durationSeconds, latency, transcript,
-          twilioCallSid } = req.body || {};
+          twilioCallSid, usage, callerLanguage } = req.body || {};
 
   if (typeof room !== 'string' || !room.trim() || typeof clientId !== 'string' || !clientId.trim()) {
     return res.status(400).json({ error: 'missing_room_or_client' });
@@ -578,6 +771,8 @@ router.post('/calls', async (req, res) => {
       room: salle,
       clientId: String(clientId),
       caller, trunkNumber, brain, startedAt, durationSeconds, latency, transcript, twilioCallSid,
+      ...(usage !== undefined ? { usage } : {}),
+      ...(callerLanguage !== undefined ? { callerLanguage } : {}),
     } as VoiceCompletionPayload);
     assurerRepriseInbox();
   } catch (error) {
@@ -644,6 +839,23 @@ router.post('/calls', async (req, res) => {
     return res.status(500).json({ error: 'record_failed' });
   }
 
+  /* LE CANARI DE LA LIGNE MUETTE, branché sur le core (6octosexagesies).
+     Il n'était nourri que par le webhook Vapi : sur le core, qui décroche
+     depuis novembre, une flotte entière d'appels sans une parole ne
+     faisait sonner aucune alerte. Posé ICI, une fois par fin d'appel
+     NOUVELLE (`job.already` a déjà répondu plus haut, et `enCours` écarte
+     la remontée doublée qui se croise), et AVANT l'analyse, qui coûte un
+     appel de modèle et peut lever : une panne de flotte doit être criée
+     même si tout le reste échoue. Pas dans `traiterAppelTermine`, qui est
+     REJOUÉ par la reprise et compterait deux fois le même appel muet. La
+     forme est la même que chez Vapi : le transcript seul juge, aucun code
+     d'erreur (le core n'en envoie pas). */
+  deadCallWatchService.record({
+    silent: isSilentCall(typeof transcript === 'string' ? transcript : ''),
+    reason: null,
+    clientLabel: String(clientId),
+  });
+
   /* À partir d'ici la réponse est partie. Plus rien ne doit remonter à
      l'appelant, et rien ne doit sortir de ce bloc : une exception non
      rattrapée dans un handler déjà répondu tue le processus. Un échec ici
@@ -685,7 +897,20 @@ router.post('/calls', async (req, res) => {
    créneau.
    ══════════════════════════════════════════════════════════════════════════ */
 
+/** La fermeture qui couvre ce jour pour ce client, ou `null`. Une lecture
+    ratée n'empêche pas de réserver: les horaires restent le garde-fou. */
+async function fermetureDuJour(clientId: string, ymd: string) {
+  try {
+    const c = await prisma.client.findUnique({ where: { id: clientId }, select: { vapiConfig: true } });
+    return closureOn(parseClosureRules(c?.vapiConfig), ymd);
+  } catch (err) {
+    logger.warn(`[VoiceCore] fermetures illisibles pour ${clientId}: ${(err as Error).message}`);
+    return null;
+  }
+}
+
 /** `YYYY-MM-DD` → l'instant que la plateforme stocke pour ce jour-là. */
+
 function jourEnDate(ymd: unknown): Date | null {
   if (typeof ymd !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ymd.trim())) return null;
   const d = new Date(`${ymd.trim()}T12:00:00Z`);
@@ -728,6 +953,34 @@ const CHAMPS = {
   customerEmail: true, partySize: true, specialRequests: true,
 } as const;
 
+/**
+ * Le site d'un rendez-vous pris par le pont. Le worker d'aujourd'hui n'envoie
+ * ni site ni ligne avec la réservation: on accepte `locationId`, `trunkNumber`
+ * ou `room` s'il les envoie un jour, et sinon on relit l'appel EN COURS de ce
+ * numéro, que `/calls/start` a étiqueté avec le site de la ligne appelée.
+ * Tout est borné au `clientId`: un identifiant de site d'un autre commerce ne
+ * désigne rien.
+ */
+async function siteDuRendezVous(clientId: string, body: Record<string, unknown>) {
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  let locationId: string | null = null;
+  if (typeof body.locationId === 'string' && uuid.test(body.locationId)) locationId = body.locationId;
+  else if (typeof body.trunkNumber === 'string' && body.trunkNumber) {
+    locationId = await locationIdForLine(clientId, ecrituresDuNumero(body.trunkNumber));
+  } else {
+    const where = typeof body.room === 'string' && body.room
+      ? { clientId, vapiCallId: body.room }
+      : typeof body.caller === 'string' && body.caller
+        ? { clientId, callerNumber: { in: ecrituresDuNumero(body.caller) }, status: 'in-progress', locationId: { not: null } }
+        : null;
+    if (where) {
+      const appel = await prisma.clientCall.findFirst({ where, orderBy: { createdAt: 'desc' }, select: { locationId: true } });
+      locationId = appel?.locationId ?? null;
+    }
+  }
+  return locationId ? loadLocation(clientId, locationId) : null;
+}
+
 /** Postgres refuse le doublon par l'index partiel : c'est le seul juge. */
 function estCreneauPris(error: unknown): boolean {
   const code = (error as { code?: string } | null)?.code;
@@ -746,7 +999,19 @@ router.get('/bookings/day', async (req, res) => {
        (Google/Outlook), fusionnées dans son fuseau — une base seule
        proposerait un créneau déjà pris, et l'index unique le refuserait à
        l'appelant en ligne. */
-    const slots = await workerCalendarService.takenSlots(clientId, dateEnJour(jour));
+    /* Un jour de fermeture exceptionnelle n'a AUCUN créneau libre: toute la
+       grille est rendue prise, et `closed` dit pourquoi (champ additif). */
+    const ferme = await fermetureDuJour(clientId, dateEnJour(jour));
+    if (ferme) {
+      const toutes: string[] = [];
+      for (let m = 0; m < 1440; m += 30) toutes.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+      return res.json({ slots: toutes, closed: { message: ferme.message ?? null, until: ferme.to } });
+    }
+    /* Le SITE de l'appel (multi-sites): le worker envoie `room` ou
+       `trunkNumber` quand il les a. Sans site lisible, tout le client occupe
+       la grille, comme avant. Un site illisible ne fait pas tomber la lecture. */
+    const site = await siteDuRendezVous(clientId, req.query as Record<string, unknown>).catch(() => null);
+    const slots = await workerCalendarService.takenSlots(clientId, dateEnJour(jour), site?.id ?? null);
     return res.json({ slots });
   } catch (error) {
     logger.error('[voice-core] créneaux illisibles:', error);
@@ -806,7 +1071,7 @@ router.get('/bookings/upcoming', async (req, res) => {
  * en base fait foi, et un agenda Google lent ne doit pas tenir un appelant en
  * ligne. C'est exactement l'ordre qu'applique `bookAppointment`.
  */
-router.post('/bookings', async (req, res) => {
+router.post('/bookings', voiceCoreIdempotency, async (req, res) => {
   const { clientId, day, slot, caller, name, service, email, partySize, notes } =
     req.body || {};
   const jour = jourEnDate(day);
@@ -833,11 +1098,38 @@ router.post('/bookings', async (req, res) => {
     ? notes.trim().slice(0, 500)
     : null;
 
+  /* AUCUN rendez-vous sur un jour fermé (congés, fermeture exceptionnelle),
+     quoi qu'ait compris le moteur: c'est la dernière frontière avant la base. */
+  try {
+    const ferme = await fermetureDuJour(String(clientId), dateEnJour(jour));
+    if (ferme) return res.status(409).json({ error: 'closed_day', message: ferme.message ?? null, until: ferme.to });
+  } catch (error) {
+    logger.warn(`[voice-core] fermetures illisibles: ${(error as Error).message}`);
+  }
+
+  /* LE SITE DU RENDEZ-VOUS (Enterprise). Le moteur a reçu les horaires du
+     site au décroché et décide déjà avec eux; ce contrôle est la dernière
+     frontière, au cas où un créneau du client entier passerait chez un site
+     qui n'ouvre pas ce jour-là. Sans site, rien ne change. */
+  let siteId: string | null = null;
+  try {
+    const site = await siteDuRendezVous(String(clientId), req.body || {});
+    if (site) {
+      const profilSite = await realtimeContextService.getClientProfile(String(clientId));
+      const refus = closedReason(site, dateEnJour(jour), heure, profilSite?.timezone || 'Europe/Brussels');
+      if (refus) return res.status(409).json(refus);
+      siteId = site.id;
+    }
+  } catch (error) {
+    logger.warn(`[voice-core] site du rendez-vous illisible: ${(error as Error).message}`);
+  }
+
   let cree;
   try {
     cree = await prisma.clientBooking.create({
       data: {
         clientId: String(clientId),
+        ...(siteId ? { locationId: siteId } : {}),
         bookingDate: jour,
         bookingTime: heure,
         customerName: String(name),
@@ -860,6 +1152,7 @@ router.post('/bookings', async (req, res) => {
   }
 
   res.status(201).json({ booking: enBooking(cree) });
+  void outboundWebhookService.emitBooking(String(clientId), 'booking.created', cree.id);
 
   /* Après la réponse. Rien ici ne doit pouvoir sortir : le handler a déjà
      répondu, et une exception non rattrapée tuerait le processus. */
@@ -905,11 +1198,18 @@ router.post('/bookings', async (req, res) => {
 });
 
 /** PATCH /api/voice-core/bookings/:id — déplacer. */
-router.patch('/bookings/:id', async (req, res) => {
+router.patch('/bookings/:id', voiceCoreIdempotency, async (req, res) => {
   const { clientId, day, slot } = req.body || {};
   const jour = jourEnDate(day);
   const heure = typeof slot === 'string' && /^\d{2}:\d{2}$/.test(slot) ? slot : null;
   if (!clientId || !jour || !heure) return res.status(400).json({ error: 'missing_booking_fields' });
+
+  try {
+    const ferme = await fermetureDuJour(String(clientId), dateEnJour(jour));
+    if (ferme) return res.status(409).json({ error: 'closed_day', message: ferme.message ?? null, until: ferme.to });
+  } catch (error) {
+    logger.warn(`[voice-core] fermetures illisibles: ${(error as Error).message}`);
+  }
 
   try {
     /* L'ANCIEN ÉVÉNEMENT PART D'ABORD, comme `moveCalendarEvent` du chemin
@@ -919,7 +1219,7 @@ router.patch('/bookings/:id', async (req, res) => {
        ni lire le rendez-vous d'un autre commerce. */
     const avant = await prisma.clientBooking.findFirst({
       where: { id: String(req.params.id), clientId: String(clientId), status: 'confirmed' },
-      select: { googleEventId: true },
+      select: { googleEventId: true, bookingDate: true, bookingTime: true },
     });
     /* `updateMany` avec le clientId dans le WHERE, jamais `update` sur le
        seul id : un identifiant deviné ne doit pas déplacer le rendez-vous
@@ -929,6 +1229,8 @@ router.patch('/bookings/:id', async (req, res) => {
       data: { bookingDate: jour, bookingTime: heure, calendarSyncedAt: null },
     });
     if (!touche.count) return res.status(404).json({ error: 'unknown_booking' });
+    void outboundWebhookService.emitBooking(String(clientId), 'booking.rescheduled', String(req.params.id),
+      avant ? { bookingDate: avant.bookingDate, bookingTime: avant.bookingTime } : undefined);
 
     const calendarOk = await moveBookingEvent(
       String(clientId), String(req.params.id), avant?.googleEventId ?? null,
@@ -959,7 +1261,7 @@ router.patch('/bookings/:id', async (req, res) => {
  * PARTIEL (restreint aux `confirmed`), donc l'annulation libère le créneau
  * d'elle-même, et la trace reste pour le gérant.
  */
-router.post('/bookings/:id/cancel', async (req, res) => {
+router.post('/bookings/:id/cancel', voiceCoreIdempotency, async (req, res) => {
   const { clientId } = req.body || {};
   if (!clientId) return res.status(400).json({ error: 'bad_client' });
 
@@ -973,6 +1275,10 @@ router.post('/bookings/:id/cancel', async (req, res) => {
        et un rejeu sur une ligne déjà annulée rend ok sans rien réécrire. */
     const outcome = await annulerReservation(String(clientId), String(req.params.id));
     if (!outcome.ok) return res.status(404).json({ error: 'unknown_booking' });
+    if (!outcome.alreadyCancelled) {
+      const { notifyCallerCancellation } = await import('../services/notification-center.service');
+      void notifyCallerCancellation(String(clientId), outcome);
+    }
     return res.json({ ok: true, ...(outcome.calendarSync ? { calendarSync: outcome.calendarSync } : {}), ...(outcome.calendarSync === 'retained' ? { retryable: true, warning: 'calendar_sync_pending' } : {}) });
   } catch (error) {
     logger.error('[voice-core] annulation refusée:', error);
@@ -1019,27 +1325,30 @@ router.post('/bookings/:id/cancel', async (req, res) => {
  * La mémoire d'appelant suit, en tache de fond : c'est un supplement, et un
  * supplement ne doit jamais faire echouer la fiche qu'il enrichit.
  */
-router.post('/leads', async (req, res) => {
+router.post('/leads', voiceCoreIdempotency, async (req, res) => {
   const { clientId, caller, telephone: rappelDicte, name, reason, email, adresse, pourQui, quand, urgence, room } =
     req.body || {};
   if (!clientId) return res.status(400).json({ error: 'bad_client' });
 
   try {
-    const profil = await realtimeContextService.getClientProfile(String(clientId));
     // New workers distinguish the SIP caller from a dictated callback. Old
     // workers put the callback in `caller`: only a scoped call row can recover
     // their transport identity. Never create a caller profile under a callback.
     const transportContract = Object.prototype.hasOwnProperty.call(req.body, 'telephone');
+    // The profile and the legacy call-row lookup are independent: in parallel.
+    const [profil, ligne] = await Promise.all([
+      realtimeContextService.getClientProfile(String(clientId)),
+      transportContract ? null : room
+        ? prisma.clientCall.findUnique({
+            where: { vapiCallId: String(room), clientId: String(clientId) },
+            select: { callerNumber: true },
+          })
+        : null,
+    ]);
     const normalisePhone = (value: unknown) => typeof value === 'string'
       ? normalizeLeadPhone(value, profil?.country ?? null) : null;
     const telephone = normalisePhone(transportContract ? rappelDicte : caller)
       ?? (transportContract ? normalisePhone(caller) : null);
-    const ligne = transportContract ? null : room
-      ? await prisma.clientCall.findUnique({
-          where: { vapiCallId: String(room), clientId: String(clientId) },
-          select: { callerNumber: true },
-        })
-      : null;
     const transport = normalisePhone(transportContract ? caller : ligne?.callerNumber);
     const captureAt = new Date();
 
@@ -1206,12 +1515,21 @@ router.get('/knowledge', async (req, res) => {
   }
 
   try {
-    const entrees = await prisma.businessKnowledge.findMany({
-      where: { clientId, isActive: true },
-      select: { id: true, kind: true, title: true, content: true, keywords: true, priority: true },
-      orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
-      take: 500,
-    });
+    /* Les deux magasins sont lus EN PARALLÈLE : la table et la fiche client
+       ne dépendent pas l'une de l'autre, et le worker attend cette réponse
+       pendant un tour de parole. Voir plus bas pour la fiche. */
+    const [entrees, client] = await Promise.all([
+      prisma.businessKnowledge.findMany({
+        where: { clientId, isActive: true },
+        select: { id: true, kind: true, title: true, content: true, keywords: true, priority: true },
+        orderBy: [{ priority: 'desc' }, { createdAt: 'asc' }],
+        take: 500,
+      }),
+      prisma.client.findUnique({
+        where: { id: clientId },
+        select: { vapiConfig: true, businessType: true },
+      }),
+    ]);
 
     const depuisTable: EntreeVocal[] = entrees.map((e) => ({
       id: e.id,
@@ -1228,10 +1546,6 @@ router.get('/knowledge', async (req, res) => {
     // On lit AUSSI `businessType` : c'est lui qui choisit le preset, donc les
     // libelles. Un client « cabinet dentaire » doit lire « Consultations et
     // controles », pas « Carte ».
-    const client = await prisma.client.findUnique({
-      where: { id: clientId },
-      select: { vapiConfig: true, businessType: true },
-    });
     const cfg = (client?.vapiConfig && typeof client.vapiConfig === 'object'
       ? (client.vapiConfig as Record<string, unknown>)
       : {});
@@ -1261,7 +1575,7 @@ router.get('/knowledge', async (req, res) => {
  * `upsert` sur (clientId, fingerprint), qui est l'index unique du schema :
  * c'est la base qui compte, pas nous.
  */
-router.post('/knowledge-gaps', async (req, res) => {
+router.post('/knowledge-gaps', voiceCoreIdempotency, async (req, res) => {
   const { clientId, empreinte, question, langue } = req.body || {};
   if (!clientId || !empreinte || !question) {
     return res.status(400).json({ error: 'missing_gap_fields' });

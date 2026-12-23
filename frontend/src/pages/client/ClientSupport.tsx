@@ -8,77 +8,50 @@ import api from '../../services/api';
 import Button from '../../components/ui/Button';
 import { inputCls as dsInputCls } from '../../styles/design-system';
 import { t } from '../../styles/admin-theme';
+import { usePortalT, type PortalKey } from '../../locales/portal';
 
 const CATEGORIES = [
-  { id: 'general',   icon: HelpCircle, label: 'Général' },
-  { id: 'billing',   icon: CreditCard, label: 'Facturation' },
-  { id: 'technical', icon: Settings,   label: 'Technique' },
-  { id: 'calls',     icon: Phone,      label: 'Appels & IA' },
+  { id: 'general',   icon: HelpCircle },
+  { id: 'billing',   icon: CreditCard },
+  { id: 'technical', icon: Settings },
+  { id: 'calls',     icon: Phone },
 ];
 
-const FAQ_ITEMS = [
-  {
-    category: 'general',
-    q: 'Comment fonctionne le réceptionniste IA ?',
-    a: "Votre réceptionniste IA répond aux appels entrants 24h/24 et 7j/7, qualifie les leads, prend des rendez-vous et transfère les appels urgents à votre équipe. Il utilise l'IA conversationnelle avancée pour des échanges naturels.",
-  },
-  {
-    category: 'general',
-    q: "Puis-je personnaliser l'IA ?",
-    a: "Oui ! Allez dans la page Réceptionniste pour configurer le nom de votre entreprise et le numéro de transfert. Pour des personnalisations avancées (voix, script, horaires), contactez notre équipe support.",
-  },
-  {
-    category: 'billing',
-    q: 'Comment fonctionne la facturation ?',
-    a: "Vous payez un abonnement mensuel, sans frais de setup. Chaque plan inclut un nombre de minutes par mois ; au-delà, les minutes supplémentaires sont facturées à l'usage. Vous pouvez upgrader ou downgrader depuis la page Facturation.",
-  },
-  {
-    category: 'billing',
-    q: 'Que se passe-t-il si je dépasse mon quota ?',
-    a: "Quand vous atteignez votre limite mensuelle, les appels supplémentaires ne seront pas pris en charge par l'IA. Vous recevrez une alerte avant d'atteindre la limite. Pensez à upgrader votre plan.",
-  },
-  {
-    category: 'technical',
-    q: "Comment configurer le transfert d'appel ?",
-    a: "Allez dans Réceptionniste IA et entrez votre numéro de transfert. Quand l'IA détecte qu'un appelant a besoin d'aide humaine, elle transfère automatiquement l'appel à ce numéro.",
-  },
-  {
-    category: 'calls',
-    q: 'Comment les leads sont-ils qualifiés ?',
-    a: "L'IA évalue chaque appelant de 1 à 10 selon son intention, son engagement et les informations fournies. Les appelants avec un score ≥ 7 sont marqués comme leads qualifiés. Retrouvez-les dans la page Leads.",
-  },
-  {
-    category: 'calls',
-    q: 'Puis-je écouter les enregistrements ?',
-    a: "Oui, allez dans Appels et cliquez sur n'importe quel appel pour voir ses détails, y compris l'enregistrement. Vous pouvez l'écouter directement dans le navigateur.",
-  },
-  {
-    category: 'technical',
-    q: 'Mes données sont-elles sécurisées ?',
-    a: 'Absolument. Toutes les données sont chiffrées en transit et au repos. Vos enregistrements et données clients sont stockés de façon sécurisée et accessibles uniquement par vous.',
-  },
+const FAQ_ITEMS: { category: string; k: string }[] = [
+  { category: 'general', k: 'how' },
+  { category: 'general', k: 'custom' },
+  { category: 'billing', k: 'billing' },
+  { category: 'billing', k: 'quota' },
+  { category: 'technical', k: 'transfer' },
+  { category: 'calls', k: 'leads' },
+  { category: 'calls', k: 'recordings' },
+  { category: 'technical', k: 'security' },
 ];
 
 /* Saisies : style canonique du design system (settings aesthetic). */
 const inputCls = dsInputCls;
 
 /* Tuile de catégorie active — décision 2026-10: plus de fond mauve (même
-   lavé 10 %), juste le contour mauve; texte en `t.brandHi` (#8a6fff, ~5,4:1
+   lavé 10 %), juste le contour mauve; texte en `t.brandHi` (#F5F5F7, ~5,4:1
    sur le fond sombre, AA) et non `t.brand` (~3,9:1, insuffisant). */
 const categoryTileActive = {
-  border: `1px solid ${t.brand}`,
-  background: 'transparent',
-  color: t.brandHi,
+  border: '1px solid #F5F5F7',
+  background: '#F5F5F7',
+  color: '#0A0A0A',
 } as const;
 
 /* Puce de filtre FAQ active — même règle: contour mauve, pas de remplissage. */
 const filterChipActive = {
-  border: `1px solid ${t.brand}`,
-  background: 'transparent',
-  color: t.brandHi,
+  border: '1px solid #F5F5F7',
+  background: '#F5F5F7',
+  color: '#0A0A0A',
 } as const;
 
 export default function ClientSupport() {
+  /* `t` est déjà le thème admin dans ce fichier. */
+  const { t: tr } = usePortalT();
+  const catLabel = (id: string) => tr(`sup.cat.${id}` as PortalKey);
+  const faqItems = FAQ_ITEMS.map(f => ({ category: f.category, q: tr(`sup.faq.${f.k}.q` as PortalKey), a: tr(`sup.faq.${f.k}.a` as PortalKey) }));
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
   const [category, setCategory] = useState('general');
@@ -109,15 +82,15 @@ export default function ClientSupport() {
         : (errData as { message?: string } | undefined)?.message;
       setError(
         brut === 'email_send_failed'
-          ? "L'envoi a échoué de notre côté. Votre message est conservé : réessayez dans un instant."
-          : brut ?? (err instanceof Error ? err.message : "Échec de l'envoi"),
+          ? tr('sup.sendFailed')
+          : brut ?? (err instanceof Error ? err.message : tr('sup.sendError')),
       );
     } finally {
       setSending(false);
     }
   };
 
-  const filteredFaq = FAQ_ITEMS.filter(f => {
+  const filteredFaq = faqItems.filter(f => {
     if (faqCategory !== 'all' && f.category !== faqCategory) return false;
     if (faqSearch) {
       const q = faqSearch.toLowerCase();
@@ -129,27 +102,27 @@ export default function ClientSupport() {
   return (
     <div>
       <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-        <h1 className="text-[22px] font-semibold text-[#F5F5F7] tracking-tight">Aide &amp; Support</h1>
-        <p className="text-[12.5px] text-[#A1A1A8] mt-0.5">Trouvez des réponses ou contactez notre équipe</p>
+        <h1 className="max-md:sr-only text-[22px] font-semibold text-portal-ink tracking-tight">{tr('sup.title')}</h1>
+        <p className="text-[12.5px] text-portal-sec mt-0.5">{tr('sup.subtitle')}</p>
       </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-5">
         {/* FAQ */}
         <div className="lg:col-span-3">
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6">
-            <h2 className="text-sm font-semibold text-[#F5F5F7] mb-4 flex items-center gap-2">
-              <BookOpen size={16} className="text-[#7349fe]" />
-              Questions fréquentes
+          <div className="rounded-2xl border border-portal-line bg-portal-card p-6">
+            <h2 className="text-[13px] font-semibold text-portal-ink mb-4 flex items-center gap-2">
+              <BookOpen size={16} className="text-portal-ink" />
+              {tr('sup.faq')}
             </h2>
 
             <div className="relative mb-4">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A1A1A8]" />
+              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-portal-sec" />
               <input
                 type="text"
-                placeholder="Rechercher dans la FAQ..."
+                placeholder={tr('sup.searchPh')}
                 value={faqSearch}
                 onChange={e => setFaqSearch(e.target.value)}
-                className="w-full pl-9 pr-4 py-2.5 text-sm rounded-xl border border-white/[0.07] bg-white/[0.02] text-[#F5F5F7] placeholder:text-white/35 focus:outline-none focus:border-q2-smoke-d transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
               />
             </div>
 
@@ -159,11 +132,11 @@ export default function ClientSupport() {
                 onClick={() => setFaqCategory('all')}
                 aria-pressed={faqCategory === 'all'}
                 className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors ${
-                  faqCategory === 'all' ? 'border' : 'bg-white/[0.04] text-[#A1A1A8] hover:text-[#F5F5F7]'
+                  faqCategory === 'all' ? 'border' : 'bg-portal-field text-portal-sec hover:text-portal-ink'
                 }`}
                 style={faqCategory === 'all' ? filterChipActive : undefined}
               >
-                Tous
+                {tr('sup.all')}
               </button>
               {CATEGORIES.map(c => (
                 <button
@@ -172,35 +145,35 @@ export default function ClientSupport() {
                   onClick={() => setFaqCategory(c.id)}
                   aria-pressed={faqCategory === c.id}
                   className={`px-3 py-1.5 text-xs font-medium rounded-full whitespace-nowrap transition-colors flex items-center gap-1.5 ${
-                    faqCategory === c.id ? 'border' : 'bg-white/[0.04] text-[#A1A1A8] hover:text-[#F5F5F7]'
+                    faqCategory === c.id ? 'border' : 'bg-portal-field text-portal-sec hover:text-portal-ink'
                   }`}
                   style={faqCategory === c.id ? filterChipActive : undefined}
                 >
                   <c.icon size={11} />
-                  {c.label}
+                  {catLabel(c.id)}
                 </button>
               ))}
             </div>
 
-            <div className="space-y-2">
+            <div className="divide-y divide-portal-line border-t border-portal-line">
               {filteredFaq.map((faq, i) => (
-                <div key={i} className="rounded-xl border border-white/[0.07] bg-white/[0.02] overflow-hidden">
+                <div key={i}>
                   <button
                     type="button"
                     aria-expanded={openFaq === i}
                     onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                    className="w-full flex items-center justify-between px-4 py-3.5 text-left text-sm font-medium text-[#F5F5F7] hover:bg-white/[0.04] transition-colors"
+                    className="w-full flex items-center justify-between px-1 py-3.5 text-left text-[13px] font-medium text-portal-ink hover:text-white transition-colors"
                   >
                     <span className="pr-4">{faq.q}</span>
                     {openFaq === i
-                      ? <ChevronUp size={15} className="text-[#A1A1A8] flex-shrink-0" />
-                      : <ChevronDown size={15} className="text-[#A1A1A8] flex-shrink-0" />}
+                      ? <ChevronUp size={15} className="text-portal-sec flex-shrink-0" />
+                      : <ChevronDown size={15} className="text-portal-sec flex-shrink-0" />}
                   </button>
                   <AnimatePresence>
                     {openFaq === i && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}>
-                        <div className="px-4 pb-4 pt-0">
-                          <p className="text-sm text-[#A1A1A8] leading-relaxed">{faq.a}</p>
+                        <div className="px-1 pb-4 pt-0">
+                          <p className="text-[13px] text-portal-sec leading-relaxed">{faq.a}</p>
                         </div>
                       </motion.div>
                     )}
@@ -208,7 +181,7 @@ export default function ClientSupport() {
                 </div>
               ))}
               {filteredFaq.length === 0 && (
-                <p className="text-sm text-[#A1A1A8] text-center py-6">Aucun résultat</p>
+                <p className="text-[13px] text-portal-sec text-center py-6">{tr('sup.noResult')}</p>
               )}
             </div>
           </div>
@@ -216,10 +189,10 @@ export default function ClientSupport() {
 
         {/* Contact form */}
         <div className="lg:col-span-2">
-          <div className="rounded-xl border border-white/[0.07] bg-white/[0.03] p-6 sticky top-20">
-            <h2 className="text-sm font-semibold text-[#F5F5F7] mb-4 flex items-center gap-2">
-              <MessageCircle size={16} className="text-[#7349fe]" />
-              Contacter le support
+          <div className="rounded-2xl border border-portal-line bg-portal-card p-6 sticky top-20">
+            <h2 className="text-[13px] font-semibold text-portal-ink mb-4 flex items-center gap-2">
+              <MessageCircle size={16} className="text-portal-ink" />
+              {tr('sup.contact')}
             </h2>
 
             {sent ? (
@@ -227,48 +200,48 @@ export default function ClientSupport() {
                 <div className="w-14 h-14 rounded-2xl bg-emerald-400/10 flex items-center justify-center mx-auto mb-4">
                   <Send size={26} className="text-emerald-400" />
                 </div>
-                <p className="text-base font-semibold text-[#F5F5F7] mb-1">Message envoyé !</p>
-                <p className="text-sm text-[#A1A1A8] mb-4">Nous vous répondrons dans les 24h</p>
-                <button type="button" onClick={() => setSent(false)} className="text-sm text-[#7349fe] hover:underline">
-                  Envoyer un autre message
+                <p className="text-base font-semibold text-portal-ink mb-1">{tr('sup.sent')}</p>
+                <p className="text-[13px] text-portal-sec mb-4">{tr('sup.reply24')}</p>
+                <button type="button" onClick={() => setSent(false)} className="text-[13px] text-portal-ink hover:underline">
+                  {tr('sup.another')}
                 </button>
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block">Catégorie</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block">{tr('sup.category')}</label>
                   <div className="grid grid-cols-2 gap-2">
                     {CATEGORIES.map(c => (
                       <button key={c.id} type="button" onClick={() => setCategory(c.id)}
                         aria-pressed={category === c.id}
                         className={`flex items-center gap-2 px-3 py-2 text-xs font-medium rounded-full border transition-colors ${
-                          category === c.id ? '' : 'border-white/[0.07] text-[#A1A1A8] hover:bg-white/[0.04]'
+                          category === c.id ? '' : 'border-portal-line text-portal-sec hover:bg-portal-field'
                         }`}
                         style={category === c.id ? categoryTileActive : undefined}
                       >
                         <c.icon size={13} />
-                        {c.label}
+                        {catLabel(c.id)}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block">Sujet</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block">{tr('sup.subject')}</label>
                   <input type="text" value={subject} onChange={e => setSubject(e.target.value)}
-                    required placeholder="Décrivez brièvement votre problème"
+                    required placeholder={tr('sup.subjectPh')}
                     className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block">Message</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block">{tr('sup.message')}</label>
                   <textarea value={message} onChange={e => setMessage(e.target.value)}
-                    required rows={5} placeholder="Décrivez votre problème en détail..."
+                    required rows={5} placeholder={tr('sup.messagePh')}
                     className={inputCls + ' resize-none'}
                   />
                 </div>
                 {error && (
-                  <p role="alert" className="text-sm" style={{ color: t.danger }}>{error}</p>
+                  <p role="alert" className="text-[13px]" style={{ color: t.danger }}>{error}</p>
                 )}
                 <Button
                   type="submit"
@@ -276,7 +249,7 @@ export default function ClientSupport() {
                   icon={<Send size={14} />}
                   style={{ width: '100%' }}
                 >
-                  {sending ? 'Envoi...' : 'Envoyer le message'}
+                  {sending ? tr('sup.sending') : tr('sup.send')}
                 </Button>
               </form>
             )}

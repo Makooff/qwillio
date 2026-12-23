@@ -7,13 +7,15 @@ export function Container({ children, className = '' }: { children: ReactNode; c
   return <div className={`max-w-[1200px] mx-auto px-5 sm:px-6 lg:px-10 ${className}`}>{children}</div>;
 }
 
-type SectionVariant = 'canvas' | 'band' | 'drenched-indigo' | 'drenched-violet';
+type SectionVariant = 'canvas' | 'band' | 'drenched-indigo' | 'drenched-violet' | 'brand';
 
 const SECTION_BG: Record<SectionVariant, string> = {
   canvas: 'bg-q2-canvas',
   band: 'bg-q2-band',
   'drenched-indigo': 'q2-drenched',
   'drenched-violet': 'q2-drenched-violet',
+  /* L'aplat mauve des appels de fin de page: texte blanc, dans les deux thèmes. */
+  brand: 'q2-brand',
 };
 
 interface SectionProps extends HTMLAttributes<HTMLElement> {
@@ -24,7 +26,7 @@ interface SectionProps extends HTMLAttributes<HTMLElement> {
 }
 
 export function Section({ children, variant = 'canvas', hairline = false, className = '', ...rest }: SectionProps) {
-  const dark = variant.startsWith('drenched');
+  const dark = variant.startsWith('drenched') || variant === 'brand';
   return (
     <section
       {...rest}
@@ -112,11 +114,6 @@ export function Lead({
   className?: string;
 }) {
   return <p className={`q2-lead ${onDark ? 'text-q2-mist' : 'text-q2-body'} ${className}`}>{children}</p>;
-}
-
-/* Le mot serif italic autorisé (un seul par titre, DA/typographie.md) */
-export function SerifWord({ children }: { children: ReactNode }) {
-  return <em className="q2-serif-word">{children}</em>;
 }
 
 export function Hairline({ onDark = false, className = '' }: { onDark?: boolean; className?: string }) {

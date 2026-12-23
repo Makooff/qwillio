@@ -22,6 +22,18 @@ Ou appelez-nous au ${data.businessPhone} quand vous voulez : notre réceptionnis
 
 ---
 
+We hebben u gemist bij ${data.businessName}: laten we een nieuw moment zoeken.
+
+---
+
+Dag ${data.customerName}, we merkten dat u niet naar uw afspraak van ${dateStr} kon komen. Geen probleem, dat gebeurt.
+
+---
+
+Of bel ons wanneer het u past op ${data.businessPhone}: onze AI-receptionist neemt dag en nacht op.
+
+---
+
 We missed you at ${data.businessName}: let's find a new time.
 
 ---

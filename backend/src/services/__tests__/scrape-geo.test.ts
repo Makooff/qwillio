@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { buildScrapeQueries } from '../apify-scraping.service';
 import { CITIES_COORDINATES } from '../../utils/constants';
 
@@ -57,6 +59,39 @@ describe('CITIES_COORDINATES, zone de vente Bruxelles et Brabant wallon', () => 
       expect(lat, city).toBeLessThan(51.0);
       expect(lng, city).toBeGreaterThan(4.0);
       expect(lng, city).toBeLessThan(5.0);
+    }
+  });
+});
+
+describe("les villes proposées par l'admin existent toutes dans la table", () => {
+  /* L'admin envoyait Anvers, Gand et Bruges à chaque recherche belge, trois
+     noms absents de CITIES_COORDINATES, donc trois villes traitées comme
+     américaines. Le fichier du front est relu ici parce que c'est lui qui
+     décide de ce qui part ; une copie de la liste dans ce test ne vieillirait
+     pas avec l'original. */
+  const SOURCE = readFileSync(
+    join(__dirname, '../../../../frontend/src/pages/admin/scrape-cities.ts'),
+    'utf8',
+  );
+  const block = (country: 'BE' | 'FR') => {
+    const start = SOURCE.indexOf(`${country}: [`);
+    const end = SOURCE.indexOf('\n  ],', start);
+    return SOURCE.slice(start, end);
+  };
+  const citiesOf = (country: 'BE' | 'FR') =>
+    [...block(country).matchAll(/cities:\s*\[([^\]]*)\]/g)]
+      .flatMap(m => [...m[1].matchAll(/(['"])(.+?)\1/g)].map(q => q[2]));
+
+  it('lit bien des villes dans le fichier (sinon ce test ne vérifierait rien)', () => {
+    expect(citiesOf('BE').length).toBeGreaterThan(10);
+    expect(citiesOf('FR').length).toBeGreaterThan(3);
+  });
+
+  it.each(['BE', 'FR'] as const)('%s : chaque ville est connue, et du bon pays', (country) => {
+    for (const city of citiesOf(country)) {
+      const meta = CITIES_COORDINATES[city];
+      expect(meta, `${city} manque à CITIES_COORDINATES`).toBeDefined();
+      expect(meta.country, city).toBe(country);
     }
   });
 });

@@ -1,8 +1,8 @@
 ﻿/**
  * Qwillio Admin — Signal Dark v3
  * OKLCH. Indigo-tinted dark base — logo Q-circle primary.
- * Primary: oklch(60.4% 0.213 285.5)  ≈ #7A5FFF (logo indigo)
- * Violet:  oklch(70.5% 0.213 316)  ≈ #CD6AFB (logo violet)
+ * Accent: neutre clair (le mauve est retiré des tableaux de bord, demande utilisateur)
+ * Secondaire: gris clair, sans teinte
  *
  * Usage: import { t } from '../styles/admin-theme';
  */
@@ -10,38 +10,39 @@
 export const t = {
   // ── Backgrounds — exact hex to match the reference screen ───────────────────
   bg:         '#0a0a0a',   // app background ("le fond")
-  panel:      '#0a0a0a',   // content surface
-  panelSolid: '#0a0a0a',
-  panelHover: '#1a1a1a',
+  panel:      '#111111',   // la carte (blanc 3 % sur le fond, opaque)
+  panelSolid: '#111111',
+  panelHover: '#1A1A1A',
   elevated:   '#111111',   // sidebar
   inset:      '#111111',   // shell frame — shows through the content's rounded top-left corner (sidebar-side curve)
 
   // ── Borders ──────────────────────────────────────────────────────────────
-  border:      'oklch(24% 0 0 / 0.55)',
-  borderHi:    'oklch(32% 0 0 / 0.70)',
-  borderFocus: 'rgba(115,73,254,0.50)',
+  border:      'rgba(255,255,255,0.07)',
+  borderHi:    'rgba(255,255,255,0.12)',
+  borderFocus: 'rgba(245,245,247,0.50)',
 
   // ── Text ─────────────────────────────────────────────────────────────────
-  text:     'oklch(95% 0 0)',
-  textSec:  'oklch(65% 0 0)',
-  textTer:  'oklch(42% 0 0)',
+  text:     '#F5F5F7',
+  textSec:  '#A1A1A8',
+  /* 60 % et pas 42 % : sous le seuil AA (voir pro-theme). */
+  textTer:  '#8E8E93',
   textMuted:'oklch(28% 0 0)',
 
-  // ── Brand — mauve #7349fe ─────────────────────────────────────────────
-  brand:  '#7349fe',
-  brandHi:'#8a6fff',
-  violet: 'oklch(70.5% 0.213 316)',
-  live:   'oklch(72% 0.18 145)',
+  // ── Brand — neutre clair, plus de mauve (demande utilisateur) ─────────────────────────────────────────────
+  brand:  '#F5F5F7',
+  brandHi:'#F5F5F7',
+  violet: 'oklch(85% 0 0)',
+  live:   '#22C55E',
 
   // ── Accent system ─────────────────────────────────────────────────────────
   // Vapi-pro: flat, restrained. No gradients, no glow. Indigo carries meaning
   // only on the active item and the primary action — never as ambient decoration.
-  accentGrad: '#7349fe',
-  accentGlow: 'rgba(115,73,254,0.10)',
-  accentMid:  'rgba(115,73,254,0.10)',
-  accentDim:  'rgba(115,73,254,0.14)',
-  accentBrd:  'rgba(115,73,254,0.42)',
-  violetGlow: 'oklch(70.5% 0.213 316 / 0.20)',
+  accentGrad: '#F5F5F7',
+  accentGlow: 'rgba(255,255,255,0.1)',
+  accentMid:  'rgba(255,255,255,0.1)',
+  accentDim:  'rgba(255,255,255,0.12)',
+  accentBrd:  'rgba(255,255,255,0.12)',
+  violetGlow: 'oklch(85% 0 0 / 0.20)',
   okGlow:     'oklch(72% 0.18 145 / 0.18)',
 
   // ── Ambient — disabled (flat surfaces, hairline separation) ───────────────
@@ -50,79 +51,20 @@ export const t = {
   // ── Shadows — subtle. Depth comes from hairline borders, not glow. ────────
   shadow:      '0 1px 2px oklch(0% 0 0 / 0.40), 0 0 0 1px oklch(100% 0 0 / 0.03)',
   shadowFloat: '0 12px 32px oklch(0% 0 0 / 0.55), 0 0 0 1px oklch(100% 0 0 / 0.05)',
-  shadowGlow:  '0 0 0 1px rgba(115,73,254,0.25)',
+  shadowGlow:  '0 0 0 1px rgba(255,255,255,0.12)',
 
   // ── Status ───────────────────────────────────────────────────────────────
-  success: 'oklch(72% 0.18 145)',
-  warning: 'oklch(78% 0.18 75)',
-  danger:  'oklch(65% 0.22 25)',
-  info:    'oklch(70% 0.18 240)',
+  success: '#22C55E',
+  warning: '#F59E0B',
+  danger:  '#EF4444',
+  info:    '#38BDF8',
 
   // ── Radius ───────────────────────────────────────────────────────────────
-  r:    '14px',
-  rSm:  '10px',
+  r:    '16px',
+  rSm:  '12px',
   rFull:'9999px',
 
   // ── Blur ─────────────────────────────────────────────────────────────────
   blur:   'blur(40px)',
   blurSm: 'blur(20px)',
-} as const;
-
-export const glass = {
-  background: t.panel,
-  backdropFilter: 'blur(12px)',
-  WebkitBackdropFilter: 'blur(12px)',
-  border: `1px solid ${t.border}`,
-  borderRadius: t.r,
-  boxShadow: t.shadow,
-} as const;
-
-export const glassHi = {
-  ...glass,
-  background: t.elevated,
-  border: `1px solid ${t.borderHi}`,
-  boxShadow: t.shadowFloat,
-} as const;
-
-export const inputStyle = {
-  background: t.inset,
-  border: `1px solid ${t.border}`,
-  borderRadius: t.rSm,
-  color: t.text,
-  fontSize: 13,
-  fontFamily: `'Outfit', system-ui, sans-serif`,
-} as const;
-
-export const tooltipStyle = {
-  background: 'oklch(10% 0 0 / 0.97)',
-  backdropFilter: t.blurSm,
-  border: `1px solid ${t.borderHi}`,
-  borderRadius: 10,
-  fontSize: 12,
-  color: t.textSec,
-  boxShadow: t.shadow,
-} as const;
-
-export const cx = {
-  h1: 'text-lg font-semibold tracking-tight',
-  h2: 'text-[11px] font-semibold uppercase tracking-[0.08em]',
-  h3: 'text-[10px] font-medium uppercase tracking-[0.1em]',
-  body: 'text-[13px] leading-relaxed',
-  caption: 'text-[11px]',
-  mono: 'font-mono text-[11px] tabular-nums',
-
-  // Les classes de commandes (boutons) prennent la gélule: la référence est
-  // le bouton « Connexion » du menu mobile du site (NavV2, `rounded-full`).
-  // Décision utilisateur (2026-10): « tout les bouton et menu deroulant etc:
-  // le meme arrondi que le bouton se connecter sur home ».
-  btnPrimary: 'px-4 py-2 rounded-full text-[13px] font-medium transition-colors duration-150',
-  btnGhost: 'px-3 py-1.5 rounded-full text-[13px] font-medium transition-colors duration-150 hover:bg-white/[0.06]',
-  btnIcon: 'p-2 rounded-full transition-colors duration-150 hover:bg-white/[0.05]',
-
-  th: 'px-4 py-3 text-left text-[10px] font-medium uppercase tracking-wider',
-  td: 'px-4 py-3 text-[13px]',
-  tr: 'border-b border-white/[0.04] hover:bg-white/[0.016] transition-colors pro-table-row',
-
-  pageWrap: 'space-y-5 max-w-[1440px] admin-page',
-  cardGrid: 'grid gap-3',
 } as const;

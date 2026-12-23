@@ -15,6 +15,10 @@ interface EnvLike {
   VAPI_PRIVATE_KEY: string;
   VAPI_WEBHOOK_SECRET: string;
   RESEND_API_KEY: string;
+  /** `core` (défaut) ou `vapi`. Décide lequel des deux secrets de voix est vital. */
+  VOICE_RUNTIME?: string;
+  /** La clé partagée du pont `/api/voice-core/*` (voir voice-core.middleware). */
+  VOICE_CORE_API_KEY?: string;
   /** Soupape: laisse démarrer malgré les manques ci-dessous. Voir plus bas. */
   ALLOW_DEGRADED_BOOT?: string;
 }
@@ -41,8 +45,8 @@ export function validateEnv(e: EnvLike): { errors: string[]; warnings: string[] 
 
   /* ── Erreurs — sans ces deux clés, le produit ne rend AUCUN service ──
      Elles étaient de simples avertissements, et les deux pannes qu'elles
-     provoquent sont muettes: sans VAPI_WEBHOOK_SECRET, tous les webhooks Vapi
-     répondent 401 et pas un appel n'est traité; sans RESEND_API_KEY, l'email de
+     provoquent sont muettes: sans le secret du moteur vocal (voir plus bas),
+     pas un appel n'est traité; sans RESEND_API_KEY, l'email de
      vérification ne part pas et l'inscrit reste bloqué sur /verify-email pour
      toujours. Un serveur qui ne peut ni répondre au téléphone ni inscrire
      personne ne doit pas se déclarer prêt: il vaut mieux un démarrage refusé,
@@ -56,11 +60,29 @@ export function validateEnv(e: EnvLike): { errors: string[]; warnings: string[] 
      impossible à livrer un jour de panne. */
   const blocking = degradedAllowed ? warnings : errors;
 
-  if (!e.VAPI_WEBHOOK_SECRET) {
+  /* LE SECRET VITAL DÉPEND DU MOTEUR QUI DÉCROCHE (CLAUDE.md, « READ THIS
+     FIRST (2) »). Depuis novembre 2026 c'est `qwillio-voice-core` : sans
+     VOICE_CORE_API_KEY le pont répond 503 à tout (fermé par défaut), donc le
+     worker ne lit plus aucun profil, et chaque appel décroche sur un agent
+     qui ne sait ni le nom du commerce ni rien réserver. C'est la panne muette
+     qu'exigeait autrefois VAPI_WEBHOOK_SECRET, transportée sur le core.
+     VAPI_WEBHOOK_SECRET n'est plus vital qu'en retour arrière explicite
+     (VOICE_RUNTIME=vapi) : l'exiger sur le core bloquait un démarrage pour un
+     secret que rien n'utilise. */
+  const runtime = (e.VOICE_RUNTIME || 'core').trim().toLowerCase();
+  if (runtime === 'vapi') {
+    if (!e.VAPI_WEBHOOK_SECRET) {
+      blocking.push(
+        'VAPI_WEBHOOK_SECRET is missing in production with VOICE_RUNTIME=vapi — /api/webhooks/vapi would ' +
+          'reject every event (401) and no call would ever be answered. Set the same secret here and in ' +
+          'the VAPI dashboard webhook settings.',
+      );
+    }
+  } else if (!(e.VOICE_CORE_API_KEY || '').trim()) {
     blocking.push(
-      'VAPI_WEBHOOK_SECRET is missing in production — /api/webhooks/vapi would reject every ' +
-        'event (401) and no call would ever be answered. Set the same secret here and in the ' +
-        'VAPI dashboard webhook settings.',
+      'VOICE_CORE_API_KEY is missing in production with VOICE_RUNTIME=core — /api/voice-core/* answers 503, ' +
+        'so the qwillio-voice-core worker cannot read any client profile, book, or record a finished call. ' +
+        'Set the same key here and on the worker.',
     );
   }
   if (!e.RESEND_API_KEY) {

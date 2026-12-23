@@ -275,15 +275,15 @@ const EVIDENCE: ComparisonEvidence[] = [
       "en": "Test your language, phone number and a slot in your time zone. Check whether a tier texts a booking link or writes directly to the calendar: those are different workflows."
     },
     "fit": {
-      "fr": "Rosie peut convenir si ses langues et son offre correspondent à vos appelants. Qwillio mérite un essai pour un accueil français et anglais avec un agenda Google ou Outlook connecté. Les prix en dollars et en euros restent dans leur devise d’origine.",
-      "en": "Rosie may fit if its languages and plan suit your callers. Try Qwillio for French and English answering with a connected Google or Outlook calendar. Dollar and euro prices remain in their original currencies."
+      "fr": "Rosie peut convenir si ses langues et son offre correspondent à vos appelants. Qwillio mérite un essai pour un accueil en français, néerlandais ou anglais avec un agenda Google ou Outlook connecté. Les prix en dollars et en euros restent dans leur devise d’origine.",
+      "en": "Rosie may fit if its languages and plan suit your callers. Try Qwillio for French, Dutch or English answering with a connected Google or Outlook calendar. Dollar and euro prices remain in their original currencies."
     },
     "rows": {
       "fr": [
         [
           "Langues publiées",
           "Anglais et espagnol",
-          "Français et anglais"
+          "Français, néerlandais ou anglais"
         ],
         [
           "Réservation directe",
@@ -300,7 +300,7 @@ const EVIDENCE: ComparisonEvidence[] = [
         [
           "Published languages",
           "English and Spanish",
-          "French and English"
+          "French, Dutch or English"
         ],
         [
           "Direct booking",
@@ -394,7 +394,7 @@ const EVIDENCE: ComparisonEvidence[] = [
         [
           "Langues publiées",
           "Anglais et espagnol",
-          "Français et anglais"
+          "Français, néerlandais ou anglais"
         ],
         [
           "Prise de rendez-vous",
@@ -411,7 +411,7 @@ const EVIDENCE: ComparisonEvidence[] = [
         [
           "Published languages",
           "English and Spanish",
-          "French and English"
+          "French, Dutch or English"
         ],
         [
           "Scheduling",

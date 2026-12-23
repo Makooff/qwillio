@@ -6,7 +6,7 @@ import {
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
-import { Container, Section, Eyebrow, Display, H2, Lead, SerifWord } from '../../components/v2/Primitives';
+import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
@@ -40,7 +40,7 @@ function Chip({ children }: { children: ReactNode }) {
 
 export default function Agent() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
 
   useSEO({
     title: isFr ? 'Qwillio Agent · Modules IA' : 'Qwillio Agent · AI Modules',
@@ -103,7 +103,7 @@ export default function Agent() {
           <ol className="border-t border-q2-plate mb-8" role="list">
             {['7', '14', '30'].map((day) => (
               <li key={day} className="flex items-baseline gap-5 border-b border-q2-plate py-4">
-                <span className="text-2xl font-light tracking-tight text-q2-violet tabular-nums w-12">{day}</span>
+                <span className="text-2xl font-medium tracking-tight text-q2-violet tabular-nums w-12">{day}</span>
                 <span className="text-q2-graphite text-[15px] q2-body-text">
                   {isFr ? 'jours après la facture' : 'days after the invoice'}
                 </span>
@@ -207,11 +207,11 @@ export default function Agent() {
               <Display className="mb-7">
                 {isFr ? (
                   <>
-                    Quatre modules. <SerifWord>Un seul agent.</SerifWord>
+                    Quatre modules. Un seul agent.
                   </>
                 ) : (
                   <>
-                    Four modules. <SerifWord>One agent.</SerifWord>
+                    Four modules. One agent.
                   </>
                 )}
               </Display>
@@ -233,7 +233,7 @@ export default function Agent() {
               </div>
 
               <p className="text-sm text-q2-body border-t border-q2-plate pt-6 max-w-[460px] q2-body-text">
-                <span className="text-q2-ink text-lg font-light tabular-nums">+197&nbsp;€</span>{' '}
+                <span className="text-q2-ink text-lg font-medium tabular-nums">+197&nbsp;€</span>{' '}
                 {isFr
                   ? 'par module et par mois au lancement. Greffé à votre Réceptionniste IA.'
                   : 'per module per month at launch. Bolted onto your AI Receptionist.'}
@@ -333,7 +333,7 @@ export default function Agent() {
               {isFr ? 'Tarif' : 'Pricing'}
             </Eyebrow>
             <H2 id="agent-pricing-heading" className="mb-5 max-w-[520px]">
-              197&nbsp;€ <SerifWord>{isFr ? 'par module, par mois.' : 'per module, per month.'}</SerifWord>
+              197&nbsp;€ {isFr ? 'par module, par mois.' : 'per module, per month.'}
             </H2>
             <p className="text-q2-body text-[15px] leading-relaxed max-w-[440px] q2-body-text">
               {isFr
@@ -373,17 +373,17 @@ export default function Agent() {
       </Section>
 
       {/* CTA FINAL, drenched: une seule action chromatique */}
-      <Section variant="drenched-violet" aria-label={isFr ? 'Démarrer' : 'Get started'}>
+      <Section variant="brand" aria-label={isFr ? 'Démarrer' : 'Get started'}>
         <Container className="grid lg:grid-cols-[1.5fr_1fr] gap-10 items-end">
           <RevealV2>
             <Display as="h2" onDark>
               {isFr ? (
                 <>
-                  Confiez votre business <SerifWord>à un seul agent</SerifWord>
+                  Confiez votre business à un seul agent
                 </>
               ) : (
                 <>
-                  Hand your business <SerifWord>to one agent</SerifWord>
+                  Hand your business to one agent
                 </>
               )}
             </Display>

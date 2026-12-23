@@ -1,6 +1,8 @@
 import { parseWeekHours, describeHours, DEFAULT_WEEK_HOURS, type WeekHours } from '../../utils/opening-hours';
+import { hasCalendar } from '../calendar-provider.service';
 import { prisma } from '../../config/database';
 import { clientLocale } from '../../utils/client-locale';
+import { callerLanguageSettings } from '../../utils/caller-languages';
 import { businessTimezone } from '../../utils/zoned-time';
 import { knowledgeFieldsBlock } from '../../config/knowledge-presets';
 import { namesMatch } from '../../utils/name-match';
@@ -11,6 +13,7 @@ import { superagentAllowed } from '../../config/plan-features';
 import type { CustomVoice } from '../../config/voice-characters';
 import { phoneForms } from '../../utils/phone-forms';
 import { callerMemoryView } from './caller-memory-policy';
+import { parseClosureRules, type ClosureRules } from '../../utils/closures';
 
 /**
  * The client's own voice as stored in `vapiConfig.customVoice` — cloned from
@@ -141,6 +144,8 @@ export interface ClientVoiceProfile {
   openingHours: string | null;
   /** Les horaires du portail, jour par jour: l'agenda et la réservation les lisent. */
   weekHours: WeekHours | null;
+  /** Fermetures exceptionnelles et congés (`utils/closures.ts`). Absent = aucune. */
+  closures?: ClosureRules | null;
   bookingEnabled: boolean;
   calendarConnected: boolean;
   planType: string;
@@ -212,6 +217,15 @@ export interface ClientVoiceProfile {
    * au client; la légalité n'est plus une option.
    */
   recordCalls: boolean;
+  /**
+   * Les langues que l'agent parle à l'appelant et la bascule automatique
+   * (`utils/caller-languages.ts`). Optionnels : un profil construit ailleurs
+   * (évals, démo) retombe sur la seule `language`, sans bascule.
+   */
+  callerLanguages?: Array<'fr' | 'en' | 'nl'>;
+  autoLanguage?: boolean;
+  /** Phrases d'ouverture propres au client, par langue (`vapiConfig.languageOpeners`). */
+  languageOpeners?: Record<string, string> | null;
 }
 
 /**
@@ -359,6 +373,12 @@ class RealtimeContextService {
         superagentOption: true,
         onboardingData: true,
         googleCalendarRefreshToken: true,
+        // Un agenda connecté, quel qu'il soit (Google, Outlook, Calendly,
+        // Cal.com): `hasCalendar` est la seule lecture.
+        outlookRefreshToken: true,
+        calendarProvider: true,
+        calcomCredentials: true,
+        calendlyCredentials: true,
         vapiConfig: true,
       },
       }),
@@ -373,6 +393,7 @@ class RealtimeContextService {
        client belge ne pouvait jamais passer son agent en anglais depuis ses
        paramètres: l'écran disait enregistré, l'appel restait en français. */
     const language: 'fr' | 'en' | 'nl' = clientLocale(client);
+    const langues = callerLanguageSettings(client);
 
     /* DEUX écritures, UNE lecture — et elles ne se rencontraient pas.
 
@@ -427,8 +448,9 @@ class RealtimeContextService {
         ? onboarding.openingHours
         : describeHours(weekHours, language),
       weekHours,
+      closures: parseClosureRules(vapiConfig),
       bookingEnabled: onboarding.bookingEnabled !== false,
-      calendarConnected: Boolean(client.googleCalendarRefreshToken),
+      calendarConnected: hasCalendar(client),
       planType: client.planType,
       characterId: typeof vapiConfig.characterId === 'string' ? vapiConfig.characterId : null,
       customVoice: readCustomVoice(vapiConfig.customVoice),
@@ -457,6 +479,11 @@ class RealtimeContextService {
         readFaqBlock(vapiConfig.faq, vapiConfig.faqEntries),
       ].filter(Boolean).join('\n\n'),
       recordCalls: vapiConfig.disableRecordingNotice !== true && vapiConfig.recordCalls !== false,
+      callerLanguages: langues.languages,
+      autoLanguage: langues.auto,
+      languageOpeners: vapiConfig.languageOpeners && typeof vapiConfig.languageOpeners === 'object'
+        ? vapiConfig.languageOpeners as Record<string, string>
+        : null,
     };
 
     await this.set(key, profile, PROFILE_TTL_MS);

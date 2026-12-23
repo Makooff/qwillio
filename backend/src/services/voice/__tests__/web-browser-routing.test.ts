@@ -16,6 +16,11 @@ describe('browser runtime routing security', () => {
   expect(s).not.toContain('req.query?.transport');
   expect(s).toContain('clientId: req.clientId');
  });
+ it('the portal test call speaks with the line greeting and name, like a real call', () => {
+  const s = source('../../../controllers/client-dashboard.controller.ts');
+  expect(s).toContain('agent: ligne?.agentName || profile.agentName');
+  expect(s).toContain("greeting: ligne?.greeting || ''");
+ });
  it('SIP and browser share the saved catalog/custom voice resolver', () => {
   expect(source('../../../routes/voice-core.routes.ts')).toContain('coreProfileVoice(profil)');
   expect(source('../../../controllers/client-dashboard.controller.ts')).toContain('coreProfileVoice(profile)');

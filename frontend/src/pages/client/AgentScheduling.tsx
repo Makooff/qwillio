@@ -69,21 +69,21 @@ export default function AgentScheduling() {
           <SectionHead title="Recommander des créneaux" />
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Date</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Date</span>
               <input
                 type="date"
                 value={date}
                 onChange={e => setDate(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Nombre de créneaux</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Nombre de créneaux</span>
               <select
                 value={slotCount}
                 onChange={e => setSlotCount(parseInt(e.target.value))}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 {[2, 3, 4, 5, 6].map(n => <option key={n} value={n}>{n}</option>)}
@@ -115,7 +115,7 @@ export default function AgentScheduling() {
                   {a.content.slots && (
                     <ul className="space-y-1 mt-1.5">
                       {a.content.slots.slice(0, 5).map((s, idx) => (
-                        <li key={idx} className="text-[11.5px]" style={{ color: pro.textSec }}>
+                        <li key={idx} className="text-[12px]" style={{ color: pro.textSec }}>
                           • {new Date(s.datetime).toLocaleString('fr-FR')} · <span style={{ color: pro.textTer }}>{s.reason}</span>
                         </li>
                       ))}

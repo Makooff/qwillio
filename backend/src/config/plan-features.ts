@@ -25,13 +25,23 @@ const BASE: string[] = [
   'Rappel automatique la veille du rendez-vous',
   'Relance automatique après un rendez-vous manqué',
   'Email récapitulatif après chaque appel',
+  'Page de réservation en ligne',
+  'Récapitulatif des présences du soir',
   'Tableau de bord complet',
 ];
 
-const STARTER: string[] = [...BASE, 'Capture de leads', 'Support par email'];
+const STARTER: string[] = [
+  ...BASE,
+  'Capture de leads',
+  'Chat écrit sur votre site et par SMS',
+  'Support par email',
+];
 
 const PRO: string[] = [
   ...STARTER,
+  'Chat boosté : photos, dictée et propositions',
+  'Rappel de retour, créneau libéré et relance après appel',
+  'Bilan du mois',
   'Analytiques avancées',
   'Intégrations CRM natives',
   'Support prioritaire',
@@ -83,12 +93,22 @@ export function planFeatures(plan: string | null | undefined): string[] {
  * Elles ont donc été corrigées sur la page tarifs plutôt que bridées ici. Une
  * restriction artificielle coûte toujours plus qu'elle ne rapporte.
  */
-export type PlanCapability = 'advancedAnalytics' | 'crm' | 'api';
+/* `multiSite`: la ligne « Multi-sites & numéros multiples » d'Enterprise, enfin
+   adossée à un droit (sites, et lignes supplémentaires prises au stock). */
+/* `chat`: le réceptionniste ÉCRIT (widget, lien de chat, réponse aux SMS).
+   `chatBoost`: le même chat avec photo jointe, dictée et propositions.
+   `growthAutomations`: rappel de retour, créneau libéré, relance après appel.
+   Le bilan du mois suit `advancedAnalytics`. */
+export type PlanCapability = 'advancedAnalytics' | 'crm' | 'api' | 'multiSite' | 'chat' | 'chatBoost' | 'growthAutomations';
 
 const PLAN_CAPABILITIES: Record<PlanCapability, PlanId[]> = {
+  chat: ['starter', 'pro', 'enterprise'],
+  chatBoost: ['pro', 'enterprise'],
+  growthAutomations: ['pro', 'enterprise'],
   advancedAnalytics: ['pro', 'enterprise'],
   crm: ['pro', 'enterprise'],
   api: ['enterprise'],
+  multiSite: ['enterprise'],
 };
 
 /**

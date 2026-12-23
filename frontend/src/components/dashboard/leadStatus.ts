@@ -30,12 +30,12 @@ export interface LeadStatusStyle {
    emerald-400 et red-400. */
 export const LEAD_STATUS: Record<LeadStatusKey, LeadStatusStyle> = {
   new: {
-    key: 'new', label: 'Nouveau', color: '#cd6bfb',
-    pill: 'bg-[#cd6bfb]/10 text-[#cd6bfb]', border: 'border-[#cd6bfb]/20',
+    key: 'new', label: 'Nouveau', color: '#F5F5F7',
+    pill: 'bg-white/[0.06] text-portal-ink', border: 'border-white/[0.14]',
   },
   contacted: {
-    key: 'contacted', label: 'Contacté', color: '#7a5fff',
-    pill: 'bg-[#7a5fff]/10 text-[#7a5fff]', border: 'border-[#7a5fff]/20',
+    key: 'contacted', label: 'Contacté', color: '#F5F5F7',
+    pill: 'bg-white/[0.06] text-portal-ink', border: 'border-white/[0.14]',
   },
   converted: {
     key: 'converted', label: 'Converti', color: '#34d399',

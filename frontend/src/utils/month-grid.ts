@@ -20,6 +20,13 @@ export interface DayCell {
 
 export const WEEKDAYS_FR = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 
+/** Les en-têtes de colonne par langue du portail, lundi en tête. */
+export const WEEKDAYS = {
+  fr: WEEKDAYS_FR,
+  nl: ['Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za', 'Zo'],
+  en: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+} as const;
+
 /** YYYY-MM-DD dans le fuseau local, sans passer par l'UTC qui décale d'un jour le soir. */
 export function isoDay(d: Date): string {
   const y = d.getFullYear();
@@ -37,8 +44,8 @@ export function addMonths(d: Date, n: number): Date {
 }
 
 /** « Septembre 2026 », majuscule au mois. */
-export function monthLabel(d: Date): string {
-  const label = d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+export function monthLabel(d: Date, locale = 'fr-FR'): string {
+  const label = d.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
@@ -74,10 +81,10 @@ export function monthGrid(month: Date, today = new Date()): DayCell[] {
 }
 
 /** « Mardi 15 septembre », majuscule au jour seulement. */
-export function dayLabel(iso: string): string {
+export function dayLabel(iso: string, locale = 'fr-FR'): string {
   const [y, m, d] = iso.split('-').map(Number);
   const date = new Date(y, m - 1, d);
   if (Number.isNaN(date.getTime())) return '';
-  const label = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const label = date.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   return label.charAt(0).toUpperCase() + label.slice(1);
 }

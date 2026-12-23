@@ -115,10 +115,10 @@ describe('ClientSupport — le succès n’est jamais fictif', () => {
 });
 
 describe('ClientSupport — design system (bouton canonique, sans changer la logique)', () => {
-  it('le bouton d’envoi utilise le bouton canonique en contour mauve (plus de fond mauve)', () => {
+  it('le bouton d’envoi utilise le bouton canonique en pilule pleine (référence Compte)', () => {
     mount();
     const btn = screen.getByRole('button', { name: 'Envoyer le message' });
-    expect(btn).toHaveStyle({ background: 'transparent', color: '#8a6fff' });
+    expect(btn).toHaveStyle({ background: '#F5F5F7', color: '#0A0A0A' });
     expect(btn).toHaveAttribute('type', 'submit');
   });
 
@@ -147,5 +147,18 @@ describe('ClientSupport — design system (bouton canonique, sans changer la log
     remplir();
     await soumettre(container);
     expect(screen.getByRole('alert')).toHaveTextContent(/L'envoi a échoué de notre côté/);
+  });
+});
+
+describe('ClientSupport, en néerlandais', () => {
+  it('rend la FAQ et le formulaire dans la langue du portail, recherche comprise', async () => {
+    const { useLang } = await import('../../stores/langStore');
+    useLang.setState({ lang: 'nl' });
+    mount();
+    expect(screen.getByRole('heading', { name: 'Hulp & ondersteuning' })).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Beschrijf uw probleem kort')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('Zoeken in de FAQ...'), { target: { value: 'opnames' } });
+    expect(screen.getByText('Kan ik de opnames beluisteren?')).toBeInTheDocument();
+    expect(screen.queryByText('Hoe werkt de AI-receptionist?')).toBeNull();
   });
 });

@@ -87,8 +87,12 @@ export function recommendPackage(interestLevel: number, dailyCallVolume: number 
   return 'basic';
 }
 
-export function formatDate(date: Date, lang: 'fr' | 'en' = 'en'): string {
-  return date.toLocaleDateString(lang === 'fr' ? 'fr-CA' : 'en-US', {
+/** Les locales d'affichage des envois: la Belgique pour fr et nl, le marché
+ *  servi. Une seule table, lue aussi par les gabarits de rendez-vous. */
+export const DISPLAY_LOCALE = { fr: 'fr-BE', nl: 'nl-BE', en: 'en-US' } as const;
+
+export function formatDate(date: Date, lang: 'fr' | 'nl' | 'en' = 'en'): string {
+  return date.toLocaleDateString(DISPLAY_LOCALE[lang] ?? 'en-US', {
     month: 'long',
     day: 'numeric',
     year: 'numeric',

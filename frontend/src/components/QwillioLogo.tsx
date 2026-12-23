@@ -14,7 +14,14 @@ const DEEP = 'M731.08 138.78C735.93 140.58 740.34 144.04 744.65 146.9C755.39 154
 
 const LETTERS = 'M596 294.69C629.81 305.13 658.32 330.89 671.78 363.69C678.72 380.58 680.62 399.39 680 417.5C679.69 426.81 677.99 436.06 675.49 445.02C673.69 451.49 669.87 457.91 669.1 464.5C679.08 472.02 694.85 478.3 699.97 490.51C701.87 495.04 700.73 499.16 699.03 503.52C695.24 513.22 684.3 530.8 672.5 530.86C659.54 530.93 644.39 513.67 632.5 508.82C621.41 516.94 609.38 523.89 596 527.39C580.32 531.42 564.54 532.31 548.46 530.29C501.76 524.45 462.3 486.67 451.31 441.32C445.03 415.42 447.8 387.63 457.49 362.95C471.62 326.94 502.69 302.65 539.35 292.77C557.85 287.79 577.74 290.34 596 294.69ZM876.03 326.05C888.44 321.55 902.48 323.64 910.18 335.29C914.17 341.33 916.48 353.32 918.96 360.49C925.08 378.14 931.04 395.9 936.71 413.69C938.31 418.68 942.47 434.99 945.5 437.66C954.03 414.39 961.45 390.11 968.87 366.44C971.71 357.37 974.48 348.2 977.79 339.29C979.17 335.56 980.15 331.36 982.66 328.16C992.17 316.04 1016.78 324.07 1025.44 334.08C1030.34 339.75 1029.08 345.96 1027.12 352.56C1023.91 363.41 1019.81 373.97 1016.29 384.72C1003.32 424.29 987.85 463.1 975.4 502.83C970.21 519.37 964.7 538.59 942.84 536.52C924.48 534.77 921.98 521.07 916.77 506.71C909.89 487.72 904.05 468.34 897.24 449.32C894.53 441.74 891.93 428.56 887.5 422.45C887.04 423.97 886.59 425.48 886.13 426.99C879.21 447.87 872.22 468.77 864.87 489.51C861.23 499.77 858.77 510.82 854.28 520.74C848.82 532.8 836.52 538.99 823.66 535.73C806.77 531.44 803.97 511.52 798.83 497.66C792.45 480.47 786.82 462.98 780.81 445.65C773.52 424.62 765.78 403.72 758.83 382.57C755.64 372.86 751.87 363.36 748.91 353.57C746.85 346.77 745.49 339.9 750.55 334.07C758.5 324.93 785.24 315.94 793.28 328.24C798.96 336.94 801.16 348.45 804.32 358.24C809.97 375.77 815.8 393.27 821.73 410.71C824.59 419.14 826.58 429.73 830.58 437.5C834.96 430.19 836.91 420.13 839.49 411.97C844.95 394.68 850.73 377.38 856.76 360.28C861.86 345.81 862.52 335.3 876.03 326.05ZM579 472.88C585.84 471.62 592.54 467.65 598.16 463.64C630.05 440.91 632.4 389.94 604.08 363.42C597.33 357.09 589.13 351.27 580 349.11C571.37 346.47 562.29 345.82 553.44 347.76C519.07 355.3 500.44 387.42 505.19 421.47C509.96 455.69 544.41 482.96 579 472.88Z';
 
-export default function QwillioLogo({ size = 32, className = '' }: { size?: number; className?: string }) {
+export default function QwillioLogo({ size = 32, className = '', mono = false }: { size?: number; className?: string; mono?: boolean }) {
+  /* `mono`: la marque en noir et blanc, pour les endroits où la couleur
+     tirerait l'œil (onglet de la barre mobile). Les lobes prennent
+     `currentColor`, donc l'état actif ou inactif de l'onglet suffit à la
+     teinter, et les lettres restent sombres, lues comme des réserves. */
+  const fills = mono
+    ? { violet: 'currentColor', indigo: 'currentColor', deep: 'currentColor', letters: '#0A0A0A' }
+    : { violet: '#CD6BFB', indigo: '#7A5FFF', deep: '#7349FE', letters: '#FDFDFF' };
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -22,13 +29,14 @@ export default function QwillioLogo({ size = 32, className = '' }: { size?: numb
       width={size}
       height={size}
       className={className}
-      aria-label="Qwillio logo"
+      aria-label={mono ? undefined : 'Qwillio logo'}
+      aria-hidden={mono ? true : undefined}
     >
       <g transform="translate(-106.55 52.02) scale(0.49630)">
-        <path d={VIOLET} fill="#CD6BFB" fillRule="evenodd" />
-        <path d={INDIGO} fill="#7A5FFF" fillRule="evenodd" />
-        <path d={DEEP} fill="#7349FE" fillRule="evenodd" />
-        <path d={LETTERS} fill="#FDFDFF" fillRule="evenodd" />
+        <path d={VIOLET} fill={fills.violet} fillOpacity={mono ? 0.72 : 1} fillRule="evenodd" />
+        <path d={INDIGO} fill={fills.indigo} fillRule="evenodd" />
+        <path d={DEEP} fill={fills.deep} fillOpacity={mono ? 0.86 : 1} fillRule="evenodd" />
+        <path d={LETTERS} fill={fills.letters} fillRule="evenodd" />
       </g>
     </svg>
   );

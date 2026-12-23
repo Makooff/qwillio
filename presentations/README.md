@@ -22,6 +22,19 @@ Les PDF produits sont dans `pdf/`. Le dossier `build/` est jetable (il est
 ignoré par git) : il ne contient que le HTML intermédiaire et les images de
 relecture.
 
+## Les documents longs (guides, contrats, brochures)
+
+`documents.mjs` met en page les documents du dépôt écrits en Markdown dans la
+même charte : la couverture sombre des decks (logo, halo mauve, titre avec un
+mot en serif italique), puis le texte sur des pages A4 claires avec le pied de
+page des planches. La source reste le Markdown (`contrats/affilie.md`,
+`emails/partenaires/*.md`) ; les notes internes n'y sont jamais imprimées.
+
+```bash
+node presentations/documents.mjs                  # guide et contrat affilié, brochure et contrat fiduciaire
+node presentations/documents.mjs contrat-affilie  # un seul
+```
+
 ## La version courte
 
 `compact` tient en cinq planches et se feuillette en trente secondes : la

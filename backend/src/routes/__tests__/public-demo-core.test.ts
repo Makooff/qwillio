@@ -21,6 +21,23 @@ describe('public demo core transport', () => {
   expect(c.video.canPublishSources).toEqual(['microphone']); expect(c.video.canPublishData).toBe(false);
   expect(JSON.parse(c.roomConfig.agents[0].metadata).qwillioWeb.profile.clientId).toBe('');
  });
+ it('signs the chosen name, voice and trade script into the worker payload', async () => {
+  configure();
+  const r = await request(app()).post('/public/demo/live-config').send({
+   characterId, agentName: 'Thomas', businessName: 'Garage Verhoeven', businessType: 'auto', city: 'Liège', lang: 'fr' });
+  expect(r.status).toBe(200);
+  // Le prénom affiché est le prénom entendu, pas celui du catalogue.
+  expect(r.body.agentName).toBe('Thomas');
+  const c: any = await new TokenVerifier(env.LIVEKIT_API_KEY, env.LIVEKIT_API_SECRET).verify(r.body.token);
+  const profile = JSON.parse(c.roomConfig.agents[0].metadata).qwillioWeb.profile;
+  expect(profile.agent).toBe('Thomas');
+  expect(profile.business).toBe('Garage Verhoeven');
+  expect(profile.voice?.voiceId).toBeTruthy();
+  // Le scénario du métier voyage, pas seulement la ville.
+  expect(profile.notes).toContain('Liège');
+  expect(profile.notes).toContain('atelier');
+  expect(profile.notes).toContain("Appel d'essai");
+ });
  it('fails closed without LiveKit even when legacy Vapi is available', async () => {
   configure(); env.LIVEKIT_URL = ''; env.VAPI_PUBLIC_KEY = 'legacy';
   const r = await request(app()).post('/public/demo/live-config').send({ characterId });

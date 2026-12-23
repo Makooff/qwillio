@@ -102,6 +102,7 @@ function acheminement(ligne: { vapiNumberId: string | null; sipTrunkSid: string 
 async function inscrireLaLigne(
   clientId: string,
   numero: string,
+  ligne: { label?: string; locationId?: string | null } = {},
 ): Promise<{ ok: true } | { ok: false; reason: string }> {
   try {
     const existante = await prisma.clientPhoneNumber.findFirst({
@@ -120,7 +121,13 @@ async function inscrireLaLigne(
     }
 
     await prisma.clientPhoneNumber.create({
-      data: { clientId, number: numero, label: 'Ligne principale', isActive: true },
+      data: {
+        clientId,
+        number: numero,
+        label: ligne.label ?? 'Ligne principale',
+        isActive: true,
+        ...(ligne.locationId ? { locationId: ligne.locationId } : {}),
+      },
     });
     return { ok: true };
   } catch (error) {
@@ -153,6 +160,30 @@ export async function claimNumberForClient(clientId: string, assistantId: string
     return { kind: 'claimed', number: held.number, vapiNumberId: held.vapiNumberId, reused: true };
   }
 
+  const pris = await prendreDuStock(clientId);
+  if (pris.kind !== 'claimed') return pris;
+  const claimed = pris.row;
+
+  await rejouerVapi(claimed, assistantId);
+
+  logger.info(
+    `[PhoneStock] ${claimed.number} attribué à ${clientId} (acheminement: ${acheminement(claimed)})`,
+  );
+  await warnIfLow();
+  return { kind: 'claimed', number: claimed.number, vapiNumberId: claimed.vapiNumberId, reused: false };
+}
+
+/**
+ * LA prise atomique dans le lot, partagée par la ligne principale
+ * (`claimNumberForClient`) et les lignes supplémentaires d'un site
+ * (`claimAdditionalNumberForClient`). Un seul chemin d'achat-attribution:
+ * deux copies de cette requête finiraient par diverger sur la règle qui
+ * compte (« libre » = sans propriétaire, jamais le statut).
+ */
+async function prendreDuStock(
+  clientId: string,
+  ligne: { label?: string; locationId?: string | null } = {},
+): Promise<{ kind: 'claimed'; row: ClaimedRow } | { kind: 'empty' } | { kind: 'failed'; reason: string }> {
   /* Une seule instruction SQL: le verrou de ligne et l'écriture sont pris
      ensemble, donc deux activations simultanées ne peuvent pas élire le même
      numéro. `SKIP LOCKED` fait que la seconde prend le suivant plutôt que
@@ -181,13 +212,13 @@ export async function claimNumberForClient(clientId: string, assistantId: string
   const claimed = rows?.[0];
   if (!claimed) {
     logger.warn('[PhoneStock] stock vide: aucun numéro libre à attribuer.');
-    return { kind: 'empty' };
+    return { kind: 'empty' } as const;
   }
 
   /* On rend le numéro plutôt que de laisser un client « actif » sur une ligne
      muette. Le numéro reste acheté et facturé de toute façon; ce qui compte
      est qu'il retourne dans le lot des libres. */
-  const rendre = async (raison: string): Promise<StockClaim> => {
+  const rendre = async (raison: string): Promise<{ kind: 'failed'; reason: string }> => {
     await prisma.phoneNumberStock.update({
       where: { id: claimed.id },
       data: { status: 'available', clientId: null, assignedAt: null },
@@ -207,16 +238,34 @@ export async function claimNumberForClient(clientId: string, assistantId: string
 
   /* LA LIGNE QUE LE CŒUR VOCAL LIT. Bloquante: sans elle, `/context/by-number`
      ne trouve pas le client et la réceptionniste décroche au nom générique. */
-  const inscrite = await inscrireLaLigne(clientId, claimed.number);
+  const inscrite = await inscrireLaLigne(clientId, claimed.number, ligne);
   if (!inscrite.ok) return rendre(inscrite.reason);
 
-  await rejouerVapi(claimed, assistantId);
+  return { kind: 'claimed', row: claimed };
+}
 
-  logger.info(
-    `[PhoneStock] ${claimed.number} attribué à ${clientId} (acheminement: ${acheminement(claimed)})`,
-  );
+/**
+ * Une ligne de PLUS pour ce client, rattachée à un site (Enterprise,
+ * multi-sites). Même prise que la ligne principale, mais sans l'idempotence
+ * « un client = un numéro »: un site qui a déjà sa ligne active la retrouve
+ * (`reused: true`) au lieu d'en consommer une seconde.
+ */
+export async function claimAdditionalNumberForClient(
+  clientId: string,
+  opts: { locationId: string; label: string; assistantId?: string | null },
+): Promise<StockClaim> {
+  const existante = await prisma.clientPhoneNumber.findFirst({
+    where: { clientId, locationId: opts.locationId, isActive: true },
+    select: { number: true },
+  });
+  if (existante) return { kind: 'claimed', number: existante.number, vapiNumberId: null, reused: true };
+
+  const pris = await prendreDuStock(clientId, { label: opts.label, locationId: opts.locationId });
+  if (pris.kind !== 'claimed') return pris;
+  if (opts.assistantId) await rejouerVapi(pris.row, opts.assistantId);
+  logger.info(`[PhoneStock] ${pris.row.number} attribué à ${clientId} (site ${opts.locationId})`);
   await warnIfLow();
-  return { kind: 'claimed', number: claimed.number, vapiNumberId: claimed.vapiNumberId, reused: false };
+  return { kind: 'claimed', number: pris.row.number, vapiNumberId: pris.row.vapiNumberId, reused: false };
 }
 
 /**

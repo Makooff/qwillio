@@ -18,14 +18,28 @@
   /* Registre clair. Le fond de page (canvas) bascule vers le blanc, les
      surfaces (band, plate) restent un GRIS neutre clair — juste assez foncé que
      le blanc pour rester visibles, mais nettement plus clair que #bababa (jugé
-     « trop foncé »). Texte en encre sombre, lisible dessus. */
+     « trop foncé »). Texte en encre sombre, lisible dessus.
+     Passe DA du 12/12/2026: 208/198 faisait lire chaque bande, champ et carte
+     comme un bloc désactivé, et chaque filet comme un trait tiré à la règle
+     (45 points d'écart avec le canvas). On garde un gris NEUTRE et visible,
+     un cran sous la référence ElevenLabs (#F5F3F1).
+     23/12/2026 (« les gris se voient pas vraiment sur le site »): 239 ne
+     faisait que 14 points d'écart avec le canvas, donc du blanc sur un grand
+     écran. 226 en fait 27, à mi-chemin du 208 jugé trop lourd. */
   --q2-canvas: 253 252 252;
-  --q2-band: 208 208 208;
-  --q2-plate: 198 198 198;
+  --q2-band: 226 226 225;
+  --q2-plate: 203 203 201;
   --q2-ink: 29 29 31;
   --q2-graphite: 68 64 59;
-  --q2-body: 119 113 105;
-  --q2-faint: 165 159 151;
+  /* body et faint assombris le 04/12/2026 (audit axe, WCAG AA) : faint
+     #A59F97 tombait à 2,6:1 sur le canvas et portait pourtant des libellés de
+     12 à 13 px ; body #777169 tombait à 3,4:1 sur la bande grise (#D0D0D0).
+     Body passe à 5,6:1 et faint à 4,9:1 sur la bande, 8,4 et 7,4 sur le
+     canvas. L'ordre graphite > body > faint reste. Deux audits ont tourné en
+     parallèle (12/12, #5A554F / #6F6962) : la fusion garde les valeurs les
+     plus sombres, donc le contraste le plus fort, sur la bande actuelle. */
+  --q2-body: 80 75 69;
+  --q2-faint: 88 83 76;
 
   /* Marque (DA/couleurs.md) */
   --q2-indigo: #7a5fff;
@@ -36,8 +50,13 @@
      le crème, l'indigo 4,2:1: lisibles en aplat, pas en lettres de 13 px. Ces
      deux encres sont la même teinte assombrie juste au-dessus de 4,5:1, et
      reprennent la valeur de marque sur le canvas sombre, où elle passe. */
-  --q2-indigo-ink: #7349fe;
-  --q2-violet-ink: #9b3fd0;
+  /* Mesurées sur la BANDE (#d0d0d0), la surface la plus foncée du registre
+     clair: #7349fe et #9b3fd0 y tombaient à 3,3:1 et 3,4:1. */
+  --q2-indigo-ink: #5627db;
+  --q2-violet-ink: #7529aa;
+  /* Les deux teintes de carte du site, en alternance avec le gris de la bande. */
+  --q2-tint-indigo: #e8e3ff;
+  --q2-tint-violet: #f6e6ff;
   /* Registre drenched */
   /* DEUX NOIRS, ET RIEN ENTRE LES DEUX (demande utilisateur: « les couleurs de
      fond, les gris, remplace-les par ces deux couleurs #111111 et plus sombre
@@ -108,11 +127,11 @@
 :root[data-theme='dark'] {
   --q2-canvas: 10 10 10;
   --q2-band: 17 17 17;
-  --q2-plate: 26 26 26;
-  --q2-ink: 245 244 242;
-  --q2-graphite: 201 198 193;
-  --q2-body: 152 148 142;
-  --q2-faint: 107 104 98;
+  --q2-plate: 27 27 27;
+  --q2-ink: 245 245 247;
+  --q2-graphite: 199 199 204;
+  --q2-body: 161 161 168;
+  --q2-faint: 142 142 147;
 
   /* Sur fond sombre l'élévation vient des bordures, pas des ombres (Linear).
      L'ombre « whisper », calibrée pour du noir sur crème, ne se voit plus et
@@ -143,6 +162,8 @@
   --q2-hero-media: 0.36;
   --q2-indigo-ink: #b9a8ff;
   --q2-violet-ink: #cd6bfb;
+  --q2-tint-indigo: #1c1736;
+  --q2-tint-violet: #27162f;
 }
 
 /* Le thème suit le système tant que personne n'a tranché. Dès qu'un choix est
@@ -151,11 +172,11 @@
   :root:not([data-theme='light']) {
     --q2-canvas: 10 10 10;
     --q2-band: 17 17 17;
-    --q2-plate: 26 26 26;
-    --q2-ink: 245 244 242;
-    --q2-graphite: 201 198 193;
-    --q2-body: 152 148 142;
-    --q2-faint: 107 104 98;
+    --q2-plate: 27 27 27;
+    --q2-ink: 245 245 247;
+    --q2-graphite: 199 199 204;
+    --q2-body: 161 161 168;
+    --q2-faint: 142 142 147;
     --q2-shadow-whisper: 0 0 0 1px rgb(var(--q2-plate));
     --q2-shadow-hover: 0 30px 80px rgba(0, 0, 0, 0.45);
     --q2-bad-ink: #ffb4ab;
@@ -168,6 +189,8 @@
     --q2-hero-media: 0.36;
     --q2-indigo-ink: #b9a8ff;
     --q2-violet-ink: #cd6bfb;
+  --q2-tint-indigo: #1c1736;
+  --q2-tint-violet: #27162f;
   }
 }
 
@@ -183,21 +206,21 @@ html {
    display de 44px mangeait deux tiers de la hauteur utile avant même la
    première phrase. Au-delà de 690px la courbe est celle d'origine. */
 .q2-display {
-  font-weight: 300;
+  font-weight: 500;
   font-size: clamp(2.35rem, 6.5vw, 5.8rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
 }
 
 .q2-h2 {
-  font-weight: 300;
+  font-weight: 500;
   font-size: clamp(1.75rem, 4.5vw, 3.4rem);
   line-height: 1.13;
   letter-spacing: -0.02em;
 }
 
 .q2-h3 {
-  font-weight: 400;
+  font-weight: 500;
   font-size: clamp(1.3rem, 3.4vw, 1.5rem);
   line-height: 1.33;
   letter-spacing: -0.012em;
@@ -210,18 +233,15 @@ html {
 }
 
 .q2-price {
-  font-weight: 300;
+  font-weight: 500;
   font-size: clamp(2.2rem, 3.2vw, 3rem);
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
 
-/* Un mot serif italic système par titre, en couleur pleine (DA/typographie.md) */
-.q2-serif-word {
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
-  font-weight: 400;
-}
+/* Plus de mot en serif italique dans un titre (décision du 18/12/2026) : une
+   phrase garde une seule fonte, Outfit, du premier au dernier mot.
+   `type-single-face.test.ts` empêche la classe et le composant de revenir. */
 
 /* Surtitre en casse de phrase, à la taille d'un libellé. Il était en
    capitales espacées à 11 px: le registre de tous les gabarits, et le moins
@@ -267,6 +287,49 @@ html {
   /* Même noir de bout en bout: la « variante violette » ne tire plus vers le
      mauve (demande utilisateur). */
   background: var(--q2-void);
+}
+
+/* L'aplat de marque (carte Pro, appel de fin de page). Le fond est `deep` et non
+   `indigo`: le blanc y fait 5,1:1 contre 4,3:1. Les gris prévus pour le noir
+   n'y tiennent pas, ils passent donc tous en blanc. */
+.q2-brand {
+  background: var(--q2-deep);
+  color: #fff;
+}
+.q2-brand .text-q2-fog,
+.q2-brand .text-q2-mist,
+.q2-brand .text-q2-lift,
+.q2-brand .text-q2-violet {
+  color: #fff;
+}
+
+/* Curseur sur l'aplat mauve: la piste du navigateur y sortait noire. La part
+   parcourue est `background-size`, posée par la page. */
+.q2-range {
+  appearance: none;
+  height: 32px;
+  cursor: pointer;
+  border-radius: 9999px;
+  background: linear-gradient(#fff, #fff) left center / 0 6px no-repeat,
+    linear-gradient(rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.35)) center / 100% 6px no-repeat;
+}
+.q2-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+}
+.q2-range::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.q2-range:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }
 
 /* --- Entrées (RevealV2 s'appuie sur framer-motion; keyframes de secours CSS) --- */
@@ -330,6 +393,12 @@ html {
   .q2-pill:hover {
     transform: translateY(-1px);
   }
+}
+
+/* 40 px au doigt sur téléphone (audit du 04/12/2026) : les pilules « sm »
+   faisaient 36. Seulement sur ce qui se touche, et seulement sous `md`. */
+@media (max-width: 767px) {
+  a.q2-pill, button.q2-pill { min-height: 40px; }
 }
 
 .q2-pill:active {

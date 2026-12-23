@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Play, Pause, RefreshCw } from '../icons';
 import api from '../../services/api';
+import { usePortalT } from '../../locales/portal';
 
 /* Un seul bouton, qui s'allonge. Avant (12/09/2026) : une pilule « Écouter »
    ET un lecteur natif du navigateur en dessous, deux commandes pour un geste.
@@ -32,6 +33,7 @@ interface Props {
 }
 
 export default function RecordingPlayer({ callId }: Props) {
+  const { t } = usePortalT();
   const reduce = useReducedMotion();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [src, setSrc] = useState<string | null>(null);
@@ -55,12 +57,12 @@ export default function RecordingPlayer({ callId }: Props) {
     } catch (err) {
       const status = (err as { response?: { status?: number } })?.response?.status;
       setError(status === 404
-        ? 'Aucun enregistrement pour cet appel.'
-        : `L'enregistrement n'a pas pu être chargé${status ? ` (${status})` : ''}.`);
+        ? t('rec.none')
+        : t('rec.loadError', { status: status ? ` (${status})` : '' }));
     } finally {
       setLoading(false);
     }
-  }, [callId]);
+  }, [callId, t]);
 
   /* `playing` est l'intention ; l'élément la suit. Un `play()` refusé par
      le navigateur (autoplay bloqué) remet l'intention à faux au lieu de
@@ -90,9 +92,9 @@ export default function RecordingPlayer({ callId }: Props) {
 
   const open = src !== null;
   const progress = duration > 0 ? Math.min(100, (time / duration) * 100) : 0;
-  const label = loading ? 'Chargement de l’enregistrement'
-    : !open ? 'Écouter l’enregistrement'
-      : playing ? 'Mettre en pause' : 'Reprendre la lecture';
+  const label = loading ? t('rec.loadingLabel')
+    : !open ? t('rec.listenLabel')
+      : playing ? t('rec.pause') : t('rec.resume');
 
   return (
     <div>
@@ -110,14 +112,14 @@ export default function RecordingPlayer({ callId }: Props) {
           onClick={toggle}
           disabled={loading}
           aria-label={label}
-          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full pl-4 pr-5 text-sm font-medium text-[#0a0a0a] transition-opacity hover:opacity-80 active:scale-[0.97] disabled:opacity-60"
+          className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full pl-4 pr-5 text-[13px] font-medium text-portal-bg transition-opacity hover:opacity-80 active:scale-[0.97] disabled:opacity-60"
         >
           {loading
             ? <RefreshCw size={14} className="animate-spin" aria-hidden="true" />
             : playing
               ? <Pause size={14} aria-hidden="true" />
               : <Play size={14} aria-hidden="true" />}
-          {!open && <span>{loading ? 'Chargement…' : 'Écouter'}</span>}
+          {!open && <span>{loading ? t('common.loading') : t('rec.listen')}</span>}
         </motion.button>
 
         {open && (
@@ -149,12 +151,12 @@ export default function RecordingPlayer({ callId }: Props) {
                 step={0.1}
                 value={Math.min(time, duration || 0)}
                 onChange={(e) => seek(Number(e.target.value))}
-                aria-label="Position dans l’enregistrement"
-                aria-valuetext={`${clock(time)} sur ${clock(duration)}`}
+                aria-label={t('rec.position')}
+                aria-valuetext={t('rec.of', { a: clock(time), b: clock(duration) })}
                 className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
               />
             </div>
-            <span className="shrink-0 text-xs tabular-nums text-[#0a0a0a]/70">
+            <span className="shrink-0 text-xs tabular-nums text-portal-bg/70">
               {clock(time)} / {clock(duration)}
             </span>
           </motion.div>
@@ -172,12 +174,12 @@ export default function RecordingPlayer({ callId }: Props) {
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onEnded={() => { setPlaying(false); setTime(0); }}
-          onError={() => setError("Le navigateur n'a pas pu lire cet enregistrement.")}
+          onError={() => setError(t('rec.browserError'))}
         />
       )}
 
       {error && (
-        <p className="mt-2 text-xs text-[#A1A1A8]" role="alert">{error}</p>
+        <p className="mt-2 text-xs text-portal-sec" role="alert">{error}</p>
       )}
     </div>
   );

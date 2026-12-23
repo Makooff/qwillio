@@ -78,11 +78,11 @@ export default function AgentReputation() {
           <SectionHead title="Générer une réponse" />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Plateforme</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Plateforme</span>
               <select
                 value={platform}
                 onChange={e => setPlatform(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <option value="google">Google</option>
@@ -92,24 +92,24 @@ export default function AgentReputation() {
               </select>
             </label>
             <label className="block">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Note (étoiles)</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Note (étoiles)</span>
               <select
                 value={rating}
                 onChange={e => setRating(parseInt(e.target.value))}
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n} étoile{n > 1 ? 's' : ''}</option>)}
               </select>
             </label>
             <label className="block md:col-span-3">
-              <span className="text-[11.5px] font-medium" style={{ color: pro.textSec }}>Texte de l'avis</span>
+              <span className="text-[12px] font-medium" style={{ color: pro.textSec }}>Texte de l'avis</span>
               <textarea
                 rows={3}
                 value={reviewText}
                 onChange={e => setReviewText(e.target.value)}
                 placeholder="Collez ici le texte de l'avis client…"
-                className="mt-1 w-full px-3 py-2 rounded-lg text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>
@@ -138,10 +138,10 @@ export default function AgentReputation() {
                     <Pill color={r.content.shouldEscalate ? 'warn' : 'info'}>{r.status}</Pill>
                   </div>
                   {r.content.reviewText && (
-                    <p className="text-[11px]" style={{ color: pro.textSec }}>« {String(r.content.reviewText).slice(0, 180)} »</p>
+                    <p className="text-[12px]" style={{ color: pro.textSec }}>« {String(r.content.reviewText).slice(0, 180)} »</p>
                   )}
                   {r.content.reply && (
-                    <p className="text-[11.5px] mt-1" style={{ color: pro.text }}>↳ {String(r.content.reply).slice(0, 240)}</p>
+                    <p className="text-[12px] mt-1" style={{ color: pro.text }}>↳ {String(r.content.reply).slice(0, 240)}</p>
                   )}
                 </li>
               ))}

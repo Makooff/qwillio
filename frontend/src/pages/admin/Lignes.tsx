@@ -43,6 +43,66 @@ const ETATS: Record<State, { label: string; color: 'bad' | 'warn' | 'info' | 'ne
   pending_regulatory: { label: 'Dossier en cours', color: 'neutral' },
 };
 
+interface AtRisk {
+  clientId: string;
+  businessName: string;
+  planType: string | null;
+  subscriptionStatus: string | null;
+  contactPhone: string | null;
+  issue: 'silent' | 'never_connected';
+  days: number;
+  priorCalls: number;
+}
+
+/**
+ * Les lignes qui se sont TUES : un renvoi coupé ne casse rien chez nous, et
+ * c'est le seul écran où il se voit avant que le client ne parte. Même règle
+ * que la liste du dessus : seulement ce qui demande un appel.
+ */
+function ClientsSilencieux() {
+  const [rows, setRows] = useState<AtRisk[] | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    api.get('/admin/clients/at-risk')
+      .then(({ data }) => alive && setRows(Array.isArray(data?.clients) ? data.clients : []))
+      .catch(() => alive && setFailed(true));
+    return () => { alive = false; };
+  }, []);
+
+  if (failed) return <p className="mt-8 text-[13px]" style={{ color: pro.bad }}>Les clients silencieux n'ont pas pu être chargés.</p>;
+  if (!rows) return null;
+
+  return (
+    <div className="mt-8">
+      <SectionHead title={rows.length ? `${rows.length} client${rows.length > 1 ? 's' : ''} sans appel` : 'Clients sans appel'} />
+      <Card>
+        {rows.length === 0 ? (
+          <p className="p-4 text-[13px]" style={{ color: pro.textSec }}>Chaque client reçoit ses appels. Rien à faire.</p>
+        ) : (
+          <div className="divide-y" style={{ borderColor: pro.border }}>
+            {rows.map(r => (
+              <div key={r.clientId} className="flex items-start justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                <div className="min-w-0">
+                  <p className="text-[13.5px] font-medium truncate" style={{ color: pro.text }}>{r.businessName}</p>
+                  <p className="mt-0.5 text-[12px]" style={{ color: pro.textSec }}>
+                    {r.issue === 'silent'
+                      ? `Plus d'appel depuis ${r.days} jours (${r.priorCalls} le mois d'avant) : renvoi probablement coupé.`
+                      : `Inscrit depuis ${r.days} jours, aucun appel : renvoi jamais activé.`}
+                    {r.contactPhone && <span style={{ color: pro.textTer }}> · {r.contactPhone}</span>}
+                  </p>
+                </div>
+                <Pill color={r.issue === 'silent' ? 'bad' : 'warn'}>{r.issue === 'silent' ? 'Silencieux' : 'Jamais branché'}</Pill>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+    </div>
+  );
+}
+
 export default function Lignes() {
   const [lignes, setLignes] = useState<Ligne[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,7 +147,7 @@ export default function Lignes() {
         /* L'état NORMAL quand tout va bien, et il doit se lire comme tel: une
            page vide sans un mot laisse croire à un écran cassé. */
         <Card>
-          <p className="text-[13px]" style={{ color: pro.textSec }}>
+          <p className="p-4 text-[13px]" style={{ color: pro.textSec }}>
             Chaque client vivant a sa ligne. Rien à faire.
           </p>
         </Card>
@@ -116,7 +176,7 @@ export default function Lignes() {
                         <p className="text-[13.5px] font-medium truncate" style={{ color: pro.text }}>
                           {l.businessName}
                         </p>
-                        <p className="mt-0.5 flex items-center gap-1.5 text-[11.5px]" style={{ color: pro.textSec }}>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-[12px]" style={{ color: pro.textSec }}>
                           <Phone size={11} />
                           {l.vapiPhoneNumber || 'aucun numéro'}
                           <span style={{ color: pro.textTer }}>
@@ -130,7 +190,7 @@ export default function Lignes() {
                     {l.phoneSetupReason && (
                       /* La raison TECHNIQUE, telle quelle. C'est elle qui évite
                          d'ouvrir les journaux pour savoir ce qui bloque. */
-                      <p className="mt-1.5 text-[11.5px] leading-relaxed" style={{ color: pro.textTer }}>
+                      <p className="mt-1.5 text-[12px] leading-relaxed" style={{ color: pro.textTer }}>
                         {l.phoneSetupReason}
                       </p>
                     )}
@@ -141,6 +201,7 @@ export default function Lignes() {
           </Card>
         </>
       )}
+      <ClientsSilencieux />
     </>
   );
 }

@@ -8,16 +8,14 @@ import { t } from '../../styles/admin-theme';
 afterEach(cleanup);
 
 describe('Button (design system)', () => {
-  /* Décision utilisateur 2026-10: l'action primaire est en CONTOUR mauve,
-     fond transparent — plus de remplissage mauve. Le texte est en `t.brandHi`
-     (#8a6fff, AA sur le fond sombre) et non `t.brand` (sous le seuil). */
-  it('primary variant is an outlined brand button (no purple fill)', () => {
+  /* Référence validée le 21/12/2026: la pilule pleine claire de Compte. */
+  it('primary variant is the filled light pill', () => {
     render(<Button>Enregistrer</Button>);
     const btn = screen.getByRole('button', { name: 'Enregistrer' });
     expect(btn).toHaveStyle({
-      background: 'transparent',
-      color: t.brandHi,
-      border: `1px solid ${t.brandHi}`,
+      background: '#F5F5F7',
+      color: '#0A0A0A',
+      border: '1px solid #F5F5F7',
     });
   });
 
@@ -33,11 +31,11 @@ describe('Button (design system)', () => {
 
   /* Le survol ne remplit PAS en mauve (demande utilisateur): un lavage
      neutre suffit. */
-  it('applies a neutral hover wash on mouse over (no purple fill)', () => {
+  it('turns plain white on mouse over (no purple fill)', () => {
     render(<Button>OK</Button>);
     const btn = screen.getByRole('button', { name: 'OK' });
     fireEvent.mouseOver(btn);
-    expect(btn).toHaveStyle({ background: 'rgba(255,255,255,0.06)' });
+    expect(btn).toHaveStyle({ background: '#FFFFFF' });
   });
 
   it('loading disables the button and announces busy state', () => {

@@ -6,7 +6,7 @@ import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
 import { Container, Section, Eyebrow, Display } from '../../components/v2/Primitives';
-import { PillButton } from '../../components/v2/Button';
+import { PillButton, PillLink } from '../../components/v2/Button';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
 
@@ -28,12 +28,13 @@ const money = (n: number) => `${n.toFixed(2).replace('.', ',')} €`;
 
 export default function AffiliateDashboard() {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const isFr = lang !== 'en';
   const [summary, setSummary] = useState<Summary | null>(null);
   const [loading, setLoading] = useState(true);
   const [enrolling, setEnrolling] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [needsAuth, setNeedsAuth] = useState(false);
 
   useSEO({
     title: isFr ? 'Espace affilié' : 'Affiliate dashboard',
@@ -47,7 +48,11 @@ export default function AffiliateDashboard() {
     } catch (err) {
       const status = (err as { response?: { status?: number } }).response?.status;
       // 404 simply means "signed in, but not enrolled yet", an offer rather than an error.
-      if (status !== 404) {
+      // 401: nobody is signed in. Not an error either: the page offers to
+      // create an affiliate account, which used to be missing entirely.
+      if (status === 401) {
+        setNeedsAuth(true);
+      } else if (status !== 404) {
         setError(isFr ? 'Impossible de charger votre espace affilié.' : 'Could not load your affiliate dashboard.');
       }
       setSummary(null);
@@ -86,8 +91,8 @@ export default function AffiliateDashboard() {
           <Container>
             <div className="max-w-[900px] animate-pulse space-y-4" aria-hidden="true">
               <div className="h-9 w-56 rounded-full bg-q2-band" />
-              <div className="h-28 rounded-[20px] bg-q2-band" />
-              <div className="h-40 rounded-[20px] bg-q2-band" />
+              <div className="h-28 rounded-2xl bg-q2-band" />
+              <div className="h-40 rounded-2xl bg-q2-band" />
             </div>
             <p className="sr-only" role="status">
               {isFr ? 'Chargement de votre espace affilié.' : 'Loading your affiliate dashboard.'}
@@ -137,7 +142,28 @@ export default function AffiliateDashboard() {
               </p>
             )}
 
-            {!summary ? (
+            {needsAuth ? (
+              <RevealV2 index={1} className="mt-10">
+                <CardV2 variant="band">
+                  <p className="mb-7 max-w-[520px] text-[15px] leading-relaxed text-q2-body q2-body-text">
+                    {isFr
+                      ? 'Créez votre compte affilié pour obtenir votre lien de parrainage et suivre vos commissions. Aucun abonnement n’est demandé.'
+                      : 'Create your affiliate account to get your referral link and follow your commissions. No subscription required.'}
+                  </p>
+                  <div className="flex flex-col gap-3 sm:flex-row">
+                    <PillLink to="/register?next=/affiliate/dashboard" size="lg">
+                      {isFr ? 'Créer mon compte affilié' : 'Create my affiliate account'}
+                    </PillLink>
+                    <Link
+                      to="/login?next=/affiliate/dashboard"
+                      className="inline-flex min-h-[48px] items-center justify-center rounded-full px-5 text-[15px] font-medium text-q2-graphite transition-colors hover:text-q2-ink"
+                    >
+                      {isFr ? 'J’ai déjà un compte' : 'I already have an account'}
+                    </Link>
+                  </div>
+                </CardV2>
+              </RevealV2>
+            ) : !summary ? (
               <RevealV2 index={1} className="mt-10">
                 <CardV2 variant="band">
                   <p className="mb-7 max-w-[520px] text-[15px] leading-relaxed text-q2-body q2-body-text">
@@ -196,7 +222,7 @@ export default function AffiliateDashboard() {
                           <row.icon size={14} className="shrink-0 text-q2-indigo" aria-hidden="true" />
                           {row.label}
                         </dt>
-                        <dd className="text-2xl font-light tracking-tight tabular-nums text-q2-ink">{row.value}</dd>
+                        <dd className="text-2xl font-medium tracking-tight tabular-nums text-q2-ink">{row.value}</dd>
                       </div>
                     ))}
                   </dl>

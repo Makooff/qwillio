@@ -1,4 +1,5 @@
 import { dayWindow, parseWeekHours, minutesOf } from '../../utils/opening-hours';
+import { parseClosureRules } from '../../utils/closures';
 import { prisma } from '../../config/database';
 import { ymdOf, businessTimezone, zonedInstant } from '../../utils/zoned-time';
 import { logger } from '../../config/logger';
@@ -206,7 +207,7 @@ class AvailabilitySpeculator {
       select: {
         googleCalendarRefreshToken: true, googleCalendarId: true,
         outlookRefreshToken: true, outlookCalendarId: true, calendarProvider: true,
-        onboardingData: true, country: true, city: true, agentLanguage: true,
+        onboardingData: true, country: true, city: true, agentLanguage: true, vapiConfig: true,
       },
     });
     /* Plus d'agenda du tout, et la lecture n'a rien à lire. Le message reste
@@ -216,7 +217,8 @@ class AvailabilitySpeculator {
 
     /* Un jour FERMÉ n'a aucun créneau, et ne coûte pas une lecture d'agenda. */
     const timezone = businessTimezone(client);
-    const window = dayWindow(parseWeekHours((client.onboardingData as Record<string, unknown> | null)?.hours), ymdOf(date), timezone);
+    const window = dayWindow(parseWeekHours((client.onboardingData as Record<string, unknown> | null)?.hours), ymdOf(date), timezone,
+      parseClosureRules(client.vapiConfig));
     if (!window.open) {
       this.cache.set(key, { slots: [], expiresAt: Date.now() + CACHE_TTL_MS });
       return [];
@@ -252,9 +254,14 @@ class AvailabilitySpeculator {
      * L'index qui produit cette erreur est PARTIEL, et il est déclaré à la main
      * dans une migration parce que Prisma ne sait pas l'exprimer :
      *
-     *     CREATE UNIQUE INDEX "client_bookings_slot_unique"
-     *       ON "client_bookings" ("client_id", "booking_date", "booking_time")
+     *     CREATE UNIQUE INDEX "client_bookings_slot_site_unique"
+     *       ON "client_bookings" ("client_id", COALESCE("location_id", …),
+     *                             "booking_date", "booking_time")
      *       WHERE "status" = 'confirmed' AND "booking_time" IS NOT NULL;
+     *
+     * (Le site y entre le 13/12/2026. Ce chemin, celui de Vapi, ne connaît pas
+     * le site de l'appel et lit donc tout le client: plus large que l'index,
+     * il propose moins de créneaux, jamais un créneau que la base refuserait.)
      *
      * Notre requête doit donc filtrer sur EXACTEMENT ces deux conditions. Un
      * `status: { notIn: [...] }` raterait les lignes `pending`, `cancelled` et

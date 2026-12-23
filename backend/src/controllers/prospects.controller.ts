@@ -2,6 +2,18 @@ import { Request, Response } from 'express';
 import { prisma } from '../config/database';
 import { prospectQuerySchema } from '../utils/validators';
 import { Prisma } from '@prisma/client';
+import { parseProspectSearch, prospectSearchWhere, phonePatterns } from '../utils/prospect-search';
+
+/** Les fiches dont le numéro, réduit à ses chiffres, contient la saisie. */
+async function prospectIdsByPhone(digits: string): Promise<string[]> {
+  const patterns = phonePatterns(digits);
+  if (!patterns.length) return [];
+  const rows = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT id::text AS id FROM prospects
+    WHERE phone IS NOT NULL AND regexp_replace(phone, '[^0-9]', '', 'g') LIKE ANY (${patterns})
+    LIMIT 500`;
+  return rows.map(r => r.id);
+}
 
 export class ProspectsController {
   async list(req: Request, res: Response) {
@@ -19,15 +31,11 @@ export class ProspectsController {
       if (query.minInterest !== undefined) where.interestLevel = { gte: query.minInterest };
       // Calling by hand means a row without a number is noise.
       if (query.hasPhone === 'true') where.phone = { not: null };
+      const parsed = parseProspectSearch(query.search ?? '');
       if (query.search) {
-        where.OR = [
-          { businessName: { contains: query.search, mode: 'insensitive' } },
-          { email: { contains: query.search, mode: 'insensitive' } },
-          { contactName: { contains: query.search, mode: 'insensitive' } },
-          { city: { contains: query.search, mode: 'insensitive' } },
-          // The placeholder has always promised phone search; the server never did it.
-          { phone: { contains: query.search, mode: 'insensitive' } },
-        ];
+        const phoneIds = parsed.phoneDigits ? await prospectIdsByPhone(parsed.phoneDigits) : [];
+        const searchWhere = prospectSearchWhere(parsed, phoneIds);
+        if (searchWhere) where.AND = [searchWhere];
       }
 
       const [prospects, total] = await Promise.all([
@@ -42,6 +50,15 @@ export class ProspectsController {
 
       res.json({
         data: prospects,
+        /* Ce que la case a compris : l'écran s'en sert pour proposer de
+           chercher de NOUVEAUX business à cet endroit, pour ce métier. */
+        interpreted: query.search ? {
+          city: parsed.city ? { name: parsed.city.name, country: parsed.city.country } : null,
+          niche: parsed.niche ? { key: parsed.niche.key, label: parsed.niche.label } : null,
+          phone: Boolean(parsed.phoneDigits),
+          // Des mots qui ne sont ni commune ni métier : un nom, que l'écran cherche aussi sur Google.
+          rest: parsed.terms.length > 0,
+        } : null,
         pagination: {
           total,
           page: query.page,

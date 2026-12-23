@@ -53,3 +53,26 @@ describe('détection de la langue', () => {
     expect(useLang.getState().lang).toBe('en');
   });
 });
+
+describe('néerlandais et adresses préfixées', () => {
+  it('sert le néerlandais à un appareil en néerlandais, même à Bruxelles', async () => {
+    const { useLang } = await loadWith('Europe/Brussels', 'nl-BE');
+    expect(useLang.getState().lang).toBe('nl');
+  });
+
+  it('respecte un choix enregistré en néerlandais', async () => {
+    const { useLang } = await loadWith('Europe/Brussels', 'fr-BE', 'nl');
+    expect(useLang.getState().lang).toBe('nl');
+  });
+
+  it('suit le préfixe /nl de l’adresse avant tout le reste', async () => {
+    window.history.replaceState(null, '', '/nl/pricing');
+    try {
+      const { useLang } = await loadWith('Europe/Brussels', 'fr-BE', 'en');
+      expect(useLang.getState().lang).toBe('nl');
+      expect(document.documentElement.lang).toBe('nl-BE');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+});

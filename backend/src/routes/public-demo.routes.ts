@@ -60,6 +60,15 @@ const NICHE_HINT: Record<string, { fr: string; en: string }> = {
   default:       { fr: 'horaires, prestations, prise de rendez-vous, messages', en: 'hours, services, booking, messages' },
 };
 
+/** Les consignes de la démo pour le worker core : le métier, et ce qui n'existe pas derrière. */
+export function coreDemoNotes(isFr: boolean, city: string, hint: string): string {
+  const lieu = city ? (isFr ? `L'entreprise se trouve à ${city}.` : `The business is located in ${city}.`) : '';
+  const contexte = isFr
+    ? `Appel d'essai depuis le site de Qwillio : la personne teste la réceptionniste. Comporte-toi exactement comme sur un vrai appel. Sujets courants pour ce métier : ${hint}. Il n'y a ni agenda ni fiche client derrière cette démonstration : rien n'est réservé ni noté, dis-le simplement si on te demande de confirmer. N'invente aucun tarif ni horaire. L'échange est limité à deux minutes : va à l'essentiel.`
+    : `Trial call from the Qwillio website: the person is testing the receptionist. Behave exactly as on a real call. Common topics for this trade: ${hint}. There is no calendar and no customer record behind this demo: nothing is booked or noted, say so plainly if asked to confirm. Never invent a price or an opening hour. The call is capped at two minutes: get to the point.`;
+  return [lieu, contexte].filter(Boolean).join('\n');
+}
+
 router.post('/demo/live-config', demoLimiter, async (req: any, res: Response) => {
   try {
     /* Le quota du jour AVANT tout le reste: inutile de construire un prompt et
@@ -85,6 +94,9 @@ router.post('/demo/live-config', demoLimiter, async (req: any, res: Response) =>
     // tableau de bord, et c'est ce que le visiteur entendra se présenter.
     const agentName = field(req.body?.agentName, 40) || character.name;
 
+    const niche = resolveNiche(businessType);
+    const hint = (NICHE_HINT[niche] || NICHE_HINT.default)[isFr ? 'fr' : 'en'];
+
     // The browser cannot select a different runtime or fall back on missing credentials.
     if (env.VOICE_RUNTIME !== 'vapi') {
       const { issueWebSession } = await import('../services/voice/web-session.service');
@@ -99,7 +111,13 @@ router.post('/demo/live-config', demoLimiter, async (req: any, res: Response) =>
           businessType: businessType || (isFr ? 'entreprise' : 'business'),
           services: [],
           voice: coreProfileVoice({ characterId, language: isFr ? 'fr' : 'en' }),
-          notes: city ? `Ville : ${city}` : '',
+          /* LE SCÉNARIO DU MÉTIER, et pas seulement la ville. Le chemin Vapi
+             ci-dessous a toujours posé ce contexte ; le chemin core n'envoyait
+             que « Ville : Liège », donc l'agent ne savait ni qu'il répondait à
+             un garage, ni qu'il était en démonstration, ni qu'aucun agenda ne
+             le suivait. `coreDemoNotes` est la même consigne, écrite pour le
+             worker. */
+          notes: coreDemoNotes(isFr, city, hint),
         },
         knowledge: [],
       });
@@ -108,7 +126,9 @@ router.post('/demo/live-config', demoLimiter, async (req: any, res: Response) =>
          qui coupe la room à échéance — même si l'onglet est trafiqué. */
       return res.json({
         ...session,
-        agentName: character.name,
+        /* Le prénom ENTENDU : celui que la page a envoyé, pas celui du
+           catalogue. Les deux divergeaient dès qu'un visiteur renommait. */
+        agentName,
         characterId,
         disclaimer: isFr
           ? 'Démonstration : rien n’est enregistré, aucun rendez-vous ne sera pris, aucun message ne sera envoyé.'
@@ -117,10 +137,6 @@ router.post('/demo/live-config', demoLimiter, async (req: any, res: Response) =>
     }
 
     if (!env.VAPI_PUBLIC_KEY) return res.status(503).json({ error: 'vapi_public_key_missing' });
-
-
-    const niche = resolveNiche(businessType);
-    const hint = (NICHE_HINT[niche] || NICHE_HINT.default)[isFr ? 'fr' : 'en'];
 
     const { buildRealtimePlans, buildSpeech, customLlmUrlFor } = await import('../services/voice/speech-plans');
     const { buildSystemPrompt, firstMessageVariants } = await import('../services/voice/system-prompt');

@@ -43,6 +43,38 @@ data.businessPhone
 ].join(''),
 });
 }
+if (lang === 'nl') {
+const details: string[] = [
+
+---
+
+Dienst: ${data.serviceType}
+
+---
+
+Opmerkingen: ${data.specialRequests}
+
+---
+
+Herinnering aan uw afspraak bij ${data.businessName}.
+
+---
+
+Dag ${data.customerName}, een korte herinnering aan uw volgende afspraak bij ${data.businessName}.
+
+---
+
+) : '',
+data.businessPhone
+? brandSmall(
+
+---
+
+)
+: brandSmall('Wilt u uw afspraak verzetten? Neem dan rechtstreeks contact met ons op.'),
+].join(''),
+});
+}
 const details: string[] = [
 
 ---

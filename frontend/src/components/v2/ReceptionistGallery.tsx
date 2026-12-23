@@ -86,7 +86,7 @@ export default function ReceptionistGallery({ isFr }: { isFr: boolean }) {
       </div>
 
       {/* Carte du preset sélectionné */}
-      <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-start bg-q2-band rounded-3xl p-6 sm:p-8 max-w-[640px]">
+      <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-start border border-q2-plate bg-q2-band rounded-2xl p-6 sm:p-8 max-w-[640px]">
         <img
           key={p.id}
           src={`/characters/${p.id}.webp`}
@@ -103,8 +103,8 @@ export default function ReceptionistGallery({ isFr }: { isFr: boolean }) {
           <p className="text-[15px] text-q2-body leading-relaxed q2-body-text mb-3">{isFr ? p.descFr : p.descEn}</p>
           <p className="text-[13px] text-q2-body q2-body-text">
             {isFr
-              ? 'Voix dédiée, avec aperçu audio dans le dashboard. Français et anglais : la langue vient de vos appels, pas du personnage.'
-              : 'A dedicated voice, with an audio preview in the dashboard. French and English: the language comes from your calls, not from the character.'}
+              ? 'Voix dédiée, avec aperçu audio dans le dashboard. Chaque voix parle la langue de votre ligne : français, néerlandais ou anglais.'
+              : 'A dedicated voice, with an audio preview in the dashboard. Each voice speaks the language of your line: French, Dutch or English.'}
           </p>
         </div>
       </div>

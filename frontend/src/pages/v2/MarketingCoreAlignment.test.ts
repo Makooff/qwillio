@@ -7,7 +7,7 @@ import vertical from './Vertical.tsx?raw';
 import city from './City.tsx?raw';
 import sla from './legal/Sla.tsx?raw';
 import privacy from './legal/Privacy.tsx?raw';
-import receptionistCards from '../../components/v2/ReceptionistCards.tsx?raw';
+import trust from '../../config/trust.ts?raw';
 import blogArticles from '../../content/blogArticles.ts?raw';
 import { COMPARISON_PAGES } from '../../content/comparisons';
 
@@ -87,13 +87,9 @@ describe('Optional channels stay conditioned', () => {
   it('qualifies recording announcements with the client setting', () => {
     expect(vertical).toContain("lorsqu'il est activé");
     expect(vertical).toContain('when enabled');
-    expect(receptionistCards).toContain('lorsqu’il est activé');
-    expect(receptionistCards).toContain('when enabled');
   });
 
   it('keeps the verified spam quota claim intact', () => {
-    expect(receptionistCards).toContain('non décomptés');
-    expect(receptionistCards).toContain('not counted');
     expect(faq).toContain('ne les décompte pas de vos minutes incluses');
   });
 });
@@ -101,18 +97,25 @@ describe('Optional channels stay conditioned', () => {
 describe('Legal pages describe the actual runtime', () => {
   it('measures uptime on platform endpoints, not on a single legacy provider', () => {
     expect(sla).not.toContain('Vapi');
-    expect(sla).toContain('webhooks téléphoniques entrants');
-    expect(sla).toContain('incoming telephony webhooks');
+    expect(sla).toContain('réception des appels');
+    expect(sla).toContain('incoming calls');
   });
 
   it('lists the LiveKit-based runtime and qualifies Vapi as a legacy-only subprocessor', () => {
-    expect(privacy).toContain('LiveKit');
-    expect(privacy).toContain('repli explicite');
-    expect(privacy).toContain('explicit rollback only, VOICE_RUNTIME=vapi');
+    // Depuis le 07/12/2026, la liste vit dans config/trust.ts, partagée avec
+    // /sous-traitants, et la politique la rend telle quelle.
+    expect(privacy).toContain('SUB_PROCESSORS');
+    expect(trust).toContain('LiveKit');
+    expect(trust).toContain('Ancien moteur vocal, gardé en secours');
+    expect(trust).toContain('kept as a fallback');
+    // Un nom de variable d'environnement n'a rien à faire dans une politique publique.
+    expect(privacy).not.toContain('VOICE_RUNTIME=vapi');
   });
 
   it('never turns self-hosting into an EU-residency guarantee', () => {
-    expect(privacy).not.toMatch(/résidence|residency|hébergées en UE|hosted in the EU/i);
+    for (const copy of [privacy, trust]) {
+      expect(copy).not.toMatch(/résidence|residency|hébergées en UE|hosted in the EU/i);
+    }
   });
 });
 

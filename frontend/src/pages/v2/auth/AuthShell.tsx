@@ -1,12 +1,16 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useGoogleLogin } from '@react-oauth/google';
+import { GoogleOAuthProvider, useGoogleLogin } from '@react-oauth/google';
 import { ArrowLeft } from '../../../components/icons';
 import { useAuthStore } from '../../../stores/authStore';
 import { useLang } from '../../../stores/langStore';
+import { useTr } from '../../../hooks/useTr';
+import { localizedPath } from '../../../lib/locale-routing';
 import NavV2 from '../../../components/v2/NavV2';
+import CookieConsent from '../../../components/v2/CookieConsent';
 import RevealV2 from '../../../components/v2/RevealV2';
+import { useDocumentLang } from '../../../hooks/useDocumentLang';
 
 /* Accès clients V2 « Papier & Signal », registre CLAIR (DA/v2-direction.md).
    L'auth est la porte entre le site crème et l'app sombre: canvas plein cadre,
@@ -67,11 +71,15 @@ interface GoogleProps {
   mode: 'login' | 'register';
   disabled?: boolean;
   onError: (msg: string) => void;
+  /* Compte protégé par la double authentification: Google prouve l'adresse,
+     pas le second facteur. La page de connexion demande alors le code. */
+  onMfaRequired?: (mfaToken: string) => void;
 }
 
-function GoogleButton({ mode, disabled, onError }: GoogleProps) {
+function GoogleButton({ mode, disabled, onError, onMfaRequired }: GoogleProps) {
   const { googleLogin } = useAuthStore();
   const navigate = useNavigate();
+  const tr = useTr();
   const [loading, setLoading] = useState(false);
 
   const googleSignIn = useGoogleLogin({
@@ -79,15 +87,28 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
       onError('');
       setLoading(true);
       try {
-        await googleLogin(tokenResponse.code, 'code');
+        const outcome = await googleLogin(tokenResponse.code, 'code');
+        if (outcome.mfaRequired) {
+          if (onMfaRequired) onMfaRequired(outcome.mfaToken);
+          else onError('Ce compte est protégé par la double authentification. Connectez-vous depuis la page de connexion.');
+          return;
+        }
         const { user } = useAuthStore.getState();
         navigate(user?.role === 'admin' ? '/admin' : (user?.onboardingCompleted ? '/dashboard' : '/onboard'));
       } catch (err: any) {
         if (!err?.response) {
           // No response at all: backend waking up (Render/Neon cold start) or offline
-          onError('Le serveur met du temps à répondre, il redémarre. Réessaie dans quelques secondes.');
+          onError(tr(
+            'Le serveur met du temps à répondre, il redémarre. Réessayez dans quelques secondes.',
+            'The server is slow to respond, it is restarting. Please try again in a few seconds.',
+            'De server reageert traag, hij start opnieuw op. Probeer het over enkele seconden opnieuw.',
+          ));
         } else {
-          onError(err?.response?.data?.error || `Google Sign-${mode === 'login' ? 'In' : 'Up'} failed`);
+          onError(err?.response?.data?.error || tr(
+            'La connexion avec Google a échoué.',
+            `Google Sign-${mode === 'login' ? 'In' : 'Up'} failed`,
+            'Aanmelden met Google is mislukt.',
+          ));
         }
       } finally {
         setLoading(false);
@@ -96,9 +117,17 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
     onError: (err?: any) => {
       const code = err?.error || '';
       if (code === 'idpiframe_initialization_failed' || code === 'popup_blocked_by_browser') {
-        onError('Le popup Google a été bloqué. Autorise les popups pour ce site.');
+        onError(tr(
+          'La fenêtre Google a été bloquée. Autorisez les fenêtres pop-up pour ce site.',
+          'The Google pop-up was blocked. Allow pop-ups for this site.',
+          'Het Google-venster werd geblokkeerd. Sta pop-ups toe voor deze site.',
+        ));
       } else {
-        onError('Google Sign-In non configuré pour ce domaine. Utilise email/mot de passe.');
+        onError(tr(
+          'La connexion Google n’est pas configurée pour ce domaine. Utilisez votre adresse email et votre mot de passe.',
+          'Google Sign-In is not configured for this domain. Use your email and password.',
+          'Aanmelden met Google is niet ingesteld voor dit domein. Gebruik uw e-mailadres en wachtwoord.',
+        ));
       }
     },
     /* Flux par CODE, et non le flux implicite qui était ici.
@@ -110,7 +139,9 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
     flow: 'auth-code',
   });
 
-  const label = mode === 'login' ? 'Se connecter avec Google' : "S'inscrire avec Google";
+  const label = mode === 'login'
+    ? tr('Se connecter avec Google', 'Sign in with Google', 'Inloggen met Google')
+    : tr("S'inscrire avec Google", 'Sign up with Google', 'Registreren met Google');
 
   return (
     <button
@@ -129,7 +160,16 @@ function GoogleButton({ mode, disabled, onError }: GoogleProps) {
 export function GoogleAuthV2(props: GoogleProps) {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
   if (!clientId) return null;
-  return <GoogleButton {...props} />;
+  /* Le fournisseur vit ICI et non a la racine de l'app: il injecte le script
+     `accounts.google.com/gsi/client` (~100 ko) des son montage. Pose autour de
+     tout le routeur, il le faisait telecharger a chaque visiteur du site
+     vitrine, qui n'a aucun bouton Google. Seules les pages qui affichent ce
+     bouton (connexion, inscription) le chargent desormais. */
+  return (
+    <GoogleOAuthProvider clientId={clientId}>
+      <GoogleButton {...props} />
+    </GoogleOAuthProvider>
+  );
 }
 
 interface AuthShellProps {
@@ -146,7 +186,8 @@ interface AuthShellProps {
 
 export default function AuthShell({ title, subtitle, footer, headerRight, wide = false, children }: AuthShellProps) {
   const { lang } = useLang();
-  const isFr = lang === 'fr';
+  const tr = useTr();
+  useDocumentLang();
 
   return (
     /* L'entête du site en entier, pas un logo isolé (demande utilisateur):
@@ -158,26 +199,27 @@ export default function AuthShell({ title, subtitle, footer, headerRight, wide =
        cinq colonnes de liens invite à partir ailleurs. */
     <div className="min-h-dvh bg-q2-canvas font-outfit text-q2-ink flex flex-col">
       <NavV2 />
+      <CookieConsent />
 
-      <main className="flex-1 flex flex-col items-center justify-start sm:justify-center px-6 pb-16 pt-20 sm:pt-24">
+      <main id="main" tabIndex={-1} className="focus:outline-none flex-1 flex flex-col items-center justify-start sm:justify-center px-6 pb-16 pt-20 sm:pt-24">
         <div className={`w-full ${wide ? 'max-w-[560px]' : 'max-w-[400px]'}`}>
           <div className="flex items-center justify-between gap-4 mb-4">
             {/* Retour à l'accueil: un lien, jamais `history.back()`. Sur une
                 page ouverte dans un onglet neuf, revenir en arrière ne mène
                 nulle part, alors que l'accueil existe toujours. */}
             <Link
-              to="/"
-              className="inline-flex items-center gap-2 text-[13px] text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
+              to={localizedPath('/', lang)}
+              className="inline-flex items-center gap-2 py-2.5 -my-2.5 text-[13px] text-q2-body hover:text-q2-ink transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 rounded-full"
             >
               <ArrowLeft size={15} aria-hidden="true" />
-              {isFr ? 'Retour' : 'Back'}
+              {tr('Retour', 'Back', 'Terug')}
             </Link>
             {headerRight ? <div className="flex items-center gap-3">{headerRight}</div> : null}
           </div>
 
           <RevealV2 y={12}>
-            <div className="rounded-[20px] border border-q2-plate bg-q2-canvas p-7 sm:p-8">
-              <h1 className="text-[clamp(1.6rem,3vw,2rem)] font-light tracking-[-0.02em] leading-[1.12] text-q2-ink">
+            <div className="rounded-2xl border border-q2-plate bg-q2-canvas p-7 sm:p-8">
+              <h1 className="text-[clamp(1.6rem,3vw,2rem)] font-medium tracking-[-0.02em] leading-[1.12] text-q2-ink">
                 {title}
               </h1>
               {subtitle ? (

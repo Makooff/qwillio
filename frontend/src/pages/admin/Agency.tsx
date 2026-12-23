@@ -135,7 +135,7 @@ function AgencyCreateForm({ onCreate }: { onCreate: (stats: AgencyStats) => void
   const inputStyle: React.CSSProperties = {
     background: 'rgba(255,255,255,0.04)',
     border: `1px solid ${pro.border}`,
-    borderRadius: 10,
+    borderRadius: 12,
     color: pro.text,
     fontSize: 13,
     padding: '8px 12px',
@@ -144,10 +144,8 @@ function AgencyCreateForm({ onCreate }: { onCreate: (stats: AgencyStats) => void
   };
 
   const labelStyle: React.CSSProperties = {
-    fontSize: 11,
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    letterSpacing: '0.07em',
+    fontSize: 12,
+    fontWeight: 500,
     color: pro.textTer,
     marginBottom: 6,
     display: 'block',
@@ -187,7 +185,7 @@ function AgencyCreateForm({ onCreate }: { onCreate: (stats: AgencyStats) => void
               onChange={e => setForm(prev => ({ ...prev, commissionPct: Number(e.target.value) }))}
               style={{ width: '100%', accentColor: pro.accent }}
             />
-            <div className="flex justify-between mt-1" style={{ fontSize: 11, color: pro.textTer }}>
+            <div className="flex justify-between mt-1" style={{ fontSize: 12, color: pro.textTer }}>
               <span>10%</span><span>40%</span>
             </div>
           </div>
@@ -244,7 +242,7 @@ function ApiKeyRow({ apiKey, onRevoke }: { apiKey: ApiKey; onRevoke: (id: string
     >
       <td className="py-3 px-4">
         <p style={{ fontSize: 13, color: pro.text }}>{apiKey.name}</p>
-        <p style={{ fontSize: 11, color: pro.textTer }}>Créée le {fmtDate(apiKey.createdAt)}</p>
+        <p style={{ fontSize: 12, color: pro.textTer }}>Créée le {fmtDate(apiKey.createdAt)}</p>
       </td>
       <td className="py-3 px-4">
         <div className="flex flex-wrap gap-1">
@@ -260,7 +258,7 @@ function ApiKeyRow({ apiKey, onRevoke }: { apiKey: ApiKey; onRevoke: (id: string
         <div className="flex items-center gap-1 justify-end">
           <button
             onClick={copyKey}
-            className="p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors"
+            className="p-1.5 rounded-full hover:bg-portal-field transition-colors"
             title="Copier l'ID"
             style={{ color: pro.textSec }}
           >
@@ -268,7 +266,7 @@ function ApiKeyRow({ apiKey, onRevoke }: { apiKey: ApiKey; onRevoke: (id: string
           </button>
           <button
             onClick={() => onRevoke(apiKey.id)}
-            className="p-1.5 rounded-lg hover:bg-red-500/[0.1] transition-colors"
+            className="p-1.5 rounded-full hover:bg-red-500/[0.1] transition-colors"
             title="Révoquer"
             style={{ color: pro.bad }}
           >
@@ -325,7 +323,7 @@ function NewKeyForm({ onCreated }: { onCreated: (keys: ApiKey[]) => void }) {
   const inputStyle: React.CSSProperties = {
     background: 'rgba(255,255,255,0.04)',
     border: `1px solid ${pro.border}`,
-    borderRadius: 10,
+    borderRadius: 12,
     color: pro.text,
     fontSize: 13,
     padding: '7px 11px',
@@ -336,7 +334,7 @@ function NewKeyForm({ onCreated }: { onCreated: (keys: ApiKey[]) => void }) {
   return (
     <Card>
       <div className="p-4 space-y-3">
-        <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.07em', color: pro.textTer }}>
+        <p style={{ fontSize: 12, fontWeight: 500, color: pro.textSec }}>
           Nouvelle clé
         </p>
 
@@ -345,19 +343,19 @@ function NewKeyForm({ onCreated }: { onCreated: (keys: ApiKey[]) => void }) {
             className="rounded-xl p-3 space-y-2"
             style={{ background: 'rgba(34,197,94,0.06)', border: `1px solid rgba(34,197,94,0.2)` }}
           >
-            <p style={{ fontSize: 11, color: pro.ok, fontWeight: 600 }}>
+            <p style={{ fontSize: 12, color: pro.ok, fontWeight: 500 }}>
               Copiez cette clé maintenant — elle ne sera plus affichée.
             </p>
             <div className="flex items-center gap-2">
               <code
                 className="flex-1 truncate rounded-lg px-2 py-1.5"
-                style={{ fontSize: 11, background: 'rgba(0,0,0,0.3)', color: pro.text, fontFamily: 'monospace' }}
+                style={{ fontSize: 12, background: 'rgba(0,0,0,0.3)', color: pro.text, fontFamily: 'monospace' }}
               >
                 {newKeyValue}
               </code>
               <button
                 onClick={copyNewKey}
-                className="p-1.5 rounded-lg hover:bg-white/[0.08] transition-colors flex-shrink-0"
+                className="p-1.5 rounded-full hover:bg-portal-raise transition-colors flex-shrink-0"
                 style={{ color: pro.ok }}
               >
                 <Copy size={13} />
@@ -384,7 +382,7 @@ function NewKeyForm({ onCreated }: { onCreated: (keys: ApiKey[]) => void }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => togglePermission(p)}
-                className="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider transition-colors"
+                className="px-3 py-1 rounded-full text-[12px] font-medium transition-colors"
                 style={{
                   /* État actif: contour mauve + texte mauve sur fond neutre,
                      jamais de lavage mauve (décision 2026-10). */
@@ -466,10 +464,8 @@ export default function Agency() {
   }
 
   const thStyle: React.CSSProperties = {
-    fontSize: 10,
-    fontWeight: 600,
-    textTransform: 'uppercase',
-    letterSpacing: '0.08em',
+    fontSize: 12,
+    fontWeight: 500,
     color: pro.textTer,
     padding: '8px 16px',
     textAlign: 'left',
@@ -650,7 +646,7 @@ export default function Agency() {
             )}
 
             <div className="px-4 pb-4 pt-2">
-              <p style={{ fontSize: 11, color: pro.textTer }}>
+              <p style={{ fontSize: 12, color: pro.textTer }}>
                 <Building2 size={10} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />
                 Les clés API donnent accès à l'API Qwillio au nom de votre compte.
               </p>

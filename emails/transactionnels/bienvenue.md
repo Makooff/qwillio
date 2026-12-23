@@ -30,6 +30,26 @@ Redirigez vos appels. Transférez votre ligne principale vers le ${phone} quand 
 
 ---
 
+Uw AI-receptionist voor ${data.businessName} staat klaar.
+
+---
+
+Dag ${data.contactName}, uw AI-receptionist voor ${data.businessName} neemt vanaf nu de oproepen op, dag en nacht.
+
+---
+
+Test het. Bel naar ${phone} en hoor hoe uw receptionist opneemt.
+
+---
+
+Stel het in. Open het dashboard om uw openingsuren, veelgestelde vragen en prijzen in te vullen.
+
+---
+
+Schakel uw oproepen door. Leid uw hoofdlijn om naar ${phone} wanneer u er klaar voor bent.
+
+---
+
 Your AI receptionist for ${data.businessName} is live.
 
 ---

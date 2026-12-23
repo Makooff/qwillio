@@ -1,7 +1,7 @@
 /* Original Qwillio explanatory scenes: readable paper objects, not screens.
    In-flow layouts prevent text clipping at narrow container widths. */
 .pi {
-  --pi-deep: var(--q2-deep); --pi-ink: rgb(var(--q2-ink)); --pi-sub: rgb(var(--q2-graphite));
+  --pi-deep: var(--q2-indigo); --pi-ink: rgb(var(--q2-ink)); --pi-sub: rgb(var(--q2-graphite));
   --pi-line: rgb(var(--q2-plate)); --pi-paper: rgb(var(--q2-canvas)); --pi-stage: rgb(var(--q2-band));
   --pi-field-bg: color-mix(in srgb, rgb(var(--q2-band)) 40%, rgb(var(--q2-canvas)));
   --pi-active-bg: color-mix(in srgb, var(--q2-indigo) 12%, var(--pi-paper));
@@ -11,7 +11,7 @@
   display: block; width: 100%; min-width: 0; margin: 0; container-type: inline-size;
 }
 .pi *, .pi *::before, .pi *::after { box-sizing: border-box; }
-.pi__frame { display: block; width: 100%; position: relative; isolation: isolate; overflow: hidden; border-radius: 24px; background: var(--pi-stage); }
+.pi__frame { display: block; width: 100%; position: relative; isolation: isolate; overflow: hidden; border-radius: 16px; background: var(--pi-stage); }
 /* Real, preblurred photography at full opacity, never a washed-out gray veil.
    The dark theme attenuates light with a black overlay, retaining photo colour. */
 .pi[data-kind='transfer'], .pi[data-kind='intake'] { --pi-photo: url('/marketing/scene-restaurant-blur.webp'); }
@@ -45,7 +45,7 @@
 .pi__draw { display: grid; align-items: center; position: relative; min-height: clamp(250px, 42cqi, 430px); padding: clamp(20px, 5cqi, 50px); color: var(--pi-ink); font-size: clamp(13px, 2.4cqi, 18px); line-height: 1.45; }
 .pi--compact .pi__draw { min-height: 250px; padding: clamp(18px, 4.5cqi, 32px); }
 .pi svg { display: inline-block; flex-shrink: 0; width: 20px; height: 20px; stroke-width: 1.7; }
-.pi__card { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; gap: 14px; padding: clamp(18px, 3.8cqi, 30px); border: 1px solid var(--pi-line); border-radius: 18px; background: var(--pi-paper); box-shadow: var(--pi-shadow); }
+.pi__card { position: relative; z-index: 1; display: flex; flex-direction: column; min-width: 0; gap: 14px; padding: clamp(18px, 3.8cqi, 30px); border: 1px solid var(--pi-line); border-radius: 16px; background: var(--pi-paper); box-shadow: var(--pi-shadow); }
 .pi__chip, .pi-conv__who { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--pi-deep); font-size: max(13px, .8em); font-weight: 500; }
 .pi__title { display: block; font-size: clamp(16px, 3.2cqi, 24px); line-height: 1.25; font-weight: 500; letter-spacing: -.025em; }
 .pi__text { color: var(--pi-sub); font-size: max(13px, .92em); }
@@ -81,7 +81,7 @@
 .pi-booking__confirm .pi__title { font-size: max(15px,1em); }
 /* Transfer: three distinct roles. Decorative tiles aren't extra steps. */
 .pi-transfer { display: grid; grid-template-columns: .8fr 1.4fr .8fr; align-items: center; gap: 16px; position: relative; }
-.pi-transfer::before { content: ''; position: absolute; top: 50%; left: 5%; right: 5%; border-top: 2px dashed var(--pi-line); }
+/* plus de ligne pointillée entre les cartes du transfert (retour du 18/12/2026) */
 .pi-transfer .pi__tile { display: none; }
 .pi-transfer__col { text-align: center; align-items: center; padding: 20px 12px; }
 .pi-transfer__col .pi__title { font-size: max(16px,1.05em); }
@@ -107,8 +107,11 @@
 .pi-conv__bubble { display: grid; gap: 9px; width: 90%; padding: 20px; border: 1px solid var(--pi-line); background: var(--pi-paper); border-radius: 18px 18px 18px 5px; font-size: max(14px,.96em); box-shadow: var(--pi-shadow); }
 .pi-conv__bubble--qwillio { justify-self: end; border-radius: 18px 18px 5px 18px; background: var(--pi-active-bg); }
 .pi-conv__wavecard { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding: 12px; }
+/* la carte vit sur la photo assombrie : son libellé est blanc, le gris se perdait (retour du 18/12/2026) */
+.pi-conv__wavecard .pi__text--small { color: #fff; }
 .pi-conv__wave { display: flex; gap: 3px; height: 38px; align-items: center; }
 .pi-conv__wave i { width: 3px; }
+.pi-conv__wavecard .pi-conv__wave i { background: #fff; }
 /* Follow-up: one useful note, not a miniature phone/dashboard. */
 .pi-summary__meta { display: flex; flex-wrap: wrap; gap: 10px; }
 .pi-summary__pill { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; color: var(--pi-sub); font-size: 13px; }
@@ -127,7 +130,6 @@
   .pi-booking__cond { grid-template-columns: 1fr 1fr; gap: 12px; }
   .pi-transfer { grid-template-columns: 1fr 1fr; gap: 14px; }
   .pi-transfer__brief { grid-column: 1 / -1; grid-row: 2; }
-  .pi-transfer::before { top: 40%; }
   .pi-intake__grid { grid-template-columns: 1fr; }
 }
 @container (max-width: 360px) {

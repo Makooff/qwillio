@@ -9,7 +9,7 @@ import {
    qui sert la page depuis la mémoire pendant que l'animation joue. Les deux
    changements sont orthogonaux, on garde les deux. */
 } from '../../components/icons';
-import { fetchLive, peekLive, subscribeLive, subscribeLiveFast } from '../../services/liveData';
+import { fetchLive, peekLive, subscribeLive, subscribeLiveFast, invalidateLive } from '../../services/liveData';
 import SentimentBadge from '../../components/client-dashboard/SentimentBadge';
 import SlideOver from '../../components/client-dashboard/SlideOver';
 import Pagination from '../../components/client-dashboard/Pagination';
@@ -17,9 +17,15 @@ import EmptyState from '../../components/client-dashboard/EmptyState';
 import LiveCalls from '../../components/client-dashboard/LiveCalls';
 import TransferFunnel from '../../components/client-dashboard/TransferFunnel';
 import RecordingPlayer from '../../components/client-dashboard/RecordingPlayer';
-import { formatDuration, formatDateTime, exportToCSV } from '../../utils/format';
+import PhoneActions from '../../components/client-dashboard/PhoneActions';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
+import { formatDuration, formatDateTime } from '../../utils/format';
+import { downloadServerCsv } from '../../utils/download-csv';
+import CallerErasure from '../../components/client/CallerErasure';
 import PageHeader from '../../components/dashboard/PageHeader';
 import { parseTranscript } from '../../utils/transcript';
+import LocationFilter from '../../components/client-dashboard/LocationFilter';
+import { usePortalT, type PortalI18n, type PortalKey } from '../../locales/portal';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -81,38 +87,29 @@ type SortDir = 'asc' | 'desc';
    (design-system), en plus compact. Les valeurs sont les tokens sombres du
    portail, pas un hex codé en dur. */
 const dateCls = [
-  'px-3 py-1.5 text-xs rounded-lg outline-none transition-colors',
-  'bg-white/[0.04] border border-white/[0.08] text-white/90',
-  'focus:border-[#7349fe]/50',
+  'px-3 py-1.5 text-xs rounded-xl outline-none transition-colors',
+  'bg-portal-field text-portal-ink',
+  'focus:border-portal-line-strong',
 ].join(' ');
 
 /* Le résultat de l'appel est une valeur de base, pas une phrase: la fiche
    affichait « Lead_captured » tel quel, souligne comprise, dans une page
    française. La liste des valeurs vient de client-call.service.ts. */
-function outcomeLabel(outcome: string | null | undefined): string {
+function outcomeLabel(t: PortalI18n['t'], outcome: string | null | undefined): string {
   /* Les valeurs sont EXACTEMENT celles que le service demande au modèle
      (client-call.service.ts): les inventer laisserait passer la valeur brute
      pour les cas les plus courants. `booking_made` est le rendez-vous PRIS;
      une demande de rendez-vous, elle, vit dans `bookingRequested` et n'est pas
      un résultat d'appel. */
-  const map: Record<string, string> = {
-    booking_made: 'Rendez-vous pris',
-    info_provided: 'Renseignement donné',
-    message_taken: 'Message pris',
-    transferred: 'Transféré',
-    complaint: 'Réclamation',
-    missed: 'Appel manqué',
-    other: 'Autre',
-    spam: 'Indésirable',
-    lead_captured: 'Lead qualifié',
-  };
-  if (!outcome) return 'Non renseigné';
-  return map[outcome] || outcome.replace(/_/g, ' ');
+  const known = ['booking_made', 'info_provided', 'message_taken', 'transferred', 'complaint', 'missed', 'other', 'spam', 'lead_captured'];
+  if (!outcome) return t('common.notSet');
+  return known.includes(outcome) ? t(`calls.outcome.${outcome}` as PortalKey) : outcome.replace(/_/g, ' ');
 }
 
 // ── Component ──────────────────────────────────────────────────────────────
 
 export default function ClientCalls() {
+  const { t, locale, number: num } = usePortalT();
   const [calls, setCalls] = useState<Call[]>([]);
   const [pagination, setPagination] = useState<PaginationState>({
     total: 0, page: 1, limit: 20, totalPages: 0,
@@ -121,11 +118,22 @@ export default function ClientCalls() {
   const [overview, setOverview] = useState<Overview | null>(null);
 
   const [search, setSearch] = useState('');
+  /* La recherche part au SERVEUR (`q`), une fois la frappe posée: filtrer la
+     page chargée ne voyait que vingt appels, et un appel de la semaine
+     dernière répondait « aucun résultat ». */
+  const [query, setQuery] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setQuery(search.trim().length >= 2 ? search.trim() : ''), 350);
+    return () => clearTimeout(t);
+  }, [search]);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   /* `?phone=`: les appels d'UN numéro, filtrés par le serveur et non par la
      recherche locale, qui ne voit qu'une page. C'est le lien que pose le
      calendrier des rendez-vous (15/09/2026). */
   const [searchParams, setSearchParams] = useSearchParams();
   const phoneParam = (searchParams.get('phone') ?? '').trim();
+  const locationParam = (searchParams.get('locationId') ?? '').trim();
   const [sentimentFilter, setSentimentFilter] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -140,6 +148,24 @@ export default function ClientCalls() {
      sentiment, résultat et résumé — sans la fermer ni actualiser à la main. */
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedCall = selectedId ? calls.find(c => rowKey(c) === selectedId) ?? null : null;
+  /* `?id=` vient de l'aperçu (« Activité récente »): l'appel cliqué s'ouvre
+     directement au lieu de laisser la liste seule. Le paramètre porte l'id de
+     la ligne, la fiche se repère par `rowKey`: on accepte les deux. Une fois
+     ouvert, il est retiré de l'adresse pour qu'un retour ne le rouvre pas. */
+  const idParam = (searchParams.get('id') ?? '').trim();
+  useEffect(() => {
+    if (!idParam || calls.length === 0) return;
+    const hit = calls.find(c => c.id === idParam || rowKey(c) === idParam);
+    if (!hit) return;
+    setSelectedId(rowKey(hit));
+    const next = new URLSearchParams(searchParams);
+    next.delete('id');
+    setSearchParams(next, { replace: true });
+  }, [idParam, calls]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* Poste: la fiche s'ouvre À CÔTÉ de la liste (vue scindée), et une autre
+     ligne cliquée la remplace. Téléphone et tablette: fiche par-dessus. */
+  const { isDesktop } = useBreakpoint();
+  const split = isDesktop && !!selectedCall;
 
   /* L'ADRESSE DE LA LISTE, calculée une fois pour toutes.
      Elle servait deux fois dans `fetchCalls` (lecture + cache), et elle sert
@@ -153,6 +179,8 @@ export default function ClientCalls() {
     if (dateFrom) params.set('startDate', dateFrom);
     if (dateTo) params.set('endDate', dateTo);
     if (phoneParam) params.set('phone', phoneParam);
+    if (locationParam) params.set('locationId', locationParam);
+    if (query) params.set('q', query);
     return params;
   })()}`;
   const listKey = buildKey(1);
@@ -198,7 +226,7 @@ export default function ClientCalls() {
     } finally {
       setLoading(false);
     }
-  }, [sentimentFilter, dateFrom, dateTo, phoneParam, listKey]);
+  }, [sentimentFilter, dateFrom, dateTo, phoneParam, locationParam, query, listKey]);
 
   /* LA LISTE SE MET À JOUR VITE, y compris pour un appel en cours.
      L'abonnement RAPIDE (~2 s) ne couvre que la clé de la page AFFICHÉE et
@@ -227,16 +255,25 @@ export default function ClientCalls() {
     return subscribeLive<Record<string, unknown>>('/my-dashboard/overview', next => setOverview(next as never));
   }, []);
 
-  const handleExport = () => {
-    exportToCSV(sortedCalls, 'qwillio-calls', [
-      { key: 'callerNumber', label: 'Phone' },
-      { key: 'callerName', label: 'Name' },
-      { key: 'durationSeconds', label: 'Duration (s)' },
-      { key: 'sentiment', label: 'Sentiment' },
-      { key: 'outcome', label: 'Outcome' },
-      { key: 'summary', label: 'Summary' },
-      { key: 'createdAt', label: 'Date' },
-    ]);
+  /* Le fichier vient du serveur, avec LES MÊMES filtres que la liste et sur
+     toutes les pages, et non plus des vingt lignes chargées. */
+  const handleExport = async () => {
+    setExporting(true);
+    setExportError(null);
+    try {
+      await downloadServerCsv('/my-dashboard/calls/export.csv', {
+        sentiment: sentimentFilter || undefined,
+        startDate: dateFrom || undefined,
+        endDate: dateTo || undefined,
+        phone: phoneParam || undefined,
+        locationId: locationParam || undefined,
+        q: query || undefined,
+      }, 'qwillio-appels.csv');
+    } catch {
+      setExportError(t('calls.exportError'));
+    } finally {
+      setExporting(false);
+    }
   };
 
   const clearFilters = () => {
@@ -249,12 +286,8 @@ export default function ClientCalls() {
   const hasActiveFilters = !!(sentimentFilter || dateFrom || dateTo || search);
 
   const sortedCalls = useMemo(() => {
-    const filtered = search
-      ? calls.filter((c) =>
-          (c.callerNumber || '').toLowerCase().includes(search.toLowerCase()) ||
-          (c.callerName || '').toLowerCase().includes(search.toLowerCase()) ||
-          (c.summary || '').toLowerCase().includes(search.toLowerCase()))
-      : [...calls];
+    /* Le filtre de recherche est appliqué par le serveur (`q`); ici on ne fait que trier. */
+    const filtered = [...calls];
 
     filtered.sort((a, b) => {
       /* UN APPEL EN COURS RESTE EN TÊTE, QUEL QUE SOIT LE TRI.
@@ -281,7 +314,7 @@ export default function ClientCalls() {
     });
 
     return filtered;
-  }, [calls, search, sortKey, sortDir]);
+  }, [calls, sortKey, sortDir]);
 
   const toggleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
@@ -289,10 +322,10 @@ export default function ClientCalls() {
   };
 
   const SortIcon = ({ k }: { k: SortKey }) => {
-    if (sortKey !== k) return <ArrowUpDown size={12} className="text-[#A1A1A8]" aria-hidden="true" />;
+    if (sortKey !== k) return <ArrowUpDown size={12} className="text-portal-sec" aria-hidden="true" />;
     return sortDir === 'asc'
-      ? <ArrowUp size={12} className="text-[#7349fe]" aria-hidden="true" />
-      : <ArrowDown size={12} className="text-[#7349fe]" aria-hidden="true" />;
+      ? <ArrowUp size={12} className="text-portal-ink" aria-hidden="true" />
+      : <ArrowDown size={12} className="text-portal-ink" aria-hidden="true" />;
   };
 
   const totalCalls = overview?.calls?.total ?? 0;
@@ -313,7 +346,7 @@ export default function ClientCalls() {
     <div className="space-y-4">
       <div className="flex flex-wrap gap-4">
                 <fieldset>
-                  <legend className="text-xs text-[#A1A1A8] mb-1.5">Sentiment</legend>
+                  <legend className="text-xs text-portal-sec mb-1.5">{t('calls.sentiment')}</legend>
                   <div className="flex gap-1">
                     {(['', 'positive', 'neutral', 'negative'] as const).map((f) => (
                       <button
@@ -321,19 +354,19 @@ export default function ClientCalls() {
                         type="button"
                         onClick={() => setSentimentFilter(f)}
                         aria-pressed={sentimentFilter === f}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-lg transition-colors ${
+                        className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
                           sentimentFilter === f
-                            ? 'bg-[#7349fe] text-white'
-                            : 'bg-white/[0.04] text-[#A1A1A8] hover:bg-white/[0.08]'
+                            ? 'bg-portal-ink text-portal-bg'
+                            : 'bg-portal-field text-portal-sec hover:bg-portal-raise'
                         }`}
                       >
-                        {f || 'Tous'}
+                        {t(f ? (`calls.f.${f}` as PortalKey) : 'calls.f.all')}
                       </button>
                     ))}
                   </div>
                 </fieldset>
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block" htmlFor="date-from">Du</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block" htmlFor="date-from">{t('calls.from')}</label>
                   <input
                     id="date-from"
                     type="date"
@@ -343,7 +376,7 @@ export default function ClientCalls() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs text-[#A1A1A8] mb-1.5 block" htmlFor="date-to">Au</label>
+                  <label className="text-xs text-portal-sec mb-1.5 block" htmlFor="date-to">{t('calls.to')}</label>
                   <input
                     id="date-to"
                     type="date"
@@ -357,9 +390,9 @@ export default function ClientCalls() {
                 <button
                   type="button"
                   onClick={clearFilters}
-                  className="text-xs text-[#7349fe] hover:underline flex items-center gap-1"
+                  className="text-xs text-portal-ink hover:underline flex items-center gap-1"
                 >
-                  <X size={12} aria-hidden="true" /> Effacer les filtres
+                  <X size={12} aria-hidden="true" /> {t('calls.clearFilters')}
                 </button>
               )}
     </div>
@@ -371,42 +404,46 @@ export default function ClientCalls() {
           La page en portait une écrite à la main, avec ses propres animations
           et sa propre hauteur de barre de recherche. */}
       <PageHeader
-        title="Appels"
+        title={t('calls.title')}
         subtitle={phoneParam ? (
           <span className="inline-flex flex-wrap items-center gap-2">
-            <span>{pagination.total} appel{pagination.total > 1 ? 's' : ''} de {phoneParam}</span>
+            <span>{t(pagination.total > 1 ? 'calls.fromNumberMany' : 'calls.fromNumberOne', { n: pagination.total, phone: phoneParam })}</span>
             <button
               type="button"
               onClick={() => setSearchParams({})}
-              className="inline-flex h-6 items-center gap-1 rounded-full bg-white/[0.06] px-2.5 text-[11.5px] text-white hover:bg-white/[0.1] transition-colors"
+              className="inline-flex h-6 items-center gap-1 rounded-full bg-portal-raise px-2.5 text-[12px] text-white hover:bg-portal-strong transition-colors"
             >
-              <X size={11} aria-hidden="true" /> Tous les appels
+              <X size={11} aria-hidden="true" /> {t('calls.allCalls')}
             </button>
           </span>
-        ) : `${pagination.total} appels au total`}
+        ) : t('calls.totalSub', { n: pagination.total })}
         action={
+          <div className="flex items-center gap-3">
+          <LocationFilter />
           <button
             type="button"
-            onClick={handleExport}
-            disabled={calls.length === 0}
-            aria-label="Exporter les appels en CSV"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-[#7349fe] bg-[#7349fe]/10 hover:bg-[#7349fe]/20 rounded-xl transition-colors disabled:opacity-40"
+            onClick={() => { void handleExport(); }}
+            disabled={calls.length === 0 || exporting}
+            aria-label={t('calls.exportAria')}
+            title={exportError ?? undefined}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[13px] font-medium text-portal-ink bg-portal-raise hover:bg-portal-strong rounded-full transition-colors disabled:opacity-40"
           >
             <Download size={15} aria-hidden="true" />
-            Exporter CSV
+            {exporting ? t('calls.preparing') : exportError ? t('calls.retryExport') : t('calls.exportCsv')}
           </button>
+          </div>
         }
         kpis={[
-          { label: 'Total appels', value: totalCalls.toLocaleString('fr-FR'), icon: Phone },
-          { label: 'Durée moy.', value: formatDuration(avgDuration), icon: Clock },
-          { label: 'Taux positif', value: `${positiveRate}%`, icon: CheckCircle2 },
-          { label: 'Leads ce mois', value: leadsMonth.toLocaleString('fr-FR'), icon: Users },
+          { label: t('calls.kpi.total'), value: num(totalCalls), icon: Phone },
+          { label: t('calls.kpi.avg'), value: formatDuration(avgDuration), icon: Clock },
+          { label: t('calls.kpi.positive'), value: `${positiveRate}%`, icon: CheckCircle2 },
+          { label: t('calls.kpi.leads'), value: num(leadsMonth), icon: Users },
         ]}
         search={{
           value: search,
           onChange: setSearch,
-          placeholder: 'Rechercher par nom, téléphone, résumé…',
-          label: 'Rechercher dans les appels',
+          placeholder: t('calls.searchPh'),
+          label: t('calls.searchLabel'),
         }}
         filters={{
           open: showFilters,
@@ -427,69 +464,71 @@ export default function ClientCalls() {
 
       <TransferFunnel />
 
+      <div className={split ? 'grid grid-cols-[minmax(0,1fr)_400px] gap-6 items-start' : undefined} data-testid="calls-layout">
+      <div className="min-w-0">
       {/* Content */}
       {loading ? (
-        <div role="status" aria-label="Chargement" aria-busy="true">
+        <div role="status" aria-label={t('calls.loading')} aria-busy="true">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 px-5 py-3.5 border-b border-white/[0.04]">
-              <div className="w-8 h-8 rounded-lg bg-white/[0.06] animate-pulse flex-shrink-0" />
+            <div key={i} className="flex items-center gap-3 px-5 py-3.5 border-b border-portal-line">
+              <div className="w-8 h-8 rounded-lg bg-portal-raise animate-pulse flex-shrink-0" />
               <div className="flex-1 space-y-1.5">
-                <div className="h-3.5 w-40 rounded bg-white/[0.06] animate-pulse" />
-                <div className="h-3 w-24 rounded bg-white/[0.05] animate-pulse" />
+                <div className="h-3.5 w-40 rounded bg-portal-raise animate-pulse" />
+                <div className="h-3 w-24 rounded bg-portal-field animate-pulse" />
               </div>
-              <div className="h-5 w-16 rounded-full bg-white/[0.05] animate-pulse" />
+              <div className="h-5 w-16 rounded-full bg-portal-field animate-pulse" />
             </div>
           ))}
         </div>
       ) : sortedCalls.length === 0 ? (
         <EmptyState
           icon={Phone}
-          title="Aucun appel trouvé"
+          title={t('calls.empty')}
           description={
             hasActiveFilters
-              ? 'Essayez de modifier vos filtres'
-              : "Les appels apparaîtront ici une fois que votre IA commencera à répondre"
+              ? t('calls.emptyFiltered')
+              : t('calls.emptyNone')
           }
         />
       ) : (
         <>
           {/* Table header — desktop */}
           <div
-            className="hidden md:grid grid-cols-[1fr_120px_100px_140px_32px] gap-3 px-5 py-2.5 text-xs text-[#A1A1A8] font-medium border-b border-white/[0.07] mb-1"
+            className="hidden md:grid grid-cols-[1fr_120px_100px_140px_32px] gap-3 px-5 py-2.5 text-xs text-portal-sec font-medium border-b border-portal-line mb-1"
             role="row"
           >
             <button
               type="button"
               onClick={() => toggleSort('callerName')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7] text-left"
+              className="flex items-center gap-1 hover:text-portal-ink text-left"
             >
-              Appelant <SortIcon k="callerName" />
+              {t('calls.col.caller')} <SortIcon k="callerName" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('durationSeconds')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7]"
+              className="flex items-center gap-1 hover:text-portal-ink"
             >
-              Durée <SortIcon k="durationSeconds" />
+              {t('calls.col.duration')} <SortIcon k="durationSeconds" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('sentiment')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7]"
+              className="flex items-center gap-1 hover:text-portal-ink"
             >
-              Sentiment <SortIcon k="sentiment" />
+              {t('calls.sentiment')} <SortIcon k="sentiment" />
             </button>
             <button
               type="button"
               onClick={() => toggleSort('createdAt')}
-              className="flex items-center gap-1 hover:text-[#F5F5F7]"
+              className="flex items-center gap-1 hover:text-portal-ink"
             >
-              Date <SortIcon k="createdAt" />
+              {t('calls.col.date')} <SortIcon k="createdAt" />
             </button>
             <div aria-hidden="true" />
           </div>
 
-          <div role="list" aria-label="Liste des appels">
+          <div role="list" aria-label={t('calls.listLabel')}>
             {sortedCalls.map((call, idx) => (
               <motion.div
                 key={rowKey(call)}
@@ -497,43 +536,44 @@ export default function ClientCalls() {
                 initial={{ opacity: 0, y: 6, x: 4 }}
                 animate={{ opacity: 1, y: 0, x: 0 }}
                 transition={{ delay: Math.min(idx * 0.02, 0.3), ease: [0.16, 1, 0.3, 1] }}
-                className="border-b border-white/[0.04] last:border-b-0 hover:bg-white/[0.02] cursor-pointer transition-colors group rounded-lg"
+                aria-current={selectedId === rowKey(call) ? 'true' : undefined}
+                className={`border-b border-portal-line last:border-b-0 hover:bg-portal-field cursor-pointer transition-colors group rounded-lg ${selectedId === rowKey(call) && isDesktop ? 'bg-portal-field' : ''}`}
                 onClick={() => setSelectedId(rowKey(call))}
                 onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setSelectedId(rowKey(call)); }}
                 tabIndex={0}
-                aria-label={`Appel de ${call.callerName || call.callerNumber || 'Inconnu'}`}
+                aria-label={t('calls.callFrom', { name: call.callerName || call.callerNumber || t('common.unknown') })}
               >
                 {/* Desktop */}
                 <div className="hidden md:grid grid-cols-[1fr_120px_100px_140px_32px] gap-3 items-center px-5 py-3.5">
                   <div className="flex items-center gap-3 min-w-0">
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        'bg-white/[0.05]'
+                        'bg-portal-field'
                       }`}
                       aria-hidden="true"
                     >
                       {call.isLead
-                        ? <Users size={14} className="text-white/45" />
-                        : <Phone size={14} className="text-white/45" />
+                        ? <Users size={14} className="text-portal-ter" />
+                        : <Phone size={14} className="text-portal-ter" />
                       }
                     </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-[#F5F5F7] truncate">
-                        {call.callerName || call.callerNumber || 'Inconnu'}
+                      <p className="text-[13px] font-medium text-portal-ink truncate">
+                        {call.callerName || call.callerNumber || t('common.unknown')}
                       </p>
                       {call.callerName && call.callerNumber && (
-                        <p className="text-[11px] text-[#A1A1A8]">{call.callerNumber}</p>
+                        <p className="text-[12px] text-portal-sec">{call.callerNumber}</p>
                       )}
                     </div>
                     {call.isLead && (
-                      <span className="text-[11px] font-medium text-[#b9a8ff] bg-[#7a5fff]/[0.12] px-2 py-0.5 rounded-full flex-shrink-0">
+                      <span className="text-[12px] font-medium text-portal-ink bg-portal-raise px-2 py-0.5 rounded-full flex-shrink-0">
                         Lead
                       </span>
                     )}
                   </div>
-                  <span className="text-sm text-[#A1A1A8]">
+                  <span className="text-[13px] text-portal-sec">
                     {call.status === 'in-progress'
-                      ? <span className="text-[#E8E8EC]">en direct</span>
+                      ? <span className="text-portal-ink">{t('calls.live')}</span>
                       : formatDuration(call.durationSeconds)}
                   </span>
                   <span className="flex items-center">
@@ -541,8 +581,8 @@ export default function ClientCalls() {
                       sentiment={call.status === 'in-progress' ? 'in-progress' : call.sentiment}
                     />
                   </span>
-                  <span className="text-xs text-[#A1A1A8]">{formatDateTime(call.createdAt)}</span>
-                  <ChevronRight size={14} className="text-white/20 group-hover:text-[#7349fe] transition-colors" aria-hidden="true" />
+                  <span className="text-xs text-portal-sec">{formatDateTime(call.createdAt, locale)}</span>
+                  <ChevronRight size={14} className="text-portal-ter group-hover:text-portal-ink transition-colors" aria-hidden="true" />
                 </div>
 
                 {/* Mobile */}
@@ -550,31 +590,31 @@ export default function ClientCalls() {
                   <div className="flex items-center gap-3">
                     <div
                       className={`w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        'bg-white/[0.05]'
+                        'bg-portal-field'
                       }`}
                       aria-hidden="true"
                     >
                       {call.isLead
-                        ? <Users size={16} className="text-white/45" />
-                        : <Phone size={16} className="text-white/45" />
+                        ? <Users size={16} className="text-portal-ter" />
+                        : <Phone size={16} className="text-portal-ter" />
                       }
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-[#F5F5F7] truncate">
-                        {call.callerName || call.callerNumber || 'Inconnu'}
+                      <p className="text-[13px] font-medium text-portal-ink truncate">
+                        {call.callerName || call.callerNumber || t('common.unknown')}
                       </p>
-                      <p className="text-[11px] text-[#A1A1A8]">
+                      <p className="text-[12px] text-portal-sec">
                         {call.status === 'in-progress'
-                          ? <span className="text-[#E8E8EC]">en direct</span>
+                          ? <span className="text-portal-ink">{t('calls.live')}</span>
                           : formatDuration(call.durationSeconds)}
-                        {' · '}{formatDateTime(call.createdAt)}
+                        {' · '}{formatDateTime(call.createdAt, locale)}
                       </p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <SentimentBadge
                         sentiment={call.status === 'in-progress' ? 'in-progress' : call.sentiment}
                       />
-                      <ChevronRight size={14} className="text-white/20" aria-hidden="true" />
+                      <ChevronRight size={14} className="text-portal-ter" aria-hidden="true" />
                     </div>
                   </div>
                 </div>
@@ -588,57 +628,60 @@ export default function ClientCalls() {
               totalPages={pagination.totalPages}
               total={pagination.total}
               onPageChange={(p) => fetchCalls(p)}
-              label="appels"
+              label={t('calls.unit')}
             />
           </div>
         </>
       )}
 
+      </div>
       {/* Slide-over detail panel. Le voile, le panneau, Echap, le verrou du
           défilement et le piège à Tab vivent dans le SlideOver partagé avec
           la fiche lead — un seul comportement clavier pour les deux. */}
       <AnimatePresence>
         {selectedCall && (
-          <SlideOver title="Détails de l'appel" onClose={() => setSelectedId(null)}>
+          <SlideOver key={isDesktop ? 'inline' : 'overlay'} variant={isDesktop ? 'inline' : 'overlay'} title={t('calls.details')} onClose={() => setSelectedId(null)}>
             <div className="p-6 space-y-5">
                 <div className="flex items-center gap-4">
                   <div
                     className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      'bg-white/[0.05]'
+                      'bg-portal-field'
                     }`}
                     aria-hidden="true"
                   >
                     {selectedCall.isLead
-                      ? <Users size={22} className="text-white/45" />
-                      : <Phone size={22} className="text-white/45" />
+                      ? <Users size={22} className="text-portal-ter" />
+                      : <Phone size={22} className="text-portal-ter" />
                     }
                   </div>
                   <div>
-                    <p className="text-base font-semibold text-[#F5F5F7]">
-                      {selectedCall.callerName || 'Appelant inconnu'}
+                    <p className="text-base font-semibold text-portal-ink">
+                      {selectedCall.callerName || t('calls.unknownCaller')}
                     </p>
-                    <p className="text-[12.5px] text-[#A1A1A8] mt-0.5">
-                      {selectedCall.callerNumber || 'Pas de numéro'}
+                    <p className="text-[12.5px] text-portal-sec mt-0.5">
+                      {selectedCall.callerNumber || t('calls.noNumber')}
                     </p>
                   </div>
                 </div>
 
+                <PhoneActions number={selectedCall.callerNumber} />
+
                 <div className="grid grid-cols-2 gap-3">
                   {[
-                    { label: 'Durée', value: formatDuration(selectedCall.durationSeconds) },
-                    { label: 'Date', value: formatDateTime(selectedCall.createdAt) },
-                    { label: 'Résultat', value: outcomeLabel(selectedCall.outcome) },
+                    { label: t('calls.col.duration'), value: formatDuration(selectedCall.durationSeconds) },
+                    { label: t('calls.col.date'), value: formatDateTime(selectedCall.createdAt, locale) },
+                    { label: t('calls.result'), value: outcomeLabel(t, selectedCall.outcome) },
                   ].map((m) => (
-                    <div key={m.label} className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3">
-                      <p className="text-[11px] text-[#A1A1A8] mb-1">{m.label}</p>
+                    <div key={m.label} className="rounded-xl bg-portal-field p-3">
+                      <p className="text-[12px] text-portal-sec mb-1">{m.label}</p>
                       {/* Plus de `capitalize`: les libellés sont désormais des
                         phrases françaises, et la règle les rendait
                         « Rendez-Vous Pris ». */}
-                    <p className="text-sm font-medium text-[#F5F5F7]">{m.value}</p>
+                    <p className="text-[13px] font-medium text-portal-ink">{m.value}</p>
                     </div>
                   ))}
-                  <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-3">
-                    <p className="text-[11px] text-[#A1A1A8] mb-1">Sentiment</p>
+                  <div className="rounded-xl bg-portal-field p-3">
+                    <p className="text-[12px] text-portal-sec mb-1">{t('calls.sentiment')}</p>
                     <SentimentBadge sentiment={selectedCall.sentiment} />
                   </div>
                 </div>
@@ -646,17 +689,17 @@ export default function ClientCalls() {
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2">
                   {selectedCall.isLead && (
-                    <span className="text-xs font-medium text-[#b9a8ff] bg-[#7a5fff]/[0.12] px-2.5 py-1 rounded-full">
-                      Lead qualifié
+                    <span className="text-xs font-medium text-portal-ink bg-portal-raise px-2.5 py-1 rounded-full">
+                      {t('calls.qualifiedLead')}
                     </span>
                   )}
                   {selectedCall.bookingRequested && (
-                    <span className="text-xs font-semibold text-[oklch(74%_0.18_155)] bg-[oklch(74%_0.18_155)/10%] px-2.5 py-1 rounded-full flex items-center gap-1">
-                      <CheckCircle2 size={11} aria-hidden="true" /> Réservation demandée
+                    <span className="text-xs font-semibold text-[#22C55E] bg-[#22C55E]/10 px-2.5 py-1 rounded-full flex items-center gap-1">
+                      <CheckCircle2 size={11} aria-hidden="true" /> {t('calls.bookingRequested')}
                     </span>
                   )}
                   {selectedCall.emailCollected && (
-                    <span className="text-xs text-[#A1A1A8] bg-white/[0.04] px-2.5 py-1 rounded-full">
+                    <span className="text-xs text-portal-sec bg-portal-field px-2.5 py-1 rounded-full">
                       {selectedCall.emailCollected}
                     </span>
                   )}
@@ -665,22 +708,22 @@ export default function ClientCalls() {
                 {/* Lead score */}
                 {selectedCall.leadScore != null && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">Score lead</p>
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.leadScore')}</p>
                     <div className="flex items-center gap-3">
                       <div
                         role="progressbar"
                         aria-valuenow={selectedCall.leadScore}
                         aria-valuemin={0}
                         aria-valuemax={10}
-                        aria-label={`Score lead: ${selectedCall.leadScore}/10`}
-                        className="flex-1 h-2 bg-white/[0.06] rounded-full overflow-hidden"
+                        aria-label={t('calls.leadScoreAria', { n: selectedCall.leadScore })}
+                        className="flex-1 h-2 bg-portal-raise rounded-full overflow-hidden"
                       >
                         <div
-                          className="h-full bg-[#7349fe] rounded-full"
+                          className="h-full bg-portal-ink rounded-full"
                           style={{ width: `${selectedCall.leadScore * 10}%` }}
                         />
                       </div>
-                      <span className="text-sm font-medium text-white/90">{selectedCall.leadScore}/10</span>
+                      <span className="text-[13px] font-medium text-portal-ink">{selectedCall.leadScore}/10</span>
                     </div>
                   </div>
                 )}
@@ -688,8 +731,8 @@ export default function ClientCalls() {
                 {/* Summary */}
                 {selectedCall.summary && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">Résumé IA</p>
-                    <p className="text-sm text-[#F5F5F7] leading-relaxed bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.summary')}</p>
+                    <p className="text-[13px] text-portal-ink leading-relaxed bg-portal-field rounded-xl p-4">
                       {selectedCall.summary}
                     </p>
                   </div>
@@ -698,8 +741,8 @@ export default function ClientCalls() {
                 {/* Booking details */}
                 {selectedCall.bookingDetails && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">Détails réservation</p>
-                    <p className="text-sm text-[#F5F5F7] bg-white/[0.04] rounded-xl p-4 border border-white/[0.07]">
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.bookingDetails')}</p>
+                    <p className="text-[13px] text-portal-ink bg-portal-field rounded-xl p-4">
                       {typeof selectedCall.bookingDetails === 'string'
                         ? selectedCall.bookingDetails
                         : JSON.stringify(selectedCall.bookingDetails, null, 2)}
@@ -710,8 +753,8 @@ export default function ClientCalls() {
                 {/* Recording */}
                 {selectedCall.recordingUrl && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">Enregistrement</p>
-                    <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-4">
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.recording')}</p>
+                    <div className="rounded-xl bg-portal-field p-4">
                       {/* Un seul bouton, la pilule blanche du site, qui
                           s'allonge au clic pour révéler la timeline et le
                           temps (demande utilisateur du 13/09 : « pas deux
@@ -734,31 +777,40 @@ export default function ClientCalls() {
                     l'enregistrement hors de vue. */}
                 {selectedCall.transcript && (
                   <div>
-                    <p className="text-xs text-[#A1A1A8] mb-2">Transcript</p>
-                    <div className="rounded-xl bg-white/[0.04] border border-white/[0.07] p-4 max-h-[220px] overflow-y-auto space-y-2">
+                    <p className="text-xs text-portal-sec mb-2">{t('calls.transcript')}</p>
+                    <div className="rounded-xl bg-portal-field p-4 max-h-[220px] overflow-y-auto space-y-2">
                       {parseTranscript(selectedCall.transcript).map((line, i) => (
-                        <p key={i} className="text-sm leading-relaxed">
+                        <p key={i} className="text-[13px] leading-relaxed">
                           {line.who && (
                             /* Le locuteur en tête de réplique, pas une bulle:
                                on lit un compte rendu, on ne rejoue pas la
                                conversation. Deux couleurs suffisent à savoir
                                qui parle sans relire l'étiquette. */
-                            <span className={`mr-2 text-[11px] font-medium ${
- line.who === 'agent' ? 'text-[#7349fe]' : 'text-[#A1A1A8]'
+                            <span className={`mr-2 text-[12px] font-medium ${
+ line.who === 'agent' ? 'text-portal-ink' : 'text-portal-sec'
                             }`}>
-                              {line.who === 'agent' ? 'IA' : 'Appelant'}
+                              {line.who === 'agent' ? t('calls.ai') : t('calls.col.caller')}
                             </span>
                           )}
-                          <span className="text-[#F5F5F7]">{line.text}</span>
+                          <span className="text-portal-ink">{line.text}</span>
                         </p>
                       ))}
                     </div>
                   </div>
                 )}
+
+                {selectedCall.callerNumber && !selectedCall.callerNumber.includes('*') && (
+                  <CallerErasure
+                    key={selectedCall.callerNumber}
+                    number={selectedCall.callerNumber}
+                    onErased={() => { invalidateLive('/my-dashboard/calls'); void fetchCalls(page); }}
+                  />
+                )}
             </div>
           </SlideOver>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { overlayHost } from '../ui/overlay-host';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight, X } from '../icons';
@@ -30,12 +31,12 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 export function HubGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section className="mt-6 first:mt-0">
-      <p className="px-1 mb-2 text-[11px] font-medium text-[#6B6B75]">
+      <p className="px-1 mb-2 text-[12px] font-medium text-portal-sec">
         {label}
       </p>
       {/* Une seule carte, des filets entre les rangées: c'est ce qui distingue
           un groupe d'une pile de cartes identiques. */}
-      <div className="rounded-2xl border border-white/[0.07] bg-white/[0.03] overflow-hidden divide-y divide-white/[0.05]">
+      <div className="rounded-2xl border border-portal-line bg-portal-card overflow-hidden divide-y divide-portal-line">
         {children}
       </div>
     </section>
@@ -59,20 +60,20 @@ export function HubRow({ title, hint, icon: Icon, right, onOpen }: HubRowProps) 
       /* 62 px: la rangée doit rester confortable au pouce. `active:` plutôt que
          `hover:`, qui piège les doigts dans un état survolé. */
       data-radius="keep"
-      className="w-full flex items-center gap-3.5 px-4 h-[62px] text-left transition-colors active:bg-white/[0.05] sm:hover:bg-white/[0.02]"
+      className="w-full flex items-center gap-3.5 px-4 h-[62px] text-left transition-colors active:bg-portal-field sm:hover:bg-portal-field"
     >
       <span
         className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0"
         style={{ background: 'rgba(255,255,255,0.05)' }}
       >
-        <Icon size={15} className="text-[#F5F5F7]" aria-hidden="true" />
+        <Icon size={15} className="text-portal-ink" aria-hidden="true" />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block text-[14px] font-medium text-[#F5F5F7] truncate">{title}</span>
-        {hint && <span className="block text-[12px] text-[#6B6B75] truncate">{hint}</span>}
+        <span className="block text-[14px] font-medium text-portal-ink truncate">{title}</span>
+        {hint && <span className="block text-[12px] text-portal-sec truncate">{hint}</span>}
       </span>
       {right}
-      <ChevronRight size={15} className="text-[#6B6B75] flex-shrink-0" aria-hidden="true" />
+      <ChevronRight size={15} className="text-portal-sec flex-shrink-0" aria-hidden="true" />
     </button>
   );
 }
@@ -145,14 +146,14 @@ export function HubPanel({
             exit={reduce
               ? { opacity: 0, transition: { duration: 0.12 } }
               : { opacity: 0, y: 12, scale: 0.99, transition: { duration: 0.18, ease: EASE } }}
-            /* La couleur est celle des CARTES du tableau de bord (`q2-obsidian`,
-               bord `q2-graphite-d`), et non un noir à part: un panneau de la
-               couleur de la page, posé sur la page assombrie, ne se lisait pas
-               comme quelque chose posé dessus. Toutes les sous-fenêtres
-               suivent la même matière. */
+            /* Le fond est celui de la PAGE (21/12/2026): sur téléphone le
+               panneau prend tout l'écran, il EST la page, et son gris à lui
+               décalait d'un cran toutes les cartes et tous les champs posés
+               dessus. Sur poste, le filet et l'ombre du fond suffisent à le
+               détacher. */
             className={chrome === 'close'
               ? 'relative w-full sm:max-w-xl max-h-[92vh] overflow-y-auto overscroll-contain'
-              : 'relative flex w-full flex-col bg-q2-obsidian sm:max-w-2xl sm:rounded-3xl sm:border sm:border-q2-graphite-d sm:max-h-[86vh] overflow-hidden'}
+              : 'relative flex w-full flex-col bg-portal-bg sm:max-w-2xl sm:rounded-2xl sm:border sm:border-portal-line sm:max-h-[86vh] overflow-hidden'}
           >
             {chrome === 'close' ? (
               <>
@@ -163,7 +164,7 @@ export function HubPanel({
                   type="button"
                   onClick={onClose}
                   aria-label="Fermer"
-                  className="absolute right-2 top-2 z-10 w-11 h-11 rounded-full grid place-items-center border border-q2-graphite-d bg-q2-obsidian text-q2-fog transition-colors duration-150 active:scale-[0.97] sm:hover:text-white sm:hover:border-q2-smoke-d focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/50"
+                  className="absolute right-2 top-2 z-10 w-11 h-11 rounded-full grid place-items-center border border-portal-line bg-portal-panel text-portal-ter transition-colors duration-150 active:scale-[0.97] sm:hover:text-white sm:hover:border-portal-line-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                 >
                   <X size={15} aria-hidden="true" />
                 </button>
@@ -174,18 +175,18 @@ export function HubPanel({
                 {/* Entête collante: le titre du réglage reste lisible quand on
                     descend dans un formulaire long, et le retour reste sous le
                     pouce. */}
-                <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-q2-graphite-d bg-q2-obsidian px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
+                <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-portal-line bg-portal-bg px-3 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-3">
                   <button
                     type="button"
                     onClick={onClose}
                     aria-label="Retour"
-                    className="w-10 h-10 -ml-1 rounded-xl grid place-items-center text-[#A1A1A8] transition-colors active:bg-white/[0.06] sm:hover:text-[#F5F5F7]"
+                    className="w-10 h-10 -ml-1 rounded-full grid place-items-center text-portal-sec transition-colors active:bg-portal-raise sm:hover:text-portal-ink"
                   >
                     <ChevronLeft size={20} aria-hidden="true" />
                   </button>
                   <div className="min-w-0">
-                    <h2 className="text-[16px] font-semibold tracking-tight text-[#F5F5F7] truncate">{title}</h2>
-                    {hint && <p className="text-[12px] text-[#6B6B75] truncate">{hint}</p>}
+                    <h2 className="text-[17px] font-semibold tracking-tight text-portal-ink truncate">{title}</h2>
+                    {hint && <p className="text-[12px] text-portal-sec truncate">{hint}</p>}
                   </div>
                 </header>
 
@@ -198,6 +199,8 @@ export function HubPanel({
         </div>
       )}
     </AnimatePresence>,
-    document.body,
+    /* La racine du tableau de bord, pas `body`: hors d'elle, les boutons et les
+       listes perdaient leur gélule et leur flèche (`[data-dashboard]`). */
+    overlayHost(),
   );
 }

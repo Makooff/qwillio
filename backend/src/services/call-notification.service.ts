@@ -1,9 +1,12 @@
+import { emailLocale, type EmailLang } from '../utils/client-locale';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
 import { emailService } from './email.service';
 import { smsService } from './sms.service';
 import { brandWrap, brandTitle, brandText, brandList, brandButton, brandSmall } from './email-template';
+import { notificationCenter, inboxUsers } from './notification-center.service';
+import { eventForCall } from './notification-prefs';
 
 /**
  * « Une notification à chaque appel pris. »
@@ -66,6 +69,8 @@ interface NotifiableCall {
 
 interface NotifiableClient {
   id: string;
+  /** Le propriétaire: sans lui, seuls les membres de l'équipe sont joints. */
+  userId?: string | null;
   businessName: string;
   contactName: string | null;
   contactEmail: string | null;
@@ -206,28 +211,27 @@ function fitSummary(prefix: string, summary: string, suffix: string): string {
   return short;
 }
 
-function lang(client: NotifiableClient): 'fr' | 'en' {
-  if (client.agentLanguage === 'fr') return 'fr';
-  if (client.agentLanguage === 'en') return 'en';
-  return ['FR', 'BE', 'LU', 'MC', 'CH'].includes((client.country || '').toUpperCase()) ? 'fr' : 'en';
+/** Un libellé dans la langue du client, les trois écrits côte à côte. */
+function tr(l: EmailLang, fr: string, nl: string, en: string): string {
+  return l === 'fr' ? fr : l === 'nl' ? nl : en;
 }
 
 /** « 2 min 14 » plutôt que « 134 s ». */
-function duration(seconds: number | null, fr: boolean): string {
+function duration(seconds: number | null, l: EmailLang): string {
   const s = Math.max(0, Math.round(seconds ?? 0));
   if (s < 60) return `${s} s`;
   const m = Math.floor(s / 60);
-  const rest = s % 60;
-  return fr ? `${m} min ${String(rest).padStart(2, '0')}` : `${m}m ${String(rest).padStart(2, '0')}s`;
+  const rest = String(s % 60).padStart(2, '0');
+  return tr(l, `${m} min ${rest}`, `${m} min ${rest}`, `${m}m ${rest}s`);
 }
 
-function outcomeLabel(outcome: string | null, fr: boolean): string {
+function outcomeLabel(outcome: string | null, l: EmailLang): string {
   switch (outcome) {
-    case 'lead_captured': return fr ? 'Coordonnées prises' : 'Details taken';
-    case 'transferred': return fr ? 'Transféré' : 'Transferred';
-    case 'booking': return fr ? 'Rendez-vous pris' : 'Appointment booked';
-    case 'info': return fr ? 'Renseignement' : 'Information';
-    default: return fr ? 'Appel traité' : 'Call handled';
+    case 'lead_captured': return tr(l, 'Coordonnées prises', 'Gegevens genoteerd', 'Details taken');
+    case 'transferred': return tr(l, 'Transféré', 'Doorverbonden', 'Transferred');
+    case 'booking': return tr(l, 'Rendez-vous pris', 'Afspraak gemaakt', 'Appointment booked');
+    case 'info': return tr(l, 'Renseignement', 'Inlichting', 'Information');
+    default: return tr(l, 'Appel traité', 'Oproep beantwoord', 'Call handled');
   }
 }
 
@@ -244,29 +248,80 @@ class CallNotificationService {
     // Le spam ne réveille personne. C'est la raison d'être du bouclier.
     if (call.isSpam) return none;
 
-    const prefs = readPrefs(client);
-    if (prefs.channel === 'off') return none;
-    if (prefs.leadsAndBookingsOnly && !call.isLead && !call.bookingRequested) return none;
-
-    const fr = lang(client) === 'fr';
+    const l = emailLocale(client);
     const link = `${env.FRONTEND_URL?.split(',')[0] || 'https://qwillio.com'}/dashboard/calls`;
-    const wantsSms = prefs.channel === 'sms' || prefs.channel === 'both';
-    const wantsEmail = prefs.channel === 'email' || prefs.channel === 'both';
+    const event = eventForCall(call);
 
-    const sms = wantsSms ? await this.sendSms(client, call, prefs, fr, link) : false;
-    const email = wantsEmail ? await this.sendEmail(client, call, fr, link) : false;
-    return { sms, email };
+    /* Chaque membre a SES préférences (`notification-prefs.ts`). Le
+       propriétaire garde une exception: un `callNotify` posé à la main (canal,
+       plafond) reste prioritaire pour lui, comme avant. */
+    const recipients = await notificationCenter.recipients({
+      id: client.id,
+      userId: client.userId ?? null,
+      contactEmail: client.contactEmail,
+      contactPhone: client.contactPhone,
+      vapiConfig: client.vapiConfig,
+    }).catch(err => {
+      logger.warn(`[CallNotify] destinataires illisibles: ${(err as Error).message}`);
+      return [];
+    });
+
+    if (event !== 'call' && recipients.length > 0) {
+      await notificationCenter.recordInbox(
+        client.id,
+        inboxUsers(recipients),
+        event,
+        {
+          caller: call.callerName || call.callerNumber || null,
+          callId: call.id,
+          outcome: call.outcome,
+          bookingRequested: call.bookingRequested,
+          bookingConfirmed: !!call.bookingConfirmed,
+        },
+        '/dashboard/calls',
+      );
+    }
+
+    const legacy = readPrefs(client);
+    const manualOverride = !!(client.vapiConfig as { callNotify?: unknown } | null | undefined)?.callNotify;
+    let anySms = false;
+    let anyEmail = false;
+
+    /* Fiche sans propriétaire résolu (anciens comptes, tests): le contact de la
+       fiche reste joint selon l'ancienne règle, pour ne rien perdre. */
+    type Target = { isOwner: boolean; email: string | null; phone: string | null; prefs: (typeof recipients)[number]['prefs'] | null };
+    const targets: Target[] = recipients.length > 0
+      ? recipients
+      : [{ isOwner: true, email: client.contactEmail, phone: client.contactPhone, prefs: null }];
+
+    for (const r of targets) {
+      let wantsSms: boolean;
+      let wantsEmail: boolean;
+      if (r.isOwner && (manualOverride || !r.prefs)) {
+        if (legacy.channel === 'off') continue;
+        if (legacy.leadsAndBookingsOnly && !call.isLead && !call.bookingRequested) continue;
+        wantsSms = legacy.channel === 'sms' || legacy.channel === 'both';
+        wantsEmail = legacy.channel === 'email' || legacy.channel === 'both';
+      } else if (r.prefs) {
+        wantsSms = r.prefs[event].sms;
+        wantsEmail = r.prefs[event].email;
+      } else {
+        continue;
+      }
+      if (wantsSms && r.phone && await this.sendSms(client, r.phone, call, legacy, l, link)) anySms = true;
+      if (wantsEmail && r.email && await this.sendEmail(client, r.email, call, l, link)) anyEmail = true;
+    }
+    return { sms: anySms, email: anyEmail };
   }
 
   private async sendSms(
     client: NotifiableClient,
+    to: string,
     call: NotifiableCall,
     prefs: CallNotifyPrefs,
-    fr: boolean,
+    l: EmailLang,
     link: string,
   ): Promise<boolean> {
-    if (!client.contactPhone) return false;
-
     /* Plafond quotidien: compté sur les SMS RÉELLEMENT envoyés de ce type, pas
        sur les appels reçus. Un jour d'affluence coûterait sinon autant en
        Twilio qu'en minutes de voix. */
@@ -282,7 +337,7 @@ class CallNotificationService {
       }
     }
 
-    const who = call.callerName || call.callerNumber || (fr ? 'Numéro masqué' : 'Unknown number');
+    const who = call.callerName || call.callerNumber || tr(l, 'Numéro masqué', 'Verborgen nummer', 'Unknown number');
     const summary = (call.summary || '').replace(/\s+/g, ' ').trim();
 
     /* La ligne qui appelle une action passe EN TÊTE du SMS: un rendez-vous
@@ -293,7 +348,7 @@ class CallNotificationService {
        partis. Les retirer ne faisait donc rien gagner et donnait un français
        fautif au client. */
     const alert = call.bookingRequested && !call.bookingConfirmed
-      ? (fr ? 'RDV demandé, non fixé : à rappeler\n' : 'Appointment requested, not booked: call back\n')
+      ? tr(l, 'RDV demandé, non fixé : à rappeler\n', 'Afspraak gevraagd, niet vastgelegd: terugbellen\n', 'Appointment requested, not booked: call back\n')
       : '';
 
     /* Le séparateur est un TIRET, plus le point médian: U+00B7 n'appartient pas
@@ -304,73 +359,75 @@ class CallNotificationService {
     /* Les champs libres sont BORNÉS avant d'entrer dans le message: la base
        accepte 500 signes de raison sociale et 255 de nom d'appelant, de quoi
        dépasser le plafond à eux seuls, quel que soit le sort du résumé. */
-    const line2 = `${clip(who, 32)}${sep}${duration(call.durationSeconds, fr)}${sep}${outcomeLabel(call.outcome, fr)}`;
+    const line2 = `${clip(who, 32)}${sep}${duration(call.durationSeconds, l)}${sep}${outcomeLabel(call.outcome, l)}`;
     const prefix = `Qwillio${sep}${clip(client.businessName, 40)}\n${alert}${line2}\n`;
     const suffix = `\n${link}`;
     const body = prefix + fitSummary(prefix, summary, suffix) + suffix;
 
     try {
-      const r = await smsService.sendSMS(client.contactPhone, body, {
+      const r = await smsService.sendSMS(to, body, {
         messageType: 'call_notification',
         clientId: client.id,
       });
       return r.success;
     } catch (error) {
-      logger.warn(`[CallNotify] SMS à ${client.contactPhone} échoué:`, error);
+      logger.warn(`[CallNotify] SMS à ${to} échoué:`, error);
       return false;
     }
   }
 
   private async sendEmail(
     client: NotifiableClient,
+    to: string,
     call: NotifiableCall,
-    fr: boolean,
+    l: EmailLang,
     link: string,
   ): Promise<boolean> {
-    if (!client.contactEmail) return false;
 
-    const who = call.callerName || call.callerNumber || (fr ? 'Numéro masqué' : 'Unknown number');
+    const who = call.callerName || call.callerNumber || tr(l, 'Numéro masqué', 'Verborgen nummer', 'Unknown number');
     const facts = [
-      `${fr ? 'Appelant' : 'Caller'} : <strong>${who}</strong>`,
-      `${fr ? 'Durée' : 'Duration'} : ${duration(call.durationSeconds, fr)}`,
-      `${fr ? 'Issue' : 'Outcome'} : ${outcomeLabel(call.outcome, fr)}`,
+      `${tr(l, 'Appelant : ', 'Beller: ', 'Caller: ')}<strong>${who}</strong>`,
+      `${tr(l, 'Durée : ', 'Duur: ', 'Duration: ')}${duration(call.durationSeconds, l)}`,
+      `${tr(l, 'Issue : ', 'Resultaat: ', 'Outcome: ')}${outcomeLabel(call.outcome, l)}`,
     ];
     if (call.bookingRequested) {
       facts.push(
         call.bookingConfirmed
-          ? (fr ? '<strong>Rendez-vous fixé</strong>' : '<strong>Appointment booked</strong>')
-          : (fr
-            ? '<strong>Rendez-vous demandé, NON fixé</strong> : à rappeler'
-            : '<strong>Appointment requested, NOT booked</strong>: needs a call back'),
+          ? tr(l, '<strong>Rendez-vous fixé</strong>', '<strong>Afspraak vastgelegd</strong>', '<strong>Appointment booked</strong>')
+          : tr(l,
+            '<strong>Rendez-vous demandé, NON fixé</strong> : à rappeler',
+            '<strong>Afspraak gevraagd, NIET vastgelegd</strong>: terugbellen',
+            '<strong>Appointment requested, NOT booked</strong>: needs a call back'),
       );
     }
-    if (call.isLead) facts.push(fr ? '<strong>Lead qualifié</strong>' : '<strong>Qualified lead</strong>');
+    if (call.isLead) facts.push(tr(l, '<strong>Lead qualifié</strong>', '<strong>Gekwalificeerde lead</strong>', '<strong>Qualified lead</strong>'));
 
     const html = brandWrap({
-      lang: fr ? 'fr' : 'en',
-      title: fr ? `Appel pris · ${client.businessName}` : `Call handled · ${client.businessName}`,
+      lang: l,
+      title: tr(l, `Appel pris · ${client.businessName}`, `Oproep beantwoord · ${client.businessName}`, `Call handled · ${client.businessName}`),
       preheader: (call.summary || '').slice(0, 140),
       body: [
-        brandTitle(fr ? 'Un appel vient d’être pris' : 'A call was just handled'),
-        brandText(call.summary || (fr ? 'Pas de résumé disponible.' : 'No summary available.')),
+        brandTitle(tr(l, 'Un appel vient d’être pris', 'Er werd net een oproep beantwoord', 'A call was just handled')),
+        brandText(call.summary || tr(l, 'Pas de résumé disponible.', 'Geen samenvatting beschikbaar.', 'No summary available.')),
         brandList(facts),
-        brandButton(fr ? 'Écouter et lire le transcript' : 'Listen and read the transcript', link),
-        brandSmall(fr ? '— Qwillio' : '— Qwillio'),
+        brandButton(tr(l, 'Écouter et lire le transcript', 'Beluisteren en transcript lezen', 'Listen and read the transcript'), link),
+        brandSmall('Qwillio'),
       ].join(''),
     });
 
     try {
       await emailService.send({
-        to: client.contactEmail,
-        subject: fr
-          ? `${who} vient d’appeler ${client.businessName}`
-          : `${who} just called ${client.businessName}`,
+        to,
+        subject: tr(l,
+          `${who} vient d’appeler ${client.businessName}`,
+          `${who} belde net naar ${client.businessName}`,
+          `${who} just called ${client.businessName}`),
         html,
         tags: [{ name: 'campaign', value: 'call_notification' }],
       });
       return true;
     } catch (error) {
-      logger.warn(`[CallNotify] courriel à ${client.contactEmail} échoué:`, error);
+      logger.warn(`[CallNotify] courriel à ${to} échoué:`, error);
       return false;
     }
   }

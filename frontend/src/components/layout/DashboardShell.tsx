@@ -4,13 +4,16 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   LogOut, X, ChevronDown,
   Settings as SettingsIcon, LayoutDashboard,
-  HelpCircle, BookOpen, ShieldCheck, type LucideIcon,
+  HelpCircle, BookOpen, ShieldCheck, Menu, ChevronLeft, ChevronRight, type LucideIcon,
 } from '../icons';
 import { useAuthStore } from '../../stores/authStore';
+import { useBreakpoint } from '../../hooks/useBreakpoint';
 import QwillioLogo from '../QwillioLogo';
 import { t } from '../../styles/admin-theme';
 import GlassSkin, { GlassFilter } from '../v2/ui/liquid-glass';
 import { DARK_GLASS } from '../v2/ui/glassTints';
+import ErrorBoundary from '../ErrorBoundary';
+import PageError from './PageError';
 
 /**
  * Shared dashboard shell — sidebar, top bar, mobile bottom nav.
@@ -61,7 +64,74 @@ export interface DashboardShellProps {
    * (outside main/nav). Useful for modals like the Command Palette.
    */
   overlay?: React.ReactNode;
+  /** Les libellés de la coque, pour un portail traduit. Français par défaut
+   *  (admin et closer ne sont servis qu'en français). */
+  shellLabels?: Partial<ShellLabels>;
+  /**
+   * Feuille « Plus » du téléphone. Présente, elle devient le dernier onglet de
+   * la barre du bas et remplace le tiroir latéral: tout ce qui n'a pas
+   * d'onglet y est à un geste, réglages compris. L'entête mobile affiche
+   * alors le titre de la page à la place du bouton de menu.
+   */
+  moreNav?: MoreNav;
+  /** Sur poste, un bouton replie la barre latérale en colonne d'icônes. */
+  collapsible?: boolean;
+  /**
+   * Un geste qui n'est pas une page (l'agent admin): un onglet de la barre du
+   * bas sur téléphone, et la première ligne de la barre latérale sur poste.
+   * Il ouvre une fenêtre au lieu de naviguer.
+   */
+  navAction?: NavAction;
 }
+
+export interface NavAction {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  open: boolean;
+  onOpen: () => void;
+  /** Le raccourci affiché sur poste, ex. « ⌘J ». */
+  hint?: string;
+  /**
+   * Sur poste, une bulle flottante en bas à droite au lieu de la première
+   * ligne de la barre latérale (le chat du portail client, présent sur toutes
+   * les pages). Au téléphone rien ne change: c'est un onglet de la barre.
+   */
+  fab?: boolean;
+}
+
+export interface MoreNav {
+  label: string;
+  title: string;
+  sections: Array<{ title?: string; items: NavItem[] }>;
+}
+
+const COLLAPSE_KEY = 'qwillio-sidebar-collapsed';
+
+export interface ShellLabels {
+  help: string;
+  docs: string;
+  privacy: string;
+  logout: string;
+  openMenu: string;
+  closeMenu: string;
+  accountAndSettings: string;
+  collapse: string;
+  expand: string;
+  skipToContent: string;
+}
+
+const DEFAULT_SHELL_LABELS: ShellLabels = {
+  help: 'Aide',
+  docs: 'Documentation',
+  privacy: 'Confidentialité',
+  logout: 'Déconnexion',
+  openMenu: 'Ouvrir le menu',
+  closeMenu: 'Fermer le menu',
+  accountAndSettings: 'Compte et réglages',
+  collapse: 'Réduire le menu',
+  expand: 'Déplier le menu',
+  skipToContent: 'Aller au contenu',
+};
 
 export default function DashboardShell(props: DashboardShellProps) {
   const {
@@ -69,12 +139,23 @@ export default function DashboardShell(props: DashboardShellProps) {
     pageTitles, pageTitleFallback = 'Qwillio',
     mobileNav, brandSuffix, scope,
     userFallbackName, userFallbackInitials,
-    topBarExtras, overlay, showHelp = true,
+    topBarExtras, overlay, showHelp = true, moreNav, collapsible = false, navAction,
   } = props;
+  const L: ShellLabels = { ...DEFAULT_SHELL_LABELS, ...props.shellLabels };
 
   const { user, logout } = useAuthStore();
   const location = useLocation();
-  const [collapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => {
+    if (!collapsible) return false;
+    try { return localStorage.getItem(COLLAPSE_KEY) === '1'; } catch { return false; }
+  });
+  const toggleCollapsed = () => setCollapsed(v => {
+    try { localStorage.setItem(COLLAPSE_KEY, v ? '0' : '1'); } catch { /* stockage refusé: le choix vaut pour la session */ }
+    return !v;
+  });
+  const [moreOpen, setMoreOpen] = useState(false);
+  const { isMobile } = useBreakpoint();
+  useEffect(() => { setMoreOpen(false); }, [location.pathname]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(
     (settingsSub || []).some(i => location.pathname.startsWith(i.path))
@@ -117,8 +198,8 @@ export default function DashboardShell(props: DashboardShellProps) {
         to={item.path}
         onClick={() => { setMobileOpen(false); scrollToTop(); }}
         title={collapsed ? item.label : undefined}
-        className={`relative flex items-center gap-3 rounded-[10px] transition-colors duration-150 group
-          ${collapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}`}
+        className={`relative flex items-center gap-3 rounded-full transition-colors duration-150 group
+ ${collapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}`}
         style={active ? {
           background: 'oklch(100% 0 0 / 0.05)',
           color: t.text,
@@ -137,7 +218,7 @@ export default function DashboardShell(props: DashboardShellProps) {
           style={active ? { color: t.brandHi } : undefined}
         />
         {!collapsed && (
-          <span className="text-sm font-medium">{item.label}</span>
+          <span className="text-[13px] font-medium">{item.label}</span>
         )}
         {!active && !collapsed && (
           <span
@@ -170,8 +251,8 @@ export default function DashboardShell(props: DashboardShellProps) {
         to={item.path}
         onClick={() => { setMobileOpen(false); scrollToTop(); }}
         className={`flex items-center gap-3 py-2 rounded-xl transition-colors pl-9 pr-3
-          ${active ? '' : 'hover:bg-white/[0.03]'}`}
-        style={{ color: active ? t.brand : t.textSec }}
+          ${active ? '' : 'hover:bg-portal-field'}`}
+        style={{ color: active ? t.brandHi : t.textSec }}
       >
         <item.icon className="w-4 h-4 flex-shrink-0" />
         <span className="text-[13px] font-medium">{item.label}</span>
@@ -195,8 +276,8 @@ export default function DashboardShell(props: DashboardShellProps) {
         onClick={() => { if (!collapsed) setSettingsOpen(v => !v); }}
         title={collapsed ? settingsLabel : undefined}
         aria-expanded={settingsOpen}
-        className={`w-full relative flex items-center gap-3 rounded-[10px] transition-colors duration-150 group
-          ${collapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}`}
+        className={`w-full relative flex items-center gap-3 rounded-full transition-colors duration-150 group
+ ${collapsed ? 'px-0 py-3 justify-center' : 'px-3 py-2.5'}`}
         style={settingsActive ? {
           background: 'oklch(100% 0 0 / 0.05)',
           color: t.text,
@@ -211,7 +292,7 @@ export default function DashboardShell(props: DashboardShellProps) {
           />
         )}
         <SettingsIcon className="w-[18px] h-[18px] flex-shrink-0" style={settingsActive ? { color: t.brandHi } : undefined} />
-        {!collapsed && <span className="text-sm font-medium flex-1 text-left">{settingsLabel}</span>}
+        {!collapsed && <span className="text-[13px] font-medium flex-1 text-left">{settingsLabel}</span>}
         {!collapsed && (
           <ChevronDown
             className={`w-4 h-4 flex-shrink-0 transition-transform duration-200 ${settingsOpen ? 'rotate-0' : '-rotate-90'}`}
@@ -261,7 +342,7 @@ export default function DashboardShell(props: DashboardShellProps) {
               ? (
                 <>
                   {' '}
-                  <span style={{ color: t.brand }}>
+                  <span style={{ color: t.brandHi }}>
                     {brandSuffix}
                   </span>
                 </>
@@ -275,6 +356,22 @@ export default function DashboardShell(props: DashboardShellProps) {
       <nav className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hide min-h-0 pb-2">
         {/* Plus de surtitre « MENU » au-dessus d'un groupe unique: il nommait
             ce que la colonne est déjà, en capitales espacées. */}
+        {navAction && !navAction.fab && (
+          <button
+            type="button"
+            onClick={() => { setMobileOpen(false); navAction.onOpen(); }}
+            aria-haspopup="dialog"
+            aria-expanded={navAction.open}
+            title={collapsed ? navAction.label : undefined}
+            className={`w-full mb-2 flex items-center gap-3 px-3 py-2 rounded-full text-[13px] font-medium transition-[transform,background-color] hover:bg-portal-raise active:scale-[0.97]
+ ${collapsed ? 'justify-center' : ''}`}
+            style={{ background: 'rgba(255,255,255,0.05)', border: `1px solid ${t.border}`, color: t.text }}
+          >
+            <navAction.icon className="w-[18px] h-[18px] flex-shrink-0" />
+            {!collapsed && <span className="flex-1 text-left">{navAction.label}</span>}
+            {!collapsed && navAction.hint && <kbd className="text-[11px] font-sans" style={{ color: t.textTer }}>{navAction.hint}</kbd>}
+          </button>
+        )}
         <div className="space-y-0.5">
           {primaryNav.map(item => <SidebarLink key={item.path} item={item} />)}
         </div>
@@ -285,42 +382,39 @@ export default function DashboardShell(props: DashboardShellProps) {
       {/* Tiroir mobile: épinglé ici, donc visible à toutes les hauteurs. */}
       {!inlineSettings && settingsSub && settingsSub.length > 0 && <SettingsGroup />}
 
-      {/* Help + Docs */}
+      {/* Aide, documentation et confidentialité: une RANGÉE d'icônes, pas
+          trois lignes de menu (21/12/2026). En trois lignes elles prenaient
+          la hauteur dont le menu a besoin, et Paramètres déplié passait sous
+          la ligne de flottaison sans le moindre indice. Le lien vers la
+          politique de confidentialité doit rester atteignable depuis
+          l'interface (exigence de Google pour l'accès OAuth): il reste là,
+          sur tous les écrans. */}
       {showHelp && !collapsed && (
-        <div className="flex-shrink-0 space-y-0.5 mb-1">
-          <a
-            href="mailto:support@qwillio.com"
-            className="flex items-center gap-3 px-3 py-2 rounded-[10px] transition-colors hover:bg-white/[0.03]"
-            style={{ color: t.textSec }}
-          >
-            <HelpCircle className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">Aide</span>
-          </a>
-          <a
-            href="https://qwillio.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 px-3 py-2 rounded-[10px] transition-colors hover:bg-white/[0.03]"
-            style={{ color: t.textSec }}
-          >
-            <BookOpen className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">Documentation</span>
-          </a>
-          {/* Google exige que la politique de confidentialite soit atteignable
-              DEPUIS l'interface qui demande l'acces aux donnees, pas seulement
-              depuis le site public. Le pied de page public la portait deja
-              (FooterV2), le portail connecte non: c'est le motif de rejet le
-              plus courant des dossiers de verification OAuth. Ce lien vit avec
-              « Aide » et « Documentation » plutot que dans un pied de page: la
-              barre laterale est visible sur tous les ecrans, un pied de page
-              ne l'est pas. */}
+        <div className="flex-shrink-0 flex items-center gap-1 px-1 pt-2">
+          {[
+            { href: 'mailto:support@qwillio.com', icon: HelpCircle, label: L.help, external: false },
+            { href: 'https://qwillio.com', icon: BookOpen, label: L.docs, external: true },
+          ].map(({ href, icon: Icon, label, external }) => (
+            <a
+              key={label}
+              href={href}
+              aria-label={label}
+              title={label}
+              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-portal-field"
+              style={{ color: t.textSec }}
+            >
+              <Icon className="h-[18px] w-[18px]" />
+            </a>
+          ))}
           <Link
             to="/privacy"
-            className="flex items-center gap-3 px-3 py-2 rounded-[10px] transition-colors hover:bg-white/[0.03]"
+            aria-label={L.privacy}
+            title={L.privacy}
+            className="grid h-9 w-9 place-items-center rounded-full transition-colors hover:bg-portal-field"
             style={{ color: t.textSec }}
           >
-            <ShieldCheck className="w-[18px] h-[18px] flex-shrink-0" />
-            <span className="text-[13px] font-medium">Confidentialité</span>
+            <ShieldCheck className="h-[18px] w-[18px]" />
           </Link>
         </div>
       )}
@@ -332,26 +426,42 @@ export default function DashboardShell(props: DashboardShellProps) {
             className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0"
             style={{ background: t.accentGrad }}
           >
-            <span className="text-[10px] font-semibold" style={{ color: '#fff' }}>{initials}</span>
+            <span className="text-[12px] font-semibold" style={{ color: '#0A0A0A' }}>{initials}</span>
           </div>
           {!collapsed && (
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium truncate" style={{ color: t.text }}>{user?.name ?? userFallbackName}</p>
-              <p className="text-[10px] truncate" style={{ color: t.textSec }}>{user?.email}</p>
+              <p className="text-[12px] truncate" style={{ color: t.textSec }}>{user?.email}</p>
             </div>
           )}
         </div>
 
         <button
           onClick={logout}
-          title={collapsed ? 'Déconnexion' : undefined}
-          className={`w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:text-red-400 hover:bg-red-500/[0.08] transition-colors text-sm
-            ${collapsed ? 'justify-center' : ''}`}
+          title={collapsed ? L.logout : undefined}
+          className={`w-full flex items-center gap-3 px-3 py-2 rounded-full hover:text-red-400 hover:bg-red-500/[0.08] transition-colors text-[13px]
+ ${collapsed ? 'justify-center' : ''}`}
           style={{ color: t.textSec }}
         >
           <LogOut className="w-[18px] h-[18px] flex-shrink-0" />
-          {!collapsed && 'Déconnexion'}
+          {!collapsed && L.logout}
         </button>
+        {collapsible && inlineSettings && (
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? L.expand : L.collapse}
+            title={collapsed ? L.expand : L.collapse}
+            className={`w-full flex items-center gap-3 px-3 py-2 rounded-full hover:bg-portal-field transition-colors text-[13px]
+ ${collapsed ? 'justify-center' : ''}`}
+            style={{ color: t.textTer }}
+          >
+            {collapsed
+              ? <ChevronRight className="w-[18px] h-[18px] flex-shrink-0" />
+              : <ChevronLeft className="w-[18px] h-[18px] flex-shrink-0" />}
+            {!collapsed && L.collapse}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -362,6 +472,12 @@ export default function DashboardShell(props: DashboardShellProps) {
        déroulants). Le site public partage la même feuille: sans ce garde-fou,
        une règle écrite pour le sombre repeindrait aussi ses formulaires. */
     <div data-dashboard className="h-screen md:h-screen flex overflow-hidden" style={{ height: '100dvh', background: t.inset, color: t.text }}>
+      <a
+        href="#dashboard-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:px-4 focus:py-2 focus:bg-white focus:text-black"
+      >
+        {L.skipToContent}
+      </a>
       {/* Desktop Sidebar */}
       <aside
         className={`sidebar-surface hidden md:flex flex-col h-screen sticky top-0 flex-shrink-0
@@ -429,8 +545,8 @@ export default function DashboardShell(props: DashboardShellProps) {
 
       {/* Main — inset rounded panel against the darker sidebar gutter */}
       <div
-        className="relative flex-1 flex flex-col min-w-0 overflow-hidden md:rounded-tl-[45px] md:border-l-2 md:border-t-2 border-white/[0.08]"
-        style={{ background: t.panel }}
+        className="relative flex-1 flex flex-col min-w-0 overflow-hidden md:rounded-tl-[45px] md:border-l-2 md:border-t-2 border-portal-line"
+        style={{ background: t.bg }}
       >
         {/* Entête mobile en VIGNETTE (demande utilisateur).
          *
@@ -456,7 +572,10 @@ export default function DashboardShell(props: DashboardShellProps) {
          * En `absolute`, le contenu glisse dessous et s'y efface, ce qui est
          * tout l'objet de la vignette. `<main>` réserve la hauteur en padding
          * pour que le haut de page reste lisible à l'arrêt. */}
-        <header className="md:hidden absolute inset-x-0 top-0 z-30 h-14 flex items-center gap-4 px-4">
+        <header
+          className="md:hidden absolute inset-x-0 top-0 z-30 h-14 box-content flex items-center gap-4 px-4"
+          style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        >
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 overflow-hidden"
@@ -497,20 +616,26 @@ export default function DashboardShell(props: DashboardShellProps) {
           {/* `relative` sur ce qui doit rester LISIBLE: le voile est un
               élément positionné, donc peint au-dessus du contenu en flux. Sans
               ça, la grille, le titre et l'avatar passeraient dessous. */}
+          {moreNav ? (
+            <h1 className="relative text-[17px] font-semibold truncate min-w-0" style={{ color: t.text }}>{pageTitle}</h1>
+          ) : (
           <button
             onClick={() => setMobileOpen(open => !open)}
                         type="button"
-                        aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                        aria-label={mobileOpen ? L.closeMenu : L.openMenu}
                         aria-expanded={mobileOpen}
                         aria-controls="dashboard-mobile-sidebar"
-                        className="md:hidden relative"
+                        /* 40 px de cible autour d'une icône de 20 : `-ml-2.5`
+                           garde l'icône alignée sur la marge de la page. */
+                        className="md:hidden relative -ml-2.5 w-10 h-10 grid place-items-center"
             style={{ color: t.textSec }}
           >
             <LayoutDashboard className="w-5 h-5" />
           </button>
+          )}
 
           <div className="hidden md:block relative">
-            <h1 className="text-sm font-semibold" style={{ color: t.text }}>{pageTitle}</h1>
+            <h1 className="text-[13px] font-semibold" style={{ color: t.text }}>{pageTitle}</h1>
           </div>
 
           <div className="relative flex items-center gap-2 ml-auto">
@@ -532,11 +657,11 @@ export default function DashboardShell(props: DashboardShellProps) {
                 laisserait le client enfermé. */}
             <Link
               to={settingsPath}
-              aria-label="Compte et réglages"
-              className="w-8 h-8 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+              aria-label={L.accountAndSettings}
+              className="w-10 h-10 md:w-8 md:h-8 rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
               style={{ background: t.accentGrad }}
             >
-              <span className="text-xs font-semibold" style={{ color: '#fff' }}>{initials}</span>
+              <span className="text-xs font-semibold" style={{ color: '#0A0A0A' }}>{initials}</span>
             </Link>
           </div>
         </header>
@@ -544,13 +669,67 @@ export default function DashboardShell(props: DashboardShellProps) {
         {/* `pt-[68px]`: les 56 px de l'entête, plus une respiration. C'est du
             padding et non une marge, donc le contenu défile bien SOUS le
             voile au lieu de s'arrêter à son bord. */}
-        <main ref={mainRef} data-scroll-root className="flex-1 p-4 pt-[68px] md:p-8 pb-32 md:pb-8 overflow-auto">
-          <Outlet />
+        <main
+          ref={mainRef}
+          id="dashboard-main"
+          tabIndex={-1}
+          data-scroll-root
+          className="flex-1 p-4 pt-[68px] md:p-8 pb-32 md:pb-8 overflow-auto overflow-x-hidden md:overflow-x-auto"
+          style={isMobile ? {
+            paddingTop: 'calc(68px + env(safe-area-inset-top))',
+            paddingBottom: 'calc(128px + env(safe-area-inset-bottom))',
+          } : undefined}
+        >
+          {/* Un filet PAR PAGE : une page qui plante garde le menu et la barre
+              du bas autour d'elle, au lieu de tout emporter. Changer de page
+              efface l'erreur (`resetKey`). */}
+          <ErrorBoundary
+            scope={`page:${scope}`}
+            resetKey={location.pathname}
+            fallback={({ retry }) => <PageError onRetry={retry} />}
+          >
+            <Outlet />
+          </ErrorBoundary>
         </main>
       </div>
 
       {/* Mobile bottom nav — floating pill with sliding bubble (scoped per dashboard) */}
-      <MobileBottomNav items={mobileNav} pathname={location.pathname} scope={scope} onTap={scrollToTop} />
+      <MobileBottomNav
+        items={mobileNav}
+        pathname={location.pathname}
+        scope={scope}
+        onTap={scrollToTop}
+        more={moreNav ? { label: moreNav.label, open: moreOpen, onOpen: () => setMoreOpen(true) } : undefined}
+        action={navAction}
+      />
+
+      {moreNav && (
+        <MobileMoreSheet
+          open={moreOpen}
+          onClose={() => setMoreOpen(false)}
+          nav={moreNav}
+          isActive={isActive}
+          closeLabel={L.closeMenu}
+          logoutLabel={L.logout}
+          onLogout={logout}
+        />
+      )}
+
+      {/* La bulle du chat sur poste: en bas à droite, sur toutes les pages,
+          cachée tant que le panneau qu'elle ouvre est affiché. */}
+      {navAction?.fab && !navAction.open && (
+        <button
+          type="button"
+          onClick={navAction.onOpen}
+          aria-label={navAction.label}
+          aria-haspopup="dialog"
+          title={navAction.hint ? `${navAction.label} (${navAction.hint})` : navAction.label}
+          className="hidden md:grid fixed bottom-6 right-6 z-40 w-14 h-14 place-items-center rounded-full transition-transform duration-150 ease-out hover:scale-[1.04] active:scale-[0.97]"
+          style={{ background: '#F5F5F7', color: '#0a0a0a', boxShadow: '0 10px 30px rgba(0,0,0,0.45), 0 1px 2px rgba(0,0,0,0.3)' }}
+        >
+          <navAction.icon className="w-[22px] h-[22px]" />
+        </button>
+      )}
 
       {overlay}
     </div>
@@ -558,8 +737,12 @@ export default function DashboardShell(props: DashboardShellProps) {
 }
 
 function MobileBottomNav({
-  items, pathname, scope, onTap,
-}: { items: NavItem[]; pathname: string; scope: string; onTap?: () => void }) {
+  items, pathname, scope, onTap, more, action,
+}: {
+  items: NavItem[]; pathname: string; scope: string; onTap?: () => void;
+  more?: { label: string; open: boolean; onOpen: () => void };
+  action?: NavAction;
+}) {
   /* Le fragment ne fait pas partie du chemin.
      Une entrée peut viser un panneau (`/dashboard/receptionist#identite`), et
      `pathname` ne contient jamais le `#`: comparer les chaînes telles quelles
@@ -572,12 +755,24 @@ function MobileBottomNav({
       return item.exact ? pathname === base : pathname.startsWith(base);
     });
   });
-  const itemPct = 100 / items.length;
-  const showBubble = activeIdx >= 0;
+  /* « Plus » est actif quand aucun onglet ne l'est (on est sur une page de la
+     feuille) ou quand la feuille est ouverte. */
+  const slots = items.length + (more ? 1 : 0) + (action ? 1 : 0);
+  /* Le geste (le chat) passe AVANT « Plus »: la bulle de « Plus » se décale
+     donc d'une case quand il est là. */
+  const moreIdx = items.length + (action ? 1 : 0);
+  const bubbleIdx = more && (more.open || activeIdx < 0) ? moreIdx : activeIdx;
+  const itemPct = 100 / slots;
+  const showBubble = bubbleIdx >= 0;
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="fixed bottom-5 left-0 right-0 z-50 flex md:hidden flex-col items-center gap-2 px-4">
+    <nav
+      aria-label="Navigation"
+      data-testid="mobile-tab-bar"
+      className="fixed left-0 right-0 z-50 flex md:hidden flex-col items-center gap-2 px-4"
+      style={{ bottom: 'calc(env(safe-area-inset-bottom) + 20px)' }}
+    >
       <GlassFilter />
       {/* Le filet du bord vit sur la BOITE, pas sur le verre: `GlassSkin` est
           une couche en `inset-0` a laquelle un bord serait pose sans rayon,
@@ -609,7 +804,7 @@ function MobileBottomNav({
             className="absolute pointer-events-none"
             initial={false}
             animate={{
-              left: `${activeIdx * itemPct + itemPct / 2}%`,
+              left: `${bubbleIdx * itemPct + itemPct / 2}%`,
               borderRadius: reduceMotion
                 ? '50%'
                 : [
@@ -638,13 +833,14 @@ function MobileBottomNav({
         )}
 
         {items.map((item, i) => {
-          const active = i === activeIdx;
+          const active = i === bubbleIdx;
           return (
             <Link
               key={item.path}
               to={item.path}
               onClick={() => onTap?.()}
               aria-label={item.label}
+              aria-current={active ? 'page' : undefined}
               className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
               style={{ color: active ? '#fff' : 'rgba(255,255,255,0.40)' }}
             >
@@ -655,11 +851,160 @@ function MobileBottomNav({
                  libellé vit dans `aria-label`, le lien garde un nom accessible.
                  La ligne est un centre unique: l'icône y est centrée en X ET
                  en Y, quel que soit l'état actif. */}
-              <item.icon className="relative z-10 w-[22px] h-[22px]" />
+              {/* Vue d'ensemble: la marque Qwillio en noir et blanc, à la
+                  place d'une grille générique (demande du propriétaire). */}
+              {item.path === '/dashboard'
+                ? <QwillioLogo mono size={30} className="relative z-10" />
+                : <item.icon className="relative z-10 w-[22px] h-[22px]" />}
             </Link>
           );
         })}
+        {/* Le geste (l'agent, le chat) avant « Plus »: il ouvre une fenêtre,
+            il ne déplace pas la bulle, qui reste sur la page où l'on est. Une
+            pastille pleine le distingue des onglets qui naviguent. */}
+        {action && (
+          <button
+            type="button"
+            onClick={action.onOpen}
+            aria-label={action.label}
+            aria-haspopup="dialog"
+            aria-expanded={action.open}
+            className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
+          >
+            <span
+              className="relative z-10 w-10 h-10 grid place-items-center rounded-full"
+              /* Moins blanche que la pastille pleine d'avant: une goutte claire
+                 et translucide, du même verre que la barre, qui reste le geste
+                 le plus visible sans éblouir sur fond noir. */
+              style={{
+                background: 'rgba(255,255,255,0.22)',
+                color: '#fff',
+                border: '1px solid rgba(255,255,255,0.30)',
+                boxShadow: 'inset 0 1px 2px rgba(255,255,255,0.25)',
+              }}
+            >
+              <action.icon className="w-[20px] h-[20px]" />
+            </span>
+          </button>
+        )}
+        {more && (
+          <button
+            type="button"
+            onClick={more.onOpen}
+            aria-label={more.label}
+            aria-haspopup="dialog"
+            aria-expanded={more.open}
+            className="relative z-10 flex-1 flex items-center justify-center min-h-[52px] transition-transform active:scale-[0.97]"
+            style={{ color: bubbleIdx === moreIdx ? '#fff' : 'rgba(255,255,255,0.40)' }}
+          >
+            <Menu className="relative z-10 w-[22px] h-[22px]" />
+          </button>
+        )}
       </div>
-    </div>
+    </nav>
+  );
+}
+
+/**
+ * La feuille « Plus »: tout ce qui n'a pas d'onglet, à un geste.
+ * Elle monte du bas (là où est le pouce), se ferme au voile, à Échap, ou en
+ * choisissant une page. Les lignes font 48 px: une cible tactile, pas un menu
+ * de poste rétréci.
+ */
+function MobileMoreSheet({
+  open, onClose, nav, isActive, closeLabel, logoutLabel, onLogout,
+}: {
+  open: boolean; onClose: () => void; nav: MoreNav;
+  isActive: (path: string, exact?: boolean) => boolean;
+  closeLabel: string; logoutLabel: string; onLogout: () => void;
+}) {
+  const reduce = useReducedMotion();
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    closeBtn.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+  return (
+    <AnimatePresence>
+      {open && (
+        <>
+          <motion.div
+            className="md:hidden fixed inset-0 z-[60] bg-black/60"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={onClose}
+            aria-hidden="true"
+          />
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={nav.title}
+            data-testid="more-sheet"
+            className="md:hidden fixed inset-x-0 bottom-0 z-[61] rounded-t-[24px] border-t border-portal-line max-h-[85dvh] overflow-y-auto overscroll-contain"
+            style={{ background: t.elevated, paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}
+            initial={reduce ? { opacity: 0 } : { y: '100%' }}
+            animate={reduce ? { opacity: 1 } : { y: 0 }}
+            exit={reduce ? { opacity: 0 } : { y: '100%' }}
+            transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <div className="sticky top-0 z-10 flex items-center justify-between px-5 pt-3 pb-2" style={{ background: t.elevated }}>
+              <span aria-hidden="true" className="absolute left-1/2 top-2 -translate-x-1/2 h-1 w-10 rounded-full bg-white/20" />
+              <h2 className="pt-3 text-[17px] font-semibold" style={{ color: t.text }}>{nav.title}</h2>
+              <button
+                ref={closeBtn}
+                type="button"
+                onClick={onClose}
+                aria-label={closeLabel}
+                className="mt-3 w-11 h-11 -mr-2 rounded-full flex items-center justify-center hover:bg-portal-raise transition-colors active:scale-[0.97]"
+                style={{ color: t.textSec }}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            {nav.sections.map((section, si) => (
+              <div key={si} className="px-3 pt-2">
+                {section.title && (
+                  <p className="px-3 pt-2 pb-1 text-[12px] font-medium" style={{ color: t.textTer }}>{section.title}</p>
+                )}
+                <ul>
+                  {section.items.map(item => {
+                    const active = isActive(item.path, item.exact);
+                    return (
+                      <li key={item.path}>
+                        <Link
+                          to={item.path}
+                          onClick={onClose}
+                          aria-current={active ? 'page' : undefined}
+                          className="flex items-center gap-3 min-h-[48px] px-3 rounded-full transition-colors active:bg-portal-raise"
+                          style={{ color: active ? t.text : t.textSec, background: active ? 'oklch(100% 0 0 / 0.05)' : undefined }}
+                        >
+                          <item.icon className="w-5 h-5 flex-shrink-0" style={active ? { color: t.brandHi } : undefined} />
+                          <span className="text-[15px] font-medium flex-1">{item.label}</span>
+                          <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: t.textTer }} />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+            <div className="px-3 pt-3">
+              <button
+                type="button"
+                onClick={() => { onClose(); onLogout(); }}
+                className="w-full flex items-center gap-3 min-h-[48px] px-3 rounded-full transition-colors active:bg-red-500/[0.08]"
+                style={{ color: t.textSec }}
+              >
+                <LogOut className="w-5 h-5 flex-shrink-0" />
+                <span className="text-[15px] font-medium">{logoutLabel}</span>
+              </button>
+            </div>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
   );
 }

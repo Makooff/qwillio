@@ -10,6 +10,7 @@ import { env } from '../config/env';
 import { getErrors, markResolved } from '../utils/error-store';
 import { getPlan } from '../config/plans';
 import { adminClientsService } from '../services/admin-clients.service';
+import { listClients, clientOverview, updateClient, addClientNote, extendTrial } from '../services/admin-client-control';
 import { emailService } from '../services/email.service';
 import { smsService } from '../services/sms.service';
 import { smsTemplates } from '../services/sms-templates';
@@ -59,6 +60,46 @@ router.delete('/logs', async (_req: Request, res: Response) => {
 // ─── Test email — fires any of our transactional templates against
 // an arbitrary address. Admin only. Reports the Resend ID + error
 // inline so we can debug deliverability without leaving the app.
+// L'agent du tableau de bord : il cherche, lit, envoie sur demande, fait le
+// point sur un client. Les garde-fous d'envoi sont ceux de `outreachService`.
+router.post('/copilot', async (req: Request, res: Response) => {
+  const { copilotChat, cleanHistory } = await import('../services/admin-copilot.service');
+  const history = cleanHistory(req.body?.messages);
+  if (!history.length || history[history.length - 1].role !== 'user') {
+    return res.status(400).json({ error: 'empty_message' });
+  }
+  const raw = req.body?.sender && typeof req.body.sender === 'object' ? req.body.sender : {};
+  const pick = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : '');
+  const sender = { prenom: pick(raw.prenom), nom: pick(raw.nom), telephone: pick(raw.telephone), lienVideo: pick(raw.lienVideo) };
+  const operatorId = (req as any).userId as string | undefined;
+  const operatorUser = operatorId
+    ? await prisma.user.findUnique({ where: { id: operatorId }, select: { email: true } }).catch(() => null)
+    : null;
+  try {
+    res.json(await copilotChat(history, sender, undefined, { email: operatorUser?.email ?? null, userId: operatorId ?? null }));
+  } catch (err) {
+    logger.error('[AdminCopilot] chat failed:', err);
+    const { upstreamReason } = await import('../services/admin-copilot.service');
+    res.status(502).json({ error: 'copilot_unavailable', reason: upstreamReason(err) });
+  }
+});
+
+// Le clic « Confirmer » du fondateur sur un geste proposé par l'agent. Le jeton
+// est signé côté serveur : le modèle ne peut ni le fabriquer ni l'exécuter.
+router.post('/copilot/confirm', async (req: Request, res: Response) => {
+  const { readToken, executeConfirmed } = await import('../services/admin-copilot-ops');
+  const action = readToken(req.body?.token);
+  if (!action) return res.status(400).json({ ok: false, error: 'invalid_or_expired' });
+  try {
+    const result = await executeConfirmed(action.tool, action.args as Record<string, any>);
+    logger.info(`[AdminCopilot] action confirmée par ${(req as any).userId}: ${action.tool} → ${result.ok ? 'ok' : 'refus'}`);
+    res.status(result.ok ? 200 : 422).json(result);
+  } catch (err) {
+    logger.error('[AdminCopilot] confirm failed:', err);
+    res.status(500).json({ ok: false, message: 'L’action a échoué côté serveur.' });
+  }
+});
+
 router.post('/test-email', async (req: Request, res: Response) => {
   const to   = String(req.body?.to   || '').trim();
   const type = String(req.body?.type || 'welcome').trim();
@@ -493,109 +534,12 @@ router.post('/voices/cartesia', async (_req: Request, res: Response) => {
   }
 });
 
-// ─── Bot config (used by AdminSettings page) ─────────────
-// GET  /api/admin/bot-config  — returns AdminConfig + BotStatus + env defaults
-router.get('/bot-config', async (_req: Request, res: Response) => {
-  try {
-    const [adminCfg, bot] = await Promise.all([
-      prisma.adminConfig.findFirst().catch(() => null),
-      prisma.botStatus.findFirst({ select: { callsQuotaDaily: true } }),
-    ]);
-    res.json({
-      // Call scheduling
-      startHour:           adminCfg?.callWindowStart ?? env.AUTOMATION_START_HOUR,
-      endHour:             adminCfg?.callWindowEnd ?? env.AUTOMATION_END_HOUR,
-      callsPerDay:         bot?.callsQuotaDaily ?? adminCfg?.callsPerDay ?? env.CALLS_PER_DAY,
-      callIntervalSeconds: (adminCfg?.callIntervalMinutes ?? env.CALL_INTERVAL_MINUTES) * 60,
-      activeDays:          env.AUTOMATION_DAYS,
-      maxCallDuration:     (adminCfg?.maxCallDurationMin ?? 10) * 60,
-      retryDelay:          3600,
-      maxRetries:          3,
-      // Prospecting
-      prospectionQuotaPerDay: adminCfg?.prospectionQuotaPerDay ?? env.PROSPECTION_DAILY_QUOTA,
-      minPriorityScore:       adminCfg?.minPriorityScore ?? env.MIN_PRIORITY_SCORE,
-      targetCities:           adminCfg?.targetCities ?? env.PROSPECTION_CITIES,
-      targetNiches:           adminCfg?.targetNiches ?? [],
-      apifyTargetCities:      adminCfg?.apifyTargetCities ?? [],
-      // VAPI voice settings
-      vapiModel:              env.VAPI_MODEL,
-      vapiVoiceId:            adminCfg?.vapiVoiceId ?? env.VAPI_VOICE_ID,
-      vapiStability:          env.VAPI_STABILITY,
-      vapiSimilarityBoost:    env.VAPI_SIMILARITY_BOOST,
-      vapiStyle:              env.VAPI_STYLE,
-      vapiLatency:            env.VAPI_OPTIMIZE_LATENCY,
-      vapiInterruptionMs:     env.VAPI_INTERRUPTION_THRESHOLD,
-      vapiSilenceTimeout:     adminCfg?.silenceTimeoutSeconds ?? env.VAPI_SILENCE_TIMEOUT,
-      vapiMaxDuration:        env.VAPI_MAX_DURATION,
-      // Env-level settings (read-only info)
-      smsEnabled:             env.SMS_ENABLED,
-      prospectionRadius:      env.PROSPECTION_RADIUS_METERS,
-      timezone:               env.TZ,
-      resendFrom:             env.RESEND_FROM_EMAIL,
-      resendReplyTo:          env.RESEND_REPLY_TO,
-      jwtExpiresIn:           env.JWT_EXPIRES_IN,
-      bcryptRounds:           env.BCRYPT_ROUNDS,
-    });
-  } catch (err: any) {
-    logger.error('[API] bot-config GET failed:', err);
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// POST /api/admin/bot-config  — persists to AdminConfig + BotStatus
-router.post('/bot-config', async (req: Request, res: Response) => {
-  try {
-    const body = req.body as Record<string, any>;
-
-    // Update BotStatus.callsQuotaDaily
-    if (body.callsPerDay !== undefined) {
-      const bot = await prisma.botStatus.findFirst({ select: { id: true } });
-      if (bot) {
-        await prisma.botStatus.update({
-          where: { id: bot.id },
-          data: { callsQuotaDaily: Math.min(Math.max(Number(body.callsPerDay), 1), 500) },
-        });
-      }
-    }
-
-    // Upsert AdminConfig with all supported fields
-    const cfgData: Record<string, any> = {};
-    if (body.callsPerDay !== undefined)           cfgData.callsPerDay = Math.min(Math.max(Number(body.callsPerDay), 1), 500);
-    if (body.startHour !== undefined)              cfgData.callWindowStart = Math.min(Math.max(Number(body.startHour), 0), 23);
-    if (body.endHour !== undefined)                cfgData.callWindowEnd = Math.min(Math.max(Number(body.endHour), 0), 23);
-    if (body.callIntervalSeconds !== undefined)    cfgData.callIntervalMinutes = Math.max(1, Math.round(Number(body.callIntervalSeconds) / 60));
-    if (body.maxCallDuration !== undefined)        cfgData.maxCallDurationMin = Math.max(1, Math.round(Number(body.maxCallDuration) / 60));
-    if (body.prospectionQuotaPerDay !== undefined) cfgData.prospectionQuotaPerDay = Math.max(1, Number(body.prospectionQuotaPerDay));
-    if (body.minPriorityScore !== undefined)       cfgData.minPriorityScore = Math.max(0, Number(body.minPriorityScore));
-    if (body.vapiSilenceTimeout !== undefined)     cfgData.silenceTimeoutSeconds = Math.max(5, Number(body.vapiSilenceTimeout));
-    if (body.targetCities && Array.isArray(body.targetCities))       cfgData.targetCities = body.targetCities;
-    if (body.targetNiches && Array.isArray(body.targetNiches))       cfgData.targetNiches = body.targetNiches;
-    if (body.apifyTargetCities && Array.isArray(body.apifyTargetCities)) cfgData.apifyTargetCities = body.apifyTargetCities;
-
-    if (Object.keys(cfgData).length > 0) {
-      const existing = await prisma.adminConfig.findFirst({ select: { id: true } });
-      if (existing) {
-        await prisma.adminConfig.update({ where: { id: existing.id }, data: cfgData });
-      } else {
-        await prisma.adminConfig.create({ data: cfgData });
-      }
-    }
-
-    logger.info(`[API] bot-config saved: ${JSON.stringify(Object.keys(cfgData))}`);
-    res.json({ success: true });
-  } catch (err: any) {
-    logger.error('[API] bot-config POST failed:', err);
-    res.status(500).json({ error: err.message });
-  }
-});
-
 const EMPTY_DASHBOARD = {
   prospects: { total: 0, newThisMonth: 0, byStatus: {} as Record<string, number> },
   clients: { totalActive: 0, newThisMonth: 0, byPlan: {} as Record<string, number> },
   revenue: { mrr: 0, setupFeesThisMonth: 0, totalThisMonth: 0 },
   conversion: { prospectToClient: 0, quoteAcceptanceRate: 0 },
   calls: { today: 0, thisWeek: 0, successRate: 0 },
-  bot: { isActive: false, callsToday: 0, callsQuota: 50 },
   prospectsReadyToCall: 0,
   activity: [] as any[],
 };
@@ -635,64 +579,82 @@ router.get('/prospects', async (_req: Request, res: Response) => {
   }
 });
 
-router.get('/clients', async (_req: Request, res: Response) => {
+/**
+ * GET /api/admin/today — ce qui demande l'attention aujourd'hui, et les
+ * chiffres du jour. Les MÊMES lectures que l'agent (`today_briefing`,
+ * `dashboard`) : l'accueil et l'agent ne peuvent pas se contredire.
+ */
+router.get('/today', async (_req: Request, res: Response) => {
   try {
-    const clients = await prisma.client.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-      select: {
-        id: true, businessName: true, contactName: true, contactEmail: true, contactPhone: true,
-        planType: true, subscriptionStatus: true, setupFee: true, monthlyFee: true, createdAt: true,
-      }
-    });
-    res.json(clients);
+    const { runOpsTool } = await import('../services/admin-copilot-ops');
+    const ctx = { activity: [], pending: [] };
+    const [briefing, numbers] = await Promise.all([
+      runOpsTool('today_briefing', {}, ctx),
+      runOpsTool('dashboard', {}, ctx),
+    ]);
+    res.json({ briefing, numbers });
   } catch (err: any) {
-    logger.error('[API] Clients list error:', err);
-    res.json([]);
+    logger.error('[API] Today error:', err);
+    res.status(500).json({ error: 'Le point du jour est indisponible.' });
   }
 });
 
-router.get('/calls', async (req: Request, res: Response) => {
+/** GET /api/admin/clients?search=&status= — la liste, avec l'activité des 30 derniers jours. */
+router.get('/clients', async (req: Request, res: Response) => {
   try {
-    const page = Math.max(1, parseInt(req.query['page'] as string) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(req.query['limit'] as string) || 30));
-    const skip = (page - 1) * limit;
-    const statusFilter = req.query['status'] as string | undefined;
-    const search = req.query['search'] as string | undefined;
-    const dateFrom = req.query['dateFrom'] as string | undefined;
-    const dateTo = req.query['dateTo'] as string | undefined;
-
-    const where: Record<string, unknown> = {};
-    if (statusFilter && statusFilter !== 'all') where['status'] = statusFilter;
-    if (dateFrom || dateTo) {
-      where['createdAt'] = {
-        ...(dateFrom ? { gte: new Date(`${dateFrom}T00:00:00.000Z`) } : {}),
-        ...(dateTo ? { lte: new Date(`${dateTo}T23:59:59.999Z`) } : {}),
-      };
-    }
-    if (search) {
-      where['OR'] = [
-        { phoneNumber: { contains: search, mode: 'insensitive' } },
-        { prospect: { businessName: { contains: search, mode: 'insensitive' } } },
-      ];
-    }
-
-    const [calls, total] = await Promise.all([
-      prisma.call.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
-        include: {
-          prospect: { select: { businessName: true, contactName: true, phone: true, niche: true } },
-        },
-      }),
-      prisma.call.count({ where }),
-    ]);
-    res.json({ calls, total, page, limit });
+    res.json(await listClients({
+      search: typeof req.query.search === 'string' ? req.query.search : undefined,
+      status: typeof req.query.status === 'string' ? req.query.status : undefined,
+    }));
   } catch (err: any) {
-    logger.error('[API] Calls list error:', err);
-    res.json({ calls: [], total: 0, page: 1, limit: 30 });
+    logger.error('[API] Clients list error:', err);
+    res.status(500).json({ error: 'Liste des clients indisponible.' });
+  }
+});
+
+/** GET /api/admin/clients/:id/overview — la fiche complète d'un client. */
+router.get('/clients/:id/overview', async (req: Request, res: Response) => {
+  try {
+    const out = await clientOverview(req.params.id as string);
+    if (!out) return res.status(404).json({ error: 'Client introuvable.' });
+    res.json(out);
+  } catch (err: any) {
+    logger.error('[API] Client overview error:', err);
+    res.status(500).json({ error: 'Fiche indisponible.' });
+  }
+});
+
+/** PATCH /api/admin/clients/:id — les champs sûrs seulement (voir admin-client-control). */
+router.patch('/clients/:id', async (req: Request, res: Response) => {
+  try {
+    const out = await updateClient(req.params.id as string, req.body ?? {});
+    if (!out.ok) return res.status(out.status).json({ error: out.error });
+    res.json(out);
+  } catch (err: any) {
+    logger.error('[API] Client update error:', err);
+    res.status(500).json({ error: 'Modification impossible.' });
+  }
+});
+
+router.post('/clients/:id/notes', async (req: Request, res: Response) => {
+  try {
+    const out = await addClientNote(req.params.id as string, req.body?.note);
+    if (!out.ok) return res.status(out.status).json({ error: out.error });
+    res.json(out);
+  } catch (err: any) {
+    logger.error('[API] Client note error:', err);
+    res.status(500).json({ error: 'Note non enregistrée.' });
+  }
+});
+
+router.post('/clients/:id/extend-trial', async (req: Request, res: Response) => {
+  try {
+    const out = await extendTrial(req.params.id as string, req.body?.days);
+    if (!out.ok) return res.status(out.status).json({ error: out.error });
+    res.json(out);
+  } catch (err: any) {
+    logger.error('[API] Extend trial error:', err);
+    res.status(500).json({ error: 'Prolongation impossible.' });
   }
 });
 
@@ -787,6 +749,21 @@ router.put('/lignes/:clientId', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * GET /api/admin/clients/at-risk — les lignes qui se sont tues ou n'ont jamais
+ * parlé (`client-health.service.ts`). Un renvoi coupé ne casse rien chez nous :
+ * c'est le seul endroit où il se voit avant le départ du client.
+ */
+router.get('/clients/at-risk', async (_req: Request, res: Response) => {
+  try {
+    const { atRiskClients } = await import('../services/client-health.service');
+    res.json({ clients: await atRiskClients() });
+  } catch (err: any) {
+    logger.error('[API] At-risk clients error:', err);
+    res.status(500).json({ error: 'Failed to load at-risk clients' });
+  }
+});
+
 router.get('/lignes', async (_req: Request, res: Response) => {
   try {
     const clients = await prisma.client.findMany({
@@ -864,90 +841,6 @@ router.get('/system', async (_req: Request, res: Response) => {
   } catch (err: any) {
     logger.error('[API] System error:', err);
     res.json({ db: 'error', error: err.message });
-  }
-});
-
-router.post('/bot/start', async (_req: Request, res: Response) => {
-  try {
-    const existing = await prisma.botStatus.findFirst();
-    const bot = existing
-      ? await prisma.botStatus.update({ where: { id: existing.id }, data: { isActive: true } })
-      : await prisma.botStatus.create({ data: { isActive: true, callsQuotaDaily: 50, callsToday: 0 } });
-    res.json({ success: true, message: 'Bot started', bot });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-router.post('/bot/reset-quota', async (_req: Request, res: Response) => {
-  try {
-    const existing = await prisma.botStatus.findFirst();
-    if (existing) {
-      await prisma.botStatus.update({ where: { id: existing.id }, data: { callsToday: 0 } });
-    }
-    // Also clean up orphan queued calls with no vapiCallId (failed VAPI attempts)
-    const cleaned = await prisma.call.deleteMany({
-      where: { status: 'queued', vapiCallId: null },
-    });
-    res.json({ success: true, message: `Quota reset to 0. Cleaned ${cleaned.count} orphan queued calls.` });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-router.post('/bot/stop', async (_req: Request, res: Response) => {
-  try {
-    const existing = await prisma.botStatus.findFirst();
-    const bot = existing
-      ? await prisma.botStatus.update({ where: { id: existing.id }, data: { isActive: false } })
-      : await prisma.botStatus.create({ data: { isActive: false, callsQuotaDaily: 50, callsToday: 0 } });
-    res.json({ success: true, message: 'Bot stopped', bot });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// ─── AI endpoints ──────────────────────────────────────────
-
-// GET /api/admin/ai/insights
-router.get('/ai/insights', async (_req: Request, res: Response) => {
-  try {
-    const insights = await prisma.nicheInsight.findMany({
-      orderBy: { updatedAt: 'desc' },
-      take: 50,
-    });
-    res.json({ insights });
-  } catch (e) {
-    logger.error('[API] AI insights error:', e);
-    res.json({ insights: [] });
-  }
-});
-
-// GET /api/admin/ai/scripts
-router.get('/ai/scripts', async (_req: Request, res: Response) => {
-  try {
-    const scripts = await prisma.scriptMutation.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-    });
-    res.json({ scripts });
-  } catch (e) {
-    logger.error('[API] AI scripts error:', e);
-    res.json({ scripts: [] });
-  }
-});
-
-// GET /api/admin/ai/decisions
-router.get('/ai/decisions', async (_req: Request, res: Response) => {
-  try {
-    const decisions = await prisma.aiDecision.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
-    res.json({ decisions });
-  } catch (e) {
-    logger.error('[API] AI decisions error:', e);
-    res.json({ decisions: [] });
   }
 });
 

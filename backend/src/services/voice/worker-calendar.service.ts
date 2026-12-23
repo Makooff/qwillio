@@ -3,6 +3,7 @@ import { businessTimezone, zonedInstant } from '../../utils/zoned-time';
 import { resolveCalendar, type ResolvedCalendar } from '../calendar-provider.service';
 import { googleCalendarService } from '../google-calendar.service';
 import { outlookCalendarService } from '../outlook-calendar.service';
+import { activeBookingBackend, BookingBackendService, bookingBackendService } from '../booking-backends/booking-backend.service';
 
 const SLOT_MS = 30 * 60_000;
 type BusyInterval = { start: Date; end: Date };
@@ -48,35 +49,74 @@ function googleInstant(value: unknown): Date {
   return new Date(value);
 }
 
+/** Vrai quand [start, end) est entièrement couvert par l'union des plages. */
+export function coveredBy(interval: BusyInterval, spans: Array<{ start: number; end: number }>): boolean {
+  let cursor = interval.start.getTime();
+  const end = interval.end.getTime();
+  for (const span of [...spans].sort((a, b) => a.start - b.start)) {
+    if (span.start > cursor) break;
+    if (span.end > cursor) cursor = span.end;
+    if (cursor >= end) return true;
+  }
+  return cursor >= end;
+}
+
 /** Read-only adapter for the worker's 30-minute grid, independent of Vapi hours.
  * No availability cache: every read checks this client's currently active agenda.
  */
 export class WorkerCalendarService {
   // Local injection seam: tests replace the provider transport, never global fetch.
-  constructor(private readonly request: typeof fetch = (...args) => fetch(...args)) {}
+  constructor(
+    private readonly request: typeof fetch = (...args) => fetch(...args),
+    private readonly backends: BookingBackendService = bookingBackendService,
+  ) {}
 
-  async takenSlots(clientId: string, day: string): Promise<string[]> {
+  /**
+   * Les créneaux PRIS ce jour-là, pour un site quand on le connaît.
+   *
+   * MULTI-SITES (13/12/2026): l'index anti-double-réservation porte le site
+   * (`client_bookings_slot_site_unique`), donc 10 h à Bruxelles ne prend plus
+   * 10 h à Liège. Avec `locationId`, seuls les rendez-vous de CE site et ceux
+   * sans site (pris avant les sites, ou depuis le portail) occupent la grille.
+   * Sans site, tout le client occupe la grille, comme avant: lire trop large
+   * fait proposer moins, jamais un créneau que la base refuserait.
+   *
+   * L'agenda connecté est le plus souvent UN seul agenda pour tous les sites,
+   * et chaque rendez-vous y pose son événement: sans correction, le 10 h de
+   * Bruxelles y bloquerait encore Liège. Une plage occupée ENTIÈREMENT
+   * couverte par des rendez-vous d'autres sites est donc écartée; dès qu'elle
+   * dépasse (une réunion du gérant, un congé), elle bloque, parce qu'on ne
+   * sait plus ce qu'elle contient.
+   */
+  async takenSlots(clientId: string, day: string, locationId?: string | null): Promise<string[]> {
     const { start, end, nextDay } = dayBounds(day);
-    const client = await prisma.client.findUnique({
-      where: { id: clientId },
-      select: {
-        googleCalendarRefreshToken: true, googleCalendarId: true,
-        outlookRefreshToken: true, outlookCalendarId: true, calendarProvider: true,
-        onboardingData: true, country: true, city: true, agentLanguage: true,
-      },
-    });
+    // Both reads are independent and the worker waits on this during a live
+    // call: issue them together instead of paying two sequential round-trips.
+    const [client, bookings] = await Promise.all([
+      prisma.client.findUnique({
+        where: { id: clientId },
+        select: {
+          googleCalendarRefreshToken: true, googleCalendarId: true,
+          outlookRefreshToken: true, outlookCalendarId: true, calendarProvider: true,
+          calcomCredentials: true, calendlyCredentials: true,
+          onboardingData: true, country: true, city: true, agentLanguage: true,
+        },
+      }),
+      // bookingDate is a day label stored as a timestamp, not a local instant.
+      prisma.clientBooking.findMany({
+        where: {
+          clientId, status: 'confirmed', bookingTime: { not: null },
+          bookingDate: { gte: start, lt: end },
+        },
+        select: { bookingTime: true, locationId: true },
+      }),
+    ]);
     if (!client) throw new Error('Client not found');
-
-    // bookingDate is a day label stored as a timestamp, not a local instant.
-    const bookings = await prisma.clientBooking.findMany({
-      where: {
-        clientId, status: 'confirmed', bookingTime: { not: null },
-        bookingDate: { gte: start, lt: end },
-      },
-      select: { bookingTime: true },
-    });
+    const site = locationId || null;
+    const ours = site ? bookings.filter(b => !b.locationId || b.locationId === site) : bookings;
+    const others = site ? bookings.filter(b => b.locationId && b.locationId !== site) : [];
     const taken = new Set<string>();
-    for (const booking of bookings) {
+    for (const booking of ours) {
       const minutes = slotMinutes(booking.bookingTime);
       // Worker bookings last 30 minutes, including legacy unaligned starts.
       for (let slot = Math.floor(minutes / 30) * 30; slot < Math.min(minutes + 30, 1440); slot += 30) {
@@ -84,16 +124,37 @@ export class WorkerCalendarService {
       }
     }
 
-    const target = resolveCalendar(client);
-    if (!target) return [...taken].sort(); // A calendar is optional; DB is not.
+    const backend = activeBookingBackend(client);
+    const target = backend ? null : resolveCalendar(client);
+    if (!target && !backend) return [...taken].sort(); // A calendar is optional; DB is not.
     const timezone = businessTimezone(client);
     const localStart = zonedInstant(day, '00:00', timezone);
     const localEnd = zonedInstant(nextDay, '00:00', timezone);
-    const busy = await this.readBusy(target, start, timezone, localStart, localEnd);
-
     const clock = new Intl.DateTimeFormat('en-GB', {
       timeZone: timezone, hourCycle: 'h23', hour: '2-digit', minute: '2-digit',
     });
+
+    if (backend) {
+      /* Calendly and Cal.com answer with FREE start times, and only accept a
+         booking on one of them. A grid slot is free only when the provider
+         offers that exact start: a 9:30 inside a 9:00-10:00 slot would be
+         refused at booking time, after the caller heard it confirmed. */
+      const free = await this.backends.availableIntervals(client, backend, day, nextDay, localStart, localEnd, timezone);
+      const starts = new Set(free.map(interval => interval.start.getTime()));
+      for (let instant = localStart.getTime(); instant < localEnd.getTime(); instant += SLOT_MS) {
+        if (!starts.has(instant)) taken.add(clock.format(new Date(instant)));
+      }
+      return [...taken].sort();
+    }
+
+    const allBusy = await this.readBusy(target!, start, timezone, localStart, localEnd);
+    const otherSpans = others.map(b => {
+      const from = zonedInstant(day, hhmm(slotMinutes(b.bookingTime)), timezone).getTime();
+      return { start: from, end: from + SLOT_MS };
+    });
+    const busy = otherSpans.length
+      ? allBusy.filter(interval => !coveredBy(interval, otherSpans))
+      : allBusy;
     // Walk real instants, not 48 assumed wall-clock slots: DST can remove or
     // repeat an hour. Either occupied occurrence blocks a repeated HH:MM label.
     for (let instant = localStart.getTime(); instant < localEnd.getTime(); instant += SLOT_MS) {

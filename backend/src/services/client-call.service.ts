@@ -1,4 +1,6 @@
+import { env } from '../config/env';
 import { prisma } from '../config/database';
+import { outboundWebhookService } from './webhooks/outbound-webhook.service';
 import { callerMemoryView } from './voice/caller-memory-policy';
 import { clientLocale } from '../utils/client-locale';
 
@@ -25,6 +27,12 @@ import { analysisDateRule, parseAnalysisDate } from '../utils/analysis-date';
 import { BEHAVIOUR_ANALYSIS_INSTRUCTION, evidenceForAnalysis } from './voice/learning-evidence';
 import { pendingReview } from './voice/call-review';
 import { canonicalCountry, canonicalNiche } from './voice/learning-observations.service';
+
+const ANALYSIS_FAILED_SUMMARY: Record<string, string> = {
+  fr: 'Le résumé automatique n’a pas pu être produit pour cet appel. La transcription ci-dessous reste complète.',
+  nl: 'De automatische samenvatting kon voor dit gesprek niet worden gemaakt. De transcriptie hieronder is volledig.',
+  en: 'The automatic summary could not be produced for this call. The transcript below is complete.',
+};
 
 export class ClientCallService {
 
@@ -440,6 +448,7 @@ export class ClientCallService {
           },
         });
         logger.info(`Booking created for ${client.businessName}: ${analysis.callerName} on ${bookingDay.ymd}`);
+        void outboundWebhookService.emitBooking(clientId, 'booking.created', booking.id);
 
         // Send booking confirmation SMS (fire-and-forget)
         if (callerNumber) {
@@ -456,6 +465,7 @@ export class ClientCallService {
                expéditeur, sa préférence WhatsApp et le rattachement dans
                `sms_log`. La confirmation partait sans rien de tout cela. */
             clientId,
+            lang: clientLocale(client),
           }).then(sent => {
             if (sent) {
               prisma.clientBooking.update({
@@ -514,6 +524,14 @@ export class ClientCallService {
     // Counter, promise rescue and completion marker commit together. A retry
     // resumes these internal writes without repeating analysis or external I/O.
     const { rescuedLead } = await this.resumeClientCallCompletion(clientId, vapiCallId);
+    /* La promesse rattrapée entre dans la cloche et, sur le moteur par défaut,
+       part par les canaux choisis par chaque membre. En rollback Vapi,
+       `leadAlertService` l'envoie déjà: seule la cloche est écrite. */
+    if (rescuedLead) {
+      const { notifyCallbackPromise } = await import('./notification-center.service');
+      void notifyCallbackPromise(clientId, rescuedLead, { skipChannels: env.VOICE_RUNTIME === 'vapi' });
+    }
+    void outboundWebhookService.emitCallCompleted(clientId, clientCall.id);
 
     // Check minute quota (per-minute billing). Spam is excluded — it never
     // counts against the quota. The quota-alert cron owns the deduped 80/95/100
@@ -708,7 +726,9 @@ Return a JSON object with:
         emailCollected: null,
         sentiment: 'neutral',
         outcome: 'other',
-        summary: 'Automatic analysis failed, manual review needed.',
+        /* Dans la langue du client: ce texte s'affiche tel quel dans le
+           portail, et l'anglais y faisait croire à un bug d'interface. */
+        summary: ANALYSIS_FAILED_SUMMARY[clientLocale(client)] ?? ANALYSIS_FAILED_SUMMARY.fr,
         bookingRequested: false,
         bookingDate: null,
         bookingTime: null,

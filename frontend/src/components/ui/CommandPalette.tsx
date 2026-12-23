@@ -1,21 +1,20 @@
-﻿import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, X, LayoutDashboard, Users, Phone, TrendingUp, Settings, BarChart3, Bot, Zap, FileText } from '../icons';
+import { Search, X, LayoutDashboard, Users, Settings, Bot, Zap, FileText, ListChecks, FlaskConical, PhoneForwarded } from '../icons';
 
+/* Les pages qui EXISTENT, avec le nom du menu. La palette envoyait vers
+   « Prospecting », « System », « Monitor », « Logs »…, sept entrées qui
+   n'étaient plus que des redirections vers une autre page, en anglais. */
 const COMMANDS = [
   { label: 'Dashboard', path: '/admin', icon: LayoutDashboard, shortcut: 'G O' },
+  { label: 'Leads (recherche de prospects)', path: '/admin/leads', icon: Zap, shortcut: 'G L' },
+  { label: 'À appeler', path: '/admin/call-list', icon: ListChecks },
   { label: 'Clients', path: '/admin/clients', icon: Users, shortcut: 'G C' },
-  { label: 'Prospects', path: '/admin/prospects', icon: TrendingUp, shortcut: 'G P' },
-  { label: 'Calls', path: '/admin/calls', icon: Phone, shortcut: 'G A' },
-  { label: 'Leads', path: '/admin/leads', icon: Zap, shortcut: 'G L' },
-  { label: 'Billing', path: '/admin/billing', icon: FileText, shortcut: 'G B' },
-  { label: 'AI Learning', path: '/admin/ai-learning', icon: Bot },
-  { label: 'AI Decisions', path: '/admin/ai-decisions', icon: Bot },
-  { label: 'Prospecting', path: '/admin/prospecting', icon: BarChart3 },
-  { label: 'Settings', path: '/admin/settings', icon: Settings },
-  { label: 'System', path: '/admin/system', icon: Settings },
-  { label: 'Monitor', path: '/admin/monitor', icon: BarChart3 },
-  { label: 'Logs', path: '/admin/logs', icon: FileText },
+  { label: 'Facturation', path: '/admin/billing', icon: FileText },
+  { label: "Banc d'essai", path: '/admin/lab', icon: FlaskConical, shortcut: 'G E' },
+  { label: 'Lignes entrantes', path: '/admin/lignes', icon: PhoneForwarded },
+  { label: 'Agents', path: '/admin/agents', icon: Bot, shortcut: 'G P' },
+  { label: 'Paramètres', path: '/admin/settings', icon: Settings, shortcut: 'G B' },
 ];
 
 export default function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -48,39 +47,40 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[20vh]" onClick={onClose}>
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
-      <div className="relative w-full max-w-lg bg-[#1A1A2E] border border-white/10 rounded-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-white/10">
-          <Search className="w-5 h-5 text-[#8B8BA7]" />
+      <div className="relative w-full max-w-lg bg-portal-panel border border-portal-line rounded-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-3 px-4 py-3 border-b border-portal-line">
+          <Search className="w-5 h-5 text-portal-ter" />
           <input
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Search pages..."
-            className="flex-1 bg-transparent text-[#F8F8FF] text-sm outline-none placeholder:text-[#8B8BA7]"
+            placeholder="Aller à une page…"
+            aria-label="Aller à une page"
+            className="flex-1 bg-transparent text-portal-ink text-[13px] outline-none placeholder:text-portal-ter"
           />
-          <button onClick={onClose} className="text-[#8B8BA7] hover:text-white"><X className="w-4 h-4" /></button>
+          <button onClick={onClose} className="text-portal-ter hover:text-white"><X className="w-4 h-4" /></button>
         </div>
         <div className="max-h-72 overflow-y-auto py-2">
-          {filtered.length === 0 && <div className="px-4 py-6 text-center text-sm text-[#8B8BA7]">No results</div>}
+          {filtered.length === 0 && <div className="px-4 py-6 text-center text-[13px] text-portal-ter">Aucune page ne correspond</div>}
           {filtered.map((cmd, i) => {
             const Icon = cmd.icon;
             return (
               <button
                 key={cmd.path}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${i === selectedIndex ? 'bg-[#7A5FFF]/20 text-white' : 'text-[#C0C0D0] hover:bg-white/5'}`}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-[13px] transition-colors ${i === selectedIndex ? 'bg-portal-field text-white' : 'text-portal-sec hover:bg-white/5'}`}
                 onClick={() => { navigate(cmd.path); onClose(); }}
                 onMouseEnter={() => setSelectedIndex(i)}
               >
-                <Icon className="w-4 h-4 text-[#8B8BA7]" />
+                <Icon className="w-4 h-4 text-portal-ter" />
                 <span className="flex-1 text-left">{cmd.label}</span>
-                {cmd.shortcut && <span className="text-xs text-[#8B8BA7] font-mono">{cmd.shortcut}</span>}
+                {cmd.shortcut && <span className="text-xs text-portal-ter tabular-nums">{cmd.shortcut}</span>}
               </button>
             );
           })}
         </div>
-        <div className="px-4 py-2 border-t border-white/10 flex items-center gap-4 text-xs text-[#8B8BA7]">
-          <span>â†‘â†“ navigate</span><span>â†µ select</span><span>esc close</span>
+        <div className="px-4 py-2 border-t border-portal-line flex items-center gap-4 text-xs text-portal-ter">
+          <span>↑↓ choisir</span><span>↵ ouvrir</span><span>échap fermer</span>
         </div>
       </div>
     </div>

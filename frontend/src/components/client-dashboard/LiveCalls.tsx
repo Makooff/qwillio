@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { usePortalT } from '../../locales/portal';
 import { fetchLive } from '../../services/liveData';
 
 /**
@@ -58,10 +59,21 @@ const CHAINES = {
     connexionPerdue: 'Live connection lost',
     donneesDe: (heure: string) => `data from ${heure}`,
   },
+  nl: {
+    enCours: 'Bezig',
+    numeroMasque: 'Verborgen nummer',
+    debut: 'Het gesprek begint…',
+    appelant: 'Beller',
+    ia: 'AI',
+    connexionPerdue: 'Live verbinding verbroken',
+    donneesDe: (heure: string) => `gegevens van ${heure}`,
+  },
 } as const;
 
-function formatHeure(t: number): string {
-  return new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const HEURE_LOCALE = { fr: 'fr-BE', nl: 'nl-BE', en: 'en-GB' } as const;
+
+function formatHeure(t: number, locale: string): string {
+  return new Date(t).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
 
 /** La durée qui tourne, remise à jour par le sondage lui-même. */
@@ -70,8 +82,11 @@ function duree(depuis: string): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
 
-export default function LiveCalls({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
-  const t = CHAINES[lang === 'en' ? 'en' : 'fr'];
+/* Sans `lang`, la langue du portail. */
+export default function LiveCalls({ lang: forced }: { lang?: 'fr' | 'nl' | 'en' }) {
+  const portalLang = usePortalT().lang;
+  const lang = forced ?? portalLang;
+  const t = CHAINES[lang];
   const [appels, setAppels] = useState<AppelEnCours[]>([]);
   /* A8: le dernier état connu survit à une panne. `enErreur` seul dirait
      « ça ne marche pas » mais rendrait quand même la liste vide — c'est-à-dire
@@ -131,24 +146,24 @@ export default function LiveCalls({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
     <section className="mb-6 space-y-3" aria-live="polite">
       {enErreur && derniereReussite !== null && (
         <p className="text-[12px] text-amber-400/90" role="status">
-          {t.connexionPerdue} — {t.donneesDe(formatHeure(derniereReussite))}
+          {t.connexionPerdue}: {t.donneesDe(formatHeure(derniereReussite, HEURE_LOCALE[lang]))}
         </p>
       )}
       {appels.map(appel => (
         <div
           key={appel.id}
-          className="rounded-2xl border border-white/[0.10] bg-white/[0.04] p-5"
+          className="rounded-2xl border border-portal-line-strong bg-portal-field p-5"
         >
           <div className="flex items-center gap-3 mb-3">
             <span className="relative flex h-2.5 w-2.5" aria-hidden>
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-40" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
             </span>
-            <span className="text-[13px] font-semibold text-[#F2F2F2]">{t.enCours}</span>
-            <span className="text-[13px] text-[#C8C8D0] tabular-nums">
+            <span className="text-[13px] font-semibold text-portal-ink">{t.enCours}</span>
+            <span className="text-[13px] text-portal-sec tabular-nums">
               {appel.callerNumber || t.numeroMasque}
             </span>
-            <span className="ml-auto text-[12px] text-[#9A9AA5] tabular-nums">
+            <span className="ml-auto text-[12px] text-portal-ter tabular-nums">
               {duree(appel.startedAt)}
             </span>
           </div>
@@ -157,15 +172,15 @@ export default function LiveCalls({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
             /* Entre le décroché et la première réplique il s'écoule une
                seconde ou deux. Dire « ça commence » vaut mieux qu'un cadre
                vide qu'on prend pour une panne. */
-            <p className="text-[12px] text-[#9A9AA5] italic">{t.debut}</p>
+            <p className="text-[12px] text-portal-ter italic">{t.debut}</p>
           ) : (
             <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
               {appel.lines.map((l, i) => (
                 <p key={i} className="text-[12px] leading-relaxed">
-                  <span className={l.role === 'user' ? 'text-[#9A9AA5]' : 'text-[#E8E8EC]'}>
+                  <span className={l.role === 'user' ? 'text-portal-ter' : 'text-portal-ink'}>
                     {l.role === 'user' ? t.appelant : t.ia}
                   </span>
-                  <span className="text-[#C8C8D0]"> — {l.text}</span>
+                  <span className="text-portal-sec"> — {l.text}</span>
                 </p>
               ))}
               <div ref={bas} />

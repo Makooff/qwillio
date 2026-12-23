@@ -290,12 +290,12 @@ export function smsSegments(text: string): number {
    mauve. Le logo est servi par le site (`frontend/public`), donc il existe en
    production avant que le premier mail ne parte. */
 const CANVAS = '#FDFCFC';
-const BAND = '#F5F3F1';
+const BAND = '#F6F6F5';
 const INK = '#1D1D1F';
 const GRAPHITE = '#44403B';
-const MUTED = '#777169';
-const RULE = '#EBE8E4';
-const INDIGO_INK = '#7349FE';
+const MUTED = '#504B45';
+const RULE = '#E0E0DE';
+const INDIGO_INK = '#504B45';
 const LOGO_URL = 'https://qwillio.com/logo-qw.png';
 const SITE_URL = 'https://qwillio.com';
 const FONT = "'Outfit',-apple-system,BlinkMacSystemFont,'Segoe UI','Helvetica Neue',Arial,sans-serif";
@@ -312,9 +312,9 @@ function videoBlock(link: string): string {
   return `
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 24px 0;">
     <tr>
-      <td bgcolor="${BAND}" style="border-radius:20px;padding:26px 26px 24px 26px;background:${BAND};">
+      <td bgcolor="${BAND}" style="border:1px solid #E0E0DE;border-radius:16px;padding:26px 26px 24px 26px;background:${BAND};">
         <p style="margin:0 0 10px 0;font-family:${FONT};font-size:13px;font-weight:500;color:${INDIGO_INK};">Démonstration, 45 secondes</p>
-        <p style="margin:0 0 20px 0;font-family:${FONT};font-size:22px;font-weight:300;line-height:1.25;letter-spacing:-0.02em;color:${INK};">Ce que votre client entend quand vous ne pouvez pas décrocher.</p>
+        <p style="margin:0 0 20px 0;font-family:${FONT};font-size:22px;font-weight:500;line-height:1.25;letter-spacing:-0.02em;color:${INK};">Ce que votre client entend quand vous ne pouvez pas décrocher.</p>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
           <tr>
             <td bgcolor="${INK}" style="border-radius:9999px;background:${INK};">

@@ -8,6 +8,7 @@ import {
 import api, { apiBaseUrl } from '../../services/api';
 import VapiLiveCall, { prewarmLiveCall } from './VapiLiveCall';
 import CallOrb from '../ui/CallOrb';
+import { prepareCaptureSession } from './useVoicePreview';
 
 const cn = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
@@ -172,7 +173,7 @@ function ActivityTrail({ items, isFr }: { items: Activity[]; isFr: boolean }) {
   return (
     <div className="mt-1.5 flex flex-col gap-0.5">
       {lines.map((line, i) => (
-        <span key={i} className="flex items-center gap-1.5 text-[12.5px] leading-tight text-[#8B8BA7]">
+        <span key={i} className="flex items-center gap-1.5 text-[12.5px] leading-tight text-portal-sec">
           <Check size={11} className="shrink-0" />
           {line}
         </span>
@@ -188,7 +189,7 @@ function ThinkingDots({ reduceMotion }: { reduceMotion: boolean }) {
         <motion.span
           key={i}
           className="h-1.5 w-1.5 rounded-full"
-          style={{ background: '#8B8BA7' }}
+          style={{ background: '#A1A1A8' }}
           animate={reduceMotion ? { y: 0, opacity: 0.6 } : { y: [0, -5, 0], opacity: [0.4, 1, 0.4] }}
           transition={reduceMotion ? { duration: 0 } : {
             duration: 0.9,
@@ -232,8 +233,8 @@ function TranscribingCard({ isFr, reduceMotion }: { isFr: boolean; reduceMotion:
         }}
       >
         <div className="flex items-center gap-1.5 mb-2">
-          <Mic size={12} style={{ color: '#8B8BA7' }} aria-hidden="true" />
-          <span className="text-[11px]" style={{ color: '#8B8BA7' }}>
+          <Mic size={12} style={{ color: '#A1A1A8' }} aria-hidden="true" />
+          <span className="text-[12px]" style={{ color: '#A1A1A8' }}>
             {isFr ? 'Transcription…' : 'Transcribing…'}
           </span>
         </div>
@@ -314,8 +315,8 @@ function VoiceViz({ isFr, analyser, preview }: { isFr: boolean; analyser: Analys
     <div className="flex flex-col items-center justify-center w-full py-3">
       <div className="flex items-center gap-2 mb-2">
         <span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" />
-        <span className="font-mono text-xs text-white/70">{mm}:{ss}</span>
-        <span className="text-[11px] text-white/50">{isFr ? '· parlez…' : '· speak…'}</span>
+        <span className="tabular-nums text-xs text-portal-sec">{mm}:{ss}</span>
+        <span className="text-[12px] text-portal-ter">{isFr ? '· parlez…' : '· speak…'}</span>
       </div>
 
       {/* Les mots pendant qu'ils sont dits.
@@ -330,7 +331,7 @@ function VoiceViz({ isFr, analyser, preview }: { isFr: boolean; analyser: Analys
       {preview && (
         <p
           aria-live="polite"
-          className="w-full max-h-24 overflow-y-auto px-4 pb-2 text-center text-[14px] font-light leading-relaxed text-white/80"
+          className="w-full max-h-24 overflow-y-auto px-4 pb-2 text-center text-[14px] font-normal leading-relaxed text-portal-sec"
         >
           {preview}
         </p>
@@ -364,7 +365,12 @@ export default function AssistantChat({
   isFr = true, onConfigChanged, initialMode = 'config', lockMode = false, onCompleted,
   businessName, planLabel, isTrial = false, phone, quota, showHeader = true,
   setupComplete = true, onItemsExtracted, numberBadge, avatarUrl,
+  variant = 'page', onClose,
 }: {
+  /** `panel`: rempli dans le panneau global, sans bord ni hauteur propre. */
+  variant?: 'page' | 'panel';
+  /** Dans le panneau global, la croix qui le referme, posée dans l'entête. */
+  onClose?: () => void;
   isFr?: boolean;
   onConfigChanged?: () => void;
   /** Mode to open in. Defaults to config, the dashboard's use. */
@@ -766,7 +772,7 @@ export default function AssistantChat({
       }
       // Shown, not written. A customer's configuration is not something to
       // modify on the strength of an OCR pass nobody has looked at.
-      const preview = items.slice(0, 30).map(i => `· ${i.name}${i.price ? ` — ${i.price}` : ''}`).join('\n');
+      const preview = items.slice(0, 30).map(i => `· ${i.name}${i.price ? ` : ${i.price}` : ''}`).join('\n');
       setPendingItems(items);
       setMessages(m => [...m, { role: 'assistant', content: isFr
         ? `J'ai lu ${items.length} ligne${items.length > 1 ? 's' : ''} :\n\n${preview}${items.length > 30 ? `\n\n…et ${items.length - 30} de plus.` : ''}\n\nJe les ajoute à votre base de connaissances ?`
@@ -802,6 +808,7 @@ export default function AssistantChat({
       return;
     }
     try {
+      prepareCaptureSession();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
@@ -894,7 +901,7 @@ export default function AssistantChat({
     setVoiceOpen(true);
   };
   /** Brand violet — the setup assistant is the only identity this chat has now. */
-  const activeColor = '#7A5FFF';
+  const activeColor = '#F5F5F7';
 
   return (
     /* La hauteur se déduit de la place DISPONIBLE, pas d'une fraction de
@@ -914,8 +921,10 @@ export default function AssistantChat({
          permet aux cartes de messages, elles, de prendre le gris des rangées
          du hub juste en dessous: deux gris différents pour deux niveaux, au
          lieu de trois valeurs qui se disputaient la même profondeur. */
-      className={`rounded-2xl border border-white/[0.08] bg-[#0a0a0a] overflow-hidden flex flex-col ${
-        showHeader
+      className={`bg-portal-bg overflow-hidden flex flex-col ${
+        variant === 'panel'
+          ? 'h-full'
+          : `rounded-2xl border border-portal-line ${showHeader
           /* Au TÉLÉPHONE: 68 px d'entête réservés en haut de `main`, 84 px pour
              la barre flottante (20 px de marge + 64 px de haut), 8 px de
              respiration. Le titre du groupe suivant tombe alors DERRIÈRE la
@@ -938,14 +947,14 @@ export default function AssistantChat({
              disponible, avec un plancher pour le paysage sur téléphone et un
              plafond pour que la ligne de saisie ne parte pas à un mètre du
              texte sur un grand écran. */
-          : 'h-[max(420px,min(72dvh,720px))]'
+          : 'h-[max(420px,min(72dvh,720px))]'}`
       }`}
     >
       {/* Header: who you are talking to, the AI number, and the live test call.
           This is the page's identity block, kept here so the panel is
           self-describing and the page above it carries no duplicate. */}
       {showHeader && (
-      <div className="px-4 py-3 border-b border-white/[0.06] space-y-3">
+      <div className="px-4 py-3 border-b border-portal-line space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             {/* Le VISAGE de l'agent, plus une icône générique (demande
@@ -965,13 +974,13 @@ export default function AssistantChat({
                     className="w-full h-full object-cover"
                     onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                   />
-                : <Bot size={17} className="text-[#E5E5EA]" aria-hidden="true" />}
+                : <Bot size={17} className="text-portal-ink" aria-hidden="true" />}
             </div>
             <div className="min-w-0">
-              <h2 className="text-[15px] font-semibold text-[#F2F2F2] tracking-tight truncate">
+              <h2 className="text-[17px] font-semibold text-portal-ink tracking-tight truncate">
                 {isFr ? 'Réceptionniste IA' : 'AI Receptionist'}
               </h2>
-              <p className="text-[11.5px] text-[#9A9AA5] truncate">
+              <p className="text-[12px] text-portal-sec truncate">
                 {businessName || (isFr ? 'Votre entreprise' : 'Your business')}
                 {planLabel && <> · Plan {planLabel}</>}
                 {isTrial && <span className="ml-1 text-amber-400">({isFr ? 'essai' : 'trial'})</span>}
@@ -985,12 +994,12 @@ export default function AssistantChat({
                 type="button"
                 onClick={copyPhone}
                 aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
-                className="hidden sm:flex items-center gap-2 h-9 pl-3 pr-2.5 rounded-xl border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors active:scale-[0.97]"
+                className={`${variant === 'panel' ? 'hidden' : 'hidden sm:flex'} items-center gap-2 h-9 pl-3 pr-2.5 rounded-full border border-portal-line bg-portal-card hover:bg-portal-raise transition-colors active:scale-[0.97]`}
               >
-                <span className="text-[12.5px] font-mono font-medium text-[#E5E5EA] tabular-nums">{phone}</span>
+                <span className="text-[13px] font-medium text-portal-ink tabular-nums">{phone}</span>
                 {copied
                   ? <Check size={13} className="text-emerald-400" aria-hidden="true" />
-                  : <Copy size={13} className="text-[#9A9AA5]" aria-hidden="true" />}
+                  : <Copy size={13} className="text-portal-sec" aria-hidden="true" />}
               </button>
             )}
             {/* L'APPEL EST LE BOUTON (demande utilisateur).
@@ -1003,6 +1012,16 @@ export default function AssistantChat({
                 l'appel, donc le SDK le demande lui-même à l'intérieur du geste,
                 sans qu'une sonde ait à tenir un flux à sa place. */}
             <VapiLiveCall variant="pill" isFr={isFr} onError={handleCallError} onActive={setTestCall} onLevel={handleTestLevel} />
+            {onClose && (
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label={isFr ? 'Fermer le chat' : 'Close the chat'}
+                className="w-9 h-9 grid place-items-center rounded-full text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -1012,14 +1031,14 @@ export default function AssistantChat({
             type="button"
             onClick={copyPhone}
             aria-label={isFr ? `Copier le numéro ${phone}` : `Copy number ${phone}`}
-            className="sm:hidden flex w-full items-center justify-between gap-2 h-9 px-3 rounded-xl border border-white/[0.08] bg-white/[0.03] active:scale-[0.99] transition-transform"
+            className={`${variant === 'panel' ? 'flex' : 'sm:hidden flex'} w-full items-center justify-between gap-2 h-9 px-3 rounded-full border border-portal-line bg-portal-card active:scale-[0.99] transition-transform`}
           >
-            <span className="text-[12.5px] font-mono font-medium text-[#E5E5EA] tabular-nums">{phone}</span>
+            <span className="text-[13px] font-medium text-portal-ink tabular-nums">{phone}</span>
             <span className="ml-auto flex items-center gap-2.5">
               {numberBadge}
               {copied
                 ? <Check size={13} className="text-emerald-400" aria-hidden="true" />
-                : <Copy size={13} className="text-[#9A9AA5]" aria-hidden="true" />}
+                : <Copy size={13} className="text-portal-sec" aria-hidden="true" />}
             </span>
           </button>
         )}
@@ -1031,13 +1050,13 @@ export default function AssistantChat({
             voir `applyEndedReason`. */}
         {callError && (
           <div role="alert">
-            <p className="text-[11.5px] leading-snug" style={{ color: '#F5A5A5' }}>{callError.message}</p>
+            <p className="text-[12px] leading-snug" style={{ color: '#F5A5A5' }}>{callError.message}</p>
             {callError.detail && (
               <details className="mt-1">
-                <summary className="text-[11px] cursor-pointer text-[#8B8BA7]">
+                <summary className="text-[12px] cursor-pointer text-portal-sec">
                   {isFr ? 'Détails techniques' : 'Technical details'}
                 </summary>
-                <p className="mt-1 text-[10px] break-all text-[#6E6E85]">{callError.detail}</p>
+                <p className="mt-1 text-[12px] break-all text-portal-ter">{callError.detail}</p>
               </details>
             )}
           </div>
@@ -1052,7 +1071,7 @@ export default function AssistantChat({
         {quota && quota.total > 0 && (() => {
           const pct = Math.round((quota.used / quota.total) * 100);
           return (
-            <div className="flex justify-between text-[10.5px] text-[#9A9AA5]">
+            <div className="flex justify-between text-[12px] text-portal-sec">
               <span>{isFr ? 'Minutes ce mois' : 'Minutes this month'}</span>
               <span
                 className="tabular-nums"
@@ -1071,14 +1090,14 @@ export default function AssistantChat({
         {testCall && (
           <motion.div
             key="test-call-orb"
-            className="flex flex-col items-center gap-3 pt-5 pb-2 border-b border-white/[0.06]"
+            className="flex flex-col items-center gap-3 pt-5 pb-2 border-b border-portal-line"
             initial={reduceMotion ? false : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
           >
             <CallOrb size={140} level={testLevel} active />
-            <p className="text-[12px] text-[#9A9AA5]">
+            <p className="text-[12px] text-portal-sec">
               {isFr ? 'Appel test en cours · parlez-lui normalement' : 'Test call live · just talk to her'}
             </p>
           </motion.div>
@@ -1128,13 +1147,9 @@ export default function AssistantChat({
             >
               <div
                 className={cn(
-                  /* `font-light` (300), demande utilisateur, et Outfit le
-                     charge déjà (`index.html`). Sur SA réponse seulement: le
-                     texte nu, long et lu en continu, respire à 300; ce que
-                     VOUS avez écrit reste à 400, dans sa carte claire, parce
-                     que c'est la relecture de vos propres mots. */
-                  'max-w-[82%] text-[15px] leading-[1.38] whitespace-pre-wrap',
-                  mine ? '' : 'font-light',
+                  /* La graisse du reste du portail (21/12/2026): la réponse
+                     était en 300, seule de son espèce. */
+                  'max-w-[82%] text-[14px] leading-relaxed whitespace-pre-wrap',
                   /* ELLE N'A PLUS DE CARTE (demande utilisateur).
                      Encadrer ses réponses revenait à encadrer la moitié de
                      l'écran: une conversation faite de deux colonnes de cartes
@@ -1146,12 +1161,10 @@ export default function AssistantChat({
                   mine ? 'px-4 py-2.5' : 'pl-0.5 pr-2 py-1',
                 )}
                 style={{
-                  /* Le rayon de la carte de connexion (`rounded-[20px]`,
-                     `pages/v2/auth/AuthShell.tsx`), au pixel près: c'est la
-                     première carte que voit un client, elle donne la mesure. */
-                  borderRadius: mine ? 20 : 0,
-                  background: mine ? '#EDEDF2' : 'transparent',
-                  color: mine ? '#141417' : '#E9E9EC',
+                  /* Le rayon des cartes du portail. */
+                  borderRadius: mine ? 16 : 0,
+                  background: mine ? '#F5F5F7' : 'transparent',
+                  color: mine ? '#0A0A0A' : '#F5F5F7',
                   border: 'none',
                 }}
               >
@@ -1171,9 +1184,9 @@ export default function AssistantChat({
       {/* Confirmation before anything is written to the configuration. */}
       {pendingItems && (
         <div className="px-3 pb-1">
-          <div className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2.5"
-               style={{ borderColor: 'rgba(122,95,255,0.35)', background: 'rgba(122,95,255,0.08)' }}>
-            <span className="text-[12.5px] text-[#E5E5EA]">
+          <div className="flex items-center justify-between gap-2 rounded-2xl border px-3 py-2.5"
+               style={{ borderColor: 'rgba(255,255,255,0.12)', background: 'rgba(255,255,255,0.08)' }}>
+            <span className="text-[12.5px] text-portal-ink">
               {isFr ? `${pendingItems.length} ligne${pendingItems.length > 1 ? 's' : ''} à ajouter` : `${pendingItems.length} line${pendingItems.length > 1 ? 's' : ''} to add`}
             </span>
             <div className="flex items-center gap-2 flex-shrink-0">
@@ -1183,7 +1196,7 @@ export default function AssistantChat({
                   setPendingItems(null);
                   setMessages(m => [...m, { role: 'assistant', content: isFr ? "D'accord, je n'ajoute rien." : 'Fine, nothing added.' }]);
                 }}
-                className="h-8 px-3 rounded-lg text-[12px] font-medium text-[#9A9AA5] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                className="h-8 px-3 rounded-full text-[12px] font-medium text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 {isFr ? 'Annuler' : 'Discard'}
               </button>
@@ -1197,8 +1210,8 @@ export default function AssistantChat({
                     ? `${n} ligne${n > 1 ? 's ajoutées' : ' ajoutée'}. Vérifiez-les dans Base de connaissances, elles sont modifiables.`
                     : `${n} line${n > 1 ? 's added' : ' added'}. Check them under Knowledge base, they stay editable.` }]);
                 }}
-                className="h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors active:scale-[0.97]"
-                style={{ background: '#7A5FFF', color: '#fff' }}
+                className="h-8 px-3 rounded-full text-[12px] font-semibold transition-colors active:scale-[0.97]"
+                style={{ background: '#F5F5F7', color: '#0A0A0A' }}
               >
                 {isFr ? 'Ajouter' : 'Add'}
               </button>
@@ -1210,18 +1223,18 @@ export default function AssistantChat({
       {voiceOpen && (
         <div className="p-3">
           <div
-            className="rounded-3xl border p-3"
+            className="rounded-2xl border p-3"
             style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.07)' }}
           >
             <div className="flex items-center justify-between pb-2">
-              <span className="text-[12px] font-medium text-[#9CA3AF]">
+              <span className="text-[12px] font-medium text-portal-sec">
                 {isFr ? 'Configuration \u00e0 la voix' : 'Voice setup'}
               </span>
               <button
                 type="button"
                 onClick={() => setVoiceOpen(false)}
                 aria-label={isFr ? 'Fermer' : 'Close'}
-                className="h-8 w-8 rounded-full grid place-items-center text-[#9CA3AF] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                className="h-8 w-8 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={16} />
               </button>
@@ -1271,11 +1284,11 @@ export default function AssistantChat({
               animate={{ opacity: 1, y: 0 }}
               exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 26 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-0 -mb-6 flex items-start gap-3 rounded-3xl border px-3.5 pt-3 pb-9"
+              className="relative z-0 -mb-6 flex items-start gap-3 rounded-2xl border px-3.5 pt-3 pb-9"
               style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.07)' }}
             >
-              <Lightbulb size={15} className="mt-0.5 flex-shrink-0" style={{ color: '#b9a8ff' }} aria-hidden="true" />
-              <p className="flex-1 text-[12.5px] leading-relaxed text-[#9A9AA5]">
+              <Lightbulb size={15} className="mt-0.5 flex-shrink-0" style={{ color: '#F5F5F7' }} aria-hidden="true" />
+              <p className="flex-1 text-[12.5px] leading-relaxed text-portal-sec">
                 {isFr
                   ? 'Dites ce que vous voulez changer et je le fais : horaires, services, tarifs, façon de répondre. Pour entendre le résultat, passez sur Test d’appel ou lancez un appel test live.'
                   : 'Tell me what you want to change and I do it: hours, services, prices, how it answers. To hear the result, switch to Call test or start a live test call.'}
@@ -1284,7 +1297,7 @@ export default function AssistantChat({
                 type="button"
                 onClick={dismissIntro}
                 aria-label={isFr ? 'Masquer cette explication' : 'Dismiss this note'}
-                className="flex-shrink-0 rounded-lg p-1 text-[#6B6B75] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                className="flex-shrink-0 rounded-full p-2.5 -m-1.5 text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
               >
                 <X size={13} />
               </button>
@@ -1300,7 +1313,7 @@ export default function AssistantChat({
              se serait vue au travers, et la pile aurait ressemblé à un défaut
              d'affichage. `#111` est la valeur exacte que ce 3 % donnait sur le
              fond du panneau. */
-          className={cn('relative z-10 rounded-3xl border p-2 transition-colors')}
+          className={cn('relative z-10 rounded-2xl border p-2 transition-colors')}
           style={{
             background: '#111111',
             borderColor: listening ? 'rgba(239,68,68,0.6)' : 'rgba(255,255,255,0.07)',
@@ -1326,7 +1339,7 @@ export default function AssistantChat({
                     ? (isFr ? 'Répondez pour avancer la config…' : 'Answer to move setup forward…')
                     : (isFr ? 'Écrivez ou parlez…' : 'Type or speak…')
               }
-              className="flex w-full resize-none bg-transparent px-3 py-2 text-[14px] text-gray-100 placeholder:text-gray-500 focus:outline-none min-h-[40px]"
+              className="flex w-full resize-none bg-transparent px-3 py-2 text-[14px] text-portal-ink placeholder:text-portal-ter focus:outline-none min-h-[40px]"
             />
           )}
 
@@ -1356,7 +1369,7 @@ export default function AssistantChat({
                     onClick={() => fileRef.current?.click()}
                     disabled={extracting}
                     aria-label={isFr ? 'Envoyer une photo de vos tarifs' : 'Send a photo of your prices'}
-                    className="h-9 w-9 rounded-full grid place-items-center text-[#9CA3AF] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] disabled:opacity-40 active:scale-[0.97]"
+                    className="h-9 w-9 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink disabled:opacity-40 active:scale-[0.97]"
                   >
                     {extracting ? <Loader2 size={16} /> : <Plus size={18} />}
                   </button>
@@ -1369,7 +1382,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={cancelRecording}
                   aria-label={isFr ? 'Annuler l\u2019enregistrement' : 'Discard recording'}
-                  className="h-9 w-9 rounded-full grid place-items-center transition-colors text-[#9CA3AF] hover:text-[#E5E5EA] hover:bg-white/[0.06] active:scale-[0.97]"
+                  className="h-9 w-9 rounded-full grid place-items-center transition-colors text-portal-sec hover:text-portal-ink hover:bg-portal-raise active:scale-[0.97]"
                 >
                   <X size={16} />
                 </button>
@@ -1385,7 +1398,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={() => void startRecording()}
                   aria-label={isFr ? 'Dicter' : 'Dictate'}
-                  className="h-9 w-9 rounded-full grid place-items-center text-[#9CA3AF] transition-colors hover:bg-white/[0.06] hover:text-[#E5E5EA] active:scale-[0.97]"
+                  className="h-9 w-9 rounded-full grid place-items-center text-portal-sec transition-colors hover:bg-portal-raise hover:text-portal-ink active:scale-[0.97]"
                 >
                   <Mic size={17} />
                 </button>
@@ -1401,7 +1414,7 @@ export default function AssistantChat({
                   type="button"
                   onClick={() => stopRecording()}
                   aria-label={isFr ? 'Arr\u00eater et transcrire' : 'Stop and transcribe'}
-                  className="relative h-9 w-9 rounded-full grid place-items-center text-[#E5E5EA] transition-colors hover:bg-white/[0.06] active:scale-[0.97]"
+                  className="relative h-9 w-9 rounded-full grid place-items-center text-portal-ink transition-colors hover:bg-portal-raise active:scale-[0.97]"
                 >
                   {!reduceMotion && (
                     <motion.span
@@ -1444,7 +1457,7 @@ export default function AssistantChat({
                 className="relative h-9 w-9 rounded-full grid place-items-center flex-shrink-0 transition-colors active:scale-[0.97] disabled:opacity-40"
                 style={{
                   background: hasContent || listening ? activeColor : 'rgba(255,255,255,0.06)',
-                  color: hasContent || listening ? '#fff' : activeColor,
+                  color: hasContent || listening ? '#0A0A0A' : activeColor,
                 }}
               >
                 {/* Crossfade the icon rather than swapping it: a hard swap on

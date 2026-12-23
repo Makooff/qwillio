@@ -5,9 +5,11 @@ import { Check, AlertTriangle, Shield, Phone, FileText, Download, CreditCard } f
 import api from '../../services/api';
 import { formatDate } from '../../utils/format';
 import { annualTotalEur, annualMonthlyEquivalentEur } from '../../lib/pricing';
+import { PLAN_MONTHLY_EUR, PLAN_MINUTES, PLAN_OVERAGE_EUR } from '../v2/pricing-plans';
 import Button from '../../components/ui/Button';
 import { ds, badgeStyle, type Tone } from '../../styles/design-system';
 import { t } from '../../styles/admin-theme';
+import { usePortalT, type PortalKey } from '../../locales/portal';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -29,6 +31,12 @@ interface BillingOverview {
   /** Vrai quand Stripe n'a pas répondu. À ne pas confondre avec « pas de
       carte »: l'un appelle une action du client, l'autre non. */
   paymentMethodUnavailable?: boolean;
+  /** Essai ouvert sans carte (TRIAL_NO_CARD): aucun abonnement Stripe. */
+  noCardTrial?: boolean;
+  trialMinutesUsed?: number;
+  trialMinutesLimit?: number;
+  /** Installation par nos soins: proposée seulement quand un prix est fixé. */
+  setupService?: { offered: boolean; priceEur: number; purchased: boolean };
 }
 
 /* « visa » devient « Visa », « amex » devient « American Express ». Stripe rend
@@ -60,62 +68,66 @@ const PLANS = [
   {
     id: 'solo',
     name: 'Solo',
-    monthly: 99,
-    minutes: 500,
-    overage: 0.29,
+    monthly: PLAN_MONTHLY_EUR.solo,
+    minutes: PLAN_MINUTES.solo,
+    overage: PLAN_OVERAGE_EUR.solo,
     popular: false,
     features: [
-      '500 minutes/mois incluses',
-      'Réceptionniste IA 24/7',
-      'Prise de RDV + agenda',
-      'Analytiques',
-      'Support email',
-      'Transcription des appels',
+      'bill.feat.minutes',
+      'bill.feat.receptionist',
+      'bill.feat.booking',
+      'bill.feat.analytics',
+      'bill.feat.emailSupport',
+      'bill.feat.transcripts',
     ],
   },
   {
     id: 'starter',
     name: 'Starter',
-    monthly: 249,
-    minutes: 1400,
-    overage: 0.25,
+    monthly: PLAN_MONTHLY_EUR.starter,
+    minutes: PLAN_MINUTES.starter,
+    overage: PLAN_OVERAGE_EUR.starter,
     popular: false,
     features: [
-      '1 400 minutes/mois incluses',
-      'Tout Solo inclus',
-      'Capture de leads',
+      'bill.feat.minutes',
+      'bill.feat.allSolo',
+      'bill.feat.leads',
+      'bill.feat.chat',
     ],
   },
   {
     id: 'pro',
     name: 'Pro',
-    monthly: 599,
-    minutes: 3500,
-    overage: 0.22,
+    monthly: PLAN_MONTHLY_EUR.pro,
+    minutes: PLAN_MINUTES.pro,
+    overage: PLAN_OVERAGE_EUR.pro,
     popular: true,
     features: [
-      '3 500 minutes/mois incluses',
-      'Tout Starter inclus',
-      'Intégrations CRM natives',
-      'Analytiques avancées + sentiments',
-      "Transfert d'appel intelligent",
-      'Support prioritaire',
+      'bill.feat.minutes',
+      'bill.feat.allStarter',
+      'bill.feat.chatBoost',
+      'bill.feat.growth',
+      'bill.feat.crm',
+      'bill.feat.advAnalytics',
+      'bill.feat.transfer',
+      'bill.feat.prioritySupport',
     ],
   },
   {
     id: 'enterprise',
     name: 'Enterprise',
-    monthly: 1290,
-    minutes: 8000,
-    overage: 0.20,
+    monthly: PLAN_MONTHLY_EUR.enterprise,
+    minutes: PLAN_MINUTES.enterprise,
+    overage: PLAN_OVERAGE_EUR.enterprise,
     popular: false,
     features: [
-      '8 000 minutes/mois incluses',
-      'Tout Pro inclus',
-      'Responsable dédié',
-      'SLA 99.5% uptime',
-      'Accès API complet',
-      'IA auto-apprenante',
+      'bill.feat.minutes',
+      'bill.feat.allPro',
+      'bill.feat.multiSite',
+      'bill.feat.manager',
+      'bill.feat.sla',
+      'bill.feat.api',
+      'bill.feat.learning',
     ],
   },
 ] as const;
@@ -127,24 +139,29 @@ type PlanId = (typeof PLANS)[number]['id'];
 /* Les libellés restent ceux de la page; la forme vient du design system
    (`badgeStyle`), une seule définition des tons au lieu de quatre hex en
    dur qui dérivaient du reste du portail. */
-const STATUS_META: Record<string, { tone: Tone; label: string }> = {
-  active:    { tone: 'success', label: 'Actif' },
-  trial:     { tone: 'warning', label: 'Essai' },
-  cancelled: { tone: 'danger',  label: 'Annulé' },
-  past_due:  { tone: 'warning', label: 'En retard' },
-  succeeded: { tone: 'success', label: 'Réussi' },
-  failed:    { tone: 'danger',  label: 'Échoué' },
-  refunded:  { tone: 'info',    label: 'Remboursé' },
+const STATUS_TONE: Record<string, Tone> = {
+  active: 'success',
+  trial: 'warning',
+  cancelled: 'danger',
+  past_due: 'warning',
+  succeeded: 'success',
+  failed: 'danger',
+  refunded: 'info',
 };
 
 function StatusPill({ status }: { status: string }) {
-  const s = STATUS_META[status] ?? { tone: 'neutral' as Tone, label: status };
-  return <span style={badgeStyle(s.tone)}>{s.label}</span>;
+  const { t: tr } = usePortalT();
+  const tone = STATUS_TONE[status];
+  const label = tone ? tr(`bill.st.${status}` as PortalKey) : status;
+  return <span style={badgeStyle(tone ?? 'neutral')}>{label}</span>;
 }
 
 // ── Component ────────────────────────────────────────────────────────────────
 
 export default function ClientBilling() {
+  /* `t` est déjà le thème admin dans ce fichier. */
+  const { t: tr, locale, number: num } = usePortalT();
+  const cancelWord = tr('bill.cancelWord');
   const [overview, setOverview] = useState<BillingOverview | null>(null);
   const [payments, setPayments] = useState<Payment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -179,7 +196,7 @@ export default function ClientBilling() {
       const rows = Array.isArray(data) ? data : Array.isArray(data?.data) ? data.data : [];
       setPayments(rows);
     } catch {
-      setPaymentsError("L'historique des paiements n'a pas pu être chargé.");
+      setPaymentsError(tr('bill.paymentsError'));
     }
   };
 
@@ -201,7 +218,7 @@ export default function ClientBilling() {
              paie. */
           if (billingRes.value.data?.billingPeriod === 'annual') setBillingChoice('annual');
         }
-        else setLoadError("Impossible de charger votre abonnement. Rechargez la page, ou contactez-nous si cela persiste.");
+        else setLoadError(tr('bill.loadError'));
       })
       .finally(() => setLoading(false));
   }, []);
@@ -229,8 +246,8 @@ export default function ClientBilling() {
     } catch (e: any) {
       setLoadError(
         e?.response?.data?.error === 'Already on this plan'
-          ? 'Vous êtes déjà sur ce plan.'
-          : "Le changement de plan n'a pas pu démarrer. Réessayez dans un instant.",
+          ? tr('bill.alreadyOnPlan')
+          : tr('bill.upgradeError'),
       );
     } finally {
       setUpgrading(null);
@@ -242,20 +259,34 @@ export default function ClientBilling() {
      un aller-retour réseau, donc hors du geste de l'utilisateur, et le bloqueur
      de fenêtres ne fait pas la différence avec une publicité. */
 
+  const [buyingSetup, setBuyingSetup] = useState(false);
+  const buySetupService = async () => {
+    setBuyingSetup(true);
+    setLoadError(null);
+    try {
+      const { data } = await api.post('/my-dashboard/setup-service/checkout');
+      if (data?.checkoutUrl) window.location.href = data.checkoutUrl;
+    } catch {
+      setLoadError(tr('bill.setupError'));
+    } finally {
+      setBuyingSetup(false);
+    }
+  };
+
   const openBillingPortal = async () => {
     setOpeningPortal(true);
     setLoadError(null);
     try {
       const { data } = await api.post('/my-dashboard/billing-portal');
       if (data?.url) window.location.href = data.url;
-      else setLoadError("Le portail n'a pas pu s'ouvrir. Réessayez dans un instant.");
+      else setLoadError(tr('bill.portalError'));
     } catch (e: any) {
       /* Le serveur répond 409 avec une phrase déjà écrite pour l'écran quand
          aucun dossier Stripe n'existe: on l'affiche telle quelle plutôt que de
          la remplacer par un message générique qui en dirait moins. */
       setLoadError(
         e?.response?.data?.error
-          ?? "Le portail n'a pas pu s'ouvrir. Réessayez dans un instant.",
+          ?? tr('bill.portalError'),
       );
     } finally {
       setOpeningPortal(false);
@@ -272,10 +303,10 @@ export default function ClientBilling() {
     try {
       const { data } = await api.get(`/my-dashboard/payments/${paymentId}/invoice`);
       if (data?.url) window.location.href = data.url;
-      else setLoadError("La facture n'est pas disponible pour ce paiement.");
+      else setLoadError(tr('bill.invoiceMissing'));
     } catch (e: any) {
       setLoadError(
-        e?.response?.data?.error ?? "La facture n'est pas disponible pour ce paiement.",
+        e?.response?.data?.error ?? tr('bill.invoiceMissing'),
       );
     } finally {
       setInvoiceOpening(null);
@@ -296,7 +327,7 @@ export default function ClientBilling() {
          laisserait le client croire qu'il a résilié. La fenêtre reste ouverte,
          pour qu'il puisse réessayer. */
       setCancelError(
-        e?.response?.data?.error ?? "La résiliation n'a pas pu être enregistrée. Réessayez, ou écrivez-nous.",
+        e?.response?.data?.error ?? tr('bill.cancelError'),
       );
     }
   };
@@ -304,9 +335,9 @@ export default function ClientBilling() {
   if (loading) {
     return (
       <div className="space-y-6" aria-busy="true">
-        <div className="space-y-2"><div className="h-7 w-44 rounded-lg bg-white/[0.06] animate-pulse" /><div className="h-4 w-60 rounded bg-white/[0.05] animate-pulse" /></div>
-        <div className="h-44 rounded-2xl bg-white/[0.04] animate-pulse" />
-        <div className="h-44 rounded-2xl bg-white/[0.04] animate-pulse" />
+        <div className="space-y-2"><div className="h-7 w-44 rounded-lg bg-portal-raise animate-pulse" /><div className="h-4 w-60 rounded bg-portal-field animate-pulse" /></div>
+        <div className="h-44 rounded-2xl bg-portal-field animate-pulse" />
+        <div className="h-44 rounded-2xl bg-portal-field animate-pulse" />
       </div>
     );
   }
@@ -320,12 +351,12 @@ export default function ClientBilling() {
     return (
       <div className="space-y-6 pb-10">
         <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: t.text }}>Facturation</h1>
-          <p className="text-[12.5px] mt-0.5" style={{ color: t.textSec }}>Gérez votre abonnement et vos factures</p>
+          <h1 className="max-md:sr-only text-[22px] font-semibold tracking-tight" style={{ color: t.text }}>{tr('bill.title')}</h1>
+          <p className="text-[12.5px] mt-0.5" style={{ color: t.textSec }}>{tr('bill.subtitle')}</p>
         </motion.div>
         {loadError && (
           <div
-            className="flex items-start gap-3 rounded-xl border px-5 py-4"
+            className="flex items-start gap-3 rounded-2xl border px-5 py-4"
             style={{ background: `color-mix(in oklab, ${t.danger} 8%, transparent)`, borderColor: `color-mix(in oklab, ${t.danger} 25%, transparent)` }}
             role="alert"
           >
@@ -338,7 +369,7 @@ export default function ClientBilling() {
                 className="mt-2 text-[12.5px] font-medium hover:underline"
                 style={{ color: t.brand }}
               >
-                Recharger la page
+                {tr('bill.reload')}
               </button>
             </div>
           </div>
@@ -362,15 +393,15 @@ export default function ClientBilling() {
     <div className="space-y-6 pb-10">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
-        <h1 className="text-[22px] font-semibold tracking-tight" style={{ color: t.text }}>Facturation</h1>
-        <p className="text-[12.5px] mt-0.5" style={{ color: t.textSec }}>Gérez votre abonnement et vos factures</p>
+        <h1 className="max-md:sr-only text-[22px] font-semibold tracking-tight" style={{ color: t.text }}>{tr('bill.title')}</h1>
+        <p className="text-[12.5px] mt-0.5" style={{ color: t.textSec }}>{tr('bill.subtitle')}</p>
       </motion.div>
 
       {/* Une page de facturation qui se trompe en silence est pire qu'une page
           qui s'excuse: le client croit connaître son plan. */}
       {loadError && (
         <div
-          className="flex items-start gap-3 rounded-xl border px-5 py-4"
+          className="flex items-start gap-3 rounded-2xl border px-5 py-4"
           style={{ background: `color-mix(in oklab, ${t.danger} 8%, transparent)`, borderColor: `color-mix(in oklab, ${t.danger} 25%, transparent)` }}
           role="alert"
         >
@@ -384,21 +415,69 @@ export default function ClientBilling() {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="flex items-start gap-3 rounded-xl border px-5 py-4"
+          className="flex items-start gap-3 rounded-2xl border px-5 py-4"
           style={{ background: t.panel, borderColor: t.accentBrd }}
         >
           <Shield size={18} className="mt-0.5 shrink-0" style={{ color: t.brand }} />
           <div>
-            <p className="text-sm font-medium" style={{ color: t.text }}>
-              Période d'essai en cours
+            <p className="text-[13px] font-medium" style={{ color: t.text }}>
+              {tr('bill.trialRunning')}
             </p>
             {overview.trialEndsAt && (
               <p className="text-xs mt-0.5" style={{ color: t.textSec }}>
-                Expire le {formatDate(overview.trialEndsAt)} — passez à un plan payant pour continuer.
+                {tr('bill.trialEnds', { date: formatDate(overview.trialEndsAt, locale) })}
               </p>
+            )}
+            {overview.noCardTrial && (
+              <>
+                <p className="text-xs mt-1 tabular-nums" style={{ color: t.textSec }}>
+                  {overview.trialEndsAt &&
+                    tr('bill.trialDaysLeft', {
+                      n: String(Math.max(0, Math.ceil((new Date(overview.trialEndsAt).getTime() - Date.now()) / 86_400_000))),
+                    })}
+                  {overview.trialMinutesLimit != null &&
+                    ` ${tr('bill.trialMinutesLeft', {
+                      used: String(overview.trialMinutesUsed ?? 0),
+                      limit: String(overview.trialMinutesLimit),
+                    })}`}
+                </p>
+                <p className="text-xs mt-1" style={{ color: t.textSec }}>{tr('bill.trialNoCardHint')}</p>
+                <button
+                  type="button"
+                  onClick={() => handleUpgrade(overview.plan)}
+                  disabled={upgrading !== null}
+                  className="mt-3 inline-flex items-center rounded-full px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
+                  style={{ background: t.brand, color: '#0A0A0A' }}
+                >
+                  {upgrading === overview.plan ? tr('bill.opening') : tr('bill.addPayment')}
+                </button>
+              </>
             )}
           </div>
         </motion.div>
+      )}
+
+      {overview.setupService?.offered && !overview.setupService.purchased && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-5 py-4" style={{ background: t.panel, borderColor: t.border }}>
+          <div className="min-w-0">
+            <p className="text-[13px] font-medium" style={{ color: t.text }}>{tr('bill.setupTitle')}</p>
+            <p className="text-xs mt-0.5" style={{ color: t.textSec }}>
+              {tr('bill.setupBody', { price: String(overview.setupService.priceEur) })}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={buySetupService}
+            disabled={buyingSetup}
+            className="rounded-full border px-4 py-2 text-[13px] font-medium transition-colors active:scale-[0.97] disabled:opacity-60"
+            style={{ borderColor: t.accentBrd, color: t.text }}
+          >
+            {buyingSetup ? tr('bill.opening') : tr('bill.setupCta')}
+          </button>
+        </div>
+      )}
+      {overview.setupService?.purchased && (
+        <p className="text-xs" style={{ color: t.textSec }}>{tr('bill.setupPurchased')}</p>
       )}
 
       {/* Current plan card */}
@@ -406,16 +485,16 @@ export default function ClientBilling() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.05 }}
-        className="rounded-xl border p-6"
+        className="rounded-2xl border p-6"
         style={{ borderColor: t.accentBrd, background: t.panel }}
       >
         <div className="flex items-start justify-between gap-4 mb-5">
           <div>
-            <p className="text-xs mb-1" style={{ color: t.textSec }}>Plan actuel</p>
+            <p className="text-xs mb-1" style={{ color: t.textSec }}>{tr('bill.currentPlan')}</p>
             <p className="text-2xl font-semibold" style={{ color: t.text }}>{currentPlan.name}</p>
             {overview?.renewalDate && !isCancelled && (
               <p className="text-xs mt-1" style={{ color: t.textSec }}>
-                Renouvellement le {formatDate(overview.renewalDate)}
+                {tr('bill.renewal', { date: formatDate(overview.renewalDate, locale) })}
               </p>
             )}
           </div>
@@ -432,15 +511,15 @@ export default function ClientBilling() {
                   <span className="text-2xl font-semibold" style={{ color: t.text }}>
                     {annualMonthlyEquivalentEur(currentPlan.monthly).toLocaleString()}€
                   </span>
-                  <span className="text-xs" style={{ color: t.textSec }}>/mois</span>
-                  <p className="text-[11px] mt-0.5" style={{ color: t.textSec }}>
-                    Facturé {annualTotalEur(currentPlan.monthly).toLocaleString('fr-FR')} €/an
+                  <span className="text-xs" style={{ color: t.textSec }}>{tr('bill.perMonth')}</span>
+                  <p className="text-[12px] mt-0.5" style={{ color: t.textSec }}>
+                    {tr('bill.billedYearly', { amount: num(annualTotalEur(currentPlan.monthly)) })}
                   </p>
                 </>
               ) : (
                 <>
                   <span className="text-2xl font-semibold" style={{ color: t.text }}>{currentPlan.monthly.toLocaleString()}€</span>
-                  <span className="text-xs" style={{ color: t.textSec }}>/mois</span>
+                  <span className="text-xs" style={{ color: t.textSec }}>{tr('bill.perMonth')}</span>
                 </>
               )}
             </div>
@@ -452,7 +531,7 @@ export default function ClientBilling() {
           <div className="flex items-center justify-between mb-2">
             <span className="flex items-center gap-1.5 text-xs" style={{ color: t.textSec }}>
               <Phone size={12} />
-              Minutes utilisées ce mois
+              {tr('bill.minutesUsed')}
             </span>
             <span className="text-xs font-medium" style={{ color: t.text }}>
               {minutesUsed.toLocaleString()} / {minutesLimit.toLocaleString()} min
@@ -465,8 +544,8 @@ export default function ClientBilling() {
             />
           </div>
           {minutesPct > 80 && (
-            <p className="text-[11px] mt-1.5" style={{ color: t.warning }}>
-              ⚠ {minutesPct}% du quota mensuel utilisé — envisagez un upgrade
+            <p className="text-[12px] mt-1.5" style={{ color: t.warning }}>
+              ⚠ {tr('bill.quotaWarn', { pct: minutesPct })}
             </p>
           )}
         </div>
@@ -481,15 +560,15 @@ export default function ClientBilling() {
             essai) — c'est de là que viennent le plan affiché et la jauge, et
             de nulle part ailleurs. */}
         {currentPlan.features.length > 0 && (
-          <div className="mt-5 pt-5 border-t border-white/[0.06]">
-            <p className="text-[11px] font-medium mb-3" style={{ color: t.textSec }}>
-              Ce que votre plan inclut
+          <div className="mt-5 pt-5 border-t border-portal-line">
+            <p className="text-[12px] font-medium mb-3" style={{ color: t.textSec }}>
+              {tr('bill.includes')}
             </p>
             <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2">
               {currentPlan.features.map((f) => (
                 <li key={f} className="flex items-start gap-2 text-[13px]" style={{ color: t.text }}>
                   <Check size={13} className="mt-[3px] flex-shrink-0" style={{ color: t.violet }} aria-hidden="true" />
-                  <span>{f}</span>
+                  <span>{tr(f, { n: num(currentPlan.minutes) })}</span>
                 </li>
               ))}
             </ul>
@@ -500,21 +579,19 @@ export default function ClientBilling() {
       {/* Plan grid */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <h2 className="text-sm font-semibold" style={{ color: t.text }}>Plans disponibles</h2>
+          <h2 className="text-[13px] font-semibold" style={{ color: t.text }}>{tr('bill.plans')}</h2>
 
           {/* Même geste que le sélecteur de la page tarifs, et comme lui il ne
               s'anime PAS: un contrôle qu'on bascule pour comparer doit répondre
               à l'instant, pas jouer une transition à chaque aller-retour. */}
           <div
             role="group"
-            aria-label="Fréquence de facturation"
+            aria-label={tr('bill.frequency')}
             className="inline-flex items-center gap-1 p-1 rounded-full border"
             style={{ borderColor: t.border, background: 'rgba(255,255,255,0.03)' }}
           >
             {(['monthly', 'annual'] as const).map(période => (
-              /* L'option choisie ne se peint PLUS en mauve plein (demande
-                 utilisateur): lavage neutre + contour mauve en boîte
-                 interne, donc aucun décalage de mise en page au bascule. */
+              /* L'option choisie est la pilule pleine, comme partout dans le portail. */
               <button
                 key={période}
                 type="button"
@@ -522,15 +599,15 @@ export default function ClientBilling() {
                 aria-pressed={billingChoice === période}
                 className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[12px] font-medium active:scale-[0.97] transition-transform"
                 style={billingChoice === période
-                  ? { background: 'rgba(255,255,255,0.10)', color: '#fff', boxShadow: `inset 0 0 0 1px ${t.brand}` }
+                  ? { background: '#F5F5F7', color: '#0A0A0A' }
                   : { color: t.textSec }}
               >
-                {période === 'monthly' ? 'Mensuel' : 'Annuel'}
+                {période === 'monthly' ? tr('bill.monthly') : tr('bill.annual')}
                 {période === 'annual' && (
                   <span
-                    className="text-[11px] font-medium px-1.5 py-0.5 rounded-full"
+                    className="text-[12px] font-medium px-1.5 py-0.5 rounded-full"
                     style={billingChoice === 'annual'
-                      ? { background: 'rgba(255,255,255,0.16)', color: '#fff' }
+                      ? { background: 'rgba(0,0,0,0.10)', color: '#0A0A0A' }
                       : { background: 'rgba(255,255,255,0.06)', color: t.textSec }}
                   >
                     −20&nbsp;%
@@ -550,7 +627,7 @@ export default function ClientBilling() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.05 + i * 0.06 }}
-                className="relative rounded-xl border p-5 flex flex-col"
+                className="relative rounded-2xl border p-5 flex flex-col"
                 style={{
                   borderColor: isCurrent ? t.brand : t.border,
                   background: isCurrent
@@ -561,10 +638,10 @@ export default function ClientBilling() {
                 {/* Badge */}
                 {isCurrent && (
                   <span
-                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-0.5 rounded-full text-white whitespace-nowrap"
+                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[12px] font-semibold px-3 py-0.5 rounded-full text-white whitespace-nowrap"
                     style={{ background: t.success }}
                   >
-                    ACTUEL
+                    {tr('bill.current')}
                   </span>
                 )}
                 {plan.popular && !isCurrent && (
@@ -572,10 +649,10 @@ export default function ClientBilling() {
                      mauve, fond transparent, texte mauve clair (AA sur fond
                      sombre). */
                   <span
-                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[10px] font-semibold px-3 py-0.5 rounded-full whitespace-nowrap border"
+                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 text-[12px] font-semibold px-3 py-0.5 rounded-full whitespace-nowrap border"
                     style={{ background: 'transparent', borderColor: t.brand, color: t.brandHi }}
                   >
-                    Recommandé
+                    {tr('bill.recommended')}
                   </span>
                 )}
 
@@ -587,17 +664,17 @@ export default function ClientBilling() {
                         ? annualMonthlyEquivalentEur(plan.monthly)
                         : plan.monthly).toLocaleString()}€
                     </span>
-                    <span className="text-xs" style={{ color: t.textSec }}>/mois</span>
+                    <span className="text-xs" style={{ color: t.textSec }}>{tr('bill.perMonth')}</span>
                   </div>
                   {billingChoice === 'annual' && (
                     /* Le montant réellement prélevé, en une fois. L'équivalent
                        mensuel au-dessus aide à comparer, celui-ci engage. */
-                    <p className="text-[11px] mt-1" style={{ color: t.textSec }}>
-                      Facturé {annualTotalEur(plan.monthly).toLocaleString('fr-FR')} €/an
+                    <p className="text-[12px] mt-1" style={{ color: t.textSec }}>
+                      {tr('bill.billedYearly', { amount: num(annualTotalEur(plan.monthly)) })}
                     </p>
                   )}
-                  <p className="text-[11px] mt-1" style={{ color: t.textSec }}>
-                    {plan.minutes.toLocaleString()} min · {plan.overage.toFixed(2).replace('.', ',')} €/min supp.
+                  <p className="text-[12px] mt-1" style={{ color: t.textSec }}>
+                    {tr('bill.overage', { min: num(plan.minutes), rate: num(plan.overage, { minimumFractionDigits: 2 }) })}
                   </p>
                 </div>
 
@@ -605,7 +682,7 @@ export default function ClientBilling() {
                   {plan.features.map((f, j) => (
                     <li key={j} className="flex items-start gap-2 text-xs" style={{ color: t.textSec }}>
                       <Check size={13} style={{ color: t.success }} className="shrink-0 mt-0.5" />
-                      {f}
+                      {tr(f, { n: num(plan.minutes) })}
                     </li>
                   ))}
                 </ul>
@@ -617,19 +694,19 @@ export default function ClientBilling() {
                     Outline-marque: fond transparent + contour mauve, en
                     classes (plus d'état de survol JS — décision 2026-10:
                     jamais de remplissage mauve, même au survol). Le texte
-                    #8a6fff tient ~5,4:1 sur le fond sombre des cartes. */}
+                    #F5F5F7 tient ~5,4:1 sur le fond sombre des cartes. */}
                 {(!isCurrent || billingChoice !== currentPeriod) && (
                   <button
                     onClick={() => handleUpgrade(plan.id)}
                     disabled={upgrading === plan.id}
-                    className="w-full rounded-full border py-2 text-[13px] font-medium transition-colors hover:bg-white/[0.06] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                    className="w-full rounded-full border py-2 text-[13px] font-medium transition-colors hover:bg-portal-raise disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                     style={{ borderColor: t.brandHi, color: t.brandHi }}
                   >
                     {upgrading === plan.id
-                      ? 'Redirection…'
+                      ? tr('bill.redirecting')
                       : isCurrent
-                        ? (billingChoice === 'annual' ? 'Passer à l\'annuel' : 'Passer au mensuel')
-                        : isHigher ? 'Upgrader' : 'Réduire'}
+                        ? (billingChoice === 'annual' ? tr('bill.toAnnual') : tr('bill.toMonthly'))
+                        : isHigher ? tr('bill.upgrade') : tr('bill.downgrade')}
                   </button>
                 )}
               </motion.div>
@@ -643,12 +720,12 @@ export default function ClientBilling() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
-        className="rounded-xl border p-6"
+        className="rounded-2xl border p-6"
         style={{ borderColor: t.border, background: 'rgba(255,255,255,0.025)' }}
       >
-        <h2 className="text-sm font-semibold mb-4 flex items-center gap-2" style={{ color: t.text }}>
+        <h2 className="text-[13px] font-semibold mb-4 flex items-center gap-2" style={{ color: t.text }}>
           <FileText size={15} style={{ color: t.brand }} />
-          Historique des paiements
+          {tr('bill.history')}
         </h2>
 
         {paymentsError ? (
@@ -660,23 +737,23 @@ export default function ClientBilling() {
               className="text-[12.5px] font-medium hover:underline"
               style={{ color: t.brand }}
             >
-              Réessayer
+              {tr('common.retry')}
             </button>
           </div>
         ) : payments.length === 0 ? (
-          <p className="text-[12.5px]" style={{ color: t.textSec }}>Aucun paiement enregistré pour l'instant.</p>
+          <p className="text-[12.5px]" style={{ color: t.textSec }}>{tr('bill.noPayments')}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-[13px]">
               <thead>
                 <tr
-                  className="text-left text-[11px] border-b"
+                  className="text-left text-[12px] border-b"
                   style={{ color: t.textSec, borderColor: t.border }}
                 >
-                  <th className="pb-3 pr-4 font-medium">Montant</th>
-                  <th className="pb-3 pr-4 font-medium">Description</th>
-                  <th className="pb-3 pr-4 font-medium">Statut</th>
-                  <th className="pb-3 pr-4 font-medium">Date</th>
+                  <th className="pb-3 pr-4 font-medium">{tr('bill.col.amount')}</th>
+                  <th className="pb-3 pr-4 font-medium">{tr('bill.col.description')}</th>
+                  <th className="pb-3 pr-4 font-medium">{tr('bill.col.status')}</th>
+                  <th className="pb-3 pr-4 font-medium">{tr('bill.col.date')}</th>
                   <th className="pb-3 font-medium" />
                 </tr>
               </thead>
@@ -691,13 +768,13 @@ export default function ClientBilling() {
                       {Number(p.amount).toFixed(2)}{p.currency === 'EUR' ? '€' : '$'}
                     </td>
                     <td className="py-3 pr-4 text-xs max-w-[160px] truncate" style={{ color: t.textSec }}>
-                      {p.description || '—'}
+                      {p.description || tr('common.notSet')}
                     </td>
                     <td className="py-3 pr-4">
                       <StatusPill status={p.status} />
                     </td>
                     <td className="py-3 pr-4 text-xs whitespace-nowrap" style={{ color: t.textSec }}>
-                      {formatDate(p.createdAt)}
+                      {formatDate(p.createdAt, locale)}
                     </td>
                     <td className="py-3">
                       <button
@@ -707,7 +784,7 @@ export default function ClientBilling() {
                         className="flex items-center gap-1 text-xs hover:underline disabled:opacity-50 active:scale-[0.97] transition-transform"
                         style={{ color: t.brand }}
                       >
-                        <Download size={11} /> {invoiceOpening === p.id ? 'Ouverture…' : 'Facture'}
+                        <Download size={11} /> {invoiceOpening === p.id ? tr('bill.opening') : tr('bill.invoice')}
                       </button>
                     </td>
                   </tr>
@@ -730,12 +807,12 @@ export default function ClientBilling() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.18 }}
-        className="rounded-xl border p-6"
+        className="rounded-2xl border p-6"
         style={{ borderColor: t.border, background: 'rgba(255,255,255,0.025)' }}
       >
-        <h2 className="text-sm font-semibold mb-1 flex items-center gap-2" style={{ color: t.text }}>
+        <h2 className="text-[13px] font-semibold mb-1 flex items-center gap-2" style={{ color: t.text }}>
           <CreditCard size={15} style={{ color: t.brand }} />
-          Moyen de paiement
+          {tr('bill.paymentMethod')}
         </h2>
         {/* LA CARTE, ÉCRITE. Sans cette ligne, la page annonçait un prix sans
             jamais dire ce qui allait être débité, et il fallait ouvrir le
@@ -744,32 +821,31 @@ export default function ClientBilling() {
             transite jamais par nous. */}
         {overview?.paymentMethod ? (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4">
-            <span className="text-sm font-medium" style={{ color: t.text }}>
+            <span className="text-[13px] font-medium" style={{ color: t.text }}>
               {CARD_BRANDS[overview.paymentMethod.brand] || overview.paymentMethod.brand}
             </span>
-            <span className="text-sm tabular-nums" style={{ color: t.text }}>
+            <span className="text-[13px] tabular-nums" style={{ color: t.text }}>
               •••• {overview.paymentMethod.last4}
             </span>
             <span className="text-xs tabular-nums" style={{ color: t.textSec }}>
-              expire {String(overview.paymentMethod.expMonth).padStart(2, '0')}/
+              {tr('bill.expires')} {String(overview.paymentMethod.expMonth).padStart(2, '0')}/
               {String(overview.paymentMethod.expYear).slice(-2)}
             </span>
           </div>
         ) : overview?.paymentMethodUnavailable ? (
           <p className="text-xs mb-4" style={{ color: t.textSec }}>
-            Votre carte n'a pas pu être lue à l'instant. Elle reste bien enregistrée ; le portail ci-dessous l'affiche.
+            {tr('bill.cardUnreadable')}
           </p>
         ) : (
           <p className="text-xs mb-4" style={{ color: t.textSec }}>
-            Aucune carte enregistrée pour le moment.
+            {tr('bill.noCard')}
           </p>
         )}
         <p className="text-xs mb-4" style={{ color: t.textSec }}>
-          Votre carte est conservée par Stripe, notre prestataire de paiement. Le portail permet de la
-          remplacer, de mettre à jour l'adresse de facturation et de télécharger vos factures.
+          {tr('bill.stripeNote')}
         </p>
         <Button onClick={openBillingPortal} loading={openingPortal}>
-          {openingPortal ? 'Ouverture…' : 'Gérer mon moyen de paiement'}
+          {openingPortal ? tr('bill.opening') : tr('bill.managePayment')}
         </Button>
 
         {/* Le NUMÉRO DE TVA a quitté cette page (demande utilisateur): il vit
@@ -779,9 +855,9 @@ export default function ClientBilling() {
             quelqu'un qui le cherchait sur Facturation doit savoir où il est
             parti, sinon le champ a simplement disparu pour lui. */}
         <p className="mt-6 pt-6 border-t text-xs" style={{ borderColor: t.border, color: t.textSec }}>
-          Votre numéro de TVA, qui apparaît sur ces factures, se renseigne dans{' '}
+          {tr('bill.vatNote')}{' '}
           <Link to="/dashboard/account" className="hover:underline" style={{ color: t.brand }}>
-            Compte, Identité de l'entreprise
+            {tr('bill.vatLink')}
           </Link>
           .
         </p>
@@ -792,24 +868,24 @@ export default function ClientBilling() {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="rounded-xl border p-6"
+        className="rounded-2xl border p-6"
         style={{ borderColor: `color-mix(in oklab, ${t.danger} 20%, transparent)`, background: `color-mix(in oklab, ${t.danger} 4%, transparent)` }}
       >
-        <h2 className="text-sm font-semibold mb-1 flex items-center gap-2" style={{ color: t.danger }}>
+        <h2 className="text-[13px] font-semibold mb-1 flex items-center gap-2" style={{ color: t.danger }}>
           <AlertTriangle size={15} />
-          Zone de danger
+          {tr('bill.danger')}
         </h2>
         <p className="text-xs mb-4" style={{ color: t.textSec }}>
           {/* La résiliation prend effet AU TERME de la période déjà payée
               (`cancel_at_period_end` chez Stripe), et non à la seconde du clic:
               le mois est payé, il est dû, et le client garde sa réceptionniste
               jusque-là. L'ancien texte annonçait une coupure immédiate. */}
-          Aucun nouveau prélèvement. Votre réceptionniste continue de répondre jusqu'à la fin de la période déjà payée, puis s'arrête.
+          {tr('bill.dangerNote')}
         </p>
 
         {!showCancel ? (
           <Button variant="danger" onClick={() => setShowCancel(true)} disabled={isCancelled}>
-            {isCancelled ? 'Abonnement annulé' : "Annuler l'abonnement"}
+            {isCancelled ? tr('bill.cancelled') : tr('bill.cancelSub')}
           </Button>
         ) : (
           <motion.div
@@ -818,14 +894,14 @@ export default function ClientBilling() {
             className="space-y-3"
           >
             <p className="text-xs" style={{ color: t.textSec }}>
-              Tapez <span className="font-mono font-semibold" style={{ color: t.text }}>ANNULER</span> pour confirmer l'annulation.
+              {tr('bill.typeBefore')} <span className="tabular-nums font-semibold" style={{ color: t.text }}>{cancelWord}</span> {tr('bill.typeAfter')}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 max-w-sm">
               <input
                 type="text"
                 value={cancelInput}
                 onChange={e => setCancelInput(e.target.value)}
-                placeholder="Tapez ANNULER"
+                placeholder={tr('bill.typePh', { word: cancelWord })}
                 className={`flex-1 font-mono ${ds.inputCls}`}
                 style={{ borderColor: `color-mix(in oklab, ${t.danger} 40%, transparent)` }}
               />
@@ -835,10 +911,10 @@ export default function ClientBilling() {
                   style={{ border: `1px solid ${t.border}` }}
                   onClick={() => { setShowCancel(false); setCancelInput(''); }}
                 >
-                  Annuler
+                  {tr('bill.back')}
                 </Button>
-                <Button variant="danger" onClick={handleCancel} disabled={cancelInput !== 'ANNULER'}>
-                  Confirmer
+                <Button variant="danger" onClick={handleCancel} disabled={cancelInput !== cancelWord}>
+                  {tr('bill.confirm')}
                 </Button>
               </div>
             </div>
