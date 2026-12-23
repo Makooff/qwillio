@@ -463,7 +463,7 @@ export default function Pricing() {
         </Container>
       </Section>
 
-      {/* TARIFS: Pro en grande card, les trois autres en rangées hairline */}
+      {/* TARIFS: Pro en carte mauve, les trois autres en cartes grises */}
       <Section aria-label={tr('Plans tarifaires', 'Pricing plans', 'Formules')} className="relative !pt-0">
         <Container>
           {/* Le sélecteur est fréquent: il ne s'anime pas (DA motion) */}
@@ -493,7 +493,7 @@ export default function Pricing() {
               {tr('Annuel', 'Annual', 'Jaarlijks')}
               <span
                 className={`text-[11px] font-medium px-1.5 py-0.5 rounded-full ${
-                  billing === 'annual' ? 'bg-white/15 text-white' : 'bg-q2-plate text-q2-graphite'
+                  billing === 'annual' ? 'bg-q2-canvas/15 text-q2-canvas' : 'bg-q2-plate text-q2-graphite'
                 }`}
               >
                 −20&nbsp;%
@@ -502,100 +502,103 @@ export default function Pricing() {
           </div>
 
           <div className="grid lg:grid-cols-[1.05fr_1fr] gap-6 lg:gap-10 items-start">
-            {/* Colonne discrète: Solo, Starter, Enterprise en rangées */}
-            <ol className="border-t border-q2-plate" role="list">
+            {/* Colonne discrète: Solo, Starter, Enterprise en cartes grises */}
+            <ol className="space-y-5" role="list">
               {secondary.map((tier, i) => (
-                <RevealV2 key={tier.id} index={i} as="li" className="border-b border-q2-plate">
-                  <article className="py-8 md:py-10">
-                    {tier.flag && (
-                      <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)] inline-flex items-center rounded-full border border-q2-plate px-3 py-1.5 mb-5">
-                        {tier.flag}
-                      </span>
-                    )}
+                <RevealV2 key={tier.id} index={i} as="li">
+                  <CardV2>
+                    <article>
+                      {tier.flag && (
+                        <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)] inline-flex items-center rounded-full border border-q2-plate px-3 py-1.5 mb-5">
+                          {tier.flag}
+                        </span>
+                      )}
 
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-                      <div>
-                        <h2 className="q2-h3 text-q2-ink">{tier.name}</h2>
-                        <p className="text-sm text-q2-body mt-1 q2-body-text">{tier.description}</p>
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+                        <div>
+                          <h2 className="q2-h3 text-q2-ink">{tier.name}</h2>
+                          <p className="text-sm text-q2-body mt-1 q2-body-text">{tier.description}</p>
+                        </div>
+                        <div className="text-left sm:text-right">
+                          <p className="text-[clamp(1.7rem,2.4vw,2.2rem)] font-medium tracking-[-0.04em] tabular-nums text-q2-ink leading-none">
+                            {lang === 'nl' ? formatEuro(priceFor(tier.monthly), 'nl') : <>{priceFor(tier.monthly).toLocaleString('fr-FR')}&nbsp;€</>}
+                            <span className="text-sm text-q2-body font-normal tracking-normal">/{perLabel}</span>
+                          </p>
+                          {billing === 'annual' && (
+                            <p className="text-[11px] text-q2-body mt-1.5">{annualLine(tier.monthly)}</p>
+                          )}
+                        </div>
                       </div>
-                      <div className="text-left sm:text-right">
-                        <p className="text-[clamp(1.7rem,2.4vw,2.2rem)] font-medium tracking-[-0.04em] tabular-nums text-q2-ink leading-none">
-                          {lang === 'nl' ? formatEuro(priceFor(tier.monthly), 'nl') : <>{priceFor(tier.monthly).toLocaleString('fr-FR')}&nbsp;€</>}
-                          <span className="text-sm text-q2-body font-normal tracking-normal">/{perLabel}</span>
-                        </p>
-                        {billing === 'annual' && (
-                          <p className="text-[11px] text-q2-body mt-1.5">{annualLine(tier.monthly)}</p>
-                        )}
+
+                      {tier.note && (
+                        <p className="text-sm text-q2-body mt-4 max-w-[440px] leading-relaxed q2-body-text">{tier.note}</p>
+                      )}
+
+                      <ul role="list" className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
+                        {tier.features.map((f) => (
+                          <li key={f} className="flex items-start gap-2.5 text-sm text-q2-graphite leading-relaxed">
+                            <Check size={14} className="shrink-0 mt-1 text-q2-indigo" aria-hidden="true" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
+                        <p className="text-xs text-q2-graphite max-w-[420px] leading-relaxed">{perMinuteLine(tier)}</p>
+                        <p className="text-xs text-q2-body max-w-[420px] leading-relaxed">{overageLine(tier)}</p>
+                        {/* La période choisie voyage avec le clic: sans elle,
+                            l'inscription repartait en mensuel et la remise
+                            annoncée n'existait nulle part. */}
+                        <PillLink to={`/register?billing=${billing}`} variant="outline" className="w-full">
+                          {tier.cta}
+                          <ArrowRight size={15} aria-hidden="true" />
+                        </PillLink>
                       </div>
-                    </div>
-
-                    {tier.note && (
-                      <p className="text-sm text-q2-body mt-4 max-w-[440px] leading-relaxed q2-body-text">{tier.note}</p>
-                    )}
-
-                    <ul role="list" className="mt-6 grid sm:grid-cols-2 gap-x-8 gap-y-2.5">
-                      {tier.features.map((f) => (
-                        <li key={f} className="flex items-start gap-2.5 text-sm text-q2-graphite leading-relaxed">
-                          <Check size={14} className="shrink-0 mt-1 text-q2-indigo" aria-hidden="true" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-
-                    <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-                      <p className="text-xs text-q2-graphite max-w-[420px] leading-relaxed">{perMinuteLine(tier)}</p>
-                      <p className="text-xs text-q2-body max-w-[420px] leading-relaxed">{overageLine(tier)}</p>
-                      {/* La période choisie voyage avec le clic: sans elle,
-                          l'inscription repartait en mensuel et la remise
-                          annoncée n'existait nulle part. */}
-                      <PillLink to={`/register?billing=${billing}`} variant="outline">
-                        {tier.cta}
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </PillLink>
-                    </div>
-                  </article>
+                    </article>
+                  </CardV2>
                 </RevealV2>
               ))}
             </ol>
 
-            {/* Pro: la seule surface élevée de la page */}
-            <RevealV2 index={1} className="lg:sticky lg:top-24">
-              <CardV2 variant="canvas" large hover className="md:p-10">
+            {/* Pro. Le bouton est SOUS LE PRIX, pas sous la liste: la carte collante
+                est plus haute que beaucoup d'écrans, et son bas restait hors de vue
+                tant qu'elle collait. Elle ne colle que si elle tient en entier. */}
+            <RevealV2 index={1} className="lg:[@media(min-height:900px)]:sticky lg:top-24">
+              <CardV2 variant="brand" large hover>
                 {pro.badge && (
-                  <span className="q2-eyebrow text-[color:var(--q2-indigo-ink)] inline-flex items-center rounded-full border border-q2-indigo/30 px-3 py-1.5 mb-7">
+                  <span className="q2-eyebrow text-white inline-flex items-center rounded-full border border-white/40 px-3 py-1.5 mb-7">
                     {pro.badge}
                   </span>
                 )}
 
-                <h2 className="q2-h2 text-q2-ink">{pro.name}</h2>
-                <p className="text-[15px] text-q2-body mt-2 q2-body-text">{pro.description}</p>
+                <h2 className="q2-h2 text-white">{pro.name}</h2>
+                <p className="text-[15px] text-white mt-2 q2-body-text">{pro.description}</p>
 
-                <p className="q2-price text-q2-ink mt-8 leading-none">
+                <p className="q2-price text-white mt-8 leading-none">
                   {lang === 'nl' ? formatEuro(priceFor(pro.monthly), 'nl') : <>{priceFor(pro.monthly).toLocaleString('fr-FR')}&nbsp;€</>}
-                  <span className="text-sm text-q2-body font-normal tracking-normal">/{perLabel}</span>
+                  <span className="text-sm text-white font-normal tracking-normal">/{perLabel}</span>
                 </p>
                 {billing === 'annual' && (
-                  <p className="text-[11px] text-q2-body mt-2">{annualLine(pro.monthly)}</p>
+                  <p className="text-[11px] text-white mt-2">{annualLine(pro.monthly)}</p>
                 )}
-                <ul role="list" className="mt-8 border-t border-q2-plate">
+                <PillLink to={`/register?billing=${billing}`} variant="onDark" size="lg" className="mt-6 w-full">
+                  {pro.cta}
+                  <ArrowRight size={16} aria-hidden="true" />
+                </PillLink>
+                <ul role="list" className="mt-6 border-t border-white/20">
                   {pro.features.map((f) => (
                     <li
                       key={f}
-                      className="flex items-start gap-3 text-[15px] text-q2-graphite leading-relaxed border-b border-q2-plate py-3.5"
+                      className="flex items-start gap-3 text-[15px] text-white leading-relaxed border-b border-white/20 py-2.5"
                     >
-                      <Check size={16} className="shrink-0 mt-0.5 text-q2-indigo" aria-hidden="true" />
+                      <Check size={16} className="shrink-0 mt-0.5 text-white" aria-hidden="true" />
                       {f}
                     </li>
                   ))}
                 </ul>
 
-                <p className="text-xs text-q2-graphite mt-6 leading-relaxed">{perMinuteLine(pro)}</p>
-                <p className="text-xs text-q2-body mt-1 leading-relaxed">{overageLine(pro)}</p>
-
-                <PillLink to={`/register?billing=${billing}`} variant="primary" size="lg" className="mt-6 w-full">
-                  {pro.cta}
-                  <ArrowRight size={16} aria-hidden="true" />
-                </PillLink>
+                <p className="text-xs text-white mt-6 leading-relaxed">{perMinuteLine(pro)}</p>
+                <p className="text-xs text-white mt-1 leading-relaxed">{overageLine(pro)}</p>
               </CardV2>
             </RevealV2>
           </div>
@@ -863,7 +866,7 @@ export default function Pricing() {
       </Section>
 
       {/* CTA FINAL: drenched, une seule pilule chromatique */}
-      <Section variant="drenched-violet" aria-label={tr('Démarrer', 'Get started', 'Starten')}>
+      <Section variant="brand" aria-label={tr('Démarrer', 'Get started', 'Starten')}>
         <Container className="grid lg:grid-cols-[1.5fr_1fr] gap-10 items-end">
           <RevealV2>
             <Display as="h2" onDark>

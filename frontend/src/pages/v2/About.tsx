@@ -258,7 +258,7 @@ export default function About() {
 
       {/* CTA FINAL: drenched, une seule action chromatique */}
       <Section
-        variant="drenched-violet"
+        variant="brand"
         aria-label={tr('Nous contacter', 'Contact us', 'Contact opnemen')}
         className="border-t border-q2-graphite-d"
       >

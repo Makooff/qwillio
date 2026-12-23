@@ -655,7 +655,7 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
       </Section>
 
       <Section
-        variant="drenched-indigo"
+        variant="brand"
         aria-label={tr('Essayer Qwillio', 'Try Qwillio', 'Qwillio proberen')}
       >
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">

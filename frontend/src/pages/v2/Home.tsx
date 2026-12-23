@@ -165,26 +165,26 @@ export default function Home() {
       title: tr('Elle suit le fil de l’échange', 'She follows the conversation', 'Ze volgt de draad van het gesprek'),
       body: tr('Le motif de l’appel, vos précisions et le créneau discuté restent dans le contexte de la conversation.', 'The reason for the call, your clarifications and the time discussed stay in the conversation context.', 'De reden van de oproep, uw verduidelijkingen en het besproken tijdslot blijven deel van het gesprek.'),
       pad: 'p-6 md:p-8',
-      bg: 'rgb(var(--q2-band))',
+      bg: 'var(--q2-tint-indigo)',
       fg: 'rgb(var(--q2-ink))',
       bodyFg: 'rgb(var(--q2-body))',
-      accent: '#7A5FFF',
+      accent: 'var(--q2-indigo-ink)',
       minH: 286,
       edge: 'ml-4 sm:ml-0',
-      ring: 'border border-q2-plate',
+      ring: '',
     },
     {
       icon: Clock,
       title: tr('Un blanc ne la fait pas raccrocher', 'Silence does not make her hang up', 'Een stilte doet haar niet inhaken'),
       body: tr('Après quelques secondes sans réponse, elle relance « vous êtes toujours là ? ».', 'After a few seconds of nothing, she asks “are you still there?”.', 'Na enkele seconden zonder antwoord vraagt ze: “Bent u er nog?”'),
       pad: 'p-6 md:p-8',
-      bg: 'rgb(var(--q2-band))',
+      bg: 'var(--q2-tint-violet)',
       fg: 'rgb(var(--q2-ink))',
       bodyFg: 'rgb(var(--q2-body))',
-      accent: '#CD6BFB',
+      accent: 'var(--q2-violet-ink)',
       minH: 240,
       edge: 'mr-8 sm:mr-0',
-      ring: 'border border-q2-plate',
+      ring: '',
     },
     {
       icon: Headphones,
@@ -199,11 +199,11 @@ export default function Home() {
          pour la même raison (72 % de blanc tombait à 3:1). */
       bg: '#7349FE',
       fg: 'white',
-      bodyFg: '#A1A1A8',
-      accent: '#F5F5F7',
+      bodyFg: '#ffffff',
+      accent: '#ffffff',
       minH: 324,
       edge: '',
-      ring: 'border border-q2-plate',
+      ring: '',
     },
   ];
 
@@ -628,7 +628,7 @@ export default function Home() {
 
       {/* ── NOTE HONNÊTE + CTA FINAL, drenched violet ── */}
       <Section
-        variant="drenched-violet"
+        variant="brand"
         aria-label={tr('Commencer avec Qwillio', 'Get started with Qwillio', 'Starten met Qwillio')}
         className="relative overflow-hidden"
       >

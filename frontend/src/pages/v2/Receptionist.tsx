@@ -718,9 +718,9 @@ export default function Receptionist() {
 
       {/* CTA FINAL, drenched violet: une seule action chromatique */}
       <Section
-        variant="drenched-violet"
+        variant="brand"
         aria-label={tr('Démarrer avec Qwillio', 'Get started with Qwillio', 'Beginnen met Qwillio')}
-        className="relative overflow-hidden border-t border-q2-graphite-d"
+        className="relative overflow-hidden"
       >
         {/* Plus de lueur mauve en clôture ni de filet lumineux entre sections
             (demande utilisateur), comme sur la Home. */}

@@ -4,7 +4,7 @@ import { useGlow } from './motion/GlowCard';
 /* Cards V2 — clair: plates taupe sans ombre ni bordure (ElevenLabs),
    drenched: carbon avec bordure hairline, zéro ombre (Linear). */
 
-type CardVariant = 'band' | 'canvas' | 'drenched';
+type CardVariant = 'band' | 'canvas' | 'drenched' | 'brand';
 
 interface CardV2Props extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -22,6 +22,7 @@ const VARIANTS: Record<CardVariant, string> = {
   band: 'bg-q2-band border border-q2-plate',
   canvas: 'bg-q2-canvas border border-q2-plate',
   drenched: 'bg-q2-carbon border border-q2-graphite-d',
+  brand: 'q2-brand',
 };
 
 export default function CardV2({

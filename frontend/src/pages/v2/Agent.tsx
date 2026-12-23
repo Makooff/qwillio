@@ -373,7 +373,7 @@ export default function Agent() {
       </Section>
 
       {/* CTA FINAL, drenched: une seule action chromatique */}
-      <Section variant="drenched-violet" aria-label={isFr ? 'Démarrer' : 'Get started'}>
+      <Section variant="brand" aria-label={isFr ? 'Démarrer' : 'Get started'}>
         <Container className="grid lg:grid-cols-[1.5fr_1fr] gap-10 items-end">
           <RevealV2>
             <Display as="h2" onDark>

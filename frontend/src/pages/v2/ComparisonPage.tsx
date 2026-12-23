@@ -199,7 +199,7 @@ export default function ComparisonPage() {
         </Container>
       </Section>
 
-      <Section variant="drenched-indigo" aria-label={isFr ? 'Essayer Qwillio' : 'Try Qwillio'}>
+      <Section variant="brand" aria-label={isFr ? 'Essayer Qwillio' : 'Try Qwillio'}>
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <RevealV2>
             <h2 className="q2-h2 text-white max-w-[640px]">

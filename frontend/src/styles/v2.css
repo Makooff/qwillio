@@ -51,6 +51,9 @@
      clair: #7349fe et #9b3fd0 y tombaient à 3,3:1 et 3,4:1. */
   --q2-indigo-ink: #5627db;
   --q2-violet-ink: #7529aa;
+  /* Les deux teintes de carte du site, en alternance avec le gris de la bande. */
+  --q2-tint-indigo: #e8e3ff;
+  --q2-tint-violet: #f6e6ff;
   /* Registre drenched */
   /* DEUX NOIRS, ET RIEN ENTRE LES DEUX (demande utilisateur: « les couleurs de
      fond, les gris, remplace-les par ces deux couleurs #111111 et plus sombre
@@ -156,6 +159,8 @@
   --q2-hero-media: 0.36;
   --q2-indigo-ink: #b9a8ff;
   --q2-violet-ink: #cd6bfb;
+  --q2-tint-indigo: #1c1736;
+  --q2-tint-violet: #27162f;
 }
 
 /* Le thème suit le système tant que personne n'a tranché. Dès qu'un choix est
@@ -181,6 +186,8 @@
     --q2-hero-media: 0.36;
     --q2-indigo-ink: #b9a8ff;
     --q2-violet-ink: #cd6bfb;
+  --q2-tint-indigo: #1c1736;
+  --q2-tint-violet: #27162f;
   }
 }
 
@@ -277,6 +284,20 @@ html {
   /* Même noir de bout en bout: la « variante violette » ne tire plus vers le
      mauve (demande utilisateur). */
   background: var(--q2-void);
+}
+
+/* L'aplat de marque (carte Pro, appel de fin de page). Le fond est `deep` et non
+   `indigo`: le blanc y fait 5,1:1 contre 4,3:1. Les gris prévus pour le noir
+   n'y tiennent pas, ils passent donc tous en blanc. */
+.q2-brand {
+  background: var(--q2-deep);
+  color: #fff;
+}
+.q2-brand .text-q2-fog,
+.q2-brand .text-q2-mist,
+.q2-brand .text-q2-lift,
+.q2-brand .text-q2-violet {
+  color: #fff;
 }
 
 /* --- Entrées (RevealV2 s'appuie sur framer-motion; keyframes de secours CSS) --- */

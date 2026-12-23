@@ -237,7 +237,7 @@ export default function City() {
         </Container>
       </Section>
 
-      <Section variant="drenched-indigo" aria-label={tr(`Testez Qwillio à ${name}`, `Try Qwillio in ${name}`, `Probeer Qwillio in ${name}`)}>
+      <Section variant="brand" aria-label={tr(`Testez Qwillio à ${name}`, `Try Qwillio in ${name}`, `Probeer Qwillio in ${name}`)}>
         <Container className="grid lg:grid-cols-[1.4fr_1fr] gap-10 items-end">
           <RevealV2>
             <h2 className="q2-h2 text-white max-w-[640px]">
