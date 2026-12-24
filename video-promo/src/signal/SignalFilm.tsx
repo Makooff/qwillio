@@ -14,9 +14,9 @@ import { Device, IncomingCall, LockScreen, Notification } from '../pub3/ios';
  */
 
 export type SignalKind = 'produit' | 'affiliation';
-export type SignalFormat = '9x16' | '4x5';
+export type SignalFormat = '9x16' | '4x5' | '16x9';
 export const SIGNAL_FPS = 30;
-export const SIGNAL_SIZE: Record<SignalFormat, { w: number; h: number }> = { '9x16': { w: 1080, h: 1920 }, '4x5': { w: 1080, h: 1350 } };
+export const SIGNAL_SIZE: Record<SignalFormat, { w: number; h: number }> = { '9x16': { w: 1080, h: 1920 }, '4x5': { w: 1080, h: 1350 }, '16x9': { w: 1920, h: 1080 } };
 export const SIGNAL_DURATION: Record<SignalKind, number> = { produit: 28.5, affiliation: 26 };
 
 const VOID = '#0A0A0A';
@@ -33,12 +33,12 @@ const ramp = (t: number, a: number, d = 0.7) => interpolate(t, [a, a + d], [0, 1
 const win = (t: number, a: number, b: number, d = 0.5) => Math.min(ramp(t, a, d), 1 - ramp(t, b - d, d));
 
 /** Une ligne de texte qui monte et se met au point, comme dans les films produit. */
-function Line({ t, a, b, children, size, y, color = '#fff', weight = 500, sub }: { t: number; a: number; b: number; children: React.ReactNode; size: number; y: number; color?: string; weight?: number; sub?: string }) {
+function Line({ t, a, b, children, size, y, color = '#fff', weight = 500, sub, box = [70, 70] }: { t: number; a: number; b: number; children: React.ReactNode; size: number; y: number; color?: string; weight?: number; sub?: string; box?: [number, number] }) {
   const k = win(t, a, b, 0.6);
   if (k <= 0) return null;
   const enter = ramp(t, a, 0.8);
   return (
-    <div style={{ position: 'absolute', left: 70, right: 70, top: y, textAlign: 'center', opacity: k, transform: `translateY(${(1 - enter) * 36}px)`, filter: `blur(${(1 - enter) * 10}px)` }}>
+    <div style={{ position: 'absolute', left: box[0], right: box[1], top: y, textAlign: 'center', opacity: k, transform: `translateY(${(1 - enter) * 36}px)`, filter: `blur(${(1 - enter) * 10}px)` }}>
       <div style={{ ...ff, fontSize: size, lineHeight: 1.04, fontWeight: weight, color }}>{children}</div>
       {sub && <div style={{ ...ff, letterSpacing: 0, fontSize: Math.round(size * 0.3), marginTop: 26, color: 'rgba(255,255,255,0.62)', fontWeight: 400 }}>{sub}</div>}
     </div>
@@ -65,10 +65,13 @@ const OUTCOMES: [string, string, string][] = [
 
 function Produit({ t, w, h }: { t: number; w: number; h: number }) {
   const tall = h > 1500;
-  const scale = tall ? 1.42 : 1.02;
+  const wide = w > h; // YouTube 16:9 : l'iPhone à droite, les titres à gauche
+  const scale = tall ? 1.42 : wide ? 0.98 : 1.02;
   const devW = (393 + 26) * scale, devH = (852 + 26) * scale;
-  const phoneTop = tall ? 560 : 360;
-  const titleY = tall ? 250 : 120;
+  const phoneTop = tall ? 560 : wide ? (h - devH) / 2 + 20 : 360;
+  const phoneLeft = wide ? w * 0.7 - devW / 2 : (w - devW) / 2;
+  const titleY = tall ? 250 : wide ? h * 0.4 : 120;
+  const titleBox: [number, number] = wide ? [100, w * 0.46] : [70, 70];
   // l'iPhone : il monte, on s'en approche lentement, puis il s'éloigne pour laisser la place aux mots
   const rise = ramp(t, 0.2, 1.6);
   const leave = ramp(t, 13.4, 1.0);
@@ -82,9 +85,9 @@ function Produit({ t, w, h }: { t: number; w: number; h: number }) {
   return (
     <AbsoluteFill style={{ background: VOID }}>
       {/* halo mauve derrière l'iPhone, qui s'allume quand elle répond */}
-      <div style={{ position: 'absolute', left: w / 2 - 520, top: phoneTop + devH * 0.35 - 520, width: 1040, height: 1040, borderRadius: 9999, background: INDIGO, opacity: 0.32 * glow * (1 - leave), filter: 'blur(140px)' }} />
+      <div style={{ position: 'absolute', left: phoneLeft + devW / 2 - 520, top: phoneTop + devH * 0.35 - 520, width: 1040, height: 1040, borderRadius: 9999, background: INDIGO, opacity: 0.32 * glow * (1 - leave), filter: 'blur(140px)' }} />
       {t < 15 && (
-        <div style={{ position: 'absolute', left: (w - devW) / 2, top: phoneTop, transformOrigin: '50% 30%', opacity: rise * (1 - leave),
+        <div style={{ position: 'absolute', left: phoneLeft, top: phoneTop, transformOrigin: '50% 30%', opacity: rise * (1 - leave),
           transform: `translateY(${(1 - rise) * 520 + leave * 220}px) scale(${push * (1 - leave * 0.12)}) rotate(${ring}deg)` }}>
           <Device scale={scale}>
             <LockScreen time="10:42" date="lundi 4 janvier" wallpaper={WALL}>
@@ -98,16 +101,16 @@ function Produit({ t, w, h }: { t: number; w: number; h: number }) {
           </Device>
         </div>
       )}
-      <Line t={t} a={0.4} b={3.6} size={tall ? 120 : 104} y={titleY}>Il sonne.</Line>
-      <Line t={t} a={3.8} b={7.0} size={tall ? 96 : 84} y={titleY}>Et vous avez<br />les mains prises.</Line>
-      <Line t={t} a={7.2} b={13.6} size={tall ? 120 : 104} y={titleY}>Elle répond.</Line>
+      <Line t={t} a={0.4} b={3.6} size={tall ? 120 : 104} y={titleY} box={titleBox}>Il sonne.</Line>
+      <Line t={t} a={3.8} b={7.0} size={tall ? 96 : 84} y={titleY} box={titleBox}>Et vous avez<br />les mains prises.</Line>
+      <Line t={t} a={7.2} b={13.6} size={tall ? 120 : 104} y={titleY} box={titleBox}>Elle répond.</Line>
       {/* une idée par plan : les trois canaux */}
       <Line t={t} a={14.1} b={15.4} size={tall ? 132 : 112} y={h * 0.4} sub="Votre réceptionniste">Au téléphone.</Line>
       <Line t={t} a={15.3} b={16.5} size={tall ? 132 : 112} y={h * 0.4} sub="Votre page de réservation">En ligne.</Line>
       <Line t={t} a={16.4} b={18.0} size={tall ? 132 : 112} y={h * 0.4} sub="Le chat de votre site">Par écrit.</Line>
       <div style={{ position: 'absolute', left: w / 2 - discR, top: h / 2 - discR, width: discR * 2, height: discR * 2, borderRadius: 9999, background: DEEP }} />
       <Line t={t} a={18.9} b={22.4} size={tall ? 116 : 100} y={h * 0.36}>Votre téléphone,<br />tenu.</Line>
-      <Outro t={t} h={h} at={22.0} slogan="Essai gratuit de 7 jours" url="qwillio.com" />
+      <Outro t={t} w={w} h={h} at={22.0} slogan="Essai gratuit de 7 jours" url="qwillio.com" />
     </AbsoluteFill>
   );
 }
@@ -151,7 +154,7 @@ function Affiliation({ t, w, h }: { t: number; w: number; h: number }) {
       </div>
       <div style={{ position: 'absolute', left: w / 2 - discR, top: h / 2 - discR, width: discR * 2, height: discR * 2, borderRadius: 9999, background: DEEP }} />
       <Line t={t} a={16.8} b={20.2} size={tall ? 104 : 90} y={h * 0.34}>Recommandez.<br />On vous reverse 30&nbsp;%.</Line>
-      <Outro t={t} h={h} at={19.8} slogan="Le programme d’affiliation" url="qwillio.com/affiliate" note="30 % à vie · Sans plafond · Cookie 90 jours" />
+      <Outro t={t} w={w} h={h} at={19.8} slogan="Le programme d’affiliation" url="qwillio.com/affiliate" note="30 % à vie · Sans plafond · Cookie 90 jours" />
     </AbsoluteFill>
   );
 }
@@ -163,7 +166,7 @@ const INK = '#1D1D1F';
 const BODY = '#504B45';
 
 /** La fin des pubs Qwillio : fond clair, le logo se forme, le nom, le slogan dit par Sarah. */
-function Outro({ t, h, at, slogan, url, note }: { t: number; h: number; at: number; slogan: string; url: string; note?: string }) {
+function Outro({ t, w, h, at, slogan, url, note }: { t: number; w: number; h: number; at: number; slogan: string; url: string; note?: string }) {
   if (t < at) return null;
   const bg = ramp(t, at, 0.5);
   const k = interpolate(t, [at + 0.3, at + 2.1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
@@ -172,7 +175,7 @@ function Outro({ t, h, at, slogan, url, note }: { t: number; h: number; at: numb
   const reveal = (a: number) => ({ opacity: ramp(t, a, 0.5), filter: `blur(${(1 - ramp(t, a, 0.5)) * 10}px)` });
   return (
     <AbsoluteFill style={{ background: CREAM, opacity: bg }}>
-      <div style={{ position: 'absolute', left: 0, top: dy, width: 1080, height: 1920 }}><Mark which="close" id={`signal-${at}`} k={k} /></div>
+      <div style={{ position: 'absolute', left: (w - 1080) / 2, top: dy, width: 1080, height: 1920 }}><Mark which="close" id={`signal-${at}`} k={k} /></div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: base + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: INK, ...ff, ...reveal(at + 1.8) }}>Qwillio</div>
       <div style={{ position: 'absolute', left: 60, right: 60, top: base + 230, textAlign: 'center', fontSize: 52, fontWeight: 500, color: INK, ...ff, ...reveal(at + 2.8) }}>{slogan}</div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: base + 330, textAlign: 'center', fontSize: 36, color: BODY, ...ff, letterSpacing: 0, ...reveal(at + 3.4) }}>{url}</div>
