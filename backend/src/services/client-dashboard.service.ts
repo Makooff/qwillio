@@ -1,3 +1,4 @@
+import { capturedMessages } from './captured-messages';
 import { isNoCardTrial, trialMinutesUsed } from './trial-no-card.service';
 import { SETUP_SERVICE_PRICE_EUR, setupServiceOffered } from '../config/setup-service';
 import { prisma } from '../config/database';
@@ -387,8 +388,11 @@ export class ClientDashboardService {
       prisma.clientCall.count({ where }),
     ]);
 
+    /* Sans résumé : appel en cours, ou contenu effacé (rétention, demande de
+       l'appelant). Un message effacé ne doit pas réapparaître ici. */
+    const messages = await capturedMessages(clientId, calls.filter(c => c.summary !== null));
     return {
-      data: calls,
+      data: calls.map(c => ({ ...c, message: messages.get(c.id) ?? null })),
       pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
     };
   }
@@ -480,14 +484,20 @@ export class ClientDashboardService {
     const groups = await this.getClientLeadGroups(clientId, phone, locationId);
     const { page: p, limit: l } = clampLeadPage(page, limit);
     const total = groups.length;
+    const rows = groups.slice((p - 1) * l, (p - 1) * l + l);
+    /* Le message le plus récent de la personne, pas forcément du dernier appel :
+       quelqu'un qui rappelle sans rien ajouter n'efface pas ce qu'il a laissé. */
+    const messages = await capturedMessages(clientId, rows.filter(g => g.summary).flatMap(g => g.callIds.map(id => ({
+      id, createdAt: id === g.id ? g.lastInteractionAt : g.firstInteractionAt,
+    }))));
     return {
       /* `leadStatus` is the explicit contract for the frontend; `status` stays
          for older consumers. Rows are canonical groups — the frontend must
          NOT re-group: callIds/callCount/identityKey are already correct. */
-      data: groups
-        .slice((p - 1) * l, (p - 1) * l + l)
+      data: rows
         .map(g => ({
           ...g,
+          message: [...g.callIds].reverse().map(id => messages.get(id)).find(Boolean) ?? null,
           leadStatus: g.status,
           callerName: g.name,
           nameCollected: g.name,

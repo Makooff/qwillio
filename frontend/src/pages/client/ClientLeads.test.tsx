@@ -38,6 +38,15 @@ describe('leads : contrat CRM, identité et actions', () => {
     expect((note as HTMLTextAreaElement).value).toBe('');
   });
 
+  it('montre le message laissé, pour qui et quand rappeler', async () => {
+    mocks.fetch.mockResolvedValue({ data: [{ ...lead, message: { text: 'Rappelez-moi pour le devis', forPerson: 'Marie', callbackWhen: 'après 17h', phone: null, urgent: false } }], pagination: { totalPages: 1 } });
+    mount();
+    fireEvent.click(await screen.findByText('Alice Martin'));
+    expect(await screen.findByText('Rappelez-moi pour le devis')).toBeTruthy();
+    expect(screen.getByText('Marie')).toBeTruthy();
+    expect(screen.getByText('après 17h')).toBeTruthy();
+  });
+
   it('ne prétend pas qu’un statut est enregistré si le serveur le refuse', async () => {
     mocks.put.mockRejectedValueOnce(new Error('offline'));
     mount();

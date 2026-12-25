@@ -530,6 +530,7 @@ model Client {
   businessKnowledge          BusinessKnowledge[]
   knowledgeGaps              KnowledgeGap[]
   greetingAudio              GreetingAudio[]
+  callRecordings             CallRecording[]
   clientAnalytics            ClientAnalyticsDaily[]
   clientBookings             ClientBooking[]
   clientCalls                ClientCall[]
@@ -2351,6 +2352,24 @@ model BusinessKnowledge {
   @@index([clientId, kind, isActive])
   @@index([clientId, priority])
   @@map("business_knowledge")
+}
+
+/// L'audio d'un appel, enregistré par l'agent et gardé ICI (Francfort).
+/// Twilio ne sait pas enregistrer un appel de trunk SIP à la demande : voir
+/// `call-recording.service.ts`. Effacé avec l'appel (rétention, effacement).
+model CallRecording {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  /// La salle LiveKit, c'est-à-dire `client_calls.vapi_call_id`.
+  room      String   @db.VarChar(255)
+  mimeType  String   @default("audio/mpeg") @map("mime_type") @db.VarChar(100)
+  data      Bytes
+  createdAt DateTime @default(now()) @map("created_at")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([clientId, room])
+  @@index([clientId, createdAt])
+  @@map("call_recordings")
 }
 
 /// Pre-synthesised greeting audio (chantier 8).

@@ -32,6 +32,7 @@ import { clientMessage, type PhoneSetupState } from '../services/voice/phone-set
 import { wouldLoop, LOOP_MESSAGE } from '../services/voice/transfer-loop';
 import { vapiClient } from '../config/vapi';
 import { recordingCandidates } from '../services/voice/recording-urls';
+import { callRecordingService, ownRecordingId } from '../services/voice/call-recording.service';
 import { fetchMediaTwilio, sidDepuisUrl } from '../services/voice/twilio-recording.service';
 import { Readable } from 'stream';
 import { voiceModeFor } from '../services/voice/voice-tiers';
@@ -508,6 +509,16 @@ export class ClientDashboardController {
         select: { recordingUrl: true, vapiCallId: true },
       });
       if (!call) return res.status(404).json({ error: 'Call not found' });
+
+      /* L'audio enregistré par l'agent vit dans notre base. */
+      const ownId = ownRecordingId(call.recordingUrl);
+      if (ownId) {
+        const own = await callRecordingService.read(req.clientId, ownId);
+        if (!own) return res.status(404).json({ error: 'no_recording' });
+        res.setHeader('Content-Type', own.mimeType);
+        res.setHeader('Cache-Control', 'private, max-age=3600');
+        return res.end(own.data);
+      }
 
       /* TOUTES les adresses de l'appel, fraîches chez Vapi, puis la stockée:
          la première (`artifact.recordingUrl`) est une adresse R2 nue, privée

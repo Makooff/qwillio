@@ -3,6 +3,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { twilioRecordingService, sidDepuisUrl } from './voice/twilio-recording.service';
+import { callRecordingService, ownRecordingId } from './voice/call-recording.service';
 import { env } from '../config/env';
 
 /**
@@ -134,7 +135,7 @@ class DataRetentionService {
           take: vapiBudget,
         });
         for (const call of withRecordings) {
-          const ok = await this.supprimerLAudio(call.recordingUrl, call.vapiCallId);
+          const ok = await this.supprimerLAudio(client.id, call.recordingUrl, call.vapiCallId);
           if (ok) {
             // Purge locale immédiate: si le processus meurt entre les deux,
             // la ligne garde son URL et sera revisitée demain — un DELETE
@@ -251,6 +252,13 @@ class DataRetentionService {
       } catch (error) {
         logger.warn(`[Retention] conversations écrites non purgées (${client.id}): ${(error as Error).message}`);
       }
+      /* 5. Un audio dont la fiche n'a jamais été écrite : plus rien ne le
+         désigne, il part donc à la même échéance que les appels. */
+      try {
+        await prisma.callRecording.deleteMany({ where: { clientId: client.id, createdAt: { lt: cutoff } } });
+      } catch (error) {
+        logger.warn(`[Retention] audios non purgés (${client.id}): ${(error as Error).message}`);
+      }
       report.clients += 1;
     }
 
@@ -300,8 +308,23 @@ class DataRetentionService {
 
     for (const call of calls) {
       if (call.recordingUrl) {
-        const deleted = await this.supprimerLAudio(call.recordingUrl, call.vapiCallId);
+        const deleted = await this.supprimerLAudio(clientId, call.recordingUrl, call.vapiCallId);
         if (!deleted) throw new Error('Suppression audio distante incomplète, données conservées pour réessai.');
+      }
+    }
+
+    /* Un audio reçu mais pas encore relié à sa fiche s'efface aussi. */
+    const rooms = calls.map(c => c.vapiCallId).filter((r): r is string => Boolean(r));
+    if (rooms.length) {
+      await prisma.callRecording.deleteMany({ where: { clientId, room: { in: rooms } } });
+      /* Et le message qu'il a laissé, que l'agent a noté à part. */
+      for (let i = 0; i < rooms.length; i += 100) {
+        await prisma.agentCrmActivity.deleteMany({
+          where: {
+            clientId, type: 'lead_capture',
+            OR: rooms.slice(i, i + 100).map(room => ({ content: { path: ['vapiCallId'], equals: room } })),
+          },
+        });
       }
     }
 
@@ -372,7 +395,9 @@ class DataRetentionService {
    * porte son SID ET sa région. Les transmettre ensemble évite de purger
    * l'ancienne ressource US1 sur IE1 (un faux succès 404 laisserait l'audio).
    */
-  private async supprimerLAudio(recordingUrl: string | null, vapiCallId: string | null): Promise<boolean> {
+  private async supprimerLAudio(clientId: string, recordingUrl: string | null, vapiCallId: string | null): Promise<boolean> {
+    const ownId = ownRecordingId(recordingUrl);
+    if (ownId) return callRecordingService.remove(clientId, ownId);
     const sidTwilio = sidDepuisUrl(recordingUrl);
     if (sidTwilio) return twilioRecordingService.supprimer(sidTwilio, recordingUrl!);
     if (vapiCallId) return this.deleteVapiCall(vapiCallId);

@@ -15,6 +15,7 @@ import SentimentBadge from '../../components/client-dashboard/SentimentBadge';
 import Pagination from '../../components/client-dashboard/Pagination';
 import EmptyState from '../../components/client-dashboard/EmptyState';
 import { formatDateTime } from '../../utils/format';
+import CallMessage, { type CallMessageData } from '../../components/client/CallMessage';
 import PageHeader from '../../components/dashboard/PageHeader';
 import SlideOver from '../../components/client-dashboard/SlideOver';
 import PhoneActions from '../../components/client-dashboard/PhoneActions';
@@ -58,6 +59,7 @@ interface Lead {
   leadScore: number | null;
   sentiment: string;
   summary: string;
+  message?: CallMessageData | null;
   notes: string;
   tags: string[];
   createdAt: string;
@@ -622,6 +624,8 @@ export default function ClientLeads() {
                     })}
                   </div>
                 </div>
+
+                <CallMessage message={selectedLead.message} />
 
                 {selectedLead.summary && (
                   <div>

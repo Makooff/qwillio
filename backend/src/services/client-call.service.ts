@@ -20,6 +20,7 @@ import { knowledgeGapService } from './voice/knowledge-gap.service';
 import { readEndedReason, transferFunnel } from './voice/call-outcome';
 import { todayIso } from './voice/clock';
 import { isPlaceholderName } from '../utils/spelled-name';
+import { messageFrom } from './captured-messages';
 import { sanitizeAnalysisOutput, type SanitizedCallAnalysis } from '../utils/analysis-output-guard';
 import { businessTimezone } from '../utils/zoned-time';
 import { rescuePromise, type PromiseFacts } from './voice/promise-rescue';
@@ -30,10 +31,35 @@ import { pendingReview } from './voice/call-review';
 import { canonicalCountry, canonicalNiche } from './voice/learning-observations.service';
 
 const ANALYSIS_FAILED_SUMMARY: Record<string, string> = {
-  fr: 'Le résumé automatique n’a pas pu être produit pour cet appel. La transcription ci-dessous reste complète.',
-  nl: 'De automatische samenvatting kon voor dit gesprek niet worden gemaakt. De transcriptie hieronder is volledig.',
-  en: 'The automatic summary could not be produced for this call. The transcript below is complete.',
+  fr: 'Le résumé automatique n’a pas pu être produit pour cet appel. La transcription complète est dans Appels.',
+  nl: 'De automatische samenvatting kon voor dit gesprek niet worden gemaakt. De volledige transcriptie staat bij Oproepen.',
+  en: 'The automatic summary could not be produced for this call. The full transcript is under Calls.',
 };
+
+const analysisFailedSummary = (client: Parameters<typeof clientLocale>[0]): string =>
+  ANALYSIS_FAILED_SUMMARY[clientLocale(client)] ?? ANALYSIS_FAILED_SUMMARY.fr;
+
+/* Crédit OpenAI épuisé : tous les résumés manquent tant que personne ne
+   recharge. Une alerte toutes les six heures, pas une par appel. */
+let lastCreditAlertAt = 0;
+function alertIfOutOfCredit(error: unknown): void {
+  const message = (error as Error)?.message ?? '';
+  if (!/no credits|credit balance|exceeded your current quota|insufficient_quota|billing/i.test(message)) return;
+  if (Date.now() - lastCreditAlertAt < 6 * 3600_000) return;
+  lastCreditAlertAt = Date.now();
+  void discordService
+    .notify(`CRÉDIT OPENAI ÉPUISÉ : les appels passent, mais leurs résumés manquent. Recharger sur platform.openai.com (Billing).\n${message.slice(0, 300)}`)
+    .catch(() => {});
+}
+
+/** Le message dicté à l'agent, en une phrase, quand l'analyse n'a rien rendu. */
+function summaryFromCapture(raw: unknown, locale: string): string | null {
+  const m = messageFrom(raw);
+  if (!m) return null;
+  const [pour, quand] = locale === 'nl' ? ['Voor', 'Terugbellen'] : locale === 'en' ? ['For', 'Call back'] : ['Pour', 'Rappeler'];
+  return [m.text, m.forPerson && `${pour} : ${m.forPerson}`, m.callbackWhen && `${quand} : ${m.callbackWhen}`]
+    .filter(Boolean).join('. ');
+}
 
 export class ClientCallService {
 
@@ -152,6 +178,9 @@ export class ClientCallService {
     if (liveLead) {
       if (liveLead.email) analysis.emailCollected = liveLead.email;
       analysis.isLead = true;
+    }
+    if (analysis.summary === analysisFailedSummary(client)) {
+      analysis.summary = summaryFromCapture(extra.liveLead, clientLocale(client)) ?? analysis.summary;
     }
 
     /* LE NOM DE L'AGENT N'EST PAS CELUI DE L'APPELANT (19/09/2026).
@@ -716,6 +745,7 @@ Return a JSON object with:
       return sanitizeAnalysisOutput(JSON.parse(data.choices[0].message.content));
     } catch (error) {
       logger.error('Error analyzing client call transcript:', error);
+      alertIfOutOfCredit(error);
       return {
         /* Analyse indisponible: on ne DEVINE ni promesse ni score. Un filet
            qui se déclencherait sur une absence de donnée fabriquerait des
@@ -728,7 +758,7 @@ Return a JSON object with:
         outcome: 'other',
         /* Dans la langue du client: ce texte s'affiche tel quel dans le
            portail, et l'anglais y faisait croire à un bug d'interface. */
-        summary: ANALYSIS_FAILED_SUMMARY[clientLocale(client)] ?? ANALYSIS_FAILED_SUMMARY.fr,
+        summary: analysisFailedSummary(client),
         bookingRequested: false,
         bookingDate: null,
         bookingTime: null,

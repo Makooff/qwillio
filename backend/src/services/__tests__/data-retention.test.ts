@@ -11,12 +11,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 const {
   clientFindMany, clientCallFindMany, clientCallUpdate, clientCallUpdateMany,
   callerMemoryDeleteMany, callerMemoryUpdateMany, callerMemoryFindUnique, callerMemoryUpdate, callerMemoryFindMany,
-  callUpdateMany, prospectUpdateMany, chatDeleteMany,
+  callUpdateMany, prospectUpdateMany, chatDeleteMany, recordingDeleteMany, captureDeleteMany,
 } = vi.hoisted(() => ({
   clientFindMany: vi.fn(), clientCallFindMany: vi.fn(), clientCallUpdate: vi.fn(),
   clientCallUpdateMany: vi.fn(), callerMemoryDeleteMany: vi.fn(), callerMemoryUpdateMany: vi.fn(),
   callerMemoryFindUnique: vi.fn(), callerMemoryUpdate: vi.fn(), callerMemoryFindMany: vi.fn(),
   callUpdateMany: vi.fn(), prospectUpdateMany: vi.fn(), chatDeleteMany: vi.fn(),
+  recordingDeleteMany: vi.fn(async () => ({ count: 0 })), captureDeleteMany: vi.fn(async () => ({ count: 0 })),
 }));
 
 vi.mock('../../config/database', () => ({
@@ -33,6 +34,8 @@ vi.mock('../../config/database', () => ({
     call: { updateMany: callUpdateMany },
     prospect: { updateMany: prospectUpdateMany },
     chatConversation: { deleteMany: chatDeleteMany },
+    callRecording: { deleteMany: recordingDeleteMany },
+    agentCrmActivity: { deleteMany: captureDeleteMany },
   },
 }));
 
@@ -238,6 +241,17 @@ describe('eraseCaller — droit du sujet de données', () => {
    * refusait. Un numéro sur une liste d'opposition ne peut pas lui nuire, il
    * ne sert qu'à ne pas l'appeler.
    */
+  it('efface aussi l\'audio gardé chez nous et le message laissé', async () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    clientCallFindMany.mockResolvedValue([{ id: 'a', vapiCallId: 'salle', recordingUrl: `qwillio-recording:${id}` }]);
+    await dataRetentionService.eraseCaller('c1', '+32470000000');
+    expect(recordingDeleteMany).toHaveBeenCalledWith({ where: { id, clientId: 'c1' } });
+    expect(recordingDeleteMany).toHaveBeenCalledWith({ where: { clientId: 'c1', room: { in: ['salle'] } } });
+    expect(captureDeleteMany).toHaveBeenCalledWith({
+      where: { clientId: 'c1', type: 'lead_capture', OR: [{ content: { path: ['vapiCallId'], equals: 'salle' } }] },
+    });
+  });
+
   it('garde l\'opposition, et n\'efface que le reste', async () => {
     callerMemoryFindMany.mockResolvedValue([{ callerNumber: '+32470000000', isBlocked: true }]);
 

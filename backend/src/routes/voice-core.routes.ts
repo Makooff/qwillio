@@ -7,7 +7,7 @@ import { logger } from '../config/logger';
 import { voiceCoreAuth, voiceCoreIdempotency, voiceCoreSignature } from '../middleware/voice-core.middleware';
 import webSetupRouter from './voice-core-web-setup.routes';
 import { realtimeContextService, shouldRecord } from '../services/voice/realtime-context.service';
-import { twilioRecordingService } from '../services/voice/twilio-recording.service';
+import { callRecordingService, isMp3 } from '../services/voice/call-recording.service';
 import { clientCallService } from '../services/client-call.service';
 import { toolRuntimeService } from '../services/voice/tool-runtime.service';
 import { callerMemoryService } from '../services/voice/caller-memory.service';
@@ -55,34 +55,6 @@ import { canonicalCallerNumber } from '../services/voice/caller-memory-policy';
  */
 
 const router = Router();
-
-/** Délais des reprises (ms). Twilio finalise d'ordinaire en moins de 30 s;
- *  la dernière reprise couvre un appel long ou une file chargée. */
-const RECORDING_RETRY_MS = [5_000, 15_000, 30_000, 60_000, 120_000];
-
-async function rattacherEnregistrementPlusTard(
-  clientId: string,
-  salle: string,
-  lire: () => Promise<{ sid: string; url: string } | null>,
-): Promise<void> {
-  for (const attente of RECORDING_RETRY_MS) {
-    await new Promise((r) => setTimeout(r, attente));
-    try {
-      const rec = await lire();
-      if (!rec?.url) continue;
-      // Ne remplace jamais une adresse déjà posée, et reste dans le locataire.
-      await prisma.clientCall.updateMany({
-        where: { clientId, vapiCallId: salle, recordingUrl: null },
-        data: { recordingUrl: rec.url },
-      });
-      logger.info(`[voice-core] enregistrement rattaché après coup à ${salle}`);
-      return;
-    } catch (e) {
-      logger.warn(`[voice-core] reprise d'enregistrement ${salle}: ${(e as Error).message}`);
-    }
-  }
-  logger.warn(`[voice-core] aucun enregistrement prêt pour ${salle} après ${RECORDING_RETRY_MS.length} reprises`);
-}
 
 import {persistCompletedVoiceMetadata} from '../services/voice/voice-core-metadata';
 import { signRuntimeScope } from '../services/voice/learning-runtime-scope';
@@ -341,7 +313,7 @@ router.get('/context/by-number/:trunkNumber', async (req, res) => {
  * Elle ne bloque jamais le décroché : `voice-core` l'appelle sans l'attendre.
  */
 router.post('/calls/start', async (req, res) => {
-  const { clientId, room, caller, trunkNumber, brain, twilioCallSid } = req.body || {};
+  const { clientId, room, caller, trunkNumber, brain } = req.body || {};
   if (!clientId || !room) return res.status(400).json({ error: 'missing_room_or_client' });
 
   try {
@@ -377,61 +349,10 @@ router.post('/calls/start', async (req, res) => {
        c'est-à-dire l'aller-retour que ce store existe pour supprimer. */
     liveTranscripts.ouvrir(salle, String(clientId));
 
-    /* L'ENREGISTREMENT DÉMARRE ICI, PAS SUR LE TRUNK.
-
-       Le trunk sait enregistrer tout seul, et c'est justement le piège: son
-       réglage vaut pour tous les clients qui passent par lui. Démarré ici, il
-       n'existe QUE pour un client qui l'accepte — pour celui qui a coupé,
-       l'enregistrement n'a jamais lieu, ce qui n'est pas la même chose que de
-       l'effacer après coup.
-
-       Au décroché et pas en fin d'appel, évidemment: on n'enregistre pas le
-       passé. Et sans attendre — la réponse est déjà ce que `voice-core`
-       attend pour afficher l'appel en cours, et un enregistrement qui tarde
-       d'une seconde vaut mieux qu'un décroché qui tarde d'une seconde. */
-    res.status(201).json({ id: appel.id });
-
-    /* L'ENREGISTREMENT, MÊME QUAND LE PONT N'A PAS DONNÉ LE SID.
-
-       Le pont lit `sip.twilio.callSid` dans les attributs de la salle. Quand
-       l'attribut manque, il n'envoie rien et `demarrer` n'est jamais appelé:
-       le client avait activé l'enregistrement, le prompt l'annonçait, et
-       aucun audio n'existait. On retrouve alors l'appel en cours chez Twilio
-       (`sidEnCours`) — l'appelant et l'instant suffisent, et sans SID on ne
-       peut de toute façon rien faire d'autre. */
-    void (async () => {
-      try {
-        const profil = await realtimeContextService.getClientProfile(String(clientId));
-        if (profil && !shouldRecord(profil)) {
-          logger.info(`[voice-core] ${clientId} a coupé l'enregistrement — appel non enregistré.`);
-          return;
-        }
-        const sidAppel = twilioCallSid
-          ? String(twilioCallSid)
-          : await twilioRecordingService.sidEnCours(String(caller ?? ''), trunkNumber ? String(trunkNumber) : undefined);
-        if (!sidAppel) return;
-        const sid = await twilioRecordingService.demarrer(sidAppel);
-        if (!sid) return;
-        /* Le SID est rangé sur la fiche pour que la fin d'appel n'ait pas à
-           redemander à Twilio ce qu'on savait déjà — et pour qu'un appel
-           dont la remontée se perd garde quand même la trace de son audio,
-           seul moyen de le purger plus tard. */
-        // Merge on the stored JSON, not the /start snapshot: completion may
-        // have committed its journal and metrics while Twilio was pending.
-        const patch = JSON.stringify({ recordingSid: sid });
-        const changed = await prisma.$executeRaw`
-          UPDATE client_calls
-          SET metadata = (CASE WHEN jsonb_typeof(metadata) = 'object'
-            THEN metadata ELSE '{}'::jsonb END) || ${patch}::jsonb
-          WHERE id = ${appel.id}::uuid AND client_id = ${String(clientId)}::uuid
-            AND vapi_call_id = ${salle}
-        `;
-        if (changed !== 1) throw new Error('Recording metadata: room ownership or row mismatch');
-      } catch (e) {
-        logger.error(`[voice-core] enregistrement non démarré pour ${salle}: ${(e as Error).message}`);
-      }
-    })();
-    return;
+    /* L'enregistrement ne démarre PAS ici : Twilio ne sait pas enregistrer un
+       appel de trunk en cours. L'agent enregistre et remet l'audio à la fin,
+       voir `POST /calls/recording`. */
+    return res.status(201).json({ id: appel.id });
   } catch (error) {
     logger.error('[voice-core] appel en cours non affiché:', error);
     return res.status(500).json({ error: 'start_failed' });
@@ -578,39 +499,6 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
        secondes de l'analyse et perdait l'appel si l'essai mourait ici.
        La fenêtre de quelques millisecondes sans ligne n'existe plus. */
 
-    /* L'ENREGISTREMENT, demandé à Twilio : seule la fin d'appel sait si le
-       média s'est terminé. Une absence n'est PAS une anomalie — c'est
-       l'état normal d'un client qui a coupé l'enregistrement.
-
-       SANS LE SID DU PONT, on relit le `recordingSid` rangé au décroché: le
-       lien vers l'audio n'existe que là, et sans lui un enregistrement bien
-       présent chez Twilio n'arrive jamais au portail. */
-    const sidRepli = !twilioCallSid
-      ? (deja?.metadata as { recordingSid?: string } | null)?.recordingSid
-      : undefined;
-    const enregistrement = twilioCallSid
-      ? await twilioRecordingService.delAppel(String(twilioCallSid))
-      : sidRepli
-        ? await twilioRecordingService.parSid(sidRepli)
-        : null;
-
-    /* L'AUDIO N'EST PAS ENCORE PRÊT au moment où la fin d'appel arrive:
-       Twilio finalise un enregistrement quelques secondes après le
-       raccroché (statut « processing »). La lecture ci-dessus l'écartait et
-       personne ne repassait, donc un client qui avait activé
-       l'enregistrement n'avait JAMAIS de lecteur dans le portail (retour du
-       21/12). On repasse en arrière-plan, à intervalles croissants, et on
-       rattache l'audio à la fiche dès qu'il est prêt. */
-    if (!enregistrement && (twilioCallSid || sidRepli)) {
-      void rattacherEnregistrementPlusTard(
-        String(clientId),
-        salle,
-        () => twilioCallSid
-          ? twilioRecordingService.delAppel(String(twilioCallSid))
-          : twilioRecordingService.parSid(String(sidRepli)),
-      );
-    }
-
     const liveLead = captureLive
       ? {
           name: captureLive.content.contact?.name ?? null,
@@ -633,7 +521,7 @@ async function traiterAppelTermine(payload: VoiceCompletionPayload): Promise<voi
       typeof transcript === 'string' ? transcript : '',
       duree,
       caller,
-      enregistrement?.url,
+      await callRecordingService.urlFor(clientId, salle),
       null,
       /* Le lead durable lu plus haut : sa présence dit au filet des
          promesses qu'il n'a rien à rattraper, et ses faits priment sur ce
@@ -732,6 +620,34 @@ let arretInbox: (() => void) | null = null;
 export function assurerRepriseInbox(): void {
   if (!arretInbox) arretInbox = voiceCompletionInbox.start(traiterAppelTermine);
 }
+
+/**
+ * POST /api/voice-core/calls/recording — l'audio de l'appel terminé.
+ *
+ * L'agent a déjà respecté le réglage du client ; on le relit quand même, parce
+ * qu'un client a pu couper l'enregistrement pendant l'appel. Dans ce cas
+ * l'audio n'est écrit nulle part.
+ */
+router.post('/calls/recording', voiceCoreIdempotency, async (req, res) => {
+  const { room, clientId, audio } = req.body || {};
+  if (typeof room !== 'string' || !room.trim() || typeof clientId !== 'string' || !clientId.trim()) {
+    return res.status(400).json({ error: 'missing_room_or_client' });
+  }
+  const data = typeof audio === 'string' ? Buffer.from(audio, 'base64') : Buffer.alloc(0);
+  if (!isMp3(data)) return res.status(400).json({ error: 'bad_audio' });
+  try {
+    const profil = await realtimeContextService.getClientProfile(clientId);
+    if (!profil || !shouldRecord(profil)) {
+      logger.info(`[voice-core] ${clientId} n'enregistre pas, audio de ${room} écarté`);
+      return res.json({ stored: false });
+    }
+    await callRecordingService.store(clientId, room.trim(), data);
+    return res.status(201).json({ stored: true });
+  } catch (error) {
+    logger.error(`[voice-core] audio de ${room} non gardé:`, error);
+    return res.status(500).json({ error: 'recording_failed' });
+  }
+});
 
 /**
  * POST /api/voice-core/calls — l'appel terminé.

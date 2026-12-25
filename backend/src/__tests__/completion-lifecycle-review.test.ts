@@ -14,7 +14,6 @@ vi.mock('../services/voice/voice-completion-inbox.service', () => ({ voiceComple
 vi.mock('../services/voice/lead-capture-store.service', () => ({ getPendingCaptureForRoom: vi.fn(async () => null), linkCaptureToCall: vi.fn(), persistCapture: vi.fn(), persistRoomCapture: vi.fn() }));
 vi.mock('../services/voice/caller-memory.service', () => ({ callerMemoryService: { remember: vi.fn(async () => {}) } }));
 vi.mock('../services/voice/realtime-context.service', () => ({ realtimeContextService: { getClientProfile: vi.fn(async () => ({ recordingEnabled: true })) }, shouldRecord: vi.fn(() => true) }));
-vi.mock('../services/voice/twilio-recording.service', () => ({ twilioRecordingService: { demarrer: vi.fn(), delAppel: vi.fn(async () => null) } }));
 
 let rows: any[], leads: any[], count: number;
 const match = (r: any, w: any) => Object.entries(w).every(([k,v]) => r[k] === v);
@@ -44,6 +43,7 @@ beforeEach(() => {
     aggregate: vi.fn(async () => ({_sum:{durationSeconds:30}})),
   };
   io.db.clientBooking = { findFirst: vi.fn(async () => null) };
+  io.db.callRecording = { findUnique: vi.fn(async () => null) };
   io.db.callerMemory = { findUnique: vi.fn(async () => null) };
   io.db.contact = { findMany: vi.fn(async () => []), findFirst: vi.fn(async () => null), create: vi.fn(async () => { throw Error('offline CRM'); }) };
   io.db.agentCrmActivity = {create:vi.fn(async ({data}:any)=> { leads.push(structuredClone(data)); return data; })};
@@ -201,31 +201,15 @@ describe('completion lifecycle review regressions', () => {
     expect(rows[0].metadata.learningReview.transcriptHash).toBeTruthy();
     expect(rows[0].metadata.completionLifecycle.completed).toBe(true);
   });
-  it('late recording callback preserves current completion journal and final metadata', async () => {
+  it('un audio reçu avant la fin de l’analyse arrive sur la fiche finale', async () => {
     rows.push({id:'stable',clientId:'tenant',vapiCallId:'room',status:'in-progress',metadata:{live:true}});
-    const recordings = (await import('../services/voice/twilio-recording.service')).twilioRecordingService;
-    let release!: (sid: string) => void;
-    (recordings.demarrer as any).mockImplementationOnce(() => new Promise(r => release=r));
-    const handle = await handler('/calls/start');
-    io.db.$executeRaw = vi.fn(async (sql: TemplateStringsArray, ...args: any[]) => {
-      expect(sql.join('?')).toContain('jsonb_typeof(metadata)');
-      expect(sql.join('?')).toContain('||');
-      expect(sql.join('?')).toContain('client_id =');
-      expect(args).toContain('tenant'); expect(args).toContain('stable'); expect(args).toContain('room');
-      const patch = args.find(x => typeof x === 'string' && x.startsWith('{'));
-      rows[0].metadata = { ...rows[0].metadata, ...JSON.parse(patch) };
-      return 1;
-    });
-    const res = resMock();
-    await handle({body:{clientId:'tenant',room:'room',twilioCallSid:'CA-delayed'}},res);
-    await vi.waitFor(()=>expect(recordings.demarrer).toHaveBeenCalledTimes(1));
-    expect(res.status).toHaveBeenCalledWith(201);
-    await finish(await service());
-    rows[0].metadata = {...rows[0].metadata,live:false,latency:{total:12},learningEvidence:{retained:true}};
-    const committed=structuredClone(rows[0]);
-    release('RE-late');
-    await vi.waitFor(()=>expect(rows[0].metadata.recordingSid).toBe('RE-late'));
-    expect(rows[0]).toEqual({...committed,metadata:{...committed.metadata,recordingSid:'RE-late'}});
-    expect(count).toBe(1); expect(leads).toHaveLength(1);
+    const id = '11111111-1111-4111-8111-111111111111';
+    io.db.clientCall.updateMany = vi.fn(async () => ({ count: 1 }));
+    io.db.callRecording = { findUnique: vi.fn(async () => ({ id })) };
+    const inbox = (await import('../services/voice/voice-completion-inbox.service')).voiceCompletionInbox;
+    await (await handler('/calls'))({ body: { room: 'room', clientId: 'tenant', transcript: 'QA', durationSeconds: 30 } }, resMock(), vi.fn());
+    await (inbox.start as any).mock.calls[0][0]({ room: 'room', clientId: 'tenant', transcript: 'QA', durationSeconds: 30 });
+    expect(io.db.callRecording.findUnique.mock.calls[0][0].where).toEqual({ clientId_room: { clientId: 'tenant', room: 'room' } });
+    expect(rows[0]).toMatchObject({ status: 'completed', recordingUrl: `qwillio-recording:${id}` });
   });
 });
