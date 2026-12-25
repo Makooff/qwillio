@@ -47,7 +47,7 @@ Prices in euros, per month. Usage is billed by the minute.
 | Extra minute | €0.29 | €0.25 | €0.22 | €0.20 |
 | Trial minutes (7 days) | 60 | 120 | 250 | 500 |
 | 24/7 answering, booking, transfer, transcript, spam shield | yes | yes | yes | yes |
-| Online booking page, day-before reminder | yes | yes | yes | yes |
+| Online booking page, day-before reminder, Google review request | yes | yes | yes | yes |
 | Written chat (website and SMS) | no | yes | yes | yes |
 | Return reminders, freed slots, follow-up after a call | no | no | yes | yes |
 | Advanced analytics, monthly report | no | no | yes | yes |

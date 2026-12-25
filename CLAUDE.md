@@ -2901,6 +2901,19 @@ annonçait encore 149 €, 497 $ et des résultats clients inventés.
   tenus par `lib/ai-facts.test.ts`, qui les compare à `pricing-plans.ts`. Un
   robot nommé ignore le groupe `*` : tous partagent donc UN groupe.
 
+### 6decies-septuagesies. L'accueil vend les fonctions avant les prix (25/12/2026)
+« Le site ne vend pas toutes les fonctions, pas les meilleures, et il doit être
+simple. » L'accueil racontait trois fois la conversation, le transfert et la
+mise en route, et ne disait rien de la place libérée, du rappel de retour, des
+avis Google, du chat ni de la page de réservation. Ordre désormais : hero, un
+appel, l'agenda qui se remplit (`AgendaSection`), chat et réservation
+(`ChannelsSection`), les voix, la liste complète (`FeatureIndex`), la mise en
+route, PUIS les forfaits (`SignalPlans`, sorti du hero). Le bento « Au
+naturel », `BenefitsGrid`, `EcosystemMosaic` et le carrousel « Le reste » sont
+partis de l'accueil. Une fonction réservée affiche son palier, le même que
+`plan-features.ts` ; une nouvelle fonction livrée s'ajoute à `FeatureIndex`.
+« Répondez 1 ou 2 » n'est pas annoncé : ça dépend de `SMS_REMINDER_REPLIES`.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

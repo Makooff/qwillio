@@ -5,7 +5,7 @@ import receptionist from './Receptionist.tsx?raw';
 import faq from './Faq.tsx?raw';
 import pricing from './Pricing.tsx?raw';
 import agent from './Agent.tsx?raw';
-import benefits from '../../components/v2/MarketingSections.tsx?raw';
+import benefits from '../../components/v2/HomeSections.tsx?raw';
 import voices from '../../components/v2/CircularReceptionists.tsx?raw';
 
 // Public copy contracts complement rendered UI tests. Offline product tests do
@@ -70,7 +70,7 @@ describe('Marketing promises match supported product paths', () => {
 
   it('conditions automated texts on an enabled channel and reachable number', () => {
     expect(benefits).toContain('SMS activés');
-    expect(benefits).toContain('text messaging enabled');
+    expect(benefits).toContain('texting enabled');
     expect(benefits).toContain('numéro');
     expect(benefits).toContain('number');
     expect(receptionist).toContain('coordonnées disponibles');
