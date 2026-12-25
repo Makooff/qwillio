@@ -511,6 +511,13 @@ export const env = {
    */
   CARTESIA_MODEL: process.env.CARTESIA_MODEL || 'sonic-3.5',
   /**
+   * Le modèle des EXTRAITS de voix (démo du site, choix de la voix au portail).
+   * Il suit `VC_TTS_MODEL` du moteur vocal, qui décroche les appels, et pas
+   * `CARTESIA_MODEL`, qui ne sert plus que le retour arrière Vapi: sinon on
+   * fait écouter un modèle qu'aucun appelant n'entend (relevé le 25/12/2026).
+   */
+  CARTESIA_PREVIEW_MODEL: process.env.CARTESIA_PREVIEW_MODEL || 'sonic-3.6',
+  /**
    * Clé Cartesia, pour les APERÇUS seulement. Sur l'appel, c'est Vapi qui
    * s'adresse à Cartesia avec ses propres clés: la bascule fonctionne sans
    * cette clé, mais le sélecteur de voix auditionnerait alors ElevenLabs en

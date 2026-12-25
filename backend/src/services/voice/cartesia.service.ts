@@ -90,6 +90,8 @@ export async function synthesiseWithCartesia(req: {
   voiceId: string;
   text: string;
   lang: VoiceLanguage;
+  /** Absent: le modèle du chemin Vapi. */
+  model?: string;
 }): Promise<Buffer> {
   if (!env.CARTESIA_API_KEY) throw new CartesiaError('cartesia_key_missing');
   if (!req.voiceId) throw new CartesiaError('cartesia_voice_unmapped');
@@ -104,7 +106,7 @@ export async function synthesiseWithCartesia(req: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model_id: env.CARTESIA_MODEL,
+        model_id: req.model || env.CARTESIA_MODEL,
         transcript: req.text,
         voice: { mode: 'id', id: req.voiceId },
         language: CARTESIA_LANG[req.lang],
