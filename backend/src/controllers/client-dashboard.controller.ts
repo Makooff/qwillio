@@ -353,7 +353,7 @@ export class ClientDashboardController {
     try {
       const booking = await prisma.clientBooking.findFirst({
         where: { id: String(req.params.id), clientId: req.clientId },
-        select: { id: true, customerName: true, customerPhone: true, clientCallId: true },
+        select: { id: true, customerName: true, customerPhone: true, clientCallId: true, deposit: { select: { status: true, amountCents: true } } },
       });
       if (!booking) return res.status(404).json({ error: 'Réservation introuvable' });
 
@@ -405,6 +405,7 @@ export class ClientDashboardController {
         calls: linkedCall && !calls.some(c => c.id === linkedCall.id) ? [linkedCall, ...calls] : calls,
         lead,
         otherBookings,
+        deposit: booking.deposit ?? null,
       });
     } catch (error: any) {
       res.status(500).json({ error: error.message });

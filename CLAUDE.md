@@ -2932,6 +2932,21 @@ ici, `langues.py` dans le worker), éteint par défaut (Paramètres), et jamais 
 sur un appel réel. Une langue sans voix (`VC_TTS_VOICE_NL`…) n'est pas offerte. Le
 site garde « une ligne parle une langue » jusqu'à un appel test réussi.
 
+### 6undecies-septuagesies. Modèles, téléphone, WhatsApp, acompte (25/12/2026)
+- **Un seul fichier nomme le modèle de texte** : `services/ai/openai-chat.ts`
+  (`gpt-6-luna`). `gpt-4o`, `gpt-4.1` et leurs mini s'arrêtent le 14/01/2027, et
+  `liveModel` remplace à sa date un ancien nom resté dans une variable. Un test
+  refuse un nom arrêté ou un corps écrit à la main ailleurs. `npm run ai:check`
+  interroge le vrai modèle, à lancer dans le shell Render.
+- **Notifications sur téléphone** : `push.service.ts`, appelé par `recordInbox`,
+  donc tout ce qui arrive dans la cloche arrive sur l'appareil abonné.
+- **WhatsApp** (`docs/WHATSAPP.md`) : même routeur que les SMS, on ne fait que
+  RÉPONDRE (24 h). L'interrupteur se lit chez Twilio, pas en base.
+- **Acompte** (`docs/ACOMPTE.md`) : payé sur le compte Stripe du commerce
+  (Connect), jamais encaissé par Qwillio. « Payé » se relit chez Stripe. La voix
+  ne l'annonce pas encore.
+- Rien de tout cela n'a été vu sur un vrai téléphone, numéro ou paiement.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

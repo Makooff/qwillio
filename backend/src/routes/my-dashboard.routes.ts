@@ -6,6 +6,7 @@ import { clientMiddleware, requireMemberRole } from '../middleware/auth.middlewa
 import { clientDashboardController } from '../controllers/client-dashboard.controller';
 import { bookingBackendsController } from '../controllers/booking-backends.controller';
 import { knowledgeImportController } from '../controllers/knowledge-import.controller';
+import { depositController } from '../controllers/deposit.controller';
 import { smsAutomationController } from '../controllers/sms-automation.controller';
 import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
@@ -99,6 +100,10 @@ router.post('/bookings/:id/cancel', (req, res) => clientDashboardController.canc
 router.post('/bookings/:id/attended', (req, res) => smsAutomationController.markAttended(req, res));
 router.post('/bookings/:id/no-show', (req, res) => smsAutomationController.markNoShow(req, res));
 router.get('/sms-automation', (req, res) => smsAutomationController.get(req, res));
+/* L'acompte : seul le propriétaire choisit le compte Stripe qui reçoit l'argent. */
+router.get('/deposit', billingRoles, (req, res) => depositController.get(req, res));
+router.put('/deposit', billingRoles, requireCapability('growthAutomations'), (req, res) => depositController.update(req, res));
+router.post('/deposit/connect', ownerOnly, requireCapability('growthAutomations'), (req, res) => depositController.connect(req, res));
 router.put('/sms-automation', (req, res) => smsAutomationController.update(req, res));
 router.get('/leads', (req, res) => clientDashboardController.getMyLeads(req, res));
 /* « Analytiques avancées » est vendue à partir de Pro sur la page tarifs. La

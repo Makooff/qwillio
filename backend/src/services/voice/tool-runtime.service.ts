@@ -989,6 +989,11 @@ class ToolRuntimeService {
     } catch (error) {
       logger.warn(`[VoiceTools] SMS de confirmation non envoyé (${bookingId}): ${(error as Error).message}`);
     }
+    /* L'acompte, si le commerce en demande un. Un seul par rendez-vous : un
+       déplacement repasse ici et ne le redemande pas. */
+    void import('../deposit.service')
+      .then(({ depositService }) => depositService.request(profile.clientId, bookingId, to, profile.language))
+      .catch((error) => logger.warn(`[VoiceTools] acompte non demandé (${bookingId}): ${(error as Error).message}`));
   }
 
   /**

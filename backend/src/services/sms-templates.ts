@@ -249,6 +249,13 @@ export const smsTemplates = {
   },
 
   /** Le lendemain d'un appel qui voulait un rendez-vous et n'en a pas eu. */
+  /** L'acompte d'un rendez-vous qui vient d'être pris : transactionnel, donc sans mention STOP. */
+  depositRequest: (d: { businessName: string; amount: string; link: string; lang: Lang }) => {
+    if (d.lang === 'nl') return `${d.businessName}: voor uw afspraak vragen we een voorschot van ${d.amount}. Veilig betalen: ${d.link}`;
+    if (d.lang === 'fr') return `${d.businessName} : un acompte de ${d.amount} est demandé pour votre rendez-vous. Paiement sécurisé : ${d.link}`;
+    return `${d.businessName}: a ${d.amount} deposit is required for your appointment. Pay securely: ${d.link}`;
+  },
+
   callFollowUp: (d: { firstName: string; businessName: string; businessPhone: string; lang: Lang }) => {
     const hi = d.firstName ? ` ${d.firstName}` : '';
     if (d.lang === 'nl') return `Dag${hi}, bedankt voor uw oproep naar ${d.businessName}. Wenst u nog altijd een afspraak? Bel ${d.businessPhone}, we zoeken samen een moment. ${STOP.nl}`;
