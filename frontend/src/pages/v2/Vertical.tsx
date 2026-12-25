@@ -526,7 +526,7 @@ export default function Vertical({ secteur: secteurProp }: { secteur?: string } 
           </RevealV2>
 
           <RevealV2 index={2}>
-            <div className="rounded-2xl border border-q2-plate bg-q2-band p-8 md:p-10">
+            <div className="rounded-2xl border border-q2-card-line bg-q2-band p-8 md:p-10">
               <Eyebrow tone="neutral">{tr('Tarif', 'Pricing', 'Tarief')}</Eyebrow>
               <p className="q2-price text-q2-ink mt-5">{plan.eur}&nbsp;€</p>
               <p className="mt-3 text-sm leading-relaxed text-q2-body q2-body-text">{priceLine}</p>

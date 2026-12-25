@@ -158,7 +158,7 @@ export default function Home() {
          la pile ne soit pas une colonne au cordeau. */
       minH: 208,
       edge: 'mr-5 sm:mr-0',
-      ring: 'border border-q2-plate',
+      ring: 'border border-q2-card-line',
     },
     {
       icon: MessageSquare,

@@ -25,7 +25,7 @@ The marketing site and the client portal were rebuilt as **« Papier & Signal »
 
 Référence : Paramètres › Compte, Rendez-vous, hub Réceptionniste. Il vaut pour le portail, l'admin, l'espace closer, le site ET les mails.
 
-- **Carte** : rayon 16, un filet de 1 px, un seul remplissage (`#111111` sur `#0A0A0A` en sombre ; `q2-band` + filet `q2-plate` en clair). Jamais de carte dans une carte : des lignes séparées par des filets.
+- **Carte** : rayon 16, un filet de 1 px, un seul remplissage (`#111111` sur `#0A0A0A` en sombre ; sur le site en clair `q2-band` sans contour visible, `border-q2-card-line`). Jamais de carte dans une carte : des lignes séparées par des filets.
 - **Commandes** : pilule. Primaire et option choisie = pilule PLEINE (`#F5F5F7` texte `#0A0A0A` en sombre, encre en clair). Champ : rayon 12. Une grande tuile cliquable garde rayon 12 avec `data-radius="keep"`.
 - **Typo** : Outfit, titres 500, jamais 300. Libellé de groupe 12 px 500 gris, sans capitales, sans mono.
 - **Couleur** : pas de mauve dans le portail, l'admin, le closer ni les mails. Sur le SITE, le mauve est de retour (demande du propriétaire, 22/12/2026) : `q2-indigo`, `q2-violet` et leurs encres, et **les illustrations prennent le mauve du rond de gauche du logo, `#7A5FFF` (`q2-indigo`)**, jamais un gris à la place. Depuis le 23/12/2026 (« y'a que blanc et noir »), chaque page publique se ferme sur un aplat mauve (`Section variant="brand"`, `#7349FE`, texte blanc), la carte Pro porte le même aplat, et les cartes alternent gris (`q2-band`) et teintes `--q2-tint-indigo` / `--q2-tint-violet`. `q2-focus` reste l'anneau de focus du portail. Statuts : `#22C55E` `#F59E0B` `#EF4444` `#38BDF8`.

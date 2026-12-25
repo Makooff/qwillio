@@ -60,6 +60,7 @@ export default {
           canvas: 'rgb(var(--q2-canvas) / <alpha-value>)',
           band: 'rgb(var(--q2-band) / <alpha-value>)',
           plate: 'rgb(var(--q2-plate) / <alpha-value>)',
+          'card-line': 'rgb(var(--q2-card-line) / <alpha-value>)',
           ink: 'rgb(var(--q2-ink) / <alpha-value>)',
           graphite: 'rgb(var(--q2-graphite) / <alpha-value>)',
           body: 'rgb(var(--q2-body) / <alpha-value>)',

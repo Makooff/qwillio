@@ -148,7 +148,7 @@ export default function Confiance() {
             </div>
 
             <aside className="lg:sticky lg:top-24 lg:self-start space-y-6">
-              <div className="rounded-2xl border border-q2-plate bg-q2-band p-7">
+              <div className="rounded-2xl border border-q2-card-line bg-q2-band p-7">
                 <h2 className="q2-eyebrow text-[color:var(--q2-indigo-ink)] mb-4">{t(C.glance)}</h2>
                 <ul role="list" className="space-y-3 text-[15px] leading-[1.55] text-q2-graphite">
                   {facts.map((fact) => (
