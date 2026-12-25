@@ -169,14 +169,17 @@ const BODY = '#504B45';
 function Outro({ t, w, h, at, slogan, url, note }: { t: number; w: number; h: number; at: number; slogan: string; url: string; note?: string }) {
   if (t < at) return null;
   const bg = ramp(t, at, 0.5);
-  const k = interpolate(t, [at + 0.3, at + 2.1], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  // Le trajet du logo commence plus grand que l'écran : on le prend là où il tient dans
+  // le cadre (image 24 sur 43), et il bouge dès la première image du fondu, sans pause.
+  const u = Math.min(1, Math.max(0, (t - at) / 1.6));
+  const k = 0.56 + 0.44 * (1 - Math.pow(1 - u, 3));
   const dy = (h - 1920) / 2; // le logo est dessiné dans un cadre 1080 x 1920, centré
   const base = J.close.y + J.close.R + dy;
   const reveal = (a: number) => ({ opacity: ramp(t, a, 0.5), filter: `blur(${(1 - ramp(t, a, 0.5)) * 10}px)` });
   return (
     <AbsoluteFill style={{ background: CREAM, opacity: bg }}>
       <div style={{ position: 'absolute', left: (w - 1080) / 2, top: dy, width: 1080, height: 1920 }}><Mark which="close" id={`signal-${at}`} k={k} /></div>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: base + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: INK, ...ff, ...reveal(at + 1.8) }}>Qwillio</div>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: base + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: INK, ...ff, ...reveal(at + 1.1) }}>Qwillio</div>
       <div style={{ position: 'absolute', left: 60, right: 60, top: base + 230, textAlign: 'center', fontSize: 52, fontWeight: 500, color: INK, ...ff, ...reveal(at + 2.8) }}>{slogan}</div>
       <div style={{ position: 'absolute', left: 0, right: 0, top: base + 330, textAlign: 'center', fontSize: 36, color: BODY, ...ff, letterSpacing: 0, ...reveal(at + 3.4) }}>{url}</div>
       {note && <div style={{ position: 'absolute', left: 0, right: 0, top: base + 390, textAlign: 'center', fontSize: 28, color: BODY, ...ff, letterSpacing: 0, ...reveal(at + 3.8) }}>{note}</div>}
