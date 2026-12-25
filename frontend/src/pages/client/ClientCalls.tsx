@@ -23,6 +23,7 @@ import { formatDuration, formatDateTime } from '../../utils/format';
 import { downloadServerCsv } from '../../utils/download-csv';
 import CallerErasure from '../../components/client/CallerErasure';
 import PageHeader from '../../components/dashboard/PageHeader';
+import CallMessage, { type CallMessageData } from '../../components/client/CallMessage';
 import { parseTranscript } from '../../utils/transcript';
 import LocationFilter from '../../components/client-dashboard/LocationFilter';
 import { usePortalT, type PortalI18n, type PortalKey } from '../../locales/portal';
@@ -42,6 +43,7 @@ interface Call {
   status: string;
   outcome: string;
   summary: string;
+  message?: CallMessageData | null;
   createdAt: string;
   isLead: boolean;
   bookingRequested: boolean;
@@ -726,6 +728,8 @@ export default function ClientCalls() {
                     </div>
                   </div>
                 )}
+
+                <CallMessage message={selectedCall.message} />
 
                 {/* Summary */}
                 {selectedCall.summary && (

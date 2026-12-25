@@ -2948,6 +2948,19 @@ site garde « une ligne parle une langue » jusqu'à un appel test réussi.
   ne l'annonce pas encore.
 - Rien de tout cela n'a été vu sur un vrai téléphone, numéro ou paiement.
 
+### 6duodecies-septuagesies. L'audio des appels, et le message laissé (25/12/2026)
+- **Aucun appel du core n'a jamais été enregistré.** On demandait à Twilio
+  d'enregistrer un appel en cours, or un appel de trunk SIP n'existe dans leur API
+  qu'une fois terminé. Enregistrer au niveau du trunk capterait aussi les clients
+  qui ont refusé. C'est donc le worker qui enregistre (`enregistreur.py`), seulement
+  si le client l'a demandé, et qui remet un MP3 à `POST /api/voice-core/calls/recording`.
+  Il vit dans `call_recordings` (Neon, Francfort) ; `client_calls.recording_url` vaut
+  `qwillio-recording:<uuid>`. La purge et l'effacement d'un appelant le suppriment.
+- **Le message dicté à l'agent** (`lead_capture`) n'était affiché nulle part. Il l'est
+  dans Leads et Appels (`captured-messages.ts`, `CallMessage.tsx`), et il sert de
+  résumé quand l'analyse échoue. Crédit OpenAI épuisé : une alerte Discord.
+- Pas encore entendu sur un appel réel.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

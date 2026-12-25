@@ -48,8 +48,8 @@ vi.mock('../../services/voice/realtime-context.service', () => ({
   realtimeContextService: { getClientProfile: (...a: unknown[]) => getClientProfile(...a) },
   shouldRecord: vi.fn(() => false),
 }));
-vi.mock('../../services/voice/twilio-recording.service', () => ({
-  twilioRecordingService: { delAppel: vi.fn(), demarrerEnregistrement: vi.fn() },
+vi.mock('../../services/voice/call-recording.service', () => ({
+  callRecordingService: { urlFor: vi.fn(async () => undefined), store: vi.fn() }, isMp3: vi.fn(),
 }));
 vi.mock('../../services/voice/tool-runtime.service', () => ({
   toolRuntimeService: { syncBookingToCalendar: vi.fn(), sendBookingSms: vi.fn() },

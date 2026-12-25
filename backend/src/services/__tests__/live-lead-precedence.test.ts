@@ -140,6 +140,19 @@ describe('handleClientCallCompleted — les faits liveLead survivent à l\'analy
     expect(data.leadScore).toBeNull();
   });
 
+  it('analyse en panne: le message dicté sert de résumé, et le crédit épuisé alerte UNE fois', async () => {
+    const { discordService } = await import('../discord.service');
+    (discordService.notify as any).mockClear();
+    fetchMock.mockResolvedValue({ ok: false, status: 429, json: async () => ({ error: { message: 'You exceeded your current quota' } }) });
+    await run({ liveLead: { name: 'Jean Bar', phone: '+32471111111', reason: 'Rappelez-moi pour le devis', forPerson: 'Marie', callbackWhen: 'après 17h' } });
+    expect(persisted.call.summary).toBe('Rappelez-moi pour le devis. Pour : Marie. Rappeler : après 17h');
+    prismaHappyPath();
+    await run({});
+    expect(persisted.call.summary).toContain('résumé automatique');
+    const alerts = (discordService.notify as any).mock.calls.filter(([m]: [string]) => m.includes('CRÉDIT OPENAI'));
+    expect(alerts).toHaveLength(1);
+  });
+
   it('analyse en panne HTTP: le nom dicté, le courriel et le numéro de rappel restent en fiche', async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({ error: { message: 'down' } }) });
     await run({ liveLead: { name: 'Virginie Barre', email: 'v@barre.be', phone: '+32472222222', reason: 'devis', urgency: 'normal' } });

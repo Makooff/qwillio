@@ -148,6 +148,15 @@ ouverte par `POST /calls/start` sur ce processus (sinon `204`, rien retenu).
 Le worker peut joindre `clientId` : s'il ne correspond pas au client de la
 salle, la réponse est `403 room_client_mismatch`.
 
+## 7 bis. `POST /calls/recording`
+
+L'audio de l'appel, enregistré par le worker lui-même et remis une fois l'appel
+fini : `{ room, clientId, audio }`, `audio` étant un MP3 en base64 (10 Mo de
+JSON au plus). `201 { stored: true }`, `200 { stored: false }` si le client
+n'enregistre pas ses appels, `400 bad_audio` si ce n'est pas un MP3. Rejouer
+remplace l'audio de la même salle. `POST /calls/start` ne demande plus rien à
+Twilio : un appel de trunk SIP n'existe dans leur API qu'une fois terminé.
+
 ## 8. Débit
 
 Le pont n'est plus soumis au limiteur global par IP (500 requêtes par quart

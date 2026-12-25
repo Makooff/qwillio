@@ -1,6 +1,11 @@
 /**
  * L'ENREGISTREMENT D'APPEL, PAR APPEL ET JAMAIS PAR TRUNK.
  *
+ * ⚠️ NE SERT PLUS QU'À LIRE ET EFFACER un audio déjà chez Twilio (25/12/2026).
+ * Un appel de trunk SIP n'existe dans leur API qu'une fois terminé, donc
+ * `demarrer` et `sidEnCours` ne peuvent pas aboutir sur nos lignes. L'audio est
+ * enregistré par l'agent : voir `call-recording.service.ts`.
+ *
  * Le trunk Elastic SIP sait enregistrer tout seul — `Dual Record from answer`,
  * une case à cocher dans la console. C'est précisément ce qu'il ne faut pas
  * faire, et la raison tient en une phrase: un réglage de trunk vaut pour TOUS
