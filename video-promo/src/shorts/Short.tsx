@@ -14,7 +14,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { EASE_IN_OUT, EASE_OUT, mix, p, useOutfit } from '../lib';
-import { J, Mark, useFonts } from '../pub2/Pub2';
+import { J, MarkIn, useFonts } from '../pub2/Pub2';
 import { MacBookBookings } from '../pub2/mac';
 import { Canvas, Phone, buzzAngle, reveal, spring } from '../pub3/Pub3';
 import { Device, InCallScreen, IncomingCall, LockScreen, Notification } from '../pub3/ios';
@@ -561,12 +561,6 @@ function Scene({ t, s, prev, levels, fps, lang, F, index = 0 }: { t: number; s: 
 
 /* ------------------------------------------------------------------ la vidéo */
 
-/** L'entrée du logo : il pivote depuis la droite, depuis la gauche, ou monte de face. */
-function logoIn(dt: number, side: 1 | -1 | 0) {
-  const r = (1 - Math.min(1, dt / 1.6)) ** 3;
-  return side === 0 ? `translateY(${r * 140}px) rotateX(${r * -40}deg) translateZ(${r * -260}px)` : `rotateY(${side * r * 50}deg) translateZ(${r * -300}px)`;
-}
-
 export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poster?: boolean }> = ({ id, format, cine = false, poster = false }) => {
   useOutfit();
   useFonts();
@@ -601,11 +595,11 @@ export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poste
         <AbsoluteFill style={F.land ? { left: F.land.end.x, top: F.land.end.y, width: 1080, height: 1920, transformOrigin: '0 0', transform: `scale(${F.land.end.k})` } : { transformOrigin: '540px 960px', transform: `translateY(${F.end.dy}px) scale(${F.end.k})` }}>
           {cine ? (
             <AbsoluteFill style={{ perspective: 1400 }}>
-              <AbsoluteFill style={{ transform: logoIn(t - T.end.at, look.logo), WebkitBoxReflect: 'below -560px linear-gradient(transparent 82%, rgba(255,255,255,0.18))' } as React.CSSProperties}>
-                <Mark which="close" id={`c-${id}`} k={(t - T.end.at) / (T.end.formed - T.end.at)} />
+              <AbsoluteFill style={{ WebkitBoxReflect: 'below -560px linear-gradient(transparent 82%, rgba(255,255,255,0.18))' } as React.CSSProperties}>
+                <MarkIn id={`c-${id}`} dt={t - T.end.at} extra={(F.w / (F.land?.end.k ?? F.end.k) - 1080) / 2} />
               </AbsoluteFill>
             </AbsoluteFill>
-          ) : <Mark which="close" id={`c-${id}`} k={(t - T.end.at) / (T.end.formed - T.end.at)} />}
+          ) : <MarkIn id={`c-${id}`} dt={t - T.end.at} extra={(F.w / (F.land?.end.k ?? F.end.k) - 1080) / 2} />}
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: INK, opacity: p(t, T.end.formed - 0.3, 0.4, (x) => x), filter: `blur(${(1 - p(t, T.end.formed - 0.3, 0.4)) * 10}px)`, ...ff }}>Qwillio</div>
           <Said line={T.end.say} t={t} size={52} y={J.close.y + J.close.R + 250} />
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 380, textAlign: 'center', fontSize: 34, color: BODY, opacity: p(t, T.end.say.at + 1.4, 0.5), filter: `blur(${(1 - p(t, T.end.say.at + 1.4, 0.5)) * 10}px)`, ...ff }}>{L.cta}</div>

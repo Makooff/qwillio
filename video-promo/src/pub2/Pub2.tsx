@@ -100,6 +100,43 @@ export function Mark({ which, k, id }: { which: 'open' | 'close'; k: number; id:
   );
 }
 
+/** Le centre horizontal d'un contour (moyenne de tous ses points). */
+function centerX(d: string) {
+  const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+  let sum = 0;
+  for (let i = 0; i < n.length; i += 2) sum += n[i];
+  return sum / (n.length / 2);
+}
+
+/** Durée de l'arrivée des deux ronds, en secondes. */
+export const MARK_IN = 1.5;
+
+/**
+ * Le logo de fin : le rond mauve entre par la gauche, le rose par la droite, tous les
+ * deux depuis l'EXTÉRIEUR du cadre, et ils se rejoignent. Une seule courbe pour le
+ * trajet et la forme : ça bouge dès la première image, sans pause ni fondu.
+ * `extra` : ce que le cadre montre au-delà des 1080 px de chaque côté.
+ */
+export function MarkIn({ dt, id, extra = 0 }: { dt: number; id: string; extra?: number }) {
+  const u = Math.min(1, Math.max(0, dt / MARK_IN));
+  const e = 1 - Math.pow(1 - u, 3);
+  const j = J.close, k = 0.5 + 0.5 * e;
+  const lobe = (path: typeof j.l, side: 1 | -1) => {
+    const d = pathAt(path, k);
+    const end = centerX(pathAt(path, 1));
+    const start = 540 + side * (540 + extra + 330);
+    return { d, tr: `translate(${end + (start - end) * (1 - e) - centerX(d)} 0)` };
+  };
+  const L = lobe(j.l, -1), R = lobe(j.r, 1);
+  return (
+    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
+      <defs><clipPath id={id}><path d={L.d} transform={L.tr} /></clipPath></defs>
+      <path d={R.d} transform={R.tr} fill="#CD6BFB" /><path d={L.d} transform={L.tr} fill="#7A5FFF" />
+      <g clipPath={`url(#${id})`}><path d={R.d} transform={R.tr} fill="#7349FE" /></g>
+    </svg>
+  );
+}
+
 /* ------------------------------------------------------------------ l'appel, en direct */
 
 function useVoices() {
