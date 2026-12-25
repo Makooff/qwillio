@@ -507,7 +507,7 @@ function Scene({ t, s, until, prev, levels, fps, lang, F, index = 0 }: { t: numb
   }
   else if (v.kind === 'learn') body = <LearnCard t={t} s={s} question={v.question} answer={v.answer} lang={lang} />;
   else if (v.kind === 'message') body = <MessageNote t={t} from={s.card} lang={lang} />;
-  else if (v.kind === 'mac') body = <MacCard t={t} s={s} />;
+  else if (v.kind === 'mac') body = <MacCard t={t} s={until === undefined ? s : { ...s, out: until }} />;
   else if (v.kind === 'type' && v.tag) {
     const tk = reveal(t, s.at + 0.05, 0.5);
     const dark = ['APRÈS', 'AFTER', 'NA'].includes(v.tag);
