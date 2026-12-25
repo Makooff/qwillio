@@ -1,3 +1,4 @@
+import { chatBody } from './ai/openai-chat';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
@@ -128,8 +129,7 @@ async function callOpenAI(system: string, user: string): Promise<GenerationOutpu
       'Content-Type': 'application/json',
       Authorization: `Bearer ${env.OPENAI_API_KEY}`,
     },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
+    body: chatBody({
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: system },

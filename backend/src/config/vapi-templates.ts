@@ -2,6 +2,7 @@
  * Vapi Assistant Templates — 12 total (6 niches × 2 languages)
  * Ashley = English ONLY | Marie = French ONLY
  */
+import { TEXT_MODEL } from '../services/ai/openai-chat';
 import { buildRealtimePlans } from '../services/voice/speech-plans';
 import { env } from './env';
 import { toE164 } from '../utils/phone';
@@ -204,7 +205,7 @@ export function buildVapiAssistantConfig(params: {
     },
     model: {
       provider: 'openai' as const,
-      model: 'gpt-4o' as const,
+      model: TEXT_MODEL,
       messages: [{ role: 'system' as const, content: systemPrompt }],
       temperature: 0.75,
       maxTokens: 200,

@@ -1,3 +1,4 @@
+import { chatBody } from './ai/openai-chat';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
 
@@ -10,7 +11,6 @@ import { env } from '../config/env';
 // live. The only thing kept is the extracted lines, once the user confirms.
 
 const VISION_URL = 'https://api.openai.com/v1/chat/completions';
-const MODEL = 'gpt-4o';
 const TIMEOUT_MS = 60_000;
 
 /** Same reasoning as the transcription cap: base64 inflates by ~4/3 under a 10 MB json limit. */
@@ -59,8 +59,7 @@ export class PriceExtractionService {
           Authorization: `Bearer ${env.OPENAI_API_KEY}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          model: MODEL,
+        body: chatBody({
           max_tokens: 2000,
           temperature: 0,
           response_format: { type: 'json_object' },

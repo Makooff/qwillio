@@ -2,6 +2,17 @@ import type { PortalDict } from './index';
 
 /** Rappels de rendez-vous et demandes d'avis (Paramètres, Rendez-vous, Vue d'ensemble). */
 export const smsAutomation = {
+  'dep.title': { fr: 'Acompte par SMS', nl: 'Voorschot per sms', en: 'Deposit by text' },
+  'dep.d': { fr: 'Après chaque réservation, le client reçoit un lien pour payer un acompte. L’argent arrive directement sur votre compte Stripe. Un acompte impayé n’annule pas le rendez-vous.', nl: 'Na elke reservatie krijgt de klant een link om een voorschot te betalen. Het geld komt rechtstreeks op uw Stripe-rekening. Een onbetaald voorschot annuleert de afspraak niet.', en: 'After each booking, the customer gets a link to pay a deposit. The money goes straight to your Stripe account. An unpaid deposit does not cancel the appointment.' },
+  'dep.amount': { fr: 'Montant (€)', nl: 'Bedrag (€)', en: 'Amount (€)' },
+  'dep.connect': { fr: 'Connecter Stripe', nl: 'Stripe verbinden', en: 'Connect Stripe' },
+  'dep.finish': { fr: 'Terminer sur Stripe', nl: 'Afronden bij Stripe', en: 'Finish on Stripe' },
+  'dep.incomplete': { fr: 'Stripe attend encore des informations avant d’accepter des paiements.', nl: 'Stripe heeft nog informatie nodig voor er betaald kan worden.', en: 'Stripe still needs information before it can accept payments.' },
+  'dep.connectError': { fr: 'Stripe n’a pas pu être ouvert. Réessayez ou écrivez-nous.', nl: 'Stripe kon niet geopend worden. Probeer opnieuw of schrijf ons.', en: 'Stripe could not be opened. Try again or write to us.' },
+  'dep.ownerOnly': { fr: 'Seul le propriétaire du compte peut connecter Stripe.', nl: 'Alleen de eigenaar van het account kan Stripe verbinden.', en: 'Only the account owner can connect Stripe.' },
+  'dep.invalid': { fr: 'Choisissez un montant entre {min} et {max} €.', nl: 'Kies een bedrag tussen {min} en {max} €.', en: 'Choose an amount between {min} and {max} €.' },
+  'dep.paid': { fr: 'Acompte payé : {amount}', nl: 'Voorschot betaald: {amount}', en: 'Deposit paid: {amount}' },
+  'dep.unpaid': { fr: 'Acompte pas encore payé : {amount}', nl: 'Voorschot nog niet betaald: {amount}', en: 'Deposit not paid yet: {amount}' },
   'sa.section': { fr: 'Rappels et avis', nl: 'Herinneringen en reviews', en: 'Reminders and reviews' },
   'sa.reminders': { fr: 'Rappel la veille du rendez-vous', nl: 'Herinnering de dag voor de afspraak', en: 'Reminder the day before' },
   'sa.reminders.d': { fr: 'Par SMS si le client a laissé un mobile, sinon par e-mail.', nl: 'Per sms als de klant een gsm-nummer gaf, anders per e-mail.', en: 'By text if the customer left a mobile number, otherwise by email.' },
@@ -30,7 +41,7 @@ export const smsAutomation = {
   'sa.stat.reviews': { fr: 'Demandes d’avis envoyées', nl: 'Reviewvragen verstuurd', en: 'Review requests sent' },
   'sa.stat.clicked': { fr: 'Liens d’avis ouverts', nl: 'Reviewlinks geopend', en: 'Review links opened' },
   'sa.growth': { fr: 'Remplir l’agenda', nl: 'De agenda vullen', en: 'Fill the calendar' },
-  'sa.growth.d': { fr: 'Trois SMS éteints par défaut. Chacun dit d’appeler votre ligne, respecte STOP et part entre 9 h et 20 h.', nl: 'Drie sms’en, standaard uitgeschakeld. Elk vraagt om uw lijn te bellen, respecteert STOP en vertrekt tussen 9 en 20 uur.', en: 'Three texts, off by default. Each asks people to call your line, honours STOP and goes out between 9 am and 8 pm.' },
+  'sa.growth.d': { fr: 'Éteints par défaut. Les trois premiers disent d’appeler votre ligne, respectent STOP et partent entre 9 h et 20 h.', nl: 'Standaard uitgeschakeld. De eerste drie vragen om uw lijn te bellen, respecteren STOP en vertrekken tussen 9 en 20 uur.', en: 'Off by default. The first three ask people to call your line, honour STOP and go out between 9 am and 8 pm.' },
   'sa.growth.noPhone': { fr: 'Ajoutez un numéro de contact dans Paramètres : sans ligne à rappeler, ces SMS ne partent pas.', nl: 'Voeg een contactnummer toe bij Instellingen: zonder terugbelnummer vertrekken deze sms’en niet.', en: 'Add a contact number in Settings: without a number to call back, these texts are not sent.' },
   'sa.recall': { fr: 'Rappel de retour', nl: 'Herinnering om terug te komen', en: 'Come-back reminder' },
   'sa.recall.d': { fr: 'Quand le dernier rendez-vous d’un client date du délai choisi et qu’il n’en a pas repris, un SMS lui propose de revenir. Un seul par période.', nl: 'Wanneer de laatste afspraak van een klant zo lang geleden is en er geen nieuwe is, stelt een sms voor om terug te komen. Eén per periode.', en: 'When a customer’s last appointment is that old and they have not booked again, a text invites them back. One per period.' },

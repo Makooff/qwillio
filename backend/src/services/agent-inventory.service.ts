@@ -1,3 +1,4 @@
+import { chatBody } from './ai/openai-chat';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { resend } from '../config/resend';
@@ -228,8 +229,7 @@ export class AgentInventoryService {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${process.env.OPENAI_API_KEY || ''}`,
         },
-        body: JSON.stringify({
-          model: 'gpt-4o',
+        body: chatBody({
           messages: [
             {
               role: 'system',

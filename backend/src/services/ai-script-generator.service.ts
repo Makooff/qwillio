@@ -5,6 +5,7 @@
  * within the same process lifetime; the key covers everything that ends up in
  * the copy, so two businesses never share a script.
  */
+import { chatBody } from './ai/openai-chat';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
 
@@ -122,7 +123,6 @@ function buildFallbackScript(ctx: ScriptContext): GeneratedScript {
 
 export class AiScriptGeneratorService {
   private readonly OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
-  private readonly MODEL = 'gpt-4o-mini'; // cost-efficient for script generation
 
   /** Generate (or return cached) a script for the given context */
   async generateScript(ctx: ScriptContext): Promise<GeneratedScript> {
@@ -148,8 +148,7 @@ export class AiScriptGeneratorService {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${env.OPENAI_API_KEY}`,
         },
-        body: JSON.stringify({
-          model: this.MODEL,
+        body: chatBody({
           temperature: 0.7,
           max_tokens: 800,
           response_format: { type: 'json_object' },

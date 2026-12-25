@@ -221,6 +221,13 @@ export const smsTemplates = {
     return `Hi${hi}, thank you for calling ${d.businessName}. Still looking for an appointment? Call ${d.businessPhone} and we will find a time together. ${STOP.en}`;
   },
 
+  /** L'acompte d'un rendez-vous qui vient d'être pris : transactionnel, donc sans mention STOP. */
+  depositRequest: (d: { businessName: string; amount: string; link: string; lang: Lang }) => {
+    if (d.lang === 'nl') return `${d.businessName}: voor uw afspraak vragen we een voorschot van ${d.amount}. Veilig betalen: ${d.link}`;
+    if (d.lang === 'fr') return `${d.businessName} : un acompte de ${d.amount} est demandé pour votre rendez-vous. Paiement sécurisé : ${d.link}`;
+    return `${d.businessName}: a ${d.amount} deposit is required for your appointment. Pay securely: ${d.link}`;
+  },
+
   /**
    * No-show follow-up: the missed appointment, and how to rebook. Sent over
    * the SAME transactional channel as the booking SMS to the caller's own

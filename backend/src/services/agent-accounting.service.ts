@@ -1,3 +1,4 @@
+import { chatBody } from './ai/openai-chat';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
@@ -100,8 +101,7 @@ export class AgentAccountingService {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${process.env.OPENAI_API_KEY || ''}`,
         },
-        body: JSON.stringify({
-          model: 'gpt-4o',
+        body: chatBody({
           messages: [
             {
               role: 'system',
@@ -413,8 +413,7 @@ Return JSON: {"category": "...", "confidence": 0.0-1.0}`,
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${process.env.OPENAI_API_KEY || ''}`,
         },
-        body: JSON.stringify({
-          model: 'gpt-4o',
+        body: chatBody({
           messages: [
             {
               role: 'system',
