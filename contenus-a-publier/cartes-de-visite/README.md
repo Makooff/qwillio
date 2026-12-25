@@ -1,6 +1,6 @@
 # Cartes de visite
 
-Deux cartes retenues, 85 x 55 mm : la 1, et la 4 (verticale, son verso se lit en tournant la carte). Vue d'ensemble : `apercu.png`.
+Cartes retenues : la 1 et la 4 (`apercu.png`). Deuxième série au choix : 5, 6, 7 et 8 (`apercu-serie-2.png`). Toutes font 85 x 55 mm, la 4 et la 7 sont verticales. Le verso de la 4 se lit en tournant la carte.
 
 - `N-nom_imprimeur.pdf` : le fichier à donner à l'imprimeur, 3 mm de fond perdu, zone de coupe incluse, couleurs RVB.
 - `N-nom_recto.png` et `_verso.png` : aperçus, pas pour l'impression.
