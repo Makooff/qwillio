@@ -40,9 +40,9 @@ type Step =
 
 const GUIDED = new Set(['transferNumber', 'hours', 'faq']);
 
-const inputCls = 'w-full h-11 px-3.5 text-[14px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
-const textareaCls = 'w-full min-h-[96px] px-3.5 py-3 text-[14px] leading-relaxed rounded-2xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors resize-y';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-xl border border-portal-line bg-portal-card text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-30';
+const inputCls = 'w-full h-11 px-3.5 text-[14px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors';
+const textareaCls = 'w-full min-h-[96px] px-3.5 py-3 text-[14px] leading-relaxed rounded-2xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors resize-y';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-xl border border-portal-line bg-portal-card text-portal-ink focus:outline-none transition-colors disabled:opacity-30';
 
 function buildSteps(missing: SetupItem[], fields: PresetField[]): Step[] {
   const byId = new Map(fields.map(f => [f.id, f]));

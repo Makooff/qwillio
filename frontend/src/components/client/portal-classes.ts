@@ -16,10 +16,10 @@ export const rowTitleCls = 'text-[13px] font-medium text-portal-ink';
 export const hintCls = 'text-[12px] leading-relaxed text-portal-sec';
 
 export const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors disabled:opacity-50';
 
 export const selectCls =
-  'px-3.5 py-2.5 text-[13px] rounded-full border border-portal-line bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+  'px-3.5 py-2.5 text-[13px] rounded-full border border-portal-line bg-portal-field text-portal-ink focus:outline-none transition-colors disabled:opacity-50';
 
 const btn = 'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[12.5px] font-medium transition-colors active:scale-[0.97] disabled:opacity-40';
 

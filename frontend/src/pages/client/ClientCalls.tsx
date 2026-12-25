@@ -89,7 +89,6 @@ type SortDir = 'asc' | 'desc';
 const dateCls = [
   'px-3 py-1.5 text-xs rounded-xl outline-none transition-colors',
   'bg-portal-field text-portal-ink',
-  'focus:border-portal-line-strong',
 ].join(' ');
 
 /* Le résultat de l'appel est une valeur de base, pas une phrase: la fiche

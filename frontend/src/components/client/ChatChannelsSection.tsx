@@ -41,7 +41,7 @@ export function widgetSnippet(s: Pick<ChatSettings, 'scriptUrl' | 'publicKey'>):
 }
 
 const fieldCls =
-  'rounded-xl border border-portal-line-strong bg-portal-field px-3 py-2 text-[13px] text-portal-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
+  'rounded-xl border border-portal-line-strong bg-portal-field px-3 py-2 text-[13px] text-portal-ink focus-visible:outline-none disabled:opacity-50';
 const buttonCls =
   'inline-flex items-center gap-1.5 rounded-2xl border border-portal-line-strong px-3 py-2 text-[13px] text-portal-ink transition-colors hover:bg-portal-raise active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 disabled:opacity-50';
 

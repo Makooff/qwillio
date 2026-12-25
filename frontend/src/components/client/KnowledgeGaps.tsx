@@ -101,7 +101,7 @@ export default function KnowledgeGaps({ onAnswered }: { onAnswered?: () => void 
               onChange={e => setDrafts(d => ({ ...d, [gap.id]: e.target.value }))}
               rows={2}
               placeholder={t('gap.answerPh')}
-              className="mt-2.5 w-full resize-y rounded-xl border border-portal-line bg-portal-field px-4 py-2.5 text-[13px] leading-relaxed text-portal-ink placeholder:text-portal-ter focus:border-portal-focus focus:outline-none transition-colors"
+              className="mt-2.5 w-full resize-y rounded-xl border border-portal-line bg-portal-field px-4 py-2.5 text-[13px] leading-relaxed text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors"
             />
             <div className="mt-2 flex items-center gap-3">
               <button

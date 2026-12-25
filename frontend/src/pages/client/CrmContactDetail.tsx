@@ -422,7 +422,7 @@ export default function CrmContactDetail() {
               onChange={e => setNotes(e.target.value)}
               placeholder={t('crm.notesPh')}
               rows={6}
-              className="w-full px-4 py-3 text-[13px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-white/25 focus:outline-none focus:ring-2 focus:ring-white/30 resize-none"
+              className="w-full px-4 py-3 text-[13px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-white/25 focus:outline-none resize-none"
             />
             <div className="mt-3 flex items-center gap-3">
               <button

@@ -27,7 +27,7 @@ interface Props {
 
 const EMPTY = { businessName: '', contactName: '', email: '', phone: '', website: '', city: '', niche: '', country: 'BE', note: '' };
 
-const inputCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none transition-colors focus:border-portal-focus';
+const inputCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none transition-colors';
 const inputStyle = { background: 'rgba(255,255,255,0.03)', color: pro.text, border: `1px solid ${pro.border}` };
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {

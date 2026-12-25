@@ -82,7 +82,7 @@ export default function AgentReputation() {
               <select
                 value={platform}
                 onChange={e => setPlatform(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <option value="google">Google</option>
@@ -96,7 +96,7 @@ export default function AgentReputation() {
               <select
                 value={rating}
                 onChange={e => setRating(parseInt(e.target.value))}
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n} étoile{n > 1 ? 's' : ''}</option>)}
@@ -109,7 +109,7 @@ export default function AgentReputation() {
                 value={reviewText}
                 onChange={e => setReviewText(e.target.value)}
                 placeholder="Collez ici le texte de l'avis client…"
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>

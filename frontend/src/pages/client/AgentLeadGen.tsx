@@ -91,7 +91,7 @@ export default function AgentLeadGen() {
                 max={50}
                 value={count}
                 onChange={e => setCount(parseInt(e.target.value) || 10)}
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30 tabular-nums"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none tabular-nums"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>

@@ -22,7 +22,7 @@ const C = {
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors disabled:opacity-50';
 const primaryBtn =
   'inline-flex items-center gap-1.5 px-4 h-9 text-[12.5px] font-medium rounded-full bg-portal-ink text-portal-bg transition-opacity disabled:opacity-40 active:scale-[0.97]';
 const ghostBtn =

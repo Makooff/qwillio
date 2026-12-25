@@ -50,9 +50,9 @@ const RECEPTIONIST_KEYS = {
 /** Les intégrations qui n'ont pas déjà leur propre carte sur cette page. */
 const OTHER_INTEGRATIONS = ['outlook-calendar', 'hubspot'];
 
-const inputCls = 'w-full px-3.5 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
-const selectCls = 'w-full px-3.5 py-2.5 text-[13px] rounded-xl bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
-const compactInputCls = 'h-9 px-3 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+const inputCls = 'w-full px-3.5 py-2.5 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors disabled:opacity-50';
+const selectCls = 'w-full px-3.5 py-2.5 text-[13px] rounded-xl bg-portal-field text-portal-ink focus:outline-none transition-colors disabled:opacity-50';
+const compactInputCls = 'h-9 px-3 text-[13px] rounded-xl border border-portal-line bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors disabled:opacity-50';
 
 interface KbItem { id: string; category: string; name: string; price: string; }
 interface FaqEntry { q: string; a: string; }
@@ -69,7 +69,7 @@ interface KnowledgePresets {
   fields: { id: string; label: string; placeholder: string; multiline?: boolean }[];
   faq: FaqEntry[];
 }
-const timeCls = 'block h-10 w-[128px] min-w-0 appearance-none rounded-xl bg-portal-field px-3 text-center text-[13px] tabular-nums text-portal-ink [color-scheme:dark] focus:outline-none focus:border-portal-focus transition-colors';
+const timeCls = 'block h-10 w-[128px] min-w-0 appearance-none rounded-xl bg-portal-field px-3 text-center text-[13px] tabular-nums text-portal-ink [color-scheme:dark] focus:outline-none transition-colors';
 /* Le modèle d'horaires est partagé avec le parcours guidé (`utils/week-hours`). */
 
 /**

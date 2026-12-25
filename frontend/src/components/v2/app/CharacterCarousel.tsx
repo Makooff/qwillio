@@ -262,7 +262,7 @@ export default function CharacterCarousel({
                 }}
                 aria-label={isFr ? "Nom de l'agent" : 'Agent name'}
                 maxLength={40}
-                className="w-[180px] rounded-lg border border-q2-indigo/50 bg-q2-void px-3 py-1 text-center text-[16px] font-medium text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/50"
+                className="w-[180px] rounded-lg border border-white/20 bg-q2-void px-3 py-1 text-center text-[16px] font-medium text-white focus:outline-none"
               />
             ) : (
               <>

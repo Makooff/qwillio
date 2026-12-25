@@ -640,7 +640,7 @@ export default function AdminLeads() {
           aria-label="Rechercher un business"
           enterKeyHint="search"
           autoComplete="off"
-          className="w-full h-14 pl-12 pr-12 rounded-xl text-[15px] outline-none focus-visible:outline-none transition-colors focus:border-portal-focus [&::-webkit-search-cancel-button]:appearance-none"
+          className="w-full h-14 pl-12 pr-12 rounded-xl text-[15px] outline-none focus-visible:outline-none transition-colors [&::-webkit-search-cancel-button]:appearance-none"
           style={{ background: pro.panel, color: pro.text, border: `1px solid ${pro.border}` }}
         />
         {search && (

@@ -75,7 +75,7 @@ const STATUS_TONE: Record<string, string> = {
 };
 
 const inputCls =
-  'w-full rounded-xl border border-portal-line bg-portal-card px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
+  'w-full rounded-xl border border-portal-line bg-portal-card px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors';
 const linkBtn = 'text-[12px] font-medium text-portal-ink hover:text-portal-ink disabled:opacity-40 transition-colors';
 
 function EndpointForm({

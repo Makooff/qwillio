@@ -420,7 +420,7 @@ export default function ClientIntegrations() {
                             value={secret}
                             onChange={e => setSecret(e.target.value)}
                             placeholder={entry.id === CALCOM ? t('bb.calcomKeyPh') : entry.setup === 'apiKey' ? 'pat-eu1-...' : 'https://hook.eu2.make.com/...'}
-                            className="flex-1 min-w-0 rounded-xl border border-portal-line bg-portal-card px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:border-portal-focus focus:outline-none transition-colors"
+                            className="flex-1 min-w-0 rounded-xl border border-portal-line bg-portal-card px-3 py-2 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors"
                           />
                           <button
                             onClick={() => connect(entry)}

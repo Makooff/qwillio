@@ -110,7 +110,7 @@ export default function PageHeader({
                 aria-label={search.label}
                 /* 16 px sur téléphone: en dessous, iOS zoome au focus et la
                    page reste décalée après la saisie. */
-                className="w-full pl-9 pr-4 py-2.5 text-[16px] sm:text-sm rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus focus:bg-portal-raise transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 text-[16px] sm:text-sm rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:bg-portal-raise transition-colors"
               />
             </div>
           )}
