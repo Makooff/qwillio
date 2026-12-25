@@ -59,10 +59,10 @@ export const chat = {
     nl: 'Een link voor Google, Instagram of uw website: uw klanten kiezen een vrij moment in uw agenda, zonder te bellen. Dezelfde openingsuren en agenda als uw receptionist.',
     en: 'A link for Google, Instagram or your website: your customers pick a free slot in your agenda without calling. Same hours and agenda as your receptionist.',
   },
-  'chat.page.noCalendar': {
-    fr: 'Connectez d’abord votre agenda et activez la prise de rendez-vous : sans agenda, la page ne pourrait rien réserver.',
-    nl: 'Koppel eerst uw agenda en zet het maken van afspraken aan: zonder agenda kan de pagina niets boeken.',
-    en: 'Connect your agenda and turn on booking first: without an agenda, the page could not book anything.',
+  'chat.page.bookingOff': {
+    fr: 'La prise de rendez-vous est désactivée sur votre compte : la page ne pourrait rien réserver.',
+    nl: 'Afspraken maken is uitgeschakeld op uw account: de pagina zou niets kunnen boeken.',
+    en: 'Appointment booking is turned off on your account: the page could not book anything.',
   },
   'chat.page.link': { fr: 'Votre lien', nl: 'Uw link', en: 'Your link' },
   'chat.page.open': { fr: 'Ouvrir', nl: 'Openen', en: 'Open' },

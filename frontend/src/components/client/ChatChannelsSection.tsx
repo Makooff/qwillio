@@ -169,7 +169,7 @@ export default function ChatChannelsSection() {
       const reason = err?.response?.data?.error;
       setStatus({
         kind: 'error',
-        text: code === 403 ? t('chat.managerOnly') : reason === 'no_calendar' ? t('chat.page.noCalendar') : t('chat.error'),
+        text: code === 403 ? t('chat.managerOnly') : reason === 'booking_off' ? t('chat.page.bookingOff') : t('chat.error'),
       });
     } finally {
       setBusy(false);
@@ -354,7 +354,7 @@ export default function ChatChannelsSection() {
             <div>
               <p className="text-[14px] text-portal-ink">{t('chat.page.title')}</p>
               <p className="mt-0.5 text-[12px] text-portal-ter">{t('chat.page.d')}</p>
-              {!s.bookingReady && <p className="mt-1 text-[12px] text-portal-ter">{t('chat.page.noCalendar')}</p>}
+              {!s.bookingReady && <p className="mt-1 text-[12px] text-portal-ter">{t('chat.page.bookingOff')}</p>}
             </div>
             <Switch
               checked={Boolean(s.bookingPageEnabled)}

@@ -2827,8 +2827,9 @@ section SMS du portail (`SmsAutomationSettings`), et une alerte côté admin.
 `/reserver/<publicKey>` : le lien que le commerce met sur Google, Instagram ou
 son site. La clé est celle du widget de chat (`chat_channel_settings`), elle
 DÉSIGNE sans autoriser ; ce qui ouvre la page, c'est `bookingPageEnabled`
-(éteint par défaut), un abonnement actif ou en essai, et un agenda connecté
-avec la prise de rendez-vous allumée. Les trois refus rendent le même 404 :
+(éteint par défaut), un abonnement actif ou en essai, et la prise de rendez-vous
+allumée. Un agenda externe n'est plus exigé (25/12/2026) : sans lui, l'agenda
+Qwillio fait foi, pour la page comme pour le chat et le SMS. Les trois refus rendent le même 404 :
 la page ne dit pas à un inconnu pourquoi. Elle n'a aucune règle à elle : les
 créneaux viennent de `availableSlots`, l'écriture de `createWrittenBooking`
 (le chemin du chat), donc mêmes horaires, mêmes fermetures, et Postgres reste

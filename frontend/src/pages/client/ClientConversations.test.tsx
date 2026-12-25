@@ -90,7 +90,7 @@ describe('ClientConversations', () => {
     expect(await screen.findByText('Enregistré.')).toBeInTheDocument();
   });
 
-  it('page de réservation: interrupteur fermé sans agenda, lien affiché une fois allumée', async () => {
+  it('page de réservation: interrupteur fermé sans prise de rendez-vous, lien affiché une fois allumée', async () => {
     const url = 'https://qwillio.com/reserver/qw_abcdefghijklmnop';
     get.mockImplementation((u: string) => u === '/my-dashboard/chat/settings'
       ? Promise.resolve({ data: { ...settings, bookingPageEnabled: false, bookingPageUrl: url, bookingReady: false } })

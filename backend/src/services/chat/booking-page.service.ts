@@ -6,7 +6,7 @@ import { addDays, dayWindow } from '../../utils/opening-hours';
 import { normalizeLeadPhone } from '../lead-identity';
 import { nameProblem } from '../../utils/spelled-name';
 import { notificationCenter } from '../notification-center.service';
-import { availableSlots, createWrittenBooking, validDay, type WrittenBookingResult } from './chat-booking.service';
+import { availableSlots, createWrittenBooking, validDay, writtenBookingOpen, type WrittenBookingResult } from './chat-booking.service';
 import { brandColorOf, pageLang } from './chat-widget.service';
 import type { ChatLang } from './chat-engine.service';
 
@@ -20,7 +20,7 @@ import type { ChatLang } from './chat-engine.service';
  * téléphone et une autre sur la page ne peuvent pas prendre la même heure.
  *
  * La clé publique désigne le commerce, elle n'autorise rien: ce sont
- * l'interrupteur, l'abonnement actif, l'agenda connecté, le débit et les
+ * l'interrupteur, l'abonnement actif, le débit et les
  * bornes de date qui protègent.
  */
 
@@ -47,12 +47,12 @@ export async function bookingPageByKey(key: string): Promise<BookingPageSettings
 
 export type PageGate =
   | { ok: true; profile: ClientVoiceProfile }
-  | { ok: false; reason: 'disabled' | 'inactive' | 'no_calendar' };
+  | { ok: false; reason: 'disabled' | 'inactive' | 'booking_off' };
 
 /**
  * La page n'ouvre que si TOUT est vrai: l'interrupteur, un abonnement qui
- * tourne, et un agenda où écrire. Une page ouverte sans agenda prendrait des
- * rendez-vous que personne ne verrait.
+ * tourne, et la prise de rendez-vous. Sans agenda externe, les rendez-vous
+ * vivent dans l'agenda Qwillio (page « Rendez-vous » du portail).
  */
 export async function gatePage(settings: BookingPageSettings | null): Promise<PageGate> {
   if (!settings || !settings.bookingPageEnabled) return { ok: false, reason: 'disabled' };
@@ -64,7 +64,7 @@ export async function gatePage(settings: BookingPageSettings | null): Promise<Pa
     return { ok: false, reason: 'inactive' };
   }
   const profile = await realtimeContextService.getClientProfile(settings.clientId);
-  if (!profile || !profile.bookingEnabled || !profile.calendarConnected) return { ok: false, reason: 'no_calendar' };
+  if (!profile || !writtenBookingOpen(profile)) return { ok: false, reason: 'booking_off' };
   return { ok: true, profile };
 }
 
