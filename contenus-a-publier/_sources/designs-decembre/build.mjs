@@ -177,18 +177,60 @@ const bilingual = (w, h) => `<div class="art">
 </div>`;
 
 
-/* ---------- 15 : réserver sans appeler, capture de la VRAIE page /reserver ---------- */
-const shot = path.join(here, 'page-reservation-iphone.png'); // 390x844 @3x, rendue depuis BookingPage.tsx
+/* ---------- 15 : réserver sans appeler, la page /reserver dans un iPhone entier ----------
+   L'écran est recomposé aux textes et aux cotes de BookingPage.tsx (téléphone), mais posé
+   directement sur le fond : pas de carte, pas de contour, rien de coupé par le bord. */
+const statusIcons = path.resolve(root, '../video-promo/public/ios/status-right.svg');
+const bookingScreen = () => {
+  const cells = [];
+  for (let i = 0; i < 35; i++) {
+    const n = i - 3; // le 1er janvier 2027 est un vendredi, la grille part du lundi
+    const inMonth = n >= 1 && n <= 31, open = inMonth && n >= 4 && i % 7 < 5, sel = n === 4;
+    cells.push(`<div style="display:grid;place-items:center;height:42px"><div style="width:40px;height:40px;border-radius:99px;display:grid;place-items:center;font-size:15px;font-weight:${open ? 600 : 400};background:${sel ? C.deep : 'transparent'};color:${!inMonth ? 'transparent' : sel ? '#fff' : open ? C.ink : '#A8A49E'}">${inMonth ? n : ''}</div></div>`);
+  }
+  const slot = (t, on) => `<div style="height:44px;border-radius:12px;display:grid;place-items:center;font-size:15px;font-weight:500;background:${on ? C.deep : '#F1F0F0'};color:${on ? '#fff' : C.ink}">${t}</div>`;
+  const row = (label, slots) => `<div style="margin-top:14px;font-size:13px;color:${C.body}">${label}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px">${slots.join('')}</div>`;
+  const chev = (d, o) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${C.ink}" stroke-opacity="${o}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+  return `<div style="position:relative;width:393px;height:852px;background:${C.canvas};color:${C.ink}">
+    <div style="position:absolute;left:0;right:0;top:0;height:59px">
+      <div style="position:absolute;left:44px;top:20px;width:54px;text-align:center;font-size:16px;font-weight:600">9:41</div>
+      <div style="position:absolute;left:134px;top:11px;width:125px;height:37px;border-radius:99px;background:#000"></div>
+      <img src="file://${statusIcons}" style="position:absolute;right:34px;top:23px;width:78.4px;height:13px"/>
+    </div>
+    <div style="position:absolute;left:26px;right:26px;top:80px">
+      <div style="font-size:14px;color:${C.body}">Prendre rendez-vous</div>
+      <div style="font-size:30px;line-height:1.15;font-weight:600;letter-spacing:-0.025em;margin-top:3px">Cabinet Lemaire</div>
+      <div style="font-size:17px;font-weight:600;margin-top:26px">Choisissez un jour</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;height:42px;border-radius:99px;background:#F1F0F0;margin-top:12px;padding:0 14px;font-size:14px;font-weight:500">${chev('M15 5l-7 7 7 7', 0.3)}<span>Janvier 2027</span>${chev('M9 5l7 7-7 7', 1)}</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);margin-top:14px">${['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].map((d) => `<div style="text-align:center;font-size:12px;font-weight:500;color:${C.body};padding-bottom:6px">${d}</div>`).join('')}${cells.join('')}</div>
+      <div style="font-size:17px;font-weight:600;margin-top:20px">Choisissez une heure</div>
+      ${row('Matin', [slot('08:30'), slot('09:30', true), slot('10:00')])}
+      ${row('Après-midi', [slot('14:00'), slot('15:30'), slot('16:00')])}
+      ${row('Soir', [slot('17:30')])}
+    </div>
+    <div style="position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:99px;background:#000"></div>
+  </div>`;
+};
+/** Le même boîtier que dans les vidéos (video-promo/src/pub3/ios.tsx, Device). */
+const iphone = (x, y, s) => `<div style="position:absolute;left:${x}px;top:${y}px;width:419px;height:878px;transform-origin:0 0;transform:scale(${s})">
+  ${[[-2, 150, 32], [-2, 210, 62], [-2, 290, 62], [418, 240, 96]].map(([l, t, hh]) => `<div style="position:absolute;left:${l}px;top:${t}px;width:3px;height:${hh}px;border-radius:2px;background:linear-gradient(90deg,#3c3c42,#8a8a92 50%,#3c3c42)"></div>`).join('')}
+  <div style="position:absolute;inset:0;border-radius:68px;background:linear-gradient(145deg,#9a9aa2 0%,#4a4a50 22%,#2a2a2e 50%,#55555c 78%,#8e8e96 100%);box-shadow:0 34px 60px -18px rgba(20,8,70,.5)"></div>
+  <div style="position:absolute;inset:2.5px;border-radius:65.5px;background:#0B0B0C"></div>
+  <div style="position:absolute;left:13px;top:13px;width:393px;height:852px;border-radius:55px;overflow:hidden">${bookingScreen()}</div>
+</div>`;
 const reservation = (w, h) => {
-  const pw = Math.round(w * 0.62), ph = Math.round(pw * 844 / 390);
-  const top = Math.round(h * 0.40);
+  const tall = h > 1500;
+  const s = tall ? 1.42 : 1.3;
+  const x = tall ? (w - 419 * s) / 2 : w - 419 * s - 70;
+  const y = tall ? 540 : (h - 878 * s) / 2;
+  const sub = tall ? 'Une page de réservation à votre nom, reliée<br/>au même agenda que votre réceptionniste.' : 'Une page à votre nom,<br/>reliée au même agenda<br/>que votre réceptionniste.';
   return `<div class="art" style="background:${C.deep};color:#fff">
-  <div style="position:absolute;left:80px;top:80px">${logoTag(true)}</div>
-  <div style="position:absolute;left:80px;right:80px;top:${Math.round(h * 0.11)}px;font-size:92px;line-height:1.02;font-weight:500">Réserver,<br/>sans appeler.</div>
-  <div style="position:absolute;left:80px;right:80px;top:${Math.round(h * 0.11) + 210}px;font-size:31px;line-height:1.35;color:rgba(255,255,255,.85)">Une page de réservation à votre nom,<br/>reliée au même agenda que votre réceptionniste.</div>
-  <div style="position:absolute;left:${(w - pw) / 2 - 14}px;top:${top}px;width:${pw + 28}px;height:${ph + 28}px;border-radius:84px;background:#0A0A0A;padding:14px;box-shadow:0 60px 120px -40px rgba(10,10,10,.6)">
-    <div style="width:${pw}px;height:${ph}px;border-radius:70px;overflow:hidden;background:#fff"><img src="file://${shot}" style="width:100%;display:block;transform:translateY(-${Math.round(ph * 0.31)}px)"/></div>
+  <div style="position:absolute;left:${tall ? 80 : 64}px;top:${tall ? 80 : y + 8}px">${logoTag(true)}</div>
+  <div style="position:absolute;left:${tall ? 80 : 64}px;top:${tall ? 180 : 440}px">
+    <div style="font-size:${tall ? 104 : 80}px;line-height:1.02;font-weight:500;letter-spacing:-0.03em">Réserver,<br/>sans<br style="display:${tall ? 'none' : 'inline'}"/> appeler.</div>
+    <div style="font-size:${tall ? 32 : 29}px;line-height:1.35;color:rgba(255,255,255,.85);margin-top:${tall ? 24 : 34}px">${sub}</div>
   </div>
+  ${iphone(x, y, s)}
 </div>`;
 };
 
