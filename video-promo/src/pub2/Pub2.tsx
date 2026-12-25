@@ -100,32 +100,38 @@ export function Mark({ which, k, id }: { which: 'open' | 'close'; k: number; id:
   );
 }
 
-/** Le centre horizontal d'un contour (moyenne de tous ses points). */
-function centerX(d: string) {
+/** Le centre d'un contour et son rayon moyen, lus sur ses sommets. */
+function measure(d: string) {
   const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
-  let sum = 0;
-  for (let i = 0; i < n.length; i += 2) sum += n[i];
-  return sum / (n.length / 2);
+  const pts: [number, number][] = [];
+  for (let i = 0; i < n.length; i += 6) pts.push([n[i], n[i + 1]]);
+  const x = pts.reduce((a, q) => a + q[0], 0) / pts.length, y = pts.reduce((a, q) => a + q[1], 0) / pts.length;
+  return { x, y, r: pts.reduce((a, q) => a + Math.hypot(q[0] - x, q[1] - y), 0) / pts.length };
 }
 
 /** Durée de l'arrivée des deux ronds, en secondes. */
 export const MARK_IN = 1.5;
+/** Leur rayon quand ils entrent : plus large que le cadre vertical à eux deux. */
+const MARK_R0 = 640;
 
 /**
  * Le logo de fin : le rond mauve entre par la gauche, le rose par la droite, tous les
- * deux depuis l'EXTÉRIEUR du cadre, et ils se rejoignent. Une seule courbe pour le
- * trajet et la forme : ça bouge dès la première image, sans pause ni fondu.
+ * deux ÉNORMES et depuis l'EXTÉRIEUR du cadre. Ils rétrécissent en se rejoignant : la
+ * taille suit le trajet avec du retard, pour rester grands tant qu'ils entrent. Ça
+ * bouge dès la première image, sans pause ni fondu.
  * `extra` : ce que le cadre montre au-delà des 1080 px de chaque côté.
  */
 export function MarkIn({ dt, id, extra = 0, dur = MARK_IN }: { dt: number; id: string; extra?: number; dur?: number }) {
   const u = Math.min(1, Math.max(0, dt / dur));
-  const e = 1 - Math.pow(1 - u, 3);
-  const j = J.close, k = 0.5 + 0.5 * e;
+  const e = 1 - Math.pow(1 - u, 2.4);
+  const j = J.close;
   const lobe = (path: typeof j.l, side: 1 | -1) => {
-    const d = pathAt(path, k);
-    const end = centerX(pathAt(path, 1));
-    const start = 540 + side * (540 + extra + 330);
-    return { d, tr: `translate(${end + (start - end) * (1 - e) - centerX(d)} 0)` };
+    const d = pathAt(path, 0.45 + 0.55 * e);
+    const a = measure(d), b = measure(pathAt(path, 1));
+    const r = b.r + (MARK_R0 - b.r) * (1 - Math.pow(e, 2));
+    const start = 540 + side * (540 + extra + MARK_R0 * 1.2);
+    const x = b.x + (start - b.x) * (1 - e);
+    return { d, tr: `translate(${x} ${b.y}) scale(${r / a.r}) translate(${-a.x} ${-a.y})` };
   };
   const L = lobe(j.l, -1), R = lobe(j.r, 1);
   return (
