@@ -19,6 +19,7 @@ import RevealV2 from '../../components/v2/RevealV2';
 
 
 import CircularReceptionists from '../../components/v2/CircularReceptionists';
+import { AgendaSection, ChannelsSection, FeatureIndex } from '../../components/v2/FeatureSections';
 import TextReveal from '../../components/v2/motion/TextReveal';
 import TryVoiceButton from '../../components/v2/TryVoiceButton';
 import StepFrame from '../../components/v2/motion/StepFrame';
@@ -70,21 +71,21 @@ export default function Receptionist() {
         {
           icon: CalendarCheck,
           num: '01',
-          title: 'Le rendez-vous est inscrit avant qu’il raccroche',
-          body: 'Il consulte votre agenda Google ou Outlook et confirme le créneau choisi pendant l’appel. Les demandes de recherche, déplacement ou annulation passent à votre équipe après vérification d’identité. Si le créneau vient d’être pris, il propose une autre heure.',
+          title: 'Le rendez-vous est inscrit avant qu’elle raccroche',
+          body: 'Elle consulte votre agenda Google ou Outlook et confirme le créneau choisi pendant l’appel. Les demandes de recherche, déplacement ou annulation passent à votre équipe après vérification d’identité. Si le créneau vient d’être pris, elle propose une autre heure.',
           panelLabel: 'Ce qui se passe pendant la phrase',
           panelRows: [
             { label: 'Un jour est prononcé, l’agenda est interrogé', meta: 'en avance' },
             { label: 'Le créneau choisi est écrit, confirmé' },
             { label: 'Déplacement et annulation : vérification par votre équipe' },
           ],
-          panelNote: `Fonctionne si votre agenda Google ou Outlook est connecté${NB}: sinon il note la demande et vous rappelez.`,
+          panelNote: `Fonctionne si votre agenda Google ou Outlook est connecté${NB}: sinon elle note la demande et vous rappelez.`,
         },
         {
           icon: PhoneForwarded,
           num: '02',
-          title: 'Il vous dit qui appelle avant de vous passer l’appel',
-          body: 'Vous ne décrochez plus dans le vide. Avant de faire le pont, il vous résume à l’oral qui est en ligne et pourquoi, puis peut vous envoyer le même brief par SMS si ce canal est activé et votre numéro renseigné.',
+          title: 'Elle vous dit qui appelle avant de vous passer l’appel',
+          body: 'Vous ne décrochez plus dans le vide. Avant de faire le pont, elle vous résume à l’oral qui est en ligne et pourquoi, puis peut vous envoyer le même brief par SMS si ce canal est activé et votre numéro renseigné.',
           panelLabel: 'Le SMS de brief',
           panelRows: [
             { label: 'Qui appelle', meta: 'nom et numéro' },
@@ -97,7 +98,7 @@ export default function Receptionist() {
           icon: UserCheck,
           num: '03',
           title: 'Vos habitués sont reconnus, pas réinterrogés',
-          body: 'Un client qui rappelle est salué par son prénom. Ce qu’il a dit la dernière fois est déjà là, son rendez-vous à venir aussi. Il ne redemande pas ce qu’il sait déjà, et ça s’entend dès la première seconde.',
+          body: 'Un client qui rappelle est salué par son prénom. Ce qu’il a dit la dernière fois est déjà là, son rendez-vous à venir aussi. Elle ne redemande pas ce qu’elle sait déjà, et ça s’entend dès la première seconde.',
           panelLabel: 'D’un appel à l’autre',
           panelRows: [
             { label: 'Salué par son prénom au décrochage' },
@@ -110,8 +111,8 @@ export default function Receptionist() {
           icon: MessagesSquare,
           num: '04',
           title: 'Une conversation, pas un serveur vocal',
-          body: 'Vous pouvez l’interrompre pour préciser une demande. Après un silence prolongé, il vérifie si vous êtes toujours là. Face à un appelant agacé, ses consignes privilégient des réponses courtes et le passage à un humain.',
-          panelLabel: 'Ce qu’il dit vraiment',
+          body: 'Vous pouvez l’interrompre pour préciser une demande. Après un silence prolongé, elle vérifie si vous êtes toujours là. Face à un appelant agacé, ses consignes privilégient des réponses courtes et le passage à un humain.',
+          panelLabel: 'Ce qu’elle dit vraiment',
           panelRows: [
             { label: '« Pardon, allez-y. »', meta: 'coupé' },
             { label: '« Vous êtes toujours là ? »', meta: 'silence' },
@@ -124,21 +125,21 @@ export default function Receptionist() {
         {
           icon: CalendarCheck,
           num: '01',
-          title: 'The appointment is written before it hangs up',
-          body: 'It checks your Google or Outlook calendar and confirms the chosen slot during the call. Requests to look up, reschedule or cancel an existing booking go to your team for identity verification. If the slot has just been taken, it offers another time.',
+          title: 'The appointment is written before she hangs up',
+          body: 'She checks your Google or Outlook calendar and confirms the chosen slot during the call. Requests to look up, reschedule or cancel an existing booking go to your team for identity verification. If the slot has just been taken, she offers another time.',
           panelLabel: 'What happens mid-sentence',
           panelRows: [
             { label: 'A day is named, the calendar is queried', meta: 'ahead' },
             { label: 'The chosen slot is written, confirmed' },
             { label: 'Rescheduling and cancellation: team verification' },
           ],
-          panelNote: 'Requires a connected Google or Outlook calendar: otherwise it takes the request and you call back.',
+          panelNote: 'Requires a connected Google or Outlook calendar: otherwise she takes the request and you call back.',
         },
         {
           icon: PhoneForwarded,
           num: '02',
-          title: 'It tells you who is calling before it hands over',
-          body: 'You no longer pick up blind. Before bridging the call, it tells you out loud who is on the line and why, then can send the same brief by text when messaging is enabled and your number is provided.',
+          title: 'She tells you who is calling before she hands over',
+          body: 'You no longer pick up blind. Before bridging the call, she tells you out loud who is on the line and why, then can send the same brief by text when messaging is enabled and your number is provided.',
           panelLabel: 'The brief text',
           panelRows: [
             { label: 'Who is calling', meta: 'name and number' },
@@ -151,7 +152,7 @@ export default function Receptionist() {
           icon: UserCheck,
           num: '03',
           title: 'Your regulars are recognised, not re-interviewed',
-          body: 'A returning customer is greeted by first name. What they said last time is already there, so is their upcoming appointment. It does not ask again for what it already knows, and you hear that in the first second.',
+          body: 'A returning customer is greeted by first name. What they said last time is already there, so is their upcoming appointment. She does not ask again for what she already knows, and you hear that in the first second.',
           panelLabel: 'From one call to the next',
           panelRows: [
             { label: 'Greeted by first name at pickup' },
@@ -164,8 +165,8 @@ export default function Receptionist() {
           icon: MessagesSquare,
           num: '04',
           title: 'A conversation, not a phone menu',
-          body: 'You can interrupt to clarify a request. After a long pause, it checks whether you are still there. With an annoyed caller, its instructions favour short answers and a handoff to a person.',
-          panelLabel: 'What it actually says',
+          body: 'You can interrupt to clarify a request. After a long pause, she checks whether you are still there. With an annoyed caller, her instructions favour short answers and a handoff to a person.',
+          panelLabel: 'What she actually says',
           panelRows: [
             { label: '"Sorry, go ahead."', meta: 'cut off' },
             { label: '"Are you still there?"', meta: 'silence' },
@@ -245,7 +246,7 @@ export default function Receptionist() {
         {
           icon: PhoneCall,
           title: 'Appel test',
-          body: 'Appelez-le depuis votre navigateur avant de brancher votre vraie ligne.',
+          body: 'Appelez-la depuis votre navigateur avant de brancher votre vraie ligne.',
         },
       ],
     [
@@ -262,7 +263,7 @@ export default function Receptionist() {
         {
           icon: PhoneCall,
           title: 'Test call',
-          body: 'Call it from your browser before you point your real line at it.',
+          body: 'Call her from your browser before you point your real line at her.',
         },
       ],
     [
@@ -280,63 +281,6 @@ export default function Receptionist() {
           icon: PhoneCall,
           title: 'Testoproep',
           body: 'Bel haar vanuit uw browser voor u uw echte lijn koppelt.',
-        },
-      ],
-  );
-
-  const afterCall = tr(
-    [
-        {
-          title: 'Le lead est écrit pendant l’appel',
-          body: 'Pas à la fin. Une ligne qui coupe en pleine phrase laisse quand même de quoi rappeler.',
-        },
-        {
-          title: 'Une demande de rappel plutôt qu’une impasse',
-          body: 'Si une action échoue, il peut recueillir les coordonnées de l’appelant pour vous permettre de rappeler. Ce repli ne garantit pas la continuité d’une ligne coupée.',
-        },
-        {
-          title: 'Chaque appel repart avec son analyse',
-          body: 'Résumé et coordonnées sont réunis dans le portail. Confirmation, rappel et relance après absence dépendent des canaux activés et des coordonnées disponibles.',
-        },
-        {
-          title: 'Chaque semaine, il vous dit ce qui cloche',
-          body: 'Trop bavard, agenda déconnecté, questions revenues sans réponse dans sa base. Le bilan peut arriver par email et par SMS selon vos coordonnées et les canaux activés. Vous décidez des changements.',
-        },
-      ],
-    [
-        {
-          title: 'The lead is written during the call',
-          body: 'Not at the end. A line that drops mid-sentence still leaves you something to call back.',
-        },
-        {
-          title: 'A callback request rather than a dead end',
-          body: 'If an action fails, it can collect the caller’s details so you can call back. This fallback cannot keep a disconnected line open.',
-        },
-        {
-          title: 'Every call comes back analysed',
-          body: 'Summary, sentiment and contact details are kept in the portal. Confirmations, reminders and no-show follow-ups depend on enabled channels and available contact details.',
-        },
-        {
-          title: 'Every week it tells you what is off',
-          body: 'Too talkative, calendar disconnected, questions its knowledge base could not answer. The report can arrive by email and text depending on your contact details and enabled channels. You decide what changes.',
-        },
-      ],
-    [
-        {
-          title: 'De lead wordt tijdens het gesprek genoteerd',
-          body: 'Niet pas op het einde. Valt de lijn midden in een zin weg, dan kunt u toch terugbellen.',
-        },
-        {
-          title: 'Een terugbelverzoek in plaats van een doodlopend gesprek',
-          body: 'Mislukt een actie, dan kan ze de gegevens van de beller noteren zodat u kunt terugbellen. Een verbroken lijn kan ze daarmee niet openhouden.',
-        },
-        {
-          title: 'Bij elk gesprek hoort een analyse',
-          body: 'Samenvatting en contactgegevens staan samen in het portaal. Bevestiging, herinnering en opvolging na een no-show hangen af van de actieve kanalen en de beschikbare gegevens.',
-        },
-        {
-          title: 'Elke week zegt ze wat er misloopt',
-          body: 'Te praatgraag, agenda losgekoppeld, vragen waarop ze in haar kennisbank geen antwoord vond. Het overzicht kan per e-mail en per sms komen, afhankelijk van uw gegevens en de actieve kanalen. U beslist wat er verandert.',
         },
       ],
   );
@@ -399,8 +343,8 @@ export default function Receptionist() {
               </Display>
               <Lead className="max-w-[500px] mb-7 sm:mb-10 q2-body-text">
                 {tr(
-                  `Il répond, lit votre agenda Google ou Outlook en direct et inscrit le créneau avant la fin de la conversation. Il vous résume l’appelant avant de vous le passer, et reconnaît ceux qui rappellent. En français, néerlandais ou anglais, à partir de 99${NB}€ par mois.`,
-                  'It answers, reads your Google or Outlook calendar live and writes the slot in before the conversation ends. It briefs you on the caller before handing over, and recognises the ones who call back. In French, Dutch or English, from €99 a month.',
+                  `Elle répond, lit votre agenda Google ou Outlook en direct et inscrit le créneau avant la fin de la conversation. Elle vous résume l’appelant avant de vous le passer, et reconnaît ceux qui rappellent. En français, néerlandais ou anglais, à partir de 99${NB}€ par mois.`,
+                  'She answers, reads your Google or Outlook calendar live and writes the slot in before the conversation ends. She briefs you on the caller before handing over, and recognises the ones who call back. In French, Dutch or English, from €99 a month.',
                   `Ze neemt op, leest uw Google Agenda of Outlook live en noteert het moment voor het gesprek voorbij is. Ze vat de beller voor u samen voor ze doorverbindt, en herkent wie terugbelt. In het Nederlands, Frans of Engels, vanaf €${NB}99 per maand.`,
                 )}
               </Lead>
@@ -465,7 +409,7 @@ export default function Receptionist() {
               </div>
               <p className="text-q2-body text-base leading-relaxed max-w-[440px] q2-body-text lg:pb-2">
                 {tr(
-                  'La plupart des répondeurs intelligents notent une demande et vous la repassent. Celui-ci ouvre l’agenda, écrit le rendez-vous, envoie la confirmation et vous brieffe. Vous récupérez un dossier, pas une liste de rappels à faire.',
+                  'La plupart des répondeurs intelligents notent une demande et vous la repassent. Qwillio ouvre l’agenda, écrit le rendez-vous, envoie la confirmation et vous brieffe. Vous récupérez un dossier, pas une liste de rappels à faire.',
                   'Most smart answering services take a request and hand it back to you. This one opens the calendar, writes the appointment, sends the confirmation and briefs you. What you get back is a handled case, not a callback list.',
                   'De meeste slimme antwoordapparaten noteren een vraag en geven ze aan u door. Deze opent de agenda, noteert de afspraak, stuurt de bevestiging en brieft u. U krijgt een afgehandeld dossier, geen lijst met mensen om terug te bellen.',
                 )}
@@ -543,6 +487,11 @@ export default function Receptionist() {
         </Container>
       </Section>
 
+      {/* Le détail de ce que l'accueil ne fait que nommer (25/12/2026). */}
+      <AgendaSection lang={lang} />
+
+      <ChannelsSection lang={lang} />
+
       {/* PILIER 5, drenched indigo: la seule action chromatique est la pilule du mockup */}
       {/* overflow-hidden: le halo de la capture déborde de 24px sur petit
           écran, il doit être coupé par la section et non pousser la page */}
@@ -555,10 +504,10 @@ export default function Receptionist() {
             <H2 id="config-heading" onDark className="max-w-[520px]">
               {tr(
                 <>
-                  Dites-lui ce qui change, il change
+                  Dites-lui ce qui change, elle s’adapte
                 </>,
                 <>
-                  Tell it what changed, it changes
+                  Tell her what changed, she adapts
                 </>,
                 <>
                   Zeg wat er verandert, en ze past zich aan
@@ -650,10 +599,10 @@ export default function Receptionist() {
             <H2 id="knowledge-heading" className="max-w-[460px]">
               {tr(
                 <>
-                  Il répond avec vos mots, pas les nôtres
+                  Elle répond avec vos mots, pas les nôtres
                 </>,
                 <>
-                  It answers in your words, not ours
+                  She answers in your words, not ours
                 </>,
                 <>
                   Ze antwoordt met uw woorden, niet met de onze
@@ -662,8 +611,8 @@ export default function Receptionist() {
             </H2>
             <p className="mt-5 sm:mt-6 text-q2-body text-base leading-relaxed max-w-[420px] q2-body-text">
               {tr(
-                'Vos règles de maison et vos réponses les plus utilisées sont dans sa tête en permanence. Le reste, il va le chercher quand la question tombe, et il retrouve la bonne réponse même formulée autrement. Vous pouvez donc en avoir des centaines sans alourdir chaque appel.',
-                'Your house rules and your most-used answers sit in its head permanently. The rest it looks up when the question lands, and it finds the right answer even when the wording differs. So you can keep hundreds of entries without weighing down every call.',
+                'Vos règles de maison et vos réponses les plus utilisées sont dans sa tête en permanence. Le reste, elle va le chercher quand la question tombe, et elle retrouve la bonne réponse même formulée autrement. Vous pouvez donc en avoir des centaines sans alourdir chaque appel.',
+                'Your house rules and your most-used answers sit in her head permanently. The rest she looks up when the question lands, and she finds the right answer even when the wording differs. So you can keep hundreds of entries without weighing down every call.',
                 'Uw huisregels en uw meest gebruikte antwoorden kent ze altijd uit het hoofd. De rest zoekt ze op wanneer de vraag komt, en ze vindt het juiste antwoord ook als het anders wordt verwoord. U kunt er dus honderden hebben zonder elk gesprek te verzwaren.',
               )}
             </p>
@@ -675,46 +624,7 @@ export default function Receptionist() {
         </Container>
       </Section>
 
-      {/* PILIERS 7 à 9, bande taupe: ce qui revient au patron et ce qui est cadré */}
-      <Section variant="band" hairline aria-labelledby="after-heading" className="relative">
-        <Container>
-          <RevealV2>
-            <Eyebrow tone="indigo" className="mb-3 sm:mb-4">
-              {tr('Après l’appel', 'After the call', 'Na het gesprek')}
-            </Eyebrow>
-            <H2 id="after-heading" className="max-w-[520px] mb-7 sm:mb-10">
-              {tr(
-                <>
-                  Ce qui vous revient, et ce qui est cadré
-                </>,
-                <>
-                  What comes back to you, and what is fenced in
-                </>,
-                <>
-                  Wat u terugkrijgt, en wat is afgebakend
-                </>,
-              )}
-            </H2>
-            <ol className="border-t border-q2-plate" role="list">
-              {afterCall.map((item, i) => (
-                <li key={item.title} className="border-b border-q2-plate py-5 sm:py-6">
-                  <div className="grid md:grid-cols-[48px_1fr] gap-2 md:gap-6">
-                    <span className="q2-eyebrow text-q2-body tabular-nums" aria-hidden="true">
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <div>
-                      <h3 className="text-q2-ink text-[16px] mb-1.5">{item.title}</h3>
-                      <p className="text-q2-body text-[14.5px] leading-relaxed q2-body-text max-w-[520px]">
-                        {item.body}
-                      </p>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </RevealV2>
-        </Container>
-      </Section>
+      <FeatureIndex lang={lang} />
 
       {/* CTA FINAL, drenched violet: une seule action chromatique */}
       <Section

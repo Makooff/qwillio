@@ -3,21 +3,22 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import '@testing-library/jest-dom/vitest';
-import { AgendaSection, ChannelsSection, FeatureIndex } from './HomeSections';
+import { AgendaSection, BeyondCalls, ChannelsSection, FeatureIndex } from './FeatureSections';
 import type { Lang } from '../../i18n';
 
 vi.mock('./RevealV2', () => ({
   default: ({ children, as: Tag = 'div' }: { children: ReactNode; as?: 'li' | 'div' }) => <Tag>{children}</Tag>,
 }));
+vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
 afterEach(cleanup);
 
 const all = (lang: Lang) =>
-  render(<MemoryRouter><AgendaSection lang={lang} /><ChannelsSection lang={lang} /><FeatureIndex lang={lang} /></MemoryRouter>);
+  render(<MemoryRouter><BeyondCalls lang={lang} /><AgendaSection lang={lang} /><ChannelsSection lang={lang} /><FeatureIndex lang={lang} /></MemoryRouter>);
 const row = (title: string) => screen.getByText(title).closest('li') ?? screen.getByText(title).closest('article');
 
 /* Les paliers de `backend/src/config/plan-features.ts`: une fonction réservée
    annoncée sans son palier serait vendue à qui n'y a pas droit. */
-describe('home feature sections', () => {
+describe('feature sections', () => {
   it('names the plan of every reserved feature', () => {
     all('fr');
     for (const t of ['Une annulation ne laisse plus de trou', 'Vos clients reviennent au bon moment', 'Un appel sans rendez-vous est relancé', 'Place libérée, rappel de retour, relance d’appel', 'Bilan du mois et analyses avancées', 'HubSpot, Zapier, Make et n8n', 'Photos, dictée et questions proposées']) {

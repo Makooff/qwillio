@@ -2913,6 +2913,14 @@ naturel », `BenefitsGrid`, `EcosystemMosaic` et le carrousel « Le reste » son
 partis de l'accueil. Une fonction réservée affiche son palier, le même que
 `plan-features.ts` ; une nouvelle fonction livrée s'ajoute à `FeatureIndex`.
 « Répondez 1 ou 2 » n'est pas annoncé : ça dépend de `SMS_REMINDER_REPLIES`.
+**Le même jour, retour du propriétaire : « tout ce qu'elle sait faire, c'est plus
+logique sur la page Réceptionniste ».** Un rôle par page. L'accueil donne envie :
+hero, un appel, `BeyondCalls` (trois idées et l'iPhone `SmsPhone`), les voix, la
+mise en route, les forfaits. Le détail (`AgendaSection`, `ChannelsSection`,
+`FeatureIndex`, dans `components/v2/FeatureSections.tsx`) vit sur
+`/receptionist`, et `HomeCopy.test.ts` refuse qu'il revienne sur l'accueil. Les
+bulles SMS sur un panneau mauve sont refusées : un message se montre dans un
+vrai iPhone.
 
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,

@@ -12,7 +12,7 @@ import RevealV2 from '../../components/v2/RevealV2';
 
 import CircularReceptionists from '../../components/v2/CircularReceptionists';
 import { LaunchSteps } from '../../components/v2/MarketingSections';
-import { AgendaSection, ChannelsSection, FeatureIndex } from '../../components/v2/HomeSections';
+import { BeyondCalls } from '../../components/v2/FeatureSections';
 import TextReveal from '../../components/v2/motion/TextReveal';
 import PinnedScene from '../../components/v2/motion/PinnedScene';
 import { formatEuro, pick } from '../../lib/locale';
@@ -144,9 +144,7 @@ export default function Home() {
         </Container>
       </Section>
 
-      <AgendaSection lang={lang} />
-
-      <ChannelsSection lang={lang} />
+      <BeyondCalls lang={lang} />
 
       {/* ── VOS RÉCEPTIONNISTES, galerie de presets ── */}
       <Section aria-labelledby="team-heading" className="relative">
@@ -183,8 +181,6 @@ export default function Home() {
           </RevealV2>
         </Container>
       </Section>
-
-      <FeatureIndex lang={lang} />
 
       <LaunchSteps lang={lang} />
 

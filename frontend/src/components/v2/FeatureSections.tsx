@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react';
 import { ArrowRight, Check } from '../icons';
 import { Container, Section, H2 } from './Primitives';
 import { PillLink } from './Button';
 import RevealV2 from './RevealV2';
+import SmsPhone from './SmsPhone';
 import type { Lang } from '../../i18n';
 import { pick } from '../../lib/locale';
 
-/* Les sections de l'accueil qui vendent ce que le produit fait au-delà du
-   décrochage. Chaque ligne existe dans le backend, et le forfait affiché est
+/* Ce que le produit fait au-delà du décrochage. L'accueil n'en montre que
+   l'essentiel (`BeyondCalls`); le détail et la liste complète sont sur la page
+   Réceptionniste. Chaque ligne existe dans le backend, et le forfait affiché est
    celui de `config/plan-features.ts`: une fonction réservée à Pro le dit. */
 
 type Props = { lang: Lang };
@@ -29,12 +30,59 @@ function Intro({ id, title, body }: { id: string; title: string; body: string })
   );
 }
 
-function Sms({ when, children }: { when: string; children: ReactNode }) {
+/** L'accueil: trois idées, un téléphone, et le lien vers tout le reste. */
+export function BeyondCalls({ lang }: Props) {
+  const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
+  const rows: { title: string; body: string; plan: string }[] = [
+    {
+      title: tr('Elle fait revenir vos clients', 'She brings customers back', 'Ze laat klanten terugkomen'),
+      body: tr('Rappel la veille, demande d’avis après la visite, message quand il est temps de revenir. Une place se libère ? Elle la propose.', 'A reminder the day before, a review request after the visit, a message when it is time to return. A slot opens up? She offers it.', 'Een herinnering de dag voordien, een vraag om een review na het bezoek, een bericht als het tijd is om terug te komen. Komt er een plaats vrij? Ze stelt ze voor.'),
+      plan: tr('Rappels et avis dans tous les forfaits, le reste dès Pro', 'Reminders and reviews in every plan, the rest from Pro', 'Herinneringen en reviews in elke formule, de rest vanaf Pro'),
+    },
+    {
+      title: tr('Elle répond aussi par écrit', 'She answers in writing too', 'Ze antwoordt ook schriftelijk'),
+      body: tr('Sur votre site et par SMS, elle répond aux questions et prend le rendez-vous.', 'On your website and by text, she answers questions and books the appointment.', 'Op uw website en per sms beantwoordt ze vragen en boekt ze de afspraak.'),
+      plan: planLabel('starter', lang),
+    },
+    {
+      title: tr('Vos clients réservent en ligne', 'Customers book online', 'Uw klanten boeken online'),
+      body: tr('Un lien à mettre sur Google ou Instagram, relié au même agenda.', 'A link for Google or Instagram, tied to the same calendar.', 'Een link voor Google of Instagram, gekoppeld aan dezelfde agenda.'),
+      plan: planLabel('all', lang),
+    },
+  ];
   return (
-    <div>
-      <p className="mb-2 text-center text-xs text-q2-graphite">{when}</p>
-      <p className="rounded-2xl rounded-bl-md bg-q2-canvas px-4 py-3 text-[14.5px] leading-relaxed text-q2-ink">{children}</p>
-    </div>
+    <Section aria-labelledby="beyond-heading">
+      <Container>
+        <div className="grid items-center gap-12 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-20">
+          <div>
+            <Intro
+              id="beyond-heading"
+              title={tr('Entre deux appels, elle remplit votre agenda', 'Between calls, she fills your calendar', 'Tussen twee oproepen vult ze uw agenda')}
+              body={tr('Le téléphone ne sonne pas, elle continue de travailler.', 'The phone is quiet, she keeps working.', 'De telefoon zwijgt, zij werkt door.')}
+            />
+            <ul role="list" className="mt-10 border-t border-q2-plate">
+              {rows.map((r, i) => (
+                <RevealV2 key={r.title} as="li" index={i} className="border-b border-q2-plate py-6">
+                  <h3 className="q2-h3 text-q2-ink">{r.title}</h3>
+                  <p className="mt-2 max-w-[56ch] text-[15px] leading-relaxed text-q2-body q2-body-text">{r.body}</p>
+                  <p className="mt-2 text-[13px] text-q2-body">{r.plan}</p>
+                </RevealV2>
+              ))}
+            </ul>
+            <p className="mt-5 max-w-[60ch] text-[13px] leading-relaxed text-q2-body">
+              {tr('Vous choisissez ce qui part. Il faut les SMS activés et un numéro de mobile connu.', 'You choose what goes out. It takes texting enabled and a known mobile number.', 'U kiest wat er vertrekt. Sms moet ingeschakeld zijn en het gsm-nummer gekend.')}
+            </p>
+            <PillLink to="/receptionist" variant="outline" className="mt-8">
+              {tr('Voir tout ce qu’elle sait faire', 'See everything she can do', 'Bekijk alles wat ze kan')}
+              <ArrowRight size={15} aria-hidden="true" />
+            </PillLink>
+          </div>
+          <RevealV2 index={1}>
+            <SmsPhone lang={lang} />
+          </RevealV2>
+        </div>
+      </Container>
+    </Section>
   );
 }
 
@@ -71,32 +119,14 @@ export function AgendaSection({ lang }: Props) {
   return (
     <Section aria-labelledby="agenda-heading">
       <Container>
-        <Intro
-          id="agenda-heading"
-          title={tr('Votre agenda se remplit tout seul', 'Your calendar fills itself', 'Uw agenda vult zichzelf')}
-          body={tr('Entre deux appels, elle écrit à vos clients à votre place.', 'Between calls, she writes to your customers for you.', 'Tussen twee oproepen schrijft ze in uw plaats naar uw klanten.')}
-        />
-        <div className="mt-10 grid items-start gap-10 md:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-16">
-          <RevealV2 className="lg:sticky lg:top-28">
-            <div
-              role="img"
-              aria-label={tr('Illustration : trois SMS envoyés aux clients d’un salon', 'Illustration: three texts sent to a salon’s customers', 'Illustratie: drie sms’en naar klanten van een kapsalon')}
-              className="rounded-2xl px-5 py-7 sm:px-8 sm:py-9"
-              style={{ background: 'var(--q2-tint-indigo)' }}
-            >
-              <div aria-hidden="true" className="mx-auto flex max-w-[380px] flex-col gap-6">
-                <Sms when={tr('La veille', 'The day before', 'De dag voordien')}>
-                  {tr('Bonjour Sarah, votre rendez-vous chez Salon Peeters est demain à 14:00. À bientôt.', 'Hi Sarah, your appointment at Salon Peeters is tomorrow at 14:00. See you soon.', 'Dag Sarah, uw afspraak bij Salon Peeters is morgen om 14:00. Tot dan.')}
-                </Sms>
-                <Sms when={tr('Une place se libère', 'A slot opens up', 'Er komt een plaats vrij')}>
-                  {tr('Bonjour Karim, une place s’est libérée jeudi à 10:30, plus tôt que votre rendez-vous. Premier arrivé, premier servi.', 'Hi Karim, a slot just opened on Thursday at 10:30, earlier than your appointment. First come, first served.', 'Dag Karim, er is donderdag om 10:30 een plaats vrijgekomen, vroeger dan uw afspraak. Wie eerst belt, krijgt ze.')}
-                </Sms>
-                <Sms when={tr('Six semaines plus tard', 'Six weeks later', 'Zes weken later')}>
-                  {tr('Bonjour Sarah, votre dernier rendez-vous date déjà d’un moment. Envie de reprendre rendez-vous ?', 'Hi Sarah, it has been a while since your last visit. Time for a new appointment?', 'Dag Sarah, uw laatste afspraak is alweer even geleden. Zin in een nieuwe afspraak?')}
-                </Sms>
-              </div>
-            </div>
-          </RevealV2>
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-28">
+            <Intro
+              id="agenda-heading"
+              title={tr('Votre agenda se remplit entre deux appels', 'Your calendar fills up between calls', 'Uw agenda loopt vol tussen twee oproepen')}
+              body={tr('Elle écrit à vos clients à votre place.', 'She writes to your customers for you.', 'Ze schrijft in uw plaats naar uw klanten.')}
+            />
+          </div>
           <div>
             <ul role="list" className="border-t border-q2-plate">
               {rows.map((r, i) => (
@@ -133,21 +163,21 @@ export function ChannelsSection({ lang }: Props) {
         />
         <div className="mt-10 grid gap-5 md:mt-14 lg:grid-cols-[1.25fr_1fr]">
           <RevealV2 className="h-full">
-            <article className="flex h-full flex-col rounded-2xl p-6 sm:p-9" style={{ background: 'var(--q2-tint-indigo)' }}>
+            <article className="flex h-full flex-col rounded-2xl bg-q2-canvas p-6 sm:p-9">
               <div aria-hidden="true" className="mb-9 flex flex-col gap-3 text-[14.5px] leading-relaxed">
                 <p className="max-w-[80%] self-end rounded-2xl rounded-br-md bg-[#7349fe] px-4 py-3 text-white">
                   {tr('Vous avez une place samedi matin ?', 'Do you have anything on Saturday morning?', 'Hebt u zaterdagochtend nog plaats?')}
                 </p>
-                <p className="max-w-[80%] self-start rounded-2xl rounded-bl-md bg-q2-canvas px-4 py-3 text-q2-ink">
+                <p className="max-w-[80%] self-start rounded-2xl rounded-bl-md bg-q2-band px-4 py-3 text-q2-ink">
                   {tr('Oui, samedi à 10:30. À quel nom je réserve ?', 'Yes, Saturday at 10:30. What name should I book it under?', 'Ja, zaterdag om 10:30. Op welke naam mag ik boeken?')}
                 </p>
               </div>
               <div className="mt-auto">
                 <h3 className="q2-h3 text-q2-ink">{tr('Le chat, sur votre site et par SMS', 'Chat, on your website and by text', 'Chat, op uw website en per sms')}</h3>
-                <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-q2-graphite q2-body-text">
+                <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-q2-body q2-body-text">
                   {tr('Elle répond aux questions et prend le rendez-vous dans la conversation.', 'She answers questions and books the appointment in the conversation.', 'Ze beantwoordt vragen en boekt de afspraak in het gesprek zelf.')}
                 </p>
-                <p className="mt-4 text-[13px] text-q2-graphite">{planLabel('starter', lang)}</p>
+                <p className="mt-4 text-[13px] text-q2-body">{planLabel('starter', lang)}</p>
               </div>
             </article>
           </RevealV2>
@@ -210,6 +240,7 @@ export function FeatureIndex({ lang }: Props) {
     {
       title: tr('Pour vous', 'For you', 'Voor u'),
       items: [
+        [tr('Le message, à qui il s’adresse et quand rappeler', 'The message, who it is for and when to call back', 'Het bericht, voor wie het is en wanneer terugbellen')],
         [tr('Résumé et transcription de chaque appel', 'Summary and transcript of every call', 'Samenvatting en transcriptie van elke oproep')],
         [tr('Les questions sans réponse vous sont remontées', 'Unanswered questions passed on to you', 'Onbeantwoorde vragen komen bij u terecht')],
         [tr('Le point de la semaine par courriel', 'Weekly summary by email', 'Weekoverzicht per e-mail')],

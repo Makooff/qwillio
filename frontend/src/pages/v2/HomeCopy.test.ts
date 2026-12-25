@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import source from './Home.tsx?raw';
+import receptionist from './Receptionist.tsx?raw';
 import signalHero from '../../components/v2/signal/SignalHero.tsx?raw';
 import shell from '../../components/v2/PublicShell.tsx?raw';
 import footer from '../../components/v2/FooterV2.tsx?raw';
@@ -22,10 +23,16 @@ describe('Homepage — original identity with explanatory illustrations', () => 
     expect(shell).not.toContain('qm-public-light');
   });
   it('sells the features first and the plans after, each idea once', () => {
-    const order = ['<SignalHero />', 'during-heading', '<AgendaSection', '<ChannelsSection', '<CircularReceptionists', '<FeatureIndex', '<LaunchSteps', '<SignalPlans />'].map((m) => source.indexOf(m, source.indexOf('return (')));
+    const order = ['<SignalHero />', 'during-heading', '<BeyondCalls', '<CircularReceptionists', '<LaunchSteps', '<SignalPlans />'].map((m) => source.indexOf(m, source.indexOf('return (')));
     expect(order.every((n) => n > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(signalHero).not.toContain('PLAN_MONTHLY_EUR');
+  });
+  it('leaves the full feature list to the receptionist page', () => {
+    for (const s of ['<AgendaSection', '<ChannelsSection', '<FeatureIndex']) {
+      expect(source).not.toContain(s);
+      expect(receptionist).toContain(s);
+    }
   });
   it('omits the trial/card tagline beneath the hero CTA as requested', () => {
     expect(source).not.toContain('7 jours d’essai · Carte bancaire requise');

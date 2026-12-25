@@ -5,7 +5,7 @@ import receptionist from './Receptionist.tsx?raw';
 import faq from './Faq.tsx?raw';
 import pricing from './Pricing.tsx?raw';
 import agent from './Agent.tsx?raw';
-import benefits from '../../components/v2/HomeSections.tsx?raw';
+import benefits from '../../components/v2/FeatureSections.tsx?raw';
 import voices from '../../components/v2/CircularReceptionists.tsx?raw';
 
 // Public copy contracts complement rendered UI tests. Offline product tests do
@@ -73,8 +73,7 @@ describe('Marketing promises match supported product paths', () => {
     expect(benefits).toContain('texting enabled');
     expect(benefits).toContain('numéro');
     expect(benefits).toContain('number');
-    expect(receptionist).toContain('coordonnées disponibles');
-    expect(receptionist).toContain('available contact details');
+    expect(receptionist).toContain('<AgendaSection');
   });
 
   it('documents cloned-voice engine compatibility instead of instant availability', () => {
