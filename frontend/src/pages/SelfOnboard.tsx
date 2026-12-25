@@ -288,7 +288,7 @@ export default function SelfOnboard() {
                       type="text"
                       value={businessName}
                       onChange={e => setBusinessName(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors"
+                      className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none transition-colors"
                       placeholder="Acme Inc."
                       required
                     />
@@ -298,7 +298,7 @@ export default function SelfOnboard() {
                     <select
                       value={industry}
                       onChange={e => setIndustry(e.target.value)}
-                      className="w-full px-4 py-3 rounded-full border border-q2-plate bg-q2-canvas text-q2-ink focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors"
+                      className="w-full px-4 py-3 rounded-full border border-q2-plate bg-q2-canvas text-q2-ink focus:outline-none transition-colors"
                     >
                       <option value="">{t('selfOnboard.selectIndustry')}</option>
                       <option value="restaurant">Restaurant / Food</option>
@@ -319,7 +319,7 @@ export default function SelfOnboard() {
                       type="url"
                       value={website}
                       onChange={e => setWebsite(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors"
+                      className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none transition-colors"
                       placeholder="https://mywebsite.com"
                     />
                   </div>
@@ -346,7 +346,7 @@ export default function SelfOnboard() {
                       type="tel"
                       value={phone}
                       onChange={e => setPhone(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors"
+                      className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none transition-colors"
                       placeholder="+32 470 12 34 56"
                     />
                     <p className="text-xs text-q2-body mt-2">{t('selfOnboard.phoneHint')}</p>

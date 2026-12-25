@@ -18,7 +18,7 @@ import { usePortalT, type PortalKey } from '../../locales/portal';
 interface Closure { from: string; to: string; message: string | null }
 interface Vacation { enabled: boolean; message: string | null; until: string | null }
 
-const field = 'block w-full min-w-0 h-11 px-3.5 text-[14px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors';
+const field = 'block w-full min-w-0 h-11 px-3.5 text-[14px] rounded-xl border border-portal-line bg-portal-card text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors';
 const dateField = `${field} appearance-none [color-scheme:dark] [&::-webkit-date-and-time-value]:text-left`;
 const label = 'block mb-1.5 text-[12px] font-medium text-portal-sec';
 const primary = 'inline-flex items-center justify-center gap-1.5 h-11 px-5 rounded-full text-[13.5px] font-medium bg-portal-ink text-portal-bg transition-opacity active:scale-[0.97] disabled:opacity-40';

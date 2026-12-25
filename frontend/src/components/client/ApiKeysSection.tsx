@@ -166,7 +166,7 @@ export default function ApiKeysSection() {
               placeholder={t('api.namePh')}
               aria-label={t('api.nameAria')}
               maxLength={120}
-              className="h-10 min-w-0 flex-1 rounded-xl border border-portal-line bg-portal-card px-3 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors"
+              className="h-10 min-w-0 flex-1 rounded-xl border border-portal-line bg-portal-card px-3 text-[13px] text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors"
             />
             <button
               type="button"

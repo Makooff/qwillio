@@ -133,14 +133,11 @@ export const focusRing = {
 /* ── Form controls ─────────────────────────────────────────────────────── */
 
 /** Standard text/select input. Matches settings-page aesthetic.
- *  Le focus clavier ne se contente pas de changer la bordure: un anneau
- *  reprend la couleur de focus du système pour rester visible à 200 %. */
+ *  Aucun contour au focus (demande du propriétaire): le curseur de texte suffit. */
 export const inputCls = [
   'w-full px-3 py-2.5 rounded-xl text-sm outline-none transition-colors',
   'bg-white/[0.04] border border-white/[0.08]',
   'text-white/90 placeholder-white/25',
-  'focus:border-white/[0.14]',
-  'focus-visible:ring-2 focus-visible:ring-[rgba(245,245,247,0.5)]',
 ].join(' ');
 
 export const selectCls = inputCls + ' appearance-none cursor-pointer';

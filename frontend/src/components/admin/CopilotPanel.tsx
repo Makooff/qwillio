@@ -348,7 +348,7 @@ export default function CopilotPanel({ open, onClose }: Props) {
       onSubmit={e => { e.preventDefault(); void ask(input); }}
     >
       <div
-        className="flex items-end gap-2 rounded-2xl p-1.5 pl-3.5 transition-colors focus-within:border-portal-focus"
+        className="flex items-end gap-2 rounded-2xl p-1.5 pl-3.5 transition-colors"
         style={{ background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}` }}
       >
         <label htmlFor="copilot-input" className="sr-only">Votre demande</label>

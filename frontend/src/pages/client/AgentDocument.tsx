@@ -97,7 +97,7 @@ export default function AgentDocument() {
               <select
                 value={docType}
                 onChange={e => setDocType(e.target.value as typeof docType)}
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <option value="quote">Devis</option>
@@ -112,7 +112,7 @@ export default function AgentDocument() {
                 type="text"
                 value={customerName}
                 onChange={e => setCustomerName(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>
@@ -122,7 +122,7 @@ export default function AgentDocument() {
                 type="email"
                 value={customerEmail}
                 onChange={e => setCustomerEmail(e.target.value)}
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>
@@ -140,7 +140,7 @@ export default function AgentDocument() {
                   placeholder="Description"
                   value={it.description}
                   onChange={e => updateItem(i, { description: e.target.value })}
-                  className="px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30"
+                  className="px-3 py-2 rounded-xl text-[12px] outline-none"
                   style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
                 />
                 <input
@@ -150,7 +150,7 @@ export default function AgentDocument() {
                   placeholder="Qté"
                   value={it.qty}
                   onChange={e => updateItem(i, { qty: parseFloat(e.target.value) || 0 })}
-                  className="px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30 tabular-nums"
+                  className="px-3 py-2 rounded-xl text-[12px] outline-none tabular-nums"
                   style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
                 />
                 <input
@@ -160,7 +160,7 @@ export default function AgentDocument() {
                   placeholder="Prix unit."
                   value={it.unitPrice}
                   onChange={e => updateItem(i, { unitPrice: parseFloat(e.target.value) || 0 })}
-                  className="px-3 py-2 rounded-xl text-[12px] outline-none focus:ring-2 focus:ring-white/30 tabular-nums"
+                  className="px-3 py-2 rounded-xl text-[12px] outline-none tabular-nums"
                   style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
                 />
                 <button

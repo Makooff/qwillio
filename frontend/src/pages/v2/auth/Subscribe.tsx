@@ -277,7 +277,7 @@ export default function Subscribe() {
       <div
         role="group"
         aria-label={tr('Fréquence de facturation', 'Billing frequency', 'Facturatiefrequentie')}
-        className="inline-flex items-center gap-1 p-1 mb-4 rounded-full border border-q2-plate bg-q2-band"
+        className="inline-flex items-center gap-1 p-1 mb-4 rounded-full border border-q2-plate bg-q2-canvas"
       >
         {(['monthly', 'annual'] as const).map(période => (
           <button
@@ -316,7 +316,7 @@ export default function Subscribe() {
             aria-pressed={selectedPlan === plan.key}
             className={`w-full flex items-start gap-3 sm:gap-4 p-4 sm:p-5 rounded-[20px] border text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 ${
               selectedPlan === plan.key
-                ? 'border-q2-ink bg-q2-band'
+                ? 'border-q2-ink bg-q2-canvas'
                 : 'border-q2-plate bg-q2-canvas hover:border-q2-faint'
             }`}
           >
@@ -411,7 +411,7 @@ export default function Subscribe() {
           type="button"
           onClick={() => submit(true)}
           disabled={loading || !businessName.trim()}
-          className="mt-3 w-full rounded-full border border-q2-plate px-5 py-3 text-[15px] font-medium text-q2-ink transition-colors hover:bg-q2-band disabled:opacity-50"
+          className="mt-3 w-full rounded-full border border-q2-plate px-5 py-3 text-[15px] font-medium text-q2-ink transition-colors hover:bg-q2-canvas disabled:opacity-50"
         >
           {tr(
             `Essayer ${TRIAL_DAYS} jours sans carte (${PLAN_TRIAL_MINUTES[selectedPlan as PlanId]} minutes d'appel)`,

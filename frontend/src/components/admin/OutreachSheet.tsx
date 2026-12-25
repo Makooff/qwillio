@@ -111,7 +111,7 @@ function explain(code: string | null | undefined, field?: string, detail?: strin
 }
 
 const inputStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text } as const;
-const inputCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none transition-colors focus:border-portal-focus';
+const inputCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none transition-colors';
 const labelCls = 'block text-[12px] mb-1.5';
 
 function Label({ htmlFor, children }: { htmlFor: string; children: React.ReactNode }) {
@@ -374,7 +374,7 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
                     value={vars[f.key] ?? ''}
                     onChange={e => setVars(v => ({ ...v, [f.key]: e.target.value }))}
                     rows={channel === 'sms' ? 3 : 7}
-                    className="w-full px-3 py-2.5 rounded-xl text-[13.5px] leading-relaxed outline-none transition-colors focus:border-portal-focus resize-y"
+                    className="w-full px-3 py-2.5 rounded-xl text-[13.5px] leading-relaxed outline-none transition-colors resize-y"
                     style={inputStyle}
                   />
                 ) : (

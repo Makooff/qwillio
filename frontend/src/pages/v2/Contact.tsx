@@ -117,7 +117,7 @@ export default function Contact() {
 
   const labelCls = 'block text-[13px] font-medium text-q2-graphite mb-2';
   const inputCls =
-    'w-full rounded-xl border border-q2-plate bg-q2-canvas px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150 focus:border-q2-indigo focus:ring-2 focus:ring-q2-indigo/25';
+    'w-full rounded-xl border border-q2-plate bg-q2-canvas px-4 py-3 text-[15px] text-q2-ink placeholder-q2-faint outline-none transition-colors duration-150';
 
   return (
     <PublicShell>

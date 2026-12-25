@@ -193,9 +193,6 @@ body {
     color: oklch(95% 0 0);
     font-family: 'Outfit', system-ui, sans-serif;
   }
-  .input:focus {
-    border-color: rgba(115,73,254,0.45);
-  }
   .badge {
     @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
   }
@@ -277,6 +274,10 @@ a[role="button"]:active,
 :focus-visible {
   outline: 2px solid var(--q-accent-hi);
   outline-offset: 2px;
+}
+/* `:where` pour ne donner un arrondi qu'à ce qui n'en a pas: posé plus fort, il
+   recarrait les champs et les pilules au moment où on les sélectionnait. */
+:where(:focus-visible) {
   border-radius: 6px;
 }
 a:focus-visible,
@@ -288,6 +289,15 @@ textarea:focus-visible,
 [tabindex]:focus-visible {
   outline: 2px solid var(--q-accent-hi);
   outline-offset: 2px;
+}
+/* Un champ de saisie ne s'entoure de RIEN quand on y entre, au clic comme au
+   clavier (demande du propriétaire): le curseur qui clignote dit déjà où l'on
+   écrit. Les listes suivent la même règle. Cases, curseurs et boutons gardent
+   l'anneau au clavier. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']):focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
 }
 /* Don't double up: the press transform shouldn't swallow the ring. */
 :focus:not(:focus-visible) {

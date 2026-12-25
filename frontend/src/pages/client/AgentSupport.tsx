@@ -75,7 +75,7 @@ export default function AgentSupport() {
               <select
                 value={channel}
                 onChange={e => setChannel(e.target.value as 'email' | 'chat' | 'sms')}
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               >
                 <option value="email">Email</option>
@@ -90,7 +90,7 @@ export default function AgentSupport() {
                 value={ticketText}
                 onChange={e => setTicketText(e.target.value)}
                 placeholder="Collez ici le message du client…"
-                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none focus:ring-2 focus:ring-white/30"
+                className="mt-1 w-full px-3 py-2 rounded-xl text-[12.5px] outline-none"
                 style={{ background: pro.panelHi, border: `1px solid ${pro.border}`, color: pro.text }}
               />
             </label>

@@ -80,7 +80,7 @@ function Line({ k, v }: { k: string; v: React.ReactNode }) {
 
 const smallBtn = 'inline-flex items-center justify-center gap-1.5 h-10 sm:h-8 px-3 rounded-full text-[12.5px] transition-[transform,background-color] duration-150 active:scale-[0.97] hover:bg-portal-raise disabled:opacity-40';
 const smallBtnStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text };
-const inputCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none focus-visible:outline-none focus:border-portal-focus';
+const inputCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none focus-visible:outline-none';
 const inputStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text };
 
 const EDIT_FIELDS: Array<{ key: string; label: string; type?: string }> = [

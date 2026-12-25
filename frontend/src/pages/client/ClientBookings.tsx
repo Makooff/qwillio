@@ -551,7 +551,7 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                  seulement: l'anneau clavier du reste de l'app est intact.
                  Le focus reste VU, sans couleur qui tire l'œil hors du
                  calendrier: bordure plus claire et fond qui monte. */
-              className="h-10 w-full rounded-full border border-portal-line bg-portal-card pl-10 pr-9 text-[13px] text-white placeholder:text-portal-ter outline-none focus-visible:outline-none focus:border-portal-focus focus:bg-portal-raise transition-colors"
+              className="h-10 w-full rounded-full border border-portal-line bg-portal-card pl-10 pr-9 text-[13px] text-white placeholder:text-portal-ter outline-none focus-visible:outline-none focus:bg-portal-raise transition-colors"
             />
             {query && (
               <button

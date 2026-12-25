@@ -33,7 +33,7 @@ const C = {
 };
 
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors disabled:opacity-50';
 
 // ── Building blocks ─────────────────────────────────────────────────────────
 
@@ -153,7 +153,7 @@ const BUSINESS_TYPES: { value: string; label: PortalKey }[] = [
 ];
 
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-2xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-2xl border bg-portal-field text-portal-ink focus:outline-none transition-colors appearance-none';
 
 
 /** Bornes du backend (`data-retention.service.ts`). */
@@ -517,9 +517,7 @@ export default function ClientAccount() {
                     <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('acc.fullName')}</label>
                     <input type="text" value={name} onChange={e => setName(e.target.value)}
                       className={inputCls + ' mt-1.5'}
-                      style={{ borderColor: C.border }}
-                      onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
-                      onBlur={e => e.currentTarget.style.borderColor = C.border} />
+                      style={{ borderColor: C.border }} />
                   </div>
                   <div>
                     <label className="text-[12px] font-medium" style={{ color: C.textTer }}>{t('acc.loginEmail')}</label>
@@ -849,8 +847,6 @@ export default function ClientAccount() {
                         value={retentionDays ?? retentionDefault}
                         onChange={e => { setRetentionDays(Number(e.target.value)); setRetentionIsDefault(false); }}
                         className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }}
-                        onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
-                        onBlur={e => e.currentTarget.style.borderColor = C.border}
                       />
                     </div>
                     <button

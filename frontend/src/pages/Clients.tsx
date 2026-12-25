@@ -49,7 +49,7 @@ const ago = (iso?: string | null) => {
   const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
   return d <= 0 ? 'aujourd’hui' : d === 1 ? 'hier' : `il y a ${d} j`;
 };
-const fieldCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none focus-visible:outline-none focus:border-portal-focus mt-1';
+const fieldCls = 'w-full h-10 px-3 rounded-xl text-[13.5px] outline-none focus-visible:outline-none mt-1';
 const fieldStyle = { background: 'rgba(255,255,255,0.04)', border: `1px solid ${pro.border}`, color: pro.text };
 
 export default function Clients() {
@@ -139,7 +139,7 @@ export default function Clients() {
           placeholder="Nom, contact, e-mail, ville ou numéro"
           aria-label="Rechercher un client"
           enterKeyHint="search"
-          className="w-full h-12 pl-11 pr-11 rounded-xl text-[14.5px] outline-none focus-visible:outline-none focus:border-portal-focus [&::-webkit-search-cancel-button]:appearance-none"
+          className="w-full h-12 pl-11 pr-11 rounded-xl text-[14.5px] outline-none focus-visible:outline-none [&::-webkit-search-cancel-button]:appearance-none"
           style={{ background: pro.panel, color: pro.text, border: `1px solid ${pro.border}` }}
         />
         {q && (

@@ -18,9 +18,9 @@ const C = {
   text: '#F5F5F7', textSec: '#A1A1A8', textTer: '#A1A1A8', bad: '#EF4444',
 };
 const inputCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none focus:border-portal-focus transition-colors disabled:opacity-50';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-xl border bg-portal-field text-portal-ink placeholder:text-portal-ter focus:outline-none transition-colors disabled:opacity-50';
 const selectCls =
-  'w-full px-3.5 py-2.5 text-[13px] rounded-2xl border bg-portal-field text-portal-ink focus:outline-none focus:border-portal-focus transition-colors appearance-none';
+  'w-full px-3.5 py-2.5 text-[13px] rounded-2xl border bg-portal-field text-portal-ink focus:outline-none transition-colors appearance-none';
 
 /**
  * Base de connaissance — ce que l'agent sait de l'entreprise.
@@ -223,8 +223,6 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                             placeholder={t(KIND_META[draft.kind].placeholder)}
                             onChange={e => setDraft(d => ({ ...d, title: e.target.value }))}
                             className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }}
-                            onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
-                            onBlur={e => e.currentTarget.style.borderColor = C.border}
                           />
                         </div>
                         <div>
@@ -235,8 +233,6 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                             value={draft.content} rows={3} maxLength={KNOWLEDGE_MAX_CONTENT}
                             onChange={e => setDraft(d => ({ ...d, content: e.target.value }))}
                             className={inputCls + ' mt-1.5 resize-y'} style={{ borderColor: C.border }}
-                            onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
-                            onBlur={e => e.currentTarget.style.borderColor = C.border}
                           />
                           <p className="text-[12px] mt-1 text-right" style={{ color: C.textTer }}>
                             {draft.content.length} / {KNOWLEDGE_MAX_CONTENT}
@@ -251,8 +247,6 @@ export default function KnowledgeEntries({ businessType }: { businessType: strin
                             placeholder={t('as.keywordsPh')}
                             onChange={e => setDraft(d => ({ ...d, keywords: e.target.value }))}
                             className={inputCls + ' mt-1.5'} style={{ borderColor: C.border }}
-                            onFocus={e => e.currentTarget.style.borderColor = C.borderHi}
-                            onBlur={e => e.currentTarget.style.borderColor = C.border}
                           />
                           <p className="text-[12px] mt-1.5" style={{ color: C.textTer }}>
                             {t('as.keywordsHint')}

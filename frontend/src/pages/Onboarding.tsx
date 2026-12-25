@@ -264,7 +264,7 @@ export default function OnboardingPage() {
 
                 {field.type === 'textarea' ? (
                   <textarea
-                    className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors resize-none"
+                    className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none transition-colors resize-none"
                     placeholder={field.placeholder}
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
@@ -272,7 +272,7 @@ export default function OnboardingPage() {
                   />
                 ) : field.type === 'select' ? (
                   <select
-                    className="w-full px-4 py-3 rounded-full border border-q2-plate bg-q2-canvas text-q2-ink focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors"
+                    className="w-full px-4 py-3 rounded-full border border-q2-plate bg-q2-canvas text-q2-ink focus:outline-none transition-colors"
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
                   >
@@ -307,7 +307,7 @@ export default function OnboardingPage() {
                 ) : (
                   <input
                     type={field.type}
-                    className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none focus:ring-2 focus:ring-q2-faint/30 focus:border-q2-faint transition-colors"
+                    className="w-full px-4 py-3 rounded-xl border border-q2-plate bg-q2-canvas text-q2-ink placeholder:text-q2-faint focus:outline-none transition-colors"
                     placeholder={field.placeholder}
                     value={(formData[field.name] as string | undefined) || ''}
                     onChange={e => handleChange(field.name, e.target.value)}
