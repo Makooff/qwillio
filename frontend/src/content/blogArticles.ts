@@ -238,7 +238,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         },
         {
           "type": "p",
-          "text": "Qwillio peut recueillir la demande et créer un nouveau rendez-vous dans un agenda Google ou Outlook connecté. La recherche, la modification et l’annulation d’un rendez-vous existant passent à votre équipe après vérification d’identité. Un flux via un webhook reste à configurer et à faire valider. Cela ne constitue pas une intégration native à Julie, Doctolib ou à un dossier patient. Faites valider le flux exact avant de modifier votre organisation."
+          "text": "Qwillio peut recueillir la demande et créer un nouveau rendez-vous dans un agenda Google ou Outlook connecté. Il peut aussi retrouver, déplacer ou annuler un rendez-vous existant de cet agenda, après vérification de l’identité de l’appelant. Un flux via un webhook reste à configurer et à faire valider. Cela ne constitue pas une intégration native à Julie, Doctolib ou à un dossier patient. Faites valider le flux exact avant de modifier votre organisation."
         },
         {
           "type": "p",
@@ -305,7 +305,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
         },
         {
           "type": "p",
-          "text": "Qwillio can capture the request and create a new booking in a connected Google or Outlook calendar. Looking up, changing or cancelling an existing booking goes to your team for identity verification. A workflow via webhook still needs configuration and validation. This is not a native integration with Julie, Doctolib or a patient record system. Validate the exact workflow before changing operations."
+          "text": "Qwillio can capture the request and create a new booking in a connected Google or Outlook calendar. It can also look up, move or cancel an existing booking in that calendar, after verification of the caller’s identity. A workflow via webhook still needs configuration and validation. This is not a native integration with Julie, Doctolib or a patient record system. Validate the exact workflow before changing operations."
         },
         {
           "type": "p",
@@ -502,7 +502,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           "type": "ul",
           "items": [
             "Un appel d’information et une demande hors consigne.",
-            "Une réservation, puis une demande de modification ou d’annulation transmise à votre équipe.",
+            "Une réservation, puis une demande de modification ou d’annulation de ce rendez-vous.",
             "Un agenda déconnecté et un transfert sans réponse."
           ]
         },
@@ -573,7 +573,7 @@ export const BLOG_ARTICLES: BlogArticle[] = [
           "type": "ul",
           "items": [
             "An information request and an out-of-scope question.",
-            "A booking, then a reschedule or cancellation request referred to your team.",
+            "A booking, then a request to reschedule or cancel it.",
             "A disconnected calendar and an unanswered transfer."
           ]
         },

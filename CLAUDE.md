@@ -2921,6 +2921,9 @@ mise en route, les forfaits. Le détail (`AgendaSection`, `ChannelsSection`,
 `/receptionist`, et `HomeCopy.test.ts` refuse qu'il revienne sur l'accueil. Les
 bulles SMS sur un panneau mauve sont refusées : un message se montre dans un
 vrai iPhone.
+**Déplacer et annuler** : le propriétaire confirme (25/12/2026) que l'agent le fait
+lui-même pendant l'appel, après vérification de l'identité. Aucune page ne dit plus
+que « la demande passe à votre équipe » (`MarketingCoreAlignment.test.ts`).
 
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
