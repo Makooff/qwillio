@@ -1,3 +1,4 @@
+import { chatBody, TEXT_MODEL } from '../ai/openai-chat';
 import { prisma } from '../../config/database';
 import { env } from '../../config/env';
 import { logger } from '../../config/logger';
@@ -236,13 +237,13 @@ export async function executeChatTool(name: string, rawArgs: string, ctx: ChatTo
 }
 
 /** Le modèle de repli quand celui de l'environnement est refusé (nom inconnu, pas de vision). */
-export const CHAT_FALLBACK_MODEL = 'gpt-4o-mini';
+export const CHAT_FALLBACK_MODEL = TEXT_MODEL;
 
 async function chatCompletion(model: string, messages: LlmMessage[], tools: unknown[]) {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.OPENAI_API_KEY}` },
-    body: JSON.stringify({ model, messages, tools, temperature: 0.3, max_tokens: 400 }),
+    body: chatBody({ model, messages, tools, temperature: 0.3, max_tokens: 400 }),
     signal: AbortSignal.timeout(20_000),
   });
   const data = await res.json().catch(() => null) as any;

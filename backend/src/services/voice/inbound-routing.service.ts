@@ -1,3 +1,4 @@
+import { TEXT_MODEL } from '../ai/openai-chat';
 import { prisma } from '../../config/database';
 import { logger } from '../../config/logger';
 import { normalizeNumber } from './phone-allocation.service';
@@ -368,7 +369,7 @@ class InboundRoutingService {
       // would only waste their time and our minutes.
       model: {
         provider: 'openai',
-        model: 'gpt-4o-mini',
+        model: TEXT_MODEL,
         maxTokens: 40,
         messages: [{ role: 'system', content: `Say exactly: "${message}" then end the call.` }],
       },

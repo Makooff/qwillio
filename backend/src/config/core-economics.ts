@@ -36,12 +36,14 @@ export interface LlmRate {
 }
 
 const OPENAI = 'OpenAI API pricing (openai.com/api/pricing), tarif public par million de jetons, relevé 2025; à revérifier avant de fixer un prix';
+const OPENAI_LUNA = 'developers.openai.com/api/docs/models/gpt-6-luna, tarif standard, relevé le 25/12/2026';
 const perM = (usdPerMillion: number, source: string): UnitRate => ({ usd: usdPerMillion / 1_000_000, source });
 
 /** Modèles de texte. Clé = préfixe du nom servi (le nom servi est souvent daté). */
 export const LLM_RATES: Record<string, LlmRate> = {
   'gpt-4.1-mini': { input: perM(0.40, OPENAI), cachedInput: perM(0.10, OPENAI), output: perM(1.60, OPENAI) },
   'gpt-4.1-nano': { input: perM(0.10, OPENAI), cachedInput: perM(0.025, OPENAI), output: perM(0.40, OPENAI) },
+  'gpt-6-luna': { input: perM(0.10, OPENAI_LUNA), cachedInput: perM(0.01, OPENAI_LUNA), output: perM(0.50, OPENAI_LUNA) },
   'gpt-4o-mini': { input: perM(0.15, OPENAI), cachedInput: perM(0.075, OPENAI), output: perM(0.60, OPENAI) },
 };
 

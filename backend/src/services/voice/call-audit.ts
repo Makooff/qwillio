@@ -1851,7 +1851,7 @@ export function auditCall(facts: CallFacts): AuditReport {
             ? ', normal dès qu\'un outil a tourné: tout l\'appel prend le complet ensuite'
             : ''),
       lever: sameTier
-        ? 'poser `VOICE_SMALL_MODEL=gpt-4.1-nano` (tours de moins de six mots sans intention métier) et comparer LLM sur l\'appel suivant'
+        ? 'poser dans `VOICE_SMALL_MODEL` un modèle plus léger encore servi par OpenAI (tours de moins de six mots sans intention métier) et comparer LLM sur l\'appel suivant'
         : undefined,
     });
   }

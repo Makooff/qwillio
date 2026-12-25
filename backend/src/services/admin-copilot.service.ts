@@ -1,3 +1,4 @@
+import { chatBody, TEXT_MODEL } from './ai/openai-chat';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
@@ -791,7 +792,7 @@ async function callOpenAi(model: string, messages: any[], tools: any[]): Promise
     res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.OPENAI_API_KEY}` },
-      body: JSON.stringify({ model, messages, tools, tool_choice: 'auto', temperature: 0.3, max_tokens: 1200 }),
+      body: chatBody({ model, messages, tools, tool_choice: 'auto', temperature: 0.3, max_tokens: 1200 }),
       signal: AbortSignal.timeout(60_000),
     });
   } catch (err) {
@@ -843,8 +844,8 @@ export async function completeWithRetry(
 
 const openAiComplete: CompleteFn = (messages, tools) => completeWithRetry(
   model => callOpenAi(model, messages as any[], tools as any[]),
-  process.env.ADMIN_COPILOT_MODEL || 'gpt-4o',
-  process.env.ADMIN_COPILOT_FALLBACK_MODEL || 'gpt-4o-mini',
+  process.env.ADMIN_COPILOT_MODEL || TEXT_MODEL,
+  process.env.ADMIN_COPILOT_FALLBACK_MODEL || TEXT_MODEL,
 );
 
 export function cleanHistory(messages: unknown): CopilotMessage[] {

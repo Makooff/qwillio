@@ -4,6 +4,7 @@
 // calling — the model can read and update the client's config through the same
 // validated writer the settings form uses (client-config.service).
 
+import { chatBody } from './ai/openai-chat';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
@@ -531,8 +532,7 @@ export class AssistantChatService {
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${env.OPENAI_API_KEY}` },
-        body: JSON.stringify({
-          model: 'gpt-4o',
+        body: chatBody({
           messages,
           ...(useTools ? { tools: TOOLS, tool_choice: 'auto' } : {}),
           temperature: mode === 'receptionist' ? 0.7 : 0.4,

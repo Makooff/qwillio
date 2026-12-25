@@ -15,6 +15,7 @@
  * Coût: ~9 scénarios × 1-2 tours de gpt-4o ≈ quelques centimes par run.
  */
 
+import { chatBody } from '../services/ai/openai-chat';
 import { buildSystemPrompt } from '../services/voice/system-prompt';
 import { buildVoiceTools } from '../services/voice/voice-tools';
 import { SCENARIOS, profileFor, type EvalScenario } from './scenarios';
@@ -120,7 +121,7 @@ async function askModel(messages: ChatMessage[], tools: unknown[]): Promise<Mode
         Authorization: `Bearer ${env.OPENAI_API_KEY}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
+      body: chatBody({
         model: process.env.EVAL_MODEL || env.VAPI_MODEL,
         temperature: 0.3,
         max_tokens: 200,

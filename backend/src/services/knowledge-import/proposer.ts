@@ -1,3 +1,4 @@
+import { chatBody } from '../ai/openai-chat';
 import { env } from '../../config/env';
 import { logger } from '../../config/logger';
 import type { KnowledgePreset } from '../../config/knowledge-presets';
@@ -25,7 +26,6 @@ export interface Proposals { fields: FieldProposal[]; items: ItemProposal[]; faq
 export type Completer = (system: string, user: string) => Promise<string>;
 
 const CHAT_URL = 'https://api.openai.com/v1/chat/completions';
-const MODEL = 'gpt-4o-mini';
 const MAX_PROMPT_CHARS = 60_000;
 export const GENERIC_ITEM_CATEGORIES = ['service', 'menu', 'tarif', 'produit', 'prestation', 'autre'];
 
@@ -139,8 +139,8 @@ export const openAiCompleter: Completer = async (system, user) => {
   const res = await fetch(CHAT_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: MODEL, temperature: 0, max_tokens: 4000, response_format: { type: 'json_object' },
+    body: chatBody({
+      temperature: 0, max_tokens: 4000, response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     }),
     signal: AbortSignal.timeout(90_000),
@@ -173,8 +173,8 @@ export async function transcribePdf(file: Buffer, fileName: string): Promise<str
   const res = await fetch(CHAT_URL, {
     method: 'POST',
     headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: MODEL, temperature: 0, max_tokens: 8000,
+    body: chatBody({
+      temperature: 0, max_tokens: 8000,
       messages: [
         { role: 'system', content: 'Recopie le texte du document tel quel, ligne par ligne, sans résumer, sans corriger, sans rien ajouter. Les tableaux: une ligne par rangée, cellules séparées par " | ".' },
         { role: 'user', content: [

@@ -1,3 +1,4 @@
+import { chatBody } from './ai/openai-chat';
 import { prisma } from '../config/database';
 import jwt from 'jsonwebtoken';
 import { logger } from '../config/logger';
@@ -76,8 +77,7 @@ export class AgentEmailService {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${process.env.OPENAI_API_KEY || ''}`,
       },
-      body: JSON.stringify({
-        model: 'gpt-4o',
+      body: chatBody({
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt },

@@ -1,3 +1,4 @@
+import { chatBody } from '../ai/openai-chat';
 import { env } from '../../config/env';
 import { logger } from '../../config/logger';
 import { routeIntent, type IntentDecision } from './intent-router';
@@ -773,7 +774,7 @@ class LlmStreamService {
         // `include_usage` makes OpenAI emit a final chunk carrying token counts
         // including `cached_tokens` — the only way to verify the cache is
         // actually engaging rather than assume it from the config.
-        body: JSON.stringify({
+        body: chatBody({
           ...toOpenAiBody(request),
           model,
           stream: true,

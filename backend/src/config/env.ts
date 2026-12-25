@@ -48,6 +48,9 @@ export const env = {
 
   DATABASE_URL: process.env.DATABASE_URL!,
 
+  /** Clés des notifications sur téléphone. Vides : déduites de JWT_SECRET (push.service.ts). */
+  VAPID_PUBLIC_KEY: process.env.VAPID_PUBLIC_KEY || '',
+  VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY || '',
   JWT_SECRET: process.env.JWT_SECRET || 'change-me-in-production',
   JWT_EXPIRES_IN: (process.env.JWT_EXPIRES_IN || '24h') as StringValue,
   JWT_REFRESH_EXPIRES_IN: (process.env.JWT_REFRESH_EXPIRES_IN || '7d') as StringValue,
@@ -60,7 +63,7 @@ export const env = {
   VAPI_PHONE_NUMBER: process.env.VAPI_PHONE_NUMBER || '',
   VAPI_PHONE_NUMBER_ID: process.env.VAPI_PHONE_NUMBER_ID || '',
   VAPI_BASE_URL: process.env.VAPI_BASE_URL || 'https://api.vapi.ai',
-  VAPI_MODEL: process.env.VAPI_MODEL || 'gpt-4o',
+  VAPI_MODEL: process.env.VAPI_MODEL || 'gpt-6-luna',
   VAPI_VOICE_ID: process.env.VAPI_VOICE_ID || '21m00Tcm4TlvDq8ikWAM', // Rachel (ElevenLabs)
   /* L'ancienne voix française par défaut (Amélie, ElevenLabs) est devenue
      superflue : les dix personnages portent désormais chacun leur voix
@@ -715,7 +718,7 @@ export const env = {
   /** Client profile cache TTL. Invalidated explicitly on config changes. */
   VOICE_CONTEXT_TTL_MS: parseInt(process.env.VOICE_CONTEXT_TTL_MS || '300000', 10),
   /** Cheap tier for conversational turns that still need a model. */
-  VOICE_SMALL_MODEL: process.env.VOICE_SMALL_MODEL || 'gpt-4o-mini',
+  VOICE_SMALL_MODEL: process.env.VOICE_SMALL_MODEL || 'gpt-6-luna',
   /**
    * Assistant acknowledgements emitted while the caller is still talking.
    * Off makes the agent read as a machine even at perfect latency; too eager
