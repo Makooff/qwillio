@@ -215,6 +215,7 @@ export function FeatureIndex({ lang }: Props) {
         [tr('Urgences transférées avec un résumé', 'Urgent calls transferred with a summary', 'Dringende oproepen doorverbonden met samenvatting')],
         [tr('Appels passés directement à vous, aux heures choisies', 'Calls straight to you, at the hours you choose', 'Oproepen rechtstreeks naar u, op de uren die u kiest')],
         [tr('Vos habitués reconnus à leur numéro', 'Regulars recognised by their number', 'Vaste klanten herkend aan hun nummer')],
+        [tr('Numéros dictés à la belge : septante, nonante', 'Belgian number words understood: septante, nonante', 'Belgische getallen in het Frans: septante, nonante')],
         [tr('Spam filtré, sans toucher à vos minutes', 'Spam filtered, without using your minutes', 'Spam gefilterd, zonder uw minuten te gebruiken')],
       ],
     },
