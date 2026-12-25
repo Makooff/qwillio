@@ -81,7 +81,7 @@ export function previewKey(req: PreviewRequest): string {
        voix ElevenLabs peuvent retomber sur le même timbre Cartesia par défaut,
        et sans lui elles se serviraient le clip l'une de l'autre. */
     : cartesiaVoiceId
-      ? `cartesia:${env.CARTESIA_MODEL}:${cartesiaVoiceId}`
+      ? `cartesia:${env.CARTESIA_PREVIEW_MODEL}:${cartesiaVoiceId}`
       : '11labs';
   /* Le modèle entre dans la clé: sans lui, changer `VOICE_TTS_MODEL` servirait
      indéfiniment les clips synthétisés par l'ancien, depuis le disque. */
@@ -162,8 +162,17 @@ async function synthesiseWithFishProvider(req: PreviewRequest): Promise<Buffer> 
  * restent dans la clé de cache parce qu'ils décrivent la demande.
  */
 async function synthesiseWithCartesiaProvider(req: PreviewRequest, voiceId: string): Promise<Buffer> {
+  const demande = { voiceId, text: req.text, lang: req.lang ?? 'fr' } as const;
   try {
-    return await synthesiseWithCartesia({ voiceId, text: req.text, lang: req.lang ?? 'fr' });
+    try {
+      return await synthesiseWithCartesia({ ...demande, model: env.CARTESIA_PREVIEW_MODEL });
+    } catch (err) {
+      // Un modèle refusé ne doit pas rendre la démo muette: même voix, modèle
+      // d'avant. Seulement sur 400/404/422, ni la clé ni le débit ne changeraient.
+      if (!(err instanceof CartesiaError) || ![400, 404, 422].includes(err.upstream ?? 0)) throw err;
+      logger.warn(`[PreviewAudio] ${env.CARTESIA_PREVIEW_MODEL} refusé (${err.reason ?? ''}), repli sur ${env.CARTESIA_MODEL}`);
+      return await synthesiseWithCartesia(demande);
+    }
   } catch (err) {
     if (err instanceof CartesiaError) {
       // Clé ou correspondance absente: un réglage manquant, pas une panne. 503
