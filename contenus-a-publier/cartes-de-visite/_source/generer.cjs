@@ -50,25 +50,10 @@ const RECTO_4 = `<div class="f" style="background:#FDFCFC;color:#7349FE"><div cl
 const [pays, ...n] = C.tel.split(' ');
 const VERSOS_4 = {
   // Le numéro est l'image: il remplit la carte, qui se lit tournée d'un quart de tour.
-  '4a-numero': `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
+  '4-portrait': `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
       <div class="a" style="width:73mm;height:43mm;left:-9mm;top:21mm;transform:rotate(90deg)">
-        <div style="position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start"><div><div class="n">${C.nom}</div><div class="r">${C.role}, Qwillio</div></div><div class="r" style="padding-top:.9mm">${C.mail}</div></div>
-        <div class="w" style="position:absolute;left:-.8mm;bottom:-2.3mm;font-size:58pt;line-height:.86;letter-spacing:-.045em;white-space:nowrap">${pays} ${n[0]}<br>${n.slice(1).join(' ')}</div></div></div></div>`,
-  // Un échange, comme au téléphone: l'appelant en clair, elle en blanc plein.
-  '4b-dialogue': `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
-      <div class="a w" style="left:6mm;right:5.5mm;top:5.6mm;font-size:14.5pt;line-height:1.14;letter-spacing:-.015em">
-        <p style="color:#D9CFFF;margin-bottom:3.4mm">Allô, vous avez une place samedi ?</p>
-        <p>Oui, à 10 h 30. Je vous la réserve ?</p>
-        <p style="color:#D9CFFF;margin-top:3.4mm">Parfait, merci !</p></div>
-      <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="margin-bottom:1.6mm">${C.role}, Qwillio</div><div class="c">${C.tel}<br>${C.mail}</div></div></div></div>`,
-  // La demi-sphère de la bannière, coordonnées au-dessus.
-  '4c-orbe': `<div class="f" style="background:#FDFCFC"><div class="a" style="inset:0;clip-path:circle(39mm at 30.5mm 89mm);background:
-        radial-gradient(circle at 50% 2%,#e2d8ff 0%,rgba(214,200,255,.85) 18%,rgba(200,180,255,0) 46%) -8.5mm 50mm/78mm 78mm no-repeat,
-        radial-gradient(circle at 14% 42%,#d977fb 0%,rgba(205,107,251,.9) 20%,rgba(205,107,251,0) 52%) -8.5mm 50mm/78mm 78mm no-repeat,
-        radial-gradient(circle at 80% 40%,#7349FE 0%,#7A5FFF 40%,#a58bff 78%) -8.5mm 50mm/78mm 78mm no-repeat"></div><div class="t">
-      <div class="a w" style="left:6mm;top:5.6mm;font-size:22pt;line-height:1.04">${C.nom}</div>
-      <div class="a r" style="left:6mm;top:14.6mm;font-size:9pt;color:#504B45">${C.role}, Qwillio</div>
-      <div class="a c" style="left:6mm;top:25mm;font-size:9pt">${C.tel}<br>${C.mail}<br>${C.site}</div></div></div>`,
+        <div style="position:absolute;left:0;right:0;top:-1.2mm;display:flex;justify-content:space-between;align-items:flex-start"><div><div class="n">${C.nom}</div><div class="r">${C.role}, Qwillio</div></div><div class="r" style="padding-top:1.1mm;text-align:right">${C.mail}<br>${C.site}</div></div>
+        <div class="w" style="position:absolute;left:-.8mm;bottom:-2.8mm;font-size:58pt;line-height:.86;letter-spacing:-.045em;white-space:nowrap">${pays} ${n[0]}<br>${n.slice(1).join(' ')}</div></div></div></div>`,
 };
 const cards = [
   { id: '1-parole', size: L, qr: SITE, faces: [
@@ -111,7 +96,7 @@ const cards = [
   const im = (s, h) => `<img style="height:${h}px" src="data:image/png;base64,${s}">`;
   const ids = Object.keys(VERSOS_4);
   await p.setContent(`<style>${css}body{background:#DCDBD9;padding:56px;width:1230px}section{margin-bottom:48px}section:last-child{margin:0}h2{font-size:22px;font-weight:500;margin-bottom:16px}section div{display:flex;gap:28px}img{border-radius:3px;box-shadow:0 1px 2px #0002,0 10px 28px #0000001f}</style><section><h2>1. Recto et verso</h2><div>${shots['1-parole'].map((s) => im(s, 340)).join('')}</div></section>
-    <section><h2>4. Recto, puis trois versos au choix : 4a, 4b, 4c</h2><div>${im(shots[ids[0]][0], 400)}${ids.map((k) => im(shots[k][1], 400)).join('')}</div></section>`);
+    <section><h2>4. Recto et verso (il se lit en tournant la carte)</h2><div>${im(shots[ids[0]][0], 400)}${ids.map((k) => im(shots[k][1], 400)).join('')}</div></section>`);
   await p.screenshot({ path: `${OUT}/apercu.png`, fullPage: true });
   await b.close();
 })();
