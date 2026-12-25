@@ -4,7 +4,6 @@ Les médias ont été copiés sans transformation pour préserver les fichiers d
 
 | Copie pour publication | Original conservé |
 | --- | --- |
-| `videos/multilingue/publicite-qwillio-verticale-30s.mp4` | [frontend/public/qwillio-ad.mp4](../../frontend/public/qwillio-ad.mp4) |
 | `photos/sans-texte/commerce.webp` | [business.webp](../../frontend/public/marketing/business.webp) |
 | `photos/sans-texte/restaurant.webp` | [restaurant.webp](../../frontend/public/marketing/restaurant.webp) |
 | `photos/sans-texte/salon-coiffure.webp` | [salon.webp](../../frontend/public/marketing/salon.webp) |

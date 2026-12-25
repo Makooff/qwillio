@@ -44,4 +44,4 @@ Quel fichier pour quel réseau :
 La série affiliation (3 posts à placer librement) est dans [affiliation/](affiliation/). Les visuels se régénèrent avec `node _sources/designs-decembre/build.mjs`.
 | `youtube-16x9.mp4` | Vidéo YouTube classique (le Short se poste avec `reel-tiktok-story.mp4`) |
 
-Le reste (scripts de démo à tourner, photos sans texte, publicité multilingue) est rangé à part dans [autres-contenus/](autres-contenus/).
+Le reste (scripts de démo à tourner, photos sans texte) est rangé à part dans [autres-contenus/](autres-contenus/).
