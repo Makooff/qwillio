@@ -327,7 +327,8 @@ export default function ClientIntegrations() {
                    laissait Google Agenda et HubSpot affichés « disponible »
                    sans aucun bouton: deux intégrations natives, terminées côté
                    serveur, et injoignables depuis l'écran qui les annonce. */
-                const canOpen = entry.transport !== 'planned' && entry.setup !== 'none' && !entry.connected;
+                const stale = entry.connected && !!entry.needsReconnect;
+                const canOpen = entry.transport !== 'planned' && entry.setup !== 'none' && (!entry.connected || stale);
                 const oauth = entry.setup === 'oauth';
                 const err = problem?.id === entry.id ? problem.text : null;
 
@@ -355,6 +356,7 @@ export default function ClientIntegrations() {
                           </p>
                         )}
                         <p className="mt-1 text-[13px] leading-relaxed text-portal-sec">{entry.benefit}</p>
+                        {stale && <p className="mt-1.5 text-[13px] leading-relaxed text-[#F59E0B]">{t('int.reconnectWhy')}</p>}
                       </div>
                       <span className={`shrink-0 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-[12px] font-medium ${b.cls}`}>
                         <BadgeIcon className="w-3 h-3" />
@@ -378,10 +380,10 @@ export default function ClientIntegrations() {
                             disabled={saving && oauth}
                             className="text-[13px] font-medium text-portal-ink hover:text-portal-ink disabled:opacity-40 transition-colors"
                           >
-                            {oauth ? (saving ? t('int.openingGoogle') : t('int.connectName', { name: entry.name })) : t('int.plug')}
+                            {oauth ? (saving ? t('int.openingGoogle') : t(stale ? 'int.reconnectName' : 'int.connectName', { name: entry.name })) : t('int.plug')}
                           </button>
                         )}
-                        {entry.connected && (entry.id === GCAL || entry.id === OUTLOOK) && (
+                        {entry.connected && !stale && (entry.id === GCAL || entry.id === OUTLOOK) && (
                           <button
                             onClick={() => testCalendar(entry)}
                             disabled={testing !== null}

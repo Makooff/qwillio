@@ -1,4 +1,4 @@
-import { Check, Clock, Link2 } from '../icons';
+import { AlertTriangle, Check, Clock, Link2 } from '../icons';
 import { pt, type PortalLang } from '../../locales/portal';
 
 /**
@@ -24,12 +24,18 @@ export interface IntegrationEntry {
      qu'on sache QUEL agenda est connecté. Absente pour les intégrations qui
      n'ont pas de compte d'agenda (Slack, webhooks…). */
   accountEmail?: string | null;
+  /* Le fournisseur refuse le jeton enregistré: l'agenda ne répond plus tant que
+     le client ne l'a pas reconnecté. */
+  needsReconnect?: boolean;
 }
 
 export const INTEGRATIONS_CATALOG_URL = '/crm/integrations/catalog';
 
 /** L'état réel, dit en un mot. Aucun n'est décoratif. */
-export function integrationBadge(entry: Pick<IntegrationEntry, 'connected' | 'transport'>, lang: PortalLang = 'fr'): { label: string; cls: string; icon: typeof Check } {
+export function integrationBadge(entry: Pick<IntegrationEntry, 'connected' | 'transport' | 'needsReconnect'>, lang: PortalLang = 'fr'): { label: string; cls: string; icon: typeof Check } {
+  if (entry.connected && entry.needsReconnect) {
+    return { label: pt('int.badge.reconnect', lang), cls: 'text-[#F59E0B] bg-[#F59E0B]/10', icon: AlertTriangle };
+  }
   if (entry.connected) {
     return { label: pt('int.badge.connected', lang), cls: 'text-[#4ade80] bg-[#4ade80]/10', icon: Check };
   }
