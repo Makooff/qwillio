@@ -14,7 +14,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { EASE_IN_OUT, EASE_OUT, mix, p, useOutfit } from '../lib';
-import { J, MARK_LEAD, MarkIn, covered, useFonts } from '../pub2/Pub2';
+import { J, MARK_HOLD, MARK_LEAD, MarkIn, useFonts } from '../pub2/Pub2';
 import { MacBookBookings } from '../pub2/mac';
 import { Canvas, Phone, buzzAngle, reveal, spring } from '../pub3/Pub3';
 import { Device, InCallScreen, IncomingCall, LockScreen, Notification } from '../pub3/ios';
@@ -585,8 +585,9 @@ export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poste
   const endK = F.land?.end.k ?? F.end.k;
   const extra = (F.w / endK - 1080) / 2;
   const last = T.scenes[T.scenes.length - 1];
-  const held: TScene = { ...last, out: last.out + 4, tsay: last.tsay && last.tsay.out > markAt - 0.2 ? { ...last.tsay, out: last.tsay.out + 4 } : last.tsay };
-  const lastOn = t >= last.at && !covered(t - markAt);
+  const heldOut = last.out + MARK_HOLD;
+  const held: TScene = { ...last, out: heldOut, tsay: last.tsay && last.tsay.out > markAt - 0.2 ? { ...last.tsay, out: heldOut - 0.1 } : last.tsay };
+  const lastOn = between(t, last.at, heldOut + 0.05);
 
   return (
     <CineCtx.Provider value={cine}>
@@ -598,7 +599,7 @@ export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poste
         <div style={{ position: 'absolute', left: 0, right: 0, top: F.brandY, textAlign: 'center', fontSize: 30, fontWeight: 600, letterSpacing: '-0.01em', color: INK, opacity: 0.55 * (1 - p(t, T.end.at - 0.4, 0.4)), ...ff }}>Qwillio</div>
       )}
       {T.scenes.map((s, i) => i < T.scenes.length - 1 && between(t, s.at, s.out + 0.05) && <Scene key={i} t={t} s={s} prev={T.scenes[i - 1]} levels={levels} fps={fps} lang={T.lang} F={F} index={i} />)}
-      {/* Le dernier plan ne sort pas : il reste en place et les bulles du logo le recouvrent, puis il disparaît dessous. */}
+      {/* Le dernier plan sort un peu plus tard : le logo entre par-dessus lui. */}
       {lastOn && <Scene t={t} s={held} until={last.out} prev={T.scenes[T.scenes.length - 2]} levels={levels} fps={fps} lang={T.lang} F={F} index={T.scenes.length - 1} />}
 
       {t >= markAt && (

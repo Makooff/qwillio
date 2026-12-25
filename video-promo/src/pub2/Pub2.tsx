@@ -100,57 +100,37 @@ export function Mark({ which, k, id }: { which: 'open' | 'close'; k: number; id:
   );
 }
 
-/** Les bulles partent AVANT la fin de la scène, et passent par-dessus elle. */
+/** Les formes partent avant la fin du dernier plan, et passent par-dessus lui. */
 export const MARK_LEAD = 0.7;
 /** Durée de l'arrivée des deux formes, en secondes (2,5 s dans la webapp). */
 export const MARK_IN = 1.7 + MARK_LEAD;
+/** Le dernier plan ne s'efface qu'une fois les formes au milieu : ce temps en plus. */
+export const MARK_HOLD = 0.6;
 const END = { l: compile(frames.vend.left), r: compile(frames.vend.right) };
-/** Le moment où les bulles recouvrent tout le cadre : c'est là que la scène change, dessous. */
-const COVER = 0.4;
-/** Leur grossissement quand elles entrent, par rapport à la webapp. */
-const GROW0 = 1.35;
-const smooth01 = (x: number) => { const k = Math.min(1, Math.max(0, x)); return k * k * (3 - 2 * k); };
-/** L'étendue d'un contour en largeur. */
-const span = (d: string) => {
-  const x = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number).filter((_, i) => i % 2 === 0);
-  return { min: Math.min(...x), max: Math.max(...x), mid: (Math.min(...x) + Math.max(...x)) / 2 };
-};
-
-/** Une bulle à l'instant u : son contour de la webapp, grossi autour de son centre, et décalé. */
-function bubble(c: Compiled, side: 1 | -1, u: number, extra: number) {
-  const y = J.close.y, d = pathAt(c, u), m = span(d);
-  // de quoi couvrir sa moitié du cadre, coins compris, creux du contour compris
-  const at = span(pathAt(c, COVER)), far = Math.hypot(Math.max(Math.abs(at.mid - 540), 540 + extra - Math.abs(at.mid - 540)), 1920 - y);
-  const full = (far * 1.12) / ((at.max - at.min) / 2);
-  const k = u < COVER ? GROW0 + (full - GROW0) * Math.pow(u / COVER, 2.6) : 1 + (full - 1) * Math.pow(1 - smooth01((u - COVER) / 0.38), 1.25);
-  // au départ, juste hors du cadre
-  const s0 = span(c === END.l ? frames.vend.left[0] : frames.vend.right[0]);
-  const edge = side < 0 ? s0.mid + (s0.max - s0.mid) * GROW0 + extra : 1080 + extra - (s0.mid - (s0.mid - s0.min) * GROW0);
-  const off = side * edge * Math.pow(1 - Math.min(1, u / COVER), 2);
-  return { d, tr: `translate(${m.mid + off} ${y}) scale(${k}) translate(${-m.mid} ${-y})` };
-}
+/** Ce que chaque forme montre déjà au départ : de quoi la reculer juste hors du cadre, pour qu'elles entrent ensemble. */
+const xs = (n: number[]) => n.filter((_, i) => i % 2 === 0);
+const INSET = { l: Math.max(...xs(END.l.nums[0])), r: 1080 - Math.min(...xs(END.r.nums[0])) };
 
 /**
- * Le logo de fin, et la transition qui y mène. Ce sont les formes liquides de
- * l'ouverture de la webapp (SplashScreen) : la mauve entre par la gauche, la rose par
- * la droite, depuis l'extérieur du cadre et PAR-DESSUS la scène en cours. Elles
- * grossissent jusqu'à tout recouvrir, la scène change dessous (`covered`), puis elles
- * rétrécissent en se rejoignant et s'arrondissent en logo. Aucune pause, aucun fondu.
+ * Le logo de fin : l'ouverture de la webapp (SplashScreen), mêmes formes liquides,
+ * mêmes tailles, même trajet. Une seule différence : au lieu d'être déjà posées au
+ * bord et d'y attendre, elles entrent depuis l'EXTÉRIEUR du cadre, la mauve par la
+ * gauche, la rose par la droite, et l'entrée se fond dans le trajet. Aucune pause.
  * `extra` : ce que le cadre montre au-delà des 1080 px de chaque côté.
  */
 export function MarkIn({ dt, id, extra = 0, dur = MARK_IN }: { dt: number; id: string; extra?: number; dur?: number }) {
   const u = Math.min(1, Math.max(0, dt / dur));
-  const L = bubble(END.l, -1, u, extra), R = bubble(END.r, 1, u, extra);
+  const enter = Math.pow(1 - Math.min(1, u / 0.42), 3), wide = extra * (1 - u * u * (3 - 2 * u));
+  const L = pathAt(END.l, u), R = pathAt(END.r, u);
+  const tl = `translate(${-(INSET.l * enter + wide)} 0)`, tr = `translate(${INSET.r * enter + wide} 0)`;
   return (
     <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
-      <defs><clipPath id={id}><path d={L.d} transform={L.tr} /></clipPath></defs>
-      <path d={R.d} transform={R.tr} fill="#CD6BFB" /><path d={L.d} transform={L.tr} fill="#7A5FFF" />
-      <g clipPath={`url(#${id})`}><path d={R.d} transform={R.tr} fill="#7349FE" /></g>
+      <defs><clipPath id={id}><path d={L} transform={tl} /></clipPath></defs>
+      <path d={R} transform={tr} fill="#CD6BFB" /><path d={L} transform={tl} fill="#7A5FFF" />
+      <g clipPath={`url(#${id})`}><path d={R} transform={tr} fill="#7349FE" /></g>
     </svg>
   );
 }
-/** Les bulles recouvrent tout : la scène d'avant peut disparaître sans se voir. */
-export const covered = (dt: number, dur = MARK_IN) => dt / dur >= COVER;
 
 /* ------------------------------------------------------------------ l'appel, en direct */
 

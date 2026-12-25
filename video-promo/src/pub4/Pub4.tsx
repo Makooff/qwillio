@@ -10,7 +10,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { EASE_IN_OUT, EASE_OUT, mix, p, useOutfit } from '../lib';
-import { J, MARK_LEAD, MarkIn, covered, useFonts } from '../pub2/Pub2';
+import { J, MARK_HOLD, MARK_LEAD, MarkIn, useFonts } from '../pub2/Pub2';
 import { MacBookBookings } from '../pub2/mac';
 import { Canvas, Frame, Phone, STAGE, buzzAngle, reveal, spring } from '../pub3/Pub3';
 import { IncomingCall, LockScreen, Notification } from '../pub3/ios';
@@ -201,7 +201,6 @@ export const Pub4: React.FC = () => {
   useFonts();
   const t = useCurrentFrame() / FPS;
   const levels = useVoiceLevels();
-  const under = covered(t - T.end.at + MARK_LEAD);
 
   return (
     <AbsoluteFill>
@@ -293,15 +292,15 @@ export const Pub4: React.FC = () => {
       )}
 
       {/* 8. Les meilleurs moteurs, en temps réel : le rond au-dessus de la fiche. */}
-      {/* Elle ne sort pas : les bulles du logo la recouvrent, puis elle disparaît dessous. */}
-      {t >= T.tech.at && !under && (
-        <AbsoluteFill style={{ opacity: sceneAlpha(t, { at: T.tech.at, out: T.tech.out + 3 }) }}>
+      {/* Elle sort un peu plus tard : le logo entre par-dessus elle. */}
+      {between(t, T.tech.at, T.tech.out + MARK_HOLD) && (
+        <AbsoluteFill style={{ opacity: sceneAlpha(t, { at: T.tech.at, out: T.tech.out + MARK_HOLD }) }}>
           <Orb t={t} size={300} y={520} levels={levels} />
           <div style={{ position: 'absolute', inset: 0, transform: 'translateY(260px)' }}><Engines t={t} from={T.tech.at + 0.5} /></div>
         </AbsoluteFill>
       )}
 
-      {VLINES.map((l) => (l === T.v10 ? !under && <Said key={l.id} line={{ ...l, out: l.out + 3 }} t={t} /> : <Said key={l.id} line={l} t={t} />))}
+      {VLINES.map((l) => (l === T.v10 ? <Said key={l.id} line={{ ...l, out: T.tech.out + MARK_HOLD - 0.05 }} t={t} /> : <Said key={l.id} line={l} t={t} />))}
 
       {/* Fin */}
       {t >= T.end.at - MARK_LEAD && (
