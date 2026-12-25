@@ -9,7 +9,7 @@ import { persistCapture } from '../voice/lead-capture-store.service';
 import { leadAlertService } from '../voice/lead-alert.service';
 import { normalizeLeadPhone } from '../lead-identity';
 import { isPlaceholderName, nameProblem } from '../../utils/spelled-name';
-import { availableSlots, createWrittenBooking } from './chat-booking.service';
+import { availableSlots, createWrittenBooking, writtenBookingOpen } from './chat-booking.service';
 
 /**
  * Le réceptionniste ÉCRIT: widget du site, SMS, WhatsApp.
@@ -59,7 +59,7 @@ function tr(lang: ChatLang, fr: string, nl: string, en: string): string {
 }
 
 export function canBook(profile: ClientVoiceProfile): boolean {
-  return profile.bookingEnabled && profile.calendarConnected;
+  return writtenBookingOpen(profile);
 }
 
 export function writtenChannelBlock(lang: ChatLang, channel: ChatChannel, booking: boolean): string {
@@ -98,8 +98,11 @@ export async function buildChatSystemPrompt(profile: ClientVoiceProfile, channel
     ? businessMemoryService.promptBlock(await businessMemoryService.all(profile.clientId), lang)
     : '';
   const knowledgeBlock = [profile.knowledgeFields, entries].filter(Boolean).join('\n\n');
-  const base = buildSystemPrompt({ ...profile, language: lang }, EMPTY_CALLER, knowledgeBlock);
-  return `${base}\n\n${writtenChannelBlock(lang, channel, canBook(profile))}`;
+  /* Le prompt doit dire la même chose que les outils: la partie RENDEZ-VOUS suit
+     ce canal, pas la présence d'un agenda externe. */
+  const booking = canBook(profile);
+  const base = buildSystemPrompt({ ...profile, language: lang, calendarConnected: booking }, EMPTY_CALLER, knowledgeBlock);
+  return `${base}\n\n${writtenChannelBlock(lang, channel, booking)}`;
 }
 
 export function chatToolDefinitions(booking: boolean): unknown[] {

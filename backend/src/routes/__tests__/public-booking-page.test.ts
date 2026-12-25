@@ -83,13 +83,22 @@ describe('page publique de réservation', () => {
     ['éteinte', () => h.settings.mockResolvedValue({ clientId: 'c1', bookingPageEnabled: false, brandColor: null })],
     ['clé inconnue', () => h.settings.mockResolvedValue(null)],
     ['abonnement arrêté', () => h.client.mockResolvedValue({ subscriptionStatus: 'canceled' })],
-    ['sans agenda', () => h.profile.mockResolvedValue({ ...profile, calendarConnected: false })],
+    ['prise de rendez-vous coupée', () => h.profile.mockResolvedValue({ ...profile, bookingEnabled: false })],
   ])('répond 404 quand la page est %s, et n\'écrit rien', async (_label, arrange) => {
     arrange();
     const r = await request(app()).post(`/api/public/booking-page/${KEY}/bookings`).send(valid());
     expect(r.status).toBe(404);
     expect(r.body.error).toBe('booking_page_unavailable');
     expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it('sans agenda externe, la page réserve dans l\'agenda Qwillio', async () => {
+    h.profile.mockResolvedValue({ ...profile, calendarConnected: false });
+    const slots = await request(app()).get(`/api/public/booking-page/${KEY}/slots?day=${tomorrow()}`);
+    expect(slots.body.free).toContain('10:00');
+    const r = await request(app()).post(`/api/public/booking-page/${KEY}/bookings`).send(valid());
+    expect(r.status).toBe(201);
+    expect(h.create).toHaveBeenCalledTimes(1);
   });
 
   it('ne lit pas la base sur une clé mal formée', async () => {

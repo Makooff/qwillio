@@ -5,6 +5,7 @@ import { logger } from '../config/logger';
 import { smsReadiness } from '../services/sms-ready';
 import { respond } from '../services/chat/chat-engine.service';
 import { frontendBaseUrl } from '../utils/urls';
+import { writtenBookingOpen } from '../services/chat/chat-booking.service';
 import { realtimeContextService } from '../services/voice/realtime-context.service';
 import { agentAvatarOf, brandColorOf, ensureSettings, normaliseDomains, pageLang, SlidingLimiter } from '../services/chat/chat-widget.service';
 import { whatsappReady } from '../services/chat/whatsapp-line';
@@ -56,10 +57,10 @@ async function smsLineOf(clientId: string): Promise<string | null> {
   return line?.number ?? null;
 }
 
-/** La page de réservation n'a de sens qu'avec un agenda où écrire. */
+/** La page suit la prise de rendez-vous; sans agenda externe, l'agenda Qwillio sert. */
 async function canBookOnline(clientId: string): Promise<boolean> {
   const profile = await realtimeContextService.getClientProfile(clientId).catch(() => null);
-  return Boolean(profile?.bookingEnabled && profile?.calendarConnected);
+  return Boolean(profile && writtenBookingOpen(profile));
 }
 
 function scriptUrlOf(): string {
@@ -109,9 +110,9 @@ export const chatPortalController = {
       const waReady = await whatsappReady(smsLine);
       const data: Record<string, unknown> = {};
       if (typeof body.bookingPageEnabled === 'boolean') {
-        /* Allumée sans agenda, la page refuserait tout visiteur: mieux vaut le
+        /* Allumée sans prise de rendez-vous, la page refuserait tout visiteur: mieux vaut le
            dire au gérant ici que laisser un lien mort sur son Instagram. */
-        if (body.bookingPageEnabled && !bookingReady) return res.status(409).json({ error: 'no_calendar' });
+        if (body.bookingPageEnabled && !bookingReady) return res.status(409).json({ error: 'booking_off' });
         data.bookingPageEnabled = body.bookingPageEnabled;
       }
       if (typeof body.widgetEnabled === 'boolean') data.widgetEnabled = body.widgetEnabled;

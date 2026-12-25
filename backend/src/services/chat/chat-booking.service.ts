@@ -20,6 +20,18 @@ import type { ClientVoiceProfile } from '../voice/realtime-context.service';
 
 const SLOT_MINUTES = 30;
 
+/**
+ * Les canaux écrits (page, chat, SMS) peuvent-ils réserver ?
+ *
+ * Un agenda externe est facultatif: l'agenda Qwillio (la base) suffit, comme
+ * au téléphone (`voice-core.routes.ts`). Exiger Google fermait la page de
+ * réservation à un commerce qui prenait déjà ses rendez-vous dans le portail
+ * (décision du propriétaire, 25/12/2026).
+ */
+export function writtenBookingOpen(profile: Pick<ClientVoiceProfile, 'bookingEnabled'>): boolean {
+  return profile.bookingEnabled;
+}
+
 export type SlotsResult =
   | { ok: true; day: string; from: string; to: string; free: string[] }
   | { ok: false; reason: 'bad_date' | 'past' | 'closed'; nextOpen?: string | null; closureMessage?: string | null };

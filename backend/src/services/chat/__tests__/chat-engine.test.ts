@@ -26,9 +26,9 @@ vi.mock('../../voice/business-memory.service', () => ({
 }));
 vi.mock('../../voice/lead-capture-store.service', () => ({ persistCapture: h.persist }));
 vi.mock('../../voice/lead-alert.service', () => ({ leadAlertService: { notify: h.notify } }));
-vi.mock('../chat-booking.service', () => ({ availableSlots: h.slots, createWrittenBooking: h.book }));
+vi.mock('../chat-booking.service', () => ({ availableSlots: h.slots, createWrittenBooking: h.book, writtenBookingOpen: (p: { bookingEnabled: boolean }) => p.bookingEnabled }));
 vi.mock('../../voice/system-prompt', () => ({
-  buildSystemPrompt: (p: { language: string; knowledgeFields: string }, _c: unknown, kb: string) => `PROMPT(${p.language})\n${kb}`,
+  buildSystemPrompt: (p: { language: string; calendarConnected: boolean; knowledgeFields: string }, _c: unknown, kb: string) => `PROMPT(${p.language})${p.calendarConnected ? '[RDV]' : ''}\n${kb}`,
 }));
 
 import { respond, writtenChannelBlock, shapeReply, chatToolDefinitions, type ChatLlm } from '../chat-engine.service';
@@ -114,8 +114,22 @@ describe('chat engine', () => {
     expect(out.bookingId).toBe('b1');
   });
 
-  it('does not expose booking tools when the calendar is not connected', async () => {
+  it('books in the Qwillio calendar when no external one is connected', async () => {
     h.profile.mockResolvedValue({ ...profile, calendarConnected: false });
+    let names: string[] = [];
+    let system = '';
+    const llm: ChatLlm = async ({ tools, messages }) => {
+      names = (tools as Array<{ function: { name: string } }>).map((t) => t.function.name);
+      system = String((messages[0] as { content: unknown }).content);
+      return { content: 'ok', toolCalls: [] };
+    };
+    await respond({ clientId: 'c1', conversationId: 'conv1', channel: 'web', lang: 'fr', text: 'x', llm });
+    expect(names).toContain('bookAppointment');
+    expect(system).toContain('[RDV]');
+  });
+
+  it('does not expose booking tools when booking is turned off', async () => {
+    h.profile.mockResolvedValue({ ...profile, bookingEnabled: false });
     let names: string[] = [];
     const llm: ChatLlm = async ({ tools }) => {
       names = (tools as Array<{ function: { name: string } }>).map((t) => t.function.name);
