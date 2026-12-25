@@ -19,7 +19,7 @@ type QA = { q: string; a: string };
 const FAQ_FR: QA[] = [
   {
     q: 'Est-ce qu’il prend vraiment le rendez-vous pendant l’appel ?',
-    a: "Oui, avec votre agenda Google ou Outlook connecté. Il vérifie vos disponibilités, propose un créneau libre puis enregistre la réservation confirmée. Pour retrouver, déplacer ou annuler un rendez-vous existant, la demande passe à votre équipe après vérification d’identité. Si le créneau vient d’être réservé, il propose une autre heure. Sans agenda connecté, il note la demande et les coordonnées pour vous permettre de rappeler.",
+    a: "Oui, avec votre agenda Google ou Outlook connecté. Il vérifie vos disponibilités, propose un créneau libre puis enregistre la réservation confirmée. Il peut aussi retrouver, déplacer ou annuler un rendez-vous existant, après vérification de l’identité de l’appelant. Si le créneau vient d’être réservé, il propose une autre heure. Sans agenda connecté, il note la demande et les coordonnées pour vous permettre de rappeler.",
   },
   {
     q: 'Que se passe-t-il quand il me passe l’appel ?',
@@ -70,7 +70,7 @@ const FAQ_FR: QA[] = [
 const FAQ_EN: QA[] = [
   {
     q: 'Does it really book the appointment during the call?',
-    a: "Yes, with your Google or Outlook calendar connected. It checks availability, offers a free slot and records the confirmed booking. Requests to look up, reschedule or cancel an existing booking go to your team for identity verification. If the slot has just been taken, it offers another time. Without a connected calendar, it records the request and contact details so you can call back.",
+    a: "Yes, with your Google or Outlook calendar connected. It checks availability, offers a free slot and records the confirmed booking. It can also look up, reschedule or cancel an existing booking, after verification of the caller’s identity. If the slot has just been taken, it offers another time. Without a connected calendar, it records the request and contact details so you can call back.",
   },
   {
     q: 'What happens when it hands the call over to me?',
@@ -121,7 +121,7 @@ const FAQ_EN: QA[] = [
 const FAQ_NL: QA[] = [
   {
     q: 'Neemt ze de afspraak echt tijdens het gesprek aan?',
-    a: 'Ja, met uw gekoppelde Google- of Outlook-agenda. Ze kijkt uw beschikbaarheden na, stelt een vrij moment voor en legt de bevestigde boeking vast. Een bestaande afspraak terugvinden, verplaatsen of annuleren gaat naar uw team, na controle van de identiteit. Is het tijdslot net geboekt, dan stelt ze een ander uur voor. Zonder gekoppelde agenda noteert ze de vraag en de contactgegevens, zodat u kunt terugbellen.',
+    a: 'Ja, met uw gekoppelde Google- of Outlook-agenda. Ze kijkt uw beschikbaarheden na, stelt een vrij moment voor en legt de bevestigde boeking vast. Ze kan ook een bestaande afspraak terugvinden, verplaatsen of annuleren, na controle van de identiteit van de beller. Is het tijdslot net geboekt, dan stelt ze een ander uur voor. Zonder gekoppelde agenda noteert ze de vraag en de contactgegevens, zodat u kunt terugbellen.',
   },
   {
     q: 'Wat gebeurt er als ze de oproep naar mij doorverbindt?',

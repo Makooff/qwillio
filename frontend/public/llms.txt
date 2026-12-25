@@ -34,7 +34,7 @@ No setup fee. Monthly plans can be cancelled at any time. Annual billing: 20% of
 
 - [Accueil (français)](https://qwillio.com/fr): what the receptionist does, voices, plans
 - [Home (Nederlands)](https://qwillio.com/nl)
-- [Réceptionniste IA](https://qwillio.com/fr/receptionist): how a call goes, step by step
+- [Réceptionniste IA](https://qwillio.com/fr/receptionist): how a call goes, and the full list of features with their plan
 - [Tarifs](https://qwillio.com/fr/pricing): plans, comparison table, pricing questions
 - [Questions fréquentes](https://qwillio.com/fr/faq): booking, transfer, memory, voices, cancellation
 - [Comment ça marche](https://qwillio.com/fr/how-it-works)
