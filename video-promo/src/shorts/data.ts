@@ -3,7 +3,7 @@ const data = {
  "end": {
   "fr": {
    "file": "voices/shorts/end.mp3",
-   "duration": 2.32,
+   "duration": 2.72,
    "serif": [
     4,
     5,
@@ -12,31 +12,31 @@ const data = {
    "words": [
     {
      "w": "Elle",
-     "start": 0.893
+     "start": 1.035
     },
     {
      "w": "décroche",
-     "start": 1.241
+     "start": 1.322
     },
     {
      "w": "quand",
-     "start": 1.56
+     "start": 1.88
     },
     {
      "w": "vous",
-     "start": 1.72
+     "start": 1.88
     },
     {
      "w": "ne",
-     "start": 1.8
+     "start": 2.04
     },
     {
      "w": "pouvez",
-     "start": 1.96
+     "start": 2.12
     },
     {
      "w": "pas.",
-     "start": 2.2
+     "start": 2.36
     }
    ]
   },
@@ -9063,82 +9063,82 @@ const data = {
      },
      "say": {
       "file": "voices/shorts/c02-n0.mp3",
-      "duration": 4.64,
+      "duration": 4.32,
       "serif": [
        17
       ],
       "words": [
        {
         "w": "Vingt",
-        "start": 0.116
+        "start": 0.113
        },
        {
         "w": "et",
-        "start": 0.44
+        "start": 0.36
        },
        {
         "w": "une",
-        "start": 0.52
+        "start": 0.361
        },
        {
         "w": "heures",
-        "start": 0.6
+        "start": 0.68
        },
        {
         "w": "trente.",
-        "start": 0.763
+        "start": 0.683
        },
        {
         "w": "La",
-        "start": 1.523
+        "start": 1.298
        },
        {
         "w": "boutique",
-        "start": 1.8
+        "start": 1.48
        },
        {
         "w": "est",
-        "start": 2.04
+        "start": 1.8
        },
        {
         "w": "fermée,",
-        "start": 2.041
+        "start": 1.88
        },
        {
         "w": "et",
-        "start": 2.741
+        "start": 2.388
        },
        {
         "w": "vous",
-        "start": 2.76
+        "start": 2.52
        },
        {
         "w": "êtes",
-        "start": 2.92
+        "start": 2.68
        },
        {
         "w": "enfin",
-        "start": 3.111
+        "start": 2.851
        },
        {
         "w": "à",
-        "start": 3.48
+        "start": 3.081
        },
        {
         "w": "table",
-        "start": 3.641
+        "start": 3.241
        },
        {
         "w": "avec",
-        "start": 3.8
+        "start": 3.56
        },
        {
         "w": "les",
-        "start": 4.04
+        "start": 3.72
        },
        {
         "w": "enfants.",
-        "start": 4.28
+        "start": 3.88
        }
       ],
       "title": "21 h 30. Vous êtes enfin à table.",
@@ -9163,46 +9163,46 @@ const data = {
      },
      "say": {
       "file": "voices/shorts/c02-n1.mp3",
-      "duration": 3.44,
+      "duration": 3.2,
       "serif": [
        8
       ],
       "words": [
        {
         "w": "Le",
-        "start": 0.106
+        "start": 0.105
        },
        {
         "w": "GSM",
-        "start": 0.29
+        "start": 0.208
        },
        {
         "w": "sonne.",
-        "start": 0.761
+        "start": 0.684
        },
        {
         "w": "Ce",
-        "start": 1.507
+        "start": 1.402
        },
        {
         "w": "soir,",
-        "start": 1.801
+        "start": 1.64
        },
        {
         "w": "vous",
-        "start": 2.418
+        "start": 2.207
        },
        {
         "w": "le",
-        "start": 2.68
+        "start": 2.36
        },
        {
         "w": "laissez",
-        "start": 2.761
+        "start": 2.52
        },
        {
         "w": "sonner.",
-        "start": 2.921
+        "start": 2.761
        }
       ],
       "title": "Le GSM sonne. Vous le laissez sonner.",
@@ -9219,216 +9219,216 @@ const data = {
       {
        "who": "caller",
        "file": "voices/shorts/c02-2-0-tel.mp3",
-       "duration": 5.2,
+       "duration": 4.64,
        "words": [
         {
          "w": "Bonsoir,",
-         "start": 0.124
+         "start": 0.122
         },
         {
          "w": "je",
-         "start": 1.123
+         "start": 0.967
         },
         {
          "w": "voudrais",
-         "start": 1.4
+         "start": 1.16
         },
         {
          "w": "commander",
-         "start": 1.561
+         "start": 1.401
         },
         {
          "w": "un",
-         "start": 2.12
+         "start": 1.8
         },
         {
          "w": "plateau",
-         "start": 2.2
+         "start": 1.88
         },
         {
          "w": "de",
-         "start": 2.52
+         "start": 2.12
         },
         {
          "w": "fromages",
-         "start": 2.521
+         "start": 2.201
         },
         {
          "w": "pour",
-         "start": 3.16
+         "start": 2.68
         },
         {
          "w": "samedi,",
-         "start": 3.164
+         "start": 2.841
         },
         {
          "w": "pour",
-         "start": 4.004
+         "start": 3.589
         },
         {
          "w": "huit",
-         "start": 4.44
+         "start": 3.96
         },
         {
          "w": "personnes.",
-         "start": 4.523
+         "start": 4.121
         }
        ]
       },
       {
        "who": "agent",
        "file": "voices/shorts/c02-2-1.mp3",
-       "duration": 3.84,
+       "duration": 3.44,
        "words": [
         {
          "w": "Avec",
-         "start": 0.116
+         "start": 0.117
         },
         {
          "w": "plaisir.",
-         "start": 0.442
+         "start": 0.441
         },
         {
          "w": "Vous",
-         "start": 1.498
+         "start": 1.324
         },
         {
          "w": "passez",
-         "start": 1.88
+         "start": 1.56
         },
         {
          "w": "le",
-         "start": 2.12
+         "start": 1.8
         },
         {
          "w": "chercher",
-         "start": 2.201
+         "start": 1.88
         },
         {
          "w": "à",
-         "start": 2.6
+         "start": 2.2
         },
         {
          "w": "quelle",
-         "start": 2.601
+         "start": 2.281
         },
         {
          "w": "heure,",
-         "start": 2.92
+         "start": 2.52
         },
         {
          "w": "samedi",
-         "start": 3.226
+         "start": 2.891
         },
         {
          "w": "?",
-         "start": 3.473
+         "start": 3.105
         }
        ]
       },
       {
        "who": "caller",
        "file": "voices/shorts/c02-2-2-tel.mp3",
-       "duration": 2.4,
+       "duration": 2.16,
        "words": [
         {
          "w": "Vers",
-         "start": 0.119
+         "start": 0.118
         },
         {
          "w": "onze",
-         "start": 0.523
+         "start": 0.4
         },
         {
          "w": "heures,",
-         "start": 0.761
+         "start": 0.68
         },
         {
          "w": "si",
-         "start": 1.468
+         "start": 1.249
         },
         {
          "w": "c’est",
-         "start": 1.64
+         "start": 1.48
         },
         {
          "w": "possible.",
-         "start": 1.881
+         "start": 1.641
         }
        ]
       },
       {
        "who": "agent",
        "file": "voices/shorts/c02-2-3.mp3",
-       "duration": 5.28,
+       "duration": 5.44,
        "words": [
         {
          "w": "C’est",
-         "start": 0.109
+         "start": 0.066
         },
         {
          "w": "noté",
-         "start": 0.361
+         "start": 0.2
         },
         {
          "w": ":",
-         "start": 0.726
+         "start": 0.52
         },
         {
          "w": "un",
-         "start": 0.783
+         "start": 0.56
         },
         {
          "w": "plateau",
-         "start": 0.841
+         "start": 0.6
         },
         {
          "w": "pour",
-         "start": 1.16
+         "start": 0.921
         },
         {
          "w": "huit,",
-         "start": 1.401
+         "start": 1.241
         },
         {
          "w": "samedi",
-         "start": 1.924
+         "start": 1.771
         },
         {
          "w": "vers",
-         "start": 2.362
+         "start": 2.309
         },
         {
          "w": "onze",
-         "start": 2.76
+         "start": 2.623
         },
         {
          "w": "heures.",
-         "start": 2.921
+         "start": 2.92
         },
         {
          "w": "La",
-         "start": 3.579
+         "start": 3.575
         },
         {
          "w": "boutique",
-         "start": 3.8
+         "start": 3.881
         },
         {
          "w": "vous",
-         "start": 4.2
+         "start": 4.28
         },
         {
          "w": "confirme",
-         "start": 4.36
+         "start": 4.361
         },
         {
          "w": "demain",
-         "start": 4.602
+         "start": 4.763
         },
         {
          "w": "matin.",
-         "start": 4.84
+         "start": 5.08
         }
        ]
       }
@@ -9451,70 +9451,70 @@ const data = {
      },
      "say": {
       "file": "voices/shorts/c02-n3.mp3",
-      "duration": 5.12,
+      "duration": 4.72,
       "serif": [
        14
       ],
       "words": [
        {
         "w": "Demain",
-        "start": 0.12
+        "start": 0.107
        },
        {
         "w": "matin,",
-        "start": 0.441
+        "start": 0.361
        },
        {
         "w": "la",
-        "start": 0.983
+        "start": 0.885
        },
        {
         "w": "commande",
-        "start": 1.24
+        "start": 1
        },
        {
         "w": "vous",
-        "start": 1.56
+        "start": 1.32
        },
        {
         "w": "attend,",
-        "start": 1.641
+        "start": 1.481
        },
        {
         "w": "avec",
-        "start": 2.278
+        "start": 2.05
        },
        {
         "w": "le",
-        "start": 2.6
+        "start": 2.36
        },
        {
         "w": "nom,",
-        "start": 2.76
+        "start": 2.52
        },
        {
         "w": "le",
-        "start": 3.387
+        "start": 2.983
        },
        {
         "w": "numéro",
-        "start": 3.481
+        "start": 3.161
        },
        {
         "w": "et",
-        "start": 4.192
+        "start": 3.791
        },
        {
         "w": "tous",
-        "start": 4.44
+        "start": 3.96
        },
        {
         "w": "les",
-        "start": 4.6
+        "start": 4.2
        },
        {
         "w": "détails.",
-        "start": 4.601
+        "start": 4.361
        }
       ],
       "title": "La commande vous attend demain matin.",
@@ -9530,74 +9530,74 @@ const data = {
      },
      "say": {
       "file": "voices/shorts/c02-n4.mp3",
-      "duration": 5.04,
+      "duration": 4.88,
       "serif": [
        15
       ],
       "words": [
        {
         "w": "Votre",
-        "start": 0.115
+        "start": 0.118
        },
        {
         "w": "téléphone",
-        "start": 0.443
+        "start": 0.441
        },
        {
         "w": "a",
-        "start": 0.84
+        "start": 0.76
        },
        {
         "w": "sonné",
-        "start": 1.001
+        "start": 0.841
        },
        {
         "w": "d’abord.",
-        "start": 1.321
+        "start": 1.082
        },
        {
         "w": "Vous",
-        "start": 1.767
+        "start": 1.694
        },
        {
         "w": "avez",
-        "start": 1.96
+        "start": 1.88
        },
        {
         "w": "choisi",
-        "start": 2.201
+        "start": 2.041
        },
        {
         "w": "votre",
-        "start": 2.441
+        "start": 2.36
        },
        {
         "w": "soirée.",
-        "start": 2.84
+        "start": 2.601
        },
        {
         "w": "Elle,",
-        "start": 3.461
+        "start": 3.336
        },
        {
         "w": "elle",
-        "start": 4.18
+        "start": 3.948
        },
        {
         "w": "a",
-        "start": 4.36
+        "start": 4.12
        },
        {
         "w": "pris",
-        "start": 4.36
+        "start": 4.2
        },
        {
         "w": "la",
-        "start": 4.6
+        "start": 4.36
        },
        {
         "w": "commande.",
-        "start": 4.601
+        "start": 4.44
        }
       ],
       "title": "Vous gardez votre soirée. Elle prend la commande.",
@@ -9625,15 +9625,17 @@ const data = {
      "say": {
       "file": "voices/shorts/c03-n0.mp3",
       "duration": 4.48,
-      "serif": [],
+      "serif": [
+       16
+      ],
       "words": [
        {
         "w": "Je",
-        "start": 0.104
+        "start": 0.117
        },
        {
         "w": "ne",
-        "start": 0.2
+        "start": 0.36
        },
        {
         "w": "veux",
@@ -9645,19 +9647,19 @@ const data = {
        },
        {
         "w": "qu’une",
-        "start": 0.521
+        "start": 0.601
        },
        {
         "w": "machine",
-        "start": 0.761
+        "start": 0.84
        },
        {
         "w": "réponde",
-        "start": 1.161
+        "start": 1.081
        },
        {
         "w": "à",
-        "start": 1.48
+        "start": 1.4
        },
        {
         "w": "mes",
@@ -9665,31 +9667,31 @@ const data = {
        },
        {
         "w": "clientes.",
-        "start": 1.564
+        "start": 1.641
        },
        {
         "w": "On",
-        "start": 2.349
+        "start": 2.412
        },
        {
         "w": "l’entend",
-        "start": 2.6
+        "start": 2.601
        },
        {
         "w": "souvent.",
-        "start": 2.761
+        "start": 2.921
        },
        {
         "w": "Et",
-        "start": 3.569
+        "start": 3.61
        },
        {
         "w": "on",
-        "start": 3.88
+        "start": 3.8
        },
        {
         "w": "est",
-        "start": 3.88
+        "start": 3.96
        },
        {
         "w": "d’accord.",
@@ -9697,7 +9699,9 @@ const data = {
        }
       ],
       "title": "« Pas une machine à ma place. » D’accord.",
-      "titleSerif": []
+      "titleSerif": [
+       5
+      ]
      }
     },
     {
@@ -9710,23 +9714,25 @@ const data = {
      "say": {
       "file": "voices/shorts/c03-n1.mp3",
       "duration": 3.76,
-      "serif": [],
+      "serif": [
+       11
+      ],
       "words": [
        {
         "w": "Quand",
-        "start": 0.111
+        "start": 0.158
        },
        {
         "w": "le",
-        "start": 0.2
+        "start": 0.28
        },
        {
         "w": "téléphone",
-        "start": 0.361
+        "start": 0.441
        },
        {
         "w": "sonne",
-        "start": 0.761
+        "start": 0.84
        },
        {
         "w": "au",
@@ -9734,11 +9740,11 @@ const data = {
        },
        {
         "w": "salon,",
-        "start": 1.081
+        "start": 1.161
        },
        {
         "w": "c’est",
-        "start": 1.736
+        "start": 1.749
        },
        {
         "w": "vous",
@@ -9746,23 +9752,25 @@ const data = {
        },
        {
         "w": "qui",
-        "start": 2.36
+        "start": 2.2
        },
        {
         "w": "décrochez.",
-        "start": 2.362
+        "start": 2.282
        },
        {
         "w": "Comme",
-        "start": 3.199
+        "start": 3.176
        },
        {
         "w": "avant.",
-        "start": 3.401
+        "start": 3.4
        }
       ],
       "title": "Le téléphone sonne. Vous décrochez. Comme avant.",
-      "titleSerif": []
+      "titleSerif": [
+       6
+      ]
      }
     },
     {
@@ -9793,12 +9801,14 @@ const data = {
      },
      "say": {
       "file": "voices/shorts/c03-n2.mp3",
-      "duration": 5.2,
-      "serif": [],
+      "duration": 5.12,
+      "serif": [
+       25
+      ],
       "words": [
        {
         "w": "Elle",
-        "start": 0.105
+        "start": 0.107
        },
        {
         "w": "ne",
@@ -9806,87 +9816,87 @@ const data = {
        },
        {
         "w": "décroche",
-        "start": 0.361
+        "start": 0.283
        },
        {
         "w": "que",
-        "start": 0.761
+        "start": 0.76
        },
        {
         "w": "dans",
-        "start": 1
+        "start": 0.84
        },
        {
         "w": "deux",
-        "start": 1.08
+        "start": 1.001
        },
        {
         "w": "cas",
-        "start": 1.32
+        "start": 1.161
        },
        {
         "w": ":",
-        "start": 1.481
+        "start": 1.489
        },
        {
         "w": "vous",
-        "start": 1.52
+        "start": 1.565
        },
        {
         "w": "êtes",
-        "start": 1.56
-       },
-       {
-        "w": "déjà",
         "start": 1.72
        },
        {
+        "w": "déjà",
+        "start": 1.721
+       },
+       {
         "w": "en",
-        "start": 2.04
+        "start": 1.96
        },
        {
         "w": "ligne,",
-        "start": 2.041
+        "start": 2.121
        },
        {
         "w": "ou",
-        "start": 2.571
+        "start": 2.738
        },
        {
         "w": "vous",
-        "start": 2.6
-       },
-       {
-        "w": "avez",
         "start": 2.84
        },
        {
+        "w": "avez",
+        "start": 3
+       },
+       {
         "w": "les",
-        "start": 3.08
+        "start": 3.32
        },
        {
         "w": "mains",
-        "start": 3.16
+        "start": 3.32
        },
        {
         "w": "dans",
-        "start": 3.241
+        "start": 3.48
        },
        {
         "w": "un",
-        "start": 3.56
+        "start": 3.64
        },
        {
         "w": "brushing",
-        "start": 3.562
+        "start": 3.801
        },
        {
         "w": "et",
-        "start": 4.178
+        "start": 4.2
        },
        {
         "w": "vous",
-        "start": 4.36
+        "start": 4.28
        },
        {
         "w": "ne",
@@ -9894,15 +9904,18 @@ const data = {
        },
        {
         "w": "répondez",
-        "start": 4.601
+        "start": 4.441
        },
        {
         "w": "pas.",
-        "start": 4.841
+        "start": 4.84
        }
       ],
       "title": "Seulement quand vous ne pouvez pas.",
-      "titleSerif": []
+      "titleSerif": [
+       4,
+       5
+      ]
      }
     },
     {
@@ -9913,27 +9926,27 @@ const data = {
       {
        "who": "caller",
        "file": "voices/shorts/c03-3-0-tel.mp3",
-       "duration": 2.96,
+       "duration": 2.88,
        "words": [
         {
          "w": "Bonjour,",
-         "start": 0.12
+         "start": 0.111
         },
         {
          "w": "il",
-         "start": 0.909
+         "start": 0.832
         },
         {
          "w": "vous",
-         "start": 1.24
+         "start": 1.08
         },
         {
          "w": "reste",
-         "start": 1.24
+         "start": 1.16
         },
         {
          "w": "une",
-         "start": 1.56
+         "start": 1.4
         },
         {
          "w": "place",
@@ -9945,7 +9958,7 @@ const data = {
         },
         {
          "w": "pour",
-         "start": 2.28
+         "start": 2.2
         },
         {
          "w": "une",
@@ -9953,77 +9966,77 @@ const data = {
         },
         {
          "w": "couleur",
-         "start": 2.44
+         "start": 2.441
         },
         {
          "w": "?",
-         "start": 2.64
+         "start": 2.68
         }
        ]
       },
       {
        "who": "agent",
        "file": "voices/shorts/c03-3-1.mp3",
-       "duration": 3.84,
+       "duration": 3.76,
        "words": [
         {
          "w": "Bonjour",
-         "start": 0.121
+         "start": 0.113
         },
         {
          "w": "!",
-         "start": 0.401
+         "start": 0.317
         },
         {
          "w": "Samedi",
-         "start": 1.003
+         "start": 0.801
         },
         {
          "w": "à",
-         "start": 1.56
+         "start": 1.32
         },
         {
          "w": "quatorze",
-         "start": 1.561
+         "start": 1.401
         },
         {
          "w": "heures,",
-         "start": 1.96
+         "start": 1.88
         },
         {
          "w": "c’est",
-         "start": 2.355
+         "start": 2.188
         },
         {
          "w": "libre.",
-         "start": 2.68
+         "start": 2.44
         },
         {
          "w": "C’est",
-         "start": 3.082
+         "start": 2.971
         },
         {
          "w": "à",
-         "start": 3.32
+         "start": 3.16
         },
         {
          "w": "quel",
-         "start": 3.48
+         "start": 3.24
         },
         {
          "w": "nom",
-         "start": 3.56
+         "start": 3.48
         },
         {
          "w": "?",
-         "start": 3.64
+         "start": 3.56
         }
        ]
       },
       {
        "who": "caller",
        "file": "voices/shorts/c03-3-2-tel.mp3",
-       "duration": 2.4,
+       "duration": 2.24,
        "words": [
         {
          "w": "Renard.",
@@ -10031,46 +10044,46 @@ const data = {
         },
         {
          "w": "Isabelle",
-         "start": 1.17
+         "start": 1.046
         },
         {
          "w": "Renard.",
-         "start": 1.801
+         "start": 1.562
         }
        ]
       },
       {
        "who": "agent",
        "file": "voices/shorts/c03-3-3.mp3",
-       "duration": 2.72,
+       "duration": 2.64,
        "words": [
         {
          "w": "C’est",
-         "start": 0.111
+         "start": 0.116
         },
         {
          "w": "noté,",
-         "start": 0.361
+         "start": 0.36
         },
         {
          "w": "Madame",
-         "start": 0.801
+         "start": 0.832
         },
         {
          "w": "Renard.",
-         "start": 1.161
+         "start": 1.24
         },
         {
          "w": "À",
-         "start": 1.85
+         "start": 1.885
         },
         {
          "w": "samedi",
-         "start": 2.042
+         "start": 2.041
         },
         {
          "w": "!",
-         "start": 2.321
+         "start": 2.281
         }
        ]
       }
@@ -10084,64 +10097,68 @@ const data = {
      },
      "say": {
       "file": "voices/shorts/c03-n4.mp3",
-      "duration": 3.84,
-      "serif": [],
+      "duration": 3.76,
+      "serif": [
+       12
+      ],
       "words": [
        {
         "w": "Vos",
-        "start": 0.112
+        "start": 0.113
        },
        {
         "w": "clientes",
-        "start": 0.282
+        "start": 0.281
        },
        {
         "w": "vous",
-        "start": 0.84
+        "start": 0.6
        },
        {
         "w": "parlent",
-        "start": 0.84
+        "start": 0.68
        },
        {
         "w": "à",
-        "start": 1.08
+        "start": 0.92
        },
        {
         "w": "vous.",
-        "start": 1.161
+        "start": 1
        },
        {
         "w": "Celles",
-        "start": 1.758
+        "start": 1.567
        },
        {
         "w": "que",
-        "start": 1.96
+        "start": 1.88
        },
        {
         "w": "vous",
-        "start": 2.2
+        "start": 1.96
        },
        {
         "w": "ratiez,",
-        "start": 2.202
+        "start": 2.121
        },
        {
         "w": "elle",
-        "start": 2.893
+        "start": 2.811
        },
        {
         "w": "les",
-        "start": 3.16
+        "start": 3
        },
        {
         "w": "rattrape.",
-        "start": 3.164
+        "start": 3.082
        }
       ],
       "title": "Celles que vous ratiez, elle les rattrape.",
-      "titleSerif": []
+      "titleSerif": [
+       5
+      ]
      }
     }
    ]
