@@ -117,8 +117,8 @@ export const MARK_IN = 1.5;
  * trajet et la forme : ça bouge dès la première image, sans pause ni fondu.
  * `extra` : ce que le cadre montre au-delà des 1080 px de chaque côté.
  */
-export function MarkIn({ dt, id, extra = 0 }: { dt: number; id: string; extra?: number }) {
-  const u = Math.min(1, Math.max(0, dt / MARK_IN));
+export function MarkIn({ dt, id, extra = 0, dur = MARK_IN }: { dt: number; id: string; extra?: number; dur?: number }) {
+  const u = Math.min(1, Math.max(0, dt / dur));
   const e = 1 - Math.pow(1 - u, 3);
   const j = J.close, k = 0.5 + 0.5 * e;
   const lobe = (path: typeof j.l, side: 1 | -1) => {
@@ -337,7 +337,7 @@ export const Pub2: React.FC = () => {
       {/* 13. Fin */}
       {t >= T.end.at && (
         <AbsoluteFill style={{ background: '#000' }}>
-          <Mark which="close" id="c2" k={(t - T.end.at) / (T.end.formed - T.end.at)} />
+          <MarkIn id="c2" dt={t - T.end.at} dur={T.end.formed - T.end.at} />
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: '#FDFDFF', opacity: p(t, T.end.formed - 0.1, 0.5, (x) => x), ...ff }}>Qwillio</div>
           <div style={{ position: 'absolute', left: 80, right: 80, top: J.close.y + J.close.R + 220, textAlign: 'center', fontSize: 52, fontWeight: 300, letterSpacing: '-0.02em', lineHeight: 1.2, color: '#C8C8D0', opacity: p(t, T.end.line, 0.6), filter: `blur(${(1 - p(t, T.end.line, 0.6)) * 14}px)`, ...ff }}>
             Elle décroche quand vous <span style={serif}>ne pouvez pas.</span>

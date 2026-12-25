@@ -11,7 +11,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { EASE_EXPO, EASE_IN_OUT, EASE_OUT, mix, p, useOutfit } from '../lib';
-import { J, Mark, useFonts } from '../pub2/Pub2';
+import { J, Mark, MarkIn, useFonts } from '../pub2/Pub2';
 import { MacBookBookings } from '../pub2/mac';
 import { Device, IncomingCall, LockScreen, Notification } from './ios';
 import narration from './narration';
@@ -292,7 +292,7 @@ export const Pub3: React.FC = () => {
       {/* Fin */}
       {t >= T.end.at && (
         <AbsoluteFill>
-          <Mark which="close" id="c3" k={(t - T.end.at) / (T.end.formed - T.end.at)} />
+          <MarkIn id="c3" dt={t - T.end.at} dur={T.end.formed - T.end.at} />
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: INK, opacity: p(t, T.end.formed - 0.3, 0.4, (x) => x), filter: `blur(${(1 - p(t, T.end.formed - 0.3, 0.4)) * 10}px)`, ...ff }}>Qwillio</div>
           <Said line={T.n11} t={t} size={52} y={J.close.y + J.close.R + 250} />
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 380, textAlign: 'center', fontSize: 34, color: BODY, opacity: p(t, T.n11.at + 1.6, 0.5), filter: `blur(${(1 - p(t, T.n11.at + 1.6, 0.5)) * 10}px)`, ...ff }}>qwillio.com</div>
