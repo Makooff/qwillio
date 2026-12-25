@@ -100,45 +100,30 @@ export function Mark({ which, k, id }: { which: 'open' | 'close'; k: number; id:
   );
 }
 
-/** Le centre d'un contour et son rayon moyen, lus sur ses sommets. */
-function measure(d: string) {
-  const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
-  const pts: [number, number][] = [];
-  for (let i = 0; i < n.length; i += 6) pts.push([n[i], n[i + 1]]);
-  const x = pts.reduce((a, q) => a + q[0], 0) / pts.length, y = pts.reduce((a, q) => a + q[1], 0) / pts.length;
-  return { x, y, r: pts.reduce((a, q) => a + Math.hypot(q[0] - x, q[1] - y), 0) / pts.length };
-}
-
-/** Durée de l'arrivée des deux ronds, en secondes. */
-export const MARK_IN = 1.5;
-/** Leur rayon quand ils entrent : plus large que le cadre vertical à eux deux. */
-const MARK_R0 = 640;
+/** Durée de l'arrivée des deux formes, en secondes. */
+export const MARK_IN = 1.7;
+const END = { l: compile(frames.vend.left), r: compile(frames.vend.right) };
+/** Ce que chaque forme montre déjà au départ : de quoi la reculer juste hors du cadre, pour qu'elles entrent ensemble. */
+const xs = (n: number[]) => n.filter((_, i) => i % 2 === 0);
+const INSET = { l: Math.max(...xs(END.l.nums[0])), r: 1080 - Math.min(...xs(END.r.nums[0])) };
 
 /**
- * Le logo de fin : le rond mauve entre par la gauche, le rose par la droite, tous les
- * deux ÉNORMES et depuis l'EXTÉRIEUR du cadre. Ils rétrécissent en se rejoignant : la
- * taille suit le trajet avec du retard, pour rester grands tant qu'ils entrent. Ça
- * bouge dès la première image, sans pause ni fondu.
+ * Le logo de fin : l'ouverture de la webapp (SplashScreen), mêmes formes liquides,
+ * mêmes tailles, même trajet. Une seule différence : au lieu d'être déjà posées au
+ * bord et d'y attendre, elles entrent depuis l'EXTÉRIEUR du cadre, la mauve par la
+ * gauche, la rose par la droite, et l'entrée se fond dans le trajet. Aucune pause.
  * `extra` : ce que le cadre montre au-delà des 1080 px de chaque côté.
  */
 export function MarkIn({ dt, id, extra = 0, dur = MARK_IN }: { dt: number; id: string; extra?: number; dur?: number }) {
   const u = Math.min(1, Math.max(0, dt / dur));
-  const e = 1 - Math.pow(1 - u, 2.4);
-  const j = J.close;
-  const lobe = (path: typeof j.l, side: 1 | -1) => {
-    const d = pathAt(path, 0.45 + 0.55 * e);
-    const a = measure(d), b = measure(pathAt(path, 1));
-    const r = b.r + (MARK_R0 - b.r) * (1 - Math.pow(e, 2));
-    const start = 540 + side * (540 + extra + MARK_R0 * 1.2);
-    const x = b.x + (start - b.x) * (1 - e);
-    return { d, tr: `translate(${x} ${b.y}) scale(${r / a.r}) translate(${-a.x} ${-a.y})` };
-  };
-  const L = lobe(j.l, -1), R = lobe(j.r, 1);
+  const enter = Math.pow(1 - Math.min(1, u / 0.42), 3), wide = extra * (1 - u * u * (3 - 2 * u));
+  const L = pathAt(END.l, u), R = pathAt(END.r, u);
+  const tl = `translate(${-(INSET.l * enter + wide)} 0)`, tr = `translate(${INSET.r * enter + wide} 0)`;
   return (
     <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
-      <defs><clipPath id={id}><path d={L.d} transform={L.tr} /></clipPath></defs>
-      <path d={R.d} transform={R.tr} fill="#CD6BFB" /><path d={L.d} transform={L.tr} fill="#7A5FFF" />
-      <g clipPath={`url(#${id})`}><path d={R.d} transform={R.tr} fill="#7349FE" /></g>
+      <defs><clipPath id={id}><path d={L} transform={tl} /></clipPath></defs>
+      <path d={R} transform={tr} fill="#CD6BFB" /><path d={L} transform={tl} fill="#7A5FFF" />
+      <g clipPath={`url(#${id})`}><path d={R} transform={tr} fill="#7349FE" /></g>
     </svg>
   );
 }
