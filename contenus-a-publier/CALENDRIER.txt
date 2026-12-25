@@ -21,7 +21,7 @@ Les bios de profil, le logo et les bannières sont dans contenu-social/.
 17  lundi 4 janvier 2027         19:00  film      Signal : Qwillio en 28 secondes (+ YouTube 16:9 et Short)
 18  jeudi 7 janvier 2027         12:00  photo     Vos données restent en Europe
 19  dimanche 10 janvier 2027     12:00  photo     Elle parle français, Ze spreekt Nederlands
-20  mercredi 13 janvier 2027     19:00  film      Affiliation : 30 % à vie
+20  mercredi 13 janvier 2027     19:00  film      Affiliation : 30 % à vie (+ YouTube 16:9 et Short)
 
 SÉRIE AFFILIATION (3 visuels, sans date, à placer après le 13 janvier) : dossier affiliation/
 Les anciens posts remplacés sont rangés dans autres-contenus/plus-tard_*.

@@ -27,7 +27,7 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 17 | lundi 4 janvier 2027 | 19:00 | film : Signal, Qwillio en 28 secondes (+ YouTube 16:9 et Short) | [ouvrir](17_lun-4-jan_film-signal/) |
 | 18 | jeudi 7 janvier 2027 | 12:00 | photo : Vos données restent en Europe | [ouvrir](18_jeu-7-jan_photo-europe/) |
 | 19 | dimanche 10 janvier 2027 | 12:00 | photo : Elle parle français, Ze spreekt Nederlands | [ouvrir](19_dim-10-jan_photo-neerlandais/) |
-| 20 | mercredi 13 janvier 2027 | 19:00 | film : Affiliation, 30 % à vie | [ouvrir](20_mer-13-jan_film-affiliation/) |
+| 20 | mercredi 13 janvier 2027 | 19:00 | film : Affiliation, 30 % à vie (+ YouTube 16:9 et Short) | [ouvrir](20_mer-13-jan_film-affiliation/) |
 
 Quel fichier pour quel réseau :
 
