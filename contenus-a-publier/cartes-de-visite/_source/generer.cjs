@@ -55,12 +55,6 @@ const VERSOS_4 = {
         <div style="position:absolute;left:0;right:0;top:-1.2mm;display:flex;justify-content:space-between;align-items:flex-start"><div><div class="n">${C.nom}</div><div class="r">${C.role}, Qwillio</div></div><div class="r" style="padding-top:1.1mm;text-align:right">${C.mail}<br>${C.site}</div></div>
         <div class="w" style="position:absolute;left:-.8mm;bottom:-2.8mm;font-size:58pt;line-height:.86;letter-spacing:-.045em;white-space:nowrap">${pays} ${n[0]}<br>${n.slice(1).join(' ')}</div></div></div></div>`,
 };
-const RECTO_9 =
-    `<div class="f" style="background:#FDFCFC;color:#7349FE"><div class="t">
-      <div class="a w" style="left:5.4mm;top:4.9mm;font-size:49pt;line-height:.88;letter-spacing:-.04em;white-space:nowrap">Ne quittez<br>pas.</div>
-      <div class="a w" style="left:6mm;bottom:5.6mm;font-size:15pt;line-height:1;color:#1D1D1F">Elle, elle répond.</div><div class="a w" style="right:6mm;bottom:5.6mm;font-size:11pt;line-height:1;color:#1D1D1F">Qwillio</div></div></div>`;
-const RECTO_12 =
-    `<div class="f" style="background:#E8E3FF;color:#7349FE"><div class="w" style="position:absolute;left:56.5mm;top:6.6mm;transform-origin:0 0;transform:rotate(90deg);font-size:120pt;line-height:43mm;letter-spacing:-.02em;white-space:nowrap">Biiip</div></div>`;
 const cards = [
   { id: '1-parole', size: L, qr: SITE, faces: [
     `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
@@ -83,47 +77,16 @@ const cards = [
       <div class="a" style="left:53.5mm;bottom:5.4mm"><div class="c" style="font-size:7.8pt">${contact}</div></div>
       <div class="a k" style="left:53.5mm;top:22mm;color:#7349FE;font-size:9pt">Scannez,<br>parlez-lui.</div></div></div>` ] },
   // Troisième série
-  ...Object.entries({
-    a:
-    `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
-      <div class="a w" style="left:6mm;top:5.4mm;font-size:21pt;line-height:1.05">${C.nom}</div>
-      <div class="a r" style="left:6mm;top:14.4mm;font-size:9pt">${C.role} de Qwillio,<br>la réceptionniste IA</div>
-      <div class="a c" style="left:6mm;bottom:5.4mm;font-size:9pt">${contact}</div>
-      <div class="a" style="right:6mm;bottom:6mm;background:#fff;border-radius:2.4mm;padding:3mm">${qr(SITE, 25, '#1D1D1F')}</div>
-      <div class="a k" style="right:6mm;width:31mm;top:12.4mm">Scannez, parlez-lui.</div></div></div>`,
-    b:
-    // La suite de la phrase du recto.
-    `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
-      <div class="a w" style="left:5.6mm;top:5mm;font-size:29pt;line-height:.95;letter-spacing:-.035em;white-space:nowrap">Elle a déjà<br>décroché.</div>
-      <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="margin-bottom:1mm">${C.role}, Qwillio</div><div class="c" style="line-height:1.45">${contact}</div></div>
-      <div class="a" style="right:6mm;bottom:6mm;background:#fff;border-radius:2mm;padding:2.4mm">${qr(SITE, 21, '#1D1D1F')}</div></div></div>`,
-    c:
-    // Le numéro est l'image, le QR tient dans le coin.
-    `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
-      <div class="a w" style="left:5.2mm;top:5mm;font-size:37pt;line-height:.9;letter-spacing:-.045em;white-space:nowrap">${pays} ${n[0]}<br>${n.slice(1).join(' ')}</div>
-      <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r">${C.role}, Qwillio</div><div class="r">${C.mail}<br>${C.site}</div></div>
-      <div class="a" style="right:6mm;bottom:6mm;background:#fff;border-radius:1.6mm;padding:1.8mm">${qr(SITE, 17.4, '#1D1D1F')}</div></div></div>`
-  }).map(([v, verso]) => ({ id: `9${v}-ne-quittez-pas`, size: L, qr: SITE, faces: [RECTO_9, verso] })),
-  ...Object.entries({
-    a:
-    `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
-      <div class="a w" style="left:6mm;top:5.4mm;font-size:17pt;line-height:1.08">Fini le<br>répondeur.</div>
-      <div class="a" style="left:6mm;top:22mm;background:#fff;border-radius:2.4mm;padding:3mm">${qr(SITE, 25, '#1D1D1F')}</div>
-      <div class="a" style="left:6mm;right:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="margin-bottom:1.6mm">${C.role}, Qwillio</div><div class="c">${contact}</div></div></div></div>`,
-    b:
+  { id: '12-bip', size: P, qr: SITE, faces: [
+    // Le bip du répondeur, la carte se lit tournée d'un quart de tour.
+    `<div class="f" style="background:#FDFCFC;color:#7349FE"><div class="t"><div class="a" style="width:73mm;height:43mm;left:-9mm;top:21mm;transform:rotate(90deg)">
+      <div class="w" style="position:absolute;left:-3mm;top:-7.4mm;font-size:116pt;line-height:43mm;letter-spacing:-.02em;white-space:nowrap">Biiip</div>
+      <div class="w" style="position:absolute;left:0;bottom:-.4mm;font-size:17pt;line-height:1;color:#1D1D1F;white-space:nowrap">Fini le répondeur.</div></div></div></div>`,
     // Le QR prend toute la largeur.
     `<div class="f" style="background:#7349FE;color:#fff"><div style="position:absolute;left:0;top:0;right:0;height:55mm;background:#FDFCFC"></div><div class="t">
       <div class="a" style="left:6mm;top:6mm">${qr(SITE, 43, '#7349FE')}</div>
       <div class="a n" style="left:6mm;top:56.6mm">${C.nom}</div><div class="a r" style="left:6mm;top:61.6mm">${C.role}, Qwillio</div>
-      <div class="a c" style="left:6mm;bottom:5.4mm;line-height:1.4">${contact}</div></div></div>`,
-    c:
-    // Se lit tournée d'un quart de tour, comme le recto.
-    `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
-      <div class="a" style="width:73mm;height:43mm;left:-9mm;top:21mm;transform:rotate(90deg)">
-        <div class="w" style="position:absolute;left:-.6mm;top:-1.4mm;font-size:33pt;line-height:.95;letter-spacing:-.04em;white-space:nowrap">Fini le<br>répondeur.</div>
-        <div style="position:absolute;left:0;bottom:-.6mm"><div class="n">${C.nom}</div><div class="c" style="line-height:1.45">${contact}</div></div>
-        <div style="position:absolute;right:0;bottom:0;background:#fff;border-radius:1.6mm;padding:1.8mm">${qr(SITE, 17.4, '#1D1D1F')}</div></div></div></div>`
-  }).map(([v, verso]) => ({ id: `12${v}-bip`, size: P, qr: SITE, faces: [RECTO_12, verso] })),
+      <div class="a c" style="left:6mm;bottom:5.4mm;line-height:1.4">${contact}</div></div></div>` ] },
 ];
 
 (async () => {
@@ -157,8 +120,6 @@ const cards = [
     await p.screenshot({ path: `${OUT}/${file}`, fullPage: true });
   };
   const deux = (id) => shots[id].map((x) => ['', x]);
-  await board('apercu-retenues.png', [['1. La phrase', 340, deux('1-parole')], ['4. Le QR en grand (le verso se lit en tournant la carte)', 480, deux('4-portrait')], ['5. Allô ?', 340, deux('5-allo')]]);
-  const choix = (n) => [['Recto', shots[`9a-${n}`]?.[0] || shots[`12a-${n}`][0]], ...Object.keys(shots).filter((k) => k.endsWith(n)).map((k) => ['Dos ' + k.split('-')[0], shots[k][1]])];
-  await board('apercu-dos-9-et-12.png', [['9. Ne quittez pas', 340, choix('ne-quittez-pas')], ['12. Biiip', 396, choix('bip')]]);
+  await board('apercu-retenues.png', [['1. La phrase', 340, deux('1-parole')], ['4. Le QR en grand (le verso se lit en tournant la carte)', 480, deux('4-portrait')], ['5. Allô ?', 340, deux('5-allo')], ['12. Biiip (le recto se lit en tournant la carte)', 480, deux('12-bip')]]);
   await b.close();
 })();
