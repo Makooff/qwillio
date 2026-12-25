@@ -55,6 +55,12 @@ const VERSOS_4 = {
         <div style="position:absolute;left:0;right:0;top:-1.2mm;display:flex;justify-content:space-between;align-items:flex-start"><div><div class="n">${C.nom}</div><div class="r">${C.role}, Qwillio</div></div><div class="r" style="padding-top:1.1mm;text-align:right">${C.mail}<br>${C.site}</div></div>
         <div class="w" style="position:absolute;left:-.8mm;bottom:-2.8mm;font-size:58pt;line-height:.86;letter-spacing:-.045em;white-space:nowrap">${pays} ${n[0]}<br>${n.slice(1).join(' ')}</div></div></div></div>`,
 };
+const RECTO_9 =
+    `<div class="f" style="background:#FDFCFC;color:#7349FE"><div class="t">
+      <div class="a w" style="left:5.4mm;top:4.9mm;font-size:49pt;line-height:.88;letter-spacing:-.04em;white-space:nowrap">Ne quittez<br>pas.</div>
+      <div class="a w" style="left:6mm;bottom:5.6mm;font-size:15pt;line-height:1;color:#1D1D1F">Elle, elle répond.</div><div class="a w" style="right:6mm;bottom:5.6mm;font-size:11pt;line-height:1;color:#1D1D1F">Qwillio</div></div></div>`;
+const RECTO_12 =
+    `<div class="f" style="background:#E8E3FF;color:#7349FE"><div class="w" style="position:absolute;left:56.5mm;top:6.6mm;transform-origin:0 0;transform:rotate(90deg);font-size:120pt;line-height:43mm;letter-spacing:-.02em;white-space:nowrap">Biiip</div></div>`;
 const cards = [
   { id: '1-parole', size: L, qr: SITE, faces: [
     `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
@@ -77,42 +83,47 @@ const cards = [
       <div class="a" style="left:53.5mm;bottom:5.4mm"><div class="c" style="font-size:7.8pt">${contact}</div></div>
       <div class="a k" style="left:53.5mm;top:22mm;color:#7349FE;font-size:9pt">Scannez,<br>parlez-lui.</div></div></div>` ] },
   // Troisième série
-  { id: '9-ne-quittez-pas', size: L, qr: SITE, faces: [
-    `<div class="f" style="background:#FDFCFC;color:#7349FE"><div class="t">
-      <div class="a w" style="left:5.4mm;top:4.9mm;font-size:49pt;line-height:.88;letter-spacing:-.04em;white-space:nowrap">Ne quittez<br>pas.</div>
-      <div class="a w" style="left:6mm;bottom:5.6mm;font-size:15pt;line-height:1;color:#1D1D1F">Elle, elle répond.</div><div class="a w" style="right:6mm;bottom:5.6mm;font-size:11pt;line-height:1;color:#1D1D1F">Qwillio</div></div></div>`,
+  ...Object.entries({
+    a:
     `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
       <div class="a w" style="left:6mm;top:5.4mm;font-size:21pt;line-height:1.05">${C.nom}</div>
       <div class="a r" style="left:6mm;top:14.4mm;font-size:9pt">${C.role} de Qwillio,<br>la réceptionniste IA</div>
       <div class="a c" style="left:6mm;bottom:5.4mm;font-size:9pt">${contact}</div>
       <div class="a" style="right:6mm;bottom:6mm;background:#fff;border-radius:2.4mm;padding:3mm">${qr(SITE, 25, '#1D1D1F')}</div>
-      <div class="a k" style="right:6mm;width:31mm;top:12.4mm">Scannez, parlez-lui.</div></div></div>` ] },
-  { id: '10-trois-langues', size: L, qr: SITE, faces: [
+      <div class="a k" style="right:6mm;width:31mm;top:12.4mm">Scannez, parlez-lui.</div></div></div>`,
+    b:
+    // La suite de la phrase du recto.
     `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
-      <div class="a w" style="left:5.4mm;top:5mm;font-size:35pt;line-height:.98;letter-spacing:-.035em;white-space:nowrap">Bonjour.<br><span style="color:#D9CFFF">Goedendag.</span><br><span style="color:#F0D2FF">Hello.</span></div>
-      <div class="a r" style="right:6mm;bottom:5.6mm;line-height:1;font-weight:500;font-size:11pt">Qwillio</div></div></div>`,
-    `<div class="f" style="background:#FDFCFC"><div class="t">
-      <div class="a" style="right:6mm;top:6mm">${qr(SITE, 43, '#1D1D1F')}</div>
-      <div class="a" style="left:5.4mm;top:5.4mm"><div class="n">${C.nom}</div><div class="r" style="color:#504B45">${C.role}</div></div>
-      <div class="a k" style="left:5.4mm;top:20mm;color:#7349FE;line-height:1.45">Parlez-lui.<br>Praat met haar.<br>Talk to her.</div>
-      <div class="a c" style="left:5.4mm;bottom:5.4mm;font-size:7.8pt">${contact}</div></div></div>` ] },
-  { id: '11-bulle', size: L, qr: SITE, faces: [
-    `<div class="f" style="background:#7349FE;color:#fff">
-      <svg viewBox="0 0 91 61" style="position:absolute;left:0;top:0;width:91mm;height:61mm"><path fill="#fff" d="M44 9h30a8 8 0 0 1 8 8v27a8 8 0 0 1-8 8H44a8 8 0 0 1-7.7-5.8L29 50.5l7-10.5V17a8 8 0 0 1 8-8z"/></svg>
-      <div class="t"><div class="a" style="left:39mm;top:10.5mm">${qr(SITE, 34, '#7349FE')}</div>
-      <div class="a w" style="left:6mm;top:5.6mm;font-size:17pt;line-height:1.08">Scannez,<br>elle vous<br>parle.</div>
-      <div class="a w" style="left:6mm;bottom:5.6mm;font-size:11pt;line-height:1">Qwillio</div></div></div>`,
-    `<div class="f" style="background:#FDFCFC;color:#7349FE"><div class="t">
-      <div class="a" style="left:6mm;top:5mm;color:#1D1D1F"><div class="n">${C.nom}</div><div class="r">${C.role}, Qwillio</div></div>
-      <div class="a r" style="right:6mm;top:6mm;text-align:right;color:#1D1D1F">${C.mail}<br>${C.site}</div>
-      <div class="a w" style="left:5.2mm;bottom:5mm;font-size:55pt;line-height:.86;letter-spacing:-.045em;white-space:nowrap">${pays} ${n[0]}<br>${n.slice(1).join(' ')}</div></div></div>` ] },
-  { id: '12-bip', size: P, qr: SITE, faces: [
-    // Le bip du répondeur, sur toute la hauteur.
-    `<div class="f" style="background:#E8E3FF;color:#7349FE"><div class="w" style="position:absolute;left:56.5mm;top:6.6mm;transform-origin:0 0;transform:rotate(90deg);font-size:120pt;line-height:43mm;letter-spacing:-.02em;white-space:nowrap">Biiip</div></div>`,
+      <div class="a w" style="left:5.6mm;top:5mm;font-size:29pt;line-height:.95;letter-spacing:-.035em;white-space:nowrap">Elle a déjà<br>décroché.</div>
+      <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="margin-bottom:1mm">${C.role}, Qwillio</div><div class="c" style="line-height:1.45">${contact}</div></div>
+      <div class="a" style="right:6mm;bottom:6mm;background:#fff;border-radius:2mm;padding:2.4mm">${qr(SITE, 21, '#1D1D1F')}</div></div></div>`,
+    c:
+    // Le numéro est l'image, le QR tient dans le coin.
+    `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
+      <div class="a w" style="left:5.2mm;top:5mm;font-size:37pt;line-height:.9;letter-spacing:-.045em;white-space:nowrap">${pays} ${n[0]}<br>${n.slice(1).join(' ')}</div>
+      <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r">${C.role}, Qwillio</div><div class="r">${C.mail}<br>${C.site}</div></div>
+      <div class="a" style="right:6mm;bottom:6mm;background:#fff;border-radius:1.6mm;padding:1.8mm">${qr(SITE, 17.4, '#1D1D1F')}</div></div></div>`
+  }).map(([v, verso]) => ({ id: `9${v}-ne-quittez-pas`, size: L, qr: SITE, faces: [RECTO_9, verso] })),
+  ...Object.entries({
+    a:
     `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
       <div class="a w" style="left:6mm;top:5.4mm;font-size:17pt;line-height:1.08">Fini le<br>répondeur.</div>
       <div class="a" style="left:6mm;top:22mm;background:#fff;border-radius:2.4mm;padding:3mm">${qr(SITE, 25, '#1D1D1F')}</div>
-      <div class="a" style="left:6mm;right:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="margin-bottom:1.6mm">${C.role}, Qwillio</div><div class="c">${contact}</div></div></div></div>` ] },
+      <div class="a" style="left:6mm;right:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="margin-bottom:1.6mm">${C.role}, Qwillio</div><div class="c">${contact}</div></div></div></div>`,
+    b:
+    // Le QR prend toute la largeur.
+    `<div class="f" style="background:#7349FE;color:#fff"><div style="position:absolute;left:0;top:0;right:0;height:55mm;background:#FDFCFC"></div><div class="t">
+      <div class="a" style="left:6mm;top:6mm">${qr(SITE, 43, '#7349FE')}</div>
+      <div class="a n" style="left:6mm;top:56.6mm">${C.nom}</div><div class="a r" style="left:6mm;top:61.6mm">${C.role}, Qwillio</div>
+      <div class="a c" style="left:6mm;bottom:5.4mm;line-height:1.4">${contact}</div></div></div>`,
+    c:
+    // Se lit tournée d'un quart de tour, comme le recto.
+    `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
+      <div class="a" style="width:73mm;height:43mm;left:-9mm;top:21mm;transform:rotate(90deg)">
+        <div class="w" style="position:absolute;left:-.6mm;top:-1.4mm;font-size:33pt;line-height:.95;letter-spacing:-.04em;white-space:nowrap">Fini le<br>répondeur.</div>
+        <div style="position:absolute;left:0;bottom:-.6mm"><div class="n">${C.nom}</div><div class="c" style="line-height:1.45">${contact}</div></div>
+        <div style="position:absolute;right:0;bottom:0;background:#fff;border-radius:1.6mm;padding:1.8mm">${qr(SITE, 17.4, '#1D1D1F')}</div></div></div></div>`
+  }).map(([v, verso]) => ({ id: `12${v}-bip`, size: P, qr: SITE, faces: [RECTO_12, verso] })),
 ];
 
 (async () => {
@@ -140,11 +151,14 @@ const cards = [
   }
   const p = await b.newPage({ viewport: { width: 1230, height: 900 }, deviceScaleFactor: 2 });
   const im = (s, h) => `<img style="height:${h}px" src="data:image/png;base64,${s}">`;
-  const board = async (file, items) => {
-    await p.setContent(`<style>${css}body{background:#DCDBD9;padding:56px;width:1230px}section{margin-bottom:48px}section:last-child{margin:0}h2{font-size:22px;font-weight:500;margin-bottom:16px}section div{display:flex;gap:28px}img{border-radius:3px;box-shadow:0 1px 2px #0002,0 10px 28px #0000001f}</style>${items.map(([id, t]) => `<section><h2>${id.split('-')[0]}. ${t}</h2><div>${shots[id].map((x) => im(x, cards.find((c) => c.id === id).size === P ? 480 : 340)).join('')}</div></section>`).join('')}`);
+  const css2 = 'body{background:#DCDBD9;padding:56px;width:1230px}section{margin-bottom:48px}section:last-child{margin:0}h2{font-size:22px;font-weight:500;margin-bottom:16px}section>div{display:flex;flex-wrap:wrap;gap:28px}p{font-size:17px;margin-bottom:8px}img{display:block;border-radius:3px;box-shadow:0 1px 2px #0002,0 10px 28px #0000001f}';
+  const board = async (file, items) => { // [titre, hauteur, [[légende, image]]]
+    await p.setContent(`<style>${css}${css2}</style>${items.map(([t, h, l]) => `<section><h2>${t}</h2><div>${l.map(([k, x]) => `<figure>${k ? `<p>${k}</p>` : ''}${im(x, h)}</figure>`).join('')}</div></section>`).join('')}`);
     await p.screenshot({ path: `${OUT}/${file}`, fullPage: true });
   };
-  await board('apercu-retenues.png', [['1-parole', 'La phrase'], ['4-portrait', 'Le QR en grand (le verso se lit en tournant la carte)'], ['5-allo', 'Allô ?']]);
-  await board('apercu-nouvelles.png', [['9-ne-quittez-pas', 'Ne quittez pas'], ['10-trois-langues', 'Trois langues'], ['11-bulle', 'La bulle'], ['12-bip', 'Biiip']]);
+  const deux = (id) => shots[id].map((x) => ['', x]);
+  await board('apercu-retenues.png', [['1. La phrase', 340, deux('1-parole')], ['4. Le QR en grand (le verso se lit en tournant la carte)', 480, deux('4-portrait')], ['5. Allô ?', 340, deux('5-allo')]]);
+  const choix = (n) => [['Recto', shots[`9a-${n}`]?.[0] || shots[`12a-${n}`][0]], ...Object.keys(shots).filter((k) => k.endsWith(n)).map((k) => ['Dos ' + k.split('-')[0], shots[k][1]])];
+  await board('apercu-dos-9-et-12.png', [['9. Ne quittez pas', 340, choix('ne-quittez-pas')], ['12. Biiip', 396, choix('bip')]]);
   await b.close();
 })();
