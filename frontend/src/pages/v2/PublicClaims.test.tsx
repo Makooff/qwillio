@@ -52,12 +52,12 @@ describe('Rendered pricing and FAQ match the active core constraints', () => {
     expect(text).toMatch(lang === 'fr' ? /contacts avec email/ : /contacts with email/);
     expect(text).toMatch(lang === 'fr' ? /scénario.*configuré/ : /configured.*workflow/);
   });
-  it.each(['fr', 'en'] as const)('FAQ (%s) conditions weekly dispatch on scheduler and email', (lang) => {
+  it.each(['fr', 'en'] as const)('FAQ (%s) does not promise a weekly report without its conditions', (lang) => {
     useLang.setState({ lang });
     const { container } = render(<MemoryRouter><Faq /></MemoryRouter>);
     const text = container.textContent!;
-    expect(text).toMatch(lang === 'fr' ? /ordonnanceur actif/ : /scheduler active/);
-    expect(text).toMatch(lang === 'fr' ? /email configuré/ : /email configured/);
+    // Le bilan hebdomadaire dépend de l'ordonnanceur et de l'email : la FAQ n'en parle plus.
+    expect(text).not.toMatch(/bilan hebdomadaire|weekly report/i);
     expect(text).not.toMatch(/15 minutes|15 min|40 à 100|40 to 100/);
   });
   it('keeps four public plans aligned with the real billing configuration', () => {

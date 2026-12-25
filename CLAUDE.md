@@ -2924,6 +2924,13 @@ vrai iPhone.
 **Déplacer et annuler** : le propriétaire confirme (25/12/2026) que l'agent le fait
 lui-même pendant l'appel, après vérification de l'identité. Aucune page ne dit plus
 que « la demande passe à votre équipe » (`MarketingCoreAlignment.test.ts`).
+**« Comment ça marche »** garde la mise en route, ce qu'on reçoit et ce qu'elle ne
+fait pas ; la partie « pendant l'appel » vit sur `/receptionist` seulement. La FAQ
+dit « elle » et répond court.
+**Changer de langue en cours d'appel est déjà CONSTRUIT** (`utils/caller-languages.ts`
+ici, `langues.py` dans le worker), éteint par défaut (Paramètres), et jamais entendu
+sur un appel réel. Une langue sans voix (`VC_TTS_VOICE_NL`…) n'est pas offerte. Le
+site garde « une ligne parle une langue » jusqu'à un appel test réussi.
 
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,

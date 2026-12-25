@@ -1,6 +1,6 @@
 import { ArrowRight } from '../../components/icons';
 import {
-  CalendarCheck, Check, ListChecks, MessageSquare, Phone, PhoneForwarded, Settings, Users,
+  CalendarCheck, Check, Phone, PhoneForwarded, Settings,
   type LucideIcon,
 } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
@@ -82,54 +82,6 @@ export default function HowItWorks() {
         `Vous gardez votre numéro. Un code tapé sur votre téléphone renvoie les appels vers votre ligne Qwillio, soit tous, soit seulement quand vous ne décrochez pas ou que vous êtes en ligne. Le portail affiche le code exact ; ${CLEAR_ALL_FORWARDS} annule tout.`,
         `You keep your number. A code dialled on your phone forwards calls to your Qwillio line, either all of them, or only when you do not pick up or are busy. The portal shows the exact code; ${CLEAR_ALL_FORWARDS} cancels everything.`,
         `U houdt uw nummer. Met een code op uw toestel stuurt u oproepen door naar uw Qwillio-lijn: allemaal, of alleen als u niet opneemt of in gesprek bent. Het portaal toont de juiste code; ${CLEAR_ALL_FORWARDS} schakelt alles weer uit.`,
-      ),
-    },
-  ];
-
-  const during: Row[] = [
-    {
-      icon: MessageSquare,
-      title: tr('Elle répond avec vos informations', 'She answers from your information', 'Ze antwoordt met uw informatie'),
-      body: tr(
-        'Ce qu’elle ne sait pas, elle ne l’invente pas : elle le dit, prend le message, et la question remonte dans votre portail pour que vous y répondiez une fois.',
-        'What she does not know, she does not make up: she says so, takes a message, and the question shows up in your portal so you answer it once.',
-        'Wat ze niet weet, verzint ze niet: ze zegt het, noteert het bericht en de vraag verschijnt in uw portaal, zodat u ze één keer beantwoordt.',
-      ),
-    },
-    {
-      icon: CalendarCheck,
-      title: tr('Elle réserve, déplace, annule', 'She books, moves, cancels', 'Ze boekt, verplaatst, annuleert'),
-      body: tr(
-        'Pendant l’appel, dans votre agenda. Pour toucher à un rendez-vous existant, elle vérifie d’abord qu’elle parle à la bonne personne.',
-        'During the call, in your calendar. Before touching an existing appointment, she first checks she is talking to the right person.',
-        'Tijdens het gesprek, in uw agenda. Voor ze aan een bestaande afspraak raakt, controleert ze eerst of ze de juiste persoon aan de lijn heeft.',
-      ),
-    },
-    {
-      icon: Users,
-      title: tr('Elle reconnaît vos habitués', 'She recognises your regulars', 'Ze herkent uw vaste klanten'),
-      body: tr(
-        'Au numéro qui appelle : le nom, les derniers appels, le prochain rendez-vous. Elle ne redemande pas ce qu’elle sait déjà.',
-        'From the calling number: the name, the last calls, the next appointment. She does not ask again for what she already knows.',
-        'Aan het nummer dat belt: de naam, de vorige oproepen, de volgende afspraak. Wat ze al weet, vraagt ze niet opnieuw.',
-      ),
-    },
-    {
-      icon: PhoneForwarded,
-      title: tr('Elle vous passe ce qui compte', 'She hands you what matters', 'Ze verbindt door wat telt'),
-      body: tr(
-        'Une urgence est transférée vers le numéro que vous avez choisi. Vous pouvez aussi faire sonner votre téléphone en premier à certaines heures, et la laisser prendre le relais le reste du temps.',
-        'An emergency is transferred to the number you chose. You can also have your own phone ring first at certain hours, and let her take over the rest of the time.',
-        'Een dringende oproep gaat naar het nummer dat u koos. U kunt ook op bepaalde uren eerst uw eigen telefoon laten rinkelen, en haar de rest van de tijd laten overnemen.',
-      ),
-    },
-    {
-      icon: ListChecks,
-      title: tr('Elle comprend un numéro dicté à la belge', 'She understands a number dictated the Belgian way', 'Ze begrijpt een nummer zoals Belgen het dicteren'),
-      body: tr(
-        '« Septante-cinq », « nonante-et-un » : lus correctement. Au deuxième numéro illisible, elle propose de le taper au clavier.',
-        '“Septante-cinq”, “nonante-et-un”: read correctly. If a number is unclear twice, she asks the caller to type it on the keypad.',
-        '“Septante-cinq”, “nonante-et-un”: correct gelezen. Is een nummer twee keer onduidelijk, dan vraagt ze om het in te tikken.',
       ),
     },
   ];
@@ -246,43 +198,6 @@ export default function HowItWorks() {
         </Container>
       </Section>
 
-      <Section variant="drenched-indigo" aria-labelledby="hiw-during">
-        <Container className="grid lg:grid-cols-[1fr_1.5fr] gap-10 lg:gap-20 items-start">
-          <RevealV2>
-            <Eyebrow tone="indigo" onDark className="mb-4">
-              {tr('Pendant l’appel', 'During the call', 'Tijdens het gesprek')}
-            </Eyebrow>
-            <H2 id="hiw-during" onDark className="max-w-[380px]">
-              {tr(
-                <>Ce qu’elle fait, en direct</>,
-                <>What she does, live</>,
-                <>Wat ze doet, live</>,
-              )}
-            </H2>
-            <p className="mt-6 text-q2-fog text-[15px] leading-relaxed max-w-[360px] q2-body-text">
-              {tr(
-                'Elle annonce en début d’appel qu’elle est une assistante IA, et que l’appel est enregistré si vous l’enregistrez.',
-                'She says at the start of the call that she is an AI assistant, and that the call is recorded if you record it.',
-                'Ze zegt bij het begin van het gesprek dat ze een AI-assistent is, en dat het gesprek wordt opgenomen als u opneemt.',
-              )}
-            </p>
-          </RevealV2>
-          <ul role="list" className="border-t border-q2-graphite-d">
-            {during.map((row, i) => (
-              <RevealV2 key={row.title} index={i} as="li" className="border-b border-q2-graphite-d py-7">
-                <div className="flex items-start gap-4">
-                  <row.icon size={18} aria-hidden="true" className="mt-1 shrink-0 text-q2-lift" />
-                  <div>
-                    <h3 className="text-[18px] font-normal tracking-[-0.01em] text-white">{row.title}</h3>
-                    <p className="mt-2 text-q2-mist/80 text-[15px] leading-relaxed q2-body-text">{row.body}</p>
-                  </div>
-                </div>
-              </RevealV2>
-            ))}
-          </ul>
-        </Container>
-      </Section>
-
       <Section aria-labelledby="hiw-after">
         <Container className="grid lg:grid-cols-2 gap-12 lg:gap-20 items-start">
           <RevealV2>
@@ -300,6 +215,11 @@ export default function HowItWorks() {
                 </li>
               ))}
             </ul>
+            {/* Ce qui se passe pendant l'appel vit sur la page Réceptionniste. */}
+            <PillLink to="/receptionist" variant="outline" className="mt-8">
+              {tr('Voir ce qu’elle fait pendant un appel', 'See what she does during a call', 'Bekijk wat ze tijdens een gesprek doet')}
+              <ArrowRight size={15} aria-hidden="true" />
+            </PillLink>
           </RevealV2>
           <RevealV2 index={1} className="rounded-2xl border border-q2-card-line bg-q2-band p-7 md:p-9">
             <Eyebrow tone="neutral" className="mb-4">
