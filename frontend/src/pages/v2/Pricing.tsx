@@ -248,6 +248,7 @@ export default function Pricing() {
                s'annoncent maintenant là où on les achète. */
             ['Rappel automatique la veille', '✓', '✓', '✓', '✓'],
             ['Relance après un RDV manqué', '✓', '✓', '✓', '✓'],
+            ['Demande d’avis Google après la visite', '✓', '✓', '✓', '✓'],
             ['Transfert des urgences', '✓', '✓', '✓', '✓'],
             ['Bouclier anti-spam', '✓', '✓', '✓', '✓'],
             ['Transcription + sentiment', '✓', '✓', '✓', '✓'],
@@ -294,6 +295,7 @@ export default function Pricing() {
             ['Booking + calendar', '✓', '✓', '✓', '✓'],
             ['Automatic day-before reminder', '✓', '✓', '✓', '✓'],
             ['No-show follow-up', '✓', '✓', '✓', '✓'],
+            ['Google review request after the visit', '✓', '✓', '✓', '✓'],
             ['Urgency transfer', '✓', '✓', '✓', '✓'],
             ['Spam shield', '✓', '✓', '✓', '✓'],
             ['Transcript + sentiment', '✓', '✓', '✓', '✓'],
@@ -335,6 +337,7 @@ export default function Pricing() {
             ['Afspraken + agenda', '✓', '✓', '✓', '✓'],
             ['Automatische herinnering de dag voordien', '✓', '✓', '✓', '✓'],
             ['Opvolging na een gemiste afspraak', '✓', '✓', '✓', '✓'],
+            ['Vraag om een Google-review na het bezoek', '✓', '✓', '✓', '✓'],
             ['Dringende oproepen doorverbinden', '✓', '✓', '✓', '✓'],
             ['Spamfilter', '✓', '✓', '✓', '✓'],
             ['Transcriptie + sentiment', '✓', '✓', '✓', '✓'],

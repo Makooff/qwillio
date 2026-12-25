@@ -3,6 +3,7 @@ import api from '../../services/api';
 import { usePortalT, type PortalLang, type PortalKey } from '../../locales/portal';
 import { useAuthStore } from '../../stores/authStore';
 import { planAllows } from '../../lib/planCapabilities';
+import DepositSettings from './DepositSettings';
 import PlanLock from './PlanLock';
 import { cardCls, ghostBtnCls, groupLabelCls, hintCls, inputCls, rowTitleCls, selectCls } from './portal-classes';
 
@@ -75,7 +76,7 @@ export function isHttpsUrl(raw: string): boolean {
 }
 
 
-function Switch({ checked, label, onChange, disabled }: { checked: boolean; label: string; onChange: (v: boolean) => void; disabled?: boolean }) {
+export function Switch({ checked, label, onChange, disabled }: { checked: boolean; label: string; onChange: (v: boolean) => void; disabled?: boolean }) {
   return (
     <button
       type="button"
@@ -312,6 +313,7 @@ export default function SmsAutomationSection() {
             </div>
             {s.followUpEnabled && data.previews.followUp && <Preview texts={data.previews.followUp} />}
           </div>
+          <DepositSettings />
         </>
       ) : (
         <PlanLock text={t('plan.lock.pro')} cta={t('plan.lock.cta')} />

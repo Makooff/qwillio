@@ -87,6 +87,7 @@ model User {
   savedSearches       SavedSearch[]
   memberships         ClientMember[]
   notificationPrefs   MemberNotificationPref[]
+  pushSubscriptions   PushSubscription[]
   portalNotifications PortalNotification[]
 
   @@map("users")
@@ -488,6 +489,9 @@ model Client {
   members                    ClientMember[]
   invitations                ClientInvitation[]
   notificationPrefs          MemberNotificationPref[]
+  depositSettings            DepositSettings?
+  bookingDeposits            BookingDeposit[]
+  pushSubscriptions          PushSubscription[]
   portalNotifications        PortalNotification[]
   phoneNumbers               ClientPhoneNumber[]
   locations                  ClientLocation[]
@@ -885,6 +889,7 @@ model ClientBooking {
   /// Le site du rendez-vous, quand l'appel est arrivé par la ligne d'un site.
   locationId           String?         @map("location_id") @db.Uuid
   location             ClientLocation? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  deposit              BookingDeposit?
 
   @@index([clientId])
   @@index([bookingDate])
@@ -2596,25 +2601,27 @@ model SmsOptOut {
 /// Le réceptionniste ÉCRIT: widget de chat du site et réponse automatique
 /// aux SMS reçus sur la ligne mobile du client. Tout est éteint par défaut.
 model ChatChannelSettings {
-  id                  String   @id @default(uuid()) @db.Uuid
-  clientId            String   @unique @map("client_id") @db.Uuid
+  id                       String   @id @default(uuid()) @db.Uuid
+  clientId                 String   @unique @map("client_id") @db.Uuid
   /// Clé publique du widget, lisible dans le code de la page: elle désigne, elle n'autorise pas.
-  publicKey           String   @unique @map("public_key") @db.VarChar(64)
-  widgetEnabled       Boolean  @default(false) @map("widget_enabled")
+  publicKey                String   @unique @map("public_key") @db.VarChar(64)
+  widgetEnabled            Boolean  @default(false) @map("widget_enabled")
   /// Domaines autorisés à charger le widget (« exemple.be », sans schéma).
-  allowedDomains      String[] @default([]) @map("allowed_domains")
-  brandColor          String?  @map("brand_color") @db.VarChar(9)
-  smsAutoReplyEnabled Boolean  @default(false) @map("sms_auto_reply_enabled")
+  allowedDomains           String[] @default([]) @map("allowed_domains")
+  brandColor               String?  @map("brand_color") @db.VarChar(9)
+  smsAutoReplyEnabled      Boolean  @default(false) @map("sms_auto_reply_enabled")
+  /// Même réponse automatique, pour les messages WhatsApp reçus sur la même ligne.
+  whatsappAutoReplyEnabled Boolean  @default(false) @map("whatsapp_auto_reply_enabled")
   /// Page publique de réservation (/reserver/<publicKey>): éteinte par défaut.
-  bookingPageEnabled  Boolean  @default(false) @map("booking_page_enabled")
-  createdAt           DateTime @default(now()) @map("created_at")
-  updatedAt           DateTime @updatedAt @map("updated_at")
-  client              Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  bookingPageEnabled       Boolean  @default(false) @map("booking_page_enabled")
+  createdAt                DateTime @default(now()) @map("created_at")
+  updatedAt                DateTime @updatedAt @map("updated_at")
+  client                   Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
 
   @@map("chat_channel_settings")
 }
 
-/// Une conversation écrite (widget web, SMS, WhatsApp plus tard).
+/// Une conversation écrite (widget web, SMS, WhatsApp).
 model ChatConversation {
   id             String        @id @default(uuid()) @db.Uuid
   clientId       String        @map("client_id") @db.Uuid
@@ -2744,6 +2751,58 @@ model MemberNotificationPref {
 
   @@unique([clientId, userId])
   @@map("member_notification_prefs")
+}
+
+/// Un téléphone ou un ordinateur abonné aux notifications (services/push.service.ts).
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  endpoint  String   @unique
+  p256dh    String   @db.VarChar(200)
+  auth      String   @db.VarChar(100)
+  lang      String   @default("fr") @db.VarChar(5)
+  createdAt DateTime @default(now()) @map("created_at")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, userId])
+  @@map("push_subscriptions")
+}
+
+/// L'acompte demandé par SMS : le réglage du commerce et son compte Stripe.
+model DepositSettings {
+  id              String   @id @default(uuid()) @db.Uuid
+  clientId        String   @unique @map("client_id") @db.Uuid
+  enabled         Boolean  @default(false)
+  amountCents     Int      @default(2000) @map("amount_cents")
+  stripeAccountId String?  @map("stripe_account_id") @db.VarChar(100)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at")
+  client          Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@map("deposit_settings")
+}
+
+/// Un acompte par rendez-vous, au plus. `pending` | `paid` | `closed` (rendez-vous annulé).
+model BookingDeposit {
+  id              String        @id @default(uuid()) @db.Uuid
+  clientId        String        @map("client_id") @db.Uuid
+  bookingId       String        @unique @map("booking_id") @db.Uuid
+  amountCents     Int           @map("amount_cents")
+  stripeAccountId String        @map("stripe_account_id") @db.VarChar(100)
+  sessionId       String?       @map("session_id") @db.VarChar(255)
+  status          String        @default("pending") @db.VarChar(20)
+  smsSent         Boolean       @default(false) @map("sms_sent")
+  paidAt          DateTime?     @map("paid_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @default(now()) @updatedAt @map("updated_at")
+  client          Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  booking         ClientBooking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+
+  @@index([clientId])
+  @@index([status, updatedAt])
+  @@map("booking_deposits")
 }
 
 /// La cloche du portail. Une ligne par destinataire: l'état « lu » est propre

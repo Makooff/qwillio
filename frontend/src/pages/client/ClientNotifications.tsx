@@ -5,6 +5,7 @@ import api from '../../services/api';
 import { usePortalT, type PortalKey } from '../../locales/portal';
 import { useAuthStore } from '../../stores/authStore';
 import AlertSettings from '../../components/client/settings/AlertSettings';
+import PushSettings from '../../components/client/settings/PushSettings';
 import AccountTabs from '../../components/client/AccountTabs';
 import { Check } from '../../components/icons';
 
@@ -81,6 +82,12 @@ export default function ClientNotifications() {
         <h2 className="sr-only">{t('notify.title')}</h2>
         <p className="text-[13px]" style={{ color: C.textSec }}>{t('notify.subtitle')}</p>
       </div>
+      <section>
+        <h2 className="text-[12px] font-medium mb-3 px-1" style={{ color: C.textSec }}>{t('notify.section.device')}</h2>
+        <div className="rounded-2xl border overflow-hidden" style={{ background: C.panel, borderColor: C.border }}>
+          <PushSettings />
+        </div>
+      </section>
       {/* Toutes les notifications au même endroit: d'abord comment le commerce
           est prévenu (canal, urgence), puis qui reçoit quoi, événement par événement. */}
       <section>

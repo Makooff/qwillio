@@ -1,6 +1,11 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { llmStreamService, parseUsageChunk, parseModelChunk, cacheablePrefixChars } from '../llm-stream.service';
 import { callSessionStore } from '../call-session.store';
+import { env } from '../../../config/env';
+
+/* Les deux étages portent le même modèle par défaut : on leur donne deux noms,
+   sinon « le petit » et « le complet » ne se distinguent plus dans un test. */
+Object.assign(env, { VAPI_MODEL: 'modele-complet', VOICE_SMALL_MODEL: 'modele-rapide' });
 
 /** Collects everything written to the SSE channel. */
 function makeStream() {
@@ -45,7 +50,7 @@ describe('llmStreamService.plan — routing policy', () => {
   it('sends a business turn to the full model', () => {
     const plan = llmStreamService.plan({ messages: [systemTurn, userTurn('I want to book a table')] }, 'en');
     expect(plan.mode).toBe('proxy');
-    expect(plan.model).not.toMatch(/mini/);
+    expect(plan.model).not.toBe(env.VOICE_SMALL_MODEL);
   });
 
   it('always uses the model when a tool result is in flight', () => {
@@ -55,13 +60,13 @@ describe('llmStreamService.plan — routing policy', () => {
       'en'
     );
     expect(plan.mode).toBe('proxy');
-    expect(plan.model).not.toMatch(/mini/);
+    expect(plan.model).not.toBe(env.VOICE_SMALL_MODEL);
   });
 
   it('routes an unrecognised conversational turn to the cheap model', () => {
     const plan = llmStreamService.plan({ messages: [systemTurn, userTurn('is it raining there')] }, 'en');
     expect(plan.mode).toBe('proxy');
-    expect(plan.model).toMatch(/mini/);
+    expect(plan.model).toBe(env.VOICE_SMALL_MODEL);
   });
 
   it('reads the last user turn, not the first', () => {
@@ -70,7 +75,7 @@ describe('llmStreamService.plan — routing policy', () => {
       'en'
     );
     expect(plan.mode).toBe('proxy');
-    expect(plan.model).not.toMatch(/mini/);
+    expect(plan.model).not.toBe(env.VOICE_SMALL_MODEL);
   });
 });
 

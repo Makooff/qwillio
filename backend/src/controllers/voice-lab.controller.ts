@@ -1,3 +1,4 @@
+import { TEXT_MODEL } from '../services/ai/openai-chat';
 import { Response } from 'express';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
@@ -105,7 +106,7 @@ export class VoiceLabController {
             'gpt-realtime-2025-08-28',
             'gpt-realtime-2',
           ],
-          llm: ['gpt-4o', 'gpt-4o-mini', 'gpt-4.1', 'gpt-4.1-mini'],
+          llm: [TEXT_MODEL],
         },
       });
     } catch (error: any) {

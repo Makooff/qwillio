@@ -427,7 +427,7 @@ export default function NavV2() {
       to: lp('/how-it-works'),
       label: tr('Comment ça marche', 'How it works', 'Hoe het werkt'),
       icon: ListChecks,
-      desc: tr('La mise en route en quatre étapes, et ce qui se passe pendant un appel.', 'Setup in four steps, and what happens during a call.', 'De opstart in vier stappen, en wat er tijdens een gesprek gebeurt.'),
+      desc: tr('La mise en route en quatre étapes, et ce qu’elle ne fait pas.', 'Setup in four steps, and what she does not do.', 'De opstart in vier stappen, en wat ze niet doet.'),
     },
     {
       to: lp('/agent'),

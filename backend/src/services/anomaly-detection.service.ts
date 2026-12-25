@@ -3,6 +3,7 @@
  * Runs hourly, compares last-24h metrics vs 7-day avg.
  * Creates AgentAnomaly records + Discord alerts on deviation > threshold.
  */
+import { chatBody } from './ai/openai-chat';
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
@@ -123,8 +124,7 @@ class AnomalyDetectionService {
       const res = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.OPENAI_API_KEY}` },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
+        body: chatBody({
           max_tokens: 80,
           messages: [
             { role: 'system', content: 'You analyze sales automation anomalies. Reply in 1 sentence, in French.' },

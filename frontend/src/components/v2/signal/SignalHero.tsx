@@ -13,8 +13,8 @@ import { SKY_FALLBACK_DARK, skyFallback } from './skyFallback';
 
 /* three.js pèse lourd : il ne se charge que sur cette page, et seulement quand on y arrive */
 const Phones3D = lazy(() => import('./Phones3D'));
-import { formatEuro, pick } from '../../../lib/locale';
-import { PLAN_MINUTES, PLAN_MONTHLY_EUR, TRIAL_DAYS, formatMinutes, type PlanId } from '../../../pages/v2/pricing-plans';
+import { pick } from '../../../lib/locale';
+import { TRIAL_DAYS } from '../../../pages/v2/pricing-plans';
 
 /**
  * Le haut de l'accueil « Signal » (validé le 18/12/2026 en remplacement de
@@ -24,8 +24,9 @@ import { PLAN_MINUTES, PLAN_MONTHLY_EUR, TRIAL_DAYS, formatMinutes, type PlanId 
  *   3. une rangée de métiers qui change case par case (NicheTicker) ;
  *   4. au défilement, le ciel tombe dans le noir, la barre de navigation
  *      s'inverse et le produit (deux iPhones en vraie 3D, qui se tournent
- *      vers le curseur) monte au premier plan ;
- *   5. « Démarrer » : trois forfaits sur fond noir.
+ *      vers le curseur) monte au premier plan.
+ * « Démarrer » (les forfaits) vit dans SignalPlans : l'accueil le place après
+ * les fonctions, un prix ne se juge qu'une fois qu'on sait ce qu'il achète.
  */
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -67,12 +68,6 @@ export default function SignalHero() {
   const enter = (i: number) =>
     reduce ? {} : { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.7, ease: EASE, delay: 0.08 + i * 0.07 } };
 
-  const plans: Array<{ id: PlanId; name: string; blurb: string; featured?: boolean }> = [
-    { id: 'solo', name: 'Solo', blurb: tr('Pour un indépendant qui ne veut plus rater d’appel pendant qu’il travaille.', 'For a sole trader who never wants to miss a call mid-job again.', 'Voor een zelfstandige die geen oproep meer wil missen tijdens het werk.') },
-    { id: 'starter', name: 'Starter', blurb: tr('Pour un commerce ou un cabinet qui décroche toute la journée.', 'For a shop or practice that takes calls all day long.', 'Voor een zaak of praktijk die de hele dag oproepen krijgt.'), featured: true },
-    { id: 'pro', name: 'Pro', blurb: tr('Pour une équipe, plusieurs agendas et un volume d’appels soutenu.', 'For a team, several calendars and a steady flow of calls.', 'Voor een team, meerdere agenda’s en een stevig belvolume.') },
-  ];
-
   return (
     <>
       {/* ── LE CIEL : hero + montée du produit, sur un seul fond ── */}
@@ -98,9 +93,9 @@ export default function SignalHero() {
           </motion.h1>
           <motion.p data-hero-lead {...enter(2)} className="mt-5 max-w-[46ch] text-[clamp(1rem,1.3vw,1.15rem)] leading-relaxed text-q2-graphite">
             {tr(
-              'Elle répond, réserve dans votre agenda connecté, vous passe les urgences et vous résume chaque appel. Pour tous les métiers.',
-              'She answers, books into your connected calendar, puts urgent calls through and sums up every call. For every trade.',
-              'Ze neemt op, boekt in uw gekoppelde agenda, verbindt dringende oproepen door en vat elke oproep samen. Voor elk beroep.',
+              'Elle répond, réserve dans votre agenda connecté, vous passe les urgences et relance vos clients.',
+              'She answers, books into your connected calendar, puts urgent calls through and follows up with your customers.',
+              'Ze neemt op, boekt in uw gekoppelde agenda, verbindt dringende oproepen door en volgt uw klanten op.',
             )}
           </motion.p>
           <motion.div {...enter(3)} className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -123,40 +118,6 @@ export default function SignalHero() {
           <PhoneStage lang={lang} />
         </section>
       </div>
-
-      {/* ── DÉMARRER : sur fond noir, comme la fin de la référence ── */}
-      <section data-register="drenched" aria-labelledby="signal-start" className="relative bg-q2-void pb-28 pt-10 text-white">
-        <div className="mx-auto max-w-[1080px] px-5">
-          <h2 id="signal-start" className="text-center text-[clamp(2rem,3.6vw,2.9rem)] font-medium tracking-[-0.03em]">
-            {tr('Démarrer', 'Get started', 'Aan de slag')}
-          </h2>
-          <p className="mt-3 text-center text-white/[0.66]">
-            {tr(`${TRIAL_DAYS} jours d’essai, sans engagement.`, `${TRIAL_DAYS}-day trial, no commitment.`, `${TRIAL_DAYS} dagen proberen, zonder verbintenis.`)}
-          </p>
-          <ul className="mt-12 grid gap-4 md:grid-cols-[1fr_1.08fr_1fr]">
-            {plans.map((p) => (
-              <li key={p.id}
-                className={`flex flex-col rounded-2xl border p-6 ${p.featured ? 'border-white/[0.22] bg-white/[0.06] md:-my-3 md:py-9' : 'border-white/[0.1] bg-white/[0.025]'}`}>
-                <div className="flex items-baseline justify-between">
-                  <h3 className="text-lg font-semibold">{p.name}</h3>
-                  {p.featured && <span className="text-xs text-white/[0.66]">{tr('Le plus choisi', 'Most chosen', 'Meest gekozen')}</span>}
-                </div>
-                <p className="mt-2 min-h-[3lh] text-sm leading-relaxed text-white/[0.66]">{p.blurb}</p>
-                <p className="mt-6 flex items-baseline gap-1.5">
-                  <span className="text-[2rem] font-medium tracking-[-0.02em] tabular-nums">{formatEuro(PLAN_MONTHLY_EUR[p.id], lang)}</span>
-                  <span className="text-sm text-white/[0.6]">{tr('par mois', 'a month', 'per maand')}</span>
-                </p>
-                <p className="mt-1 text-sm text-white/[0.6]">
-                  {tr(`${formatMinutes(PLAN_MINUTES[p.id], lang)} min incluses`, `${formatMinutes(PLAN_MINUTES[p.id], lang)} min included`, `${formatMinutes(PLAN_MINUTES[p.id], lang)} min inbegrepen`)}
-                </p>
-                <PillLink to="/register" variant={p.featured ? 'onDark' : 'chromatic'} className="mt-6 w-full justify-center">
-                  {tr('Commencer', 'Start', 'Beginnen')}
-                </PillLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
     </>
   );
 }

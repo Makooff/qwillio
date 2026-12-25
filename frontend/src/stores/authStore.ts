@@ -1,3 +1,4 @@
+import { forgetPushOnLogout } from '../lib/push';
 import { create } from 'zustand';
 import api from '../services/api';
 import { User } from '../types';
@@ -129,6 +130,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: () => {
+    void forgetPushOnLogout();
     localStorage.removeItem('token');
     set({ user: null, token: null });
   },

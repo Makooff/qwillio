@@ -128,6 +128,12 @@ describe('Demo copy distinguishes the public demo from a saved configuration', (
       expect(copy).toContain('verification');
     }
   });
+  it('says everywhere that the receptionist moves and cancels bookings herself', () => {
+    const all = [home, faq, receptionist, blogArticles, JSON.stringify(COMPARISON_PAGES)].join('\n');
+    for (const old of ['passent à votre équipe après vérification', 'passe à votre équipe après vérification', 'go to your team for identity', 'goes to your team for identity', 'team identity verification', 'gaat naar uw team, na controle']) {
+      expect(all).not.toContain(old);
+    }
+  });
   it('does not call the public browser demo "your real setup"', () => {
     expect(home).not.toContain('vraie config');
     expect(home).not.toContain('your real setup');

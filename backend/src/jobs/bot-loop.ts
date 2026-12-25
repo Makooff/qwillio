@@ -282,6 +282,9 @@ class BotLoop {
         // Les SMS que le commerce allume lui-même (éteints par défaut) :
         // rappel de retour et relance d'un appel sans rendez-vous. Chacun
         // isolé : l'échec de l'un n'empêche pas l'autre.
+        // Un acompte payé dont le client a fermé la page avant le retour.
+        const { depositService } = await import('../services/deposit.service');
+        await depositService.sweep().catch((e) => { logger.error('[CRON] Deposits failed:', e); return 0; });
         const { processRecalls } = await import('../services/sms-automation/recall.service');
         const recalls = await processRecalls().catch((e) => { logger.error('[CRON] Recalls failed:', e); return 0; });
         if (recalls > 0) logger.info(`[CRON] ${recalls} recall SMS sent`);

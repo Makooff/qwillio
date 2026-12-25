@@ -7,6 +7,7 @@ import { respond } from '../services/chat/chat-engine.service';
 import { frontendBaseUrl } from '../utils/urls';
 import { realtimeContextService } from '../services/voice/realtime-context.service';
 import { agentAvatarOf, brandColorOf, ensureSettings, normaliseDomains, pageLang, SlidingLimiter } from '../services/chat/chat-widget.service';
+import { whatsappReady } from '../services/chat/whatsapp-line';
 import { emailService } from '../services/email.service';
 import { installInstructionsEmail, suggestedDomain, widgetSnippet } from '../services/chat/install-instructions';
 
@@ -65,7 +66,7 @@ function scriptUrlOf(): string {
   return `${env.API_BASE_URL.replace(/\/+$/, '')}/widget.js`;
 }
 
-function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | null, bookingReady: boolean, suggestion: string | null = null) {
+function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | null, bookingReady: boolean, waReady: boolean, suggestion: string | null = null) {
   return {
     /* Le chat sans aucun code: une page de Qwillio à partager telle quelle. */
     chatLinkUrl: `${frontendBaseUrl()}/chat/${s.publicKey}`,
@@ -78,6 +79,8 @@ function view(s: Awaited<ReturnType<typeof ensureSettings>>, smsLine: string | n
     allowedDomains: s.allowedDomains,
     brandColor: brandColorOf(s.brandColor),
     smsAutoReplyEnabled: s.smsAutoReplyEnabled,
+    whatsappAutoReplyEnabled: s.whatsappAutoReplyEnabled,
+    whatsappReady: waReady,
     smsLine,
     smsReady: smsReadiness().ok,
     scriptUrl: scriptUrlOf(),
@@ -91,7 +94,7 @@ export const chatPortalController = {
         ensureSettings(req.clientId), smsLineOf(req.clientId), canBookOnline(req.clientId), domainSuggestionOf(req.clientId),
         identityOf(req.clientId),
       ]);
-      res.json({ ...view(settings, smsLine, bookingReady, suggestion), ...identity });
+      res.json({ ...view(settings, smsLine, bookingReady, await whatsappReady(smsLine), suggestion), ...identity });
     } catch (error) {
       logger.error('[chat-portal] réglages illisibles:', error);
       res.status(500).json({ error: 'chat_settings_failed' });
@@ -103,6 +106,7 @@ export const chatPortalController = {
       const body = req.body ?? {};
       await ensureSettings(req.clientId);
       const [smsLine, bookingReady] = await Promise.all([smsLineOf(req.clientId), canBookOnline(req.clientId)]);
+      const waReady = await whatsappReady(smsLine);
       const data: Record<string, unknown> = {};
       if (typeof body.bookingPageEnabled === 'boolean') {
         /* Allumée sans agenda, la page refuserait tout visiteur: mieux vaut le
@@ -122,8 +126,12 @@ export const chatPortalController = {
         if (body.smsAutoReplyEnabled && !smsLine) return res.status(409).json({ error: 'no_sms_line' });
         data.smsAutoReplyEnabled = body.smsAutoReplyEnabled;
       }
+      if (typeof body.whatsappAutoReplyEnabled === 'boolean') {
+        if (body.whatsappAutoReplyEnabled && !waReady) return res.status(409).json({ error: 'no_whatsapp' });
+        data.whatsappAutoReplyEnabled = body.whatsappAutoReplyEnabled;
+      }
       const updated = await prisma.chatChannelSettings.update({ where: { clientId: req.clientId }, data });
-      res.json(view(updated, smsLine, bookingReady));
+      res.json(view(updated, smsLine, bookingReady, waReady));
     } catch (error) {
       logger.error('[chat-portal] réglages non enregistrés:', error);
       res.status(500).json({ error: 'chat_settings_failed' });

@@ -2,6 +2,7 @@ import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { emailService } from './email.service';
 import { smsService } from './sms.service';
+import { pushService } from './push.service';
 import { emailLocale, type EmailLang } from '../utils/client-locale';
 import {
   resolvePrefs,
@@ -108,6 +109,9 @@ export class NotificationCenterService {
     link: string | null,
   ): Promise<number> {
     if (!INBOX_EVENTS.has(type) || userIds.length === 0) return 0;
+    /* Tout ce qui sonne la cloche sonne aussi sur les téléphones abonnés : une
+       seule porte, donc aucun expéditeur à modifier. Jamais attendu. */
+    void pushService.send(clientId, userIds, type, data, link);
     try {
       const r = await prisma.portalNotification.createMany({
         data: userIds.map(userId => ({ clientId, userId, type, data: data as object, link })),

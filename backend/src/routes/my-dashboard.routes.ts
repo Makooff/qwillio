@@ -6,11 +6,13 @@ import { clientMiddleware, requireMemberRole } from '../middleware/auth.middlewa
 import { clientDashboardController } from '../controllers/client-dashboard.controller';
 import { bookingBackendsController } from '../controllers/booking-backends.controller';
 import { knowledgeImportController } from '../controllers/knowledge-import.controller';
+import { depositController } from '../controllers/deposit.controller';
 import { smsAutomationController } from '../controllers/sms-automation.controller';
 import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.service';
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
 import clientLocationsRoutes from './client-locations.routes';
 import chatPortalRoutes from './chat-portal.routes';
+import { pushService } from '../services/push.service';
 import { notificationCenter } from '../services/notification-center.service';
 import { closuresController } from '../controllers/closures.controller';
 
@@ -98,6 +100,10 @@ router.post('/bookings/:id/cancel', (req, res) => clientDashboardController.canc
 router.post('/bookings/:id/attended', (req, res) => smsAutomationController.markAttended(req, res));
 router.post('/bookings/:id/no-show', (req, res) => smsAutomationController.markNoShow(req, res));
 router.get('/sms-automation', (req, res) => smsAutomationController.get(req, res));
+/* L'acompte : seul le propriétaire choisit le compte Stripe qui reçoit l'argent. */
+router.get('/deposit', billingRoles, (req, res) => depositController.get(req, res));
+router.put('/deposit', billingRoles, requireCapability('growthAutomations'), (req, res) => depositController.update(req, res));
+router.post('/deposit/connect', ownerOnly, requireCapability('growthAutomations'), (req, res) => depositController.connect(req, res));
 router.put('/sms-automation', (req, res) => smsAutomationController.update(req, res));
 router.get('/leads', (req, res) => clientDashboardController.getMyLeads(req, res));
 /* « Analytiques avancées » est vendue à partir de Pro sur la page tarifs. La
@@ -250,6 +256,27 @@ router.put('/notification-prefs', auditOnSuccess('notifications.updated'), async
     if (error?.status === 400) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: 'prefs_save_failed' });
   }
+});
+/* Les téléphones abonnés de CE membre. */
+router.get('/push/key', (_req, res) => res.json({ publicKey: pushService.publicKey() }));
+router.post('/push/subscribe', async (req: any, res) => {
+  try {
+    await pushService.subscribe(req.clientId, req.userId, req.body ?? {});
+    res.json({ ok: true });
+  } catch (error: any) {
+    res.status(error?.status === 400 ? 400 : 500).json({ error: error?.status === 400 ? error.message : 'push_subscribe_failed' });
+  }
+});
+router.post('/push/unsubscribe', async (req: any, res) => {
+  try {
+    await pushService.unsubscribe(req.clientId, req.userId, String(req.body?.endpoint ?? ''));
+    res.json({ ok: true });
+  } catch {
+    res.status(500).json({ error: 'push_unsubscribe_failed' });
+  }
+});
+router.post('/push/test', async (req: any, res) => {
+  res.json({ sent: await pushService.sendTest(req.clientId, req.userId) });
 });
 router.get('/inbox', async (req: any, res) => {
   try {

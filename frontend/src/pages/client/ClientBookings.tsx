@@ -58,6 +58,7 @@ interface BookingContext {
   caller: { knownName: string | null; totalCalls: number; lastCallAt: string | null; lastSummary: string | null } | null;
   calls: CallLite[];
   lead: (CallLite & { tags?: string[] }) | null;
+  deposit?: { status: string; amountCents: number } | null;
   otherBookings: Array<{ id: string; bookingDate: string; bookingTime: string | null; serviceType: string | null; status: string }>;
 }
 
@@ -372,6 +373,12 @@ export default function ClientBookings({ initialMonth }: { initialMonth?: Date }
                         <p className="text-[12.5px] text-portal-ter">{t('bk.firstContact')}</p>
                       )}
                     </section>
+
+                    {ctx.deposit && ctx.deposit.status !== 'closed' && (
+                      <p className="text-[12.5px] text-portal-sec">
+                        {t(ctx.deposit.status === 'paid' ? 'dep.paid' : 'dep.unpaid', { amount: new Intl.NumberFormat(locale, { style: 'currency', currency: 'EUR' }).format(ctx.deposit.amountCents / 100) })}
+                      </p>
+                    )}
 
                     <section aria-label={t('bk.lead')}>
                       <h4 className="mb-1 flex items-center gap-1.5 text-[12px] text-portal-ter"><Clock size={12} aria-hidden="true" /> {t('bk.lead')}</h4>

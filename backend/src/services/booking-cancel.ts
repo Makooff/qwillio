@@ -159,6 +159,11 @@ export async function cancelBooking(clientId: string, bookingId: string): Promis
 
   void outboundWebhookService.emitBooking(clientId, 'booking.cancelled', booking.id);
 
+  /* Un lien d'acompte encore ouvert ne doit plus rien encaisser. */
+  void import('./deposit.service')
+    .then(({ depositService }) => depositService.close(clientId, booking.id))
+    .catch((error) => logger.warn(`[BookingCancel] acompte non fermé: ${(error as Error).message}`));
+
   /* Le créneau libéré est proposé aux clients qui attendent plus tard (si le
      commerce l'a allumé). Jamais attendu : l'annulation répond tout de suite,
      au portail comme à l'appelant, et un échec d'envoi ne la défait pas.

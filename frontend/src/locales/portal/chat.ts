@@ -99,6 +99,10 @@ export const chat = {
   'chat.sugg.prices': { fr: 'Vos tarifs ?', nl: 'Uw prijzen?', en: 'Your prices?' },
   'chat.sugg.callback': { fr: 'Être rappelé', nl: 'Teruggebeld worden', en: 'Get a call back' },
   'chat.preview.error': { fr: 'Pas de réponse. Réessayez dans un instant.', nl: 'Geen antwoord. Probeer het zo opnieuw.', en: 'No reply. Please try again in a moment.' },
+  'chat.wa': { fr: 'Réponse sur WhatsApp', nl: 'Antwoord op WhatsApp', en: 'WhatsApp replies' },
+  'chat.wa.d': { fr: 'L’IA répond aux messages, photos et vocaux envoyés sur WhatsApp au {line}.', nl: 'De AI antwoordt op berichten, foto’s en spraakberichten die via WhatsApp naar {line} worden gestuurd.', en: 'The AI answers messages, photos and voice notes sent on WhatsApp to {line}.' },
+  'chat.wa.noLine': { fr: 'Disponible dès que votre ligne mobile Qwillio est attribuée.', nl: 'Beschikbaar zodra uw mobiele Qwillio-lijn is toegewezen.', en: 'Available once your Qwillio mobile line is assigned.' },
+  'chat.wa.notReady': { fr: 'Votre numéro n’est pas encore inscrit sur WhatsApp. Écrivez-nous, nous nous en occupons.', nl: 'Uw nummer is nog niet geregistreerd bij WhatsApp. Schrijf ons, wij regelen het.', en: 'Your number is not registered on WhatsApp yet. Write to us and we will take care of it.' },
   'chat.sms': { fr: 'Réponse automatique aux SMS', nl: 'Automatisch antwoord op sms', en: 'Automatic text replies' },
   'chat.sms.d': {
     fr: 'Quand un client écrit à votre ligne {line}, votre réceptionniste répond par SMS. STOP est toujours respecté.',

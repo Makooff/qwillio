@@ -2901,6 +2901,52 @@ annonçait encore 149 €, 497 $ et des résultats clients inventés.
   tenus par `lib/ai-facts.test.ts`, qui les compare à `pricing-plans.ts`. Un
   robot nommé ignore le groupe `*` : tous partagent donc UN groupe.
 
+### 6decies-septuagesies. L'accueil vend les fonctions avant les prix (25/12/2026)
+« Le site ne vend pas toutes les fonctions, pas les meilleures, et il doit être
+simple. » L'accueil racontait trois fois la conversation, le transfert et la
+mise en route, et ne disait rien de la place libérée, du rappel de retour, des
+avis Google, du chat ni de la page de réservation. Ordre désormais : hero, un
+appel, l'agenda qui se remplit (`AgendaSection`), chat et réservation
+(`ChannelsSection`), les voix, la liste complète (`FeatureIndex`), la mise en
+route, PUIS les forfaits (`SignalPlans`, sorti du hero). Le bento « Au
+naturel », `BenefitsGrid`, `EcosystemMosaic` et le carrousel « Le reste » sont
+partis de l'accueil. Une fonction réservée affiche son palier, le même que
+`plan-features.ts` ; une nouvelle fonction livrée s'ajoute à `FeatureIndex`.
+« Répondez 1 ou 2 » n'est pas annoncé : ça dépend de `SMS_REMINDER_REPLIES`.
+**Le même jour, retour du propriétaire : « tout ce qu'elle sait faire, c'est plus
+logique sur la page Réceptionniste ».** Un rôle par page. L'accueil donne envie :
+hero, un appel, `BeyondCalls` (trois idées et l'iPhone `SmsPhone`), les voix, la
+mise en route, les forfaits. Le détail (`AgendaSection`, `ChannelsSection`,
+`FeatureIndex`, dans `components/v2/FeatureSections.tsx`) vit sur
+`/receptionist`, et `HomeCopy.test.ts` refuse qu'il revienne sur l'accueil. Les
+bulles SMS sur un panneau mauve sont refusées : un message se montre dans un
+vrai iPhone.
+**Déplacer et annuler** : le propriétaire confirme (25/12/2026) que l'agent le fait
+lui-même pendant l'appel, après vérification de l'identité. Aucune page ne dit plus
+que « la demande passe à votre équipe » (`MarketingCoreAlignment.test.ts`).
+**« Comment ça marche »** garde la mise en route, ce qu'on reçoit et ce qu'elle ne
+fait pas ; la partie « pendant l'appel » vit sur `/receptionist` seulement. La FAQ
+dit « elle » et répond court.
+**Changer de langue en cours d'appel est déjà CONSTRUIT** (`utils/caller-languages.ts`
+ici, `langues.py` dans le worker), éteint par défaut (Paramètres), et jamais entendu
+sur un appel réel. Une langue sans voix (`VC_TTS_VOICE_NL`…) n'est pas offerte. Le
+site garde « une ligne parle une langue » jusqu'à un appel test réussi.
+
+### 6undecies-septuagesies. Modèles, téléphone, WhatsApp, acompte (25/12/2026)
+- **Un seul fichier nomme le modèle de texte** : `services/ai/openai-chat.ts`
+  (`gpt-6-luna`). `gpt-4o`, `gpt-4.1` et leurs mini s'arrêtent le 14/01/2027, et
+  `liveModel` remplace à sa date un ancien nom resté dans une variable. Un test
+  refuse un nom arrêté ou un corps écrit à la main ailleurs. `npm run ai:check`
+  interroge le vrai modèle, à lancer dans le shell Render.
+- **Notifications sur téléphone** : `push.service.ts`, appelé par `recordInbox`,
+  donc tout ce qui arrive dans la cloche arrive sur l'appareil abonné.
+- **WhatsApp** (`docs/WHATSAPP.md`) : même routeur que les SMS, on ne fait que
+  RÉPONDRE (24 h). L'interrupteur se lit chez Twilio, pas en base.
+- **Acompte** (`docs/ACOMPTE.md`) : payé sur le compte Stripe du commerce
+  (Connect), jamais encaissé par Qwillio. « Payé » se relit chez Stripe. La voix
+  ne l'annonce pas encore.
+- Rien de tout cela n'a été vu sur un vrai téléphone, numéro ou paiement.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

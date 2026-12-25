@@ -8,11 +8,14 @@ import { phoneKey, storedPhoneForms } from '../sms-automation/phone';
 import { smsService } from '../sms.service';
 import { notificationCenter } from '../notification-center.service';
 import { respond, type ChatLang, type RespondResult } from './chat-engine.service';
+import { transcriptionService } from '../transcription.service';
+import { readTwilioMedia, sendWhatsappReply, type InboundMedia } from './whatsapp-line';
 import { SlidingLimiter } from './chat-widget.service';
 
 /**
- * Les SMS reçus sur la ligne MOBILE d'un client, quand il a activé la réponse
- * automatique (éteinte par défaut).
+ * Les SMS et les messages WhatsApp reçus sur la ligne MOBILE d'un client, quand
+ * il a activé la réponse automatique du canal (éteinte par défaut). Twilio les
+ * livre à la même adresse ; seul le préfixe « whatsapp: » les distingue.
  *
  * Étape SUIVANTE de `twilioInboundSMS`, après `routeReminderReply`: une
  * réponse « 1 / 2 » à un rappel n'arrive jamais ici. STOP et START sont
@@ -32,7 +35,8 @@ const perSender = new SlidingLimiter(8, 10 * 60_000);
 const perClient = new SlidingLimiter(200, 60 * 60_000);
 export const smsAutoReplyLimiters = { perSender, perClient };
 
-export interface InboundChatSms { from: string; to?: string | null; body: string }
+export interface InboundChatSms { from: string; to?: string | null; body: string; media?: InboundMedia | null }
+type LineChannel = 'sms' | 'whatsapp';
 
 export interface SmsRouteResult {
   claimed: boolean;
@@ -44,7 +48,7 @@ export interface SmsRouteResult {
 const NOT_CLAIMED: SmsRouteResult = { claimed: false };
 
 /** Le client dont la ligne mobile a reçu ce SMS, s'il a activé la réponse automatique. */
-async function clientForLine(to: string) {
+async function clientForLine(to: string, channel: LineChannel) {
   const line = await prisma.phoneNumberStock.findFirst({
     where: { number: { in: storedPhoneForms(to) }, status: 'assigned', numberType: 'mobile', clientId: { not: null } },
     select: { clientId: true },
@@ -52,9 +56,9 @@ async function clientForLine(to: string) {
   if (!line?.clientId) return null;
   const settings = await prisma.chatChannelSettings.findUnique({
     where: { clientId: line.clientId },
-    select: { smsAutoReplyEnabled: true },
+    select: { smsAutoReplyEnabled: true, whatsappAutoReplyEnabled: true },
   });
-  if (!settings?.smsAutoReplyEnabled) return null;
+  if (!(channel === 'whatsapp' ? settings?.whatsappAutoReplyEnabled : settings?.smsAutoReplyEnabled)) return null;
   /* Réponse écrite: vendue à partir de Starter. Un forfait inférieur laisse le
      SMS au circuit normal (le gérant est prévenu), sans réponse de l'IA. */
   const client = await prisma.client.findUnique({ where: { id: line.clientId }, select: { planType: true } });
@@ -72,12 +76,12 @@ async function ownerFacts(clientId: string) {
 }
 
 /** Cloche seulement: prévenir par SMS qu'un SMS a été reçu doublerait chaque message. */
-async function notifyOwner(clientId: string, kind: 'thread' | 'stop', from: string, excerpt: string) {
+async function notifyOwner(clientId: string, channel: LineChannel, kind: 'thread' | 'stop', from: string, excerpt: string) {
   try {
     const client = await ownerFacts(clientId);
     if (!client) return;
     await notificationCenter.dispatch(client, 'lead', {
-      data: { channel: 'sms', kind, phone: from, excerpt: excerpt.slice(0, 160) },
+      data: { channel, kind, phone: from, excerpt: excerpt.slice(0, 160) },
       link: '/dashboard/conversations',
       skipChannels: () => ({ email: true, sms: true }),
     });
@@ -86,13 +90,37 @@ async function notifyOwner(clientId: string, kind: 'thread' | 'stop', from: stri
   }
 }
 
+/**
+ * Ce que dit la pièce jointe. Un message vocal est transcrit, une photo est
+ * montrée au modèle ; ni l'un ni l'autre n'est gardé. Illisible : on le dit,
+ * plutôt que de répondre à un message que personne n'a lu.
+ */
+async function readMessage(sms: InboundChatSms, lang: ChatLang): Promise<{ text: string; image?: string }> {
+  const text = sms.body.trim();
+  if (!sms.media) return { text };
+  const type = sms.media.type.split(';')[0].trim().toLowerCase();
+  const audio = type.startsWith('audio/');
+  const image = /^image\/(jpeg|png|webp|gif)$/.test(type);
+  const bytes = audio || image ? await readTwilioMedia(sms.media) : null;
+  if (bytes && image) return { text, image: `data:${type};base64,${bytes.toString('base64')}` };
+  if (bytes && audio) {
+    const heard = await transcriptionService.transcribe(bytes, type).then(r => r.text).catch(() => '');
+    if (heard) return { text: [text, heard].filter(Boolean).join('\n') };
+  }
+  const note = lang === 'nl' ? '(bijlage die niet gelezen kon worden)' : lang === 'en' ? '(attachment that could not be read)' : '(pièce jointe illisible)';
+  return { text: [text, note].filter(Boolean).join('\n') };
+}
+
 export async function routeChatSms(sms: InboundChatSms, now: Date = new Date()): Promise<SmsRouteResult> {
-  if (!sms.to || /^whatsapp:/i.test(sms.from) || /^whatsapp:/i.test(sms.to)) return NOT_CLAIMED;
-  const from = toE164(sms.from);
-  const to = toE164(sms.to);
+  if (!sms.to) return NOT_CLAIMED;
+  const prefix = /^whatsapp:/i;
+  if (prefix.test(sms.from) !== prefix.test(sms.to)) return NOT_CLAIMED;
+  const channel: LineChannel = prefix.test(sms.from) ? 'whatsapp' : 'sms';
+  const from = toE164(sms.from.replace(prefix, ''));
+  const to = toE164(sms.to.replace(prefix, ''));
   if (!from || !to) return NOT_CLAIMED;
 
-  const clientId = await clientForLine(to);
+  const clientId = await clientForLine(to, channel);
   if (!clientId) return NOT_CLAIMED;
   const phone = phoneKey(from);
 
@@ -104,16 +132,16 @@ export async function routeChatSms(sms: InboundChatSms, now: Date = new Date()):
       create: { clientId, phone, keyword: 'stop' },
     });
     await prisma.chatConversation.updateMany({
-      where: { clientId, channel: 'sms', phone: from },
+      where: { clientId, channel, phone: from },
       data: { status: 'opted_out' },
     });
-    void notifyOwner(clientId, 'stop', from, sms.body);
+    void notifyOwner(clientId, channel, 'stop', from, sms.body);
     return { claimed: true, action: 'opt-out' };
   }
   if (opt === 'start') {
     await prisma.smsOptOut.deleteMany({ where: { clientId, phone } });
     await prisma.chatConversation.updateMany({
-      where: { clientId, channel: 'sms', phone: from, status: 'opted_out' },
+      where: { clientId, channel, phone: from, status: 'opted_out' },
       data: { status: 'open' },
     });
     return { claimed: true, action: 'opt-in' };
@@ -129,25 +157,28 @@ export async function routeChatSms(sms: InboundChatSms, now: Date = new Date()):
   const owner = await ownerFacts(clientId);
   const lang: ChatLang = owner ? emailLocale(owner) : 'fr';
   let conversation = await prisma.chatConversation.findFirst({
-    where: { clientId, channel: 'sms', phone: from, lastMessageAt: { gte: new Date(now.getTime() - SMS_THREAD_WINDOW_MS) } },
+    where: { clientId, channel, phone: from, lastMessageAt: { gte: new Date(now.getTime() - SMS_THREAD_WINDOW_MS) } },
     orderBy: { lastMessageAt: 'desc' },
     select: { id: true, messageCount: true },
   });
   const isNew = !conversation;
   if (!conversation) {
     conversation = await prisma.chatConversation.create({
-      data: { clientId, channel: 'sms', phone: from, language: lang },
+      data: { clientId, channel, phone: from, language: lang },
       select: { id: true, messageCount: true },
     });
   }
   if (conversation.messageCount >= MAX_SMS_PER_THREAD) return { claimed: true, action: 'thread-full' };
-  if (isNew) void notifyOwner(clientId, 'thread', from, sms.body);
+  if (isNew) void notifyOwner(clientId, channel, 'thread', from, sms.body);
 
   const conversationId = conversation.id;
   const pending = (async () => {
     try {
-      const out = await respond({ clientId, conversationId, channel: 'sms', lang, text: sms.body, knownPhone: from });
-      const sent = await smsService.sendSMS(from, out.reply, { clientId, messageType: 'chat_reply' });
+      const { text, image } = await readMessage(sms, lang);
+      const out = await respond({ clientId, conversationId, channel, lang, text, ...(image ? { image } : {}), knownPhone: from });
+      const sent = channel === 'whatsapp'
+        ? await sendWhatsappReply({ from: to, to: from, body: out.reply, clientId })
+        : await smsService.sendSMS(from, out.reply, { clientId, messageType: 'chat_reply' });
       if (!sent.success) logger.warn(`[chat-sms] réponse non partie (${clientId}): ${sent.error}`);
       return out;
     } catch (error) {

@@ -18,24 +18,24 @@ type QA = { q: string; a: string };
 
 const FAQ_FR: QA[] = [
   {
-    q: 'Est-ce qu’il prend vraiment le rendez-vous pendant l’appel ?',
-    a: "Oui, avec votre agenda Google ou Outlook connecté. Il vérifie vos disponibilités, propose un créneau libre puis enregistre la réservation confirmée. Pour retrouver, déplacer ou annuler un rendez-vous existant, la demande passe à votre équipe après vérification d’identité. Si le créneau vient d’être réservé, il propose une autre heure. Sans agenda connecté, il note la demande et les coordonnées pour vous permettre de rappeler.",
+    q: 'Prend-elle vraiment le rendez-vous pendant l’appel ?',
+    a: "Oui, avec votre agenda Google ou Outlook connecté. Elle propose un créneau libre et l’inscrit pendant l’appel. Elle peut aussi retrouver, déplacer ou annuler un rendez-vous existant, après vérification de l’identité de l’appelant. Sans agenda connecté, elle note la demande et vous rappelez.",
   },
   {
-    q: 'Que se passe-t-il quand il me passe l’appel ?',
-    a: "Il ne vous met pas devant un inconnu. Avant de faire le pont, il vous résume à l’oral qui est en ligne et pourquoi, puis peut vous envoyer le même brief par SMS si ce canal est activé et votre numéro renseigné. Si le transfert échoue, les coordonnées déjà recueillies vous permettent de rappeler.",
+    q: 'Que se passe-t-il quand elle me passe l’appel ?',
+    a: "Avant de vous passer l’appelant, elle vous dit qui est en ligne et pourquoi. Elle peut aussi vous envoyer ce résumé par SMS, si les SMS sont activés et votre numéro renseigné. Si le transfert échoue, vous avez les coordonnées déjà recueillies pour rappeler.",
   },
   {
-    q: 'Reconnaît-il un client qui rappelle ?',
-    a: "Oui. Un appelant déjà connu est salué par son prénom, et ce qui a été dit lors du précédent appel est disponible dès le décrochage, tout comme son rendez-vous à venir. Il ne redemande pas ce qu'il sait déjà. Cette mémoire se limite à ce qui sert l'appel suivant, n'est ni vendue ni utilisée pour entraîner un modèle externe sans votre accord, et peut être effacée sur demande, conformément au RGPD.",
+    q: 'Reconnaît-elle un client qui rappelle ?',
+    a: "Oui. Elle le salue par son prénom et retrouve son dernier appel et son prochain rendez-vous. Elle ne redemande pas ce qu’elle sait déjà. Cette mémoire n’est ni vendue ni utilisée pour entraîner un modèle externe sans votre accord, et elle peut être effacée sur demande, conformément au RGPD.",
   },
   {
     q: 'Puis-je importer mes tarifs depuis une photo ?',
-    a: "Oui. Photographiez votre carte, votre menu ou votre grille de prix, et il en lit les lignes. Rien n'est ajouté sans que vous ayez relu et confirmé la liste extraite. Aucune image n'est conservée : la photo est traitée puis abandonnée, seules les lignes que vous validez sont enregistrées.",
+    a: "Oui. Photographiez votre carte, votre menu ou votre grille de prix, et elle en lit les lignes. Rien n'est ajouté sans que vous ayez relu et confirmé la liste extraite. Aucune image n'est conservée : la photo est traitée puis abandonnée, seules les lignes que vous validez sont enregistrées.",
   },
   {
     q: 'Puis-je l’essayer avant de brancher ma ligne ?',
-    a: "Oui. Depuis votre tableau de bord, vous l'appelez directement dans le navigateur et vous lui parlez comme le ferait un client. Vous corrigez ce qui vous gêne, vous relancez un appel test, et vous ne transférez votre vrai numéro que lorsque le résultat vous convient.",
+    a: "Oui. Depuis votre tableau de bord, vous l’appelez dans le navigateur et vous lui parlez comme un client. Vous corrigez, vous rappelez, et vous ne renvoyez votre vrai numéro que lorsque le résultat vous convient.",
   },
   {
     q: 'Combien de voix, et puis-je changer le ton ?',
@@ -54,8 +54,12 @@ const FAQ_FR: QA[] = [
     a: "Non, sur tous les plans. Le bouclier anti-spam détecte les robocalls, les appels silencieux et les numéros qui inondent la ligne, les écarte de vos rendez-vous et de vos leads, et ne les décompte pas de vos minutes incluses.",
   },
   {
-    q: 'Et s’il ne sait pas répondre ?',
-    a: "Il transfère vers vous selon vos règles ou prend les coordonnées pour vous permettre de rappeler. Lorsqu’une action échoue, il peut proposer ce même repli. Cela ne couvre pas toutes les pannes ou les coupures de ligne. Un bilan hebdomadaire peut signaler les questions sans réponse dans votre FAQ : ordonnanceur actif, email configuré et adresse de contact renseignée sont requis pour l’envoi email, si des points exploitables sont détectés. Le SMS dépend du canal activé et du mobile renseigné.",
+    q: 'Et si elle ne sait pas répondre ?',
+    a: "Elle ne l’invente pas. Selon vos règles, elle vous passe l’appel ou prend les coordonnées pour que vous rappeliez. La question remonte dans votre portail : vous y répondez une fois, et elle saura la prochaine fois.",
+  },
+  {
+    q: 'Dit-elle qu’elle est une IA ?',
+    a: 'Oui, au début de chaque appel. Si vous enregistrez les appels, elle l’annonce aussi.',
   },
   {
     q: 'Combien ça coûte ?',
@@ -69,24 +73,24 @@ const FAQ_FR: QA[] = [
 
 const FAQ_EN: QA[] = [
   {
-    q: 'Does it really book the appointment during the call?',
-    a: "Yes, with your Google or Outlook calendar connected. It checks availability, offers a free slot and records the confirmed booking. Requests to look up, reschedule or cancel an existing booking go to your team for identity verification. If the slot has just been taken, it offers another time. Without a connected calendar, it records the request and contact details so you can call back.",
+    q: 'Does she really book the appointment during the call?',
+    a: "Yes, with your Google or Outlook calendar connected. She offers a free slot and writes it in during the call. She can also look up, reschedule or cancel an existing booking, after verification of the caller’s identity. Without a connected calendar, she takes the request and you call back.",
   },
   {
-    q: 'What happens when it hands the call over to me?',
-    a: "You are not dropped in front of a stranger. Before bridging the call, it tells you who is on the line and why, then can send the same brief by text when messaging is enabled and your number is provided. If the transfer fails, contact details already collected let you call back.",
+    q: 'What happens when she hands the call over to me?',
+    a: "Before putting the caller through, she tells you who is on the line and why. She can also text you that summary, if texting is enabled and your number is provided. If the transfer fails, you have the details already collected to call back.",
   },
   {
-    q: 'Does it recognise a customer calling back?',
-    a: "Yes. A known caller is greeted by first name, and what was said on the previous call is available from pickup, along with their upcoming appointment. It does not ask again for what it already knows. That memory is limited to what serves the next call, is never sold and never used to train an external model without your consent, and can be erased on request, in line with GDPR.",
+    q: 'Does she recognise a customer calling back?',
+    a: "Yes. She greets them by first name and has their last call and next appointment at hand. She does not ask again for what she already knows. That memory is never sold, never used to train an external model without your consent, and can be erased on request, in line with GDPR.",
   },
   {
     q: 'Can I import my rates from a photo?',
-    a: 'Yes. Photograph your rate card, menu or price list and it reads the lines off it. Nothing is added until you have reviewed and confirmed the extracted list. No image is kept: the photo is processed then dropped, and only the lines you approve are stored.',
+    a: 'Yes. Photograph your rate card, menu or price list and she reads the lines off it. Nothing is added until you have reviewed and confirmed the extracted list. No image is kept: the photo is processed then dropped, and only the lines you approve are stored.',
   },
   {
-    q: 'Can I try it before pointing my line at it?',
-    a: 'Yes. From your dashboard you call it straight in the browser and talk to it the way a customer would. You fix what bothers you, run another test call, and only forward your real number once you are happy with the result.',
+    q: 'Can I try her before forwarding my line?',
+    a: "Yes. From your dashboard you call her in the browser and talk to her the way a customer would. You adjust, call again, and only forward your real number once you are happy with the result.",
   },
   {
     q: 'How many voices, and can I change the tone?',
@@ -98,15 +102,19 @@ const FAQ_EN: QA[] = [
   },
   {
     q: 'Which languages does she speak?',
-    a: 'French, Dutch and English. A line speaks one language, the one you choose in your settings: it does not switch language mid-call. If your callers speak both French and Dutch, tell us and we will work out with you how to organise your lines.',
+    a: 'French, Dutch and English. A line speaks one language, the one you choose in your settings: she does not switch language mid-call. If your callers speak both French and Dutch, tell us and we will work out with you how to organise your lines.',
   },
   {
     q: 'Do spam calls count against my minutes?',
     a: 'No, on every plan. The spam shield detects robocalls, silent calls and numbers flooding the line, keeps them out of your appointments and leads, and does not count them against your included minutes.',
   },
   {
-    q: 'What if it does not know the answer?',
-    a: 'It transfers according to your rules or collects contact details so you can call back. If an action fails, it can offer this same fallback. This cannot cover every outage or disconnected line. A weekly report can highlight questions your FAQ could not answer: scheduler active, email configured and a contact address provided are required for email dispatch when actionable findings are detected. Texts depend on an enabled channel and a mobile number.',
+    q: 'What if she does not know the answer?',
+    a: "She does not make it up. Depending on your rules, she puts the call through or takes the contact details so you can call back. The question shows up in your portal: you answer it once, and she knows next time.",
+  },
+  {
+    q: 'Does she say she is an AI?',
+    a: 'Yes, at the start of every call. If you record calls, she says that too.',
   },
   {
     q: 'How much does it cost?',
@@ -121,15 +129,15 @@ const FAQ_EN: QA[] = [
 const FAQ_NL: QA[] = [
   {
     q: 'Neemt ze de afspraak echt tijdens het gesprek aan?',
-    a: 'Ja, met uw gekoppelde Google- of Outlook-agenda. Ze kijkt uw beschikbaarheden na, stelt een vrij moment voor en legt de bevestigde boeking vast. Een bestaande afspraak terugvinden, verplaatsen of annuleren gaat naar uw team, na controle van de identiteit. Is het tijdslot net geboekt, dan stelt ze een ander uur voor. Zonder gekoppelde agenda noteert ze de vraag en de contactgegevens, zodat u kunt terugbellen.',
+    a: "Ja, met uw gekoppelde Google- of Outlook-agenda. Ze stelt een vrij moment voor en noteert het tijdens het gesprek. Ze kan ook een bestaande afspraak terugvinden, verplaatsen of annuleren, na controle van de identiteit van de beller. Zonder gekoppelde agenda noteert ze de vraag en belt u terug.",
   },
   {
     q: 'Wat gebeurt er als ze de oproep naar mij doorverbindt?',
-    a: 'U staat niet plots voor een onbekende. Voor ze doorverbindt, vat ze mondeling samen wie aan de lijn is en waarom, en ze kan u dezelfde samenvatting per sms sturen als dat kanaal is ingeschakeld en uw nummer is ingevuld. Mislukt het doorverbinden, dan kunt u terugbellen met de gegevens die ze al genoteerd heeft.',
+    a: "Voor ze doorverbindt, zegt ze u wie er aan de lijn is en waarom. Ze kan u die samenvatting ook per sms sturen, als sms ingeschakeld is en uw nummer is ingevuld. Mislukt het doorverbinden, dan belt u terug met de gegevens die ze al noteerde.",
   },
   {
     q: 'Herkent ze een klant die terugbelt?',
-    a: 'Ja. Een bekende beller wordt bij de voornaam begroet, en wat bij de vorige oproep gezegd werd, is meteen beschikbaar, net als zijn komende afspraak. Ze vraagt niet opnieuw wat ze al weet. Dat geheugen beperkt zich tot wat de volgende oproep dient, wordt niet verkocht of zonder uw toestemming gebruikt om een extern model te trainen, en kan op verzoek gewist worden, conform de AVG.',
+    a: "Ja. Ze begroet die klant bij de voornaam en vindt de vorige oproep en de volgende afspraak terug. Ze vraagt niet opnieuw wat ze al weet. Dat geheugen wordt niet verkocht of zonder uw toestemming gebruikt om een extern model te trainen, en kan op verzoek gewist worden, conform de AVG.",
   },
   {
     q: 'Kan ik mijn tarieven importeren via een foto?',
@@ -137,7 +145,7 @@ const FAQ_NL: QA[] = [
   },
   {
     q: 'Kan ik het proberen voor ik mijn lijn doorschakel?',
-    a: 'Ja. Vanuit uw dashboard belt u haar rechtstreeks in de browser en spreekt u met haar zoals een klant dat zou doen. U past aan wat u stoort, doet een nieuwe testoproep, en schakelt uw echte nummer pas door als het resultaat u bevalt.',
+    a: "Ja. Vanuit uw dashboard belt u haar in de browser en praat u met haar zoals een klant. U past aan, belt opnieuw, en schakelt uw echte nummer pas door als het resultaat u bevalt.",
   },
   {
     q: 'Hoeveel stemmen zijn er, en kan ik de toon aanpassen?',
@@ -157,7 +165,11 @@ const FAQ_NL: QA[] = [
   },
   {
     q: 'En als ze het antwoord niet weet?',
-    a: 'Dan verbindt ze door volgens uw regels of noteert ze de contactgegevens, zodat u kunt terugbellen. Mislukt een actie, dan kan ze dezelfde oplossing voorstellen. Dat dekt niet elke storing of onderbroken lijn. Een wekelijks overzicht kan de onbeantwoorde vragen in uw FAQ melden: daarvoor zijn een actieve planner, een ingestelde e-mail en een ingevuld contactadres nodig, en het wordt verstuurd als er bruikbare punten zijn. De sms hangt af van het ingeschakelde kanaal en het ingevulde gsm-nummer.',
+    a: "Dan verzint ze niets. Volgens uw regels verbindt ze door of noteert ze de contactgegevens, zodat u kunt terugbellen. De vraag verschijnt in uw portaal: u antwoordt één keer, en de volgende keer weet ze het.",
+  },
+  {
+    q: 'Zegt ze dat ze een AI is?',
+    a: 'Ja, bij het begin van elk gesprek. Neemt u de gesprekken op, dan zegt ze dat ook.',
   },
   {
     q: 'Wat kost het?',
