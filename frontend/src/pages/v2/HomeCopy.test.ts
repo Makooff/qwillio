@@ -20,7 +20,8 @@ describe('Homepage — original identity with explanatory illustrations', () => 
     expect(source).not.toContain('HeroDashboardShot');
 
     expect(source).not.toContain('<HeroPhone3D');
-    expect(source).toContain('<SqueezeCarousel');
+    /* « Il y a plus à voir par ici » : retirée à la demande du propriétaire (25/12/2026) */
+    expect(source).not.toContain('<SqueezeCarousel');
     expect(signalHero).toContain('<TryVoiceButton variant="outline">');
     expect(source).not.toContain('home-marketing.css');
     expect(shell).not.toContain('qm-public-light');

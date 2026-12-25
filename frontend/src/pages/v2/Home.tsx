@@ -1,7 +1,7 @@
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 
 
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 
 import {
@@ -20,9 +20,7 @@ import CircularReceptionists from '../../components/v2/CircularReceptionists';
 import { BenefitsGrid, LaunchSteps, EcosystemMosaic } from '../../components/v2/MarketingSections';
 import TextReveal from '../../components/v2/motion/TextReveal';
 import PinnedScene from '../../components/v2/motion/PinnedScene';
-import { SqueezeCarousel, type SqueezeSlide } from '../../components/ui/carousel-squeeze';
 import { formatEuro, pick } from '../../lib/locale';
-import { localizedPath } from '../../lib/locale-routing';
 import { PLAN_MONTHLY_EUR } from './pricing-plans';
 
 
@@ -31,14 +29,6 @@ import { PLAN_MONTHLY_EUR } from './pricing-plans';
 
 
 
-
-/* Photos de contexte, pas les bureaux, l'équipe ou les partenaires Qwillio. */
-const EXPLORE_PHOTOS = [
-  { src: '/marketing/explore-about.webp', fr: 'Espace de travail, photographie d’illustration', en: 'Workspace, illustrative photograph', nl: 'Werkplek, illustratieve foto' },
-  { src: '/marketing/explore-blog.webp', fr: 'Carnet et stylo, photographie d’illustration', en: 'Notebook and pen, illustrative photograph', nl: 'Notitieboek en pen, illustratieve foto' },
-  { src: '/marketing/explore-contact.webp', fr: 'Rédaction sur ordinateur, photographie d’illustration', en: 'Writing on a laptop, illustrative photograph', nl: 'Schrijven op een laptop, illustratieve foto' },
-  { src: '/marketing/explore-affiliate.webp', fr: 'Collaboration professionnelle, photographie d’illustration', en: 'Professional collaboration, illustrative photograph', nl: 'Professionele samenwerking, illustratieve foto' },
-];
 
 /* Home phase 2, récit neuf sourcé du réceptionniste next-gen (PR #67).
    Zéro copie V1. Chaque affirmation est couverte par le code
@@ -49,52 +39,6 @@ export default function Home() {
   /* Repère du cadre qui passe d'une étape à l'autre dans « Pendant l'appel ». */
   const duringRef = useRef<HTMLDivElement>(null);
   const tr = <T,>(fr: T, en: T, nl: T): T => pick(lang, fr, en, nl);
-  /* Le carrousel du bas mène à quatre pages du site. `href` reste posé pour que
-     le lien s'ouvre dans un onglet, se copie et se lise comme un lien; la
-     navigation, elle, passe par le routeur, sinon un clic rechargerait toute
-     l'application pour changer de page. */
-  const navigate = useNavigate();
-  const exploreSlides = useMemo<SqueezeSlide[]>(() => {
-    const rows = tr(
-[
-          { to: '/about', name: 'À propos', title: 'À propos.', desc: 'Qui construit Qwillio, et depuis où.', action: 'Faire connaissance' },
-          { to: '/blog', name: 'Blog', title: 'Blog.', desc: 'Ce qu’on apprend en faisant décrocher une IA.', action: 'Lire le blog' },
-          { to: '/contact', name: 'Contact', title: 'Contact.', desc: 'Une question, une démo, un devis.', action: 'Nous écrire' },
-          { to: '/affiliate', name: 'Affiliation', title: 'Affiliation.', desc: 'Recommandez Qwillio, touchez une commission récurrente.', action: 'Devenir affilié' },
-        ],
-[
-          { to: '/about', name: 'About', title: 'About.', desc: 'Who builds Qwillio, and from where.', action: 'Get acquainted' },
-          { to: '/blog', name: 'Blog', title: 'Blog.', desc: 'What we learn making an AI pick up the phone.', action: 'Read the blog' },
-          { to: '/contact', name: 'Contact', title: 'Contact.', desc: 'A question, a demo, a quote.', action: 'Write to us' },
-          { to: '/affiliate', name: 'Affiliate', title: 'Affiliate.', desc: 'Recommend Qwillio, earn a recurring commission.', action: 'Become an affiliate' },
-        ],
-[
-          { to: '/about', name: 'Over ons', title: 'Over ons.', desc: 'Wie Qwillio bouwt, en van waaruit.', action: 'Maak kennis' },
-          { to: '/blog', name: 'Blog', title: 'Blog.', desc: 'Wat we leren door een AI de telefoon te laten opnemen.', action: 'Lees de blog' },
-          { to: '/contact', name: 'Contact', title: 'Contact.', desc: 'Een vraag, een demo, een offerte.', action: 'Stuur ons een bericht' },
-          { to: '/affiliate', name: 'Doorverwijzen', title: 'Doorverwijzen.', desc: 'Beveel Qwillio aan en ontvang een terugkerende commissie.', action: 'Word partner' },
-        ],
-);
-
-    return rows.map((row, i) => ({
-      id: row.to,
-      title: row.title,
-      description: row.desc,
-      image: EXPLORE_PHOTOS[i].src,
-      imageAlt: tr(EXPLORE_PHOTOS[i].fr, EXPLORE_PHOTOS[i].en, EXPLORE_PHOTOS[i].nl),
-      overlay: (
-        <span className="text-sm font-medium tracking-tight text-white">{row.name}</span>
-      ),
-      action: row.action,
-      href: localizedPath(row.to, lang),
-      onAction: (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-        event.preventDefault();
-        navigate(localizedPath(row.to, lang));
-      },
-    }));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang, navigate]);
 
   useSEO({
     title: tr('Qwillio, réceptionniste IA pour les PME belges et françaises', 'Qwillio, AI receptionist for Belgian and French businesses', "Qwillio, AI-receptionist voor Belgische kmo's"),
@@ -566,65 +510,6 @@ export default function Home() {
 
 
       <EcosystemMosaic lang={lang} />
-
-      {/* ── LE RESTE DU SITE, carrousel « squeeze » ──
-          Placé AVANT l'appel à l'action final, pas après: ces quatre liens sont
-          une sortie latérale, et les mettre en dernier reviendrait à enterrer le
-          bouton d'essai sous eux. En bande pour se détacher de la section
-          canvas qui précède. */}
-      <Section variant="band" hairline aria-labelledby="explore-heading" className="relative">
-        <Container className="relative z-10">
-          <RevealV2 className="max-w-[520px] mb-8 sm:mb-12">
-            <Eyebrow tone="violet" className="mb-3 sm:mb-4">
-              {tr('Le reste', 'The rest', 'De rest')}
-            </Eyebrow>
-            <H2 id="explore-heading">
-              <TextReveal>
-                {tr(
-                  <>
-                    Il y a plus à voir par ici
-                  </>
-                ,
-                  <>
-                    There is more to see over here
-                  </>
-                ,
-                  <>
-                    Er valt hier meer te zien
-                  </>,
-)}
-              </TextReveal>
-            </H2>
-          </RevealV2>
-          <RevealV2 index={1}>
-            <SqueezeCarousel
-              slides={exploreSlides}
-              label={tr('Le reste du site', 'The rest of the site', 'De rest van de site')}
-              /* Les cotes de la référence: hauteur 190, écart 10, lattes de 8
-                 espacées de 5, rayon 20. La hauteur seule est reprise en
-                 PROPORTION plutôt qu'en pixels: 190 px dans un cadre de 890
-                 font 21 cqi, et c'est ce rapport qui donne la rangée basse et
-                 large de la référence. Figée à 190, elle ne l'aurait donné
-                 qu'à cette largeur-là et se serait aplatie sur un grand écran,
-                 où les quatre colonnes se partagent bien plus de place.
-                 24 cqi et non les 21 du rapport d'origine: en dessous, la
-                 carte OUVERTE devenait plus étroite que sa voisine (379 contre
-                 402 px relevés), parce que la carte ouverte part d'un bloc 16:9
-                 tandis que les trois autres se partagent tout le reste. Elle
-                 doit dominer, sinon on ne voit plus laquelle est ouverte. */
-              height="clamp(160px, 24cqi, 290px)"
-              gap={10}
-              slatGap={5}
-              slatWidth={8}
-              radius={20}
-              /* Encre, pas mauve: pas d'aplat chromatique sur le canvas clair
-                 (DA). L'encre bascule avec le thème, le texte suit. */
-              accent="rgb(var(--q2-ink))"
-              accentForeground="rgb(var(--q2-canvas))"
-            />
-          </RevealV2>
-        </Container>
-      </Section>
 
       {/* ── NOTE HONNÊTE + CTA FINAL, drenched violet ── */}
       <Section

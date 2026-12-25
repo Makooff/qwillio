@@ -152,7 +152,7 @@ export function LaunchSteps({ lang }: Props) {
     ['Probeer het voor u de lijn toevertrouwt', 'Doe een testoproep, controleer haar antwoorden en pas uw instructies aan. U beslist wanneer u het doorschakelen activeert.'],
   ],
 );
-  return <Section aria-labelledby="launch-heading" className="qms qms-launch" hairline>
+  return <Section variant="band" aria-labelledby="launch-heading" className="qms qms-launch" hairline>
     <Container><div className="qms-section-intro"><H2 id="launch-heading">{tr('De vos consignes au premier appel', 'From your instructions to the first call', 'Van uw instructies tot de eerste oproep')}</H2><p>{tr('Trois étapes concrètes. Et la possibilité d’essayer avant de changer vos habitudes.', 'Three practical steps. And a chance to try before changing your routine.', 'Drie concrete stappen. En de kans om het uit te proberen voor u iets verandert aan uw gewoontes.')}</p></div>
       <ol className="qms-launch-grid">{steps.map(([title, body], i) => <li key={title} data-launch-step><RevealV2 index={i}>
         {i < 2 ? <Visual scene={i === 0 ? 'business' : 'setup'} lang={lang} /> : <div className="qms-media qms-media--test" role="group" aria-label={tr('Essayer la démo vocale', 'Try the voice demo', 'De spraakdemo proberen')}>
