@@ -11,6 +11,7 @@ import { auditOnSuccess, listAuditLogHandler } from '../services/audit-log.servi
 import webhookEndpointsRoutes from './webhook-endpoints.routes';
 import clientLocationsRoutes from './client-locations.routes';
 import chatPortalRoutes from './chat-portal.routes';
+import { pushService } from '../services/push.service';
 import { notificationCenter } from '../services/notification-center.service';
 import { closuresController } from '../controllers/closures.controller';
 
@@ -250,6 +251,27 @@ router.put('/notification-prefs', auditOnSuccess('notifications.updated'), async
     if (error?.status === 400) return res.status(400).json({ error: error.message });
     res.status(500).json({ error: 'prefs_save_failed' });
   }
+});
+/* Les téléphones abonnés de CE membre. */
+router.get('/push/key', (_req, res) => res.json({ publicKey: pushService.publicKey() }));
+router.post('/push/subscribe', async (req: any, res) => {
+  try {
+    await pushService.subscribe(req.clientId, req.userId, req.body ?? {});
+    res.json({ ok: true });
+  } catch (error: any) {
+    res.status(error?.status === 400 ? 400 : 500).json({ error: error?.status === 400 ? error.message : 'push_subscribe_failed' });
+  }
+});
+router.post('/push/unsubscribe', async (req: any, res) => {
+  try {
+    await pushService.unsubscribe(req.clientId, req.userId, String(req.body?.endpoint ?? ''));
+    res.json({ ok: true });
+  } catch {
+    res.status(500).json({ error: 'push_unsubscribe_failed' });
+  }
+});
+router.post('/push/test', async (req: any, res) => {
+  res.json({ sent: await pushService.sendTest(req.clientId, req.userId) });
 });
 router.get('/inbox', async (req: any, res) => {
   try {

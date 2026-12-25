@@ -87,6 +87,7 @@ model User {
   savedSearches       SavedSearch[]
   memberships         ClientMember[]
   notificationPrefs   MemberNotificationPref[]
+  pushSubscriptions   PushSubscription[]
   portalNotifications PortalNotification[]
 
   @@map("users")
@@ -488,6 +489,7 @@ model Client {
   members                    ClientMember[]
   invitations                ClientInvitation[]
   notificationPrefs          MemberNotificationPref[]
+  pushSubscriptions          PushSubscription[]
   portalNotifications        PortalNotification[]
   phoneNumbers               ClientPhoneNumber[]
   locations                  ClientLocation[]
@@ -2744,6 +2746,23 @@ model MemberNotificationPref {
 
   @@unique([clientId, userId])
   @@map("member_notification_prefs")
+}
+
+/// Un téléphone ou un ordinateur abonné aux notifications (services/push.service.ts).
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @map("client_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  endpoint  String   @unique
+  p256dh    String   @db.VarChar(200)
+  auth      String   @db.VarChar(100)
+  lang      String   @default("fr") @db.VarChar(5)
+  createdAt DateTime @default(now()) @map("created_at")
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([clientId, userId])
+  @@map("push_subscriptions")
 }
 
 /// La cloche du portail. Une ligne par destinataire: l'état « lu » est propre

@@ -35,6 +35,7 @@
     "voice:audit": "tsx src/scripts/audit-call.ts",
     "voice:core-doctor": "tsx src/scripts/core-doctor.ts",
     "voice:cartesia": "tsx src/scripts/list-cartesia-voices.ts",
+    "ai:check": "tsx src/scripts/check-openai-model.ts",
     "stripe:promo": "tsx src/scripts/create-promo-code.ts",
     "stripe:prices": "tsx src/scripts/audit-prices.ts",
     "voice:resync": "tsx src/scripts/resync-assistant.ts",
@@ -72,6 +73,7 @@
     "stripe": "^17.5.0",
     "twilio": "^5.12.2",
     "uuid": "^11.0.5",
+    "web-push": "^4.0.0",
     "winston": "^3.17.0",
     "zod": "^3.24.1"
   },
@@ -87,6 +89,7 @@
     "@types/node-cron": "^3.0.11",
     "@types/supertest": "^7.2.1",
     "@types/uuid": "^10.0.0",
+    "@types/web-push": "^3.6.4",
     "eslint": "^9.39.4",
     "supertest": "^7.2.2",
     "tsx": "^4.19.2",
