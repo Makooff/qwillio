@@ -333,7 +333,8 @@ export class WebhooksController {
        qui l'a activée. Elle tient compte de STOP (sms_opt_outs) et répond
        après l'accusé, par smsService. Le reste continue plus bas. */
     try {
-      const chat = await routeChatSms({ from: String(from ?? ''), to: to ? String(to) : null, body: String(body ?? '') });
+      const media = req.body.MediaUrl0 ? { url: String(req.body.MediaUrl0), type: String(req.body.MediaContentType0 ?? '') } : null;
+      const chat = await routeChatSms({ from: String(from ?? ''), to: to ? String(to) : null, body: String(body ?? ''), media });
       if (chat.claimed) {
         res.type('text/xml').send('<Response></Response>');
         return;

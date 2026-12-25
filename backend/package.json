@@ -27,6 +27,7 @@
     "phone:stock": "tsx src/scripts/phone-stock-report.ts",
     "db:unlock": "tsx src/scripts/unlock-migrate.ts",
     "phone:adopt": "tsx src/scripts/adopt-twilio-numbers.ts",
+    "phone:whatsapp": "tsx src/scripts/whatsapp-senders.ts",
     "phone:sms-webhook": "tsx src/scripts/set-sms-webhook.ts",
     "voice:greetings": "tsx src/scripts/regenerate-greetings.ts",
     "phone:assign": "tsx src/scripts/assign-stock-numbers.ts",

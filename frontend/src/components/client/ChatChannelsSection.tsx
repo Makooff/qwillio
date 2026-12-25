@@ -8,7 +8,7 @@ import { planAllows } from '../../lib/planCapabilities';
 import PlanLock from './PlanLock';
 
 /**
- * Réglages du réceptionniste écrit: widget du site et réponse aux SMS.
+ * Réglages du réceptionniste écrit: widget du site, SMS et WhatsApp.
  * Tout est éteint au départ; le serveur crée la clé publique au premier accès.
  */
 export interface ChatSettings {
@@ -17,6 +17,8 @@ export interface ChatSettings {
   allowedDomains: string[];
   brandColor: string;
   smsAutoReplyEnabled: boolean;
+  whatsappAutoReplyEnabled?: boolean;
+  whatsappReady?: boolean;
   smsLine: string | null;
   smsReady: boolean;
   scriptUrl: string;
@@ -393,6 +395,23 @@ export default function ChatChannelsSection() {
             label={t('chat.sms')}
             disabled={busy || !s.smsLine}
             onChange={(v) => void save({ smsAutoReplyEnabled: v })}
+          />
+        </div>
+      </div>
+
+      <div className="px-4 py-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[14px] text-portal-ink">{t('chat.wa')}</p>
+            <p className="mt-0.5 text-[12px] text-portal-ter">
+              {!s.smsLine ? t('chat.wa.noLine') : s.whatsappReady ? t('chat.wa.d', { line: s.smsLine }) : t('chat.wa.notReady')}
+            </p>
+          </div>
+          <Switch
+            checked={Boolean(s.whatsappAutoReplyEnabled)}
+            label={t('chat.wa')}
+            disabled={busy || (!s.whatsappReady && !s.whatsappAutoReplyEnabled)}
+            onChange={(v) => void save({ whatsappAutoReplyEnabled: v })}
           />
         </div>
       </div>

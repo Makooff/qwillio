@@ -2607,6 +2607,8 @@ model ChatChannelSettings {
   allowedDomains      String[] @default([]) @map("allowed_domains")
   brandColor          String?  @map("brand_color") @db.VarChar(9)
   smsAutoReplyEnabled Boolean  @default(false) @map("sms_auto_reply_enabled")
+  /// Même réponse automatique, pour les messages WhatsApp reçus sur la même ligne.
+  whatsappAutoReplyEnabled Boolean @default(false) @map("whatsapp_auto_reply_enabled")
   /// Page publique de réservation (/reserver/<publicKey>): éteinte par défaut.
   bookingPageEnabled  Boolean  @default(false) @map("booking_page_enabled")
   createdAt           DateTime @default(now()) @map("created_at")
@@ -2616,7 +2618,7 @@ model ChatChannelSettings {
   @@map("chat_channel_settings")
 }
 
-/// Une conversation écrite (widget web, SMS, WhatsApp plus tard).
+/// Une conversation écrite (widget web, SMS, WhatsApp).
 model ChatConversation {
   id             String        @id @default(uuid()) @db.Uuid
   clientId       String        @map("client_id") @db.Uuid

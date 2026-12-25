@@ -12,7 +12,7 @@ import { isPlaceholderName, nameProblem } from '../../utils/spelled-name';
 import { availableSlots, createWrittenBooking } from './chat-booking.service';
 
 /**
- * Le réceptionniste ÉCRIT: widget du site, SMS, WhatsApp plus tard.
+ * Le réceptionniste ÉCRIT: widget du site, SMS, WhatsApp.
  *
  * UNE base de connaissances et UN agenda avec la voix. Le prompt est celui de
  * l'agent vocal (`buildSystemPrompt`: vouvoiement, champs nommés avant la FAQ,

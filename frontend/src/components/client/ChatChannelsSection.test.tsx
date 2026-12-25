@@ -68,4 +68,15 @@ describe('ChatChannelsSection, the simple setup', () => {
     fireEvent.submit(field.closest('form')!);
     expect(await screen.findByText('Cette adresse n’est pas valide.')).toBeInTheDocument();
   });
+
+  it('opens WhatsApp only once the number is registered', async () => {
+    get.mockResolvedValue({ data: { ...base, smsLine: '+32460000001', whatsappReady: false } });
+    render(<ChatChannelsSection />);
+    expect(await screen.findByRole('switch', { name: 'Réponse sur WhatsApp' })).toBeDisabled();
+    cleanup();
+    get.mockResolvedValue({ data: { ...base, smsLine: '+32460000001', whatsappReady: true } });
+    render(<ChatChannelsSection />);
+    fireEvent.click(await screen.findByRole('switch', { name: 'Réponse sur WhatsApp' }));
+    await waitFor(() => expect(put).toHaveBeenCalledWith('/my-dashboard/chat/settings', { whatsappAutoReplyEnabled: true }));
+  });
 });

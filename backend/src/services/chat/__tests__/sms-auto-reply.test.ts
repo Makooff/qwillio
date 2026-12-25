@@ -5,7 +5,7 @@ import path from 'path';
 const h = vi.hoisted(() => ({
   line: vi.fn(), settings: vi.fn(), optUpsert: vi.fn(), optDelete: vi.fn(), optFind: vi.fn(),
   convUpdateMany: vi.fn(), convFind: vi.fn(), convCreate: vi.fn(), client: vi.fn(),
-  respond: vi.fn(), send: vi.fn(), dispatch: vi.fn(),
+  respond: vi.fn(), send: vi.fn(), wa: vi.fn(), media: vi.fn(), hear: vi.fn(), dispatch: vi.fn(),
 }));
 
 vi.mock('../../../config/database', () => ({
@@ -20,6 +20,8 @@ vi.mock('../../../config/database', () => ({
 vi.mock('../../../config/logger', () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock('../chat-engine.service', () => ({ respond: h.respond }));
 vi.mock('../../sms.service', () => ({ smsService: { sendSMS: h.send } }));
+vi.mock('../whatsapp-line', () => ({ sendWhatsappReply: h.wa, readTwilioMedia: h.media }));
+vi.mock('../../transcription.service', () => ({ transcriptionService: { transcribe: h.hear } }));
 vi.mock('../../notification-center.service', () => ({ notificationCenter: { dispatch: h.dispatch } }));
 
 import { routeChatSms, MAX_SMS_PER_THREAD } from '../sms-auto-reply.service';
@@ -99,8 +101,39 @@ describe('routeChatSms', () => {
     expect(actions[8]).toBe('rate-limited');
   });
 
-  it('ignores WhatsApp traffic (scaffold not wired)', async () => {
-    expect((await routeChatSms({ from: 'whatsapp:+32475123456', to: 'whatsapp:+14155238886', body: 'hi' })).claimed).toBe(false);
+  describe('WhatsApp', () => {
+    const wa = (body: string, media?: { url: string; type: string }) => ({ from: `whatsapp:${caller()}`, to: `whatsapp:${LINE}`, body, media });
+    beforeEach(() => {
+      h.settings.mockResolvedValue({ smsAutoReplyEnabled: false, whatsappAutoReplyEnabled: true });
+      h.wa.mockResolvedValue({ success: true });
+      h.media.mockResolvedValue(Buffer.from('x'));
+    });
+
+    it('answers on WhatsApp, from the client line, never by SMS', async () => {
+      const m = wa('Zijn jullie open?');
+      const r = await routeChatSms(m);
+      await r.pending;
+      expect(h.respond).toHaveBeenCalledWith(expect.objectContaining({ channel: 'whatsapp', knownPhone: m.from.slice(9) }));
+      expect(h.convCreate).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ channel: 'whatsapp' }) }));
+      expect(h.wa).toHaveBeenCalledWith({ from: LINE, to: m.from.slice(9), body: 'Goedendag.', clientId: 'c1' });
+      expect(h.send).not.toHaveBeenCalled();
+    });
+
+    it('has its own switch', async () => {
+      h.settings.mockResolvedValue({ smsAutoReplyEnabled: true, whatsappAutoReplyEnabled: false });
+      expect((await routeChatSms(wa('hallo'))).claimed).toBe(false);
+    });
+
+    it('listens to a voice message, looks at a photo, and says when it could not', async () => {
+      h.hear.mockResolvedValue({ text: 'Ik wil een afspraak', language: 'nl' });
+      await (await routeChatSms(wa('', { url: 'https://api.twilio.com/a', type: 'audio/ogg; codecs=opus' }))).pending;
+      expect(h.respond.mock.calls[0][0].text).toBe('Ik wil een afspraak');
+      await (await routeChatSms(wa('Dit is stuk', { url: 'https://api.twilio.com/b', type: 'image/jpeg' }))).pending;
+      expect(h.respond.mock.calls[1][0]).toMatchObject({ text: 'Dit is stuk', image: 'data:image/jpeg;base64,eA==' });
+      h.media.mockResolvedValue(null);
+      await (await routeChatSms(wa('', { url: 'https://api.twilio.com/c', type: 'application/pdf' }))).pending;
+      expect(h.respond.mock.calls[2][0].text).toBe('(bijlage die niet gelezen kon worden)');
+    });
   });
 });
 
