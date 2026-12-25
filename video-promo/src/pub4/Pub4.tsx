@@ -10,7 +10,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame } from 'remotion';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { EASE_IN_OUT, EASE_OUT, mix, p, useOutfit } from '../lib';
-import { J, MarkIn, useFonts } from '../pub2/Pub2';
+import { J, MARK_LEAD, MarkIn, covered, useFonts } from '../pub2/Pub2';
 import { MacBookBookings } from '../pub2/mac';
 import { Canvas, Frame, Phone, STAGE, buzzAngle, reveal, spring } from '../pub3/Pub3';
 import { IncomingCall, LockScreen, Notification } from '../pub3/ios';
@@ -201,6 +201,7 @@ export const Pub4: React.FC = () => {
   useFonts();
   const t = useCurrentFrame() / FPS;
   const levels = useVoiceLevels();
+  const under = covered(t - T.end.at + MARK_LEAD);
 
   return (
     <AbsoluteFill>
@@ -292,19 +293,20 @@ export const Pub4: React.FC = () => {
       )}
 
       {/* 8. Les meilleurs moteurs, en temps réel : le rond au-dessus de la fiche. */}
-      {between(t, T.tech.at, T.tech.out) && (
-        <AbsoluteFill style={{ opacity: sceneAlpha(t, T.tech) }}>
+      {/* Elle ne sort pas : les bulles du logo la recouvrent, puis elle disparaît dessous. */}
+      {t >= T.tech.at && !under && (
+        <AbsoluteFill style={{ opacity: sceneAlpha(t, { at: T.tech.at, out: T.tech.out + 3 }) }}>
           <Orb t={t} size={300} y={520} levels={levels} />
           <div style={{ position: 'absolute', inset: 0, transform: 'translateY(260px)' }}><Engines t={t} from={T.tech.at + 0.5} /></div>
         </AbsoluteFill>
       )}
 
-      {VLINES.map((l) => <Said key={l.id} line={l} t={t} />)}
+      {VLINES.map((l) => (l === T.v10 ? !under && <Said key={l.id} line={{ ...l, out: l.out + 3 }} t={t} /> : <Said key={l.id} line={l} t={t} />))}
 
       {/* Fin */}
-      {t >= T.end.at && (
+      {t >= T.end.at - MARK_LEAD && (
         <AbsoluteFill>
-          <MarkIn id="c4" dt={t - T.end.at} dur={T.end.formed - T.end.at} />
+          <MarkIn id="c4" dt={t - T.end.at + MARK_LEAD} />
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: INK, opacity: p(t, T.end.formed - 0.3, 0.4, (x) => x), filter: `blur(${(1 - p(t, T.end.formed - 0.3, 0.4)) * 10}px)`, ...ff }}>Qwillio</div>
           <Said line={T.v8} t={t} size={52} y={J.close.y + J.close.R + 250} />
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 380, textAlign: 'center', fontSize: 34, color: BODY, opacity: p(t, T.v8.at + 1.6, 0.5), filter: `blur(${(1 - p(t, T.v8.at + 1.6, 0.5)) * 10}px)`, ...ff }}>qwillio.com</div>
