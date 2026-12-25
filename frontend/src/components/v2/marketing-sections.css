@@ -32,7 +32,7 @@
 .qms-launch-grid .qms-media { height: 270px; padding: 20px; }
 .qms-launch-grid .qms-paper { padding: 19px; gap: 12px; }
 .qms-step-heading { display: flex; gap: 13px; align-items: start; margin: 24px 0 13px; }
-.qms-step-heading > span { color: var(--qms-accent); font-size: 15px; border: 1px solid rgb(var(--q2-plate)); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; flex-shrink: 0; }
+.qms-step-heading > span { background: var(--qms-paper); color: var(--qms-accent); font-size: 15px; border: 1px solid rgb(var(--q2-plate)); border-radius: 50%; width: 30px; height: 30px; display: grid; place-items: center; flex-shrink: 0; }
 .qms-step-heading h3 { font-size: 22px; }
 .qms-call-header { display: flex; align-items: center; gap: 12px; }
 .qms-call-header > div { display: grid; gap: 4px; min-width: 0; }

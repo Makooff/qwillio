@@ -14,7 +14,7 @@ import React from 'react';
 import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { useAudioData, visualizeAudio } from '@remotion/media-utils';
 import { EASE_IN_OUT, EASE_OUT, mix, p, useOutfit } from '../lib';
-import { J, MarkIn, useFonts } from '../pub2/Pub2';
+import { J, MARK_HOLD, MARK_LEAD, MarkIn, useFonts } from '../pub2/Pub2';
 import { MacBookBookings } from '../pub2/mac';
 import { Canvas, Phone, buzzAngle, reveal, spring } from '../pub3/Pub3';
 import { Device, InCallScreen, IncomingCall, LockScreen, Notification } from '../pub3/ios';
@@ -433,7 +433,7 @@ function AnyPhone(props: { t: number; inAt: number; outAt: number; children: Rea
   );
 }
 
-function Scene({ t, s, prev, levels, fps, lang, F, index = 0 }: { t: number; s: TScene; prev?: TScene; levels: Levels; fps: number; lang: Lang; F: Fmt; index?: number }) {
+function Scene({ t, s, until, prev, levels, fps, lang, F, index = 0 }: { t: number; s: TScene; /** la vraie fin du plan, quand la sortie est retardée */ until?: number; prev?: TScene; levels: Levels; fps: number; lang: Lang; F: Fmt; index?: number }) {
   const cine = useCine();
   const v = s.visual;
   const L = STR[lang];
@@ -507,7 +507,7 @@ function Scene({ t, s, prev, levels, fps, lang, F, index = 0 }: { t: number; s: 
   }
   else if (v.kind === 'learn') body = <LearnCard t={t} s={s} question={v.question} answer={v.answer} lang={lang} />;
   else if (v.kind === 'message') body = <MessageNote t={t} from={s.card} lang={lang} />;
-  else if (v.kind === 'mac') body = <MacCard t={t} s={s} />;
+  else if (v.kind === 'mac') body = <MacCard t={t} s={until === undefined ? s : { ...s, out: until }} />;
   else if (v.kind === 'type' && v.tag) {
     const tk = reveal(t, s.at + 0.05, 0.5);
     const dark = ['APRÈS', 'AFTER', 'NA'].includes(v.tag);
@@ -529,7 +529,7 @@ function Scene({ t, s, prev, levels, fps, lang, F, index = 0 }: { t: number; s: 
     return (
       <AbsoluteFill>
         <div style={{ position: 'absolute', left: L2.stage.x, top: L2.stage.y, width: 1080, height: 1920, transformOrigin: '0 0', transform: `scale(${L2.stage.k})` }}>
-          {cine ? <CameraRig t={t} at={s.at} out={s.out} index={index}>{stage}</CameraRig> : stage}
+          {cine ? <CameraRig t={t} at={s.at} out={until ?? s.out} leave={s.out} index={index}>{stage}</CameraRig> : stage}
         </div>
         <div style={{ position: 'absolute', left: L2.col.x, top: 0, width: 1080, height: F.h / L2.col.k, transformOrigin: '0 0', transform: `scale(${L2.col.k})` }}>
           {over}
@@ -542,7 +542,7 @@ function Scene({ t, s, prev, levels, fps, lang, F, index = 0 }: { t: number; s: 
     // la scène est un plan : la caméra tourne autour, les titres restent à l'écran
     return (
       <AbsoluteFill>
-        <CameraRig t={t} at={s.at} out={s.out} index={index}>
+        <CameraRig t={t} at={s.at} out={until ?? s.out} leave={s.out} index={index}>
           <AbsoluteFill style={{ transformStyle: 'preserve-3d', transformOrigin: '540px 1000px', transform: `translateY(${F.body.dy}px) scale(${F.body.k})` }}>{body}</AbsoluteFill>
         </CameraRig>
         {over}
@@ -580,6 +580,15 @@ export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poste
   // phrases, presque effacée sous les voix.
   const music = (x: number) => 0.6 * p(x, 0, 0.6, (y) => y) * (1 - p(x, T.end.at - 0.3, 0.8)) * (1 - 0.72 * talking(x));
 
+  // La fin : les bulles entrent un peu avant la fin du dernier plan (MARK_LEAD).
+  const markAt = T.end.at - MARK_LEAD;
+  const endK = F.land?.end.k ?? F.end.k;
+  const extra = (F.w / endK - 1080) / 2;
+  const last = T.scenes[T.scenes.length - 1];
+  const heldOut = last.out + MARK_HOLD;
+  const held: TScene = { ...last, out: heldOut, tsay: last.tsay && last.tsay.out > markAt - 0.2 ? { ...last.tsay, out: heldOut - 0.1 } : last.tsay };
+  const lastOn = between(t, last.at, heldOut + 0.05);
+
   return (
     <CineCtx.Provider value={cine}>
     <LookCtx.Provider value={look}>
@@ -589,17 +598,19 @@ export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poste
       {t < T.end.at && !cine && (
         <div style={{ position: 'absolute', left: 0, right: 0, top: F.brandY, textAlign: 'center', fontSize: 30, fontWeight: 600, letterSpacing: '-0.01em', color: INK, opacity: 0.55 * (1 - p(t, T.end.at - 0.4, 0.4)), ...ff }}>Qwillio</div>
       )}
-      {T.scenes.map((s, i) => between(t, s.at, s.out + 0.05) && <Scene key={i} t={t} s={s} prev={T.scenes[i - 1]} levels={levels} fps={fps} lang={T.lang} F={F} index={i} />)}
+      {T.scenes.map((s, i) => i < T.scenes.length - 1 && between(t, s.at, s.out + 0.05) && <Scene key={i} t={t} s={s} prev={T.scenes[i - 1]} levels={levels} fps={fps} lang={T.lang} F={F} index={i} />)}
+      {/* Le dernier plan sort un peu plus tard : le logo entre par-dessus lui. */}
+      {lastOn && <Scene t={t} s={held} until={last.out} prev={T.scenes[T.scenes.length - 2]} levels={levels} fps={fps} lang={T.lang} F={F} index={T.scenes.length - 1} />}
 
-      {t >= T.end.at && (
+      {t >= markAt && (
         <AbsoluteFill style={F.land ? { left: F.land.end.x, top: F.land.end.y, width: 1080, height: 1920, transformOrigin: '0 0', transform: `scale(${F.land.end.k})` } : { transformOrigin: '540px 960px', transform: `translateY(${F.end.dy}px) scale(${F.end.k})` }}>
           {cine ? (
             <AbsoluteFill style={{ perspective: 1400 }}>
               <AbsoluteFill style={{ WebkitBoxReflect: 'below -560px linear-gradient(transparent 82%, rgba(255,255,255,0.18))' } as React.CSSProperties}>
-                <MarkIn id={`c-${id}`} dt={t - T.end.at} extra={(F.w / (F.land?.end.k ?? F.end.k) - 1080) / 2} />
+                <MarkIn id={`c-${id}`} dt={t - markAt} extra={extra} />
               </AbsoluteFill>
             </AbsoluteFill>
-          ) : <MarkIn id={`c-${id}`} dt={t - T.end.at} extra={(F.w / (F.land?.end.k ?? F.end.k) - 1080) / 2} />}
+          ) : <MarkIn id={`c-${id}`} dt={t - markAt} extra={extra} />}
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: INK, opacity: p(t, T.end.formed - 0.3, 0.4, (x) => x), filter: `blur(${(1 - p(t, T.end.formed - 0.3, 0.4)) * 10}px)`, ...ff }}>Qwillio</div>
           <Said line={T.end.say} t={t} size={52} y={J.close.y + J.close.R + 250} />
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 380, textAlign: 'center', fontSize: 34, color: BODY, opacity: p(t, T.end.say.at + 1.4, 0.5), filter: `blur(${(1 - p(t, T.end.say.at + 1.4, 0.5)) * 10}px)`, ...ff }}>{L.cta}</div>

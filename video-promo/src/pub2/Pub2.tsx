@@ -100,39 +100,34 @@ export function Mark({ which, k, id }: { which: 'open' | 'close'; k: number; id:
   );
 }
 
-/** Le centre horizontal d'un contour (moyenne de tous ses points). */
-function centerX(d: string) {
-  const n = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
-  let sum = 0;
-  for (let i = 0; i < n.length; i += 2) sum += n[i];
-  return sum / (n.length / 2);
-}
-
-/** Durée de l'arrivée des deux ronds, en secondes. */
-export const MARK_IN = 1.5;
+/** Les formes partent avant la fin du dernier plan, et passent par-dessus lui. */
+export const MARK_LEAD = 0.7;
+/** Durée de l'arrivée des deux formes, en secondes (2,5 s dans la webapp). */
+export const MARK_IN = 1.7 + MARK_LEAD;
+/** Le dernier plan ne s'efface qu'une fois les formes au milieu : ce temps en plus. */
+export const MARK_HOLD = 0.6;
+const END = { l: compile(frames.vend.left), r: compile(frames.vend.right) };
+/** Ce que chaque forme montre déjà au départ : de quoi la reculer juste hors du cadre, pour qu'elles entrent ensemble. */
+const xs = (n: number[]) => n.filter((_, i) => i % 2 === 0);
+const INSET = { l: Math.max(...xs(END.l.nums[0])), r: 1080 - Math.min(...xs(END.r.nums[0])) };
 
 /**
- * Le logo de fin : le rond mauve entre par la gauche, le rose par la droite, tous les
- * deux depuis l'EXTÉRIEUR du cadre, et ils se rejoignent. Une seule courbe pour le
- * trajet et la forme : ça bouge dès la première image, sans pause ni fondu.
+ * Le logo de fin : l'ouverture de la webapp (SplashScreen), mêmes formes liquides,
+ * mêmes tailles, même trajet. Une seule différence : au lieu d'être déjà posées au
+ * bord et d'y attendre, elles entrent depuis l'EXTÉRIEUR du cadre, la mauve par la
+ * gauche, la rose par la droite, et l'entrée se fond dans le trajet. Aucune pause.
  * `extra` : ce que le cadre montre au-delà des 1080 px de chaque côté.
  */
-export function MarkIn({ dt, id, extra = 0 }: { dt: number; id: string; extra?: number }) {
-  const u = Math.min(1, Math.max(0, dt / MARK_IN));
-  const e = 1 - Math.pow(1 - u, 3);
-  const j = J.close, k = 0.5 + 0.5 * e;
-  const lobe = (path: typeof j.l, side: 1 | -1) => {
-    const d = pathAt(path, k);
-    const end = centerX(pathAt(path, 1));
-    const start = 540 + side * (540 + extra + 330);
-    return { d, tr: `translate(${end + (start - end) * (1 - e) - centerX(d)} 0)` };
-  };
-  const L = lobe(j.l, -1), R = lobe(j.r, 1);
+export function MarkIn({ dt, id, extra = 0, dur = MARK_IN }: { dt: number; id: string; extra?: number; dur?: number }) {
+  const u = Math.min(1, Math.max(0, dt / dur));
+  const enter = Math.pow(1 - Math.min(1, u / 0.42), 3), wide = extra * (1 - u * u * (3 - 2 * u));
+  const L = pathAt(END.l, u), R = pathAt(END.r, u);
+  const tl = `translate(${-(INSET.l * enter + wide)} 0)`, tr = `translate(${INSET.r * enter + wide} 0)`;
   return (
     <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
-      <defs><clipPath id={id}><path d={L.d} transform={L.tr} /></clipPath></defs>
-      <path d={R.d} transform={R.tr} fill="#CD6BFB" /><path d={L.d} transform={L.tr} fill="#7A5FFF" />
-      <g clipPath={`url(#${id})`}><path d={R.d} transform={R.tr} fill="#7349FE" /></g>
+      <defs><clipPath id={id}><path d={L} transform={tl} /></clipPath></defs>
+      <path d={R} transform={tr} fill="#CD6BFB" /><path d={L} transform={tl} fill="#7A5FFF" />
+      <g clipPath={`url(#${id})`}><path d={R} transform={tr} fill="#7349FE" /></g>
     </svg>
   );
 }
@@ -337,7 +332,7 @@ export const Pub2: React.FC = () => {
       {/* 13. Fin */}
       {t >= T.end.at && (
         <AbsoluteFill style={{ background: '#000' }}>
-          <Mark which="close" id="c2" k={(t - T.end.at) / (T.end.formed - T.end.at)} />
+          <MarkIn id="c2" dt={t - T.end.at} dur={T.end.formed - T.end.at} />
           <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 70, textAlign: 'center', fontSize: 84, fontWeight: 600, letterSpacing: '-0.025em', color: '#FDFDFF', opacity: p(t, T.end.formed - 0.1, 0.5, (x) => x), ...ff }}>Qwillio</div>
           <div style={{ position: 'absolute', left: 80, right: 80, top: J.close.y + J.close.R + 220, textAlign: 'center', fontSize: 52, fontWeight: 300, letterSpacing: '-0.02em', lineHeight: 1.2, color: '#C8C8D0', opacity: p(t, T.end.line, 0.6), filter: `blur(${(1 - p(t, T.end.line, 0.6)) * 14}px)`, ...ff }}>
             Elle décroche quand vous <span style={serif}>ne pouvez pas.</span>

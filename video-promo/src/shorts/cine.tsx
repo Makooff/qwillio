@@ -123,12 +123,12 @@ export function CineFinish({ w, h }: { w: number; h: number }) {
  * pendant que la scène vit, et repart de l'autre côté. Le sens alterne d'une
  * scène à l'autre, comme un plan qui tourne autour du sujet.
  */
-export function CameraRig({ t, at, out, index, children, origin = '540px 1000px' }: { t: number; at: number; out: number; index: number; children: React.ReactNode; origin?: string }) {
+export function CameraRig({ t, at, out, leave = out, index, children, origin = '540px 1000px' }: { t: number; at: number; out: number; /** quand la caméra s'en va, si ce n'est pas à la fin du plan */ leave?: number; index: number; children: React.ReactNode; origin?: string }) {
   const dir = index % 2 ? -1 : 1;
   const { move } = useLook();
   const inK = expo(p(t, at, 1.1, (x) => x));
   const live = p(t, at, Math.max(0.1, out - at), (x) => x);
-  const outK = smooth(p(t, out - 0.45, 0.45, (x) => x));
+  const outK = smooth(p(t, leave - 0.45, 0.45, (x) => x));
   let ry = 0, rx = 0, rz = 0, z = 0, tx = 0, ty = 0;
   if (move === 'orbit') { // pivote autour du sujet, le sens alterne
     ry = dir * (22 * (1 - inK) - 5 * live) - dir * 18 * outK;
