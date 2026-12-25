@@ -1,11 +1,10 @@
 import { useEffect } from 'react';
-import { ArrowRight, Heart, Compass, MapPin, PhoneOff, Zap, type LucideIcon } from '../../components/icons';
+import { ArrowRight, CalendarCheck, Heart, Compass, MapPin, PhoneOff, Zap, type LucideIcon } from '../../components/icons';
 import { useSEO } from '../../hooks/useSEO';
 import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
 import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink } from '../../components/v2/Button';
-import LogoOrbs from '../../components/v2/LogoOrbs';
 import RevealV2 from '../../components/v2/RevealV2';
 import { pick } from '../../lib/locale';
 
@@ -86,7 +85,7 @@ export default function About() {
     },
     {
       num: '03',
-      bg: 'bg-q2-band border border-q2-plate',
+      bg: 'bg-q2-band border border-q2-card-line',
       span: 'md:col-span-12',
       icon: Zap,
       title: tr('Dire ce qu’elle ne fait pas', 'Saying what she does not do', 'Zeggen wat ze niet doet'),
@@ -126,18 +125,34 @@ export default function About() {
             </Lead>
           </RevealV2>
           <RevealV2 index={1} className="grid grid-cols-[1.25fr_1fr] gap-4 sm:gap-5">
-            <img
-              src="/marketing/owner-phone.webp"
-              alt={tr('Une personne consulte son téléphone, photo d’illustration', 'A person checking their phone, illustrative photo', 'Iemand bekijkt de gsm, illustratiefoto')}
-              width={1200}
-              height={1800}
-              decoding="async"
-              className="row-span-2 h-full max-h-[520px] w-full rounded-2xl object-cover"
-            />
-            {/* Fond clair dans les deux thèmes: les orbes se fondent en « multiply »,
-                qui noircit le violet sur un fond sombre. */}
-            <div className="flex items-center justify-center rounded-2xl bg-[#e8e3ff] p-4">
-              <LogoOrbs className="w-full max-w-[190px]" />
+            {/* Un appel décroché, puis le rendez-vous noté: décor, le texte à
+                gauche dit déjà la même chose. */}
+            <div className="row-span-2 flex flex-col rounded-2xl bg-[color:var(--q2-tint-indigo)] p-4 sm:p-6" aria-hidden="true">
+              <div className="flex flex-col items-center pt-2 text-center sm:pt-4">
+                <img src="/characters/lea.webp" alt="" decoding="async" className="h-24 w-24 rounded-full bg-q2-canvas object-cover sm:h-32 sm:w-32" />
+                <p className="mt-4 text-lg font-medium text-q2-ink">Léa</p>
+                <p className="mt-0.5 text-sm tabular-nums text-q2-body">{tr('En ligne', 'On a call', 'In gesprek')} · 00:24</p>
+                <div className="mt-5 flex h-9 items-center gap-[5px]">
+                  {[10, 20, 32, 16, 26, 36, 22, 12, 28, 18, 10].map((h, i) => (
+                    <span key={i} className="w-[5px] rounded-full bg-q2-indigo" style={{ height: h }} />
+                  ))}
+                </div>
+              </div>
+              <div className="mt-auto space-y-2.5 pt-6 text-[13px] leading-snug sm:text-[15px]">
+                <p className="mr-3 rounded-2xl bg-q2-canvas px-4 py-3 text-q2-ink sm:mr-8">
+                  {tr('Bonjour, que puis-je faire pour vous ?', 'Hello, how can I help you?', 'Goedendag, waarmee kan ik u helpen?')}
+                </p>
+                <p className="q2-brand ml-3 rounded-2xl px-4 py-3 sm:ml-8">
+                  {tr('Je voudrais un rendez-vous mardi.', 'I would like an appointment on Tuesday.', 'Ik wil graag een afspraak op dinsdag.')}
+                </p>
+              </div>
+            </div>
+            <div className="flex min-h-[190px] flex-col justify-between gap-6 rounded-2xl bg-[color:var(--q2-tint-violet)] p-5 sm:min-h-[230px] sm:p-6" aria-hidden="true">
+              <CalendarCheck size={22} className="text-[color:var(--q2-violet-ink)]" />
+              <div>
+                <p className="text-sm text-q2-body">{tr('Rendez-vous noté', 'Appointment booked', 'Afspraak genoteerd')}</p>
+                <p className="mt-1 text-2xl font-medium leading-tight text-q2-ink sm:text-[28px]">{tr('Mardi', 'Tuesday', 'Dinsdag')}<br />14:00</p>
+              </div>
             </div>
             <div className="q2-brand flex min-h-[150px] flex-col justify-between gap-6 rounded-2xl p-5 sm:p-6">
               <MapPin size={22} aria-hidden="true" />
@@ -174,7 +189,7 @@ export default function About() {
               </div>
             </RevealV2>
             <RevealV2 className="md:col-span-7">
-              <div className="flex h-full flex-col rounded-2xl border border-q2-plate bg-q2-band p-6 sm:p-9">
+              <div className="flex h-full flex-col rounded-2xl border border-q2-card-line bg-q2-band p-6 sm:p-9">
                 <h3 className="q2-h3 text-q2-ink">{tr('Ce qui existait', 'What existed', 'Wat er bestond')}</h3>
                 <p className="mt-4 text-base leading-[1.65] text-q2-body q2-body-text">
                   {tr('Les solutions existantes coûtaient trop cher (un réceptionniste humain coûte couramment plusieurs dizaines de milliers d\'euros par an une fois charges, congés et turnover compris) ou étaient trop primitives (répondeurs sans intelligence). Personne ne proposait l\'évidence : une IA vocale capable de tenir une vraie conversation, prendre un rendez-vous, et qualifier un lead.', 'Existing solutions were either too expensive (a human receptionist commonly costs tens of thousands of euros a year once social charges, holidays and turnover are counted) or too primitive (dumb voicemail). Nobody offered the obvious: a voice AI that could hold a real conversation, book an appointment, and qualify a lead.', 'De bestaande oplossingen waren te duur (een menselijke receptionist kost al snel enkele tienduizenden euro per jaar, met lasten, verlof en verloop erbij) of te primitief (antwoordapparaten zonder intelligentie). Niemand bood het voor de hand liggende aan: een stem-AI die een echt gesprek kan voeren, een afspraak kan vastleggen en een lead kan inschatten.')}

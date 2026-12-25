@@ -70,7 +70,7 @@ export default function Press() {
           <H2 id="press-logos" className="mb-10">{tr('Logos', 'Logos', 'Logo’s')}</H2>
           <ul role="list" className="grid sm:grid-cols-[1.4fr_1fr_1fr] gap-4">
             {LOGOS.map((l, i) => (
-              <RevealV2 key={l.file} index={i} as="li" className="rounded-2xl border border-q2-plate bg-q2-canvas p-6 flex flex-col">
+              <RevealV2 key={l.file} index={i} as="li" className="rounded-2xl border border-q2-card-line bg-q2-canvas p-6 flex flex-col">
                 <div className="flex-1 flex items-center justify-center py-8">
                   <img src={l.file} alt="" className="max-h-24 w-auto" loading="lazy" />
                 </div>

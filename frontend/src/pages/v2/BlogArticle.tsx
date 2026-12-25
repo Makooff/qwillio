@@ -153,7 +153,7 @@ export default function BlogArticle() {
               <li key={a.slug}>
                 <Link
                   to={`/blog/${a.slug}`}
-                  className="q2-card-hover flex h-full flex-col overflow-hidden rounded-2xl border border-q2-plate bg-q2-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
+                  className="q2-card-hover flex h-full flex-col overflow-hidden rounded-2xl border border-q2-card-line bg-q2-canvas focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40"
                 >
                   <BlogCover slug={a.slug} className="h-48" />
                   <span className="block p-6 sm:p-8">

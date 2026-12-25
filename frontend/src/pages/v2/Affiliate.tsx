@@ -134,7 +134,7 @@ export default function Affiliate() {
     },
     {
       num: '03',
-      bg: 'bg-q2-canvas border border-q2-plate',
+      bg: 'bg-q2-canvas border border-q2-card-line',
       span: 'md:col-span-12',
       icon: Wallet,
       title: tr('Gagnez', 'Earn', 'Verdien'),

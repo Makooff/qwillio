@@ -29,6 +29,10 @@
   --q2-canvas: 253 252 252;
   --q2-band: 226 226 225;
   --q2-plate: 203 203 201;
+  /* Filet d'une carte grise: la couleur de la carte en clair, donc invisible
+     (« enlève le contour gris foncé de la card », 25/12/2026). En sombre la
+     carte se confond avec la page, le filet y reste. */
+  --q2-card-line: var(--q2-band);
   --q2-ink: 29 29 31;
   --q2-graphite: 68 64 59;
   /* body et faint assombris le 04/12/2026 (audit axe, WCAG AA) : faint
@@ -128,6 +132,7 @@
   --q2-canvas: 10 10 10;
   --q2-band: 17 17 17;
   --q2-plate: 27 27 27;
+  --q2-card-line: var(--q2-plate);
   --q2-ink: 245 245 247;
   --q2-graphite: 199 199 204;
   --q2-body: 161 161 168;
@@ -173,6 +178,7 @@
     --q2-canvas: 10 10 10;
     --q2-band: 17 17 17;
     --q2-plate: 27 27 27;
+    --q2-card-line: var(--q2-plate);
     --q2-ink: 245 245 247;
     --q2-graphite: 199 199 204;
     --q2-body: 161 161 168;

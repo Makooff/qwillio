@@ -301,7 +301,7 @@ export default function HowItWorks() {
               ))}
             </ul>
           </RevealV2>
-          <RevealV2 index={1} className="rounded-2xl border border-q2-plate bg-q2-band p-7 md:p-9">
+          <RevealV2 index={1} className="rounded-2xl border border-q2-card-line bg-q2-band p-7 md:p-9">
             <Eyebrow tone="neutral" className="mb-4">
               {tr('Ce qu’elle ne fait pas', 'What she does not do', 'Wat ze niet doet')}
             </Eyebrow>

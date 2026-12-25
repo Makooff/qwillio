@@ -19,7 +19,7 @@ interface CardV2Props extends HTMLAttributes<HTMLDivElement> {
 }
 
 const VARIANTS: Record<CardVariant, string> = {
-  band: 'bg-q2-band border border-q2-plate',
+  band: 'bg-q2-band border border-q2-card-line',
   canvas: 'bg-q2-canvas border border-q2-plate',
   drenched: 'bg-q2-carbon border border-q2-graphite-d',
   brand: 'q2-brand',

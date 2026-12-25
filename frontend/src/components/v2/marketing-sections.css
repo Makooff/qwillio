@@ -24,7 +24,7 @@
 .qms-benefit-support [data-benefit] { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); align-items: start; gap: 36px; }
 .qms-benefit-support h3 { font-size: clamp(20px,1.8vw,25px); margin: 0; }
 .qms-benefit-symbol { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; color: var(--qms-accent); background: rgb(var(--q2-band)); }
-.qms-benefit-support.qms-benefit-antispam { margin-top: 48px; padding: clamp(24px,3vw,40px); border: 1px solid rgb(var(--q2-plate)); border-radius: 16px; background: rgb(var(--q2-band)); }
+.qms-benefit-support.qms-benefit-antispam { margin-top: 48px; padding: clamp(24px,3vw,40px); border: 1px solid rgb(var(--q2-card-line)); border-radius: 16px; background: rgb(var(--q2-band)); }
 .qms-benefit-antispam .qms-benefit-symbol { background: rgb(var(--q2-canvas)); }
 .qms-phone-stage { height: 430px; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 16px; background: rgb(var(--q2-band)); }
 

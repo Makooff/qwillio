@@ -98,7 +98,7 @@ export default function Blog() {
                   <Link
                     to={`/blog/${article.slug}`}
                     aria-label={isFr ? article.titleFr : article.title}
-                    className={`group q2-card-hover flex h-full flex-col overflow-hidden rounded-2xl border border-q2-plate bg-q2-band focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 ${lead ? 'lg:grid lg:grid-cols-[1.15fr_1fr]' : ''}`}
+                    className={`group q2-card-hover flex h-full flex-col overflow-hidden rounded-2xl border border-q2-card-line bg-q2-band focus:outline-none focus-visible:ring-2 focus-visible:ring-q2-indigo/40 ${lead ? 'lg:grid lg:grid-cols-[1.15fr_1fr]' : ''}`}
                   >
                     <BlogCover slug={article.slug} className={lead ? 'h-56 sm:h-72 lg:h-auto lg:min-h-[400px]' : 'h-52 sm:h-60'} />
                     <div className={`flex flex-1 flex-col p-6 sm:p-8 ${lead ? 'lg:justify-center lg:p-11' : ''}`}>

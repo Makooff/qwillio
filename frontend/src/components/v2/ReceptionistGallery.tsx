@@ -86,7 +86,7 @@ export default function ReceptionistGallery({ isFr }: { isFr: boolean }) {
       </div>
 
       {/* Carte du preset sélectionné */}
-      <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-start border border-q2-plate bg-q2-band rounded-2xl p-6 sm:p-8 max-w-[640px]">
+      <div className="grid sm:grid-cols-[auto_1fr] gap-6 items-start border border-q2-card-line bg-q2-band rounded-2xl p-6 sm:p-8 max-w-[640px]">
         <img
           key={p.id}
           src={`/characters/${p.id}.webp`}

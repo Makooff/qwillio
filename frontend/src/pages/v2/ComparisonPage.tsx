@@ -175,7 +175,7 @@ export default function ComparisonPage() {
               if (block.type === 'verdict') {
                 return (
                   <RevealV2 key={i} y={16}>
-                    <aside role="note" className="my-10 rounded-2xl border border-q2-plate bg-q2-band p-7 md:p-8">
+                    <aside role="note" className="my-10 rounded-2xl border border-q2-card-line bg-q2-band p-7 md:p-8">
                       <p className={`q2-eyebrow mb-3 ${VERDICT_TONE[block.tone]}`}>{block.title}</p>
                       <p className="text-[17px] leading-[1.6] text-q2-ink q2-body-text max-w-[620px]">
                         {block.text}
