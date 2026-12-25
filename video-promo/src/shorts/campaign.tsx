@@ -129,20 +129,25 @@ function Clock({ t, s, o }: { t: number; s: TScene; o: any }) {
   const now = mix(o.from, o.to ?? o.from, k);
   const night = Math.min(1, Math.max(0, (now - 18 * 60) / 180)) * (now > 6 * 60 + 600 ? 1 : now < 9 * 60 ? 0 : 1);
   const dayK = Math.min(1, Math.max(0, (now - 6 * 60) / (18 * 60)));
+  /* Quand le téléphone sonne, la carte se resserre et finit AU-DESSUS de lui :
+     pleine hauteur, elle recouvrait le haut de l'iPhone et le nom de l'appelant. */
+  const g = o.phone === 'ring'
+    ? { top: 450, height: 400, num: 160, numTop: 32, bar: 236, bottom: 30 }
+    : { top: o.phone ? 520 : 640, height: 560, num: 210, numTop: 70, bar: 360, bottom: 50 };
   return (
     <>
-      <div style={{ ...card, left: 90, right: 90, top: o.phone ? 520 : 640, height: 560, overflow: 'hidden', ...appear(t, s.at + 0.1, 0.6) }}>
+      <div style={{ ...card, left: 90, right: 90, top: g.top, height: g.height, overflow: 'hidden', ...appear(t, s.at + 0.1, 0.6) }}>
         <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, rgba(122,95,255,${0.04 + 0.1 * night}), rgba(255,255,255,0))` }} />
-        <div style={{ position: 'absolute', left: 0, right: 0, top: 70, textAlign: 'center', fontSize: 210, fontWeight: 300, letterSpacing: '-0.04em', color: INK, fontVariantNumeric: 'tabular-nums', ...ff }}>{hhmm(now)}</div>
-        <div style={{ position: 'absolute', left: 60, right: 60, top: 360, height: 6, borderRadius: 6, background: '#F1F0EE' }}>
+        <div style={{ position: 'absolute', left: 0, right: 0, top: g.numTop, textAlign: 'center', fontSize: g.num, fontWeight: 300, letterSpacing: '-0.04em', color: INK, fontVariantNumeric: 'tabular-nums', ...ff }}>{hhmm(now)}</div>
+        <div style={{ position: 'absolute', left: 60, right: 60, top: g.bar, height: 6, borderRadius: 6, background: '#F1F0EE' }}>
           <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${dayK * 100}%`, borderRadius: 6, background: INDIGO }} />
           <div style={{ position: 'absolute', left: `calc(${dayK * 100}% - 14px)`, top: -11, width: 28, height: 28, borderRadius: 28, background: '#fff', boxShadow: `0 0 0 3px ${INDIGO}` }} />
         </div>
-        <div style={{ position: 'absolute', left: 60, right: 60, top: 392, display: 'flex', justifyContent: 'space-between', fontSize: 24, color: BODY, ...ff }}><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 50, textAlign: 'center', fontSize: 34, color: INK, ...ff, ...appear(t, s.at + 0.6) }}>{o.label}</div>
+        <div style={{ position: 'absolute', left: 60, right: 60, top: g.bar + 32, display: 'flex', justifyContent: 'space-between', fontSize: 24, color: BODY, ...ff }}><span>6:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: g.bottom, textAlign: 'center', fontSize: 34, color: INK, ...ff, ...appear(t, s.at + 0.6) }}>{o.label}</div>
       </div>
       {o.phone === 'ring' && (
-        <PhoneAt t={t} s={s} x={324} y={1000} angle={8}>
+        <PhoneAt t={t} s={s} x={324} y={905} angle={3}>
           <LockScreen time={hhmm(now)} date={o.date} wallpaper={WALL} banner={t >= s.at + 0.5 ? <div style={reveal(t, s.at + 0.5)}><IncomingCall name={o.name} initials={o.initials} /></div> : undefined} />
         </PhoneAt>
       )}
