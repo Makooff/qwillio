@@ -86,6 +86,46 @@ export function resolveCalendar(client: ClientCalendarFields | null | undefined)
   return google ?? outlook ?? null;
 }
 
+/**
+ * Le fournisseur a REFUSÉ le jeton de rafraîchissement: seul le client peut
+ * réparer, en reconnectant son agenda.
+ *
+ * On ne lit que `invalid_grant`, le code OAuth de ce cas (Google le met dans le
+ * message, Microsoft dans le corps). Une panne réseau, un 5xx ou une clé
+ * d'application fausse (`invalid_client`) ne sont pas à réparer par le client:
+ * lui demander de reconnecter l'enverrait refaire un geste sans effet.
+ */
+export function refreshTokenRefused(error: unknown): boolean {
+  const e = error as { message?: unknown; body?: unknown; response?: { data?: { error?: unknown } } } | null | undefined;
+  return [e?.message, e?.body, e?.response?.data?.error]
+    .some(part => typeof part === 'string' && /\binvalid_grant\b/i.test(part));
+}
+
+export interface CalendarAccountState { email: string | null; needsReconnect: boolean }
+
+/**
+ * L'état d'un agenda branché, pour l'écran Intégrations: quel compte, et
+ * faut-il le reconnecter. Seule la FRAPPE du jeton décide. Un refus de lire
+ * l'adresse du compte ne prouve rien: un ancien consentement n'a pas cette
+ * permission et son agenda marche très bien.
+ */
+export async function calendarAccountState(
+  mint: () => Promise<string>,
+  account: (accessToken: string) => Promise<{ email: string | null }>,
+): Promise<CalendarAccountState> {
+  let token: string;
+  try {
+    token = await mint();
+  } catch (error) {
+    return { email: null, needsReconnect: refreshTokenRefused(error) };
+  }
+  try {
+    return { email: (await account(token)).email, needsReconnect: false };
+  } catch {
+    return { email: null, needsReconnect: false };
+  }
+}
+
 /** Vrai quand le client a au moins un agenda exploitable. */
 export function hasCalendar(client: ClientCalendarFields | null | undefined): boolean {
   return resolveCalendar(client) !== null || activeBookingBackend(client) !== null;

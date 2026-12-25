@@ -3149,6 +3149,10 @@ export class ClientDashboardController {
         data: {
           googleCalendarRefreshToken: refreshToken,
           googleCalendarId: 'primary',
+          /* Le choix explicite, comme pour Outlook: sans lui, un client passé
+             par Outlook, Calendly ou Cal.com reconnectait Google et l'ancien
+             agenda continuait d'être lu. */
+          calendarProvider: 'google',
         },
       });
       logger.info(`Google Calendar connected for client ${req.clientId}`);

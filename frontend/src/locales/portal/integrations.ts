@@ -3,6 +3,9 @@ import type { PortalDict } from './index';
 /** La page Intégrations, ses badges et la section des clés d'API. */
 export const integrations = {
   'int.badge.connected': { fr: 'Connecté', nl: 'Gekoppeld', en: 'Connected' },
+  'int.badge.reconnect': { fr: 'À reconnecter', nl: 'Opnieuw koppelen', en: 'Reconnect needed' },
+  'int.reconnectWhy': { fr: 'Cet agenda refuse la connexion : aucun créneau ne peut être proposé tant que vous ne l’avez pas reconnecté.', nl: 'Deze agenda weigert de verbinding: er kan geen tijdslot voorgesteld worden zolang u hem niet opnieuw koppelt.', en: 'This calendar refuses the connection: no time slot can be offered until you reconnect it.' },
+  'int.reconnectName': { fr: 'Reconnecter {name}', nl: '{name} opnieuw koppelen', en: 'Reconnect {name}' },
   'int.badge.available': { fr: 'Disponible', nl: 'Beschikbaar', en: 'Available' },
   'int.badge.relay': { fr: 'Via Make ou Zapier', nl: 'Via Make of Zapier', en: 'Via Make or Zapier' },
   'int.badge.soon': { fr: 'Bientôt', nl: 'Binnenkort', en: 'Coming soon' },

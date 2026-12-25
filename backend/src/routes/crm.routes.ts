@@ -5,6 +5,7 @@ import { requireCapability } from '../middleware/plan.middleware';
 import { prisma } from '../config/database';
 import { googleCalendarService } from '../services/google-calendar.service';
 import { outlookCalendarService } from '../services/outlook-calendar.service';
+import { calendarAccountState, type CalendarAccountState } from '../services/calendar-provider.service';
 
 const router = Router();
 
@@ -495,33 +496,42 @@ router.get('/integrations/catalog', async (req: Request, res: Response) => {
      * quel compte, et le client vérifie « Test Qwillio » dans le mauvais agenda.
      * Best-effort : un jeton révoqué ou un fournisseur lent ne doit pas casser
      * le chargement du catalogue — l'email reste simplement absent. */
+    const none: CalendarAccountState = { email: null, needsReconnect: false };
+    const googleToken = client?.googleCalendarRefreshToken;
+    const outlookToken = client?.outlookRefreshToken;
     const [googleAccount, outlookAccount] = await Promise.all([
-      client?.googleCalendarRefreshToken
-        ? googleCalendarService.getAccessTokenFromRefresh(client.googleCalendarRefreshToken)
-            .then(t => googleCalendarService.getConnectedAccount(t))
-            .catch(() => ({ email: null, name: null }))
-        : Promise.resolve({ email: null, name: null }),
-      client?.outlookRefreshToken
-        ? outlookCalendarService.getAccessTokenFromRefresh(
-            client.outlookRefreshToken,
-            /* Microsoft tourne le refresh token : le nouveau doit être réécrit
-               avant que l'ancien ne soit révoqué (voir outlook-calendar.service). */
-            async next => { await prisma.client.update({ where: { id: clientId }, data: { outlookRefreshToken: next } }); },
+      googleToken
+        ? calendarAccountState(
+            () => googleCalendarService.getAccessTokenFromRefresh(googleToken),
+            t => googleCalendarService.getConnectedAccount(t),
           )
-            .then(t => outlookCalendarService.getConnectedAccount(t))
-            .catch(() => ({ email: null, name: null }))
-        : Promise.resolve({ email: null, name: null }),
+        : none,
+      outlookToken
+        ? calendarAccountState(
+            () => outlookCalendarService.getAccessTokenFromRefresh(
+              outlookToken,
+              /* Microsoft tourne le refresh token : le nouveau doit être réécrit
+                 avant que l'ancien ne soit révoqué (voir outlook-calendar.service). */
+              async next => { await prisma.client.update({ where: { id: clientId }, data: { outlookRefreshToken: next } }); },
+            ),
+            t => outlookCalendarService.getConnectedAccount(t),
+          )
+        : none,
     ]);
 
     const catalogue = catalogueForBusinessType(client?.businessType).map(entry => {
-      const accountEmail =
-        entry.id === 'google-calendar' ? googleAccount.email
-        : entry.id === 'outlook-calendar' ? outlookAccount.email
-        : null;
+      const account =
+        entry.id === 'google-calendar' ? googleAccount
+        : entry.id === 'outlook-calendar' ? outlookAccount
+        : none;
       return {
         ...entry,
         connected: connectedIds.has(entry.id),
-        ...(accountEmail ? { accountEmail } : {}),
+        ...(account.email ? { accountEmail: account.email } : {}),
+        /* Un jeton enregistré n'est pas un agenda qui répond: sans ce champ,
+           l'écran disait « Connecté » pendant que la page de réservation ne
+           pouvait lire aucun créneau (25/12/2026). */
+        ...(account.needsReconnect ? { needsReconnect: true } : {}),
       };
     });
 
