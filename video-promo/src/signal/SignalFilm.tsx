@@ -121,6 +121,10 @@ const euro = (v: number) => v.toFixed(2).replace('.', ',') + ' €';
 
 function Affiliation({ t, w, h }: { t: number; w: number; h: number }) {
   const tall = h > 1500;
+  const wide = w > h;
+  // En 16:9, le disque passe à gauche et les légendes à droite : 800 px ne tiennent pas dans 1080.
+  const D = wide ? 640 : 800, cx = wide ? w * 0.3 : w / 2, cy = wide ? h * 0.5 : h * 0.42;
+  const capBox: [number, number] = wide ? [w * 0.52, 110] : [70, 70], capY = wide ? h * 0.42 : cy + (tall ? 450 : 420);
   const pct = Math.round(interpolate(t, [3.6, 6.2], [0, 30], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: ease }));
   const numK = win(t, 3.4, 10.4, 0.6);
   const orb = ramp(t, 3.4, 1.6) * (1 - ramp(t, 10, 0.6));
@@ -133,12 +137,12 @@ function Affiliation({ t, w, h }: { t: number; w: number; h: number }) {
     <AbsoluteFill style={{ background: VOID }}>
       <Line t={t} a={0.3} b={3.4} size={tall ? 98 : 86} y={h * 0.34}>Vous connaissez<br />un gérant qui rate<br />des appels&nbsp;?</Line>
       {/* le chiffre, posé sur le disque mauve */}
-      <div style={{ position: 'absolute', left: w / 2 - 400, top: h * 0.42 - 400, width: 800, height: 800, borderRadius: 9999, background: DEEP, opacity: orb, transform: `scale(${0.7 + 0.3 * orb})` }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: h * 0.42 - 200, height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: numK, ...ff, letterSpacing: '-0.05em', fontSize: tall ? 240 : 220, lineHeight: 1, fontWeight: 500, color: '#fff' }}>{pct}&nbsp;%</div>
-      <Line t={t} a={5.4} b={7.5} size={tall ? 58 : 50} y={h * 0.42 + (tall ? 450 : 420)} weight={400}>de chaque facture qu’il paie.</Line>
-      <Line t={t} a={7.4} b={10.4} size={tall ? 96 : 84} y={h * 0.42 + (tall ? 440 : 410)} color={LIFT}>À vie.</Line>
+      <div style={{ position: 'absolute', left: cx - D / 2, top: cy - D / 2, width: D, height: D, borderRadius: 9999, background: DEEP, opacity: orb, transform: `scale(${0.7 + 0.3 * orb})` }} />
+      <div style={{ position: 'absolute', left: cx - D / 2, width: D, top: cy - 200, height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: numK, ...ff, letterSpacing: '-0.05em', fontSize: tall ? 240 : 220, lineHeight: 1, fontWeight: 500, color: '#fff' }}>{pct}&nbsp;%</div>
+      <Line t={t} a={5.4} b={7.5} size={tall ? 58 : wide ? 64 : 50} y={capY} box={capBox} weight={400}>de chaque facture qu’il paie.</Line>
+      <Line t={t} a={7.4} b={10.4} size={tall ? 96 : wide ? 120 : 84} y={wide ? capY - 20 : cy + (tall ? 440 : 410)} box={capBox} color={LIFT}>À vie.</Line>
       {/* le calcul, une ligne à la fois */}
-      <div style={{ position: 'absolute', left: 90, right: 90, top: tall ? h * 0.28 : h * 0.2, opacity: calc }}>
+      <div style={{ position: 'absolute', left: wide ? w * 0.27 : 90, right: wide ? w * 0.27 : 90, top: tall ? h * 0.28 : wide ? h * 0.12 : h * 0.2, opacity: calc }}>
         {rows.map(([a, b], i) => {
           const k = ramp(t, 10.8 + i * 0.6, 0.6);
           return (
