@@ -1,11 +1,11 @@
 # Cartes de visite
 
-Quatre propositions recto verso, 85 x 55 mm (la 4 est verticale). Vue d'ensemble : `apercu-des-4-propositions.png`.
+Deux cartes retenues, 85 x 55 mm : la 1, et la 4 (verticale) avec trois versos au choix (4a, 4b, 4c). Vue d'ensemble : `apercu.png`.
 
 - `N-nom_imprimeur.pdf` : le fichier à donner à l'imprimeur, 3 mm de fond perdu, zone de coupe incluse, couleurs RVB.
 - `N-nom_recto.png` et `_verso.png` : aperçus, pas pour l'impression.
 
-QR codes : les cartes 1, 3 et 4 ouvrent `https://qwillio.com/fr` ; la carte 2 enregistre le contact.
+Les QR codes ouvrent `https://qwillio.com/fr`.
 
 Changer le nom ou le numéro : le bloc `C` en haut de `_source/generer.cjs`, puis
 

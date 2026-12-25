@@ -8,12 +8,10 @@ const { chromium } = require('playwright');
 
 /* ---- Les coordonnées, à changer ici seulement ---- */
 const C = {
-  nom: 'Mathieu P.', famille: 'P.', prenom: 'Mathieu', role: 'Fondateur',
+  nom: 'Mathieu P.', role: 'Fondateur',
   tel: '+32 483 62 09 80', mail: 'hello@qwillio.com', site: 'qwillio.com', ville: 'Bruxelles',
 };
 const SITE = 'https://qwillio.com/fr';
-const VCARD = ['BEGIN:VCARD', 'VERSION:3.0', `N:${C.famille};${C.prenom}`, `FN:${C.nom}`, 'ORG:Qwillio',
-  `TITLE:${C.role}`, `TEL:${C.tel.replace(/ /g, '')}`, `EMAIL:${C.mail}`, 'URL:https://qwillio.com', 'END:VCARD'].join('\r\n');
 
 const ROOT = path.resolve(__dirname, '../../..'), OUT = path.resolve(__dirname, '..');
 const font = fs.readFileSync(ROOT + '/frontend/public/fonts/outfit-latin.woff2').toString('base64');
@@ -46,6 +44,32 @@ body{font-family:Outfit;-webkit-print-color-adjust:exact;color:#1D1D1F}
 const contact = `${C.tel}<br>${C.mail}<br>${C.site}`;
 
 const L = [85, 55], P = [55, 85];
+const RECTO_4 = `<div class="f" style="background:#FDFCFC;color:#7349FE"><div class="t">
+      <div class="a" style="left:6mm;top:6mm">${qr(SITE, 43, '#7349FE')}</div>
+      <div class="a w" style="left:6mm;bottom:5.6mm;font-size:22pt;line-height:1.04">Scannez,<br>parlez-lui.</div></div></div>`;
+const [pays, ...n] = C.tel.split(' ');
+const VERSOS_4 = {
+  // Le numéro est l'image: il remplit la carte, qui se lit tournée d'un quart de tour.
+  '4a-numero': `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
+      <div class="a" style="width:73mm;height:43mm;left:-9mm;top:21mm;transform:rotate(90deg)">
+        <div style="position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start"><div><div class="n">${C.nom}</div><div class="r">${C.role}, Qwillio</div></div><div class="r" style="padding-top:.9mm">${C.mail}</div></div>
+        <div class="w" style="position:absolute;left:-.8mm;bottom:-2.3mm;font-size:58pt;line-height:.86;letter-spacing:-.045em;white-space:nowrap">${pays} ${n[0]}<br>${n.slice(1).join(' ')}</div></div></div></div>`,
+  // Un échange, comme au téléphone: l'appelant en clair, elle en blanc plein.
+  '4b-dialogue': `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
+      <div class="a w" style="left:6mm;right:5.5mm;top:5.6mm;font-size:14.5pt;line-height:1.14;letter-spacing:-.015em">
+        <p style="color:#D9CFFF;margin-bottom:3.4mm">Allô, vous avez une place samedi ?</p>
+        <p>Oui, à 10 h 30. Je vous la réserve ?</p>
+        <p style="color:#D9CFFF;margin-top:3.4mm">Parfait, merci !</p></div>
+      <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="margin-bottom:1.6mm">${C.role}, Qwillio</div><div class="c">${C.tel}<br>${C.mail}</div></div></div></div>`,
+  // La demi-sphère de la bannière, coordonnées au-dessus.
+  '4c-orbe': `<div class="f" style="background:#FDFCFC"><div class="a" style="inset:0;clip-path:circle(39mm at 30.5mm 89mm);background:
+        radial-gradient(circle at 50% 2%,#e2d8ff 0%,rgba(214,200,255,.85) 18%,rgba(200,180,255,0) 46%) -8.5mm 50mm/78mm 78mm no-repeat,
+        radial-gradient(circle at 14% 42%,#d977fb 0%,rgba(205,107,251,.9) 20%,rgba(205,107,251,0) 52%) -8.5mm 50mm/78mm 78mm no-repeat,
+        radial-gradient(circle at 80% 40%,#7349FE 0%,#7A5FFF 40%,#a58bff 78%) -8.5mm 50mm/78mm 78mm no-repeat"></div><div class="t">
+      <div class="a w" style="left:6mm;top:5.6mm;font-size:22pt;line-height:1.04">${C.nom}</div>
+      <div class="a r" style="left:6mm;top:14.6mm;font-size:9pt;color:#504B45">${C.role}, Qwillio</div>
+      <div class="a c" style="left:6mm;top:25mm;font-size:9pt">${C.tel}<br>${C.mail}<br>${C.site}</div></div></div>`,
+};
 const cards = [
   { id: '1-parole', size: L, qr: SITE, faces: [
     `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
@@ -57,36 +81,7 @@ const cards = [
       <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="color:#504B45;margin-bottom:2.2mm">${C.role}, ${C.ville}</div><div class="c">${contact}</div></div>
       <div class="a" style="right:6mm;top:6mm">${qr(SITE, 27, '#1D1D1F')}</div>
       <div class="a k" style="right:6mm;width:27mm;bottom:5.8mm;color:#7349FE">Scannez et<br>parlez-lui en direct.</div></div></div>` ] },
-  { id: '2-orbe', size: L, qr: VCARD, faces: [
-    `<div class="f" style="background:#F2F1EF"><div class="a" style="inset:0;clip-path:circle(39mm at 45.5mm 64mm);background:
-        radial-gradient(circle at 50% 2%,#e2d8ff 0%,rgba(214,200,255,.85) 18%,rgba(200,180,255,0) 46%) 6.5mm 25mm/78mm 78mm no-repeat,
-        radial-gradient(circle at 14% 42%,#d977fb 0%,rgba(205,107,251,.9) 20%,rgba(205,107,251,0) 52%) 6.5mm 25mm/78mm 78mm no-repeat,
-        radial-gradient(circle at 80% 40%,#7349FE 0%,#7A5FFF 40%,#a58bff 78%) 6.5mm 25mm/78mm 78mm no-repeat"></div>
-      <div class="t"><div class="a w" style="left:0;right:0;top:7mm;text-align:center;font-size:21pt;line-height:1">Qwillio</div></div></div>`,
-    `<div class="f" style="background:#F2F1EF"><div class="t">
-      <div class="a" style="left:6mm;top:6mm"><div class="n" style="font-size:15pt">${C.nom}</div><div class="r" style="color:#504B45">${C.role}</div></div>
-      <div class="a c" style="left:6mm;bottom:5.4mm">${contact}</div>
-      <div class="a" style="right:6mm;top:6mm">${qr(VCARD, 30, '#1D1D1F', 'L')}</div>
-      <div class="a k" style="right:6mm;width:30mm;bottom:5.8mm">Scannez pour enregistrer<br>mon numéro.</div></div></div>` ] },
-  { id: '3-appels', size: L, qr: SITE, faces: [
-    `<div class="f" style="background:#0A0A0A;color:#F5F5F7"><div class="t">
-      <div class="a" style="left:6mm;right:6mm;top:5.8mm;font-size:12pt;line-height:1;font-variant-numeric:tabular-nums">
-        ${[['12:04', 'Appel manqué', '#6f6f76'], ['12:17', 'Appel manqué', '#85858c'], ['12:31', 'Appel manqué', '#A1A1A8']].map(([h, t, c]) => `<div style="display:flex;justify-content:space-between;color:${c};padding:0 0 3.1mm;margin-bottom:3.1mm;border-bottom:.2mm solid #2a2a2d"><span>${t}</span><span>${h}</span></div>`).join('')}
-        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:5mm;font-weight:500"><span style="font-size:18pt;letter-spacing:-.02em">Qwillio a répondu</span><span>12:46</span></div>
-      </div></div></div>`,
-    `<div class="f" style="background:#0A0A0A;color:#F5F5F7"><div class="t">
-      <div class="a" style="left:6mm;top:6mm">${logo(15)}</div>
-      <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="color:#A1A1A8;margin-bottom:2.2mm">${C.role}, ${C.ville}</div><div class="c">${contact}</div></div>
-      <div class="a" style="right:6mm;top:6mm;background:#fff;border-radius:2.4mm;padding:3mm">${qr(SITE, 24, '#0A0A0A')}</div>
-      <div class="a k" style="right:6mm;width:30mm;bottom:5.8mm">Scannez et<br>parlez-lui en direct.</div></div></div>` ] },
-  { id: '4-portrait', size: P, qr: SITE, faces: [
-    `<div class="f" style="background:#FDFCFC;color:#7349FE"><div class="t">
-      <div class="a" style="left:6mm;top:6mm">${qr(SITE, 43, '#7349FE')}</div>
-      <div class="a w" style="left:6mm;bottom:5.6mm;font-size:22pt;line-height:1.04">Scannez,<br>parlez-lui.</div></div></div>`,
-    `<div class="f" style="background:#7349FE;color:#fff"><div class="t">
-      <div class="a w" style="left:6mm;top:5.6mm;font-size:22pt;line-height:1">Qwillio</div>
-      <div class="a r" style="left:6mm;top:15.4mm;font-size:9pt">La réceptionniste IA<br>qui répond quand vous<br>ne pouvez pas.</div>
-      <div class="a" style="left:6mm;bottom:5.4mm"><div class="n">${C.nom}</div><div class="r" style="margin-bottom:2.2mm">${C.role}, ${C.ville}</div><div class="c">${contact}</div></div></div></div>` ] },
+  ...Object.entries(VERSOS_4).map(([id, verso]) => ({ id, size: P, qr: SITE, faces: [RECTO_4, verso] })),
 ];
 
 (async () => {
@@ -112,11 +107,11 @@ const cards = [
     console.log(card.id, 'QR lu et exact');
     await p.close();
   }
-  const T = { '1-parole': 'La phrase', '2-orbe': "L'orbe", '3-appels': 'Appels manqués', '4-portrait': 'Le QR en grand' };
-  const p = await b.newPage({ viewport: { width: 1130, height: 900 }, deviceScaleFactor: 2 });
-  const im = (id) => shots[id].map((s) => `<img style="height:${id[0] === '4' ? 480 : 311}px" src="data:image/png;base64,${s}">`).join('');
-  const blk = (id) => `<section><h2>${id[0]}. ${T[id]}</h2><div>${im(id)}</div></section>`;
-  await p.setContent(`<style>${css}body{background:#DCDBD9;padding:56px;width:1130px}section{margin-bottom:48px}section:last-child{margin:0}h2{font-size:22px;font-weight:500;margin-bottom:16px}section div{display:flex;gap:28px}img{border-radius:3px;box-shadow:0 1px 2px #0002,0 10px 28px #0000001f}</style>${cards.map((c) => blk(c.id)).join('')}`);
-  await p.screenshot({ path: `${OUT}/apercu-des-4-propositions.png`, fullPage: true });
+  const p = await b.newPage({ viewport: { width: 1230, height: 900 }, deviceScaleFactor: 2 });
+  const im = (s, h) => `<img style="height:${h}px" src="data:image/png;base64,${s}">`;
+  const ids = Object.keys(VERSOS_4);
+  await p.setContent(`<style>${css}body{background:#DCDBD9;padding:56px;width:1230px}section{margin-bottom:48px}section:last-child{margin:0}h2{font-size:22px;font-weight:500;margin-bottom:16px}section div{display:flex;gap:28px}img{border-radius:3px;box-shadow:0 1px 2px #0002,0 10px 28px #0000001f}</style><section><h2>1. Recto et verso</h2><div>${shots['1-parole'].map((s) => im(s, 340)).join('')}</div></section>
+    <section><h2>4. Recto, puis trois versos au choix : 4a, 4b, 4c</h2><div>${im(shots[ids[0]][0], 400)}${ids.map((k) => im(shots[k][1], 400)).join('')}</div></section>`);
+  await p.screenshot({ path: `${OUT}/apercu.png`, fullPage: true });
   await b.close();
 })();
