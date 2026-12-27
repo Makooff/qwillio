@@ -460,7 +460,7 @@ export default function Pricing() {
               {tr(`Choisissez votre forfait selon votre volume d’appels et les fonctions dont vous avez besoin. À partir de ${PLAN_MONTHLY_EUR.solo} € par mois, avec ${PLAN_MINUTES.solo} minutes incluses.`, `Choose a plan based on your call volume and the features you need. From €${PLAN_MONTHLY_EUR.solo} per month, with ${PLAN_MINUTES.solo} minutes included.`, `Kies uw formule volgens uw aantal oproepen en de functies die u nodig hebt. Vanaf ${formatEuro(PLAN_MONTHLY_EUR.solo, 'nl')} per maand, met ${formatNumber(PLAN_MINUTES.solo, 'nl')} minuten inbegrepen.`)}
             </Lead>
             <p className="text-q2-body text-[13px] leading-relaxed max-w-[400px] mt-4 q2-body-text">
-              {tr('7 jours d’essai sur tous les plans. Carte requise, rien n’est débité avant la fin. Annulez en un clic.', '7-day trial on every plan. Card required, nothing charged until it ends. Cancel anytime.', '7 dagen proberen op elke formule. Kaart vereist, er wordt niets afgeschreven voor het einde. Opzeggen met één klik.')}
+              {tr('7 jours d’essai sur tous les plans. Carte requise, rien n’est débité avant la fin de la période d’essai. Annulez en un clic.', '7-day trial on every plan. Card required, nothing charged until it ends. Cancel anytime.', '7 dagen proberen op elke formule. Kaart vereist, er wordt niets afgeschreven voor het einde. Opzeggen met één klik.')}
             </p>
           </RevealV2>
         </Container>
