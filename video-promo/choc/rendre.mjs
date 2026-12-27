@@ -34,13 +34,14 @@ if (process.argv[2] === '--planche') {
   for (let i = 0; i < n; i++) { await page.evaluate((t) => aller(t), (i + 0.5) / n * infos.duree); await page.screenshot({ path: `${d}/${String(i).padStart(2, '0')}.jpg`, type: 'jpeg' }); }
   execFileSync('montage', [`${d}/*.jpg`, '-tile', '8x', '-geometry', '240x+4+4', path.join(out, `planche-${film}.jpg`)]);
   console.log(film, infos.duree);
-} else if (process.argv[2] === 'telephone') { // la 3D : 60 images par seconde, quatre pages se partagent le film
+} else if (process.argv[2] === 'telephone') { // la 3D : 60 images par seconde, quatre navigateurs se partagent le film
   const f = process.argv[3] || '9x16', IPS = 60, d = path.join(out, `telephone-${f}`), base = d;
   fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d);
   await Promise.all([0, 1, 2, 3].map(async (k) => {
-    const [page, infos] = await ouvrir(nav, 'telephone', FORMATS[f]), n = Math.round(infos.duree * IPS);
+    const n0 = await chromium.launch({ args: ['--allow-file-access-from-files'] }), [page, infos] = await ouvrir(n0, 'telephone', FORMATS[f]), n = Math.round(infos.duree * IPS);
     if (!k) { fs.writeFileSync(`${base}.json`, JSON.stringify(infos)); execFileSync('python3', [path.join(ici, 'son.py'), `${base}.json`, `${base}.wav`]); }
     for (let i = k; i < n; i += 4) { await page.evaluate((t) => aller(t), i / IPS); await page.screenshot({ path: `${d}/${String(i).padStart(5, '0')}.jpg`, type: 'jpeg', quality: 95 }); }
+    await n0.close();
   }));
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(IPS), '-i', `${d}/%05d.jpg`, '-i', `${base}.wav`, '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest', `${base}.mp4`]);
   console.log('ok', base);

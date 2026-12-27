@@ -4,9 +4,16 @@
 import * as THREE from './vendor/three.module.min.js';
 import { RoundedBoxGeometry } from './vendor/RoundedBoxGeometry.js';
 
-await Promise.all([400, 500, 600].map((g) => document.fonts.load(`${g} 40px Outfit`)));
-const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
+await Promise.all(['Outfit', 'Inter'].flatMap((f) => [400, 500, 600].map((g) => document.fonts.load(`${g} 40px ${f}`))));
+const image = async (src) => { // un SVG avec foreignObject (le flou du kit) rendrait la toile illisible pour WebGL
+  const i = new Image();
+  i.src = src.endsWith('.svg') ? `data:image/svg+xml,${encodeURIComponent((await (await fetch(src)).text()).replace(/<foreignObject[\s\S]*?<\/foreignObject>/g, ''))}` : src;
+  await i.decode(); return i;
+};
 const logo = await image('../../frontend/public/qwillio-logo-512.svg');
+// Les écrans suivent les cotes du kit iOS déjà utilisé par les autres films (src/pub3/ios.tsx) :
+// 393 × 852 points, Inter à la place de SF Pro, icônes et fond d'écran du kit.
+const kit = Object.fromEntries(await Promise.all(['wallpaper-iphone14-midnight.png', 'signal-dark.svg', 'status-right.svg', 'call-decline.svg', 'keypad-white.svg', 'flashlight.svg', 'camera.svg'].map(async (f) => [f.split('.')[0].split('-iphone')[0], await image(`../public/ios/${f}`)])));
 
 const rendu = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 rendu.setSize(W, H); rendu.setPixelRatio(+(Q.get('ppp') || 1));
@@ -61,9 +68,10 @@ const ecrit = (x, txt, px, py, taille, { c = '#fff', g = 500, a = 'left', ls = -
   x.font = `${g} ${taille}px Outfit`; x.letterSpacing = `${ls * taille}px`; x.fillStyle = c; x.textAlign = a; x.textBaseline = 'alphabetic'; x.fillText(txt, px, py);
 };
 const pave = (x, px, py, l, h, r, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(px, py, l, h, r); x.fill(); };
+const TRACE = new Path2D('M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .7-.2 1z');
 const combine = (x, cx, cy, e, tourne = 0) => {
   x.save(); x.translate(cx, cy); x.rotate(tourne); x.scale(e / 24, e / 24); x.translate(-12, -12); x.fillStyle = '#fff';
-  x.fill(new Path2D('M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .7-.2 1z')); x.restore();
+  x.fill(TRACE); x.restore();
 };
 /** Une carte épaisse avec une image devant. Elle porte et reçoit une ombre. */
 function carte(l, h, dessine, { fond = '#ffffff', ep = 0.22, r = 0.55, px = 110 } = {}) {
@@ -87,9 +95,9 @@ const chassis = new THREE.Mesh(new THREE.ExtrudeGeometry(arrondi(L - 0.24, HT - 
 chassis.position.z = -EP / 2 + 0.12; chassis.castShadow = true; tel.add(chassis);
 const verre = new THREE.Mesh(plaque(L - 0.16, HT - 0.16, 1.12), new THREE.MeshPhysicalMaterial({ color: '#050507', roughness: 0.12, envMapIntensity: 0.3 }));
 verre.position.z = EP / 2 + 0.004; verre.receiveShadow = true; tel.add(verre);
-const EL = 900, EH = Math.round(900 * (HT - 0.5) / (L - 0.5));
+const PX = 3, EL = 393 * PX, EH = 852 * PX, PT = (L - 0.5) / 393; // un point iOS, en pixels puis en unités 3D
 let vu = { mode: 'sonne', t: 0, n: 0 };
-const ecran = toile(EL, EH, (x) => dessineEcran(x));
+const ecran = toile(EL, EH, (x) => window.infos && dessineEcran(x));
 const dalle = new THREE.Mesh(plaque(L - 0.5, HT - 0.5, 0.95), new THREE.MeshBasicMaterial({ map: ecran, toneMapped: false }));
 dalle.position.z = EP / 2 + 0.012; tel.add(dalle);
 const reflet = new THREE.Mesh(plaque(L - 0.16, HT - 0.16, 1.12), new THREE.MeshPhysicalMaterial({ color: '#000', roughness: 0.1, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, envMapIntensity: 0.08, depthWrite: false }));
@@ -109,28 +117,64 @@ marque.rotation.y = Math.PI; marque.position.set(0, -0.6, -EP / 2 - 0.02); tel.a
 }
 
 const parle = (t, i) => Math.abs(Math.sin(t * 9 + i * 0.7) * 0.55 + Math.sin(t * 15.3 - i * 1.1) * 0.35 + Math.sin(t * 5.1 + i * 0.27) * 0.3);
+const ios = (x, txt, px, py, taille, { c = '#fff', g = 400, a = 'left', ls = -0.24 } = {}) => {
+  x.font = `${g} ${taille}px Inter`; x.letterSpacing = `${ls}px`; x.fillStyle = c; x.textAlign = a; x.textBaseline = 'alphabetic'; x.fillText(txt, px, py);
+};
+const flou = document.createElement('canvas'); flou.width = 393; flou.height = 852;
+{ const f = flou.getContext('2d'); f.filter = 'blur(26px) brightness(0.85) saturate(1.3)'; f.drawImage(kit.wallpaper, -40, -60, 473, 972); }
+const telephoneIcone = (x, px, py, e = 38) => { // l'icône de l'app Téléphone
+  const g = x.createLinearGradient(0, py, 0, py + e); g.addColorStop(0, '#5FF777'); g.addColorStop(1, '#2BCB45'); pave(x, px, py, e, e, e * 0.263, g); combine(x, px + e / 2, py + e / 2, e * 0.6);
+};
+const barre = (x, heure, clair) => {
+  ios(x, heure, 60, 37, 16, { c: clair ? '#fff' : '#000', g: 600, a: 'center', ls: -0.32 });
+  pave(x, 134, 11, 125, 37, 19, '#000'); x.drawImage(clair ? kit['signal-dark'] : kit['status-right'], 288, 24, 78.4, 13);
+  pave(x, 129.5, 839, 134, 5, 3, clair ? '#fff' : '#000');
+};
+const HEURE0 = 214, HEURE = 62, MARGE = 50, COLONNE = (393 - MARGE - 4) / 5;
 function dessineEcran(x) {
-  const { mode, t, n } = vu, m = EL / 2, g = x.createLinearGradient(0, 0, 0, EH);
-  const couleurs = { sonne: ['#2a1e55', '#0d0b16'], manque: ['#4a1218', '#0d0709'], qwillio: ['#17103a', '#07060d'], agenda: ['#cfc5f5', '#bdb0f0'] }[mode];
-  g.addColorStop(0, couleurs[0]); g.addColorStop(1, couleurs[1]); x.fillStyle = g; x.fillRect(0, 0, EL, EH);
-  const encre = mode === 'agenda' ? '#0A0A0A' : '#fff';
-  ecrit(x, mode === 'qwillio' || mode === 'agenda' ? '13:04' : '12:47', 110, 92, 40, { c: encre, g: 600 });
-  pave(x, m - 130, 40, 260, 74, 37, '#000');
-  if (mode === 'sonne' || mode === 'manque') {
-    ecrit(x, 'Appel entrant', m, 330, 46, { c: '#B9B4CC', g: 400, a: 'center' });
-    ecrit(x, 'Nouveau client', m, 440, 100, { a: 'center', ls: -0.04 });
-    for (let i = 0; i < 3; i++) { const u = (t * 0.9 + i / 3) % 1; x.strokeStyle = mode === 'manque' ? `rgba(239,68,68,${0.6 * (1 - u)})` : `rgba(185,168,255,${0.6 * (1 - u)})`; x.lineWidth = 7; x.beginPath(); x.arc(m, 930, 150 + u * 230, 0, 7); x.stroke(); }
-    x.fillStyle = mode === 'manque' ? '#7a1f26' : '#7349FE'; x.beginPath(); x.arc(m, 930, 150, 0, 7); x.fill();
-    if (n) ecrit(x, String(n), m, 990, 170, { a: 'center', g: 600 }); else combine(x, m, 930, 150);
-    x.fillStyle = C.rouge; x.beginPath(); x.arc(215, 1640, 105, 0, 7); x.fill(); combine(x, 215, 1640, 104, Math.PI * 0.75);
-    x.fillStyle = C.vert; x.beginPath(); x.arc(EL - 215, 1640, 105 * (1 + 0.06 * Math.sin(t * 14)), 0, 7); x.fill(); combine(x, EL - 215, 1640, 104);
-  } else if (mode === 'qwillio') {
-    ecrit(x, 'Qwillio répond', m, 330, 84, { a: 'center', ls: -0.04 });
-    ecrit(x, `00:0${Math.min(9, Math.floor(vu.appel))}`, m, 410, 46, { c: '#B9A8FF', g: 400, a: 'center' });
-    const b = 1 + 0.12 * parle(t, 3); x.drawImage(logo, m - 330 * b, 850 - 330 * b, 660 * b, 660 * b);
-    for (let i = 0; i < 27; i++) { const u = i / 13 - 1, h = 22 + 240 * Math.exp(-u * u * 2.6) * parle(t, i); pave(x, 90 + i * 27, 1400 - h / 2, 15, h, 8, '#fff'); }
-    x.fillStyle = C.rouge; x.beginPath(); x.arc(m, 1690, 95, 0, 7); x.fill(); combine(x, m, 1690, 94, Math.PI * 0.75);
+  const { mode, t, n } = vu; x.save(); x.scale(PX, PX);
+  if (mode === 'sonne') { // iPhone verrouillé : le nom en haut, « glisser pour répondre » en bas
+    x.drawImage(flou, 0, 0); barre(x, '12:47', true);
+    ios(x, 'mobile', 196.5, 112, 20, { a: 'center', c: 'rgba(255,255,255,.75)' }); ios(x, 'Julie Lambert', 196.5, 156, 40, { a: 'center', g: 600, ls: -0.8 });
+    const rond = (cx, label, dessin) => { x.fillStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.arc(cx, 652, 27, 0, 7); x.fill(); x.save(); x.translate(cx, 652); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 2.2; x.lineCap = 'round'; dessin(); x.restore(); ios(x, label, cx, 700, 13, { a: 'center' }); };
+    rond(92, 'Rappel', () => { x.beginPath(); x.arc(0, 1, 11, 0, 7); x.moveTo(0, -5); x.lineTo(0, 1); x.lineTo(4, 3); x.stroke(); });
+    rond(301, 'Message', () => { x.beginPath(); x.ellipse(0, -1, 13, 10.5, 0, 0, 7); x.moveTo(-9, 5); x.lineTo(-11, 12); x.lineTo(-2, 9); x.fill(); });
+    pave(x, 42, 728, 309, 76, 38, 'rgba(255,255,255,.2)');
+    const l = 128 + ((t * 0.55) % 1) * 300 - 60, g = x.createLinearGradient(l - 60, 0, l + 60, 0); g.addColorStop(0, 'rgba(255,255,255,.5)'); g.addColorStop(0.5, '#fff'); g.addColorStop(1, 'rgba(255,255,255,.5)');
+    ios(x, 'glisser pour répondre', 232, 773, 20, { a: 'center', c: g, ls: -0.4 });
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(81, 766, 33, 0, 7); x.fill();
+    x.save(); x.translate(81, 766); x.scale(1.25, 1.25); x.translate(-12, -12); x.fillStyle = '#34C759'; x.fill(TRACE); x.restore();
+  } else if (mode === 'manque') { // écran verrouillé, l'heure avance d'un appel manqué au suivant
+    x.drawImage(kit.wallpaper, 0, 0, 393, 852); barre(x, heures[Math.max(0, n - 1)], true);
+    ios(x, 'mardi 12 janvier', 196.5, 108, 22, { a: 'center', g: 500, c: 'rgba(255,255,255,.85)', ls: 0.1 });
+    ios(x, heures[Math.max(0, n - 1)], 196.5, 200, 98, { a: 'center', g: 600, c: 'rgba(255,255,255,.92)', ls: -3 });
+    x.drawImage(kit.flashlight, 46, 752, 50, 50); x.drawImage(kit.camera, 297, 752, 50, 50);
+  } else if (mode === 'qwillio') { // l'app Téléphone pendant l'appel
+    x.fillStyle = '#000'; x.fillRect(0, 0, 393, 852); barre(x, '', true);
+    pave(x, 33, 21, 54, 21, 10.5, '#30D158'); const s = `00:0${Math.min(9, Math.floor(vu.appel))}`; ios(x, s, 60, 37, 16, { g: 600, a: 'center', ls: -0.32 });
+    ios(x, s, 196.5, 114, 18, { a: 'center', c: 'rgba(235,235,245,.6)' }); ios(x, 'Salon Lina', 196.5, 157, 36, { a: 'center', ls: 0.2 });
+    const b = 1 + 0.07 * parle(t, 3); x.drawImage(logo, 196.5 - 118 * b, 308 - 118 * b, 236 * b, 236 * b);
+    ['Haut-parleur', 'FaceTime', 'Silence', 'Ajouter', 'Raccrocher', 'Clavier'].forEach((nom, i) => {
+      const cx = 94.5 + (i % 3) * 102, cy = 509 + Math.floor(i / 3) * 128;
+      if (i === 4) x.drawImage(kit['call-decline'], cx - 39, cy - 39, 78, 78); else { x.fillStyle = '#333'; x.beginPath(); x.arc(cx, cy, 39, 0, 7); x.fill(); }
+      x.save(); x.translate(cx - 15, cy - 15); x.scale(30 / 24, 30 / 24); x.strokeStyle = x.fillStyle = '#fff'; x.lineWidth = 1.8; x.lineCap = 'round';
+      if (i === 0) { x.fill(new Path2D('M3 9h4l5-4v14l-5-4H3z')); x.stroke(new Path2D('M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12')); }
+      if (i === 1) { pave(x, 2, 6, 14, 12, 3, '#fff'); x.fill(new Path2D('M17 10.5l5-3v9l-5-3z')); }
+      if (i === 2) { pave(x, 9, 3, 6, 11, 3, '#fff'); x.stroke(new Path2D('M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16')); }
+      if (i === 3) { x.lineWidth = 2; x.stroke(new Path2D('M12 5v14M5 12h14')); }
+      x.restore(); if (i === 5) x.drawImage(kit['keypad-white'], cx - 13.5, cy - 13.5, 27, 27);
+      ios(x, nom, cx, cy + 58, 13, { a: 'center', ls: -0.08 });
+    });
+  } else { // l'app Calendrier, vue semaine ; les événements, eux, sont en relief
+    x.fillStyle = '#fff'; x.fillRect(0, 0, 393, 852); barre(x, '13:24', false);
+    x.strokeStyle = '#FF3B30'; x.lineWidth = 2.6; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(23, 80); x.lineTo(15, 88); x.lineTo(23, 96); x.moveTo(371, 80); x.lineTo(371, 96); x.moveTo(363, 88); x.lineTo(379, 88); x.stroke();
+    ios(x, 'janvier 2027', 32, 94, 18, { c: '#FF3B30', ls: -0.4 });
+    for (let c = 0; c < 5; c++) { const cx = MARGE + (c + 0.5) * COLONNE, j = c === 1; ios(x, 'LMMJV'[c], cx, 134, 12, { a: 'center', g: 600, c: '#8a8a8e' }); if (j) { x.fillStyle = '#FF3B30'; x.beginPath(); x.arc(cx, 163, 19, 0, 7); x.fill(); } ios(x, String(11 + c), cx, 170, 20, { a: 'center', g: j ? 600 : 400, c: j ? '#fff' : '#000' }); }
+    x.strokeStyle = '#dcdce0'; x.lineWidth = 0.8; x.beginPath(); x.moveTo(0, 193); x.lineTo(393, 193);
+    for (let h = 0; h < 10; h++) { const y = HEURE0 + h * HEURE; x.moveTo(MARGE, y); x.lineTo(393, y); ios(x, `${9 + h}:00`, MARGE - 7, y + 4, 11, { a: 'right', c: '#8a8a8e' }); }
+    for (let c = 1; c < 5; c++) { x.moveTo(MARGE + c * COLONNE, 193); x.lineTo(MARGE + c * COLONNE, 820); } x.stroke();
   }
+  x.restore();
 }
 
 /* ------------------------------------------------- les textes derrière lui */
@@ -161,16 +205,18 @@ sonne(0.62); sonne(1.55);
 // 2. Les appels manqués sortent de l'écran et s'empilent, de plus en plus vite.
 const TM = [2.35, 3.1, 3.7, 4.15, 4.5, 4.78, 5.0, 5.18, 5.34, 5.48];
 const heures = ['12:47', '12:51', '12:58', '13:02', '13:09', '13:10', '13:14', '13:15', '13:21', '13:22'];
-const noms = ['Nouveau client', 'Numéro inconnu', 'Nouveau client', 'Cliente fidèle', 'Numéro inconnu', 'Nouveau client', 'Encore lui', 'Nouveau client', 'Numéro inconnu', 'Nouveau client'];
+const noms = ['Julie Lambert', 'Numéro inconnu', 'Karim B.', 'Mme Peeters', 'Numéro inconnu', 'Thomas', 'Julie Lambert', 'Sofia', 'Numéro inconnu', 'M. Dubois'];
 va(tel.rotation, { y: -0.3, x: -0.14, z: 0.05 }, 3.1, 2.6, 'sine.inOut');
 va(cam.position, { x: 3.6, y: 2.4, z: 43 }, 2.2, 3.5, 'sine.inOut');
 teinte('#6d1a22', '#0c0506', 2.35, 2.4, 'power1.in');
+/** Une notification iOS : 370 points de large, rayon 23, l'icône de l'app à gauche. */
+function notification(titre, texte, heure, icone, l = 8.2) {
+  const h = 68, u = l / 370, k = carte(l, h * u, (x) => { const e = x.canvas.width / 370; x.save(); x.scale(e, e); icone(x);
+    ios(x, titre, 62, 30, 16.5, { c: '#000', g: 600 }); ios(x, texte, 62, 51, 16.5, { c: '#000' }); ios(x, heure, 354, 29, 13, { c: 'rgba(60,60,67,.6)', a: 'right', ls: -0.08 }); x.restore(); }, { fond: '#f3f2f7', r: 23 * u, ep: 0.16, px: 150 });
+  return k;
+}
 const tas = TM.map((t, i) => {
-  const k = carte(8.2, 2.15, (x) => {
-    x.fillStyle = C.rouge; x.beginPath(); x.arc(125, 118, 66, 0, 7); x.fill(); combine(x, 125, 118, 66, Math.PI * 0.75);
-    ecrit(x, 'Appel manqué', 228, 106, 66, { c: '#0A0A0A', ls: -0.035 }); ecrit(x, noms[i], 230, 172, 44, { c: '#6b665f', g: 400 });
-    ecrit(x, heures[i], 852, 104, 44, { c: '#6b665f', g: 400, a: 'right' });
-  }, { r: 0.7 });
+  const k = notification(noms[i], 'Appel manqué', heures[i], (x) => telephoneIcone(x, 14, 15));
   const y = [2.6, -1.5, 0.7, -4, 4.4, -2.6, 1.8, -0.4, 3.4, -3.4][i], a = hasard(-0.13, 0.13);
   montre(k, t, DEC + 0.75); son(t, 'papier', 0.9); son(t, 'bip', 0.35 + i * 0.03);
   tl.fromTo(k.position, { x: 0, y: -1.2, z: 0.6 }, { x: hasard(-1.1, 1.1), y: y - 1.6, z: 2.4 + i * 0.52, duration: 0.5, ease: 'back.out(1.5)' }, t)
@@ -209,20 +255,24 @@ tl.to(bague, { r: 6.7, v: 1, duration: 0.95, ease: 'back.out(1.5)' }, DEC + 0.32
 // 4. La conversation sort de l'écran.
 va(tel.rotation, { y: Math.PI * 2 - 0.5, x: -0.05, z: 0.08 }, DEC + 2.9 * T, 4.4, 'sine.inOut');
 va(cam.position, { x: -3.2, y: 1.4, z: 42 }, DEC + 2.9 * T, 4.4, 'sine.inOut');
-const dit = [
-  ['Salon Lina, bonjour.', 'Je suis la réceptionniste IA.', 1, 9.3],
-  ['Une coupe jeudi,', 'c’est possible ?', 0, 7.4],
-  ['Jeudi, 14 h 30 ?', null, 1, 7.2],
-  ['Parfait !', null, 0, 4.6],
+const dit = [ // vu du téléphone de la cliente : la réceptionniste à gauche, elle à droite
+  ['Salon Lina, bonjour. Je suis', 'la réceptionniste IA.', 1, 8.7],
+  ['Une coupe jeudi,', 'c’est possible ?', 0, 5.7],
+  ['Jeudi à 14 h 30 ?', null, 1, 5.7],
+  ['Parfait, merci !', null, 0, 5.1],
 ];
 const TD = [3, 5.2, 7.2, 8.8].map((b) => DEC + b * T);
 const bulles = dit.map(([a, b, elle, l], i) => {
-  const h = b ? 2.7 : 1.7, k = carte(l, h, (x) => { const c = elle ? '#fff' : '#0A0A0A'; ecrit(x, a, 62, b ? 128 : 118, 78, { c, ls: -0.035 }); if (b) ecrit(x, b, 62, 222, 78, { c, ls: -0.035 }); }, { fond: elle ? '#0b0a12' : '#ffffff', r: 0.8, ep: 0.34 });
-  const x = elle ? 3.9 - l * 0.44 : -4.7 + l * 0.44, y0 = [4.6, 1.2, -1.6, -3.9][i];
+  const h = b ? 2.5 : 1.55, c = elle ? '#000' : '#fff', f = elle ? '#E9E9EB' : '#007AFF', k = carte(l, h, (x) => { ios(x, a, 58, b ? 112 : 104, 64, { c, ls: -1.4 }); if (b) ios(x, b, 58, 194, 64, { c, ls: -1.4 }); }, { fond: f, r: 0.72, ep: 0.3 });
+  const q = new THREE.Shape(), z = elle ? -1 : 1; // la petite queue des bulles de Messages
+  q.moveTo(0.1 * z, 0.75).quadraticCurveTo(0, 0.12, 0.42 * z, -0.02).quadraticCurveTo(-0.1 * z, -0.08, -0.5 * z, 0.16).lineTo(-0.5 * z, 0.75);
+  const queue = new THREE.Mesh(new THREE.ExtrudeGeometry(q, { depth: 0.3, bevelSize: 0.03, bevelThickness: 0.04, curveSegments: 12 }), new THREE.MeshPhysicalMaterial({ color: f, roughness: 0.35, envMapIntensity: 0.03, side: THREE.DoubleSide }));
+  queue.position.set(z * (l / 2 - 0.12), -h / 2 + 0.04, -0.3); queue.castShadow = true; k.add(queue);
+  const x = elle ? -4.3 + l * 0.44 : 3.7 - l * 0.44, y0 = [4.6, 1.5, -1.2, -3.3][i];
   montre(k, TD[i], D4 + 0.42); son(TD[i], 'pop', 0.8); if (i < 3) son(TD[i] + 0.12, 'voix', elle ? 0.42 : 0.3);
   tl.fromTo(k.position, { x: 0, y: -3, z: 0.6 }, { x, y: y0, z: 5.5 + i * 0.5, duration: 0.62, ease: 'back.out(1.5)' }, TD[i])
     .fromTo(k.scale, { x: 0.1, y: 0.1, z: 0.1 }, { x: 0.88, y: 0.88, z: 0.88, duration: 0.55, ease: 'back.out(1.5)' }, TD[i])
-    .fromTo(k.rotation, { x: -0.7, y: elle ? 1 : -1, z: elle ? -0.3 : 0.3 }, { x: 0, y: elle ? -0.16 : 0.1, z: elle ? 0.02 : -0.025, duration: 0.8 }, TD[i])
+    .fromTo(k.rotation, { x: -0.7, y: elle ? -1 : 1, z: elle ? 0.3 : -0.3 }, { x: 0, y: elle ? 0.12 : -0.12, z: elle ? -0.02 : 0.02, duration: 0.8 }, TD[i])
     .to(k.position, { y: '+=0.7', duration: D4 - TD[i] - 0.65, ease: 'none' }, TD[i] + 0.64)
     .to(k.position, { x: 0, y: -2.4, z: 0.5, duration: 0.42, ease: 'power3.in' }, D4 - 0.05 + i * 0.03)
     .to(k.scale, { x: 0.05, y: 0.05, z: 0.05, duration: 0.42, ease: 'power3.in' }, D4 - 0.05 + i * 0.03);
@@ -235,32 +285,33 @@ son(D4, 'souffle', 0.9);
 va(tel.rotation, { x: -0.86, y: Math.PI * 2, z: 0.4 }, D4 + 0.1, 1.1, 'power3.inOut');
 va(tel.position, { x: -0.3, y: -1.5, z: 0 }, D4 + 0.1, 1.1, 'power3.inOut');
 va(cam.position, { x: -1, y: 1, z: 45 }, D4 + 0.1, 1.1, 'power3.inOut');
-const COL = 5, LIG = 7, cases = [], CX = 1.24, CY = 1.5, chute = { t: -1 };
-const TC = D4 + 0.62, TR = D4 + 4 * T; // les cases montent, le rendez-vous tombe
-const jours = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'];
-for (let c = 0; c < COL; c++) for (let l = 0; l < LIG; l++) {
-  const pris = [[0, 2], [0, 4], [1, 2], [1, 3], [2, 5], [2, 2], [4, 2], [4, 5], [3, 5]].some(([a, b]) => a === c && b === l);
-  const m = new THREE.Mesh(new RoundedBoxGeometry(CX - 0.14, CY - 0.14, 0.5, 5, 0.14), new THREE.MeshPhysicalMaterial({ color: l === 0 ? '#0b0a12' : pris ? '#cfc4ff' : '#ffffff', roughness: 0.35, envMapIntensity: 0.05 }));
-  m.castShadow = m.receiveShadow = true; m.position.set((c - 2) * CX, 4.05 - l * CY, 0); m.c = c; m.l = l; m.h = { v: -0.1 }; m.visible = false;
-  if (l === 0) { const f = new THREE.Mesh(new THREE.PlaneGeometry(CX - 0.14, CY - 0.14), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: toile(160, 198, (x) => ecrit(x, jours[c], 80, 118, 58, { a: 'center' })) })); f.position.z = 0.256; m.add(f); }
-  tel.add(m); cases.push(m); const t = TC + (c + l) * 0.045;
-  tl.set(m, { visible: true }, t).to(m.h, { v: 0.75 + (pris ? 0.55 : 0), duration: 0.7, ease: 'back.out(2.2)' }, t);
-}
+const cases = [], TC = D4 + 0.62, TR = D4 + 4 * T; // les événements montent, le rendez-vous tombe
+const teintes = [['#CFE6FF', '#1677E0'], ['#D3F3DB', '#1F9D43'], ['#FFE6C7', '#D97A00'], ['#FAD6E6', '#D02E72']];
+const evenement = (c, debut, dureeH, titre, fondE, encreE, relief = 0.34) => {
+  const l = (COLONNE - 5) * PT, h = (dureeH * HEURE - 4) * PT;
+  const m = new THREE.Mesh(new RoundedBoxGeometry(l, h, relief, 5, Math.min(0.09, relief / 3)), new THREE.MeshPhysicalMaterial({ color: fondE, roughness: 0.4, envMapIntensity: 0.05 }));
+  m.castShadow = m.receiveShadow = true; m.visible = false;
+  m.position.set((MARGE + (c + 0.5) * COLONNE - 196.5) * PT, (426 - HEURE0 - (debut - 9 + dureeH / 2) * HEURE) * PT, 0);
+  const lx = Math.round(l * 220), hx = Math.round(h * 220), e = 220 * PT;
+  const f = new THREE.Mesh(new THREE.PlaneGeometry(l, h), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: toile(lx, hx, (x) => { x.scale(e, e); pave(x, 4, 5, 3, hx / e - 10, 1.5, encreE); titre.forEach((s, i) => ios(x, s, 12, 18 + i * 15, 12.5, { c: encreE, g: 600, ls: -0.3 })); }) }));
+  f.position.z = relief / 2 + 0.006; m.add(f); tel.add(m); return m;
+};
+[[0, 9.5, 1, ['Karim']], [0, 13, 2, ['Couleur', 'Sofia']], [1, 10.5, 1.5, ['Coupe', 'Léa']], [1, 15, 1, ['Barbe']], [2, 9, 1.5, ['Mèches', 'Nora']], [2, 12, 1, ['Coupe']], [2, 16, 1.5, ['Couleur', 'Inès']], [3, 9.5, 1.5, ['Coupe', 'Hugo']], [3, 12, 1, ['Barbe']], [3, 16.5, 1, ['Coupe']], [4, 11, 1, ['Coupe']], [4, 13.5, 2, ['Mèches', 'Julie']]].forEach(([c, d, du, nom], i) => {
+  const m = evenement(c, d, du, nom, ...teintes[(i * 3 + c) % 4]); m.c = c; m.l = (d - 9) * 0.8; m.d = Math.hypot(c - 3, d + du / 2 - 15); m.h = { v: -0.1 }; cases.push(m);
+  const t = TC + (m.c + m.l) * 0.05; tl.set(m, { visible: true }, t).to(m.h, { v: 0.5, duration: 0.7, ease: 'back.out(2.6)' }, t);
+});
 for (let i = 0; i < 6; i++) son(TC + i * 0.09, 'pop', 0.3);
-const rdv = new THREE.Mesh(new RoundedBoxGeometry(CX - 0.1, CY - 0.1, 0.95, 6, 0.18), new THREE.MeshPhysicalMaterial({ color: '#7349FE', roughness: 0.25, clearcoat: 1, envMapIntensity: 0.25 }));
-rdv.castShadow = true; rdv.visible = false; tel.add(rdv);
-{ const f = new THREE.Mesh(new THREE.PlaneGeometry(CX - 0.14, CY - 0.14), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: toile(220, 272, (x) => { ecrit(x, '14:30', 110, 156, 72, { a: 'center', g: 600 }); }) })); f.position.z = 0.48; rdv.add(f); }
+const rdv = evenement(3, 14.5, 1, ['14:30', 'Coupe'], '#7349FE', '#ffffff', 0.6);
 const FIN = TR + 4 * T;
 montre(rdv, TR - 0.5, FIN + 0.3);
-tl.fromTo(rdv.position, { x: CX, y: 4.05 - 3 * CY, z: 16 }, { z: 1.45, duration: 0.5, ease: 'power3.in' }, TR - 0.5)
+tl.fromTo(rdv.position, { z: 16 }, { z: 0.72, duration: 0.5, ease: 'power3.in' }, TR - 0.5)
   .fromTo(rdv.rotation, { x: 1.4, z: 2.2 }, { x: 0, z: 0, duration: 0.5, ease: 'power1.in' }, TR - 0.5)
-  .fromTo(rdv.scale, { x: 1.25, y: 1.25, z: 0.6 }, { x: 1, y: 1, z: 1, duration: 0.6, ease: 'elastic.out(1,0.45)', immediateRender: false }, TR);
+  .fromTo(rdv.scale, { x: 1.3, y: 1.3, z: 0.5 }, { x: 1, y: 1, z: 1, duration: 0.6, ease: 'elastic.out(1,0.45)', immediateRender: false }, TR);
 son(TR, 'boum', 1); son(TR + 0.02, 'pop', 0.6);
 va(cam.position, { x: 3, y: -1, z: 40 }, TR, 2.6, 'sine.out');
-const pris = carte(8.4, 2.3, (x) => { x.fillStyle = C.vert; x.beginPath(); x.arc(130, 126, 64, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 15; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(100, 128); x.lineTo(122, 150); x.lineTo(162, 104); x.stroke();
-  ecrit(x, 'Rendez-vous pris', 230, 112, 72, { c: '#0A0A0A', ls: -0.035 }); ecrit(x, 'Coupe, jeudi 14 h 30', 232, 182, 48, { c: '#6b665f', g: 400 }); }, { r: 0.75, ep: 0.34 });
+const pris = notification('Rendez-vous pris', 'Coupe, jeudi à 14 h 30', 'maintenant', (x) => { pave(x, 14, 15, 38, 38, 10, '#fff'); x.drawImage(logo, 15, 16, 36, 36); }, 9);
 montre(pris, TR + 0.35, FIN + 0.5); son(TR + 0.38, 'pop', 0.9);
-tl.fromTo(pris.position, { x: 1.6, y: -1.4, z: 4 }, { x: 0, y: 6.6, z: 4, duration: 0.7, ease: 'back.out(1.4)' }, TR + 0.35)
+tl.fromTo(pris.position, { x: 1.6, y: -1.4, z: 4 }, { x: 0, y: 6.9, z: 4, duration: 0.7, ease: 'back.out(1.4)' }, TR + 0.35)
   .fromTo(pris.scale, { x: 0.1, y: 0.1, z: 0.1 }, { x: 1, y: 1, z: 1, duration: 0.6, ease: 'back.out(1.5)' }, TR + 0.35)
   .fromTo(pris.rotation, { x: -1, y: 0.8, z: 0.3 }, { x: 0, y: 0.08, z: -0.03, duration: 0.9 }, TR + 0.35);
 va(pris.position, { y: 17, z: 12 }, FIN - 0.05, 0.5, 'power3.in');
@@ -300,7 +351,7 @@ parImage.push((t) => {
   anneau.instanceMatrix.needsUpdate = true;
   const dt = t - TR;
   for (const m of cases) { // la chute fait une vague dans la semaine
-    const r = Math.hypot(m.c - 3, m.l - 3), v = dt > r * 0.07 && dt < 2 ? -Math.sin((dt - r * 0.07) * 13) * 0.55 * Math.exp(-(dt - r * 0.07) * 4) / (1 + r * 0.35) : 0;
+    const r = m.d, v = dt > r * 0.07 && dt < 2 ? -Math.sin((dt - r * 0.07) * 13) * 0.4 * Math.exp(-(dt - r * 0.07) * 4) / (1 + r * 0.35) : 0;
     m.position.z = m.h.v + v;
   }
   cam.lookAt(vise); rendu.render(scene, cam);
