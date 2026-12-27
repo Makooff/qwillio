@@ -5,6 +5,12 @@ Deux compositions Remotion vivent ici :
 - **`QwillioPub`** : la pub verticale 9:16, « Le coup de feu » (30 s). C'est la version en cours.
 - **`QwillioFilm`** : le film 16:9 en éléments du portail (variante non retenue).
 
+## « La chaise vide » (`chaise/`)
+
+Vingt secondes en vrais rushs Mixkit (43236 et 43240, même salon) : trois appels manqués,
+trois lampes qui s'éteignent, puis elle répond. `python3 chaise/chaise.py [9x16|4x5]`
+(numpy, scipy, pillow, fonttools, brotli) ; avec des secondes en plus, des images fixes.
+
 ## La série choc : sept pubs en 3D (`choc/`)
 
 Films de 20 à 23 s, dont les posts 21 à 26, hors Remotion : voir [choc/README.md](choc/README.md).
