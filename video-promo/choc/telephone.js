@@ -102,17 +102,16 @@ const dalle = new THREE.Mesh(plaque(L - 0.5, HT - 0.5, 0.95), new THREE.MeshBasi
 dalle.position.z = EP / 2 + 0.012; tel.add(dalle);
 const reflet = new THREE.Mesh(plaque(L - 0.16, HT - 0.16, 1.12), new THREE.MeshPhysicalMaterial({ color: '#000', roughness: 0.1, metalness: 0, transparent: true, blending: THREE.AdditiveBlending, envMapIntensity: 0.08, depthWrite: false }));
 reflet.position.z = EP / 2 + 0.02; tel.add(reflet);
-const dos = new THREE.Mesh(plaque(L - 0.2, HT - 0.2, 1.1), new THREE.MeshPhysicalMaterial({ color: '#f4f2fa', roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.16 }));
+const dos = new THREE.Mesh(plaque(L - 0.2, HT - 0.2, 1.1), new THREE.MeshPhysicalMaterial({ color: '#38373d', roughness: 0.5, metalness: 0.35, clearcoat: 0.35, clearcoatRoughness: 0.45, envMapIntensity: 0.3 }));
 dos.rotation.y = Math.PI; dos.position.z = -EP / 2 - 0.004; dos.receiveShadow = true; tel.add(dos);
-const marque = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4), new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, map: toile(800, 800, (x) => { x.drawImage(logo, 0, 0, 800, 800); }) }));
-marque.rotation.y = Math.PI; marque.position.set(0, -0.6, -EP / 2 - 0.02); tel.add(marque);
 { // l'optique et les boutons
-  const bloc = new THREE.Mesh(new RoundedBoxGeometry(3.3, 3.5, 0.34, 8, 0.16), new THREE.MeshPhysicalMaterial({ color: '#e9e6f3', roughness: 0.3, clearcoat: 1, envMapIntensity: 0.2 }));
+  const bloc = new THREE.Mesh(new RoundedBoxGeometry(3.3, 3.5, 0.34, 8, 0.16), new THREE.MeshPhysicalMaterial({ color: '#3d3c43', roughness: 0.28, metalness: 0.3, clearcoat: 0.8, envMapIntensity: 0.35 }));
   bloc.position.set(1.55, 5.3, -EP / 2 - 0.1); bloc.castShadow = true; tel.add(bloc);
   for (const [a, b] of [[2.3, 6.1], [2.3, 4.5], [0.85, 5.3]]) {
     const bague = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.24, 48), metal), oeil = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.26, 48), new THREE.MeshPhysicalMaterial({ color: '#07060d', roughness: 0.04, clearcoat: 1, envMapIntensity: 1 }));
     for (const m of [bague, oeil]) { m.rotation.x = Math.PI / 2; m.position.set(a, b, -EP / 2 - 0.34); tel.add(m); } oeil.position.z -= 0.02;
   }
+  for (const [a, b, c, e] of [[0.62, 6.45, '#fff3d6', 0.26], [0.62, 4.15, '#0a0a0d', 0.24]]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(e, e, 0.06, 32), new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.2, clearcoat: 1, envMapIntensity: 0.4 })); m.rotation.x = Math.PI / 2; m.position.set(a, b, -EP / 2 - 0.28); tel.add(m); }
   for (const [cx, cy, h] of [[L / 2, 2.6, 1.9], [-L / 2, 3.6, 1.1], [-L / 2, 2.1, 1.1], [-L / 2, 5, 0.6]]) { const b = new THREE.Mesh(new RoundedBoxGeometry(0.14, h, 0.26, 4, 0.06), metal); b.position.set(cx, cy, 0); tel.add(b); }
 }
 
@@ -148,6 +147,17 @@ function dessineEcran(x) {
     x.drawImage(kit.wallpaper, 0, 0, 393, 852); barre(x, heures[Math.max(0, n - 1)], true);
     ios(x, 'mardi 12 janvier', 196.5, 108, 22, { a: 'center', g: 500, c: 'rgba(255,255,255,.85)', ls: 0.1 });
     ios(x, heures[Math.max(0, n - 1)], 196.5, 200, 98, { a: 'center', g: 600, c: 'rgba(255,255,255,.92)', ls: -3 });
+    x.drawImage(kit.flashlight, 46, 752, 50, 50); x.drawImage(kit.camera, 297, 752, 50, 50);
+  } else if (mode === 'fin') { // le même écran verrouillé, cette fois avec de bonnes nouvelles
+    x.drawImage(kit.wallpaper, 0, 0, 393, 852); barre(x, '13:24', true);
+    ios(x, 'mardi 12 janvier', 196.5, 100, 22, { a: 'center', g: 500, c: 'rgba(255,255,255,.85)', ls: 0.1 });
+    ios(x, '13:24', 196.5, 190, 98, { a: 'center', g: 600, c: 'rgba(255,255,255,.92)', ls: -3 });
+    [['Rendez-vous pris', 'Coupe, jeudi à 14 h 30', 'maintenant'], ['Appel terminé', 'Résumé et transcription prêts', 'maintenant']].forEach(([a, b, h], i) => {
+      const u = Math.min(1, Math.max(0, (t - (FIN + 1.35 + i * 0.3)) / 0.35)), k = 1 - (1 - u) ** 3; if (!u) return;
+      x.save(); x.globalAlpha = k; x.translate(196.5, 250 + i * 76 + (1 - k) * 40); x.scale(0.9 + 0.1 * k, 0.9 + 0.1 * k); x.translate(-185, -34);
+      pave(x, 0, 0, 370, 68, 23, 'rgba(245,245,248,.82)'); pave(x, 14, 15, 38, 38, 10, '#fff'); x.drawImage(logo, 15, 16, 36, 36);
+      ios(x, a, 62, 30, 15.5, { c: '#000', g: 600 }); ios(x, b, 62, 50, 15.5, { c: '#000' }); ios(x, h, 356, 29, 13, { c: 'rgba(60,60,67,.6)', a: 'right', ls: -0.08 }); x.restore();
+    });
     x.drawImage(kit.flashlight, 46, 752, 50, 50); x.drawImage(kit.camera, 297, 752, 50, 50);
   } else if (mode === 'qwillio') { // l'app Téléphone pendant l'appel
     x.fillStyle = '#000'; x.fillRect(0, 0, 393, 852); barre(x, '', true);
@@ -316,27 +326,29 @@ tl.fromTo(pris.position, { x: 1.6, y: -1.4, z: 4 }, { x: 0, y: 6.9, z: 4, durati
   .fromTo(pris.rotation, { x: -1, y: 0.8, z: 0.3 }, { x: 0, y: 0.08, z: -0.03, duration: 0.9 }, TR + 0.35);
 va(pris.position, { y: 17, z: 12 }, FIN - 0.05, 0.5, 'power3.in');
 
-// 6. Il se retourne : le dos porte la marque.
+// 6. Un tour complet, et l'écran verrouillé revient : Qwillio a tout noté.
 for (const m of cases) { va(m.h, { v: -0.1 }, FIN - 0.1 + (m.c + m.l) * 0.015, 0.4, 'power3.in'); tl.set(m, { visible: false }, FIN + 0.35); }
 va(rdv.position, { z: -0.15 }, FIN - 0.1, 0.35, 'power3.in');
 son(FIN + 0.1, 'souffle', 1);
 teinte('#8d6bff', '#5a2df0', FIN + 0.2, 0.7);
-va(tel.rotation, { x: 0.02, y: Math.PI * 5 - 0.32, z: 0 }, FIN + 0.05, 1.35, 'power3.inOut');
-va(tel.position, { x: 0, y: 6.7, z: 0 }, FIN + 0.05, 1.35, 'power3.inOut');
+va(tel.rotation, { x: 0.02, y: Math.PI * 4 - 0.3, z: 0 }, FIN + 0.05, 1.35, 'power3.inOut');
+va(tel.position, { x: 0, y: -10.6, z: 0 }, FIN + 0.05, 1.35, 'power3.inOut'); va(tel.scale, { x: 1.25, y: 1.25, z: 1.25 }, FIN + 0.05, 1.35, 'power3.inOut');
 va(cam.position, { x: 0, y: 0, z: 46 }, FIN + 0.05, 1.35, 'power3.inOut');
-va(tel.rotation, { y: Math.PI * 5 + 0.22 }, FIN + 1.42, 3.4, 'sine.out');
+va(tel.rotation, { y: Math.PI * 4 + 0.2 }, FIN + 1.42, 3.4, 'sine.out');
 va(tour, { y: 8.4 }, FIN, 4.6, 'power1.out');
 const s = el('', `left:0;top:${H / 2 - 675}px;width:1080px;height:1350px;color:#fff`);
 const F = FIN + 1.05;
-monte(ligne('Qwillio', 830, 170, s), F); monte(ligne('La réceptionniste IA.', 1015, 60, s), F + 0.15);
-const u = el('Essai gratuit de 7 jours', `left:255px;top:1125px;width:570px;height:108px;border-radius:99px;background:#fff;color:${C.encre};display:grid;place-items:center;font-size:44px;letter-spacing:-.01em`, s);
+const lg = el('<img src="../../frontend/public/qwillio-logo-512.svg" style="width:200px;height:200px;display:block">', 'left:440px;top:-40px;width:200px;height:200px;border-radius:46px;background:#fff;overflow:hidden', s);
+tl.fromTo(lg, { scale: 0, rotation: -20 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(1.7)' }, F - 0.12);
+monte(ligne('Qwillio', 190, 170, s), F); monte(ligne('La réceptionniste IA.', 375, 60, s), F + 0.15);
+const u = el('Essai gratuit de 7 jours', `left:255px;top:485px;width:570px;height:108px;border-radius:99px;background:#fff;color:${C.encre};display:grid;place-items:center;font-size:44px;letter-spacing:-.01em`, s);
 tl.fromTo(u, { scale: 0, rotation: -5 }, { scale: 1, rotation: 0, duration: 0.6, ease: 'back.out(1.8)' }, F + 0.35);
-monte(ligne('qwillio.com', 1262, 46, s, 'color:#fff;letter-spacing:-.01em'), F + 0.5);
+monte(ligne('qwillio.com', 622, 46, s, 'color:#fff;letter-spacing:-.01em'), F + 0.5); son(F + 0.35, 'papier', 0.5); son(F + 0.65, 'papier', 0.5);
 son(F - 0.1, 'logo', 1); son(F + 0.35, 'pop', 0.8);
 duree = F + 3; couverture = DEC + 1.1; debutMusique = DEC;
 const coupures = [];
 
-const mode = [[0, 'sonne'], [TM[0], 'manque'], [DEC, 'qwillio'], [D4 + 0.6, 'agenda']];
+const mode = [[0, 'sonne'], [TM[0], 'manque'], [DEC, 'qwillio'], [D4 + 0.6, 'agenda'], [FIN + 0.62, 'fin']];
 parImage.push((t) => {
   vu = { mode: mode.filter(([a]) => t >= a).pop()[1], t, n: TM.filter((a) => a <= t).length, appel: t - DEC };
   ecran.redessine();
