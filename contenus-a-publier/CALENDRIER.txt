@@ -22,6 +22,12 @@ Les bios de profil, le logo et les bannières sont dans contenu-social/.
 18  jeudi 7 janvier 2027         12:00  photo     Vos données restent en Europe
 19  dimanche 10 janvier 2027     12:00  photo     Elle parle français, Ze spreekt Nederlands
 20  mercredi 13 janvier 2027     19:00  film      Affiliation : 30 % à vie (+ YouTube 16:9 et Short)
+21  samedi 16 janvier 2027       12:00  affiche   q01  Je ne suis pas humaine
+22  mardi 19 janvier 2027        19:00  affiche   q02  Avis : votre client de 12 h 47
+23  vendredi 22 janvier 2027     12:00  photo     q03  Décrochez, pour voir
+24  lundi 25 janvier 2027        19:00  affiche   q04  23:14
+25  jeudi 28 janvier 2027        12:00  affiche   q05  Le concurrent vous remercie
+26  dimanche 31 janvier 2027     12:00  carrousel q06  Bip.
 
 SÉRIE AFFILIATION (3 visuels, sans date, à placer après le 13 janvier) : dossier affiliation/
 Les anciens posts remplacés sont rangés dans autres-contenus/plus-tard_*.
