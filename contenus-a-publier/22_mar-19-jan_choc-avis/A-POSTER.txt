@@ -1,11 +1,11 @@
 MARDI 19 JANVIER 2027, 19:00
-AFFICHE : Avis : votre client de 12 h 47
+VIDÉO : Avis : votre client de 12 h 47
 
 Copiez la légende de chaque réseau telle quelle.
 
 ============================================================
 INSTAGRAM
-Fichier : Publication avec instagram-facebook-linkedin.png. Story : story-tiktok.png.
+Fichier : Reel avec reel-tiktok-story.mp4 (couverture : couverture.jpg). Fil : instagram-facebook-linkedin.mp4.
 ------------------------------------------------------------
 Il a appelé à 12 h 47. Vous étiez en rendez-vous, à table ou sur un chantier.
 
@@ -19,7 +19,7 @@ Essai gratuit de 7 jours, lien en bio.
 
 ============================================================
 FACEBOOK
-Fichier : Publication avec instagram-facebook-linkedin.png.
+Fichier : Publication avec instagram-facebook-linkedin.mp4. Reel : reel-tiktok-story.mp4.
 ------------------------------------------------------------
 Il a appelé à 12 h 47. Vous étiez en rendez-vous, à table ou sur un chantier.
 
@@ -33,7 +33,7 @@ Essai gratuit de 7 jours : https://qwillio.com
 
 ============================================================
 TIKTOK
-Fichier : Mode photo avec story-tiktok.png.
+Fichier : Vidéo reel-tiktok-story.mp4 (couverture : couverture.jpg).
 ------------------------------------------------------------
 Votre client de 12 h 47 nous a quittés. Ni fleurs, ni message.
 
@@ -41,7 +41,7 @@ Votre client de 12 h 47 nous a quittés. Ni fleurs, ni message.
 
 ============================================================
 LINKEDIN
-Fichier : Publication avec instagram-facebook-linkedin.png.
+Fichier : Vidéo instagram-facebook-linkedin.mp4.
 ------------------------------------------------------------
 Un client perdu au téléphone ne laisse pas de trace. Pas de réclamation, pas de message, juste un numéro dans les appels manqués.
 

@@ -1,11 +1,11 @@
 SAMEDI 16 JANVIER 2027, 12:00
-AFFICHE : Je ne suis pas humaine
+VIDÉO : Je ne suis pas humaine
 
 Copiez la légende de chaque réseau telle quelle.
 
 ============================================================
 INSTAGRAM
-Fichier : Publication avec instagram-facebook-linkedin.png. Story : story-tiktok.png.
+Fichier : Reel avec reel-tiktok-story.mp4 (couverture : couverture.jpg). Fil : instagram-facebook-linkedin.mp4.
 ------------------------------------------------------------
 Notre réceptionniste est une IA. Elle le dit dès la première phrase.
 
@@ -17,7 +17,7 @@ Essai gratuit de 7 jours, lien en bio.
 
 ============================================================
 FACEBOOK
-Fichier : Publication avec instagram-facebook-linkedin.png.
+Fichier : Publication avec instagram-facebook-linkedin.mp4. Reel : reel-tiktok-story.mp4.
 ------------------------------------------------------------
 Notre réceptionniste est une IA. Elle le dit dès la première phrase.
 
@@ -29,7 +29,7 @@ Essai gratuit de 7 jours : https://qwillio.com
 
 ============================================================
 TIKTOK
-Fichier : Mode photo avec story-tiktok.png.
+Fichier : Vidéo reel-tiktok-story.mp4 (couverture : couverture.jpg).
 ------------------------------------------------------------
 Elle n'est pas humaine. Elle a décroché quand même.
 
@@ -37,7 +37,7 @@ Elle n'est pas humaine. Elle a décroché quand même.
 
 ============================================================
 LINKEDIN
-Fichier : Publication avec instagram-facebook-linkedin.png.
+Fichier : Vidéo instagram-facebook-linkedin.mp4.
 ------------------------------------------------------------
 On pourrait vous dire qu'on ne fait pas la différence avec un humain. On préfère vous dire que c'est une IA.
 

@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Outfit;font-weight:400;src:url(../public/fonts/outfit-latin-400-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:500;src:url(../public/fonts/outfit-latin-500-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:600;src:url(../public/fonts/outfit-latin-600-normal.woff2)}
+@font-face{font-family:Main;src:url(manuscrite.woff2)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100vw;height:100vh;overflow:hidden;background:#000}
+body{font-family:Outfit;font-weight:500;-webkit-font-smoothing:antialiased}
+#cadre,.plein{position:absolute;inset:0;overflow:hidden}
+/* La même composition 1080×1350 sert les deux formats, centrée dans le 9:16 :
+   l'interface de TikTok et d'Instagram ne couvre alors jamais un texte. */
+.scene{position:absolute;left:0;width:1080px;height:1350px;top:calc(50% - 675px)}
+.abs{position:absolute}
+.c{left:0;width:1080px;text-align:center}
+.m{display:inline-block;overflow:hidden;vertical-align:top;padding:.12em .06em .2em;margin:-.12em -.06em -.2em}
+.m>i,.ch{display:inline-block;font-style:normal;will-change:transform}
+.gros{letter-spacing:-.055em;line-height:.9;white-space:nowrap}
+.carte{position:absolute;left:60px;width:960px;height:190px;border-radius:60px;background:#111;color:#fff;overflow:hidden}
+.rond{position:absolute;top:43px;width:104px;height:104px;border-radius:99px;display:grid;place-items:center}
+.bulle{position:absolute;border-radius:44px;padding:30px 42px;font-size:52px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+</style>
+<div id="cadre"></div>
+<script src="vendor/gsap.min.js"></script><script src="vendor/CustomEase.min.js"></script>
+<script src="outils.js"></script><script src="films.js"></script>

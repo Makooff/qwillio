@@ -28,12 +28,12 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 18 | jeudi 7 janvier 2027 | 12:00 | photo : Vos données restent en Europe | [ouvrir](18_jeu-7-jan_photo-europe/) |
 | 19 | dimanche 10 janvier 2027 | 12:00 | photo : Elle parle français, Ze spreekt Nederlands | [ouvrir](19_dim-10-jan_photo-neerlandais/) |
 | 20 | mercredi 13 janvier 2027 | 19:00 | film : Affiliation, 30 % à vie (+ YouTube 16:9 et Short) | [ouvrir](20_mer-13-jan_film-affiliation/) |
-| 21 | samedi 16 janvier 2027 | 12:00 | affiche : Je ne suis pas humaine | [ouvrir](21_sam-16-jan_choc-pas-humaine/) |
-| 22 | mardi 19 janvier 2027 | 19:00 | affiche : Avis : votre client de 12 h 47 | [ouvrir](22_mar-19-jan_choc-avis/) |
-| 23 | vendredi 22 janvier 2027 | 12:00 | photo : Décrochez, pour voir | [ouvrir](23_ven-22-jan_choc-decrochez-pour-voir/) |
-| 24 | lundi 25 janvier 2027 | 19:00 | affiche : 23:14 | [ouvrir](24_lun-25-jan_choc-23h14/) |
-| 25 | jeudi 28 janvier 2027 | 12:00 | affiche : Le concurrent vous remercie | [ouvrir](25_jeu-28-jan_choc-merci/) |
-| 26 | dimanche 31 janvier 2027 | 12:00 | carrousel : Bip. | [ouvrir](26_dim-31-jan_choc-bip/) |
+| 21 | samedi 16 janvier 2027 | 12:00 | vidéo : Je ne suis pas humaine | [ouvrir](21_sam-16-jan_choc-pas-humaine/) |
+| 22 | mardi 19 janvier 2027 | 19:00 | vidéo : Avis : votre client de 12 h 47 | [ouvrir](22_mar-19-jan_choc-avis/) |
+| 23 | vendredi 22 janvier 2027 | 12:00 | vidéo : Décrochez, pour voir | [ouvrir](23_ven-22-jan_choc-decrochez-pour-voir/) |
+| 24 | lundi 25 janvier 2027 | 19:00 | vidéo : 23:14 | [ouvrir](24_lun-25-jan_choc-23h14/) |
+| 25 | jeudi 28 janvier 2027 | 12:00 | vidéo : Le concurrent vous remercie | [ouvrir](25_jeu-28-jan_choc-merci/) |
+| 26 | dimanche 31 janvier 2027 | 12:00 | vidéo : Bip. | [ouvrir](26_dim-31-jan_choc-bip/) |
 
 Quel fichier pour quel réseau :
 
@@ -47,7 +47,7 @@ Quel fichier pour quel réseau :
 | `story-tiktok.png` | Stories, TikTok en mode photo |
 | `carrousel-1.png` à `carrousel-5.png` | Carrousel Instagram, Facebook, TikTok (mode photo) et LinkedIn |
 
-La série affiliation (3 posts à placer librement) est dans [affiliation/](affiliation/). Les visuels se régénèrent avec `node _sources/designs-decembre/build.mjs`, et la série choc (21 à 26) avec `node _sources/serie-choc/build.mjs`.
+La série affiliation (3 posts à placer librement) est dans [affiliation/](affiliation/). Les visuels se régénèrent avec `node _sources/designs-decembre/build.mjs`, et la série choc (21 à 26) avec `node video-promo/choc/rendre.mjs`, depuis la racine du dépôt ; ses affiches fixes sont dans `autres-contenus/affiches-choc/`.
 | `youtube-16x9.mp4` | Vidéo YouTube classique (le Short se poste avec `reel-tiktok-story.mp4`) |
 
 Le reste (scripts de démo à tourner, photos sans texte) est rangé à part dans [autres-contenus/](autres-contenus/).

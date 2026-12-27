@@ -5,6 +5,10 @@ Deux compositions Remotion vivent ici :
 - **`QwillioPub`** : la pub verticale 9:16, « Le coup de feu » (30 s). C'est la version en cours.
 - **`QwillioFilm`** : le film 16:9 en éléments du portail (variante non retenue).
 
+## La série choc : six pubs en motion design (`choc/`)
+
+Films de 12 à 17 s des posts 21 à 26, hors Remotion : voir [choc/README.md](choc/README.md).
+
 ## La pub verticale v3 : « Samedi, 20 h 12 » (`QwillioPub3`)
 
 La version en cours. `npm run build:pub3` produit `out/qwillio-pub-v3.mp4`.

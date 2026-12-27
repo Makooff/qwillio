@@ -1,5 +1,6 @@
 // Série « choc », janvier 2027 : une idée par post, presque pas de mots.
-// Usage : node build.mjs [numéro]   (écrit les PNG dans les dossiers des posts)
+// Les films de la même série sont dans video-promo/choc.
+// Usage : node build.mjs [nom]   (écrit les PNG dans autres-contenus/affiches-choc)
 // petrin.jpg : image extraite de https://mixkit.co/free-stock-video/hands-of-a-baker-kneading-a-dough-42467/
 // (Mixkit Free License). manuscrite.woff2 : « Nothing You Could Do », Google Fonts (SIL OFL 1.1).
 import { createRequire } from 'node:module';
@@ -88,22 +89,22 @@ const both = (dir, f) => [
   { dir, name: 'story-tiktok.png', h: 1920, f },
 ];
 const jobs = [
-  ...both('21_', aveu), ...both('22_', avis), ...both('23_', petrin), ...both('24_', nuit), ...both('25_', merci),
-  ...bip.flatMap((f, i) => [{ dir: '26_', name: `carrousel-${i + 1}.png`, h: 1350, f }, { dir: '26_', name: `story-tiktok-${i + 1}.png`, h: 1920, f }]),
+  ...both('pas-humaine', aveu), ...both('avis', avis), ...both('decrochez-pour-voir', petrin), ...both('23h14', nuit), ...both('merci', merci),
+  ...bip.flatMap((f, i) => [{ dir: 'bip', name: `carrousel-${i + 1}.png`, h: 1350, f }, { dir: 'bip', name: `story-tiktok-${i + 1}.png`, h: 1920, f }]),
 ];
 
 const only = process.argv[2];
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
 for (const j of jobs) {
-  const dir = fs.readdirSync(root).find((d) => d.startsWith(j.dir));
-  if (!dir || (only && !dir.startsWith(only))) continue;
+  const { dir } = j;
+  if (only && dir !== only) continue;
   const file = path.join(tmp, `${dir}-${j.name}.html`);
   fs.writeFileSync(file, `<!doctype html><meta charset="utf-8"><style>:root{--w:1080px;--h:${j.h}px}${css}</style>${j.f(1080, j.h)}`);
   await page.setViewportSize({ width: 1080, height: j.h });
   await page.goto(`file://${file}`);
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: path.join(root, dir, j.name) });
+  await page.screenshot({ path: path.join(root, 'autres-contenus/affiches-choc', `${dir}-${j.name}`) });
   console.log('ok', dir, j.name);
 }
 await browser.close();
