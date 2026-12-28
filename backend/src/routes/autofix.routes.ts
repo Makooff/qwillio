@@ -4,8 +4,9 @@
  * Endpoints:
  *   GET  /api/autofix/errors?since=X        — Claude pulls recent errors (token auth)
  *   POST /api/autofix/propose                — Claude submits a proposed fix (token auth)
- *   GET  /api/autofix/approve/:id            — User approves via Discord link (no auth, id is the token)
- *   GET  /api/autofix/reject/:id             — User rejects via Discord link
+ *   GET  /api/autofix/approve/:id            — Page de confirmation, ne change RIEN (l'id est le jeton)
+ *   POST /api/autofix/approve/:id            — Le bouton de cette page approuve
+ *   GET+POST /api/autofix/reject/:id         — Même forme pour rejeter
  *   GET  /api/autofix/list?status=approved   — Claude polls approved fixes to apply (token auth)
  *   POST /api/autofix/:id/mark-applied       — Claude reports a fix was applied (token auth)
  */
@@ -15,6 +16,7 @@ import { getLogs, getLastId } from '../config/log-store';
 import { proposeFix, getFix, updateStatus, listFixes } from '../config/autofix-store';
 import { logger } from '../config/logger';
 import { discordService } from '../services/discord.service';
+import { sameSecret } from '../utils/same-secret';
 
 const router = Router();
 
@@ -46,7 +48,7 @@ export function requireAutofixToken(req: Request, res: Response, next: NextFunct
     res.status(503).json({ error: 'AUTOFIX_TOKEN not configured on server' });
     return;
   }
-  if (token !== expected) {
+  if (!sameSecret(token, expected)) {
     logger.warn(
       `[autofix] jeton refusé — reçu ${token.length} caractère(s), attendu ${expected.length}`,
     );
@@ -116,8 +118,43 @@ router.post('/propose', requireAutofixToken, async (req: Request, res: Response)
   res.json({ id: fix.id, isNew, approveUrl, rejectUrl });
 });
 
+/**
+ * Ouvrir le lien ne décide rien. Discord, comme tout outil qui prévisualise une
+ * adresse, OUVRE les liens qu'on y poste: un GET qui approuvait pouvait donc
+ * faire appliquer un correctif sans qu'aucun humain n'ait cliqué. Même règle
+ * que le récapitulatif de présence.
+ */
+function confirmPage(action: 'approve' | 'reject') {
+  return (req: Request, res: Response) => {
+    const fix = getFix(req.params.id as string);
+    if (!fix) {
+      res.status(404).send('<h2>Fix not found or expired</h2>');
+      return;
+    }
+    if (fix.status !== 'pending') {
+      res.send(`<h2>Already ${fix.status}</h2><p>Nothing to do.</p>`);
+      return;
+    }
+    const label = action === 'approve' ? 'Approve this fix' : 'Reject this fix';
+    res.send(`
+    <html>
+      <head><title>${label}</title>
+        <style>body { font-family: Outfit, system-ui; background: #0a0a0a; color: #f5f5f7; text-align: center; padding: 80px 20px; }
+        button { font: inherit; background: #f5f5f7; color: #0a0a0a; border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; }</style>
+      </head>
+      <body>
+        <p><strong>${escapeHtml(fix.title)}</strong></p>
+        <form method="post"><button type="submit">${label}</button></form>
+      </body>
+    </html>
+  `);
+  };
+}
+router.get('/approve/:id', confirmPage('approve'));
+router.get('/reject/:id', confirmPage('reject'));
+
 // ─── User-side: approve via browser (link in Discord) ─────────────────────
-router.get('/approve/:id', async (req: Request, res: Response) => {
+router.post('/approve/:id', async (req: Request, res: Response) => {
   const fix = getFix(req.params.id as string);
   if (!fix) {
     res.status(404).send('<h2>Fix not found or expired</h2>');
@@ -151,7 +188,7 @@ router.get('/approve/:id', async (req: Request, res: Response) => {
 });
 
 // ─── User-side: reject via browser ────────────────────────────────────────
-router.get('/reject/:id', async (req: Request, res: Response) => {
+router.post('/reject/:id', async (req: Request, res: Response) => {
   const fix = getFix(req.params.id as string);
   if (!fix) {
     res.status(404).send('<h2>Fix not found or expired</h2>');

@@ -4,6 +4,7 @@ import { prisma } from '../config/database';
 import { isAdminSecretAuthorized } from '../utils/admin-secret';
 import { decodeAccessToken, tokenVersionOf, type AccessClaims } from '../utils/auth-tokens';
 import { currentTokenVersion } from '../services/session-version';
+import { publicErrorMessage } from '../utils/public-error';
 import { logger } from '../config/logger';
 
 /**
@@ -82,7 +83,7 @@ export async function requireConfirmedEmail(req: AuthRequest, res: Response, nex
     }
     next();
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: publicErrorMessage(error) });
   }
 }
 
@@ -134,9 +135,11 @@ export async function requireAdmin(req: AuthRequest, res: Response, next: NextFu
   try {
     const user = await prisma.user.findUnique({
       where: { id: decoded.id },
-      select: { email: true },
+      select: { email: true, emailConfirmed: true },
     });
-    if (user?.email === env.ADMIN_EMAIL) return next();
+    // Le jeton est remis dès l'inscription: sans confirmation, l'adresse n'est
+    // qu'une déclaration, pas une preuve.
+    if (user?.emailConfirmed && user.email === env.ADMIN_EMAIL) return next();
   } catch {
     // DB unavailable — fall through to 403
   }
@@ -180,9 +183,12 @@ export async function clientMiddleware(req: AuthRequest, res: Response, next: Ne
     if (!client) {
       const user = await prisma.user.findUnique({
         where: { id: req.userId },
-        select: { email: true },
+        select: { email: true, emailConfirmed: true },
       });
-      if (user?.email) {
+      /* L'adresse doit être CONFIRMÉE. Le jeton est remis dès l'inscription:
+         sans cette condition, s'inscrire avec l'adresse d'un client créé par
+         l'admin suffisait à prendre son portail (appels, contacts, agenda). */
+      if (user?.email && user.emailConfirmed) {
         client = await prisma.client.findFirst({
           where: { contactEmail: user.email, userId: null },
           select: { id: true },
@@ -213,7 +219,7 @@ export async function clientMiddleware(req: AuthRequest, res: Response, next: Ne
     narrowToTenant(client.id);
     next();
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: publicErrorMessage(error) });
   }
 }
 

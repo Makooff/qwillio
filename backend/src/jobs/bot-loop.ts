@@ -4,7 +4,6 @@ import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
 import { jobGuard } from '../utils/job-guard';
-import { emitEvent } from '../config/socket';
 import { reminderService } from '../services/reminder.service';
 import { analyticsService } from '../services/analytics.service';
 import { discordService } from '../services/discord.service';
@@ -828,7 +827,6 @@ class BotLoop {
 
     await discordService.notifyAlerts('🤖 Qwillio started! All 33 cron jobs active (incl. 6 Agent AI + 7 Prospecting Engine + 3 Operational + 2 ROI Digest + Quota Alerts + Nightly Backup).');
     logger.info('🤖 All 33 cron jobs started. Bot is running in automatic loop.');
-    emitEvent('bot:status:changed', { isActive: true });
   }
 
   async stop() {
@@ -876,7 +874,6 @@ class BotLoop {
 
     await discordService.notifyAlerts('🛑 Qwillio stopped. All cron jobs halted.');
     logger.info('🛑 Qwillio stopped. All cron jobs halted.');
-    emitEvent('bot:status:changed', { isActive: false });
   }
 
   /** Etat des taches planifiees, pour la page Parametres de l'admin. */

@@ -15,6 +15,7 @@ import { agentDocumentService } from '../services/agent-document.service';
 import { agentLocalSeoService } from '../services/agent-local-seo.service';
 import { agentLeadGenService } from '../services/agent-lead-gen.service';
 import { agentAnalyticsService } from '../services/agent-analytics.service';
+import { publicErrorMessage } from '../utils/public-error';
 
 const router = Router();
 
@@ -413,7 +414,7 @@ router.post('/payments/invoices', async (req: Request, res: Response) => {
     const invoice = await agentPaymentsService.createInvoice(clientId, req.body);
     res.status(201).json(invoice);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to create invoice' });
+    res.status(500).json({ error: publicErrorMessage(error, 'Failed to create invoice') });
   }
 });
 
@@ -433,7 +434,7 @@ router.post('/payments/invoices/:id/send', async (req: Request, res: Response) =
     const invoice = await agentPaymentsService.sendInvoice(req.params.id as string, (req as any).clientId);
     res.json(invoice);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to send invoice' });
+    res.status(500).json({ error: publicErrorMessage(error, 'Failed to send invoice') });
   }
 });
 
@@ -442,7 +443,7 @@ router.post('/payments/invoices/:id/mark-paid', async (req: Request, res: Respon
     const invoice = await agentPaymentsService.markPaid(req.params.id as string, (req as any).clientId);
     res.json(invoice);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to mark paid' });
+    res.status(500).json({ error: publicErrorMessage(error, 'Failed to mark paid') });
   }
 });
 
@@ -469,7 +470,7 @@ router.post('/accounting/expenses', async (req: Request, res: Response) => {
     const expense = await agentAccountingService.addExpense(clientId, req.body);
     res.status(201).json(expense);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to add expense' });
+    res.status(500).json({ error: publicErrorMessage(error, 'Failed to add expense') });
   }
 });
 
@@ -496,7 +497,7 @@ router.post('/accounting/income', async (req: Request, res: Response) => {
     const income = await agentAccountingService.addIncome(clientId, req.body);
     res.status(201).json(income);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to add income' });
+    res.status(500).json({ error: publicErrorMessage(error, 'Failed to add income') });
   }
 });
 
@@ -548,7 +549,7 @@ router.post('/accounting/reports/generate', async (req: Request, res: Response) 
     const report = await agentAccountingService.generateMonthlyReport(clientId, year, month);
     res.json(report);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to generate report' });
+    res.status(500).json({ error: publicErrorMessage(error, 'Failed to generate report') });
   }
 });
 
@@ -560,7 +561,7 @@ router.post('/inventory/:id/usage', async (req: Request, res: Response) => {
     const item = await agentInventoryService.recordUsage(req.params.id as string, (req as any).clientId, quantity, note);
     res.json(item);
   } catch (error: any) {
-    res.status(400).json({ error: error.message || 'Failed to record usage' });
+    res.status(400).json({ error: publicErrorMessage(error, 'Failed to record usage') });
   }
 });
 
@@ -570,7 +571,7 @@ router.post('/inventory/:id/restock', async (req: Request, res: Response) => {
     const item = await agentInventoryService.recordRestock(req.params.id as string, (req as any).clientId, quantity, note);
     res.json(item);
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to record restock' });
+    res.status(500).json({ error: publicErrorMessage(error, 'Failed to record restock') });
   }
 });
 
@@ -640,7 +641,7 @@ router.post('/inventory/scan', async (req: any, res) => {
     const updated = await prisma.agentInventory.findUnique({ where: { id: item.id } });
     res.json({ product: updated, action: action || 'lookup' });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: publicErrorMessage(error) });
   }
 });
 
@@ -681,7 +682,7 @@ router.post('/email/sync', async (req: Request, res: Response) => {
     const count = await agentEmailService.syncEmails(clientId);
     res.json({ synced: count });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to sync emails' });
+    res.status(500).json({ error: publicErrorMessage(error, 'Failed to sync emails') });
   }
 });
 
@@ -729,7 +730,7 @@ router.post('/marketing/generate', async (req: Request, res: Response) => {
     const { contentType, topic, channel, language } = req.body ?? {};
     if (!contentType || !topic || !channel) return res.status(400).json({ error: 'contentType, topic, channel required' });
     res.json(await agentMarketingService.generate({ clientId, contentType, topic, channel, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/marketing/activity', async (req: Request, res: Response) => {
   try {
@@ -740,7 +741,7 @@ router.get('/marketing/activity', async (req: Request, res: Response) => {
 });
 router.post('/marketing/approve/:activityId', async (req: Request, res: Response) => {
   try { res.json(await agentMarketingService.approve(req.params.activityId as string, (req as any).clientId)); }
-  catch (e: any) { res.status(500).json({ error: e.message }); }
+  catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/marketing/dashboard', async (req: Request, res: Response) => {
   try {
@@ -768,7 +769,7 @@ router.post('/reputation/draft', async (req: Request, res: Response) => {
     const { platform, rating, reviewText, reviewId, language } = req.body ?? {};
     if (!platform || typeof rating !== 'number' || !reviewText) return res.status(400).json({ error: 'platform, rating, reviewText required' });
     res.json(await agentReputationService.draftReply({ clientId, platform, rating, reviewText, reviewId, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/reputation/reviews', async (req: Request, res: Response) => {
   try {
@@ -779,7 +780,7 @@ router.get('/reputation/reviews', async (req: Request, res: Response) => {
 });
 router.post('/reputation/send/:activityId', async (req: Request, res: Response) => {
   try { res.json(await agentReputationService.send(req.params.activityId as string, (req as any).clientId)); }
-  catch (e: any) { res.status(500).json({ error: e.message }); }
+  catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/reputation/dashboard', async (req: Request, res: Response) => {
   try {
@@ -807,7 +808,7 @@ router.post('/scheduling/optimize', async (req: Request, res: Response) => {
     const { date, slotCount, language } = req.body ?? {};
     if (!date) return res.status(400).json({ error: 'date required' });
     res.json(await agentSchedulingService.optimize({ clientId, date, slotCount, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/scheduling/activity', async (req: Request, res: Response) => {
   try {
@@ -842,7 +843,7 @@ router.post('/support/classify', async (req: Request, res: Response) => {
     const { channel, ticketText, ticketId, language } = req.body ?? {};
     if (!channel || !ticketText) return res.status(400).json({ error: 'channel, ticketText required' });
     res.json(await agentSupportService.classify({ clientId, channel, ticketText, ticketId, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/support/tickets', async (req: Request, res: Response) => {
   try {
@@ -853,7 +854,7 @@ router.get('/support/tickets', async (req: Request, res: Response) => {
 });
 router.post('/support/send/:activityId', async (req: Request, res: Response) => {
   try { res.json(await agentSupportService.sendReply(req.params.activityId as string, (req as any).clientId)); }
-  catch (e: any) { res.status(500).json({ error: e.message }); }
+  catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/support/dashboard', async (req: Request, res: Response) => {
   try {
@@ -879,7 +880,7 @@ router.post('/crm/sync', async (req: Request, res: Response) => {
   try {
     const clientId = (req as any).clientId as string;
     res.json(await agentCrmService.syncAll(clientId));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/crm/progress', async (req: Request, res: Response) => {
   try {
@@ -887,28 +888,28 @@ router.post('/crm/progress', async (req: Request, res: Response) => {
     const { dealId, newStage, notes } = req.body ?? {};
     if (!dealId || !newStage) return res.status(400).json({ error: 'dealId and newStage required' });
     res.json(await agentCrmService.progressDeal({ clientId, dealId, newStage, notes }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/crm/forecast', async (req: Request, res: Response) => {
   try {
     const clientId = (req as any).clientId as string;
     const { periodMonths, language } = req.body ?? {};
     res.json(await agentCrmService.forecastRevenue({ clientId, periodMonths, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/crm/analyze-lost', async (req: Request, res: Response) => {
   try {
     const clientId = (req as any).clientId as string;
     const { dealId, lostReason, language } = req.body ?? {};
     res.json(await agentCrmService.analyzeLostDeal({ clientId, dealId, lostReason, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/crm/relance/:dealId', async (req: Request, res: Response) => {
   try {
     const clientId = (req as any).clientId as string;
     const { language } = req.body ?? {};
     res.json(await agentCrmService.generateRelance({ clientId, dealId: req.params.dealId as string, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/crm/activity', async (req: Request, res: Response) => {
   try {
@@ -943,15 +944,15 @@ router.post('/document/generate', async (req: Request, res: Response) => {
     const { docType, items, customerInfo, language, notes } = req.body ?? {};
     if (!docType || !Array.isArray(items) || !customerInfo) return res.status(400).json({ error: 'docType, items, customerInfo required' });
     res.json(await agentDocumentService.generate({ clientId, docType, items, customerInfo, language, notes }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/document/send/:activityId', async (req: Request, res: Response) => {
   try { res.json(await agentDocumentService.sendForSignature(req.params.activityId as string, (req as any).clientId)); }
-  catch (e: any) { res.status(500).json({ error: e.message }); }
+  catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/document/sign/:activityId', async (req: Request, res: Response) => {
   try { res.json(await agentDocumentService.markSigned(req.params.activityId as string, (req as any).clientId)); }
-  catch (e: any) { res.status(500).json({ error: e.message }); }
+  catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/document/list', async (req: Request, res: Response) => {
   try {
@@ -988,14 +989,14 @@ router.post('/local-seo/gmb-post', async (req: Request, res: Response) => {
     const { topic, eventDate, offerDetails, language } = req.body ?? {};
     if (!topic) return res.status(400).json({ error: 'topic required' });
     res.json(await agentLocalSeoService.generateGmbPost({ clientId, topic, eventDate, offerDetails, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/local-seo/keywords', async (req: Request, res: Response) => {
   try {
     const clientId = (req as any).clientId as string;
     const { count, language } = req.body ?? {};
     res.json(await agentLocalSeoService.suggestKeywords({ clientId, count, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/local-seo/audit', async (req: Request, res: Response) => {
   try {
@@ -1003,7 +1004,7 @@ router.post('/local-seo/audit', async (req: Request, res: Response) => {
     const { listing, language } = req.body ?? {};
     if (!listing) return res.status(400).json({ error: 'listing required' });
     res.json(await agentLocalSeoService.auditListing({ clientId, listing, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/local-seo/ranking', async (req: Request, res: Response) => {
   try {
@@ -1011,7 +1012,7 @@ router.post('/local-seo/ranking', async (req: Request, res: Response) => {
     const { keyword, location, language } = req.body ?? {};
     if (!keyword || !location) return res.status(400).json({ error: 'keyword and location required' });
     res.json(await agentLocalSeoService.trackRanking({ clientId, keyword, location, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/local-seo/activity', async (req: Request, res: Response) => {
   try {
@@ -1045,18 +1046,18 @@ router.post('/lead-gen/discover', async (req: Request, res: Response) => {
     const clientId = (req as any).clientId as string;
     const { niches, cities, count } = req.body ?? {};
     res.json(await agentLeadGenService.discover({ clientId, niches, cities, count }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/lead-gen/sequence/:prospectId', async (req: Request, res: Response) => {
   try {
     const clientId = (req as any).clientId as string;
     const { channel, tone, stepCount, language } = req.body ?? {};
     res.json(await agentLeadGenService.generateSequence({ clientId, prospectId: req.params.prospectId as string, channel, tone, stepCount, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/lead-gen/send/:activityId', async (req: Request, res: Response) => {
   try { res.json(await agentLeadGenService.sendNextStep(req.params.activityId as string, (req as any).clientId)); }
-  catch (e: any) { res.status(500).json({ error: e.message }); }
+  catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/lead-gen/stats', async (req: Request, res: Response) => {
   try {
@@ -1096,14 +1097,14 @@ router.post('/analytics/digest', async (req: Request, res: Response) => {
     const clientId = (req as any).clientId as string;
     const { language } = req.body ?? {};
     res.json(await agentAnalyticsService.generateWeeklyDigest({ clientId, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/analytics/anomalies', async (req: Request, res: Response) => {
   try {
     const clientId = (req as any).clientId as string;
     const { windowDays, language } = req.body ?? {};
     res.json(await agentAnalyticsService.detectAnomalies({ clientId, windowDays, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/analytics/forecast', async (req: Request, res: Response) => {
   try {
@@ -1111,14 +1112,14 @@ router.post('/analytics/forecast', async (req: Request, res: Response) => {
     const { metric, periodDays, language } = req.body ?? {};
     if (!metric) return res.status(400).json({ error: 'metric required (calls|bookings|revenue)' });
     res.json(await agentAnalyticsService.forecast({ clientId, metric, periodDays, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.post('/analytics/recommend', async (req: Request, res: Response) => {
   try {
     const clientId = (req as any).clientId as string;
     const { language } = req.body ?? {};
     res.json(await agentAnalyticsService.recommend({ clientId, language }));
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
+  } catch (e: any) { res.status(500).json({ error: publicErrorMessage(e) }); }
 });
 router.get('/analytics/history', async (req: Request, res: Response) => {
   try {

@@ -3,6 +3,7 @@ import { prisma } from '../config/database';
 import { prospectQuerySchema } from '../utils/validators';
 import { Prisma } from '@prisma/client';
 import { parseProspectSearch, prospectSearchWhere, phonePatterns } from '../utils/prospect-search';
+import { publicErrorMessage } from '../utils/public-error';
 
 /** Les fiches dont le numéro, réduit à ses chiffres, contient la saisie. */
 async function prospectIdsByPhone(digits: string): Promise<string[]> {
@@ -67,7 +68,7 @@ export class ProspectsController {
         },
       });
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -84,7 +85,7 @@ export class ProspectsController {
       if (!prospect) return res.status(404).json({ error: 'Prospect non trouvé' });
       res.json(prospect);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -96,7 +97,7 @@ export class ProspectsController {
       });
       res.json(prospect);
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -111,7 +112,7 @@ export class ProspectsController {
       });
       res.json(prospect);
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -120,7 +121,7 @@ export class ProspectsController {
       await prisma.prospect.delete({ where: { id: req.params.id as string } });
       res.json({ success: true });
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -135,7 +136,7 @@ export class ProspectsController {
 
       res.json({ total, byStatus, byCity, byType });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 }

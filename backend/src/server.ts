@@ -17,7 +17,6 @@ import { createApiLimiter, createVoiceCoreLimiter } from './middleware/rate-limi
 import { voiceCoreJson } from './middleware/voice-core.middleware';
 import { tenantContextMiddleware } from './config/tenant-rls';
 import { botLoop } from './jobs/bot-loop';
-import { initSocket } from './config/socket';
 
 // ─── Sentry Error Monitoring ────────────────────────────
 if (env.SENTRY_DSN) {
@@ -656,7 +655,7 @@ async function runBootstrap() {
     } else if (closerEmail && closerPassword) {
       try {
         const bcrypt = await import('bcryptjs');
-        const passwordHash = await bcrypt.hash(closerPassword, 10);
+        const passwordHash = await bcrypt.hash(closerPassword, env.BCRYPT_ROUNDS);
         await prisma.user.upsert({
           where: { email: closerEmail },
           create: {
@@ -721,7 +720,6 @@ async function runBootstrap() {
 // then kick off bootstrap in the background (DB wait + seeds + bot loop).
 async function startServer() {
   const server = createServer(app);
-  initSocket(server);
 
   server.listen(env.PORT, () => {
     logger.info('═══════════════════════════════════════');

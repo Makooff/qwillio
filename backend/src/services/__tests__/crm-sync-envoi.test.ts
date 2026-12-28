@@ -8,7 +8,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * motif qu'on a passé la journée à chercher ailleurs — du code plausible que
  * personne n'a exercé — et il n'y a pas de raison de le laisser ici.
  *
- * Ces tests attrapent le `fetch` et lisent ce qui part réellement.
+ * Ces tests attrapent le transport gardé des webhooks (adresse d'un client) et
+ * le `fetch` (HubSpot, adresse à nous), et lisent ce qui part réellement.
  */
 
 const { contactFindMany, callFindMany, dealFindMany } = vi.hoisted(() => ({
@@ -28,9 +29,20 @@ vi.mock('../../config/logger', () => ({
   logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() },
 }));
 
-const { crmSyncService } = await import('../crm-sync.service');
+const { fetchMock, transport, resolved } = vi.hoisted(() => ({
+  fetchMock: vi.fn(), transport: vi.fn(), resolved: { address: '93.184.216.34' },
+}));
+vi.mock('../webhooks/outbound-webhook.service', () => ({ httpTransport: transport }));
+vi.mock('../webhooks/url-guard', async importOriginal => {
+  const real = await importOriginal<typeof import('../webhooks/url-guard')>();
+  return {
+    ...real,
+    assertSafeWebhookUrl: (url: string, opts: object = {}) =>
+      real.assertSafeWebhookUrl(url, { ...opts, resolve: async () => [{ address: resolved.address, family: 4 }] }),
+  };
+});
 
-const { fetchMock } = vi.hoisted(() => ({ fetchMock: vi.fn() }));
+const { crmSyncService } = await import('../crm-sync.service');
 vi.stubGlobal('fetch', fetchMock);
 
 const CLIENT = 'c1';
@@ -40,6 +52,8 @@ beforeEach(() => {
   callFindMany.mockReset().mockResolvedValue([]);
   dealFindMany.mockReset().mockResolvedValue([]);
   fetchMock.mockReset().mockResolvedValue({ ok: true, status: 200, text: async () => '' });
+  transport.mockReset().mockResolvedValue({ status: 200, body: '', error: null, durationMs: 1 });
+  resolved.address = '93.184.216.34';
 });
 
 const integ = (over: Record<string, unknown> = {}) => ({
@@ -53,7 +67,7 @@ const integ = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-const corps = () => JSON.parse(fetchMock.mock.calls.at(-1)![1].body as string);
+const corps = () => JSON.parse(transport.mock.calls.at(-1)![1] as string);
 
 describe('syncIntegration — un envoi réel', () => {
   it('POSTe du JSON au webhook, avec l’en-tête de contenu', async () => {
@@ -61,11 +75,10 @@ describe('syncIntegration — un envoi réel', () => {
 
     await crmSyncService.syncIntegration(integ());
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, opts] = fetchMock.mock.calls[0];
+    expect(transport).toHaveBeenCalledTimes(1);
+    const [url, , headers] = transport.mock.calls[0];
     expect(url).toBe('https://example.com/hook');
-    expect(opts.method).toBe('POST');
-    expect(opts.headers['Content-Type']).toBe('application/json');
+    expect(headers['Content-Type']).toBe('application/json');
     expect(corps().source).toBe('qwillio');
     expect(corps().contacts).toHaveLength(1);
   });
@@ -73,11 +86,11 @@ describe('syncIntegration — un envoi réel', () => {
   it('signe l’envoi quand un secret est configuré, et pas sinon', async () => {
     contactFindMany.mockResolvedValue([{ id: 'x' }]);
     await crmSyncService.syncIntegration(integ({ config: { webhookUrl: 'https://example.com/h', secret: 's3cret' } }));
-    expect(fetchMock.mock.calls[0][1].headers['X-Qwillio-Secret']).toBe('s3cret');
+    expect(transport.mock.calls[0][2]['X-Qwillio-Secret']).toBe('s3cret');
 
-    fetchMock.mockClear();
+    transport.mockClear();
     await crmSyncService.syncIntegration(integ());
-    expect(fetchMock.mock.calls[0][1].headers['X-Qwillio-Secret']).toBeUndefined();
+    expect(transport.mock.calls[0][2]['X-Qwillio-Secret']).toBeUndefined();
   });
 
   it('ne fait AUCUN appel réseau quand il n’y a rien à envoyer', async () => {
@@ -85,17 +98,27 @@ describe('syncIntegration — un envoi réel', () => {
     // et le client la coupe — ce qui emporte les envois qui comptaient.
     await crmSyncService.syncIntegration(integ());
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(transport).not.toHaveBeenCalled();
   });
 
   it('lève quand le webhook répond en erreur, pour que le cron le sache', async () => {
     contactFindMany.mockResolvedValue([{ id: 'x' }]);
-    fetchMock.mockResolvedValue({ ok: false, status: 500, text: async () => 'boom' });
+    transport.mockResolvedValue({ status: 500, body: 'boom', error: null, durationMs: 1 });
 
     /* L'exception n'est pas un détail : c'est elle qui fait passer
        `syncStatus` à 'error' sans avancer `lastSync`, donc le lot suivant
        réessaie au lieu d'être perdu. */
     await expect(crmSyncService.syncIntegration(integ())).rejects.toThrow(/HTTP 500/);
+  });
+});
+
+describe('syncIntegration — cible interne', () => {
+  it('un domaine public qui résout vers le réseau interne ne reçoit rien', async () => {
+    contactFindMany.mockResolvedValue([{ id: 'x' }]);
+    resolved.address = '169.254.169.254';
+    await expect(crmSyncService.syncIntegration(integ())).rejects.toThrow();
+    expect(transport).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

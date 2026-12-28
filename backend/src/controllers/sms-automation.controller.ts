@@ -8,6 +8,7 @@ import { smsReadiness } from '../services/sms-ready';
 import { bookingReminderService } from '../services/booking-reminder.service';
 import { smsTemplates, type Lang } from '../services/sms-templates';
 import { reviewLink } from '../services/sms-automation/review-request.service';
+import { publicErrorMessage } from '../utils/public-error';
 
 const SAMPLE_NAME: Record<Lang, string> = { fr: 'Marie', nl: 'An', en: 'Sarah' };
 
@@ -60,7 +61,7 @@ export const smsAutomationController = {
         repliesEnabled: env.SMS_REMINDER_REPLIES,
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   },
 
@@ -70,7 +71,7 @@ export const smsAutomationController = {
       if (!result.ok) return res.status(400).json({ error: result.error });
       res.json({ settings: result.settings });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   },
 
@@ -86,7 +87,7 @@ export const smsAutomationController = {
       if (out === 'not_yet') return res.status(409).json({ error: 'Ce rendez-vous n\'a pas encore eu lieu' });
       res.json({ ok: true, status: 'no_show' });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   },
 
@@ -100,7 +101,7 @@ export const smsAutomationController = {
       if (updated.count === 0) return res.status(404).json({ error: 'Réservation introuvable' });
       res.json({ ok: true, status: 'completed' });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   },
 };

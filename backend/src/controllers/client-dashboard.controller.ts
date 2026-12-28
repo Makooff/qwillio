@@ -40,6 +40,7 @@ import { lowestPlanFor, superagentAllowed } from '../config/plan-features';
 import { PLANS } from '../config/plans';
 import { readTierId } from '../services/voice/voice-tiers';
 import { businessTimezone, zonedInstant, ymdOf, isValidTimeZone } from '../utils/zoned-time';
+import { publicErrorMessage } from '../utils/public-error';
 
 /**
  * Rebâtir l'assistant DISTANT après un changement d'intégration.
@@ -189,7 +190,7 @@ export class ClientDashboardController {
       if (error.message === 'Client not found') {
         return res.status(404).json({ error: 'Client not found' });
       }
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -209,7 +210,7 @@ export class ClientDashboardController {
       const result = await clientDashboardService.getClientCalls(req.params.clientId as string, page, limit, filters);
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -222,7 +223,7 @@ export class ClientDashboardController {
       const result = await clientDashboardService.getClientBookings(req.params.clientId as string, page, limit, upcoming);
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -234,7 +235,7 @@ export class ClientDashboardController {
       const result = await clientDashboardService.getClientLeads(req.params.clientId as string, page, limit);
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -245,7 +246,7 @@ export class ClientDashboardController {
       const result = await clientDashboardService.getClientAnalytics(req.params.clientId as string, days);
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -256,7 +257,7 @@ export class ClientDashboardController {
       const overview = await clientDashboardService.getClientOverview(req.clientId);
       res.json(overview);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -270,7 +271,7 @@ export class ClientDashboardController {
       if (!client) return res.status(404).json({ error: 'Client not found' });
       res.json(setupCompleteness(client, await knowledgeGapService.openCount(req.clientId)));
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -281,7 +282,7 @@ export class ClientDashboardController {
       const result = await clientDashboardService.getClientCalls(req.clientId, page, limit, callFiltersFrom(req.query));
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -299,7 +300,7 @@ export class ClientDashboardController {
       ]);
       sendCsv(res, callsCsv(rows, tz), csvFilename('appels'));
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -313,7 +314,7 @@ export class ClientDashboardController {
       ]);
       sendCsv(res, leadsCsv(groups, tz), csvFilename('leads'));
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -327,7 +328,7 @@ export class ClientDashboardController {
       ]);
       sendCsv(res, bookingsCsv(rows, tz), csvFilename('rendez-vous'));
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -339,7 +340,7 @@ export class ClientDashboardController {
       const result = await clientDashboardService.getClientBookings(req.clientId, page, limit, upcoming, range, q, locationFrom(req.query));
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -409,7 +410,7 @@ export class ClientDashboardController {
         deposit: booking.deposit ?? null,
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -434,7 +435,7 @@ export class ClientDashboardController {
       if (!outcome.ok) return res.status(404).json({ error: 'Réservation introuvable' });
       res.json({ ok: true, ...(outcome.alreadyCancelled ? { alreadyCancelled: true } : {}), calendarSync: outcome.calendarSync, ...(outcome.calendarSync === 'retained' ? { retryable: true, warning: 'calendar_sync_pending' } : {}) });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -446,7 +447,7 @@ export class ClientDashboardController {
       const result = await clientDashboardService.getClientLeads(req.clientId, page, limit, phone, locationFrom(req.query));
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -456,7 +457,7 @@ export class ClientDashboardController {
       const result = await clientDashboardService.getClientAnalytics(req.clientId, days);
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -486,7 +487,7 @@ export class ClientDashboardController {
         contactId: result.contactId,
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -588,7 +589,7 @@ export class ClientDashboardController {
       if (!upstream.body) return res.end();
       Readable.fromWeb(upstream.body as any).pipe(res);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -609,7 +610,7 @@ export class ClientDashboardController {
       }
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -749,7 +750,7 @@ export class ClientDashboardController {
         recordCalls: shouldRecord({ recordCalls: cfg.recordCalls !== false && cfg.disableRecordingNotice !== true }),
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1028,7 +1029,7 @@ export class ClientDashboardController {
 
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1037,7 +1038,7 @@ export class ClientDashboardController {
     try {
       res.json({ characters: listCharacters() });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1059,7 +1060,7 @@ export class ClientDashboardController {
       res.json(result);
     } catch (error: any) {
       logger.error('assistantChat failed:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1286,7 +1287,7 @@ export class ClientDashboardController {
         },
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1517,7 +1518,7 @@ export class ClientDashboardController {
         },
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1651,7 +1652,7 @@ export class ClientDashboardController {
         });
       }
       logger.error('characterPreview failed:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1721,7 +1722,7 @@ export class ClientDashboardController {
       res.json({ keys: await agencyService.listApiKeys(ok.userId) });
     } catch (error: any) {
       logger.error('[api-keys] liste impossible:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1737,7 +1738,7 @@ export class ClientDashboardController {
       res.status(201).json({ id: created.id, name: created.name, key: created.key, createdAt: created.createdAt });
     } catch (error: any) {
       logger.error('[api-keys] création impossible:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1751,7 +1752,7 @@ export class ClientDashboardController {
       res.json({ revoked: true });
     } catch (error: any) {
       logger.error('[api-keys] révocation impossible:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1802,7 +1803,7 @@ export class ClientDashboardController {
       res.json({ primary: client?.vapiPhoneNumber || null, numbers: client?.phoneNumbers ?? [] });
     } catch (error: any) {
       logger.error('[phone-numbers] liste impossible:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1843,7 +1844,7 @@ export class ClientDashboardController {
       res.status(201).json({ number: created });
     } catch (error: any) {
       logger.error('[phone-numbers] ajout impossible:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1914,7 +1915,7 @@ export class ClientDashboardController {
       res.json({ number: line });
     } catch (error: any) {
       logger.error('[phone-numbers] mise à jour impossible:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1927,7 +1928,7 @@ export class ClientDashboardController {
       res.json({ removed: true });
     } catch (error: any) {
       logger.error('[phone-numbers] suppression impossible:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -1985,7 +1986,7 @@ export class ClientDashboardController {
   // dependency for one route.
   async createVoiceClone(req: any, res: Response) {
     try {
-      const { audio, mimeType, label, consent } = req.body || {};
+      const { audio, label, consent } = req.body || {};
       if (typeof audio !== 'string' || !audio) return res.status(400).json({ error: 'audio required' });
 
       const { voiceCloneService, MAX_SAMPLE_BYTES } =
@@ -2006,7 +2007,6 @@ export class ClientDashboardController {
       const voice = await voiceCloneService.create({
         clientId: req.clientId,
         sample: Buffer.from(audio, 'base64'),
-        mimeType: typeof mimeType === 'string' ? mimeType : 'audio/webm',
         label: typeof label === 'string' ? label : '',
         consent: consent === true,
       });
@@ -2155,7 +2155,7 @@ export class ClientDashboardController {
       });
       res.json({ success: true, status: 'paused' });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2171,7 +2171,7 @@ export class ClientDashboardController {
       });
       res.json({ success: true, status });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2183,7 +2183,7 @@ export class ClientDashboardController {
       const { businessKnowledgeService } = await import('../services/business-knowledge.service');
       res.json({ entries: await businessKnowledgeService.list(req.clientId) });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2200,7 +2200,7 @@ export class ClientDashboardController {
       const { knowledgeGapService } = await import('../services/voice/knowledge-gap.service');
       res.json({ gaps: await knowledgeGapService.open(req.clientId) });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2217,7 +2217,7 @@ export class ClientDashboardController {
       const days = Math.min(90, Math.max(1, parseInt(req.query?.days, 10) || 7));
       res.json(await receptionistLearningService.callAbandonment(req.clientId, days));
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2287,7 +2287,7 @@ export class ClientDashboardController {
       const days = Math.min(365, Math.max(1, parseInt(req.query?.days, 10) || 30));
       res.json(await transferReportService.funnel(req.clientId, days));
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2312,7 +2312,7 @@ export class ClientDashboardController {
       }
       res.json({ success: true, entryId: result.entryId });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2324,7 +2324,7 @@ export class ClientDashboardController {
       if (!done) return res.status(404).json({ error: 'not_found' });
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2336,7 +2336,7 @@ export class ClientDashboardController {
       if ('error' in result) return res.status(400).json(result);
       res.status(201).json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2350,7 +2350,7 @@ export class ClientDashboardController {
       }
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2362,7 +2362,7 @@ export class ClientDashboardController {
       if ('error' in result) return res.status(404).json(result);
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2376,7 +2376,7 @@ export class ClientDashboardController {
       const { businessKnowledgeService } = await import('../services/business-knowledge.service');
       res.json(await businessKnowledgeService.importPreset(req.clientId, client?.businessType));
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2399,7 +2399,7 @@ export class ClientDashboardController {
         maxDays: MAX_RETENTION_DAYS,
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2421,7 +2421,7 @@ export class ClientDashboardController {
       });
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2435,7 +2435,7 @@ export class ClientDashboardController {
       const result = await dataRetentionService.eraseCaller(req.clientId, number);
       res.json({ success: true, ...result });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2479,7 +2479,7 @@ export class ClientDashboardController {
 
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2516,7 +2516,7 @@ export class ClientDashboardController {
 
       res.json({ success: true, sessionToken: signAccessToken(updated) });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2721,7 +2721,7 @@ export class ClientDashboardController {
       const overview = await clientDashboardService.getBillingOverview(req.clientId);
       res.json(overview);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2798,7 +2798,7 @@ export class ClientDashboardController {
         notificationPrefs,
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2812,7 +2812,7 @@ export class ClientDashboardController {
       });
       res.json(payments);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2969,7 +2969,7 @@ export class ClientDashboardController {
       const checkoutUrl = await stripeService.createUpgradeCheckout(client, planType, requestedPeriod);
       res.json({ success: true, checkoutUrl });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -2996,7 +2996,7 @@ export class ClientDashboardController {
       });
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3048,7 +3048,7 @@ export class ClientDashboardController {
       });
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3107,7 +3107,7 @@ export class ClientDashboardController {
 
       res.json({ success: true });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3132,7 +3132,7 @@ export class ClientDashboardController {
       res.json({ url, redirectUri: env.GOOGLE_OAUTH_REDIRECT_URI });
     } catch (error: any) {
       logger.error('GCal auth-url error:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3207,7 +3207,7 @@ export class ClientDashboardController {
       }
     } catch (error: any) {
       logger.error('GCal status error:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3231,7 +3231,7 @@ export class ClientDashboardController {
       res.json({ connected: false, agentUpdated });
     } catch (error: any) {
       logger.error('GCal disconnect error:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3259,7 +3259,7 @@ export class ClientDashboardController {
       res.json({ ok: true, provider: 'google', calendarId: client.googleCalendarId || 'primary', ...event });
     } catch (error: any) {
       logger.error('GCal test error:', error);
-      res.status(500).json({ ok: false, error: error?.message || 'Échec du test Google Calendar' });
+      res.status(500).json({ ok: false, error: publicErrorMessage(error, 'Échec du test Google Calendar') });
     }
   }
 
@@ -3283,7 +3283,7 @@ export class ClientDashboardController {
       res.json({ url, redirectUri: outlookCalendarService.getRedirectUri() });
     } catch (error: any) {
       logger.error('Outlook auth-url error:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3370,7 +3370,7 @@ export class ClientDashboardController {
       }
     } catch (error: any) {
       logger.error('Outlook status error:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3401,7 +3401,7 @@ export class ClientDashboardController {
       res.json({ connected: false, agentUpdated });
     } catch (error: any) {
       logger.error('Outlook disconnect error:', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -3443,7 +3443,7 @@ export class ClientDashboardController {
       res.json({ ok: true, provider: 'outlook', calendarId: client.outlookCalendarId || 'primary', eventId, summary, start: start.toISOString(), end: end.toISOString() });
     } catch (error: any) {
       logger.error('Outlook test error:', error);
-      res.status(500).json({ ok: false, error: error?.message || 'Échec du test Outlook' });
+      res.status(500).json({ ok: false, error: publicErrorMessage(error, 'Échec du test Outlook') });
     }
   }
 }

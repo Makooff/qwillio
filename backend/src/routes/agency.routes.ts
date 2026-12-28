@@ -1,9 +1,15 @@
 import { Router } from 'express';
 import { agencyService } from '../services/agency.service';
-import { authMiddleware, AuthRequest } from '../middleware/auth.middleware';
+import { adminMiddleware, authMiddleware, AuthRequest } from '../middleware/auth.middleware';
+import { publicErrorMessage } from '../utils/public-error';
 
 const router = Router();
 router.use(authMiddleware);
+/* La page qui s'en sert est dans l'admin, mais la garde manquait ici: tout
+   compte connecté pouvait créer une agence, y rattacher le client de son choix
+   et lire son nom, son statut et son tarif. Les clés d'API d'un client passent
+   par `/my-dashboard/api-keys`, qui vérifie le forfait. */
+router.use(adminMiddleware);
 
 // Create agency
 router.post('/', async (req: AuthRequest, res) => {
@@ -16,7 +22,7 @@ router.post('/', async (req: AuthRequest, res) => {
     const stats = await agencyService.getAgencyStats(agency.id);
     res.json({ success: true, data: stats });
   } catch (err: unknown) {
-    res.status(400).json({ success: false, error: err instanceof Error ? err.message : 'Erreur' });
+    res.status(400).json({ success: false, error: publicErrorMessage(err) });
   }
 });
 
@@ -35,7 +41,7 @@ router.get('/me', async (req: AuthRequest, res) => {
     const stats = await agencyService.getAgencyStats(agency.id);
     res.json({ success: true, data: stats });
   } catch (err: unknown) {
-    res.status(500).json({ success: false, error: String(err) });
+    res.status(500).json({ success: false, error: publicErrorMessage(err) });
   }
 });
 
@@ -54,7 +60,7 @@ router.post('/clients', async (req: AuthRequest, res) => {
     const ac = await agencyService.addClientToAgency(agency.id, req.body.clientId);
     res.json({ success: true, data: ac });
   } catch (err: unknown) {
-    res.status(400).json({ success: false, error: String(err) });
+    res.status(400).json({ success: false, error: publicErrorMessage(err) });
   }
 });
 
@@ -78,7 +84,7 @@ router.post('/api-keys', async (req: AuthRequest, res) => {
     const key = await agencyService.createApiKey(req.userId, req.body.name, req.body.permissions);
     res.json({ success: true, data: key });
   } catch (err: unknown) {
-    res.status(400).json({ success: false, error: String(err) });
+    res.status(400).json({ success: false, error: publicErrorMessage(err) });
   }
 });
 

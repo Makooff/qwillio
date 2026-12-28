@@ -49,6 +49,18 @@ beforeEach(() => {
   memberFindFirst.mockResolvedValue(null);
 });
 
+describe('compte Google sans mot de passe', () => {
+  it('ne se distingue pas d’une adresse inconnue', async () => {
+    userFindUnique.mockResolvedValue({ ...USER, passwordHash: null });
+    compare.mockResolvedValue(false);
+    const res = mockRes();
+    await authController.login({ body: { email: 'a@x.com', password: 'x' }, headers: {} } as any, res);
+    expect(res.statusCode).toBe(401);
+    expect(res.body.error).toBe(GENERIC_LOGIN_ERROR);
+    expect(compare).toHaveBeenCalled();
+  });
+});
+
 describe('verrouillage', () => {
   it("compte un échec et rend le message générique", async () => {
     userFindUnique.mockResolvedValue({ ...USER });

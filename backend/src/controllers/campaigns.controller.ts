@@ -4,6 +4,7 @@ import { createCampaignSchema } from '../utils/validators';
 import { emailService } from '../services/email.service';
 import { logger } from '../config/logger';
 import { Prisma } from '@prisma/client';
+import { publicErrorMessage } from '../utils/public-error';
 
 export class CampaignsController {
   async list(req: Request, res: Response) {
@@ -25,7 +26,7 @@ export class CampaignsController {
         pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -52,7 +53,7 @@ export class CampaignsController {
 
       res.status(201).json(campaign);
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -71,7 +72,7 @@ export class CampaignsController {
       if (!campaign) return res.status(404).json({ error: 'Campagne non trouvée' });
       res.json(campaign);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -150,7 +151,7 @@ export class CampaignsController {
 
       res.json({ message: `Campagne lancée: ${sentCount} emails envoyés`, sentCount });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -159,7 +160,7 @@ export class CampaignsController {
       await prisma.campaign.delete({ where: { id: req.params.id as string } });
       res.json({ success: true });
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ error: publicErrorMessage(error) });
     }
   }
 }

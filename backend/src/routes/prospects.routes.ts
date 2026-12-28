@@ -6,6 +6,7 @@ import { logger } from '../config/logger';
 import { outreachService, type OutreachRequest } from '../services/outreach.service';
 import { outreachLogService } from '../services/outreach-log.service';
 import { callListService } from '../services/call-list.service';
+import { publicErrorMessage } from '../utils/public-error';
 
 const router = Router();
 
@@ -20,7 +21,7 @@ router.get('/saved-searches', async (req: AuthRequest, res: Response) => {
     if (!req.userId) return res.status(401).json({ error: 'Non authentifié' });
     res.json(await savedSearchService.list(req.userId));
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 
@@ -31,7 +32,7 @@ router.post('/saved-searches', async (req: AuthRequest, res: Response) => {
     if (!saved) return res.status(400).json({ error: 'name_required' });
     res.status(201).json(saved);
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 
@@ -46,7 +47,7 @@ router.patch('/saved-searches/:id', async (req: AuthRequest, res: Response) => {
     if (!updated) return res.status(404).json({ error: 'not_found' });
     res.json(updated);
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 
@@ -57,7 +58,7 @@ router.delete('/saved-searches/:id', async (req: AuthRequest, res: Response) => 
     if (!gone) return res.status(404).json({ error: 'not_found' });
     res.status(204).end();
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 
@@ -243,7 +244,7 @@ router.get('/:id/brief', async (req: AuthRequest, res: Response) => {
     res.json(brief);
   } catch (err: any) {
     logger.error('[prospects] brief failed', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 
@@ -256,7 +257,7 @@ router.post('/:id/script', async (req: AuthRequest, res: Response) => {
     res.json(result);
   } catch (err: any) {
     logger.error('[prospects] script failed', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 
@@ -267,7 +268,7 @@ router.post('/:id/touch', async (req: AuthRequest, res: Response) => {
     if (!updated) return res.status(404).json({ error: 'not_found' });
     res.json(updated);
   } catch (err: any) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 
@@ -281,7 +282,7 @@ router.post('/:id/convert', async (req: AuthRequest, res: Response) => {
     res.status(201).json({ success: true, clientId: result.client.id, client: result.client });
   } catch (err: any) {
     logger.error('[prospects] convert failed', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 

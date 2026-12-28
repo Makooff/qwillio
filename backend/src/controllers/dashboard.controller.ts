@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { analyticsService } from '../services/analytics.service';
 import { botLoop } from '../jobs/bot-loop';
 import { prisma } from '../config/database';
+import { publicErrorMessage } from '../utils/public-error';
 
 export class DashboardController {
   /** Appels RECUS par les clients sur 30 jours, un point par jour (zero
@@ -33,7 +34,7 @@ export class DashboardController {
       }
       res.json({ data });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -59,7 +60,7 @@ export class DashboardController {
         },
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -69,7 +70,7 @@ export class DashboardController {
       const history = await analyticsService.getRevenueHistory(months);
       res.json(history);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -79,7 +80,7 @@ export class DashboardController {
       const activity = await analyticsService.getRecentActivity(limit);
       res.json(activity);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -95,7 +96,7 @@ export class DashboardController {
       });
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -108,7 +109,7 @@ export class DashboardController {
       });
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 }

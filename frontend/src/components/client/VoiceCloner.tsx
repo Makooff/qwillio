@@ -31,6 +31,7 @@ const ERRORS: Record<string, string> = {
   elevenlabs_plan_required: "Le clonage de voix n'est pas inclus dans votre abonnement ElevenLabs. Passez à un forfait payant (Starter ou supérieur), puis réessayez.",
   sample_too_short: "Enregistrement trop court. Parlez au moins 20 secondes d'affilée.",
   sample_too_large: "Enregistrement trop long. Une minute suffit largement.",
+  sample_not_audio: "Ce fichier n'est pas un enregistrement audio. Choisissez un fichier WebM, MP3, M4A, WAV, OGG ou FLAC.",
   voice_clone_failed: "Le clonage a échoué. Réessayez dans un instant.",
 };
 

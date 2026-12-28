@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import { CHARACTERS, isValidCharacterId, listCharacters, voiceForLanguage } from '../config/voice-characters';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
+import { publicErrorMessage } from '../utils/public-error';
 
 /* Aperçus de voix PUBLICS pour le site marketing : les mêmes clips ElevenLabs
    que le dashboard (previewAudioService, cache serveur + ETag), sans auth.
@@ -98,7 +99,7 @@ router.get('/characters/:id/preview', previewLimiter, async (req: any, res: Resp
       });
     }
     logger.error('public characterPreview failed:', error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: publicErrorMessage(error) });
   }
 });
 
