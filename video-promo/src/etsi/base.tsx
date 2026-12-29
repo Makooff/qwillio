@@ -81,3 +81,10 @@ export function Signature({ t, w, h, cues, ink, tint }: Film & { cues: Cue[]; in
   );
 }
 export { C, face, go, leave, Move, settle, spring };
+
+/** Un bruitage réel : public/media/b-<nom>.wav, posé par scripts/bruitages.sh. `head` : où on entre dans le son. */
+export type Noise = { id: string; at: number; to?: number; v: number; head?: number; fadeIn?: number; fadeOut?: number };
+export function Noises({ list }: { list: Noise[] }) {
+  const { fps } = useVideoConfig();
+  return <>{list.map(({ id, at, to = at + 3, v, head = 0, fadeIn = 0.015, fadeOut = 0.12 }, i) => <Sequence key={i} from={Math.round(at * fps)} durationInFrames={Math.ceil((to - at) * fps)} layout="none"><Audio src={staticFile(`media/b-${id}.wav`)} startFrom={Math.round(head * fps)} volume={(f) => { const s = f / fps; return v * Math.min(1, s / fadeIn + 0.02) * Math.max(0, Math.min(1, (to - at - s) / fadeOut)); }} /></Sequence>)}</>;
+}

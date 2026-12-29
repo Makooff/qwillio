@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, continueRender, delayRender, Img, staticFile } from 'remotion';
 import { loadFont } from '@remotion/fonts';
 import { mix } from '../motion/kit';
-import { Brand, C, type Cue, face, type Film, go, type Sound, Sounds, spoken, Talk, Voices } from './base';
+import { Brand, C, type Cue, face, type Film, go, type Noise, Noises, type Sound, Sounds, spoken, Talk, Voices } from './base';
 
 /**
  * « La pile de notes » : du papier filmé image par image, douze images par seconde. Les
@@ -83,7 +83,16 @@ export function Notes({ t: real, w, h }: Film) {
       <Talk t={t} cues={CUES} id="n3" b={BIG} size={tall ? 104 : 88} y={h * (tall ? 0.125 : 0.07)} color={C.ink} tint={C.deep} lines={['*Qwillio* note pour qui,', 'pourquoi, et quand', 'rappeler.']} />
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
+      <Noises list={NOISES} />
     </AbsoluteFill>
   );
 }
+/** Du vrai papier : le crayon tant qu'on écrit, la feuille qui se pose, puis la pile qu'on froisse. */
+const NOISES: Noise[] = [
+  ...NOTES.map(([, at], i): Noise => ({ id: 'papier', at: at - 0.03, to: at + 0.22, v: i < 4 ? 0.55 : 0.4, head: 0.31 })),
+  ...NOTES.slice(0, 4).map(([, at], i): Noise => ({ id: 'crayon', at: at + 0.08, to: at + 0.62, v: 0.3, head: [0, 0.4, 0.9, 1.1][i] })),
+  { id: 'feuille', at: SWEEP, to: SWEEP + 0.6, v: 0.5, head: 0.2 }, { id: 'papier', at: LAND, to: LAND + 0.3, v: 0.7, head: 0.31 },
+  { id: 'papier', at: BIG, to: BIG + 0.3, v: 0.6, head: 0.31 }, { id: 'crayon', at: BIG + 0.1, to: say('fin-notes', 4) + 0.4, v: 0.25, head: 0.05, fadeOut: 0.3 },
+  { id: 'froisse', at: THROW - 0.05, to: THROW + 0.7, v: 0.8 }, { id: 'froisse2', at: THROW + 0.1, to: THROW + 1.3, v: 0.5, head: 0.45, fadeOut: 0.6 },
+];
 const SOUNDS: Sound[] = [...NOTES.map(([, at], i): Sound => ['pop', at + 0.04, i < 4 ? 0.7 : 0.4]), ['swoosh', SWEEP + 0.1, 0.55], ['long', LAND + 0.03, 0.65], ...CARD.map(([, , at]): Sound => ['pop', at, 0.6]), ['long', BIG + 0.04, 0.6], ['swoosh', THROW + 0.12, 0.7], ['confirm', THROW + 0.5, 0.6]];

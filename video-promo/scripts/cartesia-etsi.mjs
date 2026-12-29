@@ -16,7 +16,7 @@ const GARE = 'highpass=f=380,lowpass=f=3600,acompressor=threshold=-20dB:ratio=5:
 const TEL = 'highpass=f=300,lowpass=f=3400,acompressor=threshold=-20dB:ratio=3:attack=5:release=90,loudnorm=I=-17:TP=-1.5';
 /** Une cuisine : deux personnes, voix sèches. Un « ! » à chaque morceau fait crier, une virgule fait parler. */
 const CUISINE = 'acompressor=threshold=-18dB:ratio=2.5:attack=6:release=90,loudnorm=I=-15:TP=-1.5';
-const FABIEN = '9d216805-e52e-4b1e-966a-6447df592a5d', EMMANUELLE = '735287ee-ce91-4b08-8de4-63315c5ba1fb';
+const MATHIS = '996ec149-0dca-4389-ad08-e2d6f906b4bf', JADE = '92579402-6868-412e-b845-3efed0be7a9e';
 // « notte » : écrit « note », le mot sort une fois sur deux avec un o fermé (« naute »).
 const LINES = [
   { id: 'sig', emotion: 'confident', say: 'Et si ça sonne ? Elle répond.' },
@@ -86,10 +86,10 @@ const LINES = [
   { id: 'e2', emotion: 'content', say: 'Vos clients sont contents. Google n’en sait rien.' },
   { id: 'e3', emotion: 'confident', say: 'Après la visite, Qwillio leur envoie votre lien d’avis.' },
   // Coup de feu : ce qui se crie en cuisine, à midi
-  { id: 'g1', voice: FABIEN, fx: CUISINE, emotion: 'triumphant', speed: 0.92, volume: 1.6, say: 'Chaud devant !' },
-  { id: 'g2', voice: EMMANUELLE, fx: CUISINE, emotion: 'enthusiastic', speed: 1.12, volume: 1.6, say: 'La quatre ! On envoie !' },
-  { id: 'g3', voice: FABIEN, fx: CUISINE, emotion: 'excited', say: 'Deux bolognaises, vite !' },
-  { id: 'g4', voice: EMMANUELLE, fx: CUISINE, emotion: 'excited', say: 'Et le téléphone ?' },
+  { id: 'g1', voice: MATHIS, fx: CUISINE, emotion: 'excited', speed: 1, volume: 1.6, say: 'Chaud devant !!' },
+  { id: 'g2', voice: JADE, fx: CUISINE, emotion: 'angry', speed: 1.12, volume: 1.6, say: 'La quatre ! On envoie !' },
+  { id: 'g3', voice: MATHIS, fx: CUISINE, emotion: 'enthusiastic', speed: 1.05, volume: 1.6, say: 'Deux bolognaises ! Vite !' },
+  { id: 'g4', voice: JADE, fx: CUISINE, emotion: 'triumphant', speed: 1.05, volume: 1.6, say: 'Et le téléphone ?!' },
   { id: 'g5', emotion: 'content', say: 'Brasserie Leroy, bonjour ! Quatre personnes, ce soir, vingt heures ? C’est réservé.' },
   // La phrase de la fin : une par film, dite et jouée dans son décor
   { id: 'fin-septante', emotion: 'confident', say: 'Vos clients parlent comme chez eux.' },

@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useVideoConfig } from 'remotion';
 import { IncomingCall, Notification } from '../pub3/ios';
 import { glide, mix } from '../motion/kit';
-import { C, type Cue, face, type Film, go, type Sound, Sounds, Speaking, spoken, spring, Talk, voiced, Voices } from './base';
+import { C, type Cue, face, type Film, go, type Noise, Noises, type Sound, Sounds, Speaking, spoken, spring, Talk, voiced, Voices } from './base';
 
 /**
  * « Sous le capot » : un seul plan filmé, un mécanicien au travail (Mixkit 4716, licence
@@ -68,7 +68,17 @@ export function Capot({ t, w, h }: Film) {
       <Talk {...text} id="fin-capot" size={tall ? 124 : 100} color="#fff" tint={C.lift} lines={['Vous réparez,', '*elle* *décroche.*']} />
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
+      <Noises list={NOISES} />
     </AbsoluteFill>
   );
 }
+/** Le garage : il travaille pendant qu'elle répond, et le moteur redémarre quand on lui dit de le finir. */
+const NOISES: Noise[] = [
+  { id: 'garage', at: 0, to: ANSWER + 0.4, v: 0.6, fadeOut: 0.5 }, { id: 'cle', at: 0, to: ANSWER + 0.2, v: 0.55, head: 0.42 },
+  { id: 'visseuse', at: CUES[1][1] - 0.4, to: CUES[1][1] + 0.1, v: 0.5, head: 0.1 },
+  { id: 'cle', at: ANSWER + 0.5, to: BACK, v: 0.1, head: 0.5, fadeOut: 0.4 },
+  { id: 'garage', at: BACK, to: END + 0.4, v: 0.5, head: 8, fadeIn: 0.4, fadeOut: 0.5 }, { id: 'cle', at: BACK + 0.2, to: END, v: 0.4, head: 4.9 },
+  { id: 'moteur', at: say('c4', 2) + 0.4, v: 0.42, head: 0.15 },
+  { id: 'visseuse', at: say('fin-capot', 1) + 0.36, to: say('fin-capot', 2), v: 0.4, head: 0.1 },
+];
 const SOUNDS: Sound[] = [['notif', RING + 0.1, 0.45], ['confirm', ANSWER + 0.02, 0.7], ['swoosh', ANSWER + 0.2, 0.4], ['pop', NOTE, 0.65], ['pop', say('c3', 12), 0.5], ['pop', say('c3', 13), 0.5], ['swoosh', BACK + 0.15, 0.4], ['long', MSG, 0.6], ['swoosh', END + 0.15, 0.4], ...[0, 2, 4, 6].map((i): Sound => ['pop', NAME + i * 0.045, 0.4]), ['confirm', NAME + 0.35, 0.6]];

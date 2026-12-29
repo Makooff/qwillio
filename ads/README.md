@@ -25,6 +25,7 @@ ads/
 | vendredi 26 février 2027, 19:00 | Trois lignes (français, néerlandais, anglais) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-02-26_trois-lignes/) |
 | mardi 2 mars 2027, 19:00 | Notice de montage (la mise en route) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-03-02_notice-de-montage/) |
 | vendredi 5 mars 2027, 19:00 | Cinq étoiles (avis Google) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-03-05_cinq-etoiles/) |
+| mardi 9 mars 2027, 19:00 | Coup de feu (restaurant) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-03-09_coup-de-feu/) |
 | vendredi 26 mars 2027, 19:00 | L'heure perdue (heure d'été) | 14 s | 9:16, 4:5 | [ouvrir](videos/2027-03-26_heure-perdue/) |
 
 ## Images

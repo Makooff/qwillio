@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, Easing } from 'remotion';
 import { Notification } from '../pub3/ios';
 import { glide, mix } from '../motion/kit';
-import { C, type Cue, face, type Film, go, type Sound, Sounds, spoken, spring, Talk, Voices } from './base';
+import { C, type Cue, face, type Film, go, type Noise, Noises, type Sound, Sounds, spoken, spring, Talk, Voices } from './base';
 
 /**
  * « L'heure perdue », pour le passage à l'heure d'été (28 mars 2027). Plan fixe, presque
@@ -85,8 +85,14 @@ export function Heure({ t, w, h }: Film) {
       </AbsoluteFill>}
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
+      <Noises list={NOISES} />
     </AbsoluteFill>
   );
 }
+/** La nuit : une horloge jusqu'à l'heure perdue, un coup de ciseaux dans le ruban, et les grillons. */
+const NOISES: Noise[] = [
+  { id: 'grillons', at: 0, to: HEURE_S, v: 0.2, head: 6, fadeIn: 0.4, fadeOut: 1.2 }, { id: 'horloge', at: 0, to: DROP + 0.05, v: 0.16, head: 0.17 },
+  { id: 'ciseaux', at: CUT - 0.02, to: CUT + 0.36, v: 0.35, head: 0.2 },
+];
 const SOUNDS: Sound[] = [['pop', two0(), 0.5], ['long', DROP + 0.62, 0.55], ['swoosh', CUT + 0.05, 0.5], ['pop', CUT + 0.5, 0.75], ...CALLS.map((x): Sound => ['notif', x, 0.5]), ['long', RISE + 0.45, 0.5], ['confirm', RISE + 0.85, 0.55]];
 function two0() { return say('h1', 2); }

@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { IncomingCall, Notification } from '../pub3/ios';
 import { glide } from '../motion/kit';
-import { Brand, C, type Cue, face, type Film, go, leave, type Sound, Sounds, Speaking, spoken, spring, Talk, useMeasure, voiced, Voices } from './base';
+import { Brand, C, type Cue, face, type Film, go, leave, type Noise, Noises, type Sound, Sounds, Speaking, spoken, spring, Talk, useMeasure, voiced, Voices } from './base';
 
 /**
  * « Chantier » : chaque mot fait ce qu'il dit. « Perce » vibre et son point fore l'écran,
@@ -92,7 +92,18 @@ export function Chantier({ t, w, h }: Film) {
       {t >= RING && !still && <Talk {...text} color="#fff" tint={YELLOW} id="k5" b={HUSH + 0.3} lines={['Vous n’entendez', '*rien.*']} />}
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
+      <Noises list={NOISES} />
     </AbsoluteFill>
   );
 }
-const SOUNDS: Sound[] = [['pop', 0.15, 0.6], ['long', say('k1', 1), 0.6], ['swoosh', SAW - 0.1, 0.4], ['pop', SAW + 0.1, 0.5], ...[0, 0.18, 0.36].map((x): Sound => ['swoosh', say('k2', 1) + x, 0.35]), ...BLOWS.map(([at]): Sound => ['pop', at, 1]), ['notif', RING + 0.12, 0.45], ['confirm', HUSH + 0.12, 0.75], ['pop', say('k6', 0), 0.5], ['pop', say('k6', 7), 0.6], ['long', say('k6', 8), 0.55], ['confirm', say('k6', 11), 0.65], ['swoosh', WORK + 0.15, 0.4], ['long', say('k7', 1), 0.55], ...[0, 1, 3, 5].map((i): Sound => ['pop', say('fin-chantier', i), 0.9]), ['long', HOLE - 0.42, 0.55], ['swoosh', HOLE + 0.15, 0.5], ['confirm', HOLE + 0.3, 0.6]];
+/** Les vrais outils : chacun monte quand son mot est dit, sinon il le couvre. Tout s'arrête net quand elle répond. */
+const NOISES: Noise[] = [
+  { id: 'perceuse', at: say('k1', 1) + 0.24, to: SAW + 0.1, v: 0.5, head: 0.1, fadeIn: 0.25 },
+  { id: 'scie', at: say('k2', 1) + 0.04, to: HIT, v: 0.42, head: 0.3, fadeIn: 0.55, fadeOut: 0.15 },
+  ...BLOWS.map(([at]): Noise => ({ id: 'marteau', at: at - 0.02, to: at + 0.35, v: 0.75, head: 0.09 })),
+  { id: 'chantier', at: RING - 0.1, to: HUSH + 0.06, v: 0.95, head: 0.3, fadeOut: 0.06 }, { id: 'perceuse2', at: RING + 0.5, to: HUSH + 0.06, v: 0.22, head: 3.2, fadeOut: 0.06 },
+  { id: 'chantier', at: WORK, to: SLAB + 0.3, v: 0.5, head: 14, fadeIn: 0.25, fadeOut: 0.3 },
+  ...[0, 1, 3, 5].map((i): Noise => ({ id: 'marteau', at: say('fin-chantier', i) - 0.02, to: say('fin-chantier', i) + 0.35, v: 0.6, head: 0.09 })),
+  { id: 'perceuse', at: HOLE - 0.45, to: HOLE + 0.32, v: 0.5, head: 0.1, fadeOut: 0.2 },
+];
+const SOUNDS: Sound[] = [['pop', 0.15, 0.6], ['swoosh', SAW - 0.1, 0.4], ['pop', SAW + 0.1, 0.5], ...BLOWS.map(([at]): Sound => ['pop', at, 0.55]), ['notif', RING + 0.12, 0.45], ['confirm', HUSH + 0.12, 0.75], ['pop', say('k6', 0), 0.5], ['pop', say('k6', 7), 0.6], ['long', say('k6', 8), 0.55], ['confirm', say('k6', 11), 0.65], ['swoosh', WORK + 0.15, 0.4], ['long', say('k7', 1), 0.55], ...[0, 1, 3, 5].map((i): Sound => ['pop', say('fin-chantier', i), 0.5]), ['swoosh', HOLE + 0.15, 0.5], ['confirm', HOLE + 0.3, 0.6]];

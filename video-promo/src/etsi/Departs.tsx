@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { glide } from '../motion/kit';
-import { Brand, C, face, type Film, go, type Cue, type Sound, Sounds, spoken, Talk, Voices } from './base';
+import { Brand, C, face, type Film, go, type Cue, type Noise, Noises, type Sound, Sounds, spoken, Talk, Voices } from './base';
 
 /**
  * « Départs » : l'agenda d'un salon est un panneau de gare à palettes, et une annonce de
@@ -98,9 +98,17 @@ export function Departs({ t, w, h }: Film) {
       <Brand t={t} at={say('sig', 6) + 0.6} w={w} y={h * (tall ? 0.145 : 0.1)} ink={C.ink} />
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
+      <Noises list={NOISES} />
     </AbsoluteFill>
   );
 }
 /** Une salve de palettes : quelques pops très légers, serrés. */
-const burst = (at: number, n: number, v = 0.2): Sound[] => Array.from({ length: n }, (_, i): Sound => ['pop', at + i * 0.07, v * (1 - i / (n + 3))]);
-const SOUNDS: Sound[] = [...burst(0.06, 7), ['long', 0.02, 0.5], ...burst(say('d2', 7) - 0.1, 5, 0.32), ...burst(CUES[2][1], 4), ...[0, 0.22, 0.44].map((d): Sound => ['notif', say('d3', 3) + 0.25 + d, 0.4]), ...burst(say('d4', 1), 5, 0.3), ['confirm', say('d4', 3) + 0.1, 0.7], ...burst(FLIP, 6), ...burst(FLIP + 1.1, 5), ['confirm', say('sig', 6) + 0.6, 0.6]];
+/** Les palettes qui tombent, de `at` à `to` : deux rangées décalées, comme un vrai panneau. */
+const clatter = (at: number, to: number, v = 0.65): Noise[] => [0.4, 4.63].map((head, i) => ({ id: 'palettes', at: at + i * 0.03, to, v: v * (i ? 0.7 : 1), head, fadeOut: 0.15 }));
+/** Le hall de gare tout du long, le carillon avant l'annonce, et le panneau qui claque. */
+const NOISES: Noise[] = [
+  { id: 'hall', at: 0, to: DEPARTS_S, v: 0.36, head: 5.2, fadeIn: 0.2, fadeOut: 1.4 }, { id: 'annonce', at: 0, to: 2.6, v: 0.12, head: 0.19, fadeOut: 0.8 },
+  ...clatter(0.05, 1.1, 0.45), ...clatter(say('d2', 7) - 0.12, say('d2', 7) + 0.5), ...clatter(CUES[2][1] - 0.1, CUES[2][1] + 0.45), ...clatter(say('d3', 3), say('d3', 3) + 1), ...clatter(say('d4', 1), say('d4', 1) + 0.55),
+  ...clatter(CUES[4][1] - 0.4, CUES[4][1] + 0.25), ...clatter(FLIP, FLIP + 0.8, 0.85), ...clatter(FLIP + 1.15, FLIP + 1.95, 0.85),
+];
+const SOUNDS: Sound[] = [...[0, 0.22, 0.44].map((d): Sound => ['notif', say('d3', 3) + 0.25 + d, 0.4]), ['confirm', say('d4', 3) + 0.1, 0.7], ['confirm', say('sig', 6) + 0.6, 0.6]];

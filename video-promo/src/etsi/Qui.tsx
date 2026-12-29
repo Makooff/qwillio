@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
 import { glide, mix } from '../motion/kit';
-import { C, type Cue, face, type Film, go, type Sound, Sounds, spoken, spring, Talk, useMeasure, Voices } from './base';
+import { C, type Cue, face, type Film, go, type Noise, Noises, type Sound, Sounds, spoken, spring, Talk, useMeasure, Voices } from './base';
 
 /**
  * « Qui est-ce ? » : dix molettes de cadenas. Elles s'arrêtent sur un numéro ; pour elle,
@@ -60,7 +60,14 @@ export function Qui({ t, w, h }: Film) {
       {t > NAMED && <div style={{ position: 'absolute', left: 0, right: 0, top: band + (W / sum) * 75 + 60, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 22, ...face, letterSpacing: 0, color: '#fff', fontSize: 46, opacity: go(t, NAMED + 0.3, 0.4), transform: `translateY(${(1 - go(t, NAMED + 0.3, 0.5)) * 30}px)` }}><span style={{ width: 84, height: 84, borderRadius: 99, background: '#fff', display: 'grid', placeItems: 'center' }}><Img src={staticFile('logo-qwillio.png')} style={{ width: 60 }} /></span>7 jours gratuits sur qwillio.com</div>}
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
+      <Noises list={NOISES} />
     </AbsoluteFill>
   );
 }
-const SOUNDS: Sound[] = [...Array.from({ length: 10 }, (_, i): Sound => ['pop', 0.72 + i * 0.075, 0.32]), ['long', 1.5, 0.5], ...[0, 3, 6, 9].map((i): Sound => ['pop', say('q2', 4) + i * 0.045, 0.4]), ...[0, 2, 4, 6, 8].map((i): Sound => ['pop', TURN + 0.35 + i * 0.05, 0.35]), ['confirm', TURN + 1, 0.75], ['swoosh', HELLO + 0.2, 0.4], ['pop', HELLO + 0.35, 0.5], ['pop', HELLO + 0.5, 0.5], ['swoosh', END + 0.15, 0.35], ...[0, 2, 4, 6, 8].map((i): Sound => ['pop', LAST + 0.35 + i * 0.05, 0.35]), ['confirm', NAMED + 0.1, 0.75]];
+/** Des molettes de cadenas. Rien ne sonne sur « Qui est-ce ? » : tout s'est tu juste avant. */
+const NOISES: Noise[] = [
+  { id: 'palettes', at: 0, to: say('q1', 3) - 0.1, v: 0.5, head: 4.6, fadeOut: 0.45 },
+  { id: 'palettes', at: TURN, to: TURN + 0.9, v: 0.28, head: 4.6, fadeOut: 0.35 }, { id: 'palettes', at: LAST, to: LAST + 0.95, v: 0.28, head: 4.6, fadeOut: 0.35 },
+  { id: 'verrou', at: LAST + 0.95, to: LAST + 1.5, v: 0.3 },
+];
+const SOUNDS: Sound[] = [...Array.from({ length: 10 }, (_, i): Sound => ['pop', 0.72 + i * 0.075, 0.32]), ...[0, 3, 6, 9].map((i): Sound => ['pop', say('q2', 4) + i * 0.045, 0.4]), ...[0, 2, 4, 6, 8].map((i): Sound => ['pop', TURN + 0.35 + i * 0.05, 0.35]), ['confirm', TURN + 1, 0.75], ['swoosh', HELLO + 0.2, 0.4], ['pop', HELLO + 0.35, 0.5], ['pop', HELLO + 0.5, 0.5], ['swoosh', END + 0.15, 0.35], ...[0, 2, 4, 6, 8].map((i): Sound => ['pop', LAST + 0.35 + i * 0.05, 0.35]), ['confirm', NAMED + 0.1, 0.75]];

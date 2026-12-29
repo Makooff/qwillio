@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { C, type Cue, face, type Film, go, leave, type Sound, Sounds, spoken, Talk, Voices } from './base';
+import { C, type Cue, face, type Film, go, leave, type Noise, Noises, type Sound, Sounds, spoken, Talk, Voices } from './base';
 
 /**
  * « Le ticket » : l'affiliation, imprimée d'une seule traite. La voix sort de l'imprimante
@@ -80,7 +80,14 @@ export function Ticket({ t, w, h }: Film) {
       <Talk t={t} cues={CUES} id="t5" map={[0, 1, 2, 3]} size={tall ? 184 : 156} y={h * (tall ? 0.14 : 0.07)} color="#fff" tint={C.lift} lines={['Vous pensez', 'à *qui\u00A0?*']} />
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
+      <Noises list={NOISES} />
     </AbsoluteFill>
   );
 }
-const SOUNDS: Sound[] = [...LINES.filter(([at, H]) => at > 0 && H > 100 && at < 13).map(([at]): Sound => ['pop', at, 0.5]), ['long', say('t2', 6), 0.6], ...[6.74, 6.86, 6.98].map((x): Sound => ['pop', x, 0.35]), ['confirm', say('t3', 1), 0.7], ...[0.42, 0.6, 0.78].map((x): Sound => ['pop', say('t3', 6) + x, 0.45]), ['swoosh', TEAR + 0.2, 0.7], ['pop', STUB, 0.5], ['pop', STUB + 0.3, 0.5], ['pop', STUB + 0.6, 0.5], ['confirm', STUB + 0.95, 0.6]];
+/** Une vraie imprimante de caisse : elle grésille tant que le papier avance, coupe, et on déchire. */
+const FEED = [0.03, 0.2, 0.4]; // les passages de l'enregistrement où le papier défile
+const NOISES: Noise[] = [
+  ...LINES.filter(([at]) => at > 0).map(([at, H], i): Noise => ({ id: 'ticket', at: at - 0.1, to: at + 0.04 + H * 0.0007, v: 0.5, head: FEED[i % 3], fadeOut: 0.04 })),
+  { id: 'dechire', at: TEAR - 0.05, to: TEAR + 0.6, v: 0.32, head: 0.95 }, { id: 'ticket', at: STUB - 0.1, to: STUB + 0.72, v: 0.5, head: 0.03, fadeOut: 0.05 }, { id: 'coupe', at: STUB + 0.68, to: STUB + 1.3, v: 0.28, head: 0.82, fadeOut: 0.3 },
+];
+const SOUNDS: Sound[] = [...LINES.filter(([at, H]) => at > 0 && H > 100 && at < 13).map(([at]): Sound => ['pop', at, 0.22]), ['long', say('t2', 6), 0.6], ...[6.74, 6.86, 6.98].map((x): Sound => ['pop', x, 0.35]), ['confirm', say('t3', 1), 0.7], ...[0.42, 0.6, 0.78].map((x): Sound => ['pop', say('t3', 6) + x, 0.45]), ['swoosh', TEAR + 0.2, 0.4], ['pop', STUB, 0.5], ['pop', STUB + 0.3, 0.5], ['pop', STUB + 0.6, 0.5], ['confirm', STUB + 0.95, 0.6]];

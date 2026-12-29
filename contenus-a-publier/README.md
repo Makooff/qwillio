@@ -44,6 +44,7 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 32 | vendredi 26 février 2027 | 19:00 | film : Trois lignes | [ouvrir](32_ven-26-fev_film-trois-lignes/) |
 | 33 | mardi 2 mars 2027 | 19:00 | film : Notice de montage | [ouvrir](33_mar-2-mars_film-notice-de-montage/) |
 | 34 | vendredi 5 mars 2027 | 19:00 | film : Cinq étoiles (avis Google) | [ouvrir](34_ven-5-mars_film-cinq-etoiles/) |
+| 35 | mardi 9 mars 2027 | 19:00 | film : Coup de feu (restaurant) | [ouvrir](35_mar-9-mars_film-coup-de-feu/) |
 | 41 | vendredi 26 mars 2027 | 19:00 | film : L'heure perdue (heure d'été) | [ouvrir](41_ven-26-mars_film-heure-perdue/) |
 
 Quel fichier pour quel réseau :

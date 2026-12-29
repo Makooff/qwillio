@@ -2,7 +2,7 @@ import React from 'react';
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile, useVideoConfig } from 'remotion';
 import { Notification } from '../pub3/ios';
 import { glide, mix } from '../motion/kit';
-import { Brand, C, type Cue, type Film, go, leave, type Sound, Sounds, spoken, spring, Talk, Voices } from './base';
+import { Brand, C, type Cue, type Film, go, leave, type Noise, Noises, type Sound, Sounds, spoken, spring, Talk, Voices } from './base';
 
 /**
  * « Cinq étoiles » : une seule plongée. Chaque commerce s'ouvre dans une étoile découpée
@@ -72,7 +72,15 @@ export function Etoiles({ t, w, h }: Film) {
       <Brand t={t} at={LIT[4] + 0.6} w={w} y={h * (tall ? 0.7 : 0.75)} ink="#fff" size={tall ? 128 : 104} />
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
+      <Noises list={NOISES} />
     </AbsoluteFill>
   );
 }
+/** Chaque commerce s'entend tant qu'on y est ; le dos soulagé, lui, est silencieux. */
+const NOISES: Noise[] = [
+  { id: 'salon', at: 0, to: AT[1] + 0.45, v: 0.6, head: 2, fadeIn: 0.05, fadeOut: 0.35 }, { id: 'tondeuse', at: 0, to: AT[1] + 0.4, v: 0.75, head: 1.4, fadeIn: 0.05, fadeOut: 0.3 },
+  { id: 'cafe', at: AT[1] + 0.1, to: AT[2] + 0.45, v: 0.8, head: 0.5, fadeIn: 0.12, fadeOut: 0.35 }, { id: 'tasse', at: AT[1] + 0.3, to: AT[1] + 0.75, v: 0.55, head: 0.36 }, { id: 'tasse', at: AT[2] - 0.05, to: AT[2] + 0.35, v: 0.45, head: 1.06 },
+  { id: 'oiseaux', at: AT[2] + 0.1, to: AT[3] + 0.3, v: 0.8, head: 5.7, fadeIn: 0.15, fadeOut: 0.3 }, { id: 'kraft', at: AT[2] + 0.25, to: AT[3] + 0.1, v: 0.35, head: 0.45, fadeOut: 0.3 },
+  { id: 'moto', at: AT[3] + 0.1, to: AT[4] + 0.4, v: 0.7, head: 0.85, fadeIn: 0.1, fadeOut: 0.35 },
+];
 const SOUNDS: Sound[] = [...AT.slice(1).flatMap((at): Sound[] => [['pop', at + 0.05, 0.7], ['swoosh', at + 0.5, 0.35]]), ['swoosh', ROW + 0.3, 0.45], ['notif', SENT, 0.5], ...LIT.map((at): Sound => ['pop', at, 0.9]), ['confirm', LIT[4] + 0.6, 0.6]];
