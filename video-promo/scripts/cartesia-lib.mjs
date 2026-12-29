@@ -9,14 +9,14 @@ const VERSION = '2024-11-13';
 const SR = 44100;
 
 export /** Une phrase : l'audio (MP3 écrit sur disque) et le minutage de ses mots. */
-async function speak(voice, text, emotion, out, language = 'fr', speed) {
+async function speak(voice, text, emotion, out, language = 'fr', speed, volume) {
   const body = (withEmotion) => JSON.stringify({
     model_id: MODEL,
     transcript: text,
     voice: { mode: 'id', id: voice },
     language,
     add_timestamps: true,
-    ...((withEmotion && emotion) || speed ? { generation_config: { ...(withEmotion && emotion ? { emotion } : {}), ...(speed ? { speed } : {}) } } : {}),
+    ...((withEmotion && emotion) || speed || volume ? { generation_config: { ...(withEmotion && emotion ? { emotion } : {}), ...(speed ? { speed } : {}), ...(volume ? { volume } : {}) } } : {}),
     output_format: { container: 'raw', encoding: 'pcm_s16le', sample_rate: SR },
   });
   let r = await fetch('https://api.cartesia.ai/tts/sse', { method: 'POST', headers: { 'X-API-Key': 'proxy-injected', 'Cartesia-Version': VERSION, 'Content-Type': 'application/json' }, body: body(true) });

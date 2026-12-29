@@ -14,6 +14,9 @@ const ISA = '60e94cf5-8069-459f-a91e-3ff852a51107' /* nl */, GEMMA = '62ae83ad-4
 const GARE = 'highpass=f=380,lowpass=f=3600,acompressor=threshold=-20dB:ratio=5:attack=4:release=90,aecho=0.85:0.5:42|91:0.22|0.12,loudnorm=I=-17:TP=-1.5';
 /** Un appelant au bout du fil. */
 const TEL = 'highpass=f=300,lowpass=f=3400,acompressor=threshold=-20dB:ratio=3:attack=5:release=90,loudnorm=I=-17:TP=-1.5';
+/** Une cuisine : deux personnes, voix sèches. Un « ! » à chaque morceau fait crier, une virgule fait parler. */
+const CUISINE = 'acompressor=threshold=-18dB:ratio=2.5:attack=6:release=90,loudnorm=I=-15:TP=-1.5';
+const FABIEN = '9d216805-e52e-4b1e-966a-6447df592a5d', EMMANUELLE = '735287ee-ce91-4b08-8de4-63315c5ba1fb';
 // « notte » : écrit « note », le mot sort une fois sur deux avec un o fermé (« naute »).
 const LINES = [
   { id: 'sig', emotion: 'confident', say: 'Et si ça sonne ? Elle répond.' },
@@ -72,6 +75,22 @@ const LINES = [
   { id: 'l5', voice: ISA, lang: 'nl', emotion: 'content', say: 'Het is geboekt!' },
   { id: 'l6', voice: GEMMA, lang: 'en', emotion: 'content', say: 'You’re all booked!' },
   { id: 'l7', emotion: 'confident', say: 'Français, néerlandais, anglais.' },
+  // Notice de montage : les quatre étapes de la mise en route (pages/v2/HowItWorks)
+  { id: 'm1', emotion: 'content', say: 'Quatre pièces, aucun outil.' },
+  { id: 'm2', emotion: 'content', say: 'Un, vos horaires et vos prix.' },
+  { id: 'm3', emotion: 'content', say: 'Deux, votre agenda.' },
+  { id: 'm4', emotion: 'content', say: 'Trois, un appel pour l’essayer.' },
+  { id: 'm5', emotion: 'content', say: 'Quatre, vous renvoyez votre ligne.' },
+  // Cinq étoiles : la demande d'avis Google, après la visite
+  { id: 'e1', emotion: 'content', say: 'Une belle coupe, un bon café, un joli bouquet, un moteur qui tourne, un dos soulagé.' },
+  { id: 'e2', emotion: 'content', say: 'Vos clients sont contents. Google n’en sait rien.' },
+  { id: 'e3', emotion: 'confident', say: 'Après la visite, Qwillio leur envoie votre lien d’avis.' },
+  // Coup de feu : ce qui se crie en cuisine, à midi
+  { id: 'g1', voice: FABIEN, fx: CUISINE, emotion: 'triumphant', speed: 0.92, volume: 1.6, say: 'Chaud devant !' },
+  { id: 'g2', voice: EMMANUELLE, fx: CUISINE, emotion: 'enthusiastic', speed: 1.12, volume: 1.6, say: 'La quatre ! On envoie !' },
+  { id: 'g3', voice: FABIEN, fx: CUISINE, emotion: 'excited', say: 'Deux bolognaises, vite !' },
+  { id: 'g4', voice: EMMANUELLE, fx: CUISINE, emotion: 'excited', say: 'Et le téléphone ?' },
+  { id: 'g5', emotion: 'content', say: 'Brasserie Leroy, bonjour ! Quatre personnes, ce soir, vingt heures ? C’est réservé.' },
   // La phrase de la fin : une par film, dite et jouée dans son décor
   { id: 'fin-septante', emotion: 'confident', say: 'Vos clients parlent comme chez eux.' },
   { id: 'fin-capot', emotion: 'content', say: 'Vous réparez, elle décroche.' },
@@ -79,6 +98,9 @@ const LINES = [
   { id: 'fin-chantier', emotion: 'content', say: 'Gardez votre casque sur les oreilles.' },
   { id: 'fin-qui', emotion: 'content', say: 'Vos habitués n’ont plus à se présenter.' },
   { id: 'fin-lignes', emotion: 'confident', say: 'Choisissez la langue de votre ligne.' },
+  { id: 'fin-notice', emotion: 'content', say: 'Et aucune vis en trop.' },
+  { id: 'fin-etoiles', emotion: 'confident', say: 'Un avis, ça se demande.' },
+  { id: 'fin-feu', emotion: 'content', say: 'Le téléphone ne refroidit plus vos plats.' },
   { id: 'fin-heure', emotion: 'calm', say: 'Dormez, elle veille.' },
 ];
 const json = path.join(ROOT, 'src/etsi/voix.json');
@@ -86,8 +108,8 @@ const all = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : {}
 const only = process.argv.slice(2), todo = LINES.filter((l) => (only.length ? only.includes(l.id) : !all[l.id]));
 await Promise.all([0, 1, 2].map(async (q) => {
   for (let i = q; i < todo.length; i += 3) {
-    const { id, voice = SARAH, emotion, speed, say, fx, lang = 'fr' } = todo[i], out = path.join(ROOT, 'public/etsi', id);
-    const r = await speak(voice, say, emotion, out, lang, speed);
+    const { id, voice = SARAH, emotion, speed, volume, say, fx, lang = 'fr' } = todo[i], out = path.join(ROOT, 'public/etsi', id);
+    const r = await speak(voice, say, emotion, out, lang, speed, volume);
     if (fx) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${out}.mp3`, '-af', fx, '-ar', '44100', '-b:a', '160k', `${out}-fx.mp3`]); fs.renameSync(`${out}-fx.mp3`, `${out}.mp3`); }
     all[id] = { duration: +r.duration.toFixed(3), words: r.words.map(({ w, start, end }) => [w.replace('notte', 'note'), +start.toFixed(3), +end.toFixed(3)]) };
     console.log(id, all[id].duration, all[id].words.map(([w, a]) => `${w}@${a}`).join(' '));

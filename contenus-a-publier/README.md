@@ -42,6 +42,8 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 30 | vendredi 19 février 2027 | 19:00 | film : Qui est-ce ? | [ouvrir](30_ven-19-fev_film-qui-est-ce/) |
 | 31 | mardi 23 février 2027 | 19:00 | carrousel : Le prix, sans astérisque | [ouvrir](31_mar-23-fev_carrousel-le-prix-sans-asterisque/) |
 | 32 | vendredi 26 février 2027 | 19:00 | film : Trois lignes | [ouvrir](32_ven-26-fev_film-trois-lignes/) |
+| 33 | mardi 2 mars 2027 | 19:00 | film : Notice de montage | [ouvrir](33_mar-2-mars_film-notice-de-montage/) |
+| 34 | vendredi 5 mars 2027 | 19:00 | film : Cinq étoiles (avis Google) | [ouvrir](34_ven-5-mars_film-cinq-etoiles/) |
 | 41 | vendredi 26 mars 2027 | 19:00 | film : L'heure perdue (heure d'été) | [ouvrir](41_ven-26-mars_film-heure-perdue/) |
 
 Quel fichier pour quel réseau :

@@ -36,6 +36,8 @@ CAMPAGNE « ET SI ÇA SONNE ? » (19 janvier au 30 mars : mardi et vendredi, les
 30  vendredi 19 février 2027     19:00  film  e10  Qui est-ce ? (elle reconnaît le numéro)
 31  mardi 23 février 2027        19:00  carrousel  e11  Le prix, sans astérisque
 32  vendredi 26 février 2027     19:00  film  e12  Trois lignes (français, néerlandais, anglais)
+33  mardi 2 mars 2027            19:00  film  e13  Notice de montage (la mise en route)
+34  vendredi 5 mars 2027         19:00  film  e14  Cinq étoiles (avis Google)
 41  vendredi 26 mars 2027        19:00  film  e21  L'heure perdue (heure d'été)
 
 SÉRIE AFFILIATION (3 visuels, sans date, à placer après le 13 janvier) : dossier affiliation/

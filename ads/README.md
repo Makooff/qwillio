@@ -23,6 +23,8 @@ ads/
 | mardi 16 février 2027, 19:00 | Chantier (toitures) | 21 s | 9:16, 4:5 | [ouvrir](videos/2027-02-16_chantier/) |
 | vendredi 19 février 2027, 19:00 | Qui est-ce ? | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-02-19_qui-est-ce/) |
 | vendredi 26 février 2027, 19:00 | Trois lignes (français, néerlandais, anglais) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-02-26_trois-lignes/) |
+| mardi 2 mars 2027, 19:00 | Notice de montage (la mise en route) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-03-02_notice-de-montage/) |
+| vendredi 5 mars 2027, 19:00 | Cinq étoiles (avis Google) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-03-05_cinq-etoiles/) |
 | vendredi 26 mars 2027, 19:00 | L'heure perdue (heure d'été) | 14 s | 9:16, 4:5 | [ouvrir](videos/2027-03-26_heure-perdue/) |
 
 ## Images
