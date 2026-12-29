@@ -48,7 +48,9 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 36 | vendredi 12 mars 2027 | 19:00 | carrousel : Une journée, deux agendas | [ouvrir](36_ven-12-mars_carrousel-une-journee-deux-agendas/) |
 | 37 | mardi 16 mars 2027 | 19:00 | film : Posez-lui une colle (elle n'invente rien) | [ouvrir](37_mar-16-mars_film-posez-lui-une-colle/) |
 | 38 | vendredi 19 mars 2027 | 19:00 | film : C'est urgent (plombier) | [ouvrir](38_ven-19-mars_film-c-est-urgent/) |
+| 39 | mardi 23 mars 2027 | 19:00 | film : La chasse (Pâques) | [ouvrir](39_mar-23-mars_film-la-chasse/) |
 | 41 | vendredi 26 mars 2027 | 19:00 | film : L'heure perdue (heure d'été) | [ouvrir](41_ven-26-mars_film-heure-perdue/) |
+| 42 | mardi 30 mars 2027 | 19:00 | film : Laissez un message | [ouvrir](42_mar-30-mars_film-laissez-un-message/) |
 
 Quel fichier pour quel réseau :
 

@@ -1,13 +1,15 @@
 #!/bin/bash
 # Les bruitages réels des films : Mixkit (licence Mixkit). Les fichiers vont
 # dans public/media (hors du dépôt) ; seul leur volume change, jamais le son.
-# Dix autres viennent d'Epidemic Sound (compte Higgsfield, un téléchargement par version de film), donc
+# Seize autres viennent d'Epidemic Sound (compte Higgsfield, un téléchargement par version de film), donc
 # à reprendre à la main : ticket, coupe et dechire (Ticket), tondeuse, salon, cafe et tasse (Etoiles),
-# gicle et vibreur (Urgent), ouaf et halete (Colle).
+# gicle et vibreur (Urgent), ouaf et halete (Colle), sonnerie, herbe et rire (Chasse), bip, raccroche et bande (Bip).
 #   Receipt Machine, Print Out, Remove Receipt · Paper, Rip, Receipt 01 · Hair Clipper, Switch On, Shave Hair
 #   Hair Salon Interior, Haircut, Clippers · Quiet Cafe, Cups & Cutlery, Coffee Machine · Coffee Cup, Movements On Saucer
 #   gicle e3268a1f-cb90-4042-9a81-2e44416a1e3d · vibreur 76e497ec-3bd5-4c91-82dd-102f8221769d
 #   ouaf (Dog, Bark, Single, Interior, Close) 6dfa74d6-320e-4281-bd76-81b8d1f4f5a0 · halete (Dog, Panting Fast) 48d25fe2-04b9-43a1-9f56-d1de92bdfa4a
+#   sonnerie 459a970b-ccbb-42d4-b12a-5dbb323c7a30 · herbe (+5 dB) bf6c3e5d-a123-40b6-995d-d24d5842b08a · rire (+2,7 dB) 7bd5dd6e-a239-4700-ab66-b05b90ee1211
+#   bip (de 1,75 à 3 s, +14 dB) 54ee86c2-3a21-43a9-a3e6-d599cafea891 · raccroche (de 3 à 4 s) bbff2cd0-f28f-4325-b0db-74f05511d23e · bande (30 s) b4b75212-7d68-4b64-bafa-4a2616ccdfc9
 # Usage : bash scripts/bruitages.sh, puis rendre un film de src/etsi.
 cd "$(dirname "$0")/.." || exit 1
 T=$(mktemp -d); mkdir -p public/media
