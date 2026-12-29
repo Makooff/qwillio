@@ -23,7 +23,7 @@ export const RemotionRoot: React.FC = () => (
   <Composition id="QwillioPub3" component={Pub3} durationInFrames={Math.round(PUB3_DURATION * 60)} fps={60} width={1080} height={1920} />
   <Composition id="QwillioPub4" component={Pub4} durationInFrames={Math.round(PUB4_DURATION * 60)} fps={60} width={1080} height={1920} />
   {(['produit', 'affiliation'] as SignalKind[]).flatMap((kind) => (['9x16', '4x5', '16x9'] as SignalFormat[]).map((format) => (
-    <Composition key={`signal-${kind}-${format}`} id={`Signal-${kind}-${format}`} component={SignalFilm} defaultProps={{ kind, format }} durationInFrames={SIGNAL_DURATION[kind] * SIGNAL_FPS} fps={SIGNAL_FPS} width={SIGNAL_SIZE[format].w} height={SIGNAL_SIZE[format].h} />
+    <Composition key={`signal-${kind}-${format}`} id={`Signal-${kind}-${format}`} component={SignalFilm} defaultProps={{ kind, format }} durationInFrames={Math.round(SIGNAL_DURATION[kind] * SIGNAL_FPS)} fps={SIGNAL_FPS} width={SIGNAL_SIZE[format].w} height={SIGNAL_SIZE[format].h} />
   )))}
   {/* La série courte : une composition par vidéo (src/shorts). */}
   {SHORT_IDS.flatMap((id) => (Object.keys(FORMATS) as Format[]).map((format) => (

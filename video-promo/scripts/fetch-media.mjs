@@ -26,6 +26,8 @@ export const VIDEOS = {
   cheese: 42475, // spreading-cheese-on-a-pizza
   pepperoni: 42477, // putting-pepperoni-on-a-pizza
 };
+// Les plans des films « Signal », en 1080p (public/media/hd-<id>.mp4).
+export const VIDEOS_HD = [42467, 43233, 12139, 4716, 4672, 42469];
 // La musique de la v3 : « Driving Ambition », Mixkit, sous la « Mixkit Music Free License ».
 export const MUSIC = { music: 32 };
 export const SOUNDS = {
@@ -49,3 +51,4 @@ const get = async (url, out) => {
 for (const [k, id] of Object.entries(VIDEOS)) await get(`https://assets.mixkit.co/videos/${id}/${id}-720.mp4`, `public/media/${k}.mp4`);
 for (const [k, id] of Object.entries(MUSIC)) await get(`https://assets.mixkit.co/music/${id}/${id}.mp3`, `public/media/${k}.mp3`);
 for (const [k, id] of Object.entries(SOUNDS)) await get(`https://assets.mixkit.co/active_storage/sfx/${id}/${id}-preview.mp3`, `public/media/${k}.mp3`);
+for (const id of VIDEOS_HD) await get(`https://assets.mixkit.co/videos/${id}/${id}-1080.mp4`, `public/media/hd-${id}.mp4`);
