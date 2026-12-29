@@ -4,10 +4,13 @@ import { useOutfit } from '../lib';
 import { useFonts } from '../pub2/Pub2';
 import type { Film } from './base';
 import { Departs, DEPARTS_S } from './Departs';
+import { Capot, CAPOT_S } from './Capot';
 import { Heure, HEURE_S } from './Heure';
+import { Notes, NOTES_S } from './Notes';
+import { Septante, SEPTANTE_S } from './Septante';
 import { Valentin, VALENTIN_S } from './Valentin';
 
-const FILMS: Record<string, [React.FC<Film>, number]> = { heure: [Heure, HEURE_S], departs: [Departs, DEPARTS_S], valentin: [Valentin, VALENTIN_S] };
+const FILMS: Record<string, [React.FC<Film>, number]> = { heure: [Heure, HEURE_S], departs: [Departs, DEPARTS_S], valentin: [Valentin, VALENTIN_S], septante: [Septante, SEPTANTE_S], capot: [Capot, CAPOT_S], notes: [Notes, NOTES_S] };
 const SIZES = { '9x16': [1080, 1920], '4x5': [1080, 1350] } as const;
 function Play({ film }: { film: string }) {
   useOutfit(); useFonts();
