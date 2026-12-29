@@ -15,13 +15,36 @@ Les bios de profil, le logo et les bannières sont dans contenu-social/.
 11  jeudi 17 décembre 2026       19:00  vidéo c06  Dimanche soir (kiné)
 12  dimanche 20 décembre 2026    12:00  photo p06  Lundi se prépare dimanche soir
 13  mercredi 23 décembre 2026    12:00  vidéo c08  Fermé pour congés (boulangerie)
-14  samedi 26 décembre 2026      12:00  carrousel Fermé pour les fêtes, joignable quand même
-15  mardi 29 décembre 2026       19:00  photo     Réserver, sans appeler (page de réservation)
-16  vendredi 1 janvier 2027      12:00  affiche   2027, bonne année
-17  lundi 4 janvier 2027         19:00  film      Signal : Qwillio en 28 secondes (+ YouTube 16:9 et Short)
-18  jeudi 7 janvier 2027         12:00  photo     Vos données restent en Europe
-19  dimanche 10 janvier 2027     12:00  photo     Elle parle français, Ze spreekt Nederlands
-20  mercredi 13 janvier 2027     19:00  film      Affiliation : 30 % à vie (+ YouTube 16:9 et Short)
+14  samedi 26 décembre 2026      12:00  carrousel c14  Fermé pour les fêtes, joignable quand même
+15  mardi 29 décembre 2026       19:00  photo p15  Réserver, sans appeler (page de réservation)
+16  vendredi 1 janvier 2027      12:00  affiche a16  2027, bonne année
+17  lundi 4 janvier 2027         19:00  film  f17  Signal : Qwillio en 35 secondes (+ YouTube 16:9 et Short)
+18  jeudi 7 janvier 2027         12:00  photo p18  Vos données restent en Europe
+19  dimanche 10 janvier 2027     12:00  photo p19  Elle parle français, Ze spreekt Nederlands
+20  mercredi 13 janvier 2027     19:00  film  f20  Affiliation : 30 % tant qu'il reste client (+ YouTube 16:9 et Short)
+
+CAMPAGNE « ET SI ÇA SONNE ? » (19 janvier au 30 mars : mardi et vendredi)
+21  mardi 19 janvier 2027        19:00  film  e01  Départs, le panneau de gare
+22  vendredi 22 janvier 2027     19:00  carrousel  e02  Cinq appels, cinq réponses
+23  mardi 26 janvier 2027        19:00  film  e03  Septante-cinq (ici, on dit septante)
+24  vendredi 29 janvier 2027     19:00  film  e04  Sous le capot (garage)
+25  mardi 2 février 2027         19:00  film  e05  La pile de notes
+26  vendredi 5 février 2027      19:00  film  e06  Table pour deux (Saint-Valentin)
+27  mardi 9 février 2027         19:00  carrousel  e07  Un bon message
+28  vendredi 12 février 2027     19:00  film  e08  Le ticket (affiliation)
+29  mardi 16 février 2027        19:00  film  e09  Chantier (toitures)
+30  vendredi 19 février 2027     19:00  film  e10  Qui est-ce ? (elle reconnaît le numéro)
+31  mardi 23 février 2027        19:00  carrousel  e11  Le prix, sans astérisque
+32  vendredi 26 février 2027     19:00  film  e12  Trois lignes (français, néerlandais, anglais)
+33  mardi 2 mars 2027            19:00  film  e13  Notice de montage (la mise en route)
+34  vendredi 5 mars 2027         19:00  film  e14  Cinq étoiles (avis Google)
+35  mardi 9 mars 2027            19:00  film  e15  Coup de feu (restaurant)
+36  vendredi 12 mars 2027        19:00  carrousel  e16  Une journée, deux agendas
+37  mardi 16 mars 2027           19:00  film  e17  Posez-lui une colle (elle n'invente rien)
+38  vendredi 19 mars 2027        19:00  film  e18  C'est urgent (plombier)
+39  mardi 23 mars 2027           19:00  film  e19  La chasse (Pâques)
+41  vendredi 26 mars 2027        19:00  film  e21  L'heure perdue (heure d'été)
+42  mardi 30 mars 2027           19:00  film  e22  Laissez un message (le répondeur)
 
 SÉRIE AFFILIATION (3 visuels, sans date, à placer après le 13 janvier) : dossier affiliation/
 Les anciens posts remplacés sont rangés dans autres-contenus/plus-tard_*.

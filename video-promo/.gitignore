@@ -19,3 +19,5 @@ scripts/sfx-pub3.json
 public/fonts/NotoColorEmoji.ttf
 public/sounds-pub4.wav
 scripts/sfx-pub4.json
+# Sons Mixkit et notification iPhone : pas de redistribution, scripts/signal-sfx.sh les refait
+public/signal/fx-*.wav

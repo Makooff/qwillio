@@ -1,32 +1,41 @@
-// Les voix des films « Signal » (src/signal) : Sarah, la voix des pubs.
-// Écrit src/signal/voices.ts.
-//   NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt node scripts/cartesia-signal.mjs
+// La voix des films « Signal » (src/signal/SignalFilm.tsx) : des phrases entières, dites
+// par Sarah. Écrit public/signal/v-<id>.mp3 et le minutage des mots, src/signal/speech.json,
+// que le texte à l'écran suit mot par mot.
+// Usage : node scripts/cartesia-signal.mjs [id…] ; les ids absents de la liste sont gardés.
 import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import { speak } from './cartesia-lib.mjs';
 
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SARAH = '90358bc7-3328-4b93-a942-d0447d7d4b5c';
-export const LINES = [
-  { id: 'p1', emotion: 'calm', say: 'Il sonne.' },
-  { id: 'p2', emotion: 'calm', say: 'Et vous avez les mains prises.' },
-  { id: 'p3', emotion: 'confident', say: 'Alors, elle répond. Une urgence, un rendez-vous, un message, un devis.' },
-  { id: 'p4', emotion: 'confident', say: 'Au téléphone. En ligne. Et par écrit.' },
-  { id: 'p5', emotion: 'affectionate', say: 'Votre téléphone, tenu.' },
-  { id: 'p6', emotion: 'happy', say: 'Qwillio. Essai gratuit de sept jours.' },
-  { id: 'a1', emotion: 'curious', say: 'Vous connaissez un gérant qui rate des appels ?' },
-  { id: 'a2', emotion: 'enthusiastic', say: 'Recommandez-lui Qwillio. On vous reverse trente pour cent de chaque facture qu’il paie. À vie.' },
-  { id: 'a3', emotion: 'confident', say: 'Trois commerces au forfait Starter, c’est plus de deux cents euros pour vous, chaque mois.' },
-  { id: 'a4', emotion: 'happy', say: 'Recommandez. On vous reverse trente pour cent.' },
-  { id: 'a5', emotion: 'happy', say: 'Qwillio. Le programme d’affiliation.' },
+const SLOW = 0.9; // l'affiliation parle d'argent : un peu plus posée, le temps de lire
+const LINES = [
+  { id: 'p1', emotion: 'calm', say: 'Un client vous appelle pour prendre rendez-vous.' },
+  { id: 'p2', emotion: 'calm', say: 'Vous ne pouvez pas décrocher, alors il appelle votre concurrent.' },
+  { id: 'p3', emotion: 'confident', say: 'On rembobine, cette fois avec Qwillio.' },
+  { id: 'p4', emotion: 'calm', say: 'Le même client appelle, et vous avez toujours les mains prises.' },
+  { id: 'p5', emotion: 'confident', say: 'Mais cette fois, Qwillio décroche et lui répond à votre place.' },
+  { id: 'p6', emotion: 'confident', say: 'Une urgence, un rendez-vous, un message, un devis.' },
+  { id: 'p7', emotion: 'confident', say: 'Au téléphone, en ligne, ou par écrit.' },
+  { id: 'p8', emotion: 'affectionate', say: 'Et vous, vous travaillez tranquille. Plus aucun client ne reste sans réponse.' },
+  { id: 'p9', emotion: 'happy', say: 'Qwillio. Essayez gratuitement pendant sept jours.' },
+  { id: 'a1', emotion: 'enthusiastic', speed: SLOW, say: 'Vous pouvez gagner deux cent vingt-quatre euros par mois, en recommandant Qwillio à trois commerces.' },
+  { id: 'a2', emotion: 'curious', speed: SLOW, say: 'Vous connaissez sûrement un gérant qui rate des appels parce qu’il travaille.' },
+  { id: 'a3', emotion: 'enthusiastic', speed: SLOW, say: 'Recommandez-lui Qwillio, la réceptionniste qui décroche à sa place.' },
+  { id: 'a4', emotion: 'enthusiastic', speed: SLOW, say: 'On vous reverse trente pour cent de chaque facture qu’il paie, tant qu’il reste client.' },
+  { id: 'a5', emotion: 'confident', speed: SLOW, say: 'Avec trois commerces au forfait Starter, ça fait deux cent vingt-quatre euros pour vous, chaque mois.' },
+  { id: 'a6', emotion: 'happy', speed: SLOW, say: 'Qwillio. Rejoignez le programme d’affiliation.' },
 ];
-fs.mkdirSync('public/voices', { recursive: true });
-// ONLY=p3 ne refait que ces prises ; les autres sont relues dans voices.ts.
-const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
-const prev = fs.existsSync('src/signal/voices.ts') ? JSON.parse(fs.readFileSync('src/signal/voices.ts', 'utf8').replace(/^[\s\S]*?= /, '').replace(/;\nexport default[\s\S]*$/, '')) : {};
-const out = {};
-for (const l of LINES) {
-  if (ONLY && !ONLY.includes(l.id) && prev[l.id]) { out[l.id] = prev[l.id]; continue; }
-  const s = await speak(SARAH, l.say, l.emotion, `public/voices/signal-${l.id}`);
-  out[l.id] = { file: `voices/signal-${l.id}.mp3`, duration: +s.duration.toFixed(3) };
-  console.log(l.id, s.duration.toFixed(2) + 's', l.say);
-}
-fs.writeFileSync('src/signal/voices.ts', `// Généré par scripts/cartesia-signal.mjs, ne pas éditer.\nconst voices: Record<string, { file: string; duration: number }> = ${JSON.stringify(out, null, 1)};\nexport default voices;\n`);
+const json = path.join(ROOT, 'src/signal/speech.json');
+const all = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : {};
+const only = process.argv.slice(2), todo = LINES.filter((l) => !only.length || only.includes(l.id));
+await Promise.all([0, 1, 2].map(async (q) => {
+  for (let i = q; i < todo.length; i += 3) {
+    const { id, emotion, speed, say } = todo[i];
+    const r = await speak(SARAH, say, emotion, path.join(ROOT, 'public/signal', `v-${id}`), 'fr', speed);
+    all[id] = { duration: +r.duration.toFixed(3), words: r.words.map(({ w, start, end }) => [w, +start.toFixed(3), +end.toFixed(3)]) };
+    console.log(id, all[id].duration, all[id].words.map(([w, a]) => `${w}@${a}`).join(' '));
+  }
+}));
+fs.writeFileSync(json, `${JSON.stringify(Object.fromEntries(LINES.filter((l) => all[l.id]).map((l) => [l.id, all[l.id]])), null, 1)}\n`);

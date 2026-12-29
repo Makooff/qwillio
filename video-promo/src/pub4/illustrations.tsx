@@ -13,6 +13,7 @@ import { Check, Clock, Lightbulb, MessageSquare, Mic, Send, UserVoice } from '..
 import '../../../frontend/src/components/v2/product-illustration.css';
 import '../site-illustrations.css';
 import { EASE_OUT, p } from '../lib';
+import { useFluid } from '../shorts/fluid';
 
 const ff: React.CSSProperties = { fontFamily: 'Outfit, sans-serif' };
 const W = 440; // la largeur mobile des illustrations du site, rendue ×2
@@ -25,8 +26,9 @@ const at = (t: number, from: number) => {
 
 /** Le cadre des illustrations du site : figure `.pi`, posée à ×2. */
 export function SiteFrame({ kind, children, top = 620 }: { kind: string; children: React.ReactNode; top?: number }) {
+  const bare = !!useFluid();
   return (
-    <div style={{ position: 'absolute', left: (1080 - W * 2) / 2, top, width: W, transform: 'scale(2)', transformOrigin: '0 0', borderRadius: 24, boxShadow: '0 30px 60px rgba(20,16,50,0.12)', ...ff }}>
+    <div className={bare ? 'pi-bare' : undefined} style={{ position: 'absolute', left: (1080 - W * 2) / 2, top, width: W, transform: 'scale(2)', transformOrigin: '0 0', borderRadius: 24, boxShadow: bare ? undefined : '0 30px 60px rgba(20,16,50,0.12)', ...ff }}>
       <figure className="pi" data-kind={kind} style={{ margin: 0 }}>
         <span className="pi__frame">
           <span className="pi__draw">{children}</span>
@@ -64,12 +66,12 @@ export function MessageNote({ t, from }: { t: number; from: number }) {
 }
 
 /** « Elle peut même parler avec votre voix » : l'échantillon, puis la voix prête. */
-export function VoiceClone({ t, from, ready }: { t: number; from: number; ready: number }) {
+export function VoiceClone({ t, from, ready, top }: { t: number; from: number; ready: number; top?: number }) {
   const bars = 28;
   const rec = Math.min(1, Math.max(0, (t - from - 0.3) / (ready - from - 0.5)));
   const done = p(t, ready, 0.4, EASE_OUT);
   return (
-    <SiteFrame kind="conversation">
+    <SiteFrame kind="conversation" top={top}>
       <span className="pi__card" style={{ gap: 14 }}>
         <span className="pi__chip" style={at(t, from)}><UserVoice />Votre voix</span>
         <span className="pi__title" style={at(t, from + 0.15)}>Une minute d’enregistrement</span>
@@ -88,14 +90,14 @@ export function VoiceClone({ t, from, ready }: { t: number; from: number; ready:
 }
 
 /** « Les meilleurs moteurs » : écouter, comprendre, répondre, en temps réel. */
-export function Engines({ t, from }: { t: number; from: number }) {
+export function Engines({ t, from, top }: { t: number; from: number; top?: number }) {
   const rows: Array<[React.ReactNode, string, string]> = [
     [<Mic key="m" />, 'Elle écoute', 'Transcription en direct, accents compris'],
     [<Lightbulb key="l" />, 'Elle comprend', 'Les modèles de langage les plus récents'],
     [<UserVoice key="u" />, 'Elle répond', 'Une voix naturelle, sans attente'],
   ];
   return (
-    <SiteFrame kind="insight">
+    <SiteFrame kind="insight" top={top}>
       <span className="pi__card" style={{ gap: 14 }}>
         <span className="pi__chip" style={at(t, from)}><Clock />Temps réel</span>
         {rows.map(([icon, title, sub], i) => (

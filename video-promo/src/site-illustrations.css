@@ -8,3 +8,8 @@
 .pi[data-kind='returning'] { --pi-photo: url('/public/marketing/unique-summary-blur.webp'); }
 .pi[data-kind='conversation'] { --pi-photo: url('/public/marketing/unique-test-blur.webp'); }
 .pi[data-kind='knowledge'] { --pi-photo: url('/public/marketing/unique-knowledge-blur.webp'); }
+/* Dans le rendu fluide, la fiche flotte seule sur le fond liquide : pas de photo autour. */
+.pi-bare .pi__frame { overflow: visible; background: none; }
+.pi-bare .pi__frame::before, .pi-bare .pi__frame::after { content: none; }
+.pi-bare .pi__draw { min-height: 0; padding: 0; }
+.pi-bare .pi__card { box-shadow: 0 25px 45px -20px rgba(20, 10, 60, 0.45); }
