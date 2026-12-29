@@ -1,6 +1,6 @@
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { glide, mix } from '../motion/kit';
+import { glide } from '../motion/kit';
 import { Brand, C, face, type Film, go, type Cue, type Sound, Sounds, spoken, Talk, Voices } from './base';
 
 /**

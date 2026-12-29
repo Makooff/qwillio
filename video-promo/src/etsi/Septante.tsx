@@ -1,13 +1,13 @@
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { Brand, C, face, type Film, type Cue, type Sound, Sounds, spoken, spring, useMeasure, Voices } from './base';
+import { Brand, C, type Cue, face, type Film, type Sound, Sounds, spoken, spring, useMeasure, Voices } from './base';
 
 /**
  * « Septante-cinq » : rien que de la typographie. Chaque ligne prend toute la largeur,
  * chaque nombre prend tout l'écran, et le fond change sans transition sur le mot dit.
  */
-export const SEPTANTE_S = 16;
-const CUES: Cue[] = [['s1', 0.1], ['s2', 3.15], ['s3', 5.3], ['s4', 9.55], ['sig', 12.6]];
+export const SEPTANTE_S = 16.5;
+const CUES: Cue[] = [['s1', 0.1], ['s2', 3.15], ['s3', 5.3], ['s4', 9.55], ['fin-septante', 12.7]];
 const say = spoken(CUES);
 const NIGHT = '#0B0B12';
 
@@ -40,11 +40,11 @@ function Who({ t, at, w, h, name, ink, bg }: Film & { at: number; name: string; 
 export function Septante({ t, w, h }: Film) {
   const measure = useMeasure(), f = { t, w, h };
   if (!measure) return null;
-  const A = say('s1', 5) - 0.05, B = CUES[1][1] - 0.05, D = say('s2', 1) - 0.05, E = CUES[2][1] - 0.05, N = say('s3', 6) - 0.05, G = CUES[3][1] - 0.05, L = say('s4', 4) - 0.05, Z = CUES[4][1] - 0.12;
+  const A = say('s1', 5) - 0.05, B = CUES[1][1] - 0.05, D = say('s2', 1) - 0.05, E = CUES[2][1] - 0.05, N = say('s3', 6) - 0.05, G = CUES[3][1] - 0.05, L = say('s4', 4) - 0.05, Z = CUES[4][1] - 0.02;
   const low = h > 1500 ? 0.79 : 0.85, up = h > 1500 ? 0.44 : 0.43;
   // du plus récent au plus ancien : [début, fond, ce qu'on voit]
   const SHOTS: [number, string, React.ReactNode][] = [
-    [Z, NIGHT, <><Poster {...f} measure={measure} ink="#fff" cy={0.4} max={300} rows={[['Et si ça', say('sig', 0)], ['sonne\u00A0?', say('sig', 3)], ['Elle répond.', say('sig', 5), C.lift]]} /><Brand t={t} at={say('sig', 6) + 0.5} w={w} y={h * 0.74} ink="#fff" /></>],
+    [Z, NIGHT, <><Poster {...f} measure={measure} ink="#fff" cy={h > 1500 ? 0.4 : 0.42} max={h > 1500 ? 330 : 232} rows={[['Vos clients', say('fin-septante', 0)], ['parlent', say('fin-septante', 2)], ['comme', say('fin-septante', 3)], ['chez eux.', say('fin-septante', 4), C.violet]]} /><Brand t={t} at={say('fin-septante', 5) + 0.45} w={w} y={h * (h > 1500 ? 0.75 : 0.81)} ink="#fff" /></>],
     [L, C.deep, <Poster {...f} measure={measure} ink="#fff" rows={[['Elle', say('s4', 4)], ['aussi.', say('s4', 5)]]} />],
     [G, C.cream, <Poster {...f} measure={measure} ink={NIGHT} rows={[['Ici,', say('s4', 0)], ['on dit', say('s4', 1)], ['septante.', say('s4', 3), C.deep]]} />],
     [N, C.deep, <><Who {...f} at={-1} name="Qwillio" ink="#fff" bg={C.deep} /><Poster {...f} measure={measure} ink="#fff" rows={[['Je', say('s3', 6)], ['note\u00A0!', say('s3', 7)]]} /></>],
@@ -63,4 +63,4 @@ export function Septante({ t, w, h }: Film) {
     </AbsoluteFill>
   );
 }
-const SOUNDS: Sound[] = [['pop', 0.08, 0.6], ['long', say('s1', 5), 0.6], ['pop', say('s1', 6), 0.45], ['pop', CUES[1][1], 0.45], ['long', say('s2', 1), 0.6], ['pop', say('s2', 2), 0.45], ['swoosh', CUES[2][1], 0.35], ['pop', say('s3', 1), 0.4], ['pop', say('s3', 2), 0.4], ['pop', say('s3', 4), 0.4], ['confirm', say('s3', 6), 0.75], ['pop', say('s4', 0), 0.4], ['pop', say('s4', 1), 0.4], ['pop', say('s4', 3), 0.55], ['long', say('s4', 4), 0.6], ['swoosh', CUES[4][1] - 0.1, 0.35], ['confirm', say('sig', 6) + 0.5, 0.6]];
+const SOUNDS: Sound[] = [['pop', 0.08, 0.6], ['long', say('s1', 5), 0.6], ['pop', say('s1', 6), 0.45], ['pop', CUES[1][1], 0.45], ['long', say('s2', 1), 0.6], ['pop', say('s2', 2), 0.45], ['swoosh', CUES[2][1], 0.35], ['pop', say('s3', 1), 0.4], ['pop', say('s3', 2), 0.4], ['pop', say('s3', 4), 0.4], ['confirm', say('s3', 6), 0.75], ['pop', say('s4', 0), 0.4], ['pop', say('s4', 1), 0.4], ['pop', say('s4', 3), 0.55], ['long', say('s4', 4), 0.6], ['pop', say('fin-septante', 0), 0.45], ['pop', say('fin-septante', 2), 0.45], ['pop', say('fin-septante', 3), 0.45], ['long', say('fin-septante', 4), 0.6], ['confirm', say('fin-septante', 5) + 0.45, 0.6]];

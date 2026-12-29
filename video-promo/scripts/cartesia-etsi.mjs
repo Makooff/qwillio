@@ -71,7 +71,15 @@ const LINES = [
   { id: 'l4', emotion: 'content', say: 'C’est réservé !' },
   { id: 'l5', voice: ISA, lang: 'nl', emotion: 'content', say: 'Het is geboekt!' },
   { id: 'l6', voice: GEMMA, lang: 'en', emotion: 'content', say: 'You’re all booked!' },
-  { id: 'l7', emotion: 'confident', say: 'Français, néerlandais, anglais. Vous choisissez la langue de votre ligne.' },
+  { id: 'l7', emotion: 'confident', say: 'Français, néerlandais, anglais.' },
+  // La phrase de la fin : une par film, dite et jouée dans son décor
+  { id: 'fin-septante', emotion: 'confident', say: 'Vos clients parlent comme chez eux.' },
+  { id: 'fin-capot', emotion: 'content', say: 'Vous réparez, elle décroche.' },
+  { id: 'fin-notes', emotion: 'content', say: 'Vous pouvez jeter vos post-it.' },
+  { id: 'fin-chantier', emotion: 'content', say: 'Gardez votre casque sur les oreilles.' },
+  { id: 'fin-qui', emotion: 'content', say: 'Vos habitués n’ont plus à se présenter.' },
+  { id: 'fin-lignes', emotion: 'confident', say: 'Choisissez la langue de votre ligne.' },
+  { id: 'fin-heure', emotion: 'calm', say: 'Dormez, elle veille.' },
 ];
 const json = path.join(ROOT, 'src/etsi/voix.json');
 const all = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : {};

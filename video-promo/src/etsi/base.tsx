@@ -45,7 +45,17 @@ export function useMeasure() {
   return ctx && ((s: string) => ctx.measureText(s).width - s.length * 3);
 }
 
-/** Le nom, le site et l'essai : la dernière ligne de chaque film. */
+/** Sa voix pendant l'appel : le logo, et des barres qui bougent quand elle parle (`level`, de 0 à 1). */
+export const Speaking = ({ t, level, shut }: { t: number; level: number; shut?: (i: number) => number }) => (
+  <>
+    <div style={{ width: 150, height: 150, borderRadius: 99, background: '#fff', display: 'grid', placeItems: 'center', marginRight: 24, flex: 'none' }}><Img src={staticFile('logo-qwillio.png')} style={{ width: 106 }} /></div>
+    {Array.from({ length: 15 }, (_, i) => <div key={i} style={{ width: 20, borderRadius: 20, background: '#fff', flex: 'none', opacity: 1 - (shut?.(i) ?? 0), height: 22 + level * 200 * Math.abs(Math.sin(t * 8.1 + i * 1.25) * Math.sin(t * 2.9 + i * 0.6)) }} />)}
+  </>
+);
+/** 1 pendant qu'un mot de la phrase est dit, 0 dans les silences. */
+export const voiced = (cues: Cue[], id: string, t: number) => Math.max(0, ...V[id].words.map(([, a, b]) => { const c = cues.find(([x]) => x === id)![1]; return go(t, c + a - 0.08, 0.1) * (1 - go(t, c + b, 0.16)); }));
+
+/** Le nom, le site et l'essai : la dernière ligne des films, dans l'encre du décor. */
 export function Brand({ t, at, w, y, ink, size = 92, sub = '7 jours gratuits sur qwillio.com' }: { t: number; at: number; w: number; y: number; ink: string; size?: number; sub?: string }) {
   if (t < at) return null;
   const k = spring(t - at, 10, 0.68), u = go(t, at + 0.25, 0.6);

@@ -1,15 +1,15 @@
 import React from 'react';
 import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { Brand, C, type Cue, face, type Film, go, leave, type Sound, Sounds, spoken, Talk, Voices } from './base';
+import { C, type Cue, face, type Film, go, leave, type Sound, Sounds, spoken, Talk, Voices } from './base';
 
 /**
  * « Le ticket » : l'affiliation, imprimée d'une seule traite. La voix sort de l'imprimante
  * ligne par ligne, le papier monte sans jamais couper, puis il est arraché.
  */
-export const TICKET_S = 17.2;
+export const TICKET_S = 18;
 const CUES: Cue[] = [['t1', 0.35], ['t2', 3.75], ['t3', 7.35], ['t4', 11.7], ['t5', 13.95]];
 const say = spoken(CUES);
-const TEAR = 13.5, INK = '#15121F';
+const TEAR = 13.5, INK = '#15121F', STUB = say('t5', 4) + 0.45;
 const cols = (a: React.ReactNode, b: React.ReactNode, bold = false) => <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 47, letterSpacing: 0, fontWeight: bold ? 600 : 400, fontVariantNumeric: 'tabular-nums' }}><span>{a}</span><span>{b}</span></div>;
 const Rule = () => <div style={{ height: 6, backgroundImage: `repeating-linear-gradient(90deg, ${INK} 0 20px, transparent 20px 34px)` }} />;
 const big = (s: string, size: number, weight = 700) => <div style={{ fontSize: size, fontWeight: weight, lineHeight: 1, whiteSpace: 'nowrap' }}>{s}</div>;
@@ -60,17 +60,27 @@ export function Ticket({ t, w, h }: Film) {
           </div>
         </div>
       </div>}
+      {/* la fin : l'imprimante sort un dernier ticket, l'invitation */}
+      {t > STUB && (() => {
+        const parts = [230, 300, 130], H = parts.reduce((a, b) => a + b, 0) * k + 40, u = parts.reduce((a, p, i) => a + p * go(t, STUB + i * 0.3, 0.09 + p * 0.0007, (x) => x), 0) * k + 40, len = Math.min(H, Math.ceil(u / 12) * 12), busy = t < STUB + 1.0;
+        return <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: slot, overflow: 'hidden' }}><div style={{ position: 'absolute', left: (w - W) / 2 + (busy ? Math.sin(t * 190) * 1.6 : 0), width: W, top: slot - len, height: H, filter: 'drop-shadow(0 18px 22px rgba(20,6,70,0.35))' }}><div style={{ position: 'absolute', inset: 0, background: '#FFFEFA', clipPath: `polygon(${Array.from({ length: 41 }, (_, i) => `${i * 2.5}% ${i % 2 ? 16 : 0}px`).join(',')}, 100% 100%, 0 100%)` }}>
+          <div style={{ position: 'absolute', left: 0, width: W / k, top: 40, transform: `scale(${k})`, transformOrigin: '0 0', ...face, color: INK, textAlign: 'center' }}>
+            <div style={{ height: 230, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 28, fontSize: 156, fontWeight: 600 }}><Img src={staticFile('logo-qwillio.png')} style={{ height: 150 }} />Qwillio</div>
+            <div style={{ height: 300, padding: '0 52px' }}><Rule /><div style={{ fontSize: 78, fontWeight: 600, lineHeight: 1.06, marginTop: 34 }}>Programme d’affiliation</div><div style={{ fontSize: 58, letterSpacing: 0, marginTop: 22, background: INK, color: '#fff', padding: '12px 0 16px' }}>qwillio.com/affiliate</div></div>
+          </div>
+          <div style={{ position: 'absolute', inset: 0, backgroundImage: `url(${staticFile('etsi/papier.png')})`, opacity: 0.7 }} />
+        </div></div></div>;
+      })()}
       {/* l'imprimante : la fente, puis le capot */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: slot - 20 + go(t, TEAR + 0.12, 0.5, leave) * h * 0.3, height: h * 0.3 }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: slot - 20, height: h * 0.3 }}>
         <div style={{ position: 'absolute', left: w * 0.035, right: w * 0.035, top: 0, height: 40, borderRadius: 20, background: '#0B0716' }} />
         <div style={{ position: 'absolute', left: w * 0.035, right: w * 0.035, top: 22, bottom: 0, borderRadius: '30px 30px 0 0', background: INK }} />
-        <div style={{ position: 'absolute', right: w * 0.1, top: 74, width: 26, height: 26, borderRadius: 99, background: moving ? C.green : '#3B3550' }} />
+        <div style={{ position: 'absolute', right: w * 0.1, top: 74, width: 26, height: 26, borderRadius: 99, background: moving || (t > STUB && t < STUB + 1) ? C.green : '#3B3550' }} />
       </div>
-      <Talk t={t} cues={CUES} id="t5" map={[0, 1, 2, 3]} size={tall ? 184 : 164} y={h * (tall ? 0.3 : 0.22)} color="#fff" tint={C.lift} lines={['Vous pensez', 'à *qui\u00A0?*']} />
-      <Brand t={t} at={say('t5', 4) + 0.35} w={w} y={h * (tall ? 0.7 : 0.72)} ink="#fff" sub="qwillio.com/affiliate" />
+      <Talk t={t} cues={CUES} id="t5" map={[0, 1, 2, 3]} size={tall ? 184 : 156} y={h * (tall ? 0.14 : 0.07)} color="#fff" tint={C.lift} lines={['Vous pensez', 'à *qui\u00A0?*']} />
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
     </AbsoluteFill>
   );
 }
-const SOUNDS: Sound[] = [...LINES.filter(([at, H]) => at > 0 && H > 100 && at < 13).map(([at]): Sound => ['pop', at, 0.5]), ['long', say('t2', 6), 0.6], ...[6.74, 6.86, 6.98].map((x): Sound => ['pop', x, 0.35]), ['confirm', say('t3', 1), 0.7], ...[0.42, 0.6, 0.78].map((x): Sound => ['pop', say('t3', 6) + x, 0.45]), ['swoosh', TEAR + 0.2, 0.7], ['confirm', say('t5', 4) + 0.35, 0.6]];
+const SOUNDS: Sound[] = [...LINES.filter(([at, H]) => at > 0 && H > 100 && at < 13).map(([at]): Sound => ['pop', at, 0.5]), ['long', say('t2', 6), 0.6], ...[6.74, 6.86, 6.98].map((x): Sound => ['pop', x, 0.35]), ['confirm', say('t3', 1), 0.7], ...[0.42, 0.6, 0.78].map((x): Sound => ['pop', say('t3', 6) + x, 0.45]), ['swoosh', TEAR + 0.2, 0.7], ['pop', STUB, 0.5], ['pop', STUB + 0.3, 0.5], ['pop', STUB + 0.6, 0.5], ['confirm', STUB + 0.95, 0.6]];

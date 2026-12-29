@@ -15,15 +15,15 @@ ads/
 | lundi 4 janvier 2027, 19:00 | Signal | 35 s | 9:16, 4:5, 16:9 | [ouvrir](videos/2027-01-04_signal/) |
 | mercredi 13 janvier 2027, 19:00 | Affiliation, 30 % tant qu'il reste client | 33 s | 9:16, 4:5, 16:9 | [ouvrir](videos/2027-01-13_affiliation/) |
 | mardi 19 janvier 2027, 19:00 | Départs, le panneau de gare | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-01-19_departs/) |
-| mardi 26 janvier 2027, 19:00 | Septante-cinq | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-01-26_septante-cinq/) |
-| vendredi 29 janvier 2027, 19:00 | Sous le capot (garage) | 17 s | 9:16, 4:5 | [ouvrir](videos/2027-01-29_sous-le-capot/) |
-| mardi 2 février 2027, 19:00 | La pile de notes | 13 s | 9:16, 4:5 | [ouvrir](videos/2027-02-02_pile-de-notes/) |
+| mardi 26 janvier 2027, 19:00 | Septante-cinq | 17 s | 9:16, 4:5 | [ouvrir](videos/2027-01-26_septante-cinq/) |
+| vendredi 29 janvier 2027, 19:00 | Sous le capot (garage) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-01-29_sous-le-capot/) |
+| mardi 2 février 2027, 19:00 | La pile de notes | 14 s | 9:16, 4:5 | [ouvrir](videos/2027-02-02_pile-de-notes/) |
 | vendredi 5 février 2027, 19:00 | Table pour deux (Saint-Valentin) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-02-05_table-pour-deux/) |
-| vendredi 12 février 2027, 19:00 | Le ticket (affiliation) | 17 s | 9:16, 4:5 | [ouvrir](videos/2027-02-12_le-ticket/) |
-| mardi 16 février 2027, 19:00 | Chantier (toitures) | 19 s | 9:16, 4:5 | [ouvrir](videos/2027-02-16_chantier/) |
-| vendredi 19 février 2027, 19:00 | Qui est-ce ? | 14 s | 9:16, 4:5 | [ouvrir](videos/2027-02-19_qui-est-ce/) |
-| vendredi 26 février 2027, 19:00 | Trois lignes (français, néerlandais, anglais) | 19 s | 9:16, 4:5 | [ouvrir](videos/2027-02-26_trois-lignes/) |
-| vendredi 26 mars 2027, 19:00 | L'heure perdue (heure d'été) | 13 s | 9:16, 4:5 | [ouvrir](videos/2027-03-26_heure-perdue/) |
+| vendredi 12 février 2027, 19:00 | Le ticket (affiliation) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-02-12_le-ticket/) |
+| mardi 16 février 2027, 19:00 | Chantier (toitures) | 21 s | 9:16, 4:5 | [ouvrir](videos/2027-02-16_chantier/) |
+| vendredi 19 février 2027, 19:00 | Qui est-ce ? | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-02-19_qui-est-ce/) |
+| vendredi 26 février 2027, 19:00 | Trois lignes (français, néerlandais, anglais) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-02-26_trois-lignes/) |
+| vendredi 26 mars 2027, 19:00 | L'heure perdue (heure d'été) | 14 s | 9:16, 4:5 | [ouvrir](videos/2027-03-26_heure-perdue/) |
 
 ## Images
 

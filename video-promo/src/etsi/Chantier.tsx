@@ -1,18 +1,18 @@
 import React from 'react';
-import { AbsoluteFill, Img, staticFile } from 'remotion';
-import { IncomingCall, Notification, sf } from '../pub3/ios';
+import { AbsoluteFill } from 'remotion';
+import { IncomingCall, Notification } from '../pub3/ios';
 import { glide } from '../motion/kit';
-import { C, type Cue, face, type Film, go, leave, Signature, type Sound, Sounds, spoken, spring, Talk, useMeasure, Voices } from './base';
+import { Brand, C, type Cue, face, type Film, go, leave, type Sound, Sounds, Speaking, spoken, spring, Talk, useMeasure, voiced, Voices } from './base';
 
 /**
  * « Chantier » : chaque mot fait ce qu'il dit. « Perce » vibre et son point fore l'écran,
  * « scie » se fait couper en deux, « tape » s'écrase sous les coups. Puis le silence.
  */
-export const CHANTIER_S = 19;
-const CUES: Cue[] = [['k1', 0.15], ['k2', 1.45], ['k3', 2.65], ['k4', 3.85], ['k5', 4.95], ['k6', 7.9], ['k7', 13.1], ['sig', 15.75]];
+export const CHANTIER_S = 21.1;
+const CUES: Cue[] = [['k1', 0.15], ['k2', 1.45], ['k3', 2.65], ['k4', 3.85], ['k5', 4.95], ['k6', 7.9], ['k7', 13.1], ['fin-chantier', 16.05]];
 const say = spoken(CUES);
 const YELLOW = '#FFC91F', NIGHT = '#0F0E13';
-const SAW = CUES[1][1] - 0.02, HIT = CUES[2][1] - 0.02, RING = CUES[3][1] - 0.05, HUSH = say('k5', 3) - 0.12, TALK = CUES[5][1] - 0.25, WORK = CUES[6][1] - 0.25, END = CUES[7][1] - 0.35;
+const SAW = CUES[1][1] - 0.02, HIT = CUES[2][1] - 0.02, RING = CUES[3][1] - 0.05, HUSH = say('k5', 3) - 0.12, TALK = CUES[5][1] - 0.25, WORK = CUES[6][1] - 0.25, SLAB = CUES[7][1] - 0.32, HOLE = say('fin-chantier', 5) + 0.95;
 /** Les coups de marteau : [instant, hauteur du mot après le coup]. */
 const BLOWS: [number, number][] = [[say('k3', 1), 1], [say('k3', 1) + 0.3, 0.72], [say('k3', 1) + 0.56, 0.46]];
 
@@ -34,7 +34,7 @@ export function Chantier({ t, w, h }: Film) {
   const cut = go(t, say('k2', 1) - 0.05, 0.5, (x) => x), split = go(t, HIT - 0.24, 0.3, leave), stroke = cut > 0 && cut < 1 ? Math.sin(t * 34) * 46 : 0, line = base - s2 * 0.3;
   const blow = BLOWS.filter(([at]) => t >= at - 0.03).pop(), since = blow ? t - blow[0] + 0.03 : 0, jolt = blow && since < 0.3 ? Math.sin(since * 62) * 34 * (1 - since / 0.3) : 0;
   const fall = go(t, BLOWS[0][0] - 0.13, 0.1, leave), ring = spring(t - RING, 12, 0.7), buzz = Math.sin(t * 88) * 8 * (((t - RING) % 0.9) < 0.5 ? 1 : 0), k = 2.62;
-  const still = t >= HUSH, card = spring(t - say('k6', 7) + 0.1, 11, 0.7), msg = spring(t - say('k7', 1) + 0.1, 11, 0.7), work = go(t, WORK, 0.4, glide), end = go(t, END, 0.45, glide);
+  const still = t >= HUSH, card = spring(t - say('k6', 7) + 0.1, 11, 0.7), msg = spring(t - say('k7', 1) + 0.1, 11, 0.7), work = go(t, WORK, 0.4, glide);
   const text = { t, cues: CUES, size: tall ? 122 : 100, y: h * (tall ? 0.12 : 0.07) };
   return (
     <AbsoluteFill style={{ background: NIGHT, overflow: 'hidden' }}>
@@ -57,9 +57,8 @@ export function Chantier({ t, w, h }: Film) {
       {/* le silence : elle répond */}
       {still && <AbsoluteFill style={{ background: C.deep }}>
         <Talk t={t} cues={CUES} id="k5" from={3} b={TALK + 0.1} size={tall ? 300 : 270} y={h * (tall ? 0.33 : 0.27)} color="#fff" tint="#fff" lines={['Elle,', 'si.']} />
-        {/* l'appel est pris : la pastille ne tremble plus */}
-        {t > TALK && card < 1 && [0, 1, 2].map((i) => { const u = (((t - TALK) * 0.8 + i / 3) % 1); return <div key={i} style={{ position: 'absolute', left: w / 2 - 560 * (0.9 + u * 0.5), top: h * 0.56 - 150 * (0.9 + u * 1.6), width: 1120 * (0.9 + u * 0.5), height: 300 * (0.9 + u * 1.6), borderRadius: 999, border: `10px solid ${C.lift}`, boxSizing: 'border-box', opacity: (1 - u) * 0.7 * go(t, TALK, 0.3) * (1 - Math.min(1, card * 3)) }} />; })}
-        {t > TALK && card < 1 && <div style={{ position: 'absolute', left: (w - 373 * k) / 2, top: h * 0.56 - 34 * k, transformOrigin: '50% 50%', transform: `scale(${spring(t - TALK, 12, 0.72) * (1 - Math.min(1, Math.max(0, card)))})` }}><div style={{ width: 373 * k, height: 69 * k, borderRadius: 999, background: '#000', display: 'flex', alignItems: 'center', gap: 40, padding: '0 40px', boxSizing: 'border-box', color: '#fff', ...sf }}><div style={{ width: 118, height: 118, borderRadius: 99, background: '#fff', display: 'grid', placeItems: 'center' }}><Img src={staticFile('logo-qwillio.png')} style={{ width: 88 }} /></div><div style={{ flex: 1, fontSize: 54, lineHeight: 1.2 }}>Qwillio répond<div style={{ color: 'rgba(235,235,245,0.6)', fontVariantNumeric: 'tabular-nums' }}>0:0{Math.max(0, Math.floor(t - TALK))}</div></div><Img src={staticFile('ios/call-decline.svg')} style={{ width: 96, height: 96 }} /></div></div>}
+        {/* l'appel est pris : le diagramme bouge quand elle parle */}
+        {t > TALK && card < 1 && <div style={{ position: 'absolute', left: 0, right: 0, top: h * 0.56 - 150, height: 300, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 20, transform: `scale(${1.18 * spring(t - TALK, 12, 0.72) * (1 - Math.min(1, Math.max(0, card)))})` }}><Speaking t={t} level={voiced(CUES, 'k6', t)} /></div>}
         {card > 0 && <div style={{ position: 'absolute', left: 64, right: 64, top: h * (tall ? 0.42 : 0.42), height: h * (tall ? 0.36 : 0.42), borderRadius: 72, background: '#fff', overflow: 'hidden', ...face, color: C.ink, textAlign: 'center', transform: `translateY(${(1 - card) * h * 0.5}px)` }}>
           <div style={{ background: YELLOW, color: NIGHT, fontSize: 92, fontWeight: 600, lineHeight: tall ? '172px' : '150px' }}>Jeudi</div>
           <div style={{ fontSize: tall ? 300 : 236, fontWeight: 700, lineHeight: 1.05, marginTop: tall ? 14 : 4, opacity: go(t, say('k6', 8) - 0.1, 0.1), transform: `scale(${0.5 + 0.5 * spring(t - say('k6', 8) + 0.1, 13, 0.62)})` }}>10 h</div>
@@ -72,15 +71,28 @@ export function Chantier({ t, w, h }: Film) {
       {/* le travail reprend, avec le rendez-vous dans l'agenda */}
       {work > 0 && <AbsoluteFill style={{ background: YELLOW, transform: `translateY(${(1 - work) * 100}%)` }}>
         <Noise measure={measure} t={t} w={w} top={h * (tall ? 0.5 : 0.53)} size={tall ? 372 : 262} color={NIGHT} />
-        <Talk {...text} color={NIGHT} tint={C.deep} id="k7" b={END + 0.1} lines={['Continuez. Tout est', 'dans votre *agenda.*']} />
+        <Talk {...text} color={NIGHT} tint={C.deep} id="k7" lines={['Continuez. Tout est', 'dans votre *agenda.*']} />
         {msg > 0 && <div style={{ position: 'absolute', left: (w - 373 * k) / 2, top: h * (tall ? 0.33 : 0.31), transformOrigin: '0 0', transform: `translateY(${(1 - msg) * -200}px) scale(${k})`, opacity: Math.min(1, msg * 2) }}><div style={{ background: '#fff', borderRadius: 23 }}><Notification kind="qwillio" title="Nouveau rendez-vous" desc="Devis toiture, jeudi à 10 h" time="maint." /></div></div>}
       </AbsoluteFill>}
+      {/* la fin : la phrase s'empile à coups de marteau, puis le point est percé une dernière fois */}
+      {t > SLAB && (() => {
+        const rows = (['Gardez', 'votre casque', 'sur les', 'oreilles.'] as const).map((s, i) => ({ s, at: say('fin-chantier', [0, 1, 3, 5][i]), size: Math.min(tall ? 330 : 236, fit(s)) }));
+        const H = rows.reduce((a, r) => a + r.size * 0.98, 0), slab = go(t, SLAB, 0.28, leave), hit = rows.filter((r) => t >= r.at - 0.03).pop(), v = hit ? t - hit.at + 0.03 : 9, shock = v < 0.26 ? Math.sin(v * 62) * 22 * (1 - v / 0.26) : 0;
+        const dx = L + measure('oreilles.') * rows[3].size / 100 - rows[3].size * 0.09, dy = h * 0.47 + H / 2 - rows[3].size * 0.16, hole = go(t, HOLE, 0.5, leave), spin = go(t, HOLE - 0.45, 0.12), mask = hole > 0 ? `radial-gradient(circle at ${dx}px ${dy}px, transparent ${hole * h * 1.2}px, #000 ${hole * h * 1.2 + 1}px)` : undefined;
+        let y = h * 0.47 - H / 2;
+        return <>
+          {hole > 0 && <AbsoluteFill style={{ background: NIGHT }}><Brand t={t} at={HOLE + 0.2} w={w} y={h * (tall ? 0.42 : 0.4)} ink="#fff" size={176} /></AbsoluteFill>}
+          {hole < 1 && <AbsoluteFill style={{ background: YELLOW, WebkitMaskImage: mask, maskImage: mask, transform: `translateY(${(slab - 1) * 100}%)` }}><AbsoluteFill style={{ transform: `translateY(${shock}px)` }}>
+            {rows.map(({ s, at, size }) => { const k = go(t, at - 0.12, 0.1, leave), u = t - at, top = y; y += size * 0.98; return k > 0 && <div key={s} style={{ position: 'absolute', left: L, top, fontSize: size, lineHeight: 0.98, ...face, letterSpacing: '-0.03em', fontWeight: 700, whiteSpace: 'nowrap', color: NIGHT, transformOrigin: '50% 100%', transform: `translateY(${(1 - k) * -h * 0.7}px) scaleY(${u > 0 && u < 0.2 ? 1 - Math.sin((u / 0.2) * Math.PI) * 0.22 : 1})` }}>{s}</div>; })}
+            {spin > 0 && <svg style={{ position: 'absolute', inset: 0, overflow: 'visible' }}><g transform={`translate(${dx} ${dy})`}><circle r={rows[3].size * 0.1 + spin * 14 + Math.sin(t * 90) * 4} fill={NIGHT} />{Array.from({ length: 12 }, (_, i) => { const u = (t * 3.4 + i / 12) % 1, a = i * 2.4 + 0.6; return <circle key={i} cx={Math.cos(a) * u * 300} cy={Math.sin(a) * u * 300 + u * u * 160} r={(1 - u) * (8 + (i % 4) * 4)} fill={NIGHT} />; })}</g></svg>}
+          </AbsoluteFill></AbsoluteFill>}
+        </>;
+      })()}
       {t >= RING && !still && <Talk {...text} color="#fff" tint={YELLOW} id="k4" b={CUES[4][1] - 0.02} lines={['Et ça *sonne.*']} />}
       {t >= RING && !still && <Talk {...text} color="#fff" tint={YELLOW} id="k5" b={HUSH + 0.3} lines={['Vous n’entendez', '*rien.*']} />}
-      {end > 0 && <AbsoluteFill style={{ background: NIGHT, transform: `translateY(${(1 - end) * 100}%)` }}><Signature t={t} w={w} h={h} cues={CUES} ink="#fff" tint={YELLOW} /></AbsoluteFill>}
       <Voices cues={CUES} />
       <Sounds list={SOUNDS} />
     </AbsoluteFill>
   );
 }
-const SOUNDS: Sound[] = [['pop', 0.15, 0.6], ['long', say('k1', 1), 0.6], ['swoosh', SAW - 0.1, 0.4], ['pop', SAW + 0.1, 0.5], ...[0, 0.18, 0.36].map((x): Sound => ['swoosh', say('k2', 1) + x, 0.35]), ...BLOWS.map(([at], i): Sound => ['long', at, 0.75 - i * 0.08]), ['notif', RING + 0.12, 0.45], ['confirm', HUSH + 0.12, 0.75], ['pop', say('k6', 0), 0.5], ['pop', say('k6', 7), 0.6], ['long', say('k6', 8), 0.55], ['confirm', say('k6', 11), 0.65], ['swoosh', WORK + 0.15, 0.4], ['long', say('k7', 1), 0.55], ['swoosh', END + 0.1, 0.35], ['confirm', say('sig', 6) + 0.5, 0.6]];
+const SOUNDS: Sound[] = [['pop', 0.15, 0.6], ['long', say('k1', 1), 0.6], ['swoosh', SAW - 0.1, 0.4], ['pop', SAW + 0.1, 0.5], ...[0, 0.18, 0.36].map((x): Sound => ['swoosh', say('k2', 1) + x, 0.35]), ...BLOWS.map(([at]): Sound => ['pop', at, 1]), ['notif', RING + 0.12, 0.45], ['confirm', HUSH + 0.12, 0.75], ['pop', say('k6', 0), 0.5], ['pop', say('k6', 7), 0.6], ['long', say('k6', 8), 0.55], ['confirm', say('k6', 11), 0.65], ['swoosh', WORK + 0.15, 0.4], ['long', say('k7', 1), 0.55], ...[0, 1, 3, 5].map((i): Sound => ['pop', say('fin-chantier', i), 0.9]), ['long', HOLE - 0.42, 0.55], ['swoosh', HOLE + 0.15, 0.5], ['confirm', HOLE + 0.3, 0.6]];
