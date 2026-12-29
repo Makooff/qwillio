@@ -25,6 +25,10 @@ Les bios de profil, le logo et les bannières sont dans contenu-social/.
 
 CAMPAGNE « ET SI ÇA SONNE ? » (19 janvier au 30 mars : mardi et vendredi, les numéros manquants arrivent)
 21  mardi 19 janvier 2027        19:00  film  e01  Départs, le panneau de gare
+22  vendredi 22 janvier 2027     19:00  carrousel  e02  Cinq appels, cinq réponses
+23  mardi 26 janvier 2027        19:00  film  e03  Septante-cinq (ici, on dit septante)
+24  vendredi 29 janvier 2027     19:00  film  e04  Sous le capot (garage)
+25  mardi 2 février 2027         19:00  film  e05  La pile de notes
 26  vendredi 5 février 2027      19:00  film  e06  Table pour deux (Saint-Valentin)
 41  vendredi 26 mars 2027        19:00  film  e21  L'heure perdue (heure d'été)
 

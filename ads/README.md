@@ -15,6 +15,9 @@ ads/
 | lundi 4 janvier 2027, 19:00 | Signal | 35 s | 9:16, 4:5, 16:9 | [ouvrir](videos/2027-01-04_signal/) |
 | mercredi 13 janvier 2027, 19:00 | Affiliation, 30 % tant qu'il reste client | 33 s | 9:16, 4:5, 16:9 | [ouvrir](videos/2027-01-13_affiliation/) |
 | mardi 19 janvier 2027, 19:00 | Départs, le panneau de gare | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-01-19_departs/) |
+| mardi 26 janvier 2027, 19:00 | Septante-cinq | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-01-26_septante-cinq/) |
+| vendredi 29 janvier 2027, 19:00 | Sous le capot (garage) | 17 s | 9:16, 4:5 | [ouvrir](videos/2027-01-29_sous-le-capot/) |
+| mardi 2 février 2027, 19:00 | La pile de notes | 13 s | 9:16, 4:5 | [ouvrir](videos/2027-02-02_pile-de-notes/) |
 | vendredi 5 février 2027, 19:00 | Table pour deux (Saint-Valentin) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-02-05_table-pour-deux/) |
 | vendredi 26 mars 2027, 19:00 | L'heure perdue (heure d'été) | 13 s | 9:16, 4:5 | [ouvrir](videos/2027-03-26_heure-perdue/) |
 
@@ -26,6 +29,7 @@ ads/
 | vendredi 1 janvier 2027, 12:00 | 2027, bonne année | [ouvrir](images/2027-01-01_bonne-annee/) |
 | jeudi 7 janvier 2027, 12:00 | Vos données restent en Europe | [ouvrir](images/2027-01-07_donnees-en-europe/) |
 | dimanche 10 janvier 2027, 12:00 | Elle parle français, Ze spreekt Nederlands | [ouvrir](images/2027-01-10_francais-neerlandais/) |
+| vendredi 22 janvier 2027, 19:00 | Carrousel : cinq appels, cinq réponses | [ouvrir](images/2027-01-22_cinq-appels/) |
 | sans date | Affiliation, trois visuels | [ouvrir](images/affiliation_sans-date/) |
 
 ## Quel fichier pour quel réseau
@@ -38,6 +42,8 @@ ads/
 | `couverture-<format>.jpg` | La couverture du même format |
 | `portrait-4x5.png` | Fil Instagram, Facebook, LinkedIn |
 | `story-9x16.png` | Stories, TikTok en mode photo |
+| `page-1.png` à `page-7.png` | Carrousel Instagram et Facebook, dans l'ordre |
+| `linkedin.pdf` | Le même carrousel, à feuilleter sur LinkedIn |
 | `textes.txt` | La légende de chaque réseau, à copier |
 
 La couverture est aussi la première image de chaque vidéo : les réseaux qui ne laissent pas la choisir montrent donc la bonne.
