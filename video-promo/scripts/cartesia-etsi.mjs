@@ -91,6 +91,25 @@ const LINES = [
   { id: 'g3', voice: MATHIS, fx: CUISINE, emotion: 'enthusiastic', speed: 1.05, volume: 1.6, say: 'Deux bolognaises ! Vite !' },
   { id: 'g4', voice: JADE, fx: CUISINE, emotion: 'triumphant', speed: 1.05, volume: 1.6, say: 'Et le téléphone ?!' },
   { id: 'g5', emotion: 'content', say: 'Brasserie Leroy, bonjour ! Quatre personnes, ce soir, vingt heures ? C’est réservé.' },
+  // C'est urgent : l'urgence sonne tout de suite, le devis attend demain
+  // La colle : elle répond à tout, sauf une fois
+  { id: 'col0', emotion: 'enthusiastic', say: 'Posez-lui une colle.' },
+  { id: 'col1', voice: JADE, fx: TEL, emotion: 'curious', volume: 1.4, say: 'C’est combien, une coupe ?' },
+  { id: 'col2', emotion: 'content', say: 'Vingt-huit euros.' },
+  { id: 'col3', voice: MATHIS, fx: TEL, emotion: 'curious', volume: 1.4, say: 'Vous êtes ouverts lundi ?' },
+  { id: 'col4', emotion: 'content', say: 'Non, mais mardi, dès neuf heures.' },
+  { id: 'col5', voice: JADE, fx: TEL, emotion: 'curious', volume: 1.4, say: 'Et mon chien, il peut venir ?' },
+  { id: 'col6', emotion: 'content', say: 'Je me renseigne, et on vous rappelle.' },
+  { id: 'col7', emotion: 'confident', say: 'Elle n’invente rien. Elle vous le demande.' },
+  { id: 'col8', emotion: 'confident', say: 'Vous répondez une fois.' },
+  { id: 'col9', voice: MATHIS, fx: TEL, emotion: 'curious', volume: 1.4, say: 'Et les chiens ?' },
+  { id: 'col10', emotion: 'enthusiastic', say: 'Bienvenue !' },
+  { id: 'col11', emotion: 'confident', say: 'Maintenant, elle sait.' },
+  { id: 'u1', voice: JADE, fx: TEL, emotion: 'panicked', speed: 1.05, volume: 1.4, say: 'Allô ? Ça coule partout !' },
+  { id: 'u2', emotion: 'content', say: 'Plomberie Renard, bonjour ! Je vous passe Marc tout de suite.' },
+  { id: 'u3', voice: MATHIS, fx: TEL, emotion: 'confident', volume: 1.4, say: 'J’arrive !' },
+  { id: 'u4', emotion: 'curious', say: 'Et celui qui voulait un devis ?' },
+  { id: 'u5', emotion: 'content', say: 'C’est noté. Vous le rappelez demain.' },
   // La phrase de la fin : une par film, dite et jouée dans son décor
   { id: 'fin-septante', emotion: 'confident', say: 'Vos clients parlent comme chez eux.' },
   { id: 'fin-capot', emotion: 'content', say: 'Vous réparez, elle décroche.' },
@@ -101,6 +120,7 @@ const LINES = [
   { id: 'fin-notice', emotion: 'content', say: 'Et aucune vis en trop.' },
   { id: 'fin-etoiles', emotion: 'confident', say: 'Un avis, ça se demande.' },
   { id: 'fin-feu', emotion: 'content', say: 'Le téléphone ne refroidit plus vos plats.' },
+  { id: 'fin-urgent', emotion: 'confident', say: 'L’urgence sonne. Le reste attend.' },
   { id: 'fin-heure', emotion: 'calm', say: 'Dormez, elle veille.' },
 ];
 const json = path.join(ROOT, 'src/etsi/voix.json');

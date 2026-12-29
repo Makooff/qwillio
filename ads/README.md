@@ -26,6 +26,8 @@ ads/
 | mardi 2 mars 2027, 19:00 | Notice de montage (la mise en route) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-03-02_notice-de-montage/) |
 | vendredi 5 mars 2027, 19:00 | Cinq étoiles (avis Google) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-03-05_cinq-etoiles/) |
 | mardi 9 mars 2027, 19:00 | Coup de feu (restaurant) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-03-09_coup-de-feu/) |
+| mardi 16 mars 2027, 19:00 | Posez-lui une colle (elle n'invente rien) | 29 s | 9:16, 4:5 | [ouvrir](videos/2027-03-16_posez-lui-une-colle/) |
+| vendredi 19 mars 2027, 19:00 | C'est urgent (plombier) | 17 s | 9:16, 4:5 | [ouvrir](videos/2027-03-19_c-est-urgent/) |
 | vendredi 26 mars 2027, 19:00 | L'heure perdue (heure d'été) | 14 s | 9:16, 4:5 | [ouvrir](videos/2027-03-26_heure-perdue/) |
 
 ## Images
@@ -39,6 +41,7 @@ ads/
 | vendredi 22 janvier 2027, 19:00 | Carrousel : cinq appels, cinq réponses | [ouvrir](images/2027-01-22_cinq-appels/) |
 | mardi 9 février 2027, 19:00 | Carrousel : un bon message | [ouvrir](images/2027-02-09_un-bon-message/) |
 | mardi 23 février 2027, 19:00 | Carrousel : le prix, sans astérisque | [ouvrir](images/2027-02-23_le-prix-sans-asterisque/) |
+| vendredi 12 mars 2027, 19:00 | Carrousel : une journée, deux agendas | [ouvrir](images/2027-03-12_une-journee-deux-agendas/) |
 | sans date | Affiliation, trois visuels | [ouvrir](images/affiliation_sans-date/) |
 
 ## Quel fichier pour quel réseau

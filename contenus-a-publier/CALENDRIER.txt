@@ -39,6 +39,9 @@ CAMPAGNE « ET SI ÇA SONNE ? » (19 janvier au 30 mars : mardi et vendredi, les
 33  mardi 2 mars 2027            19:00  film  e13  Notice de montage (la mise en route)
 34  vendredi 5 mars 2027         19:00  film  e14  Cinq étoiles (avis Google)
 35  mardi 9 mars 2027            19:00  film  e15  Coup de feu (restaurant)
+36  vendredi 12 mars 2027        19:00  carrousel  e16  Une journée, deux agendas
+37  mardi 16 mars 2027           19:00  film  e17  Posez-lui une colle (elle n'invente rien)
+38  vendredi 19 mars 2027        19:00  film  e18  C'est urgent (plombier)
 41  vendredi 26 mars 2027        19:00  film  e21  L'heure perdue (heure d'été)
 
 SÉRIE AFFILIATION (3 visuels, sans date, à placer après le 13 janvier) : dossier affiliation/

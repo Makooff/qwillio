@@ -1,10 +1,13 @@
 #!/bin/bash
 # Les bruitages réels des films : Mixkit (licence Mixkit). Les fichiers vont
 # dans public/media (hors du dépôt) ; seul leur volume change, jamais le son.
-# Six autres viennent d'Epidemic Sound (compte Higgsfield, un téléchargement par version de film), donc
-# à reprendre à la main : ticket, coupe et dechire (Ticket), tondeuse, salon, cafe et tasse (Etoiles).
+# Dix autres viennent d'Epidemic Sound (compte Higgsfield, un téléchargement par version de film), donc
+# à reprendre à la main : ticket, coupe et dechire (Ticket), tondeuse, salon, cafe et tasse (Etoiles),
+# gicle et vibreur (Urgent), ouaf et halete (Colle).
 #   Receipt Machine, Print Out, Remove Receipt · Paper, Rip, Receipt 01 · Hair Clipper, Switch On, Shave Hair
 #   Hair Salon Interior, Haircut, Clippers · Quiet Cafe, Cups & Cutlery, Coffee Machine · Coffee Cup, Movements On Saucer
+#   gicle e3268a1f-cb90-4042-9a81-2e44416a1e3d · vibreur 76e497ec-3bd5-4c91-82dd-102f8221769d
+#   ouaf (Dog, Bark, Single, Interior, Close) 6dfa74d6-320e-4281-bd76-81b8d1f4f5a0 · halete (Dog, Panting Fast) 48d25fe2-04b9-43a1-9f56-d1de92bdfa4a
 # Usage : bash scripts/bruitages.sh, puis rendre un film de src/etsi.
 cd "$(dirname "$0")/.." || exit 1
 T=$(mktemp -d); mkdir -p public/media
