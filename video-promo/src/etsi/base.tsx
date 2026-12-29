@@ -1,5 +1,5 @@
-import React from 'react';
-import { Audio, Img, Sequence, staticFile, useVideoConfig } from 'remotion';
+import React, { useLayoutEffect, useState } from 'react';
+import { Audio, continueRender, delayRender, Img, Sequence, staticFile, useVideoConfig } from 'remotion';
 import voix from './voix.json';
 import { C, face, go, leave, Move, Say, settle, spring } from '../motion/kit';
 
@@ -37,8 +37,16 @@ export function Sounds({ list }: { list: Sound[] }) {
   })}</>;
 }
 
+/** La largeur d'un texte en Outfit gras, à 100 px ; `null` tant que la police n'est pas là. */
+export function useMeasure() {
+  const [ctx, set] = useState<CanvasRenderingContext2D | null>(null);
+  // l'attente se pose au moment du montage : prise pendant le rendu, un rendu abandonné par React ne la libérerait jamais
+  useLayoutEffect(() => { const hold = delayRender('mesure Outfit'); document.fonts.load('700 100px Outfit').then(() => { const c = document.createElement('canvas').getContext('2d')!; c.font = '700 100px Outfit'; set(c); setTimeout(() => continueRender(hold), 30); }); }, []);
+  return ctx && ((s: string) => ctx.measureText(s).width - s.length * 3);
+}
+
 /** Le nom, le site et l'essai : la dernière ligne de chaque film. */
-export function Brand({ t, at, w, y, ink, size = 92 }: { t: number; at: number; w: number; y: number; ink: string; size?: number }) {
+export function Brand({ t, at, w, y, ink, size = 92, sub = '7 jours gratuits sur qwillio.com' }: { t: number; at: number; w: number; y: number; ink: string; size?: number; sub?: string }) {
   if (t < at) return null;
   const k = spring(t - at, 10, 0.68), u = go(t, at + 0.25, 0.6);
   return (
@@ -46,7 +54,7 @@ export function Brand({ t, at, w, y, ink, size = 92 }: { t: number; at: number; 
       <div style={{ display: 'inline-flex', alignItems: 'center', gap: size * 0.2, fontSize: size, fontWeight: 600, lineHeight: 1, opacity: Math.min(1, k * 1.6), transform: `translateY(${(1 - k) * 70}px) scale(${0.8 + 0.2 * k})` }}>
         <Img src={staticFile('logo-qwillio.png')} style={{ width: size * 1.02, height: size * 1.02, objectFit: 'contain', transform: `rotate(${(1 - spring(t - at, 6, 0.6)) * -150}deg)` }} />Qwillio
       </div>
-      <div style={{ marginTop: size * 0.34, fontSize: size * 0.42, letterSpacing: 0, opacity: u * 0.85, transform: `translateY(${(1 - u) * 24}px)` }}>7 jours gratuits sur qwillio.com</div>
+      <div style={{ marginTop: size * 0.34, fontSize: size * 0.42, letterSpacing: 0, opacity: u * 0.85, transform: `translateY(${(1 - u) * 24}px)` }}>{sub}</div>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { speak } from './cartesia-lib.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SARAH = '90358bc7-3328-4b93-a942-d0447d7d4b5c', INES = '7c58f4a4-a72c-42fa-a503-41b9408820f3', VINCENT = '80e11491-2d8a-4361-ac61-c4f3e0a4f7e7';
+const ISA = '60e94cf5-8069-459f-a91e-3ff852a51107' /* nl */, GEMMA = '62ae83ad-4f6a-430b-af41-a9bede9286ca' /* en */;
 /** Une annonce de gare : le haut-parleur coupe les graves et les aigus, le hall renvoie un peu. */
 const GARE = 'highpass=f=380,lowpass=f=3600,acompressor=threshold=-20dB:ratio=5:attack=4:release=90,aecho=0.85:0.5:42|91:0.22|0.12,loudnorm=I=-17:TP=-1.5';
 /** Un appelant au bout du fil. */
@@ -44,14 +45,41 @@ const LINES = [
   { id: 'n1', emotion: 'calm', say: 'Rappeler Marie.' },
   { id: 'n2', emotion: 'curious', say: 'Quelle Marie ? Pour quoi ? Et quand ?' },
   { id: 'n3', emotion: 'confident', say: 'Qwillio notte pour qui, pourquoi, et quand rappeler.' },
+  // Le ticket : l'affiliation. L'exemple : 30 % de 99 + 249 + 599 €, soit 284,10 €.
+  { id: 't1', emotion: 'content', say: 'Vous recommandez un salon, un garage, un restaurant.' },
+  { id: 't2', emotion: 'content', say: 'Ils paient leur facture, vous touchez trente pour cent.' },
+  { id: 't3', emotion: 'enthusiastic', say: 'Ici, deux cent quatre-vingt-quatre euros. Chaque mois.' },
+  { id: 't4', emotion: 'confident', say: 'Tant qu’ils restent clients.' },
+  { id: 't5', emotion: 'curious', say: 'Vous pensez à qui ?' },
+  // Chantier : chaque mot fait ce qu'il dit
+  { id: 'k1', emotion: 'enthusiastic', say: 'Ça perce.' },
+  { id: 'k2', emotion: 'enthusiastic', say: 'Ça scie.' },
+  { id: 'k3', emotion: 'enthusiastic', say: 'Ça tape.' },
+  { id: 'k4', emotion: 'content', say: 'Et ça sonne.' },
+  { id: 'k5', emotion: 'content', say: 'Vous n’entendez rien. Elle, si.' },
+  { id: 'k6', emotion: 'content', say: 'Toitures Lambert, bonjour ! Un devis ? Jeudi, dix heures, c’est réservé.' },
+  { id: 'k7', emotion: 'confident', say: 'Continuez. Tout est dans votre agenda.' },
+  // Qui est-ce ? : l'habitué reconnu à son numéro
+  { id: 'q1', emotion: 'curious', say: 'Un numéro s’affiche. Qui est-ce ?' },
+  { id: 'q2', emotion: 'content', say: 'Pour vous, ce sont dix chiffres.' },
+  { id: 'q3', emotion: 'confident', say: 'Pour elle, c’est Louis Maes.' },
+  { id: 'q4', emotion: 'content', say: 'Bonjour Louis ! On reprend rendez-vous ?' },
+  // Trois lignes : une langue par commerce
+  { id: 'l1', emotion: 'content', say: 'Boulangerie Martin, bonjour !' },
+  { id: 'l2', voice: ISA, lang: 'nl', emotion: 'content', say: 'Kapsalon Janssens, goedendag!' },
+  { id: 'l3', voice: GEMMA, lang: 'en', emotion: 'content', say: 'Taylor Dental, good morning!' },
+  { id: 'l4', emotion: 'content', say: 'C’est réservé !' },
+  { id: 'l5', voice: ISA, lang: 'nl', emotion: 'content', say: 'Het is geboekt!' },
+  { id: 'l6', voice: GEMMA, lang: 'en', emotion: 'content', say: 'You’re all booked!' },
+  { id: 'l7', emotion: 'confident', say: 'Français, néerlandais, anglais. Vous choisissez la langue de votre ligne.' },
 ];
 const json = path.join(ROOT, 'src/etsi/voix.json');
 const all = fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : {};
 const only = process.argv.slice(2), todo = LINES.filter((l) => (only.length ? only.includes(l.id) : !all[l.id]));
 await Promise.all([0, 1, 2].map(async (q) => {
   for (let i = q; i < todo.length; i += 3) {
-    const { id, voice = SARAH, emotion, speed, say, fx } = todo[i], out = path.join(ROOT, 'public/etsi', id);
-    const r = await speak(voice, say, emotion, out, 'fr', speed);
+    const { id, voice = SARAH, emotion, speed, say, fx, lang = 'fr' } = todo[i], out = path.join(ROOT, 'public/etsi', id);
+    const r = await speak(voice, say, emotion, out, lang, speed);
     if (fx) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${out}.mp3`, '-af', fx, '-ar', '44100', '-b:a', '160k', `${out}-fx.mp3`]); fs.renameSync(`${out}-fx.mp3`, `${out}.mp3`); }
     all[id] = { duration: +r.duration.toFixed(3), words: r.words.map(({ w, start, end }) => [w.replace('notte', 'note'), +start.toFixed(3), +end.toFixed(3)]) };
     console.log(id, all[id].duration, all[id].words.map(([w, a]) => `${w}@${a}`).join(' '));

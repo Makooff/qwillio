@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { AbsoluteFill, continueRender, delayRender } from 'remotion';
-import { Brand, C, face, type Film, type Cue, type Sound, Sounds, spoken, spring, Voices } from './base';
+import React from 'react';
+import { AbsoluteFill } from 'remotion';
+import { Brand, C, face, type Film, type Cue, type Sound, Sounds, spoken, spring, useMeasure, Voices } from './base';
 
 /**
  * « Septante-cinq » : rien que de la typographie. Chaque ligne prend toute la largeur,
@@ -11,13 +11,6 @@ const CUES: Cue[] = [['s1', 0.1], ['s2', 3.15], ['s3', 5.3], ['s4', 9.55], ['sig
 const say = spoken(CUES);
 const NIGHT = '#0B0B12';
 
-/** La largeur d'un texte en Outfit, à 100 px ; `null` tant que la police n'est pas là. */
-function useMeasure() {
-  const [ctx, set] = useState<CanvasRenderingContext2D | null>(null);
-  const [hold] = useState(() => delayRender('mesure Outfit'));
-  useEffect(() => { document.fonts.load('700 100px Outfit').then(() => { const c = document.createElement('canvas').getContext('2d')!; c.font = '700 100px Outfit'; set(c); requestAnimationFrame(() => continueRender(hold)); }); }, [hold]);
-  return ctx && ((s: string) => ctx.measureText(s).width - s.length * 3);
-}
 type Row = [text: string, at: number, color?: string];
 
 /** Une affiche : des lignes justifiées bord à bord, qui se déplient sur leur mot. */

@@ -19,6 +19,10 @@ ads/
 | vendredi 29 janvier 2027, 19:00 | Sous le capot (garage) | 17 s | 9:16, 4:5 | [ouvrir](videos/2027-01-29_sous-le-capot/) |
 | mardi 2 février 2027, 19:00 | La pile de notes | 13 s | 9:16, 4:5 | [ouvrir](videos/2027-02-02_pile-de-notes/) |
 | vendredi 5 février 2027, 19:00 | Table pour deux (Saint-Valentin) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-02-05_table-pour-deux/) |
+| vendredi 12 février 2027, 19:00 | Le ticket (affiliation) | 17 s | 9:16, 4:5 | [ouvrir](videos/2027-02-12_le-ticket/) |
+| mardi 16 février 2027, 19:00 | Chantier (toitures) | 19 s | 9:16, 4:5 | [ouvrir](videos/2027-02-16_chantier/) |
+| vendredi 19 février 2027, 19:00 | Qui est-ce ? | 14 s | 9:16, 4:5 | [ouvrir](videos/2027-02-19_qui-est-ce/) |
+| vendredi 26 février 2027, 19:00 | Trois lignes (français, néerlandais, anglais) | 19 s | 9:16, 4:5 | [ouvrir](videos/2027-02-26_trois-lignes/) |
 | vendredi 26 mars 2027, 19:00 | L'heure perdue (heure d'été) | 13 s | 9:16, 4:5 | [ouvrir](videos/2027-03-26_heure-perdue/) |
 
 ## Images
@@ -30,6 +34,8 @@ ads/
 | jeudi 7 janvier 2027, 12:00 | Vos données restent en Europe | [ouvrir](images/2027-01-07_donnees-en-europe/) |
 | dimanche 10 janvier 2027, 12:00 | Elle parle français, Ze spreekt Nederlands | [ouvrir](images/2027-01-10_francais-neerlandais/) |
 | vendredi 22 janvier 2027, 19:00 | Carrousel : cinq appels, cinq réponses | [ouvrir](images/2027-01-22_cinq-appels/) |
+| mardi 9 février 2027, 19:00 | Carrousel : un bon message | [ouvrir](images/2027-02-09_un-bon-message/) |
+| mardi 23 février 2027, 19:00 | Carrousel : le prix, sans astérisque | [ouvrir](images/2027-02-23_le-prix-sans-asterisque/) |
 | sans date | Affiliation, trois visuels | [ouvrir](images/affiliation_sans-date/) |
 
 ## Quel fichier pour quel réseau

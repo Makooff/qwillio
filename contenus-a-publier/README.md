@@ -36,6 +36,12 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 24 | vendredi 29 janvier 2027 | 19:00 | film : Sous le capot (garage) | [ouvrir](24_ven-29-jan_film-sous-le-capot/) |
 | 25 | mardi 2 février 2027 | 19:00 | film : La pile de notes | [ouvrir](25_mar-2-fev_film-pile-de-notes/) |
 | 26 | vendredi 5 février 2027 | 19:00 | film : Table pour deux (Saint-Valentin) | [ouvrir](26_ven-5-fev_film-table-pour-deux/) |
+| 27 | mardi 9 février 2027 | 19:00 | carrousel : Un bon message | [ouvrir](27_mar-9-fev_carrousel-un-bon-message/) |
+| 28 | vendredi 12 février 2027 | 19:00 | film : Le ticket (affiliation) | [ouvrir](28_ven-12-fev_film-le-ticket/) |
+| 29 | mardi 16 février 2027 | 19:00 | film : Chantier (toitures) | [ouvrir](29_mar-16-fev_film-chantier/) |
+| 30 | vendredi 19 février 2027 | 19:00 | film : Qui est-ce ? | [ouvrir](30_ven-19-fev_film-qui-est-ce/) |
+| 31 | mardi 23 février 2027 | 19:00 | carrousel : Le prix, sans astérisque | [ouvrir](31_mar-23-fev_carrousel-le-prix-sans-asterisque/) |
+| 32 | vendredi 26 février 2027 | 19:00 | film : Trois lignes | [ouvrir](32_ven-26-fev_film-trois-lignes/) |
 | 41 | vendredi 26 mars 2027 | 19:00 | film : L'heure perdue (heure d'été) | [ouvrir](41_ven-26-mars_film-heure-perdue/) |
 
 Quel fichier pour quel réseau :
