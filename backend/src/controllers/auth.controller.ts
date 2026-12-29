@@ -27,6 +27,7 @@ import { GENERIC_LOGIN_ERROR, isLocked, recordFailedLogin, clearFailedLogins } f
 import { getPlan, PLANS } from '../config/plans';
 import { affiliateService } from '../services/affiliate.service';
 import { asEmailLang } from '../utils/client-locale';
+import { publicErrorMessage } from '../utils/public-error';
 
 const googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
 
@@ -96,7 +97,10 @@ export class AuthController {
       }
 
       if (!user.passwordHash) {
-        return res.status(401).json({ error: 'Ce compte utilise Google Sign-In. Connectez-vous avec Google.' });
+        // Même réponse et même délai qu'un mauvais mot de passe: dire « ce compte
+        // utilise Google » apprenait à n'importe qui que l'adresse a un compte.
+        await bcrypt.compare(password, DUMMY_HASH).catch(() => false);
+        return res.status(401).json({ error: GENERIC_LOGIN_ERROR });
       }
 
       const isValid = await bcrypt.compare(password, user.passwordHash);
@@ -116,7 +120,7 @@ export class AuthController {
       void recordAuth(req, 'auth.login_succeeded', user.id, { method: 'password' });
       res.json(await sessionPayload(user, { refresh: true }));
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -359,7 +363,7 @@ export class AuthController {
       // Une erreur de schéma se dit par son premier message, lisible, et non
       // par le JSON brut de zod.
       const issue = error?.name === 'ZodError' ? error.issues?.[0]?.message : null;
-      res.status(400).json({ error: issue || error.message });
+      res.status(400).json({ error: issue || publicErrorMessage(error) });
     }
   }
 
@@ -416,7 +420,7 @@ export class AuthController {
         },
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -581,7 +585,7 @@ export class AuthController {
       logger.info(`Confirmation email resent to ${user.email}`);
       res.json({ message: 'Confirmation email sent' });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -715,7 +719,7 @@ export class AuthController {
       res.json({ checkoutUrl });
     } catch (error: any) {
       logger.error('[auth] startSubscription failed', error);
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -805,7 +809,7 @@ export class AuthController {
         },
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -816,7 +820,7 @@ export class AuthController {
         return res.status(400).json({ error: 'Google credential required' });
       }
 
-      let payload: { sub: string; email: string; name?: string } | null = null;
+      let payload: { sub: string; email: string; email_verified?: boolean | string; name?: string } | null = null;
 
       if (code) {
         /* Flux par CODE d'autorisation, celui que Google demande.
@@ -849,7 +853,7 @@ export class AuthController {
         const ticket = await googleClient.verifyIdToken({ idToken, audience: env.GOOGLE_CLIENT_ID });
         const p = ticket.getPayload();
         if (!p?.email) return res.status(401).json({ error: 'Invalid Google token' });
-        payload = { sub: p.sub!, email: p.email, name: p.name };
+        payload = { sub: p.sub!, email: p.email, email_verified: p.email_verified, name: p.name };
       } else if (credential) {
         // ID token flow (legacy / desktop)
         const ticket = await googleClient.verifyIdToken({
@@ -858,7 +862,7 @@ export class AuthController {
         });
         const p = ticket.getPayload();
         if (!p || !p.email) return res.status(401).json({ error: 'Invalid Google token' });
-        payload = { sub: p.sub!, email: p.email, name: p.name };
+        payload = { sub: p.sub!, email: p.email, email_verified: p.email_verified, name: p.name };
       } else {
         /* Access token flow (mobile / Safari via useGoogleLogin).
          *
@@ -888,12 +892,18 @@ export class AuthController {
           headers: { Authorization: `Bearer ${access_token}` },
         });
         if (!userInfoRes.ok) return res.status(401).json({ error: 'Invalid Google access token' });
-        const info = await userInfoRes.json() as { sub: string; email: string; name?: string };
+        const info = await userInfoRes.json() as { sub: string; email: string; email_verified?: boolean | string; name?: string };
         if (!info.email) return res.status(401).json({ error: 'No email from Google' });
         payload = info;
       }
 
       if (!payload || !payload.email) {
+        return res.status(401).json({ error: 'Invalid Google token' });
+      }
+
+      /* Une adresse que Google dit NON vérifiée ne prouve rien: elle ne doit ni
+         ouvrir ni rattacher un compte. Absente, on ne conclut pas. */
+      if (payload.email_verified === false || payload.email_verified === 'false') {
         return res.status(401).json({ error: 'Invalid Google token' });
       }
 
@@ -903,8 +913,36 @@ export class AuthController {
       });
 
       if (user) {
-        // Link Google ID if not yet linked
-        if (!user.googleId) {
+        if (!user.emailConfirmed && user.email === payload.email) {
+          /* COMPTE PRÉPARÉ PAR UN AUTRE. N'importe qui peut s'inscrire avec
+             l'adresse d'autrui: le compte existe, non confirmé, avec un mot de
+             passe que l'attaquant connaît. Quand le vrai titulaire arrivait par
+             Google, on rattachait Google à CE compte et le mot de passe
+             continuait d'ouvrir. Google prouve l'adresse: tout ce qui a été posé
+             avant cette preuve tombe, mot de passe, second facteur et sessions. */
+          user = await prisma.user.update({
+            where: { id: user.id },
+            data: {
+              googleId: payload.sub,
+              emailConfirmed: true,
+              confirmationToken: null,
+              passwordHash: null,
+              resetToken: null,
+              resetTokenExpiry: null,
+              mfaEnabled: false,
+              mfaSecret: null,
+              mfaPendingSecret: null,
+              mfaRecoveryCodes: [],
+              mfaLastUsedStep: null,
+              mfaEnabledAt: null,
+              failedLoginCount: 0,
+              lockedUntil: null,
+              tokenVersion: { increment: 1 },
+            },
+          });
+          forgetTokenVersion(user.id);
+        } else if (!user.googleId) {
+          // Link Google ID if not yet linked
           await prisma.user.update({ where: { id: user.id }, data: { googleId: payload.sub } });
         }
       } else {
@@ -1041,7 +1079,7 @@ export class AuthController {
         token: freshToken,
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 }

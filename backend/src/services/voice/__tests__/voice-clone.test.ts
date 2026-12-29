@@ -4,14 +4,18 @@ const { envMock } = vi.hoisted(() => ({ envMock: { ELEVENLABS_API_KEY: 'key-123'
 vi.mock('../../../config/env', () => ({ env: envMock }));
 vi.mock('../../../config/logger', () => ({ logger: { warn: vi.fn(), info: vi.fn() } }));
 
-const { voiceCloneService, VoiceCloneError, MIN_SAMPLE_BYTES, MAX_SAMPLE_BYTES } =
+const { sniffAudioType, voiceCloneService, VoiceCloneError, MIN_SAMPLE_BYTES, MAX_SAMPLE_BYTES } =
   await import('../voice-clone.service');
 
-const sample = (bytes: number) => Buffer.alloc(bytes, 1);
+/** Un vrai début de fichier WebM: le service lit les octets, pas le type annoncé. */
+const sample = (bytes: number) => {
+  const b = Buffer.alloc(bytes, 1);
+  b.writeUInt32BE(0x1a45dfa3, 0);
+  return b;
+};
 const good = () => ({
   clientId: 'client-abcdef123',
   sample: sample(MIN_SAMPLE_BYTES + 1),
-  mimeType: 'audio/webm',
   label: 'Ma voix',
   consent: true,
 });
@@ -95,6 +99,28 @@ describe('create', () => {
   it('treats a 200 without a voice id as a failure', async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({}) });
     await expect(voiceCloneService.create(good())).rejects.toBeInstanceOf(VoiceCloneError);
+  });
+});
+
+describe('sniffAudioType', () => {
+  const head = (...parts: (string | number[])[]) => Buffer.concat([...parts.map(p => Buffer.from(p as any)), Buffer.alloc(16)]);
+  it('reconnaît les formats du micro et ceux qu’on importe', () => {
+    expect(sniffAudioType(head([0x1a, 0x45, 0xdf, 0xa3]))).toBe('audio/webm');
+    expect(sniffAudioType(head('OggS'))).toBe('audio/ogg');
+    expect(sniffAudioType(head('RIFF', [0, 0, 0, 0], 'WAVE'))).toBe('audio/wav');
+    expect(sniffAudioType(head([0, 0, 0, 24], 'ftypM4A '))).toBe('audio/mp4');
+    expect(sniffAudioType(head('ID3'))).toBe('audio/mpeg');
+    expect(sniffAudioType(head([0xff, 0xfb]))).toBe('audio/mpeg');
+    expect(sniffAudioType(head([0xff, 0xf1]))).toBe('audio/aac');
+    expect(sniffAudioType(head('fLaC'))).toBe('audio/flac');
+  });
+  it('refuse le reste, quel que soit le type annoncé, avant tout envoi', async () => {
+    for (const h of ['%PDF-1.7', '<html>', 'MZ', 'PK', 'RIFFxxxxWEBP']) expect(sniffAudioType(head(h))).toBeNull();
+    fetchMock.mockClear();
+    envMock.ELEVENLABS_API_KEY = 'key-123';
+    await expect(voiceCloneService.create({ ...good(), sample: Buffer.alloc(MIN_SAMPLE_BYTES + 1, 0x41) }))
+      .rejects.toMatchObject({ message: 'sample_not_audio', status: 415 });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

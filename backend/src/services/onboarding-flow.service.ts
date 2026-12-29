@@ -11,6 +11,7 @@ import crypto from 'crypto';
 import { resend } from '../config/resend';
 import { getWelcomeEmailHtml } from '../templates/welcome-email';
 import { resolveNiche } from '../config/niches';
+import { sameSecret } from '../utils/same-secret';
 
 // ═══════════════════════════════════════════════════════════
 // ONBOARDING FLOW SERVICE
@@ -242,7 +243,7 @@ export class OnboardingFlowService {
   async submitOnboardingForm(clientId: string, token: string, formData: Record<string, any>) {
     const client = await prisma.client.findUnique({ where: { id: clientId } });
     if (!client) throw new Error('Client not found');
-    if (client.dashboardToken !== token) throw new Error('Invalid token');
+    if (!sameSecret(token, client.dashboardToken)) throw new Error('Invalid token');
 
     // Save onboarding data
     await prisma.client.update({

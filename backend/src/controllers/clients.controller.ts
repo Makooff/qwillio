@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../config/database';
+import { publicErrorMessage } from '../utils/public-error';
 
 export class ClientsController {
   async list(req: Request, res: Response) {
@@ -28,7 +29,7 @@ export class ClientsController {
         pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -45,7 +46,7 @@ export class ClientsController {
       if (!client) return res.status(404).json({ error: 'Client not found' });
       res.json(client);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -57,7 +58,7 @@ export class ClientsController {
       });
       res.json(client);
     } catch (error: any) {
-      res.status(400).json({ error: error.message });
+      res.status(400).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -81,7 +82,7 @@ export class ClientsController {
         mrr: Number(mrr._sum.monthlyFee || 0),
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 }

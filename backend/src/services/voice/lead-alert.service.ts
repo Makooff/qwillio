@@ -296,12 +296,8 @@ class LeadAlertService {
       const url = (integration?.config as { webhookUrl?: string } | null)?.webhookUrl;
       if (!url) return;
 
-      await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text }),
-        signal: AbortSignal.timeout(5_000),
-      });
+      const { crmSyncService } = await import('../crm-sync.service');
+      await crmSyncService.postToClientUrl(url, { text });
     } catch (error) {
       // Le canal d'équipe est le moins critique des trois: son échec ne doit
       // pas empêcher de consigner que le SMS et l'email sont partis.

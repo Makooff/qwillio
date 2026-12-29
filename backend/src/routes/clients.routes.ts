@@ -4,6 +4,7 @@ import { authMiddleware, adminMiddleware } from '../middleware/auth.middleware';
 import { prisma } from '../config/database';
 import { stripe } from '../config/stripe';
 import { logger } from '../config/logger';
+import { publicErrorMessage } from '../utils/public-error';
 
 const router = Router();
 
@@ -51,7 +52,7 @@ router.post('/:id/retry-payment', async (req: Request<{ id: string }>, res: Resp
     res.json({ success: true, invoiceId: invoice.id });
   } catch (err: any) {
     logger.error(`[API] retry-payment failed for client ${id}:`, err);
-    res.status(500).json({ error: err.message ?? 'Payment retry failed' });
+    res.status(500).json({ error: publicErrorMessage(err, 'Payment retry failed') });
   }
 });
 

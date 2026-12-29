@@ -6,42 +6,26 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Seeding database...');
 
-  // Create admin user (default)
-  const passwordHash = await bcrypt.hash('admin123', 12);
-  const admin = await prisma.user.upsert({
-    where: { email: 'admin@qwillio.com' },
-    update: {},
-    create: {
-      email: 'admin@qwillio.com',
-      passwordHash,
-      name: 'Admin Qwillio',
-      role: 'admin',
-      emailConfirmed: true,
-      onboardingCompleted: true,
-    },
-  });
-  console.log(`Admin user created: ${admin.email}`);
-
-  // Create secondary admin user
-  const makhoPasswordHash = await bcrypt.hash('Admin1234!', 12);
-  const makhoAdmin = await prisma.user.upsert({
-    where: { email: 'makho.off@gmail.com' },
-    update: {
-      role: 'admin',
-      emailConfirmed: true,
-      onboardingCompleted: true,
-      passwordHash: makhoPasswordHash,
-    },
-    create: {
-      email: 'makho.off@gmail.com',
-      passwordHash: makhoPasswordHash,
-      name: 'Makho Admin',
-      role: 'admin',
-      emailConfirmed: true,
-      onboardingCompleted: true,
-    },
-  });
-  console.log(`Admin user created/updated: ${makhoAdmin.email}`);
+  // Aucun mot de passe dans ce fichier: il vient de l'environnement, ou rien n'est créé.
+  const email = (process.env.ADMIN_EMAIL || 'admin@qwillio.com').trim().toLowerCase();
+  const password = process.env.ADMIN_SEED_PASSWORD || '';
+  if (password.length < 10) {
+    console.warn('ADMIN_SEED_PASSWORD absent ou trop court (10 caractères min.): aucun compte admin créé.');
+  } else {
+    const admin = await prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: {
+        email,
+        passwordHash: await bcrypt.hash(password, 12),
+        name: 'Admin Qwillio',
+        role: 'admin',
+        emailConfirmed: true,
+        onboardingCompleted: true,
+      },
+    });
+    console.log(`Admin prêt: ${admin.email} (un compte existant garde son mot de passe)`);
+  }
 
   // Create bot status
   const botStatus = await prisma.botStatus.findFirst();

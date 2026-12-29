@@ -1,12 +1,12 @@
 import { promises as dns } from 'dns';
 import net from 'net';
+import { isBlockedAddress } from '../services/webhooks/url-guard';
 
 /**
  * Lire une page publique d'un client sans devenir un proxy vers notre réseau.
  *
- * `crmSyncService.validateWebhookUrl` ne regarde que le NOM d'hôte: un domaine
- * public qui résout vers 10.0.0.1 ou 169.254.169.254 (les métadonnées du
- * fournisseur cloud) passe. Ici l'adresse RÉSOLUE est contrôlée, à chaque saut
+ * Un domaine public peut résoudre vers 10.0.0.1 ou 169.254.169.254 (les
+ * métadonnées du fournisseur cloud): l'adresse RÉSOLUE est contrôlée, à chaque saut
  * de redirection (suivies à la main, jamais par `fetch`), ports 80/443 seuls.
  *
  * Reste connu, et assumé: entre notre résolution et celle de `fetch`, un DNS
@@ -22,22 +22,13 @@ export class UnsafeUrlError extends Error {
 export type Resolver = (host: string) => Promise<string[]>;
 export const systemResolver: Resolver = async host => (await dns.lookup(host, { all: true })).map(a => a.address);
 
-export function isPrivateAddress(ip: string): boolean {
-  if (net.isIPv4(ip)) {
-    const [a, b] = ip.split('.').map(Number);
-    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31)
-      || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224 || (a === 192 && b === 0)
-      || (a === 198 && (b === 18 || b === 19));
-  }
-  if (net.isIPv6(ip)) {
-    const low = ip.toLowerCase();
-    const mapped = low.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped) return isPrivateAddress(mapped[1]);
-    return low === '::' || low === '::1' || low.startsWith('fc') || low.startsWith('fd') || low.startsWith('fe8')
-      || low.startsWith('fe9') || low.startsWith('fea') || low.startsWith('feb') || low.startsWith('ff');
-  }
-  return true;
-}
+/**
+ * UNE règle d'adresse privée, celle des webhooks. La copie qui vivait ici ne
+ * reconnaissait l'IPv4 mappée qu'en décimal pointé, or `new URL` la réécrit en
+ * hexadécimal: `http://[::ffff:127.0.0.1]/` devient `::ffff:7f00:1` et passait
+ * pour une adresse publique.
+ */
+export const isPrivateAddress = isBlockedAddress;
 
 export async function assertPublicUrl(raw: string, resolve: Resolver = systemResolver): Promise<URL> {
   let url: URL;

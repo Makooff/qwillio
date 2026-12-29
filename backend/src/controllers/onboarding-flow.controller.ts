@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import { onboardingFlowService } from '../services/onboarding-flow.service';
+import { publicErrorMessage } from '../utils/public-error';
+import { sameSecret } from '../utils/same-secret';
 
 export class OnboardingFlowController {
 
@@ -15,7 +17,7 @@ export class OnboardingFlowController {
 
       // Verify token
       const token = req.query.token as string;
-      if (!token || client.dashboardToken !== token) {
+      if (!sameSecret(token, client.dashboardToken)) {
         return res.status(403).json({ error: 'Invalid access token' });
       }
 
@@ -37,7 +39,7 @@ export class OnboardingFlowController {
         existingData: client.onboardingData || null,
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -61,7 +63,7 @@ export class OnboardingFlowController {
       if (error.message === 'Invalid token') {
         return res.status(403).json({ error: 'Invalid access token' });
       }
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -77,7 +79,7 @@ export class OnboardingFlowController {
 
       // Verify token (same dashboard-token scheme as the form endpoints)
       const token = req.query.token as string;
-      if (!token || client.dashboardToken !== token) {
+      if (!sameSecret(token, client.dashboardToken)) {
         return res.status(403).json({ error: 'Invalid access token' });
       }
 
@@ -89,7 +91,7 @@ export class OnboardingFlowController {
         active: activeAddOns,
       });
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 
@@ -108,14 +110,14 @@ export class OnboardingFlowController {
         select: { dashboardToken: true },
       });
       if (!client) return res.status(404).json({ error: 'Client not found' });
-      if (!token || client.dashboardToken !== token) {
+      if (!sameSecret(token, client.dashboardToken)) {
         return res.status(403).json({ error: 'Invalid access token' });
       }
 
       const result = await onboardingFlowService.activateAddOn(clientId, addOnId);
       res.json(result);
     } catch (error: any) {
-      res.status(500).json({ error: error.message });
+      res.status(500).json({ error: publicErrorMessage(error) });
     }
   }
 }

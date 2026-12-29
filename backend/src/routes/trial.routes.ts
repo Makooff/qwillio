@@ -5,11 +5,16 @@ import { logger } from '../config/logger';
 
 const router = Router();
 
+/* Réservé à l'admin. L'inscription appelle le service directement; personne
+   n'appelle ces deux routes. Ouvertes, la première disait si une adresse ou un
+   téléphone était déjà connu, et la seconde permettait d'enregistrer les
+   signaux d'un tiers, donc de lui faire refuser son essai. */
+
 /**
  * POST /api/trial/check-signals
  * Check if a signup should be allowed based on abuse signals.
  */
-router.post('/check-signals', async (req: Request, res: Response) => {
+router.post('/check-signals', requireAdmin, async (req: Request, res: Response) => {
   try {
     const { email, phone, deviceFingerprint, ipAddress, cardFingerprint, ipCountry, phoneCountry, vpnDetected, formSubmitTime, honeypotFilled } = req.body;
 
@@ -43,7 +48,7 @@ router.post('/check-signals', async (req: Request, res: Response) => {
  * POST /api/trial/record-signals
  * Record signals after successful account creation.
  */
-router.post('/record-signals', async (req: Request, res: Response) => {
+router.post('/record-signals', requireAdmin, async (req: Request, res: Response) => {
   try {
     const { accountId, email, phone, deviceFingerprint, cardFingerprint, ipCountry, phoneCountry, vpnDetected } = req.body;
 

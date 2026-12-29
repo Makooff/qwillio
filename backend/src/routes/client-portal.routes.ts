@@ -1,6 +1,7 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { clientDashboardController } from '../controllers/client-dashboard.controller';
 import { prisma } from '../config/database';
+import { sameSecret } from '../utils/same-secret';
 
 const router = Router();
 
@@ -35,7 +36,7 @@ async function clientPortalAuth(req: Request, res: Response, next: NextFunction)
       return res.status(404).json({ error: 'Client not found' });
     }
 
-    if (!client.dashboardToken || client.dashboardToken !== token) {
+    if (!client.dashboardToken || !sameSecret(token, client.dashboardToken)) {
       return res.status(403).json({ error: 'Invalid or expired token' });
     }
 

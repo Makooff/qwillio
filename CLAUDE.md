@@ -2961,6 +2961,18 @@ site garde « une ligne parle une langue » jusqu'à un appel test réussi.
   résumé quand l'analyse échoue. Crédit OpenAI épuisé : une alerte Discord.
 - Pas encore entendu sur un appel réel.
 
+### 6terdecies-septuagesies. Contrôle sécurité (28/12/2026)
+- **Un jeton n'est pas une preuve d'adresse.** `register` connecte AVANT la
+  confirmation de l'email. Tout droit donné sur la foi d'une adresse
+  (`clientMiddleware`, `requireAdmin`, rattachement Google) exige donc
+  `emailConfirmed`.
+- **Une erreur se rend par `publicErrorMessage`** (`utils/public-error.ts`), jamais
+  `error.message` en 400 ou 500 : un test lit le source. Seuls les écrans admin gardent le brut.
+- **Toute adresse fournie par un client** passe par `url-guard.ts` et son
+  transport (`crmSyncService.postToClientUrl`), jamais par `fetch` nu.
+- **Un lien posté dans Discord ne décide rien** (autofix) : le GET affiche, le
+  bouton agit. Socket.IO est supprimé, il acceptait tout le monde et ne servait à rien.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

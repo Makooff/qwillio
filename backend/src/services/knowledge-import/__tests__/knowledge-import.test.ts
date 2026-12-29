@@ -29,6 +29,12 @@ describe('garde SSRF', () => {
   it.each(['10.0.0.1', '127.0.0.1', '169.254.169.254', '192.168.1.2', '172.20.0.1', '100.64.0.1', '::1', 'fd00::1', '::ffff:10.0.0.1'])(
     'refuse l adresse privée %s', ip => expect(isPrivateAddress(ip)).toBe(true));
 
+  it("refuse l'IPv4 cachée dans une IPv6, telle que `new URL` la réécrit", async () => {
+    for (const url of ['http://[::ffff:127.0.0.1]/', 'http://[::ffff:169.254.169.254]/', 'http://[64:ff9b::7f00:1]/', 'http://[2002:7f00:1::]/']) {
+      await expect(assertPublicUrl(url, publicDns), url).rejects.toBeInstanceOf(UnsafeUrlError);
+    }
+  });
+
   it('refuse un domaine public qui résout vers le réseau interne', async () => {
     await expect(assertPublicUrl('https://piege.example.test/', async () => ['169.254.169.254'])).rejects.toBeInstanceOf(UnsafeUrlError);
   });

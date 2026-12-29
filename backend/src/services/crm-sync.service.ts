@@ -1,6 +1,8 @@
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { findIntegration } from '../config/integrations';
+import { assertSafeWebhookUrl, assertWebhookUrlShape, UnsafeWebhookUrlError } from './webhooks/url-guard';
+import { httpTransport } from './webhooks/outbound-webhook.service';
 
 // ═══════════════════════════════════════════════════════════
 // CRM SYNC SERVICE
@@ -95,9 +97,27 @@ export class CrmSyncService {
     let parsed: URL;
     try { parsed = new URL(url); } catch { throw new Error('Invalid webhook URL'); }
     if (parsed.protocol !== 'https:') throw new Error('Webhook URL must use HTTPS');
-    const host = parsed.hostname.toLowerCase();
-    const blocked = /^(localhost$|127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.|::1$|0\.0\.0\.0$)/;
-    if (blocked.test(host)) throw new Error('Webhook URL targets a private or internal network');
+    try {
+      assertWebhookUrlShape(url, { production: true });
+    } catch (e) {
+      if (e instanceof UnsafeWebhookUrlError && e.code !== 'private_target') throw new Error('Invalid webhook URL');
+      throw new Error('Webhook URL targets a private or internal network');
+    }
+  }
+
+  /**
+   * L'envoi vers l'adresse d'un client, par le même transport gardé que les
+   * webhooks sortants: chaque adresse RÉSOLUE est contrôlée, à la connexion
+   * comprise, et les redirections ne sont pas suivies. Le contrôle d'avant ne
+   * regardait que l'écriture du nom d'hôte: un domaine public pointant vers
+   * 10.0.0.1 ou 169.254.169.254 passait.
+   */
+  async postToClientUrl(url: string, body: unknown, headers: Record<string, string> = {}): Promise<number> {
+    this.validateWebhookUrl(url);
+    await assertSafeWebhookUrl(url, { production: true });
+    const res = await httpTransport(url, JSON.stringify(body), { 'Content-Type': 'application/json', ...headers });
+    if (res.status === null) throw new Error(res.error || 'network_error');
+    return res.status;
   }
 
   // ─── Webhook provider ────────────────────────────────────
@@ -135,21 +155,16 @@ export class CrmSyncService {
 
     if (contacts.length === 0 && calls.length === 0 && deals.length === 0) return;
 
-    const res = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...(cfg.secret ? { 'X-Qwillio-Secret': String(cfg.secret) } : {}) },
-      body: JSON.stringify({
-        source: 'qwillio',
-        syncedAt: new Date().toISOString(),
-        counts: { contacts: contacts.length, calls: calls.length, deals: deals.length },
-        contacts,
-        calls,
-        deals,
-      }),
-      signal: AbortSignal.timeout(15_000),
-    });
+    const status = await this.postToClientUrl(webhookUrl, {
+      source: 'qwillio',
+      syncedAt: new Date().toISOString(),
+      counts: { contacts: contacts.length, calls: calls.length, deals: deals.length },
+      contacts,
+      calls,
+      deals,
+    }, cfg.secret ? { 'X-Qwillio-Secret': String(cfg.secret) } : {});
 
-    if (!res.ok) throw new Error(`Webhook returned HTTP ${res.status}`);
+    if (status < 200 || status >= 300) throw new Error(`Webhook returned HTTP ${status}`);
     logger.debug(`[CrmSync] Webhook synced — ${contacts.length} contacts, ${calls.length} calls, ${deals.length} deals`);
   }
 
@@ -190,15 +205,10 @@ export class CrmSyncService {
       return `• *${who}*${contact ? ` — ${contact}` : ''}${summary ? `\n  ${summary}` : ''}`;
     });
 
-    const res = await fetch(webhookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        text: `${leads.length} nouveau${leads.length > 1 ? 'x' : ''} lead${leads.length > 1 ? 's' : ''} au téléphone\n${lines.join('\n')}`,
-      }),
-      signal: AbortSignal.timeout(15_000),
+    const status = await this.postToClientUrl(webhookUrl, {
+      text: `${leads.length} nouveau${leads.length > 1 ? 'x' : ''} lead${leads.length > 1 ? 's' : ''} au téléphone\n${lines.join('\n')}`,
     });
-    if (!res.ok) throw new Error(`Slack returned HTTP ${res.status}`);
+    if (status < 200 || status >= 300) throw new Error(`Slack returned HTTP ${status}`);
   }
 
   // ─── HubSpot provider ────────────────────────────────────

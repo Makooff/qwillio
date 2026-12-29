@@ -6,6 +6,7 @@ import { prisma } from '../config/database';
 import { googleCalendarService } from '../services/google-calendar.service';
 import { outlookCalendarService } from '../services/outlook-calendar.service';
 import { calendarAccountState, type CalendarAccountState } from '../services/calendar-provider.service';
+import { publicErrorMessage } from '../utils/public-error';
 
 const router = Router();
 
@@ -631,7 +632,7 @@ router.post('/integrations/:provider/connect', async (req: Request, res: Respons
         const { crmSyncService } = await import('../services/crm-sync.service');
         crmSyncService.validateWebhookUrl(webhookUrl);
       } catch (e: any) {
-        return res.status(400).json({ error: e.message });
+        return res.status(400).json({ error: publicErrorMessage(e) });
       }
     } else if (!accessToken) {
       return res.status(400).json({ error: 'accessToken is required' });

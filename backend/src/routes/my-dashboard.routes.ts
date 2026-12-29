@@ -15,6 +15,7 @@ import chatPortalRoutes from './chat-portal.routes';
 import { pushService } from '../services/push.service';
 import { notificationCenter } from '../services/notification-center.service';
 import { closuresController } from '../controllers/closures.controller';
+import { publicErrorMessage } from '../utils/public-error';
 
 const billingLimiter = rateLimit({
   windowMs: 60_000,
@@ -253,7 +254,7 @@ router.put('/notification-prefs', auditOnSuccess('notifications.updated'), async
   try {
     res.json(await notificationCenter.updatePrefs(req.clientId, req.userId, req.body ?? {}));
   } catch (error: any) {
-    if (error?.status === 400) return res.status(400).json({ error: error.message });
+    if (error?.status === 400) return res.status(400).json({ error: publicErrorMessage(error) });
     res.status(500).json({ error: 'prefs_save_failed' });
   }
 });

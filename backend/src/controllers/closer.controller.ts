@@ -3,6 +3,7 @@ import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { AuthRequest } from '../middleware/auth.middleware';
 import { followUpSequencesService } from '../services/follow-up-sequences.service';
+import { publicErrorMessage } from '../utils/public-error';
 
 const ALLOWED_STATUSES = new Set([
   'new', 'contacted', 'interested', 'qualified', 'converted', 'lost',
@@ -76,7 +77,7 @@ export async function getStats(req: AuthRequest, res: Response) {
     });
   } catch (err: any) {
     logger.error('[closer] getStats failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -152,7 +153,7 @@ export async function listProspects(req: AuthRequest, res: Response) {
     res.json({ items, total, limit, offset });
   } catch (err: any) {
     logger.error('[closer] listProspects failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -190,7 +191,7 @@ export async function getProspect(req: AuthRequest, res: Response) {
     res.json(prospect);
   } catch (err: any) {
     logger.error('[closer] getProspect failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -216,7 +217,7 @@ export async function claimProspect(req: AuthRequest, res: Response) {
     res.json(updated);
   } catch (err: any) {
     logger.error('[closer] claimProspect failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -241,7 +242,7 @@ export async function releaseProspect(req: AuthRequest, res: Response) {
     res.json(updated);
   } catch (err: any) {
     logger.error('[closer] releaseProspect failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -314,7 +315,7 @@ export async function updateProspect(req: AuthRequest, res: Response) {
     res.json(updated);
   } catch (err: any) {
     logger.error('[closer] updateProspect failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -369,7 +370,7 @@ export async function scheduleFollowUp(req: AuthRequest, res: Response) {
     res.status(201).json(created);
   } catch (err: any) {
     logger.error('[closer] scheduleFollowUp failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -442,7 +443,7 @@ export async function sendFollowUpNow(req: AuthRequest, res: Response) {
     });
   } catch (err: any) {
     logger.error('[closer] sendFollowUpNow failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -472,7 +473,7 @@ export async function listFollowUps(req: AuthRequest, res: Response) {
     res.json({ items });
   } catch (err: any) {
     logger.error('[closer] listFollowUps failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }
 
@@ -494,6 +495,6 @@ export async function cancelFollowUp(req: AuthRequest, res: Response) {
     res.status(204).end();
   } catch (err: any) {
     logger.error('[closer] cancelFollowUp failed:', err);
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: publicErrorMessage(err) });
   }
 }

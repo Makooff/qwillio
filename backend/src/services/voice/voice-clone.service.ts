@@ -38,6 +38,31 @@ export class VoiceCloneError extends Error {
   }
 }
 
+/**
+ * Le contenu est-il vraiment de l'audio ? Le type annoncé vient du navigateur,
+ * donc de celui qui appelle: seuls les premiers octets répondent. Les formats
+ * sont ceux que le micro produit (WebM, Ogg, MP4 sur Safari) et ceux qu'on
+ * importe d'un téléphone (WAV, MP3, M4A, FLAC, AAC).
+ */
+export function sniffAudioType(b: Buffer): string | null {
+  if (b.length < 12) return null;
+  const ascii = (from: number, to: number) => b.toString('latin1', from, to);
+  if (b.readUInt32BE(0) === 0x1a45dfa3) return 'audio/webm';
+  if (ascii(0, 4) === 'OggS') return 'audio/ogg';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WAVE') return 'audio/wav';
+  if (ascii(4, 8) === 'ftyp') return 'audio/mp4';
+  if (ascii(0, 4) === 'fLaC') return 'audio/flac';
+  if (ascii(0, 3) === 'ID3') return 'audio/mpeg';
+  // Trame MPEG: onze bits à 1, puis la couche (00 = AAC en ADTS).
+  if (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return (b[1] & 0x06) === 0 ? 'audio/aac' : 'audio/mpeg';
+  return null;
+}
+
+const EXTENSION: Record<string, string> = {
+  'audio/webm': 'webm', 'audio/ogg': 'ogg', 'audio/wav': 'wav', 'audio/mp4': 'm4a',
+  'audio/flac': 'flac', 'audio/mpeg': 'mp3', 'audio/aac': 'aac',
+};
+
 class VoiceCloneService {
   /**
    * Create a cloned voice from one recorded sample.
@@ -49,23 +74,24 @@ class VoiceCloneService {
   async create(params: {
     clientId: string;
     sample: Buffer;
-    mimeType: string;
     label: string;
     consent: boolean;
   }): Promise<ClonedVoice> {
-    const { clientId, sample, mimeType, label, consent } = params;
+    const { clientId, sample, label, consent } = params;
 
     if (!consent) throw new VoiceCloneError('consent_required', 400);
     if (!env.ELEVENLABS_API_KEY) throw new VoiceCloneError('elevenlabs_key_missing', 503);
     if (sample.length < MIN_SAMPLE_BYTES) throw new VoiceCloneError('sample_too_short', 400);
     if (sample.length > MAX_SAMPLE_BYTES) throw new VoiceCloneError('sample_too_large', 413);
+    const type = sniffAudioType(sample);
+    if (!type) throw new VoiceCloneError('sample_not_audio', 415);
 
     const name = `${clientId.slice(0, 8)} — ${label.trim().slice(0, 40) || 'Voix du client'}`;
 
     const form = new FormData();
     form.append('name', name);
     form.append('description', 'Qwillio — voix clonée par le client depuis son tableau de bord');
-    form.append('files', new Blob([new Uint8Array(sample)], { type: mimeType }), 'sample.webm');
+    form.append('files', new Blob([new Uint8Array(sample)], { type }), `sample.${EXTENSION[type]}`);
 
     const r = await fetch('https://api.elevenlabs.io/v1/voices/add', {
       method: 'POST',

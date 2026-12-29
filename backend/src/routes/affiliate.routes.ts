@@ -3,6 +3,7 @@ import { prisma } from '../config/database';
 import { authMiddleware, AuthRequest } from '../middleware/auth.middleware';
 import { affiliateService } from '../services/affiliate.service';
 import { logger } from '../config/logger';
+import { publicErrorMessage } from '../utils/public-error';
 
 const router = Router();
 
@@ -19,7 +20,7 @@ router.get('/resolve/:code', async (req, res: Response) => {
     }
     res.json({ valid: true, code: affiliate.code });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: publicErrorMessage(error) });
   }
 });
 
@@ -42,7 +43,7 @@ router.post('/enroll', authMiddleware, async (req: AuthRequest, res: Response) =
     });
   } catch (error: any) {
     logger.error('[affiliate] enroll failed', error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: publicErrorMessage(error) });
   }
 });
 
@@ -59,7 +60,7 @@ router.get('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
 
     res.json(summary);
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: publicErrorMessage(error) });
   }
 });
 
@@ -82,7 +83,7 @@ router.put('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
 
     res.json({ payoutEmail: updated.payoutEmail });
   } catch (error: any) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: publicErrorMessage(error) });
   }
 });
 

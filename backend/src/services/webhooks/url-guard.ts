@@ -44,6 +44,7 @@ blocked.addSubnet('fe80::', 10, 'ipv6');
 blocked.addSubnet('ff00::', 8, 'ipv6');
 blocked.addSubnet('2001:db8::', 32, 'ipv6');
 blocked.addSubnet('64:ff9b::', 96, 'ipv6');
+blocked.addSubnet('2002::', 16, 'ipv6'); // 6to4: une IPv4 quelconque y est encapsulée
 
 /** Vrai si l'adresse IP littérale ne doit jamais être appelée. */
 export function isBlockedAddress(address: string): boolean {
