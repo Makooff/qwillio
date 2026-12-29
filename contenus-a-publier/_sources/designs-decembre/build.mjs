@@ -239,7 +239,7 @@ const affRate = (w, h) => `<div class="art" style="background:${C.void};color:#f
   <div style="position:absolute;left:80px;top:80px">${logoTag(true)}</div>
   <div style="position:absolute;left:80px;top:80px;right:80px;text-align:right;font-size:26px;font-weight:500;color:${C.lift}">Programme d'affiliation</div>
   <div style="position:absolute;left:66px;top:${Math.round(h * 0.2)}px;font-size:380px;line-height:1;font-weight:500;letter-spacing:-0.05em">30&nbsp;%</div>
-  <div style="position:absolute;left:80px;right:80px;top:${Math.round(h * 0.2) + 400}px;font-size:58px;line-height:1.12;font-weight:500">de chaque facture payée<br/>par ceux que vous recommandez.<br/><span style="color:${C.lift}">À vie.</span></div>
+  <div style="position:absolute;left:80px;right:80px;top:${Math.round(h * 0.2) + 400}px;font-size:58px;line-height:1.12;font-weight:500">de chaque facture payée<br/>par ceux que vous recommandez.<br/><span style="color:${C.lift}">Tant qu’ils restent clients.</span></div>
   <div style="position:absolute;left:80px;right:80px;bottom:90px;display:flex;justify-content:space-between;align-items:center">
     <div style="font-size:26px;color:rgba(255,255,255,.7)">Sans plafond · Cookie 90 jours</div>
     <span class="pill" style="background:${C.deep};color:#fff">qwillio.com/affiliate</span>

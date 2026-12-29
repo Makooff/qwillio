@@ -19,6 +19,7 @@
 import React from 'react';
 import { AbsoluteFill, useCurrentFrame } from 'remotion';
 import { EASE_OUT, p } from '../lib';
+import { useFluid } from './fluid';
 
 export const CineCtx = React.createContext(false);
 export const useCine = () => React.useContext(CineCtx);
@@ -175,6 +176,7 @@ export function ContactShadow({ x, y, w, k = 1 }: { x: number; y: number; w: num
  * sur l'écran quand il tourne, un reflet au sol et une ombre portée.
  */
 export function Phone3D({ t, inAt, outAt, x, y, children, angle = 0, w = 446, h = 930 }: { t: number; inAt: number; outAt: number; x: number; y: number; children: React.ReactNode; angle?: number; w?: number; h?: number }) {
+  const fluid = useFluid(); // sur un fond liquide, ni sol ni reflet
   if (t < inAt - 0.05 || t > outAt + 0.05) return null;
   const k = expo(p(t, inAt, 1.2, (v) => v));
   const fade = p(t, inAt, 0.35, EASE_OUT) * (1 - p(t, outAt - 0.35, 0.35, EASE_OUT));
@@ -185,11 +187,11 @@ export function Phone3D({ t, inAt, outAt, x, y, children, angle = 0, w = 446, h 
   const glare = 50 + ry * 3; // le reflet suit la rotation
   return (
     <>
-      <ContactShadow x={x + w / 2} y={y + h + 40} w={w * 1.05} k={fade * (0.7 + 0.3 * k)} />
-      <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: fade, transformStyle: 'preserve-3d', transform: `translateY(${bob - (1 - k) * 160}px) translateZ(${(1 - k) * -300}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`, WebkitBoxReflect: 'below 30px linear-gradient(transparent 72%, rgba(255,255,255,0.22))' } as React.CSSProperties}>
+      {!fluid && <ContactShadow x={x + w / 2} y={y + h + 40} w={w * 1.05} k={fade * (0.7 + 0.3 * k)} />}
+      <div style={{ position: 'absolute', left: x, top: y, width: w, height: h, opacity: fade, transformStyle: 'preserve-3d', transform: `${fluid ? 'perspective(1700px) ' : ''}translateY(${bob - (1 - k) * 160}px) translateZ(${(1 - k) * -300}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`, WebkitBoxReflect: fluid ? undefined : 'below 30px linear-gradient(transparent 72%, rgba(255,255,255,0.22))' } as React.CSSProperties}>
         {/* la tranche : des couches de titane empilées vers l'arrière */}
-        {Array.from({ length: 10 }, (_, i) => (
-          <div key={i} style={{ position: 'absolute', inset: 0, borderRadius: 70, background: `linear-gradient(135deg, #9A9AA2, #3B3B40 40%, #6E6E76)`, transform: `translateZ(${-2 - i * 2}px)` }} />
+        {Array.from({ length: fluid ? 4 : 10 }, (_, i) => (
+          <div key={i} style={{ position: 'absolute', inset: 0, borderRadius: 70, background: `linear-gradient(135deg, #9A9AA2, #3B3B40 40%, #6E6E76)`, transform: `translateZ(${-2 - i * (fluid ? 6 : 2)}px)` }} />
         ))}
         <div style={{ position: 'absolute', inset: 0 }}>{children}</div>
         {/* le reflet de la vitre */}
@@ -206,12 +208,13 @@ export function Phone3D({ t, inAt, outAt, x, y, children, angle = 0, w = 446, h 
  * animées au sol ont été retirées (« ça fait trop cheap », le propriétaire).
  */
 export function OrbStage({ t, x, y, size, level, children }: { t: number; x: number; y: number; size: number; level: number; children: React.ReactNode }) {
+  const fluid = useFluid();
   const bob = Math.sin(t * 1.3) * 12;
   const floorY = y + size + 70;
   return (
     <>
-      <ContactShadow x={x + size / 2} y={floorY - 26} w={size * 0.8} k={0.8} />
-      <div style={{ position: 'absolute', left: x, top: y + bob, width: size, height: size, transform: 'translateZ(60px)', WebkitBoxReflect: 'below 50px linear-gradient(transparent 60%, rgba(255,255,255,0.28))' } as React.CSSProperties}>
+      {!fluid && <ContactShadow x={x + size / 2} y={floorY - 26} w={size * 0.8} k={0.8} />}
+      <div style={{ position: 'absolute', left: x, top: y + bob, width: size, height: size, transform: 'translateZ(60px)', WebkitBoxReflect: fluid ? undefined : 'below 50px linear-gradient(transparent 60%, rgba(255,255,255,0.28))' } as React.CSSProperties}>
         {children}
         {/* un éclat de lumière en haut à gauche : le rond devient une sphère */}
         <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'radial-gradient(38% 30% at 32% 24%, rgba(255,255,255,0.55), rgba(255,255,255,0) 70%), radial-gradient(70% 70% at 50% 50%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.25) 100%)', pointerEvents: 'none' }} />

@@ -20,13 +20,15 @@ import { Canvas, Phone, buzzAngle, reveal, spring } from '../pub3/Pub3';
 import { Device, InCallScreen, IncomingCall, LockScreen, Notification } from '../pub3/ios';
 import { ShaderOrb } from '../pub3/ShaderOrb';
 import { Sfx, phraseChunks, titleTimes, wordIn } from '../fx';
-import { SiteFrame } from '../pub4/illustrations';
+import { Engines, SiteFrame, VoiceClone } from '../pub4/illustrations';
 import { Check, MessageSquare, Send } from '../../../frontend/src/components/icons';
 import data from './data';
 import { Poster } from './poster';
 import { CameraRig, CineBackdrop, CineCtx, CineFinish, CineTitle, LookCtx, OrbStage, Phone3D, lookFor, useCine, useLook } from './cine';
 import type { Lang, Line, Narr, SceneData } from './types';
 import { campaignVisual } from './campaign';
+import { Act, C, go, Ground, type Palette } from '../motion/kit';
+import { FluidCtx, FluidRig, FluidTitle, bare, bubble, cutAfter, glue, inkOf, palettes, spokenWord, useFluid, useWordLevels } from './fluid';
 
 export const SHORT_FPS = 30;
 
@@ -129,10 +131,11 @@ export const shortName = (id: string, f: Format) => `Short-${id}-${data.shorts[i
 
 /* ------------------------------------------------------------------ le texte */
 
-function Said({ line, t, size = 80, y = 300 }: { line: TNarr; t: number; size?: number; y?: number }) {
-  const cine = useCine();
-  if (!between(t, line.at - 0.05, line.out + 0.05)) return null;
+function Said({ line, t, size = 80, y = 300, big }: { line: TNarr; t: number; size?: number; y?: number; big?: boolean }) {
+  const cine = useCine(), fluid = useFluid();
+  if (!between(t, line.at - 0.1, line.out + 0.05)) return null;
   if (cine) {
+    if (fluid) return <FluidTitle words={line.words} hot={line.serif} at={line.at} out={line.out} t={t} size={Math.round(size * (big ? 1.55 : 1.5))} y={y} big={big} />;
     const words = line.title ? titleTimes(line.title, line.words, line.duration) : line.words;
     return <CineTitle words={words} serifIdx={line.title ? line.titleSerif ?? [] : line.serif} at={line.at} out={line.out} t={t} size={Math.round(size * 1.22)} y={y} />;
   }
@@ -205,11 +208,11 @@ export function ChatThread({ t, s, y, bottom, size, lang }: { t: number; s: TSce
   const placed = items.map((it) => { const top = acc; acc += (it.h + gap) * it.k; return { ...it, top }; });
   const scroll = Math.max(0, acc - (bottom - y));
   const outK = p(t, s.out - 0.35, 0.35);
-  const skin = useLook().skin;
+  const skin = useLook().skin, fluid = useFluid();
   if (!items.some((it) => it.k > 0)) return null;
   // La peau des bulles change d'une vidéo à l'autre ; la règle reste : l'appelant à gauche, elle à droite.
   const look = (agent: boolean): React.CSSProperties => {
-    if (skin === 'ink') return agent
+    if (fluid || skin === 'ink') return agent
       ? { background: INK, color: '#FFFFFF', boxShadow: '0 18px 40px -18px rgba(0,0,0,0.5)' }
       : { background: '#FFFFFF', color: INK, boxShadow: `0 14px 34px -18px rgba(40,30,60,0.28), 0 0 0 1px ${PLATE}` };
     if (skin === 'soft') return agent
@@ -229,15 +232,15 @@ export function ChatThread({ t, s, y, bottom, size, lang }: { t: number; s: TSce
         if (k <= 0) return null;
         const agent = l.who === 'agent';
         return (
-          <div key={i} style={{ position: 'absolute', top: 40 + top - scroll, left: side, right: side, display: 'flex', flexDirection: 'column', alignItems: agent ? 'flex-end' : 'flex-start', opacity: Math.min(1, k * 1.4), transform: `translateY(${(1 - k) * 28}px) scale(${0.95 + 0.05 * k})`, transformOrigin: agent ? '100% 0' : '0 0' }}>
-            <div style={{ height: label, fontSize: 21, letterSpacing: '0.14em', fontWeight: 600, color: agent ? (skin === 'ink' ? INK : INDIGO) : BODY, padding: '0 8px' }}>
+          <div key={i} style={{ position: 'absolute', top: 40 + top - scroll, left: side, right: side, display: 'flex', flexDirection: 'column', alignItems: agent ? 'flex-end' : 'flex-start', ...(fluid ? bubble(t - l.at + 0.3, agent) : { opacity: Math.min(1, k * 1.4), transform: `translateY(${(1 - k) * 28}px) scale(${0.95 + 0.05 * k})` }), transformOrigin: agent ? '100% 0' : '0 0' }}>
+            <div style={{ height: label, fontSize: 21, letterSpacing: '0.14em', fontWeight: 600, color: agent ? (fluid || skin === 'ink' ? INK : INDIGO) : BODY, padding: '0 8px' }}>
               {l.tag ? <span style={{ padding: '3px 10px', borderRadius: 999, border: `1px solid ${INDIGO}55`, marginRight: 10 }}>{l.tag}</span> : null}
               {agent ? STR[lang].agent : STR[lang].caller}
             </div>
             <div style={{ maxWidth: maxW, padding: `${pad}px ${pad + 6}px`, borderRadius: radius, borderBottomLeftRadius: agent ? radius : 8, borderBottomRightRadius: agent ? 8 : radius, ...look(agent), fontSize: fs, lineHeight: 1.25, fontWeight: 400, letterSpacing: '-0.01em' }}>
-              {l.words.map((w, j) => {
+              {(fluid ? glue(l.words) : l.words).map((w, j) => {
                 const wk = p(t, l.at + w.start - 0.04, 0.2, EASE_OUT);
-                return <span key={j} style={{ display: 'inline-block', marginRight: '0.26em', opacity: 0.18 + 0.82 * wk }}>{w.w}</span>;
+                return <span key={j} style={{ display: 'inline-block', marginRight: '0.26em', ...(fluid ? spokenWord(t - l.at - w.start) : { opacity: 0.18 + 0.82 * wk }) }}>{w.w}</span>;
               })}
             </div>
           </div>
@@ -323,11 +326,12 @@ function ClientChip({ t, from, chip }: { t: number; from: number; chip: { name: 
 }
 
 function LangPills({ t, s }: { t: number; s: TScene }) {
-  const cur = s.tlines.findIndex((l) => t >= l.at - 0.1 && t < l.until);
+  // deux répliques seulement (la pub) : l'anglais et le néerlandais, le français vient d'être parlé
+  const n = s.tlines.findIndex((l) => t >= l.at - 0.1 && t < l.until), cur = n < 0 ? n : n + 3 - Math.min(3, s.tlines.length);
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, top: 520, display: 'flex', justifyContent: 'center', gap: 18, ...ff, ...reveal(t, s.at + 0.1, 0.5) }}>
       {['Français', 'English', 'Nederlands'].map((l, i) => {
-        const lit = s.tlines.length ? i === cur : true;
+        const lit = s.tlines.length === 2 && t < s.tlines[0].at - 0.1 ? i === 0 : s.tlines.length ? i === cur : true;
         return <span key={l} style={{ padding: '12px 26px', borderRadius: 999, fontSize: 30, fontWeight: 500, color: lit ? '#fff' : INK, background: lit ? INK : '#fff', boxShadow: `0 0 0 1px ${PLATE}` }}>{l}</span>;
       })}
     </div>
@@ -434,7 +438,7 @@ function AnyPhone(props: { t: number; inAt: number; outAt: number; children: Rea
 }
 
 function Scene({ t, s, until, prev, levels, fps, lang, F, index = 0 }: { t: number; s: TScene; /** la vraie fin du plan, quand la sortie est retardée */ until?: number; prev?: TScene; levels: Levels; fps: number; lang: Lang; F: Fmt; index?: number }) {
-  const cine = useCine();
+  const cine = useCine(), fluid = useFluid();
   const v = s.visual;
   const L = STR[lang];
   const k = p(t, s.at, 0.35, EASE_OUT) * (1 - p(t, s.out - 0.3, 0.3));
@@ -465,7 +469,7 @@ function Scene({ t, s, until, prev, levels, fps, lang, F, index = 0 }: { t: numb
       body = (
         <>
           {body}
-          <div style={{ position: 'absolute', left: 540 - 186, top: 1000, width: 373, transformOrigin: '50% 50%', opacity: Math.min(1, k2 * 1.5), transform: `translateZ(${60 + 220 * k2}px) translateY(${(1 - k2) * 80}px) rotateX(${(1 - k2) * 25}deg) scale(${1.4 + 0.5 * k2})`, borderRadius: 23, background: 'rgba(250,250,252,0.97)', boxShadow: '0 30px 60px -20px rgba(40,20,80,0.35), 0 0 0 1px rgba(0,0,0,0.04)' }}>
+          <div style={{ position: 'absolute', left: 540 - 186, top: 1000, width: 373, transformOrigin: '50% 50%', opacity: Math.min(1, k2 * 1.5), transform: `${fluid ? 'perspective(1700px) ' : ''}translateZ(${60 + 220 * k2}px) translateY(${(1 - k2) * 80}px) rotateX(${(1 - k2) * 25}deg) scale(${1.4 + 0.5 * k2})`, borderRadius: 23, background: 'rgba(250,250,252,0.97)', boxShadow: '0 30px 60px -20px rgba(40,20,80,0.35), 0 0 0 1px rgba(0,0,0,0.04)' }}>
             <Notification kind="qwillio" title={v.title} desc={v.desc} time={L.now} />
           </div>
         </>
@@ -507,6 +511,8 @@ function Scene({ t, s, until, prev, levels, fps, lang, F, index = 0 }: { t: numb
   }
   else if (v.kind === 'learn') body = <LearnCard t={t} s={s} question={v.question} answer={v.answer} lang={lang} />;
   else if (v.kind === 'message') body = <MessageNote t={t} from={s.card} lang={lang} />;
+  else if (v.kind === 'clone') body = <VoiceClone t={t} from={s.card} ready={s.learned!} top={760} />;
+  else if (v.kind === 'engines') body = <><Orb t={t} size={300} y={520} levels={levels} fps={fps} /><Engines t={t} from={s.card} top={900} /></>;
   else if (v.kind === 'mac') body = <MacCard t={t} s={until === undefined ? s : { ...s, out: until }} />;
   else if (v.kind === 'type' && v.tag) {
     const tk = reveal(t, s.at + 0.05, 0.5);
@@ -515,26 +521,43 @@ function Scene({ t, s, until, prev, levels, fps, lang, F, index = 0 }: { t: numb
   }
   /* Une scène de citation porte sa phrase dans la carte : le titre au-dessus
      ferait deux citations à l'écran. */
-  const quoteOnly = v.kind === 'x' && (v as any).scene === 'quote' && !!(v as any).opts?.text;
+  const quoteOnly = !fluid && v.kind === 'x' && (v as any).scene === 'quote' && !!(v as any).opts?.text;
   const tsay = quoteOnly ? undefined : s.tsay;
   if (F.land) {
     // 16:9 : la colonne de gauche porte le titre (ou la conversation quand
     // personne ne raconte), la scène tourne à droite. Un plan sans scène (« type »)
     // prend toute la largeur.
     const L2 = F.land;
-    if (!over && !s.tsay && s.tlines.length && v.kind !== 'langs') over = <ChatThread t={t} s={s} y={260} bottom={F.h / L2.col.k - 60} size={F.spokenSize} lang={lang} />;
-    const title = tsay && <Said line={tsay} t={t} size={v.kind === 'type' ? F.typeSize : F.saySize} y={v.kind === 'type' ? F.typeY : F.sayY} />;
+    // en fluide, la caméra est déjà sur les bulles du téléphone : pas de seconde copie à gauche
+    const onPhone = fluid && v.kind === 'x' && ['split', 'livecall'].includes(v.scene);
+    if (!over && !onPhone && !s.tsay && s.tlines.length && v.kind !== 'langs') over = <ChatThread t={t} s={s} y={260} bottom={F.h / L2.col.k - 60} size={F.spokenSize} lang={lang} />;
+    const alone = v.kind === 'type' || (!!fluid && bare(s));
+    const title = tsay && <Said line={tsay} t={t} size={alone ? F.typeSize : F.saySize} y={alone ? F.typeY : F.sayY} big={alone} />;
     const stage = <AbsoluteFill style={{ transformStyle: 'preserve-3d' }}>{body}</AbsoluteFill>;
-    if (v.kind === 'type' && !body) return <AbsoluteFill><div style={{ position: 'absolute', left: 420, width: 1080, top: 0, height: 1240, transformOrigin: '0 0', transform: `scale(${F.h / 1240})` }}>{over}{title}</div></AbsoluteFill>;
+    if (alone && !body) return <AbsoluteFill><div style={{ position: 'absolute', left: 420, width: 1080, top: 0, height: 1240, transformOrigin: '0 0', transform: `scale(${F.h / 1240})` }}>{over}{title}</div></AbsoluteFill>;
     return (
       <AbsoluteFill>
+        {fluid ? <FluidRig id={String(index)} t={t} s={s} index={index} F={F}>{body}</FluidRig> : (
         <div style={{ position: 'absolute', left: L2.stage.x, top: L2.stage.y, width: 1080, height: 1920, transformOrigin: '0 0', transform: `scale(${L2.stage.k})` }}>
           {cine ? <CameraRig t={t} at={s.at} out={until ?? s.out} leave={s.out} index={index}>{stage}</CameraRig> : stage}
         </div>
+        )}
         <div style={{ position: 'absolute', left: L2.col.x, top: 0, width: 1080, height: F.h / L2.col.k, transformOrigin: '0 0', transform: `scale(${L2.col.k})` }}>
           {over}
           {title}
         </div>
+      </AbsoluteFill>
+    );
+  }
+  if (fluid) {
+    return (
+      <AbsoluteFill>
+        {/* une conversation sans titre remonte : le bas de l'écran est couvert par l'interface de TikTok et de Reels */}
+        <AbsoluteFill style={{ transform: over && !tsay && F.h > 1500 ? 'translateY(-190px)' : undefined }}>
+          <FluidRig id={String(index)} t={t} s={s} index={index} F={F}>{body}</FluidRig>
+          {over}
+        </AbsoluteFill>
+        {tsay && <Said line={tsay} t={t} size={bare(s) ? F.typeSize : F.saySize} y={bare(s) ? F.typeY : F.sayY} big={bare(s)} />}
       </AbsoluteFill>
     );
   }
@@ -561,15 +584,15 @@ function Scene({ t, s, until, prev, levels, fps, lang, F, index = 0 }: { t: numb
 
 /* ------------------------------------------------------------------ la vidéo */
 
-export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poster?: boolean }> = ({ id, format, cine = false, poster = false }) => {
+export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poster?: boolean; /** le rendu fluide (./fluid.tsx) : l'image seule, à poser sur la bande son déjà mixée */ fluid?: boolean; /** une frise toute faite, à la place de celle de `id` (la pub de 65 s) */ timeline?: Timeline & { pal?: Palette[] } }> = ({ id, format, cine = false, poster = false, fluid = false, timeline }) => {
   useOutfit();
   useFonts();
   const { fps } = useVideoConfig();
   const F = FORMATS[format];
-  const T = React.useMemo(() => buildTimeline(id), [id]);
+  const T = React.useMemo(() => timeline ?? buildTimeline(id), [id, timeline]);
   const L = STR[T.lang];
   const t = useCurrentFrame() / fps;
-  const levels = useVoiceLevels(T, fps);
+  const levels = (fluid ? useWordLevels : useVoiceLevels)(T, fps);
   const look = lookFor(id);
   const at = (s: number) => Math.round(s * fps);
 
@@ -588,6 +611,42 @@ export const Short: React.FC<{ id: string; format: Format; cine?: boolean; poste
   const heldOut = last.out + MARK_HOLD;
   const held: TScene = { ...last, out: heldOut, tsay: last.tsay && last.tsay.out > markAt - 0.2 ? { ...last.tsay, out: heldOut - 0.1 } : last.tsay };
   const lastOn = between(t, last.at, heldOut + 0.05);
+
+  if (fluid) {
+    const pal = timeline?.pal ?? palettes(T), n = T.scenes.length;
+    const keys: [number, Palette][] = [...T.scenes.map((s, i): [number, Palette] => [s.at, pal[i]]), [T.end.at + MARK_HOLD - 0.2, 'light']];
+    return (
+      <CineCtx.Provider value>
+      <LookCtx.Provider value={look}>
+      <AbsoluteFill style={{ background: C.void }}>
+        <Ground t={t} w={F.w} h={F.h} keys={keys} />
+        {T.scenes.map((s, i) => {
+          const last_ = i === n - 1, sc = last_ ? held : s;
+          // la première image n'est jamais vide : la scène d'ouverture a déjà commencé, puis l'heure se recale sur la voix
+          const now = i ? t : t + 0.5 * Math.exp(-t / 0.5);
+          return (
+            <FluidCtx.Provider key={i} value={inkOf(pal[i])}>
+              <Act id={`sc${i}`} t={t} a={s.at} b={sc.out} w={F.w} h={F.h} enter={i ? cutAfter(id, i - 1) : 'none'} exit={last_ ? 'none' : cutAfter(id, i)} push={0}>
+                <AbsoluteFill style={{ opacity: last_ ? 1 - go(t, s.out - 0.25, 0.4) : 1 }}><Scene t={now} s={sc} until={last_ ? s.out : undefined} prev={T.scenes[i - 1]} levels={levels} fps={fps} lang={T.lang} F={F} index={i} /></AbsoluteFill>
+              </Act>
+            </FluidCtx.Provider>
+          );
+        })}
+        {t >= markAt && (
+          <FluidCtx.Provider value={inkOf('light')}>
+          <AbsoluteFill style={F.land ? { left: F.land.end.x, top: F.land.end.y, width: 1080, height: 1920, transformOrigin: '0 0', transform: `scale(${F.land.end.k})` } : { transformOrigin: '540px 960px', transform: `translateY(${F.end.dy}px) scale(${F.end.k * (1 + 0.012 * Math.max(0, t - T.end.formed))})` }}>
+            <div style={{ position: 'absolute', inset: 0, transformOrigin: `540px ${J.close.y}px`, transform: `rotate(${6 * Math.sin((t - T.end.formed) * 1.7) * go(t, T.end.formed, 1.2)}deg)` }}><MarkIn id={`c-${id}`} dt={t - markAt} extra={extra} /></div>
+            <FluidTitle words={[{ w: 'Qwillio', start: 0 }]} hot={[]} at={T.end.formed - 0.3} out={999} t={t} size={104} y={J.close.y + J.close.R + 118} solo />
+            <FluidTitle words={T.end.say.words} hot={T.end.say.serif} at={T.end.say.at} out={999} t={t} size={62} y={J.close.y + J.close.R + 262} solo />
+            <div style={{ position: 'absolute', left: 0, right: 0, top: J.close.y + J.close.R + 380, textAlign: 'center', fontSize: 36, color: C.body, opacity: go(t, T.end.say.at + 1.4, 0.6), filter: `blur(${(1 - go(t, T.end.say.at + 1.4, 0.6)) * 10}px)`, transform: `translateY(${(1 - go(t, T.end.say.at + 1.4, 0.6)) * 30}px)`, ...ff }}>{L.cta}</div>
+          </AbsoluteFill>
+          </FluidCtx.Provider>
+        )}
+      </AbsoluteFill>
+      </LookCtx.Provider>
+      </CineCtx.Provider>
+    );
+  }
 
   return (
     <CineCtx.Provider value={cine}>

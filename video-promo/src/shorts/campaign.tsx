@@ -19,6 +19,7 @@ import { EASE_IN_OUT, EASE_OUT, mix, p } from '../lib';
 import { reveal, spring } from '../pub3/Pub3';
 import { Device, H, InCallScreen, IncomingCall, LockScreen, Notification, W, sf } from '../pub3/ios';
 import { Phone3D, useCine } from './cine';
+import { bubble, glue, spokenWord, useFluid } from './fluid';
 import type { TScene } from './Short';
 import type { Lang } from './types';
 
@@ -48,10 +49,11 @@ function PhoneAt({ t, s, x, y, angle = 0, children }: { t: number; s: TScene; x:
  * d'origine (scène « notif » de Short.tsx) : « j'aimais bien les effets 3D ».
  */
 function Pop3D({ t, at, title, desc, time = 'maintenant', y = 1000 }: { t: number; at: number; title: string; desc: string; time?: string; y?: number }) {
+  const fluid = useFluid();
   if (!useCine() || t < at) return null;
   const k = 1 - Math.pow(2, -10 * Math.min(1, (t - at) / 0.9));
   return (
-    <div style={{ position: 'absolute', left: 540 - 186, top: y, width: 373, transformOrigin: '50% 50%', opacity: Math.min(1, k * 1.5), transform: `translateZ(${60 + 220 * k}px) translateY(${(1 - k) * 80}px) rotateX(${(1 - k) * 25}deg) scale(${1.4 + 0.5 * k})`, borderRadius: 23, background: 'rgba(250,250,252,0.97)', boxShadow: '0 30px 60px -20px rgba(40,20,80,0.35), 0 0 0 1px rgba(0,0,0,0.04)' }}>
+    <div style={{ position: 'absolute', left: 540 - 186, top: y, width: 373, transformOrigin: '50% 50%', opacity: Math.min(1, k * 1.5), transform: fluid ? `perspective(1700px) translateZ(${60 + 220 * k}px) translateY(${(1 - k) * 220 + 6 * Math.sin(t * 1.8)}px) rotateX(${(1 - k) * 45}deg) rotateY(${3 * Math.sin(t * 1.2)}deg) scale(${1.2 + 0.7 * k})` : `translateZ(${60 + 220 * k}px) translateY(${(1 - k) * 80}px) rotateX(${(1 - k) * 25}deg) scale(${1.4 + 0.5 * k})`, borderRadius: 23, background: 'rgba(250,250,252,0.97)', boxShadow: '0 30px 60px -20px rgba(40,20,80,0.35), 0 0 0 1px rgba(0,0,0,0.04)' }}>
       <Notification kind="qwillio" title={title} desc={desc} time={time} />
     </div>
   );
@@ -59,11 +61,22 @@ function Pop3D({ t, at, title, desc, time = 'maintenant', y = 1000 }: { t: numbe
 
 /* ------------------------------------------------------------------ l'appel vu dans le téléphone */
 
+/** La voix en train de parler, au-dessus des bulles : mauve quand c'est elle, gris quand c'est l'appelant. */
+function Wave({ t, s }: { t: number; s: TScene }) {
+  const l = s.tlines.find((x) => t >= x.at - 0.1 && t <= x.end + 0.1), agent = l?.who === 'agent';
+  const k = l ? Math.min(1, (t - l.at + 0.1) * 6, (l.end + 0.1 - t) * 6) : 0;
+  return (
+    <div style={{ height: 74, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, marginBottom: 8 }}>
+      {Array.from({ length: 27 }, (_, i) => <div key={i} style={{ width: 5, height: 68, borderRadius: 5, background: agent ? INDIGO : '#A5AAB5', transform: `scaleY(${0.09 + 0.85 * Math.max(0, k) * Math.abs(Math.sin(t * 7.1 + i * 0.62) * Math.sin(t * 4.3 + i * 0.27)) * Math.sin(((i + 1) / 28) * Math.PI)})` }} />)}
+    </div>
+  );
+}
+
 /** L'écran de l'app Qwillio pendant qu'elle répond : la transcription en direct. */
 export function LiveCall({ t, s, who }: { t: number; s: TScene; who: string }) {
   const lines = s.tlines.filter((l) => t >= l.at - 0.3);
   const shown = lines.slice(-3);
-  const sec = Math.max(0, Math.floor(t - s.at));
+  const sec = Math.max(0, Math.floor(t - s.at)), fluid = useFluid();
   return (
     <div style={{ position: 'relative', width: W, height: H, background: '#F2F2F7', overflow: 'hidden', ...sf }}>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 70, textAlign: 'center' }}>
@@ -73,12 +86,13 @@ export function LiveCall({ t, s, who }: { t: number; s: TScene; who: string }) {
         <div style={{ fontSize: 26, fontWeight: 600, marginTop: 14, color: '#000', letterSpacing: -0.4 }}>{who}</div>
       </div>
       <div style={{ position: 'absolute', left: 14, right: 14, bottom: 60, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {fluid && <Wave t={t} s={s} />}
         {shown.map((l, i) => {
           const agent = l.who === 'agent';
           const k = p(t, l.at - 0.3, 0.4, EASE_OUT);
           return (
-            <div key={`${l.file}-${i}`} style={{ alignSelf: agent ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '12px 16px', borderRadius: 22, fontSize: 21, lineHeight: '27px', background: agent ? INDIGO : '#fff', color: agent ? '#fff' : '#000', opacity: k, transform: `translateY(${(1 - k) * 14}px)` }}>
-              {l.words.map((w, j) => <span key={j} style={{ opacity: 0.25 + 0.75 * p(t, l.at + w.start - 0.04, 0.2) }}>{w.w} </span>)}
+            <div key={`${l.file}-${i}`} style={{ alignSelf: agent ? 'flex-end' : 'flex-start', maxWidth: '86%', padding: '12px 16px', borderRadius: 22, fontSize: 21, lineHeight: '27px', background: agent ? INDIGO : '#fff', color: agent ? '#fff' : '#000', ...(fluid ? bubble(t - l.at + 0.3, agent) : { opacity: k, transform: `translateY(${(1 - k) * 14}px)` }) }}>
+              {(fluid ? glue(l.words) : l.words).map((w, j) => <span key={j} style={fluid ? spokenWord(t - l.at - w.start) : { opacity: 0.25 + 0.75 * p(t, l.at + w.start - 0.04, 0.2) }}>{w.w} </span>)}
             </div>
           );
         })}
@@ -126,6 +140,7 @@ function Split({ t, s, o, lang }: { t: number; s: TScene; o: any; lang: Lang }) 
 
 function Clock({ t, s, o }: { t: number; s: TScene; o: any }) {
   const k = p(t, s.at + 0.2, Math.max(0.5, s.out - s.at - 0.8), EASE_IN_OUT);
+  const fluid = useFluid();
   const now = mix(o.from, o.to ?? o.from, k);
   const night = Math.min(1, Math.max(0, (now - 18 * 60) / 180)) * (now > 6 * 60 + 600 ? 1 : now < 9 * 60 ? 0 : 1);
   const dayK = Math.min(1, Math.max(0, (now - 6 * 60) / (18 * 60)));
@@ -137,7 +152,7 @@ function Clock({ t, s, o }: { t: number; s: TScene; o: any }) {
   return (
     <>
       <div style={{ ...card, left: 90, right: 90, top: g.top, height: g.height, overflow: 'hidden', ...appear(t, s.at + 0.1, 0.6) }}>
-        <div style={{ position: 'absolute', inset: 0, background: `linear-gradient(180deg, rgba(122,95,255,${0.04 + 0.1 * night}), rgba(255,255,255,0))` }} />
+        <div style={{ position: 'absolute', inset: 0, background: fluid ? 'none' : `linear-gradient(180deg, rgba(122,95,255,${0.04 + 0.1 * night}), rgba(255,255,255,0))` }} />
         <div style={{ position: 'absolute', left: 0, right: 0, top: g.numTop, textAlign: 'center', fontSize: g.num, fontWeight: 300, letterSpacing: '-0.04em', color: INK, fontVariantNumeric: 'tabular-nums', ...ff }}>{hhmm(now)}</div>
         <div style={{ position: 'absolute', left: 60, right: 60, top: g.bar, height: 6, borderRadius: 6, background: '#F1F0EE' }}>
           <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${dayK * 100}%`, borderRadius: 6, background: INDIGO }} />
@@ -189,8 +204,8 @@ function SettingsScreen({ t, s, o }: { t: number; s: TScene; o: any }) {
 function Quote({ t, s, o }: { t: number; s: TScene; o: any }) {
   /* Une carte de citation, avec les VRAIS guillemets autour de la phrase.
      L'ancienne version posait deux chevrons géants et pâles autour d'un vide. */
-  const k = spring(p(t, s.at + 0.1, 1.0, (x) => x));
-  if (!o.text) return null;
+  const k = spring(p(t, s.at + 0.1, 1.0, (x) => x)), fluid = useFluid();
+  if (!o.text || fluid) return null; // la phrase est déjà écrite en grand, au rythme de la voix
   return (
     <div style={{ ...card, left: 90, right: 90, top: 780, padding: '72px 72px 60px', opacity: k, transform: `translateY(${(1 - k) * 60}px)` }}>
       <div style={{ fontSize: 64, lineHeight: 1.25, fontWeight: 600, letterSpacing: '-0.01em', color: INK, textAlign: 'center', ...ff }}>«&nbsp;{o.text}&nbsp;»</div>
@@ -204,6 +219,7 @@ function Quote({ t, s, o }: { t: number; s: TScene; o: any }) {
 /* ------------------------------------------------------------------ c04 : la pile d'appels, puis le ticket */
 
 function Pile({ t, s, o }: { t: number; s: TScene; o: any }) {
+  const fluid = useFluid();
   const calls: [string, string][] = o.calls;
   const n = calls.filter((_, i) => t >= s.at + 0.4 + i * 0.9).length;
   return (
@@ -215,7 +231,7 @@ function Pile({ t, s, o }: { t: number; s: TScene; o: any }) {
           ))}
         </LockScreen>
       </PhoneAt>
-      <div style={{ position: 'absolute', right: 70, top: 520, width: 200, height: 200, borderRadius: 200, background: INK, color: '#fff', display: 'grid', placeItems: 'center', textAlign: 'center', ...ff, transform: `scale(${n ? 0.8 + 0.2 * spring(p(t, s.at + 0.4 + (n - 1) * 0.9, 0.6, (x) => x)) : 0})` }}>
+      <div style={{ position: 'absolute', right: fluid ? 190 : 70, top: fluid ? 545 : 520, width: 200, height: 200, borderRadius: 200, background: INK, color: '#fff', display: 'grid', placeItems: 'center', textAlign: 'center', ...ff, transform: `scale(${n ? 0.8 + 0.2 * spring(p(t, s.at + 0.4 + (n - 1) * 0.9, 0.6, (x) => x)) : 0})` }}>
         <div><div style={{ fontSize: 96, fontWeight: 600, lineHeight: 1 }}>{n}</div><div style={{ fontSize: 22, letterSpacing: '0.12em' }}>{o.unit}</div></div>
       </div>
     </>
@@ -360,12 +376,13 @@ function Voicemail({ t, s, o }: { t: number; s: TScene; o: any }) {
 /* ------------------------------------------------------------------ c08 : le panneau de la porte */
 
 function Sign({ t, s, o }: { t: number; s: TScene; o: any }) {
+  const line = useFluid()?.ink ?? INK;
   const swing = Math.sin((t - s.at) * 2.2) * 6 * Math.exp(-(t - s.at) * 0.4);
   const flip = o.flipAt !== undefined ? p(t, s.at + o.flipAt, 0.7, EASE_IN_OUT) : 0;
   const side = flip < 0.5;
   return (
     <div style={{ position: 'absolute', left: 540 - 300, top: 560, width: 600, perspective: 1600, ...appear(t, s.at + 0.1) }}>
-      <svg width={600} height={160} style={{ position: 'absolute', top: -150 }}><path d="M300 0 L120 150 M300 0 L480 150" stroke={INK} strokeWidth={3} fill="none" /><circle cx={300} cy={6} r={10} fill={INK} /></svg>
+      <svg width={600} height={160} style={{ position: 'absolute', top: -150 }}><path d="M300 0 L120 150 M300 0 L480 150" stroke={line} strokeWidth={3} fill="none" /><circle cx={300} cy={6} r={10} fill={line} /></svg>
       <div style={{ transformOrigin: '50% -150px', transform: `rotate(${swing}deg) rotateY(${flip * 180}deg)`, transformStyle: 'preserve-3d' }}>
         <div style={{ height: 380, borderRadius: 36, background: side ? '#fff' : INDIGO, boxShadow: `0 0 0 1px ${PLATE}, 0 60px 90px -40px rgba(60,30,120,0.4)`, display: 'grid', placeItems: 'center', textAlign: 'center', transform: side ? 'none' : 'rotateY(180deg)', ...ff }}>
           <div>
@@ -398,11 +415,12 @@ function Orders({ t, s, o }: { t: number; s: TScene; o: any }) {
 
 function City({ t, s, o }: { t: number; s: TScene; o: any }) {
   const words: [string, string, number, number][] = o.words; // texte, langue, x, y
+  const fluid = useFluid();
   return (
     <>
       <div style={{ position: 'absolute', left: 0, right: 0, top: 640, textAlign: 'center', ...ff, ...appear(t, s.at + 0.1, 0.7) }}>
-        <div style={{ fontSize: 150, color: INK, letterSpacing: '-0.03em', ...serif }}>{o.city}</div>
-        <div style={{ fontSize: 44, color: BODY, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>{o.time}</div>
+        <div style={{ fontSize: fluid ? 190 : 150, color: fluid?.ink ?? INK, letterSpacing: '-0.03em', ...(fluid ? { fontWeight: 600 } : serif) }}>{o.city}</div>
+        <div style={{ fontSize: 44, color: fluid?.soft ?? BODY, marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>{o.time}</div>
       </div>
       {words.map(([w, lang, x, y], i) => {
         const at = s.at + 0.6 + i * 0.5;

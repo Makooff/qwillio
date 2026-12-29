@@ -10,6 +10,8 @@ export type Visual =
   | { kind: 'learn'; question: string; answer: string }
   | { kind: 'message' }
   | { kind: 'mac' }
+  | { kind: 'clone' }
+  | { kind: 'engines' }
   | { kind: 'relay'; busy: string; name: string; initials: string; time: string; took: { title: string; desc: string } }
   | { kind: 'rules' }
   // les mises en scène propres à une seule vidéo de la campagne (src/shorts/campaign.tsx)
