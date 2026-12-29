@@ -348,9 +348,17 @@ const SPEECH: Record<SignalKind, [string, number, number][]> = {
  * moment fort, `swoosh` au changement de scène (son sommet, 0,16 s plus loin, tombe sur la coupe).
  */
 const SWOOSH = 0.32; // en temps
+/** Les fichiers d'origine sont joués entiers, sans retouche : [silence en tête (s), volume]. */
+const SOURCE: Record<string, [number, number]> = { pop: [0.06, 1.1], confirm: [0.045, 0.6], long: [0.02, 1], swoosh: [0.12, 1.2], notif: [1.1, 1] };
+function Fx({ id, from, v }: { id: string; from: number; v: number }) {
+  const { fps } = useVideoConfig();
+  const [lead, gain] = SOURCE[id];
+  const start = from - Math.round(lead * fps);
+  return <Sequence from={Math.max(0, start)} layout="none"><Audio src={staticFile(`signal/fx-${id}.wav`)} startFrom={Math.max(0, -start)} volume={gain * v} /></Sequence>;
+}
 const FX: Record<SignalKind, [string, number, number][]> = {
   produit: [
-    ['buzz', 0, 0.5], ['buzz', 3, 0.3], ['swoosh', 9 - SWOOSH, 0.5], ['long', 9, 0.9], ['notif', 12, 0.6], ['notif', 14, 0.6], ['notif', 16, 0.6], ['notif', 18, 0.6],
+    ['pop', 0, 0.8], ['swoosh', 9 - SWOOSH, 0.5], ['long', 9, 0.6], ['notif', 12, 0.6], ['notif', 14, 0.6], ['notif', 16, 0.6], ['notif', 18, 0.6],
     ['pop', 20, 0.85], ['pop', 22.5, 0.85], ['confirm', 23.75, 0.75], ['pop', 25.05, 0.8], ['pop', 26.25, 0.8], ['swoosh', 27.5 - SWOOSH, 0.45], ['pop', 27.5, 0.85], ['confirm', 30, 0.85],
   ],
   affiliation: [
@@ -390,12 +398,12 @@ export function SignalFilm({ kind }: { kind: SignalKind; format: SignalFormat })
     <AbsoluteFill style={{ background: VOID }}>
       <Audio src={staticFile('signal/music-116.mp3')} startFrom={Math.round(MUSIC_FROM[kind] * B * fps)} volume={vol} />
       {lines.map(([id, b]) => <Sequence key={id} from={at(b)} layout="none"><Audio src={staticFile(`signal/${id}.mp3`)} volume={1} /></Sequence>)}
-      {FX[kind].map(([id, b, v], i) => <Sequence key={i} from={at(b)} layout="none"><Audio src={staticFile(`signal/fx-${id}.wav`)} volume={v} /></Sequence>)}
+      {FX[kind].map(([id, b, v], i) => <Fx key={i} id={id} from={at(b)} v={v} />)}
       {kind === 'affiliation' && Object.values(COUNT).flatMap((c) => TICKS.map((k, i) => (
-        <Sequence key={`${c.at}-${k}`} from={hook + countStart(c) + k}><Audio src={staticFile(`signal/fx-${i < TICKS.length - 1 ? `c${i + 1}` : 'confirm'}.wav`)} volume={0.75} /></Sequence>
+        <Fx key={`${c.at}-${k}`} id={i < TICKS.length - 1 ? 'pop' : 'confirm'} from={hook + countStart(c) + k} v={0.7} />
       )))}
       <Sequence from={hook + Math.round((end + 0.5) * fps)} layout="none"><Audio src={staticFile('jingle.mp3')} volume={0.9} /></Sequence>
-      {HOOK_FX[kind].map(([id, b, v], i) => <Sequence key={`h${i}`} from={Math.round(b * B * fps)} layout="none"><Audio src={staticFile(`signal/fx-${id}.wav`)} volume={v} /></Sequence>)}
+      {HOOK_FX[kind].map(([id, b, v], i) => <Fx key={`h${i}`} id={id} from={Math.round(b * B * fps)} v={v} />)}
       <Sequence durationInFrames={hook}>{kind === 'produit' ? <HookProduit t={frame / fps} w={width} h={height} /> : <HookAffiliation t={frame / fps} w={width} h={height} />}</Sequence>
       <Sequence from={hook}>{kind === 'produit' ? <Produit t={t} w={width} h={height} /> : <Affiliation t={t} w={width} h={height} />}</Sequence>
     </AbsoluteFill>
