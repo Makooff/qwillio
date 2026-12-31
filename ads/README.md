@@ -6,6 +6,7 @@ Tout ce qui est programmé dans Buffer, rangé par type puis par date. Un dossie
 ads/
   videos/   les films : <date>_<nom>/
   images/   les visuels fixes : <date>_<nom>/
+  partenaires/   l'affiliation, à envoyer en privé, jamais programmée
 ```
 
 ## Vidéos
@@ -13,13 +14,11 @@ ads/
 | Date | Film | Durée | Formats | Dossier |
 | --- | --- | --- | --- | --- |
 | lundi 4 janvier 2027, 19:00 | Signal | 35 s | 9:16, 4:5, 16:9 | [ouvrir](videos/2027-01-04_signal/) |
-| mercredi 13 janvier 2027, 19:00 | Affiliation, 30 % tant qu'il reste client | 33 s | 9:16, 4:5, 16:9 | [ouvrir](videos/2027-01-13_affiliation/) |
 | mardi 19 janvier 2027, 19:00 | Départs, le panneau de gare | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-01-19_departs/) |
 | mardi 26 janvier 2027, 19:00 | Septante-cinq | 17 s | 9:16, 4:5 | [ouvrir](videos/2027-01-26_septante-cinq/) |
 | vendredi 29 janvier 2027, 19:00 | Sous le capot (garage) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-01-29_sous-le-capot/) |
 | mardi 2 février 2027, 19:00 | La pile de notes | 14 s | 9:16, 4:5 | [ouvrir](videos/2027-02-02_pile-de-notes/) |
 | vendredi 5 février 2027, 19:00 | Table pour deux (Saint-Valentin) | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-02-05_table-pour-deux/) |
-| vendredi 12 février 2027, 19:00 | Le ticket (affiliation) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-02-12_le-ticket/) |
 | mardi 16 février 2027, 19:00 | Chantier (toitures) | 21 s | 9:16, 4:5 | [ouvrir](videos/2027-02-16_chantier/) |
 | vendredi 19 février 2027, 19:00 | Qui est-ce ? | 16 s | 9:16, 4:5 | [ouvrir](videos/2027-02-19_qui-est-ce/) |
 | vendredi 26 février 2027, 19:00 | Trois lignes (français, néerlandais, anglais) | 18 s | 9:16, 4:5 | [ouvrir](videos/2027-02-26_trois-lignes/) |
@@ -44,7 +43,16 @@ ads/
 | mardi 9 février 2027, 19:00 | Carrousel : un bon message | [ouvrir](images/2027-02-09_un-bon-message/) |
 | mardi 23 février 2027, 19:00 | Carrousel : le prix, sans astérisque | [ouvrir](images/2027-02-23_le-prix-sans-asterisque/) |
 | vendredi 12 mars 2027, 19:00 | Carrousel : une journée, deux agendas | [ouvrir](images/2027-03-12_une-journee-deux-agendas/) |
-| sans date | Affiliation, trois visuels | [ouvrir](images/affiliation_sans-date/) |
+
+## Pour les partenaires
+
+L'affiliation n'est plus publiée sur les réseaux : les clients y verraient une commission. À envoyer en privé à ceux qui peuvent recommander Qwillio (comptables, agences web, fournisseurs).
+
+| Contenu | Dossier |
+| --- | --- |
+| Film : 30 % tant qu'il reste client (33 s) | [ouvrir](partenaires/film-affiliation/) |
+| Film : le ticket (18 s) | [ouvrir](partenaires/film-le-ticket/) |
+| Trois visuels | [ouvrir](partenaires/visuels/) |
 
 ## Quel fichier pour quel réseau
 
