@@ -21,7 +21,6 @@ Les bios de profil, le logo et les bannières sont dans contenu-social/.
 17  lundi 4 janvier 2027         19:00  film  f17  Signal : Qwillio en 35 secondes (+ YouTube 16:9 et Short)
 18  jeudi 7 janvier 2027         12:00  photo p18  Vos données restent en Europe
 19  dimanche 10 janvier 2027     12:00  photo p19  Elle parle français, Ze spreekt Nederlands
-20  mercredi 13 janvier 2027     19:00  film  f20  Affiliation : 30 % tant qu'il reste client (+ YouTube 16:9 et Short)
 
 CAMPAGNE « ET SI ÇA SONNE ? » (19 janvier au 30 mars : mardi et vendredi)
 21  mardi 19 janvier 2027        19:00  film  e01  Départs, le panneau de gare
@@ -31,7 +30,6 @@ CAMPAGNE « ET SI ÇA SONNE ? » (19 janvier au 30 mars : mardi et vendredi)
 25  mardi 2 février 2027         19:00  film  e05  La pile de notes
 26  vendredi 5 février 2027      19:00  film  e06  Table pour deux (Saint-Valentin)
 27  mardi 9 février 2027         19:00  carrousel  e07  Un bon message
-28  vendredi 12 février 2027     19:00  film  e08  Le ticket (affiliation)
 29  mardi 16 février 2027        19:00  film  e09  Chantier (toitures)
 30  vendredi 19 février 2027     19:00  film  e10  Qui est-ce ? (elle reconnaît le numéro)
 31  mardi 23 février 2027        19:00  carrousel  e11  Le prix, sans astérisque
@@ -46,5 +44,5 @@ CAMPAGNE « ET SI ÇA SONNE ? » (19 janvier au 30 mars : mardi et vendredi)
 41  vendredi 26 mars 2027        19:00  film  e21  L'heure perdue (heure d'été)
 42  mardi 30 mars 2027           19:00  film  e22  Laissez un message (le répondeur)
 
-SÉRIE AFFILIATION (3 visuels, sans date, à placer après le 13 janvier) : dossier affiliation/
+AFFILIATION : retirée des réseaux publics, à envoyer en privé aux partenaires (2 films, 3 visuels) : dossier partenaires/
 Les anciens posts remplacés sont rangés dans autres-contenus/plus-tard_*.

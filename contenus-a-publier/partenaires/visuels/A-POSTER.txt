@@ -1,4 +1,5 @@
-SÉRIE AFFILIATION : 3 posts, à placer quand vous voulez (par exemple un par semaine en janvier)
+POUR LES PARTENAIRES : à envoyer en privé, pas sur les réseaux (décision du 31 décembre 2026)
+SÉRIE AFFILIATION : 3 visuels
 Faits à respecter : 30 % de chaque facture payée par les filleuls tant qu'ils restent clients, sans plafond, cookie 90 jours,
 versement par virement sur demande. Lien : https://qwillio.com/affiliate
 
@@ -77,4 +78,4 @@ https://qwillio.com/affiliate
 #affiliation #fiduciaire #agenceweb #Belgique
 
 
-Le film affiliation est programmé le 13 janvier : dossier 20_mer-13-jan_film-affiliation/.
+Le film sur le même sujet : dossier ../film-affiliation/.

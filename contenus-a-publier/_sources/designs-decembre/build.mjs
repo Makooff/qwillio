@@ -286,22 +286,24 @@ const jobs = [
   { dir: '18_', name: 'story-tiktok.png', w: 1080, h: 1920, f: europe },
   { dir: '19_', name: 'instagram-facebook-linkedin.png', w: 1080, h: 1350, f: bilingual },
   { dir: '19_', name: 'story-tiktok.png', w: 1080, h: 1920, f: bilingual },
-  { dir: 'affiliation', name: '1-trente-pourcent.png', w: 1080, h: 1350, f: affRate },
-  { dir: 'affiliation', name: '1-trente-pourcent-story.png', w: 1080, h: 1920, f: affRate },
-  { dir: 'affiliation', name: '2-calcul.png', w: 1080, h: 1350, f: affCalc },
-  { dir: 'affiliation', name: '2-calcul-story.png', w: 1080, h: 1920, f: affCalc },
-  { dir: 'affiliation', name: '3-pour-qui.png', w: 1080, h: 1350, f: affWho },
-  { dir: 'affiliation', name: '3-pour-qui-story.png', w: 1080, h: 1920, f: affWho },
+  { dir: 'partenaires/visuels', name: '1-trente-pourcent.png', w: 1080, h: 1350, f: affRate },
+  { dir: 'partenaires/visuels', name: '1-trente-pourcent-story.png', w: 1080, h: 1920, f: affRate },
+  { dir: 'partenaires/visuels', name: '2-calcul.png', w: 1080, h: 1350, f: affCalc },
+  { dir: 'partenaires/visuels', name: '2-calcul-story.png', w: 1080, h: 1920, f: affCalc },
+  { dir: 'partenaires/visuels', name: '3-pour-qui.png', w: 1080, h: 1350, f: affWho },
+  { dir: 'partenaires/visuels', name: '3-pour-qui-story.png', w: 1080, h: 1920, f: affWho },
 ];
 
 const only = process.argv[2];
 const browser = await chromium.launch();
 const page = await browser.newPage({ deviceScaleFactor: 1 });
 for (const j of jobs) {
-  const dir = fs.readdirSync(root).find((d) => d.startsWith(j.dir) && fs.statSync(path.join(root, d)).isDirectory());
+  const dir = fs.existsSync(path.join(root, j.dir))
+    ? j.dir
+    : fs.readdirSync(root).find((d) => d.startsWith(j.dir) && fs.statSync(path.join(root, d)).isDirectory());
   if (!dir || (only && !dir.startsWith(only))) continue;
   const html = `<!doctype html><html><head><meta charset="utf-8"><style>:root{--w:${j.w}px;--h:${j.h}px}${base}</style></head><body>${j.f(j.w, j.h)}</body></html>`;
-  const file = path.join(tmp, `${dir}-${j.name}.html`);
+  const file = path.join(tmp, `${dir.replaceAll('/', '-')}-${j.name}.html`);
   fs.writeFileSync(file, html);
   await page.setViewportSize({ width: j.w, height: j.h });
   await page.goto(`file://${file}`);
