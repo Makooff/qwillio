@@ -2983,8 +2983,8 @@ quoi faire maintenant, qui appeler, et où ça bloque. Leads reste la recherche.
 - **La page d'un prospect** (`/p/<code>`) lui fait entendre la réceptionniste et
   prendre rendez-vous. Elle dit que son ouverture est signalée et porte « Ne plus
   être contacté » : ne jamais retirer l'un sans l'autre. `?apercu` ne compte pas.
-- **Les rendez-vous du fondateur** (`demo_appointments`, `/rdv`) sont FERMÉS tant
-  qu'il n'a pas choisi ses heures. Un verrou Postgres empêche deux rendez-vous
+- **Les rendez-vous du fondateur** (`demo_appointments`, `/rdv`) suivent les heures
+  réglées dans Admin › Prospection ; sans ligne de réglages, ils sont FERMÉS. Un verrou Postgres empêche deux rendez-vous
   ensemble. Un déplacement envoie un SMS, donc six par heure et par adresse.
 - **Le compteur du site** (`site_page_views`) compte des pages, jamais des
   personnes : rien sur l'appareil, aucune IP gardée.

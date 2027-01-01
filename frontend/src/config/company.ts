@@ -10,7 +10,11 @@
  */
 
 export interface CompanyIdentity {
-  /** Dénomination sociale. TODO(owner): confirmer. Le site écrivait « Qwillio LLC ». */
+  /**
+   * Le nom sous lequel Qwillio se présente. Aucune entreprise n'est encore
+   * inscrite (01/01/2027) : « Qwillio LLC » désignait une société qui n'existe
+   * pas. TODO(owner): le nom inscrit à la BCE, dès l'inscription faite.
+   */
   legalName: string;
   /** Forme juridique (SRL, SA, LLC, personne physique…). TODO(owner). */
   legalForm: string | null;
@@ -31,7 +35,7 @@ export interface CompanyIdentity {
 }
 
 export const COMPANY: CompanyIdentity = {
-  legalName: 'Qwillio LLC', // TODO(owner): confirmer la dénomination exacte
+  legalName: 'Qwillio', // TODO(owner): le nom inscrit à la BCE
   legalForm: null, // TODO(owner)
   companyNumber: null, // TODO(owner): numéro BCE
   vatNumber: null, // TODO(owner)
