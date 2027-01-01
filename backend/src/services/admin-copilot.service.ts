@@ -558,6 +558,11 @@ export async function runCopilotTool(name: string, args: any, ctx: ToolContext):
 
       const sent = await outreachService.send({ ...req, accord: a.accord === true });
       if (!sent.ok) {
+        if (sent.error === 'cold_mail') {
+          ctx.drafts.push(draft);
+          ctx.activity.push({ tool: name, label: `Brouillon prêt pour ${who}`, ok: true, prospectId: req.prospectId ?? undefined });
+          return { ok: false, error: sent.error, note: 'Un premier mail part de la messagerie du fondateur, pas du serveur. Le brouillon est affiché : il clique « Ouvrir dans ma messagerie ». Rien n’est parti.' };
+        }
         ctx.activity.push({ tool: name, label: `Non envoyé à ${who} (${sent.error})`, ok: false, prospectId: req.prospectId ?? undefined });
         return { ok: false, error: sent.error, field: sent.field, detail: sent.detail };
       }

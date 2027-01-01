@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import api from '../../services/api';
 import { pro } from '../../styles/pro-theme';
 import SlideSheet from '../ui/SlideSheet';
-import { Mail, MessageSquare, Send, Loader2 } from '../icons';
+import { ExternalLink, Mail, MessageSquare, Send, Loader2 } from '../icons';
 
 /**
  * Écrire à un prospect sans quitter la fiche : un mail ou un SMS, à partir
@@ -36,10 +36,12 @@ interface Preview {
   ok: boolean;
   error?: string;
   field?: string;
+  /** Un premier mail : il part de la messagerie du fondateur, pas de Qwillio. */
+  cold?: boolean;
   /** L'en-tête « De » tel qu'il partira. */
   from?: string | null;
   rendered?:
-    | { channel: 'email'; subject: string; html: string }
+    | { channel: 'email'; subject: string; html: string; text: string }
     | { channel: 'sms'; body: string; segments: number };
   recipient?: { to: string | null; problem: string | null; consentRequired: boolean; kind?: 'generic' | 'personal' };
 }
@@ -104,6 +106,7 @@ function explain(code: string | null | undefined, field?: string, detail?: strin
     case 'missing_sender': return field === 'telephone' ? 'Ajoutez votre téléphone dans « Vous ».' : 'Ajoutez votre prénom dans « Vous ».';
     case 'missing_video': return 'Ajoutez le lien de votre vidéo (en https) dans « Vous ».';
     case 'sms_unavailable': return `L'envoi de SMS n'est pas configuré sur le serveur${detail ? ` (${detail})` : ''}.`;
+    case 'cold_mail': return 'Un premier mail part de votre messagerie, pas de Qwillio.';
     case 'send_failed': return detail ? `L'envoi a échoué : ${detail}` : "L'envoi a échoué. Rien n'est parti.";
     case 'unknown_prospect': return "Cette fiche n'existe plus.";
     default: return "L'envoi n'a pas pu se faire.";
@@ -216,6 +219,8 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
   };
 
   const recipient = preview?.ok ? preview.recipient : undefined;
+  const rendered = preview?.ok ? preview.rendered : undefined;
+  const cold = channel === 'email' && preview?.ok === true && preview.cold === true;
   const consentRequired = channel === 'sms' || recipient?.consentRequired === true;
   const blocking = preview && !preview.ok
     ? explain(preview.error, preview.field)
@@ -225,8 +230,13 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
   const send = async () => {
     if (!canSend) return;
     setSending(true);
+    /* Un premier mail s'ouvre dans la messagerie du fondateur : l'envoi en
+       masse à froid ferait fermer le compte qui porte les mails des clients. */
+    if (cold && rendered?.channel === 'email') {
+      window.location.href = `mailto:${encodeURIComponent(recipient!.to!)}?subject=${encodeURIComponent(rendered.subject)}&body=${encodeURIComponent(rendered.text)}`;
+    }
     try {
-      const { data } = await api.post('/prospects/outreach/send', { ...payload, accord });
+      const { data } = await api.post(cold ? '/prospects/outreach/manual' : '/prospects/outreach/send', { ...payload, accord });
       onSent({ prospectId: target?.id ?? null, channel, to: data?.to ?? to });
       onClose();
     } catch (e: any) {
@@ -236,8 +246,6 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
       setSending(false);
     }
   };
-
-  const rendered = preview?.ok ? preview.rendered : undefined;
 
   return (
     <SlideSheet
@@ -254,8 +262,8 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
           className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-full text-[13px] font-medium w-full transition-[transform,opacity] duration-150 ease-out active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100"
           style={{ background: pro.accent, color: '#0A0A0A' }}
         >
-          {sending ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-          {sending ? 'Envoi…' : channel === 'email' ? 'Envoyer le mail' : 'Envoyer le SMS'}
+          {sending ? <Loader2 size={14} className="animate-spin" /> : cold ? <ExternalLink size={14} /> : <Send size={14} />}
+          {sending ? 'Envoi…' : cold ? 'Ouvrir dans ma messagerie' : channel === 'email' ? 'Envoyer le mail' : 'Envoyer le SMS'}
         </button>
       }
     >
@@ -312,7 +320,7 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
         </div>
 
         {/* D'où part le mail : un alias de la boîte principale, donc la réponse y revient */}
-        {channel === 'email' && addresses.length > 0 && (
+        {channel === 'email' && !cold && addresses.length > 0 && (
           <div>
             <Label htmlFor="outreach-from">Envoyé depuis</Label>
             <select
@@ -442,6 +450,14 @@ export default function OutreachSheet({ open, onClose, target, channel: initialC
             <p className="text-[13px] leading-relaxed rounded-xl px-4 py-3" style={{ color: pro.textSec, border: `1px dashed ${pro.border}` }}>
               {blocking}
             </p>
+          ) : cold && rendered?.channel === 'email' ? (
+            <div className="rounded-xl px-4 py-3" style={{ border: `1px solid ${pro.border}` }}>
+              <p className="text-[13px] font-medium" style={{ color: pro.text }}>{rendered.subject}</p>
+              <p className="text-[13px] leading-relaxed whitespace-pre-wrap mt-3" style={{ color: pro.textSec }}>{rendered.text}</p>
+              <p className="text-[12px] leading-relaxed mt-4 pt-3" style={{ color: pro.textTer, borderTop: `1px solid ${pro.border}` }}>
+                Le message s’ouvre prêt à partir dans votre messagerie. Relisez, envoyez : c’est noté ici tout seul.
+              </p>
+            </div>
           ) : rendered?.channel === 'email' ? (
             <div className="rounded-xl overflow-hidden" style={{ border: `1px solid ${pro.border}` }}>
               <div className="px-4 py-2.5 text-[12.5px] space-y-0.5" style={{ color: pro.textSec, borderBottom: `1px solid ${pro.border}` }}>

@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { spoken } from './prospecting/appointments.service';
 import { prisma } from '../config/database';
 import { env } from '../config/env';
 import { PLANS } from '../config/plans';
@@ -286,7 +287,15 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
     case 'today_briefing': {
       const now = new Date();
       const endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999);
-      const [callbacks, nextActions, trials, pastDue, activeClients, recentCallers, lines, replies] = await Promise.all([
+      const [meetings, visitors, callbacks, nextActions, trials, pastDue, activeClients, recentCallers, lines, replies] = await Promise.all([
+        prisma.demoAppointment.findMany({
+          where: { status: 'booked', startsAt: { gte: now, lte: daysAhead(1) } }, orderBy: { startsAt: 'asc' }, take: 10,
+          select: { startsAt: true, name: true, businessName: true, phone: true, mode: true, address: true },
+        }).catch(() => []),
+        prisma.prospect.findMany({
+          where: { lastVisitAt: { gte: daysAgo(2) }, callOptedOut: false }, orderBy: { lastVisitAt: 'desc' }, take: 10,
+          select: { id: true, businessName: true, phone: true, lastVisitAt: true, pageVisits: true },
+        }).catch(() => []),
         prisma.prospectCallLog.findMany({
           where: { callbackAt: { lte: endOfDay }, prospect: { callListAt: { not: null } } },
           orderBy: { callbackAt: 'asc' }, take: 15,
@@ -331,6 +340,11 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
       const errors = getErrors().filter(e => !e.resolved);
       ctx.activity.push({ tool: name, label: 'Briefing du jour préparé', ok: true });
       return {
+        rendezVousSous24h: meetings.map(m => ({
+          commerce: m.businessName ?? m.name, telephone: m.phone, lieu: m.mode === 'visit' ? m.address ?? 'sur place' : m.mode === 'video' ? 'visio' : 'téléphone',
+          quand: spoken(m.startsAt, 'fr'),
+        })),
+        prospectsSurLeurPage: visitors.map(v => ({ prospectId: v.id, commerce: v.businessName, telephone: v.phone, le: day(v.lastVisitAt), ouvertures: v.pageVisits })),
         rappelsDus: callbacks.map(c => ({ prospectId: c.prospect.id, commerce: c.prospect.businessName, telephone: c.prospect.phone, le: day(c.callbackAt), note: c.note })),
         prochainesActionsDues: nextActions.map(p => ({ prospectId: p.id, commerce: p.businessName, action: p.nextAction, le: day(p.nextActionDate) })),
         essaisQuiFinissent: trials.map(c => ({ clientId: c.id, commerce: c.businessName, fin: day(c.trialEndDate), forfait: c.planType })),
@@ -484,11 +498,11 @@ export async function runOpsTool(name: string, args: any, ctx: OpsContext): Prom
       const brief: any = await prospectWorkbenchService.brief(str(a.prospectId, 64)).catch(() => null);
       if (!brief) return { error: 'Fiche introuvable.' };
       ctx.activity.push({ tool: name, label: `Brief de ${brief.businessName}`, ok: true, prospectId: brief.id });
-      const s = brief.website_signals || {};
+      const s = brief.siteResearch;
       return {
         commerce: brief.businessName, metier: brief.niche || brief.businessType, ville: brief.city, site: brief.website,
         google: brief.google, pointsAccroche: brief.talkingPoints, douleurs: brief.painPoints,
-        siteDit: s.scraped ? { rdvEnLigne: s.hasOnlineBooking, chat: s.hasChatWidget, eCommerce: s.hasEcommerce, dejaUneIA: s.hasAIReceptionist, outils: s.techStack } : null,
+        siteDit: s ? { rdvEnLigne: s.reservationEnLigne, chat: s.chat, dejaUneIA: s.dejaUneIaVocale, signaux: s.signaux } : null,
         notes: brief.notes?.slice(-800) ?? null, tentativesAppel: brief.callAttempts, scriptDejaPret: brief.hasScript,
       };
     }

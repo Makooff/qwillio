@@ -43,13 +43,35 @@ const PAGES = [
   { path: '/login', name: 'login' },
   { path: '/register', name: 'register' },
   { path: '/forgot-password', name: 'forgot-password' },
+  { path: '/rdv', name: 'meeting' },
+  { path: '/p/abcdefgh23', name: 'prospect-page' },
   { path: '/dashboard', name: 'portal', auth: true },
+  { path: '/admin/prospection', name: 'admin-prospection', auth: 'admin' },
 ];
 const THEMES = ['light', 'dark'];
 
 const CLIENT_USER = {
   id: 'user-a11y', email: 'a11y@qwillio.com', name: 'A11y Client',
   role: 'client', onboardingCompleted: true,
+};
+
+/** Trois semaines ouvertes, pour que le calendrier et les heures soient à l'écran. */
+const CALENDAR = {
+  open: true, timezone: 'Europe/Brussels', minutes: 30, modes: ['phone', 'visit'], hostName: 'Alex',
+  days: Array.from({ length: 22 }, (_, i) => ({ day: new Date(Date.now() + i * 86_400_000).toISOString().slice(0, 10), open: i % 7 !== 0 })),
+};
+const ROW = {
+  id: 'p1', businessName: 'Plomberie Exemple', niche: 'home_services', businessType: 'home_services', city: 'Ixelles', phone: '+32470001000',
+  email: null, website: null, googleRating: 4.7, googleReviewsCount: 132, status: 'new', heat: 72, heatReasons: ['N’a pas décroché à votre test'],
+  callTestResult: 'missed', callTestAt: null, lastVisitAt: null, pageVisits: 0, lastContactDate: null, callAttempts: 0, callListAt: null,
+};
+const HUB = {
+  config: { bookingOpen: false, weekHours: {}, slotMinutes: 30, bufferMinutes: 30, minNoticeHours: 12, horizonDays: 21, modes: ['phone'], blockedDays: [], hostName: null, hostPhone: null, visitAlerts: true },
+  todo: [{ kind: 'visitor', key: 'p1', prospectId: 'p1', name: ROW.businessName, phone: ROW.phone, at: new Date().toISOString(), detail: null }],
+  appointments: [{ id: 'a1', prospectId: 'p1', startsAt: new Date(Date.now() + 86_400_000).toISOString(), durationMinutes: 30, mode: 'phone', status: 'booked', source: 'page', name: 'Jo Essai', businessName: ROW.businessName, phone: ROW.phone, email: null, address: null, note: null, notify: true }],
+  funnel: { added: 20, tested: 6, missed: 3, contacted: 9, visited: 2, booked: 1, clients: 0 },
+  traffic: { total: 42, previous: 30, byDay: [{ day: '2027-01-01', views: 42 }], byPath: [{ key: '/', views: 42 }], bySource: [{ key: 'Google', views: 42 }] },
+  stock: { callable: 20, unread: 2, ranking: false }, setup: { googleMaps: false, googlePlaces: true, sms: true, discord: true },
 };
 
 const json = (route, body) =>
@@ -59,8 +81,15 @@ async function mockApi(page, auth) {
   // Le filet en premier: Playwright essaie les routes de la DERNIÈRE à la première.
   await page.route(`${API}/**`, route =>
     route.request().method() === 'GET' ? json(route, {}) : json(route, { success: true }));
+  await page.route(`${API}/public/meeting`, route => json(route, CALENDAR));
+  await page.route(`${API}/public/meeting/slots**`, route => json(route, { slots: ['09:00', '09:30', '14:00', '17:30'] }));
+  await page.route(`${API}/public/prospect-page/**`, route => json(route, {
+    businessName: ROW.businessName, businessType: ROW.niche, city: ROW.city, optedOut: false, calendar: CALENDAR,
+  }));
   if (auth) {
-    await page.route(`${API}/auth/me`, route => json(route, CLIENT_USER));
+    await page.route(`${API}/prospection/hub`, route => json(route, HUB));
+    await page.route(`${API}/prospection/next**`, route => json(route, { rows: [ROW], total: 1 }));
+    await page.route(`${API}/auth/me`, route => json(route, auth === 'admin' ? { ...CLIENT_USER, role: 'admin' } : CLIENT_USER));
     await page.route(`${API}/my-dashboard/overview`, route => json(route, {
       client: { businessName: 'Salon Test', planType: 'starter', isTrial: false },
       stats: { totalCalls: 0, leads: 0 },

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { pro } from '../../styles/pro-theme';
-import { ChevronRight, Phone, Clock, CreditCard, Users, AlertTriangle, Sparkles, Check } from '../icons';
+import { Calendar, ChevronRight, Eye, Mail, Phone, Clock, CreditCard, Users, AlertTriangle, Sparkles, Check } from '../icons';
 
 /**
  * « À faire aujourd'hui » : la première chose de l'accueil admin. Chaque ligne
@@ -9,6 +9,9 @@ import { ChevronRight, Phone, Clock, CreditCard, Users, AlertTriangle, Sparkles,
  */
 
 export interface TodayBriefing {
+  rendezVousSous24h?: Array<{ commerce: string; quand: string; lieu?: string }>;
+  prospectsSurLeurPage?: Array<{ commerce: string }>;
+  reponsesDeProspects?: Array<{ commerce: string }>;
   rappelsDus?: Array<{ prospectId: string; commerce: string; telephone?: string | null; le?: string | null; note?: string | null }>;
   prochainesActionsDues?: Array<{ prospectId: string; commerce: string; action?: string | null }>;
   essaisQuiFinissent?: Array<{ clientId: string; commerce: string; fin?: string | null }>;
@@ -27,6 +30,18 @@ const names = (rows: Array<{ commerce: string }>, max = 3) =>
 export function todayItems(b: TodayBriefing | null | undefined): Item[] {
   if (!b) return [];
   const items: Item[] = [];
+  if (b.rendezVousSous24h?.length) items.push({
+    key: 'meetings', icon: Calendar, to: '/admin/prospection',
+    label: b.rendezVousSous24h.length > 1 ? `${b.rendezVousSous24h.length} rendez-vous sous 24 h` : `Rendez-vous ${b.rendezVousSous24h[0].quand}`, detail: names(b.rendezVousSous24h),
+  });
+  if (b.reponsesDeProspects?.length) items.push({
+    key: 'replies', icon: Mail, to: '/admin/prospection',
+    label: b.reponsesDeProspects.length > 1 ? `${b.reponsesDeProspects.length} prospects ont répondu` : '1 prospect a répondu', detail: names(b.reponsesDeProspects),
+  });
+  if (b.prospectsSurLeurPage?.length) items.push({
+    key: 'visitors', icon: Eye, to: '/admin/prospection',
+    label: b.prospectsSurLeurPage.length > 1 ? `${b.prospectsSurLeurPage.length} prospects ont ouvert leur page` : '1 prospect a ouvert sa page', detail: names(b.prospectsSurLeurPage),
+  });
   const due = [...(b.rappelsDus ?? []), ...(b.prochainesActionsDues ?? [])];
   if (b.paiementsEnEchec?.length) items.push({
     key: 'pay', icon: CreditCard, tone: 'bad', to: '/admin/clients',

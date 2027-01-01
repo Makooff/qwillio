@@ -233,6 +233,22 @@ model Prospect {
   // which is why it cannot be relied on for per-prospect copy.
   salesScript           Json?                 @map("sales_script")
   salesScriptAt         DateTime?             @map("sales_script_at")
+  /// Le code court de sa page personnelle (`/p/<token>`). Créé à la demande.
+  pageToken             String?               @unique @map("page_token") @db.VarChar(16)
+  /// Combien de fois la page a été ouverte (une ouverture par demi-heure au plus).
+  pageVisits            Int                   @default(0) @map("page_visits")
+  lastVisitAt           DateTime?             @map("last_visit_at")
+  lastVisitAlertAt      DateTime?             @map("last_visit_alert_at")
+  /// « Je l'ai appelé comme un client » : missed | voicemail | answered | called_back
+  callTestResult        String?               @map("call_test_result") @db.VarChar(20)
+  callTestAt            DateTime?             @map("call_test_at")
+  /// Le site a été lu (ou il n'y en a pas). Null : encore à faire.
+  enrichedAt            DateTime?             @map("enriched_at")
+  /// 0 à 100 : qui appeler d'abord, et pourquoi (services/prospecting/signals.ts).
+  heat                  Int                   @default(0)
+  heatReasons           String[]              @default([]) @map("heat_reasons")
+  visits                ProspectVisit[]
+  appointments          DemoAppointment[]
   calls                 Call[]
   callLogs              ProspectCallLog[]
   campaignSends         CampaignSend[]
@@ -253,7 +269,95 @@ model Prospect {
   @@index([niche])
   @@index([eligibleForCall])
   @@index([callListAt])
+  @@index([heat])
+  @@index([lastVisitAt])
+  @@index([enrichedAt])
   @@map("prospects")
+}
+
+/// Une action d'un prospect sur SA page : ouverte, essai vocal lancé, agenda
+/// ouvert. Ni adresse IP ni identifiant d'appareil : le lien suffit à dire qui.
+model ProspectVisit {
+  id         String   @id @default(uuid()) @db.Uuid
+  prospectId String   @map("prospect_id") @db.Uuid
+  /// open | call | slots
+  kind       String   @default("open") @db.VarChar(20)
+  /// mail | sms | qr | visite… : ce que portait le lien (`?s=`).
+  source     String?  @db.VarChar(20)
+  createdAt  DateTime @default(now()) @map("created_at")
+  prospect   Prospect @relation(fields: [prospectId], references: [id], onDelete: Cascade)
+
+  @@index([prospectId, createdAt])
+  @@index([createdAt])
+  @@map("prospect_visits")
+}
+
+/// Un rendez-vous avec le FONDATEUR (démonstration), à ne pas confondre avec
+/// `ClientBooking`, l'agenda des commerces clients.
+model DemoAppointment {
+  id              String    @id @default(uuid()) @db.Uuid
+  prospectId      String?   @map("prospect_id") @db.Uuid
+  /// Désigne le rendez-vous dans le lien « déplacer ou annuler ».
+  token           String    @unique @db.VarChar(40)
+  startsAt        DateTime  @map("starts_at")
+  durationMinutes Int       @default(30) @map("duration_minutes")
+  /// phone | visit | video
+  mode            String    @default("phone") @db.VarChar(10)
+  /// booked | done | no_show | cancelled
+  status          String    @default("booked") @db.VarChar(15)
+  /// page | site | call | manual
+  source          String    @default("manual") @db.VarChar(15)
+  name            String    @db.VarChar(200)
+  businessName    String?   @map("business_name") @db.VarChar(300)
+  phone           String?   @db.VarChar(50)
+  email           String?   @db.VarChar(255)
+  address         String?   @db.VarChar(500)
+  note            String?   @db.VarChar(1000)
+  lang            String    @default("fr") @db.VarChar(5)
+  /// Faux : le fondateur n'a pas voulu que le prospect reçoive quoi que ce soit.
+  notify          Boolean   @default(true)
+  reminderSentAt  DateTime? @map("reminder_sent_at")
+  cancelledAt     DateTime? @map("cancelled_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  prospect        Prospect? @relation(fields: [prospectId], references: [id], onDelete: SetNull)
+
+  @@index([startsAt])
+  @@index([prospectId])
+  @@index([status, startsAt])
+  @@map("demo_appointments")
+}
+
+/// Les réglages de prospection du fondateur. Une seule ligne, `main`.
+model ProspectingSettings {
+  id             String   @id @default("main") @db.VarChar(20)
+  /// Fermé tant que le fondateur n'a pas ouvert ses créneaux lui-même.
+  bookingOpen    Boolean  @default(false) @map("booking_open")
+  weekHours      Json?    @map("week_hours")
+  slotMinutes    Int      @default(30) @map("slot_minutes")
+  bufferMinutes  Int      @default(30) @map("buffer_minutes")
+  minNoticeHours Int      @default(12) @map("min_notice_hours")
+  horizonDays    Int      @default(21) @map("horizon_days")
+  modes          String[] @default(["phone", "visit"])
+  blockedDays    String[] @default([]) @map("blocked_days")
+  hostName       String?  @map("host_name") @db.VarChar(80)
+  hostPhone      String?  @map("host_phone") @db.VarChar(50)
+  visitAlerts    Boolean  @default(true) @map("visit_alerts")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("prospecting_settings")
+}
+
+/// Les vues du site public, comptées par jour et par page. Aucune ligne par
+/// visiteur : ni IP, ni appareil, ni identifiant.
+model SitePageView {
+  day    DateTime @db.Date
+  path   String   @db.VarChar(100)
+  source String   @default("direct") @db.VarChar(60)
+  views  Int      @default(0)
+
+  @@id([day, path, source])
+  @@map("site_page_views")
 }
 
 /// Un appel passé À LA MAIN par le fondateur, et ce qu'il en est sorti.

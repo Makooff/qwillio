@@ -1,7 +1,6 @@
 import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { aiScriptGeneratorService, GeneratedScript, ScriptContext } from './ai-script-generator.service';
-import { prospectEnrichmentService } from './prospect-enrichment.service';
 import { adminClientsService, ManualClientResult } from './admin-clients.service';
 
 /**
@@ -9,17 +8,6 @@ import { adminClientsService, ManualClientResult } from './admin-clients.service
  * he can read in ten seconds, a script written for that specific business, and
  * a way to turn a prospect into a customer once the call goes well.
  */
-
-interface WebsiteSignals {
-  scraped: boolean;
-  scrapedAt?: string;
-  hasChatWidget?: boolean;
-  hasOnlineBooking?: boolean;
-  hasEcommerce?: boolean;
-  hasAIReceptionist?: boolean;
-  techStack?: string[];
-  painPoints?: string[];
-}
 
 export const SALES_SCRIPT_VERSION = 'founder-discovery-v2';
 
@@ -29,31 +17,23 @@ function isFrench(country?: string | null): boolean {
   return FRENCH_COUNTRIES.includes(String(country || '').toUpperCase());
 }
 
-/** Turns the enrichment blob into plain sentences worth reading aloud. */
-function talkingPoints(signals: WebsiteSignals, fr: boolean): string[] {
-  const out: string[] = [];
-  if (!signals.scraped) return out;
+/** Ce que la lecture du site et de Google a trouvé (`researchProspect`). */
+function researchOf(data: unknown): Record<string, any> | null {
+  const r = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, any>).research : null;
+  return r && typeof r === 'object' ? r : null;
+}
 
-  if (signals.hasAIReceptionist) {
-    out.push(fr
-      ? 'Utilise déjà un concurrent IA — attaquer sur le prix et le français natif.'
-      : 'Already runs a competing AI — lead on price and native French.');
-  } else if (!signals.hasChatWidget) {
-    out.push(fr
-      ? 'Aucun chat sur le site : personne ne récupère les visiteurs hors horaires.'
-      : 'No chat on the site: nobody catches visitors outside opening hours.');
+/** Lit le site une fois. Un site mort ne doit pas empêcher d'ouvrir la fiche. */
+async function readOnce(p: { id: string; website: string | null; email: string | null; enrichedAt: Date | null }): Promise<boolean> {
+  if (p.enrichedAt || (!p.website && !p.email)) return false;
+  try {
+    const { researchProspect } = await import('./admin-copilot-intake');
+    await researchProspect(p.id, { activity: [] }, undefined, { places: false });
+    return true;
+  } catch (err) {
+    logger.warn(`[workbench] enrichment failed for ${p.id}: ${(err as Error).message}`);
+    return false;
   }
-  if (!signals.hasOnlineBooking) {
-    out.push(fr
-      ? 'Pas de réservation en ligne — chaque rendez-vous passe donc par le téléphone.'
-      : 'No online booking, so every appointment has to go through the phone.');
-  }
-  if (signals.hasEcommerce) {
-    out.push(fr
-      ? 'Vend en ligne : habitué à payer pour des outils qui rapportent.'
-      : 'Sells online: used to paying for tools that pay back.');
-  }
-  return out;
 }
 
 export const prospectWorkbenchService = {
@@ -70,22 +50,15 @@ export const prospectWorkbenchService = {
     });
     if (!prospect) return null;
 
-    // First open pays for the scrape; every later one is free.
-    if (prospect.website && !prospect.enrichedData) {
-      try {
-        await prospectEnrichmentService.enrichProspect(prospectId);
-        prospect = await prisma.prospect.findUnique({
-          where: { id: prospectId },
-          include: { calls: { orderBy: { createdAt: 'desc' }, take: 5 } },
-        });
-      } catch (err) {
-        // A dead website must not stop the founder from seeing the rest.
-        logger.warn(`[workbench] enrichment failed for ${prospectId}: ${(err as Error).message}`);
-      }
+    if (await readOnce(prospect)) {
+      prospect = await prisma.prospect.findUnique({
+        where: { id: prospectId },
+        include: { calls: { orderBy: { createdAt: 'desc' }, take: 5 } },
+      });
     }
     if (!prospect) return null;
 
-    const signals = (prospect.enrichedData as unknown as WebsiteSignals) || { scraped: false };
+    const research = researchOf(prospect.enrichedData);
     const fr = isFrench(prospect.country);
 
     return {
@@ -109,9 +82,9 @@ export const prospectWorkbenchService = {
       interestLevel: prospect.interestLevel,
       status: prospect.status,
       isFavorite: prospect.isFavorite,
-      website_signals: signals,
-      talkingPoints: talkingPoints(signals, fr),
-      painPoints: [...(prospect.painPoints || []), ...(signals.painPoints || [])],
+      talkingPoints: (research?.angles ?? []) as string[],
+      siteResearch: research?.site ?? null,
+      painPoints: prospect.painPoints || [],
       notes: prospect.notes,
       lastContactDate: prospect.lastContactDate,
       callAttempts: prospect.callAttempts,
@@ -138,14 +111,7 @@ export const prospectWorkbenchService = {
       return { script: prospect.salesScript as unknown as GeneratedScript, cached: true };
     }
 
-    // Website signals sharpen the pitch, so make sure we have them first.
-    if (prospect.website && !prospect.enrichedData) {
-      try {
-        await prospectEnrichmentService.enrichProspect(prospectId);
-      } catch {
-        /* the script is still worth generating without them */
-      }
-    }
+    await readOnce(prospect);
 
     const fr = isFrench(prospect.country);
     const ctx: ScriptContext = {

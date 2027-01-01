@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import {
   RefreshCw, Search, X, Zap, Star, SlidersHorizontal, Bookmark,
-  ClipboardList, Palette, Phone, Loader2, Copy, Check, UserPlus, Trash2, Mail, MessageSquare, Send, Plus, ListChecks, Inbox,
+  ClipboardList, Palette, Phone, Loader2, Copy, Check, Trash2, Mail, MessageSquare, Send, Plus, ListChecks, Inbox,
 } from '../../components/icons';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
@@ -14,9 +14,10 @@ import ToastContainer from '../../components/ui/Toast';
 import Pagination from '../../components/ui/Pagination';
 import SlideSheet from '../../components/ui/SlideSheet';
 import Modal from '../../components/ui/Modal';
-import OutreachSheet, { type OutreachChannel } from '../../components/admin/OutreachSheet';
+import OutreachSheet, { type OutreachChannel, type OutreachTarget } from '../../components/admin/OutreachSheet';
 import AddProspectSheet from '../../components/admin/AddProspectSheet';
 import OutreachThread from '../../components/admin/OutreachThread';
+import ProspectSheet from '../../components/admin/prospecting/ProspectSheet';
 import { SCRAPE_CITY_GROUPS, MAX_SCRAPE_CITIES } from './scrape-cities';
 
 /**
@@ -50,7 +51,8 @@ interface Lead {
   googleRating?: number | string;
   googleReviewsCount?: number;
   score: number;
-  priorityScore: number;
+  heat: number;
+  heatReasons?: string[];
   interestLevel?: number;
   status: string;
   callAttempts: number;
@@ -66,30 +68,6 @@ interface SavedSearch {
   name: string;
   filters: Record<string, string>;
   lastProspectId?: string | null;
-}
-
-interface Brief {
-  id: string;
-  businessName: string;
-  niche?: string;
-  phone?: string;
-  email?: string;
-  website?: string;
-  address?: string;
-  city?: string;
-  contactName?: string;
-  google: { rating?: number | string; reviews?: number };
-  score: number;
-  priorityScore: number;
-  interestLevel?: number;
-  status: string;
-  website_signals: Record<string, unknown> & { scraped?: boolean; techStack?: string[] };
-  talkingPoints: string[];
-  painPoints: string[];
-  notes?: string;
-  lastContactDate?: string;
-  callAttempts: number;
-  hasScript: boolean;
 }
 
 interface Script {
@@ -127,7 +105,8 @@ const NICHES = [
 const rowBtn = 'h-10 w-10 sm:h-9 sm:w-9 grid place-items-center rounded-full transition-colors';
 
 const SORTS = [
-  { value: 'priorityScore:desc', label: 'Score le plus élevé' },
+  { value: 'heat:desc', label: 'Les plus chauds' },
+  { value: 'lastVisitAt:desc', label: 'Ont ouvert leur page' },
   { value: 'googleRating:desc', label: 'Meilleure note Google' },
   { value: 'googleReviewsCount:desc', label: 'Plus d’avis' },
   { value: 'createdAt:desc', label: 'Ajoutés récemment' },
@@ -135,18 +114,11 @@ const SORTS = [
   { value: 'lastContactDate:asc', label: 'Pas appelés depuis longtemps' },
 ];
 
-const PLAN_OPTIONS = [
-  { key: 'solo', label: 'Solo — 99 €/mois' },
-  { key: 'starter', label: 'Starter — 249 €/mois' },
-  { key: 'pro', label: 'Pro — 599 €/mois' },
-  { key: 'enterprise', label: 'Enterprise — 1290 €/mois' },
-];
-
 const STATUSES = [
   { value: 'all', label: 'Tous' },
   { value: 'new', label: 'Jamais appelés' },
   { value: 'contacted', label: 'Déjà appelés' },
-  { value: 'hot_lead', label: 'Chauds' },
+  { value: 'warm', label: 'Intéressés' },
   { value: 'converted', label: 'Convertis' },
 ];
 
@@ -154,7 +126,7 @@ const STATUSES = [
 
 function statusColor(s: string): PillColor {
   switch (s?.toLowerCase()) {
-    case 'hot_lead': return 'ok';
+    case 'hot_lead': case 'interested': case 'qualified': return 'ok';
     case 'converted': return 'accent';
     case 'contacted': return 'info';
     default: return 'neutral';
@@ -163,7 +135,7 @@ function statusColor(s: string): PillColor {
 
 function statusLabel(s: string): string {
   const map: Record<string, string> = {
-    new: 'Nouveau', contacted: 'Appelé', hot_lead: 'Chaud',
+    new: 'Nouveau', contacted: 'Contacté', hot_lead: 'Chaud', interested: 'Intéressé', qualified: 'Rendez-vous',
     converted: 'Client', rejected: 'Refusé', exhausted: 'Épuisé',
   };
   return map[s?.toLowerCase()] || s || '—';
@@ -210,7 +182,7 @@ export default function AdminLeads() {
   const [status, setStatus] = useState('all');
   const [favOnly, setFavOnly] = useState(false);
   const [phoneOnly, setPhoneOnly] = useState(true);
-  const [sort, setSort] = useState('priorityScore:desc');
+  const [sort, setSort] = useState('heat:desc');
   const [showFilters, setShowFilters] = useState(false);
   const [page, setPage] = useState(1);
   /* Ce que la case a compris (commune, métier, numéro) : c'est le serveur qui
@@ -235,6 +207,7 @@ export default function AdminLeads() {
   const [scrapeCountry, setScrapeCountry] = useState<'BE' | 'FR'>('BE');
   const [scrapeCities, setScrapeCities] = useState<string[]>([]);
   const [scrapeKeyword, setScrapeKeyword] = useState('');
+  const [scrapeMax, setScrapeMax] = useState(20);
   const [scraping, setScraping] = useState(false);
   const [bulkAdding, setBulkAdding] = useState(false);
 
@@ -244,8 +217,7 @@ export default function AdminLeads() {
   const [gAdding, setGAdding] = useState<string | null>(null);
 
   // Panels
-  const [brief, setBrief] = useState<Brief | null>(null);
-  const [briefLoading, setBriefLoading] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
   // Le fil des échanges : rechargé après chaque envoi.
   const [threadKey, setThreadKey] = useState(0);
   const [threadOpen, setThreadOpen] = useState(false);
@@ -256,14 +228,7 @@ export default function AdminLeads() {
   const [copied, setCopied] = useState(false);
 
   // Mail ou SMS, vers la fiche (`lead`) ou vers un destinataire saisi (`lead: null`).
-  const [outreach, setOutreach] = useState<{ lead: Lead | null; channel: OutreachChannel } | null>(null);
-
-  // Conversion
-  const [convertFor, setConvertFor] = useState<Lead | Brief | null>(null);
-  const [convertEmail, setConvertEmail] = useState('');
-  const [convertPlan, setConvertPlan] = useState('starter');
-  const [converting, setConverting] = useState(false);
-  const [convertError, setConvertError] = useState('');
+  const [outreach, setOutreach] = useState<{ lead: OutreachTarget | null; channel: OutreachChannel } | null>(null);
 
   const firstRender = useRef(true);
 
@@ -285,7 +250,8 @@ export default function AdminLeads() {
     if (debounced) params.set('search', debounced);
     if (niche) params.set('niche', niche);
     if (minInterest) params.set('minInterest', minInterest);
-    if (status !== 'all') params.set('status', status);
+    if (status === 'warm') params.set('warm', 'true');
+    else if (status !== 'all') params.set('status', status);
     if (favOnly) params.set('favorite', 'true');
     if (phoneOnly) params.set('hasPhone', 'true');
     try {
@@ -390,20 +356,6 @@ export default function AdminLeads() {
       : l)));
   };
 
-  const openBrief = async (lead: Lead) => {
-    setBriefLoading(true);
-    setBrief({ id: lead.id, businessName: lead.businessName } as Brief);
-    try {
-      const { data } = await api.get(`/prospects/${lead.id}/brief`);
-      setBrief(data);
-    } catch {
-      toast('Impossible de charger la fiche', 'error');
-      setBrief(null);
-    } finally {
-      setBriefLoading(false);
-    }
-  };
-
   const openScript = async (lead: Lead) => {
     setScriptFor(lead);
     setScript(null);
@@ -460,10 +412,10 @@ export default function AdminLeads() {
     setSearch(f.search || '');
     setNiche(f.niche || '');
     setMinInterest(f.minInterest || '');
-    setStatus(f.status || 'all');
+    setStatus(f.status === 'hot_lead' ? 'warm' : f.status || 'all');
     setFavOnly(f.favorite === 'true');
     setPhoneOnly(f.hasPhone === 'true');
-    setSort(f.sort || 'priorityScore:desc');
+    setSort(SORTS.some(x => x.value === f.sort) ? f.sort : 'heat:desc');
     setPage(1);
     toast(`« ${s.name} » restaurée`);
   };
@@ -491,6 +443,7 @@ export default function AdminLeads() {
         niches: [sector],
         cities,
         extraQueries: keyword.trim() ? [keyword.trim()] : [],
+        maxPlaces: scrapeMax,
       });
       toast('Recherche lancée. Les fiches arrivent ici dans une à deux minutes.');
       setScrapeOpen(false);
@@ -569,32 +522,6 @@ export default function AdminLeads() {
     setScrapeOpen(true);
   };
 
-  const submitConvert = async () => {
-    if (!convertFor) return;
-    setConvertError('');
-    setConverting(true);
-    try {
-      await api.post(`/prospects/${convertFor.id}/convert`, {
-        contactEmail: convertEmail.trim(),
-        planType: convertPlan,
-      });
-      toast(`${convertFor.businessName} est maintenant client`);
-      setConvertFor(null);
-      setConvertEmail('');
-      setBrief(null);
-      load();
-    } catch (err: unknown) {
-      const status = (err as { response?: { status?: number } })?.response?.status;
-      setConvertError(
-        status === 409 ? 'Ce prospect est déjà client.'
-          : status === 400 ? 'Une adresse email est nécessaire.'
-            : 'La conversion a échoué.',
-      );
-    } finally {
-      setConverting(false);
-    }
-  };
-
   const activeFilterCount =
     (niche ? 1 : 0) + (minInterest ? 1 : 0) + (status !== 'all' ? 1 : 0) +
     (favOnly ? 1 : 0) + (!phoneOnly ? 1 : 0);
@@ -606,8 +533,8 @@ export default function AdminLeads() {
       <ToastContainer toasts={toasts} remove={remove} />
 
       <PageHeader
-        title="Prospection"
-        subtitle="Cherchez, appelez, convertissez."
+        title="Leads"
+        subtitle="Tous vos commerces. Cherchez, ajoutez, triez."
         right={
           <div className="flex items-center gap-2">
             {/* « À appeler » est dans la barre du bas sur téléphone : ici, il
@@ -793,6 +720,7 @@ export default function AdminLeads() {
                         lead.lastContactDate ? `appelé ${formatDistanceToNow(new Date(lead.lastContactDate), { addSuffix: true, locale: fr })}` : null,
                       ].filter(Boolean).join(' · ')}
                     </p>
+                    {!!lead.heatReasons?.length && <p className="text-[12px] truncate" style={{ color: pro.textSec }}>{lead.heatReasons.slice(0, 3).join(', ')}</p>}
                   </div>
 
                   <span className="hidden sm:inline-flex"><Pill color={statusColor(lead.status)}>{statusLabel(lead.status)}</Pill></span>
@@ -849,7 +777,7 @@ export default function AdminLeads() {
                       <MessageSquare size={14} />
                     </button>
                     <button
-                      onClick={() => openBrief(lead)}
+                      onClick={() => setOpenId(lead.id)}
                       title="Fiche de prospection"
                       aria-label={`Fiche de ${lead.businessName}`}
                       className={rowBtn}
@@ -918,85 +846,13 @@ export default function AdminLeads() {
         <Pagination page={page} total={total} limit={LIMIT} onChange={setPage} />
       )}
 
-      {/* ── Brief ── */}
-      <SlideSheet
-        open={!!brief}
-        onClose={() => setBrief(null)}
-        title={brief?.businessName || ''}
-        subtitle={brief?.city || undefined}
-      >
-        {briefLoading ? (
-          <div className="py-16 text-center"><Loader2 size={18} className=" mx-auto" style={{ color: pro.textTer }} /></div>
-        ) : brief && (
-          <div className="space-y-5">
-            <div className="flex flex-wrap gap-2">
-              {brief.phone && <Pill color="info">{brief.phone}</Pill>}
-              {brief.email && <Pill color="neutral">{brief.email}</Pill>}
-              {brief.google?.rating && <Pill color="ok">★ {Number(brief.google.rating).toFixed(1)} · {brief.google.reviews ?? 0} avis</Pill>}
-              <Pill color={statusColor(brief.status)}>{statusLabel(brief.status)}</Pill>
-            </div>
-
-            {brief.website && (
-              <a href={brief.website} target="_blank" rel="noreferrer noopener"
-                 className="block text-[13px] truncate" style={{ color: pro.accentHi }}>
-                {brief.website}
-              </a>
-            )}
-            {brief.address && <p className="text-[13px]" style={{ color: pro.textSec }}>{brief.address}</p>}
-
-            {brief.talkingPoints?.length > 0 && (
-              <div>
-                <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>
-                  À dire au téléphone
-                </p>
-                <ul className="space-y-1.5">
-                  {brief.talkingPoints.map((t, i) => (
-                    <li key={i} className="text-[13px] leading-relaxed" style={{ color: pro.text }}>· {t}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {brief.website_signals?.techStack && brief.website_signals.techStack.length > 0 && (
-              <div>
-                <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>
-                  Technos détectées
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {brief.website_signals.techStack.map(t => <Pill key={t} color="neutral">{t}</Pill>)}
-                </div>
-              </div>
-            )}
-
-            {brief.notes && (
-              <div>
-                <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Notes</p>
-                <p className="text-[13px] leading-relaxed whitespace-pre-wrap" style={{ color: pro.textSec }}>{brief.notes}</p>
-              </div>
-            )}
-
-            <div>
-              <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>
-                Échanges
-              </p>
-              <OutreachThread prospectId={brief.id} refreshKey={threadKey} limit={20} />
-            </div>
-
-            <div className="flex items-center gap-2 pt-2">
-              {telHref(brief.phone) && (
-                <a href={telHref(brief.phone)!}
-                   className="inline-flex items-center gap-2 h-9 px-4 rounded-full text-[13px] font-medium"
-                   style={{ background: 'transparent', color: pro.accentHi, border: `1px solid ${pro.accentHi}` }}>
-                  <Phone size={13} /> Appeler
-                </a>
-              )}
-              <GhostBtn onClick={() => { setConvertFor(brief); setConvertEmail(brief.email || ''); setConvertError(''); }}>
-                <UserPlus size={13} /> Convertir en client
-              </GhostBtn>
-            </div>
-          </div>
-        )}
-      </SlideSheet>
+      <ProspectSheet
+        prospectId={openId}
+        onClose={() => setOpenId(null)}
+        onChanged={load}
+        onWrite={p => { setOpenId(null); setOutreach({ lead: { id: p.id, businessName: p.businessName, city: p.city ?? undefined, phone: p.phone ?? undefined, email: p.email ?? undefined }, channel: p.email ? 'email' : 'sms' }); }}
+        toast={toast}
+      />
 
       {/* ── Échanges : tous les envois et les réponses ── */}
       <SlideSheet
@@ -1148,6 +1004,12 @@ export default function AdminLeads() {
               style={selectStyle}
             />
           </label>
+          <label className="block">
+            <span className="text-[12px]" style={{ color: pro.textSec }}>Commerces par commune</span>
+            <select value={scrapeMax} onChange={e => setScrapeMax(Number(e.target.value))} className={`${selectCls} w-full mt-1`} style={selectStyle}>
+              {[20, 50, 100].map(n => <option key={n} value={n}>{n} au plus</option>)}
+            </select>
+          </label>
           <div>
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-[12px]" style={{ color: pro.textSec }}>Communes</span>
@@ -1191,47 +1053,6 @@ export default function AdminLeads() {
         </div>
       </Modal>
 
-      {/* ── Convert ── */}
-      <Modal
-        open={!!convertFor}
-        onClose={() => setConvertFor(null)}
-        title="Convertir en client"
-        subtitle={convertFor?.businessName}
-        footer={
-          <div className="flex items-center justify-end gap-2">
-            <GhostBtn onClick={() => setConvertFor(null)}>Annuler</GhostBtn>
-            <PrimaryBtn onClick={submitConvert} disabled={converting}>
-              {converting && <Loader2 size={13} />} Créer le client
-            </PrimaryBtn>
-          </div>
-        }
-      >
-        <div className="space-y-3">
-          {convertError && (
-            <p role="alert" className="rounded-lg px-3 py-2 text-[12.5px]"
-               style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#FCA5A5' }}>
-              {convertError}
-            </p>
-          )}
-          <label className="block">
-            <span className="text-[12px]" style={{ color: pro.textSec }}>Email du contact *</span>
-            <input
-              type="email"
-              value={convertEmail}
-              onChange={e => setConvertEmail(e.target.value)}
-              placeholder="contact@exemple.be"
-              className={`${selectCls} w-full mt-1`}
-              style={selectStyle}
-            />
-          </label>
-          <label className="block">
-            <span className="text-[12px]" style={{ color: pro.textSec }}>Forfait</span>
-            <select value={convertPlan} onChange={e => setConvertPlan(e.target.value)} className={`${selectCls} w-full mt-1`} style={selectStyle}>
-              {PLAN_OPTIONS.map(p => <option key={p.key} value={p.key}>{p.label}</option>)}
-            </select>
-          </label>
-        </div>
-      </Modal>
     </div>
   );
 }

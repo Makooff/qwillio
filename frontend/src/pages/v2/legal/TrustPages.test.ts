@@ -46,7 +46,10 @@ describe('pages de confiance', () => {
 
   it('les pages légales sont indexables', () => {
     expect(robots).not.toMatch(/Disallow: \/(privacy|terms|gdpr)\b/);
-    expect(vercel).not.toContain('noindex');
+    // Seules les pages personnelles des prospects et les rendez-vous se cachent des moteurs.
+    const hidden = (JSON.parse(vercel).headers as { source: string; headers: { value: string }[] }[])
+      .filter((h) => h.headers.some((x) => x.value.includes('noindex'))).map((h) => h.source);
+    expect(hidden).toEqual(['/(p|rdv)/(.*)']);
     for (const src of [privacy, gdpr]) expect(src).not.toContain('noindex: true');
   });
 

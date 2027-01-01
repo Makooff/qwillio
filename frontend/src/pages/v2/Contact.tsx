@@ -5,6 +5,7 @@ import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
 import { Container, Section, Eyebrow, Display } from '../../components/v2/Primitives';
 import { PillButton } from '../../components/v2/Button';
+import MeetingLink from '../../components/v2/booking/MeetingLink';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
 import api from '../../services/api';
@@ -174,6 +175,7 @@ export default function Contact() {
                 </li>
               ))}
             </ul>
+            <MeetingLink className="mt-8" />
           </RevealV2>
 
           <RevealV2 index={1}>

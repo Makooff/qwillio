@@ -120,6 +120,17 @@ router.post('/outreach/send', async (req: AuthRequest, res: Response) => {
   }
 });
 
+// Un premier mail parti de la messagerie du fondateur : on le note, rien ne part d'ici.
+router.post('/outreach/manual', async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await outreachService.logManual(outreachRequest(req.body));
+    res.status(result.ok ? 200 : 400).json(result);
+  } catch (err: any) {
+    logger.error('[prospects] outreach manual failed', err);
+    res.status(500).json({ ok: false, error: 'send_failed' });
+  }
+});
+
 // ─── La liste d'appels et son journal ─────────────────────
 // `/call-list` et `/call-list/stats` avant `/:id`, sinon ils sont pris pour un identifiant.
 
@@ -233,18 +244,6 @@ router.post('/:id/call-logs', async (req: AuthRequest, res: Response) => {
   } catch (err: any) {
     logger.error('[prospects] call log failed', err);
     res.status(500).json({ error: 'call_log_failed' });
-  }
-});
-
-/** Everything worth reading before dialling. */
-router.get('/:id/brief', async (req: AuthRequest, res: Response) => {
-  try {
-    const brief = await prospectWorkbenchService.brief(String(req.params.id));
-    if (!brief) return res.status(404).json({ error: 'not_found' });
-    res.json(brief);
-  } catch (err: any) {
-    logger.error('[prospects] brief failed', err);
-    res.status(500).json({ error: publicErrorMessage(err) });
   }
 });
 

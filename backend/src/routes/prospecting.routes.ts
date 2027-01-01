@@ -24,10 +24,11 @@ router.post('/trigger/custom-scrape', async (req: Request, res: Response) => {
     return;
   }
 
-  const { niches, cities, extraQueries } = req.body as {
+  const { niches, cities, extraQueries, maxPlaces } = req.body as {
     niches?: string[];
     cities?: string[];
     extraQueries?: string[];
+    maxPlaces?: number;
   };
 
   if (!niches?.length || !cities?.length) {
@@ -40,7 +41,7 @@ router.post('/trigger/custom-scrape', async (req: Request, res: Response) => {
 
   setImmediate(async () => {
     try {
-      const result = await apifyScrapingService.runCustomScrape({ niches, cities, extraQueries });
+      const result = await apifyScrapingService.runCustomScrape({ niches, cities, extraQueries, maxPlaces: Number(maxPlaces) || undefined });
       logger.info(`[API/CustomScrape] Complete: ${result.added} added, ${result.skipped} skipped`);
     } catch (err) {
       logger.error('[API/CustomScrape] Error:', err);

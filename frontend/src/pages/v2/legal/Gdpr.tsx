@@ -133,6 +133,19 @@ const CATEGORIES: { category: Tri; examples: Tri; retention: Tri }[] = [
     retention: ['10 ans (droit comptable belge)', '10 years (Belgian accounting law)', '10 jaar (Belgisch boekhoudrecht)'],
   },
   {
+    category: ['Entreprises que nous contactons', 'Businesses we contact', 'Ondernemingen die we contacteren'],
+    examples: [
+      'Coordonnées professionnelles publiques, ouvertures de la page personnelle envoyée',
+      'Public business contact details, openings of the personal page we sent',
+      'Openbare zakelijke contactgegevens, openingen van de toegestuurde persoonlijke pagina',
+    ],
+    retention: [
+      'Ouvertures : 12 mois. Le reste jusqu’à votre opposition',
+      'Openings: 12 months. The rest until you object',
+      'Openingen: 12 maanden. De rest tot u bezwaar maakt',
+    ],
+  },
+  {
     category: ['Prévention des abus d’essai', 'Trial abuse prevention', 'Preventie van misbruik van de proefperiode'],
     examples: [
       'Empreintes hachées (adresse IP, appareil, carte)',
@@ -151,6 +164,7 @@ const BASES: { activity: Tri; basis: Tri }[] = [
   { activity: ['Fourniture du service', 'Service delivery', 'Levering van de dienst'], basis: ['Exécution du contrat (art. 6.1.b)', 'Contract performance (art. 6(1)(b))', 'Uitvoering van de overeenkomst (art. 6.1.b)'] },
   { activity: ['Facturation et paiements', 'Billing and payments', 'Facturatie en betalingen'], basis: ['Exécution du contrat (art. 6.1.b)', 'Contract performance (art. 6(1)(b))', 'Uitvoering van de overeenkomst (art. 6.1.b)'] },
   { activity: ['Prévention des abus', 'Abuse prevention', 'Preventie van misbruik'], basis: ['Intérêt légitime (art. 6.1.f)', 'Legitimate interest (art. 6(1)(f))', 'Gerechtvaardigd belang (art. 6.1.f)'] },
+  { activity: ['Prospection d’entreprises', 'Contacting businesses', 'Prospectie bij ondernemingen'], basis: ['Intérêt légitime (art. 6.1.f), avec droit d’opposition à tout moment', 'Legitimate interest (art. 6(1)(f)), with the right to object at any time', 'Gerechtvaardigd belang (art. 6.1.f), met recht van bezwaar op elk moment'] },
   { activity: ['E-mails transactionnels', 'Transactional emails', 'Transactionele e-mails'], basis: ['Exécution du contrat (art. 6.1.b)', 'Contract performance (art. 6(1)(b))', 'Uitvoering van de overeenkomst (art. 6.1.b)'] },
   { activity: ['Conservation légale (factures)', 'Legal retention (invoices)', 'Wettelijke bewaring (facturen)'], basis: ['Obligation légale (art. 6.1.c)', 'Legal obligation (art. 6(1)(c))', 'Wettelijke verplichting (art. 6.1.c)'] },
   { activity: ['Amélioration du service', 'Service improvement', 'Verbetering van de dienst'], basis: ['Intérêt légitime (art. 6.1.f)', 'Legitimate interest (art. 6(1)(f))', 'Gerechtvaardigd belang (art. 6.1.f)'] },

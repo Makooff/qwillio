@@ -57,6 +57,30 @@ export function buildScrapeQueries(
   return [...extraQueries, ...baseQueries].slice(0, cap);
 }
 
+/**
+ * Les recherches par métier et par LANGUE. Une seule liste mélangeait les deux :
+ * à Namur, sur trois recherches payées, la deuxième était « plumber ».
+ * L'ordre compte, seules les premières partent (`MAX_QUERIES_PER_CITY`).
+ */
+export const NICHE_QUERIES: Record<string, { fr: string[]; en: string[] }> = {
+  home_services: { fr: ['plombier', 'chauffagiste', 'électricien', 'serrurier', 'couvreur'], en: ['plumber', 'HVAC contractor', 'electrician', 'locksmith', 'roofer'] },
+  dental:        { fr: ['dentiste', 'cabinet dentaire', 'orthodontiste'], en: ['dentist', 'dental clinic', 'orthodontist'] },
+  auto:          { fr: ['garage automobile', 'mécanicien auto', 'carrosserie'], en: ['auto repair shop', 'car mechanic', 'auto body'] },
+  medical:       { fr: ['kinésithérapeute', 'ostéopathe', 'médecin généraliste'], en: ['chiropractor', 'family doctor', 'urgent care'] },
+  salon:         { fr: ['salon de coiffure', 'institut de beauté', 'barbier'], en: ['hair salon', 'beauty salon', 'barbershop'] },
+  veterinary:    { fr: ['vétérinaire', 'clinique vétérinaire'], en: ['veterinarian', 'animal hospital'] },
+  law:           { fr: ['avocat', 'notaire', 'cabinet d\'avocat'], en: ['lawyer', 'attorney'] },
+  restaurant:    { fr: ['restaurant', 'traiteur', 'brasserie'], en: ['restaurant', 'catering'] },
+  fitness:       { fr: ['salle de sport', 'coach sportif', 'yoga'], en: ['gym', 'personal trainer', 'yoga studio'] },
+  real_estate:   { fr: ['agence immobilière', 'agent immobilier', 'syndic'], en: ['real estate agent', 'property management'] },
+  financial:     { fr: ['fiduciaire', 'expert-comptable', 'courtier assurance'], en: ['tax accountant', 'insurance agency'] },
+  childcare:     { fr: ['crèche', 'garderie'], en: ['daycare', 'preschool'] },
+  pet:           { fr: ['toilettage chien', 'pension chien'], en: ['dog grooming', 'dog boarding'] },
+  hotel:         { fr: ['hôtel', 'chambre d\'hôtes'], en: ['boutique hotel', 'bed and breakfast'] },
+  cleaning:      { fr: ['entreprise de nettoyage', 'nettoyage de bureaux'], en: ['cleaning service', 'house cleaning'] },
+  funeral:       { fr: ['pompes funèbres'], en: ['funeral home'] },
+};
+
 // ─── Niche query map ─────────────────────────────────────
 // Ordered by revenue priority (highest-value niches first).
 // Each city string must include state abbreviation for accurate geo.
@@ -409,13 +433,53 @@ interface ApifyResult {
   reviewsCount?: number;
   website?: string;
   openingHours?: Array<{ day: string; hours: string }>;
+  /* Tout ce qui suit est lu s'il est là, jamais exigé : l'acteur n'est pas à
+     nous et sa sortie peut changer. */
+  placeId?: string;
+  url?: string;
+  postalCode?: string;
+  categoryName?: string;
+  categories?: string[];
+  permanentlyClosed?: boolean;
+}
+
+/**
+ * Ce que Google Maps vient de dire du commerce, rangé comme `researchProspect`
+ * le range (`enrichedData.research.google`) : la fiche se lit au même endroit,
+ * qu'elle vienne d'une recherche en lot ou d'un ajout à la main.
+ */
+export function scrapedExtras(item: ApifyResult) {
+  const types = [...new Set([item.categoryName, ...(Array.isArray(item.categories) ? item.categories : [])]
+    .filter((t): t is string => typeof t === 'string' && t.length > 0))].slice(0, 6);
+  const hours = Array.isArray(item.openingHours)
+    ? item.openingHours.filter(h => h?.day && h?.hours).slice(0, 7).map(h => `${h.day}: ${h.hours}`)
+    : [];
+  return {
+    googlePlaceId: typeof item.placeId === 'string' && item.placeId ? item.placeId.slice(0, 255) : null,
+    postalCode: typeof item.postalCode === 'string' && item.postalCode ? item.postalCode.slice(0, 20) : null,
+    googleTypes: types,
+    google: {
+      nom: item.title ?? '',
+      adresse: item.address ?? null,
+      telephone: item.phone ?? null,
+      site: item.website ?? null,
+      note: item.totalScore ?? null,
+      avis: item.reviewsCount ?? null,
+      horaires: hours,
+      ouvert: item.permanentlyClosed ? 'CLOSED_PERMANENTLY' : null,
+      lienMaps: typeof item.url === 'string' ? item.url : null,
+      placeId: item.placeId ?? '',
+      types,
+      correspond: true,
+    },
+  };
 }
 
 export class ApifyScrapingService {
   private readonly BASE_URL = 'https://api.apify.com/v2';
 
   /** Run actor synchronously (wait for results) */
-  private async runActor(input: object): Promise<ApifyResult[]> {
+  private async runActor(input: object, maxPlaces = 20): Promise<ApifyResult[]> {
     if (!env.APIFY_API_KEY) {
       logger.warn('[Apify] APIFY_API_KEY not set, skipping scrape');
       return [];
@@ -441,7 +505,7 @@ export class ApifyScrapingService {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${env.APIFY_API_KEY}`,
               },
-              body: JSON.stringify({ ...input, maxCrawledPlacesPerSearch: 20 }),
+              body: JSON.stringify({ ...input, maxCrawledPlacesPerSearch: maxPlaces }),
               signal: AbortSignal.timeout(30000),
             }
           );
@@ -472,8 +536,8 @@ export class ApifyScrapingService {
         return [];
       }
 
-      // Poll until SUCCEEDED (max 5 min)
-      for (let i = 0; i < 60; i++) {
+      // Poll until SUCCEEDED (max 10 min: several searches share one run)
+      for (let i = 0; i < 120; i++) {
         await new Promise(r => setTimeout(r, 5000));
 
         const statusRes = await fetch(
@@ -498,7 +562,7 @@ export class ApifyScrapingService {
         }
       }
 
-      logger.error(`[Apify] Actor run ${runId} timed out after 5 minutes`);
+      logger.error(`[Apify] Actor run ${runId} timed out after 10 minutes`);
       return [];
     } catch (err) {
       logger.error(`[Apify] Actor run exception (actor: ${actorId}, key: ${keyPreview}): ${(err as Error).message}`);
@@ -660,6 +724,67 @@ export class ApifyScrapingService {
     return totalAdded;
   }
 
+  /** Écrit un commerce trouvé, ou complète celui qu'on connaît déjà. Vrai s'il est nouveau. */
+  private async saveCustomResult(
+    item: ApifyResult,
+    at: { niche: string; city: string; countryCode: string; timezone: string },
+  ): Promise<boolean> {
+    const phone = toE164(item.phone, at.countryCode);
+    if (!phone || item.permanentlyClosed) return false;
+    const extra = scrapedExtras(item);
+    const research = { at: new Date().toISOString(), site: null, google: extra.google, angles: [] as string[] };
+
+    const existing = await prisma.prospect.findFirst({
+      where: { OR: [{ phone }, ...(extra.googlePlaceId ? [{ googlePlaceId: extra.googlePlaceId }] : [])] },
+      select: { id: true, googlePlaceId: true, postalCode: true, enrichedData: true, googleTypes: true },
+    });
+    if (existing) {
+      // Une fiche connue gagne ce que Google dit de plus, sans rien perdre.
+      const fill: Record<string, unknown> = {};
+      if (!existing.postalCode && extra.postalCode) fill.postalCode = extra.postalCode;
+      if (!existing.googleTypes.length && extra.googleTypes.length) fill.googleTypes = extra.googleTypes;
+      if (!existing.enrichedData) fill.enrichedData = { research };
+      if (Object.keys(fill).length) await prisma.prospect.update({ where: { id: existing.id }, data: fill as any });
+      return false;
+    }
+
+    const city = item.city || at.city;
+    const priorityScore = prospectScoringService.computeScore({
+      niche: at.niche,
+      googleRating: item.totalScore ?? null,
+      reviewCount: item.reviewsCount ?? null,
+      hasWebsite: !!item.website,
+      city,
+      country: at.countryCode,
+    });
+    await prisma.prospect.create({
+      data: {
+        businessName: (item.title || 'Sans nom').slice(0, 500),
+        businessType: at.niche,
+        niche: at.niche,
+        phone,
+        address: item.address ?? null,
+        city,
+        state: item.state?.slice(0, 50) ?? null,
+        postalCode: extra.postalCode,
+        country: at.countryCode,
+        website: item.website?.slice(0, 500) ?? null,
+        googlePlaceId: extra.googlePlaceId,
+        googleTypes: extra.googleTypes,
+        googleRating: item.totalScore ?? null,
+        googleReviewsCount: item.reviewsCount ?? null,
+        enrichedData: { research } as any,
+        score: priorityScore,
+        priorityScore,
+        status: 'new',
+        eligibleForCall: true,
+        phoneValidated: false,
+        timezone: at.timezone,
+      },
+    });
+    return true;
+  }
+
   /**
    * On-demand targeted scrape — called from the admin campaign builder.
    * @param niches  Internal niche names (e.g. ['home_services', 'dental'])
@@ -670,108 +795,62 @@ export class ApifyScrapingService {
     niches: string[];
     cities: string[];
     extraQueries?: string[];
+    /** Commerces rendus par recherche, de 10 à 100. Chaque commerce coûte du crédit. */
+    maxPlaces?: number;
   }): Promise<{ added: number; skipped: number }> {
     if (!env.APIFY_API_KEY) {
       logger.warn('[Apify/Custom] APIFY_API_KEY not set');
       return { added: 0, skipped: 0 };
     }
 
-    const NICHE_QUERIES: Record<string, string[]> = {
-      home_services:  ['plombier', 'plumber', 'électricien', 'electrician', 'HVAC contractor', 'chauffagiste', 'serrurier', 'locksmith', 'couvreur', 'roofer'],
-      dental:         ['dentiste', 'dentist', 'cabinet dentaire', 'orthodontiste', 'orthodontist'],
-      auto:           ['garage automobile', 'auto repair shop', 'mécanicien auto', 'car mechanic', 'carrosserie', 'auto body'],
-      medical:        ['médecin généraliste', 'family doctor', 'kinésithérapeute', 'chiropractor', 'ostéopathe', 'urgent care'],
-      salon:          ['salon de coiffure', 'hair salon', 'institut de beauté', 'beauty salon', 'barbier', 'barbershop', 'nail salon'],
-      veterinary:     ['vétérinaire', 'veterinarian', 'clinique vétérinaire', 'animal hospital'],
-      law:            ['avocat', 'lawyer', 'attorney', 'cabinet d\'avocat', 'notaire'],
-      restaurant:     ['restaurant', 'traiteur', 'catering', 'brasserie', 'pizzeria'],
-      fitness:        ['salle de sport', 'gym', 'yoga studio', 'crossfit', 'personal trainer', 'coach sportif'],
-      real_estate:    ['agence immobilière', 'real estate agent', 'agent immobilier', 'property management'],
-      financial:      ['expert-comptable', 'tax accountant', 'comptable', 'insurance agency', 'courtier assurance'],
-      childcare:      ['crèche', 'garderie', 'daycare', 'preschool', 'halte-garderie'],
-      pet:            ['toilettage chien', 'dog grooming', 'pension chien', 'dog daycare', 'dog boarding'],
-      hotel:          ['boutique hotel', 'hôtel', 'chambre d\'hôtes', 'bed and breakfast'],
-      cleaning:       ['entreprise de nettoyage', 'house cleaning', 'cleaning service', 'nettoyage commercial'],
-      funeral:        ['pompes funèbres', 'funeral home', 'cremation services'],
-    };
-
     let added = 0;
     let skipped = 0;
 
-    for (const niche of params.niches) {
-      const baseQueries = NICHE_QUERIES[niche] ?? [niche];
-      /* Le mot-clé saisi passe DEVANT les requêtes par défaut, et c'est un
-         correctif, pas une préférence: le plafond existe pour tenir les
-         crédits, et une niche qui déclare déjà dix requêtes (home_services)
-         écartait donc systématiquement celui que l'opérateur venait de taper.
-         Le champ existait dans l'admin et ne faisait rien. */
-      const queries = buildScrapeQueries(baseQueries, params.extraQueries, MAX_QUERIES_PER_CITY);
+    const maxPlaces = Math.min(Math.max(Math.round(params.maxPlaces ?? 20) || 20, 10), 100);
 
+    for (const niche of params.niches) {
       for (const city of params.cities) {
         const { country: countryCode, timezone } = getCityMeta(city);
-        const actorLang = countryCode === 'US' ? 'en' : 'fr';
-        const actorCountry = countryCode.toLowerCase();
+        const lang = countryCode === 'US' ? 'en' : 'fr';
+        /* Le mot-clé saisi passe DEVANT les requêtes par défaut, et c'est un
+           correctif, pas une préférence: le plafond existe pour tenir les
+           crédits, et une niche qui déclare déjà dix requêtes (home_services)
+           écartait donc systématiquement celui que l'opérateur venait de taper.
+           Le champ existait dans l'admin et ne faisait rien. */
+        const queries = buildScrapeQueries(NICHE_QUERIES[niche]?.[lang] ?? [niche], params.extraQueries, MAX_QUERIES_PER_CITY);
+        try {
+          /* Une seule exécution pour toutes les recherches d'une commune :
+             trois lancements l'un après l'autre prenaient trois fois plus long. */
+          logger.info(`[Apify/Custom] Scraping ${city}: ${queries.join(', ')}`);
+          const results = await this.runActor({
+            searchStringsArray: queries.map(q => `${q} ${city}`),
+            language: lang,
+            countryCode: countryCode.toLowerCase(),
+          }, maxPlaces);
 
-        for (const query of queries) {
-          try {
-            const searchStr = `${query} ${city}`;
-            logger.info(`[Apify/Custom] Scraping: "${searchStr}"`);
-
-            const results = await this.runActor({
-              searchStringsArray: [searchStr],
-              language: actorLang,
-              countryCode: actorCountry,
+          for (const item of results) {
+            const saved = await this.saveCustomResult(item, { niche, city, countryCode, timezone }).catch((err: Error) => {
+              logger.warn(`[Apify/Custom] fiche non écrite: ${err.message}`);
+              return false;
             });
-
-            for (const item of results) {
-              const phone = toE164(item.phone, countryCode);
-              if (!phone) { skipped++; continue; }
-
-              const existing = await prisma.prospect.findFirst({ where: { phone } });
-              if (existing) { skipped++; continue; }
-
-              const resolvedCity = item.city || city;
-              const priorityScore = prospectScoringService.computeScore({
-                niche,
-                googleRating: item.totalScore ?? null,
-                reviewCount: item.reviewsCount ?? null,
-                hasWebsite: !!item.website,
-                city: resolvedCity,
-                country: countryCode,
-              });
-
-              await prisma.prospect.create({
-                data: {
-                  businessName: item.title || 'Unknown',
-                  businessType: niche,
-                  niche,
-                  phone,
-                  address: item.address ?? null,
-                  city: resolvedCity,
-                  state: item.state ?? null,
-                  country: countryCode,
-                  website: item.website ?? null,
-                  googleRating: item.totalScore ?? null,
-                  googleReviewsCount: item.reviewsCount ?? null,
-                  score: priorityScore,
-                  priorityScore,
-                  status: 'new',
-                  eligibleForCall: true,
-                  phoneValidated: false,
-                  timezone,
-                },
-              });
-              added++;
-            }
-          } catch (err: any) {
-            if (err?.message === 'APIFY_BILLING_EXHAUSTED') {
-              logger.error('[Apify/Custom] Billing exhausted — aborting');
-              return { added, skipped };
-            }
-            logger.error(`[Apify/Custom] Error on "${query} ${city}":`, err);
+            if (saved) added++; else skipped++;
           }
+        } catch (err: any) {
+          if (err?.message === 'APIFY_BILLING_EXHAUSTED') {
+            logger.error('[Apify/Custom] Billing exhausted — aborting');
+            return { added, skipped };
+          }
+          logger.error(`[Apify/Custom] Error on "${niche} ${city}":`, err);
         }
       }
+    }
+
+    /* Les sites se lisent dans la foulée, sans faire attendre : la tâche
+       planifiée reprend ce qui dépasse. */
+    if (added > 0) {
+      void import('./prospecting/enrich-queue.service')
+        .then(m => m.enrichPending(Math.min(added, 200)))
+        .catch(err => logger.warn(`[Apify/Custom] enrichissement non lancé: ${(err as Error).message}`));
     }
 
     logger.info(`[Apify/Custom] Done: ${added} added, ${skipped} skipped`);

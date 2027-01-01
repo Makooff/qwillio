@@ -8,7 +8,10 @@ const prismaMock = vi.hoisted(() => {
   m.$transaction = vi.fn(async (ops: unknown[]) => Promise.all(ops));
   return m;
 });
+const bookMock = vi.hoisted(() => vi.fn());
 vi.mock('../../config/database', () => ({ prisma: prismaMock }));
+vi.mock('../prospecting/appointments.service', () => ({ bookAppointment: bookMock }));
+vi.mock('../prospecting/heat.service', () => ({ refreshHeat: vi.fn() }));
 
 import { callListService, computeStats } from '../call-list.service';
 
@@ -69,6 +72,28 @@ describe('consigner un appel', () => {
     prismaMock.prospect.findUnique.mockResolvedValue({ id: 'p1', status: 'converted' });
     await callListService.log('p1', null, { outcome: 'no_answer' });
     expect(prismaMock.prospect.update.mock.calls[0][0].data.status).toBe('converted');
+  });
+});
+
+describe('un rendez-vous pris pendant l’appel', () => {
+  const meeting = { day: '2027-01-07', slot: '14:00', mode: 'visit', notify: true };
+
+  it('va dans l’agenda avec les coordonnées de la fiche', async () => {
+    prismaMock.prospect.findUnique.mockResolvedValue({ id: 'p1', status: 'new', businessName: 'Chauffage Martin', contactName: null, phone: '+32470998877', email: null, address: 'Rue Haute 1' });
+    bookMock.mockResolvedValue({ ok: true, appointment: {} });
+    expect(await callListService.log('p1', null, { outcome: 'meeting', meeting })).toMatchObject({ ok: true, removedFromList: true });
+    expect(bookMock).toHaveBeenCalledWith(expect.objectContaining({ source: 'call', prospectId: 'p1', day: '2027-01-07', slot: '14:00', name: 'Chauffage Martin', address: 'Rue Haute 1', notify: true }));
+  });
+
+  it('n’est pas noté si l’heure est déjà prise', async () => {
+    bookMock.mockResolvedValue({ ok: false, error: 'slot_taken' });
+    expect(await callListService.log('p1', null, { outcome: 'meeting', meeting })).toMatchObject({ ok: false, status: 409, error: 'slot_taken' });
+    expect(prismaMock.prospectCallLog.create).not.toHaveBeenCalled();
+  });
+
+  it('reste possible sans date, comme avant', async () => {
+    expect(await callListService.log('p1', null, { outcome: 'meeting' })).toMatchObject({ ok: true });
+    expect(bookMock).not.toHaveBeenCalled();
   });
 });
 

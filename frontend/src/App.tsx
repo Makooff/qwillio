@@ -4,6 +4,7 @@ import { useAuthStore } from './stores/authStore';
 import ErrorBoundary from './components/ErrorBoundary';
 import SplashScreen, { isStandaloneApp } from './components/SplashScreen';
 import { LocaleGate, LocaleScope } from './components/v2/LocaleRoutes';
+import { reportView } from './lib/page-view';
 import { PREFIXED_LOCALES } from './lib/locale';
 const Layout = lazy(() => import('./components/layout/Layout'));
 // Portail client V2 « instrument » (DA/v2-direction.md, addendum produit)
@@ -26,6 +27,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'));
 const AdminClients = lazy(() => import('./pages/Clients'));
 const AdminLeads = lazy(() => import('./pages/admin/Leads'));
 const AdminCallList = lazy(() => import('./pages/admin/CallList'));
+const AdminProspection = lazy(() => import('./pages/admin/Prospection'));
 const AdminBilling = lazy(() => import('./pages/admin/Billing'));
 const AdminSettings = lazy(() => import('./pages/admin/AdminSettings'));
 const VoiceLab = lazy(() => import('./pages/admin/VoiceLab'));
@@ -48,6 +50,8 @@ const ClientSites = lazy(() => import('./pages/client/ClientSites'));
 const ClientNotifications = lazy(() => import('./pages/client/ClientNotifications'));
 const AcceptInvitation = lazy(() => import('./pages/v2/auth/AcceptInvitation'));
 const BookingPage = lazy(() => import('./pages/v2/BookingPage'));
+const MeetingPage = lazy(() => import('./pages/v2/MeetingPage'));
+const ProspectPage = lazy(() => import('./pages/v2/ProspectPage'));
 const ChatPage = lazy(() => import('./pages/v2/ChatPage'));
 const ClientSetupForwarding = lazy(() => import('./pages/client/ClientSetupForwarding'));
 const ClientSetupGuide = lazy(() => import('./pages/client/ClientSetupGuide'));
@@ -189,6 +193,7 @@ if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
 
 function ScrollToTop() {
   const { pathname } = useLocation();
+  useEffect(() => { reportView(pathname); }, [pathname]);
   useEffect(() => {
     // Force every possible scrolling element back to the top.
     // iOS Safari / Chrome can scroll the document when the URL bar collapses,
@@ -436,6 +441,10 @@ export default function App() {
         <Route path="/reset-password" element={<ResetPassword />} />
         {/* La page de réservation d'un commerce: publique, sans navigation du site. */}
         <Route path="/reserver/:key" element={<Suspense fallback={<Spinner />}><BookingPage /></Suspense>} />
+        {/* Rendez-vous avec Qwillio, et la page faite pour un prospect. */}
+        <Route path="/rdv" element={<Suspense fallback={<PublicSpinner />}><MeetingPage /></Suspense>} />
+        <Route path="/rdv/:token" element={<Suspense fallback={<PublicSpinner />}><MeetingPage /></Suspense>} />
+        <Route path="/p/:token" element={<Suspense fallback={<PublicSpinner />}><ProspectPage /></Suspense>} />
         <Route path="/chat/:key" element={<Suspense fallback={<Spinner />}><ChatPage /></Suspense>} />
         <Route path="/invitation/:token" element={<Suspense fallback={<Spinner />}><AcceptInvitation /></Suspense>} />
         <Route path="/auth/confirm" element={<ConfirmEmail />} />
@@ -565,6 +574,7 @@ export default function App() {
           <Route path="settings" element={<Suspense fallback={<Spinner />}><AdminSettings /></Suspense>} />
           <Route path="calls" element={<Navigate to="/admin" replace />} />
           <Route path="leads" element={<Suspense fallback={<Spinner />}><AdminLeads /></Suspense>} />
+          <Route path="prospection" element={<Suspense fallback={<Spinner />}><AdminProspection /></Suspense>} />
           <Route path="call-list" element={<Suspense fallback={<Spinner />}><AdminCallList /></Suspense>} />
           <Route path="billing" element={<Suspense fallback={<Spinner />}><AdminBilling /></Suspense>} />
           <Route path="agents" element={<Suspense fallback={<Spinner />}><ListProductAgents /></Suspense>} />
@@ -592,7 +602,7 @@ export default function App() {
           <Route path="agency" element={<Suspense fallback={<Spinner />}><Agency /></Suspense>} />
           {/* Old routes → redirect to new locations */}
           <Route path="prospects" element={<Navigate to="/admin/leads" replace />} />
-          <Route path="prospecting" element={<Navigate to="/admin/agents" replace />} />
+          <Route path="prospecting" element={<Navigate to="/admin/prospection" replace />} />
           <Route path="ai-learning" element={<Navigate to="/admin/agents" replace />} />
           <Route path="ai-decisions" element={<Navigate to="/admin/agents" replace />} />
           <Route path="analytics" element={<Navigate to="/admin" replace />} />

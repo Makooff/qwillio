@@ -42,6 +42,9 @@ export default function SlideSheet({ open, onClose, title, subtitle, children, w
             onClick={onClose}
           />
           <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-label={title}
             className={`fixed right-0 top-0 bottom-0 z-[70] ${width} max-w-full flex flex-col shadow-2xl `}
             style={{ background: t.panelSolid, borderLeft: `1px solid ${t.border}` }}
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}

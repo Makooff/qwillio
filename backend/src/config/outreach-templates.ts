@@ -45,8 +45,15 @@ export interface OutreachTemplate {
   /** Quand l'envoyer, en une ligne, lue dans l'ecran. */
   when: string;
   fields: OutreachField[];
-  /** Vrai quand le modele cite la video : le lien de l'expediteur devient requis. */
+  /** Vrai quand le modele cite la demo : la page personnelle de la fiche, sinon la video de l'expediteur. */
   needsVideo?: boolean;
+  /**
+   * Un PREMIER mail, que personne n'a demande. Il ne part jamais par Resend :
+   * leurs regles interdisent la prospection a froid, et c'est ce compte qui
+   * porte les confirmations et les factures des clients. Il s'ouvre dans la
+   * messagerie du fondateur, le texte deja rempli.
+   */
+  cold?: boolean;
 }
 
 export interface RenderedEmail {
@@ -71,7 +78,7 @@ export const OUTREACH_TEMPLATES: OutreachTemplate[] = [
   {
     id: 'appel_manque', channel: 'email', label: 'Appel manqué',
     when: "Dans l'heure qui suit un appel resté sans réponse.",
-    needsVideo: true,
+    needsVideo: true, cold: true,
     fields: [
       { key: 'heure', label: "Heure de l'appel", placeholder: '14 h 10', required: true },
     ],
@@ -79,6 +86,7 @@ export const OUTREACH_TEMPLATES: OutreachTemplate[] = [
   {
     id: 'relance', channel: 'email', label: 'Relance',
     when: 'Trois jours après le premier mail, une seule fois.',
+    cold: true,
     fields: [
       { key: 'commune', label: 'Sa commune', placeholder: 'Wavre', required: true },
       { key: 'jour1', label: 'Premier créneau', placeholder: 'jeudi 14 h', required: true },
@@ -88,6 +96,7 @@ export const OUTREACH_TEMPLATES: OutreachTemplate[] = [
   {
     id: 'dernier', channel: 'email', label: 'Dernier message',
     when: 'Huit jours après le premier mail. Ensuite, on arrête.',
+    cold: true,
     fields: [],
   },
   {
@@ -110,6 +119,7 @@ export const OUTREACH_TEMPLATES: OutreachTemplate[] = [
   {
     id: 'apporteur', channel: 'email', label: 'Apporteur',
     when: "À un cabinet comptable, une agence web ou un installateur, sur son adresse générale.",
+    cold: true,
     fields: [
       { key: 'jour1', label: 'Premier créneau', placeholder: 'jeudi', required: true },
       { key: 'jour2', label: 'Second créneau', placeholder: 'vendredi', required: true },
@@ -117,7 +127,7 @@ export const OUTREACH_TEMPLATES: OutreachTemplate[] = [
   },
   {
     id: 'libre', channel: 'email', label: 'Message libre',
-    when: 'Votre texte, dans la même mise en page.',
+    when: 'Votre texte, à quelqu’un qui vous a déjà dit oui.',
     fields: [
       { key: 'objet', label: 'Objet', required: true },
       { key: 'message', label: 'Message', required: true, long: true },
@@ -140,7 +150,7 @@ export const OUTREACH_TEMPLATES: OutreachTemplate[] = [
   },
   {
     id: 'sms_video', channel: 'sms', label: 'Lien de la démo',
-    when: 'Il a accepté de recevoir la vidéo par SMS.',
+    when: 'Il a accepté de recevoir la démo par SMS.',
     needsVideo: true,
     fields: [],
   },
@@ -308,17 +318,20 @@ function para(html: string): string {
  * La vidéo : le seul bloc illustré du mail. Plaque taupe sans bordure ni
  * ombre, eyebrow indigo, titre en Outfit léger, pilule d'encre.
  */
-function videoBlock(link: string): string {
+function videoBlock(link: string, personal = false): string {
+  const eyebrow = personal ? 'Votre page, une minute' : 'Démonstration, 45 secondes';
+  const title = personal ? 'Entendez comment votre téléphone répondrait.' : 'Ce que votre client entend quand vous ne pouvez pas décrocher.';
+  const action = personal ? 'Écouter' : 'Voir la vidéo';
   return `
   <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:8px 0 24px 0;">
     <tr>
       <td bgcolor="${BAND}" style="border:1px solid #E0E0DE;border-radius:16px;padding:26px 26px 24px 26px;background:${BAND};">
-        <p style="margin:0 0 10px 0;font-family:${FONT};font-size:13px;font-weight:500;color:${INDIGO_INK};">Démonstration, 45 secondes</p>
-        <p style="margin:0 0 20px 0;font-family:${FONT};font-size:22px;font-weight:500;line-height:1.25;letter-spacing:-0.02em;color:${INK};">Ce que votre client entend quand vous ne pouvez pas décrocher.</p>
+        <p style="margin:0 0 10px 0;font-family:${FONT};font-size:13px;font-weight:500;color:${INDIGO_INK};">${eyebrow}</p>
+        <p style="margin:0 0 20px 0;font-family:${FONT};font-size:22px;font-weight:500;line-height:1.25;letter-spacing:-0.02em;color:${INK};">${title}</p>
         <table role="presentation" cellpadding="0" cellspacing="0" border="0">
           <tr>
             <td bgcolor="${INK}" style="border-radius:9999px;background:${INK};">
-              <a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 22px;font-family:${FONT};font-size:14px;font-weight:500;line-height:1;color:${CANVAS};text-decoration:none;border-radius:9999px;">&#9654;&nbsp; Voir la vidéo</a>
+              <a href="${escapeHtml(link)}" style="display:inline-block;padding:12px 22px;font-family:${FONT};font-size:14px;font-weight:500;line-height:1;color:${CANVAS};text-decoration:none;border-radius:9999px;">&#9654;&nbsp; ${action}</a>
             </td>
           </tr>
         </table>
@@ -395,18 +408,20 @@ interface RenderInput {
   templateId: string;
   vars: Record<string, unknown>;
   sender: OutreachSender;
+  /** La page personnelle du prospect. Elle remplace la vidéo de l'expéditeur. */
+  page?: string | null;
 }
 
 /** Les lignes d'un mail : du texte, ou la video. Le HTML et le texte brut en sortent tous les deux. */
-type Block = string | { video: string };
+type Block = string | { video: string; personal: boolean };
 
 function buildEmail(subject: string, preheader: string, blocks: Block[], sender: OutreachSender): RenderedEmail {
   const body = blocks.map(b => (typeof b === 'string'
     ? para(escapeHtml(b).replace(/\n/g, '<br>'))
-    : videoBlock(b.video))).join('\n');
+    : videoBlock(b.video, b.personal))).join('\n');
   const nom = [sender.prenom, sender.nom].filter(Boolean).join(' ');
   const text = [
-    ...blocks.map(b => (typeof b === 'string' ? b : `La vidéo de 45 secondes : ${b.video}`)),
+    ...blocks.map(b => (typeof b === 'string' ? b : `${b.personal ? 'Entendez comment votre téléphone répondrait' : 'La vidéo de 45 secondes'} : ${b.video}`)),
     `${nom}\nFondateur de Qwillio, Bruxelles${sender.telephone ? `\n${sender.telephone}` : ''}`,
     "Si ce n'est pas pour vous, répondez « stop » et je ne vous écris plus.",
   ].join('\n\n');
@@ -434,12 +449,13 @@ export function renderOutreach(input: RenderInput): Rendered {
 
   let video = '';
   if (template.needsVideo) {
-    const link = safeLink(input.sender?.lienVideo);
+    const link = safeLink(input.page) ?? safeLink(input.sender?.lienVideo);
     if (!link) throw new OutreachError('missing_video', 'lienVideo');
     video = link;
   }
 
   const tel = sender.telephone ?? '';
+  const personal = Boolean(safeLink(input.page));
 
   switch (template.id) {
     case 'appel_manque':
@@ -448,7 +464,7 @@ export function renderOutreach(input: RenderInput): Rendered {
         `Je vous ai appelé aujourd'hui à ${v.heure} et personne n'a décroché. C'est normal, vous étiez sans doute avec un client ou sur un chantier.`,
         'Un client pressé aurait fait comme moi, puis il aurait appelé le suivant sur la liste.',
         `Je m'appelle ${prenom}, je suis le fondateur de Qwillio, à Bruxelles. On fait une seule chose : une assistante qui décroche à votre place quand vous ne pouvez pas répondre, prend le message ou le rendez-vous, et vous envoie un SMS. Votre téléphone sonne comme avant, elle ne prend que ce que vous ratez.`,
-        { video },
+        { video, personal },
         'Si ça vous parle, répondez simplement « oui » et je vous rappelle à l\'heure qui vous arrange.',
       ], sender);
 
@@ -469,10 +485,10 @@ export function renderOutreach(input: RenderInput): Rendered {
       ], sender);
 
     case 'apres_echange':
-      return buildEmail('Comme convenu', 'La démonstration de 45 secondes dont on a parlé.', [
+      return buildEmail('Comme convenu', 'La démonstration dont on a parlé.', [
         'Bonjour,',
         'Merci pour votre temps au téléphone. Comme convenu, voici la démonstration.',
-        { video },
+        { video, personal },
         'En deux mots : votre téléphone sonne comme avant. Quand vous ne pouvez pas décrocher, l\'assistante prend l\'appel, note le nom et la demande, et vous envoie un SMS. Si vous décrochez, elle n\'existe pas.',
         `Je peux passer vingt minutes chez vous pour le brancher sur votre ligne et vous laisser l'essayer 7 jours. ${cap(v.jour1)} ou ${v.jour2}, qu'est-ce qui vous arrange ?`,
       ], sender);
@@ -502,7 +518,9 @@ export function renderOutreach(input: RenderInput): Rendered {
     case 'sms_veille':
       return sms(`A demain ${v.heure}. J'apporte de quoi vous faire entendre la voix. ${prenom}, Qwillio`);
     case 'sms_video':
-      return sms(`Comme convenu, la demo de 45 secondes : ${video} ${prenom}, Qwillio`);
+      return sms(personal
+        ? `Comme convenu, ecoutez comment votre telephone repondrait : ${video} ${prenom}, Qwillio`
+        : `Comme convenu, la demo de 45 secondes : ${video} ${prenom}, Qwillio`);
     case 'sms_coordonnees':
       if (!tel) throw new OutreachError('missing_sender', 'telephone');
       return sms(`Merci pour l'echange. Mon numero direct : ${tel}. ${prenom}, fondateur de Qwillio`);

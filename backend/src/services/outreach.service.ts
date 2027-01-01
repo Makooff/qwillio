@@ -6,6 +6,8 @@ import { smsReadiness } from './sms-ready';
 import { toE164 } from '../utils/sms-e164';
 import { phoneForms } from '../utils/phone-forms';
 import { outreachLogService } from './outreach-log.service';
+import { refreshHeat } from './prospecting/heat.service';
+import { ensurePageToken, pageUrl } from './prospecting/page.service';
 import {
   OUTREACH_SENDERS, OUTREACH_TEMPLATES, OutreachError, addressKind, defaultSenderKey, findTemplate, fromHeader,
   isEmail, renderOutreach, resolveSenderAddress,
@@ -49,7 +51,7 @@ export interface OutreachRequest {
 export type OutreachFailure =
   | 'unknown_prospect' | 'unknown_template' | 'wrong_channel' | 'missing_recipient'
   | 'invalid_email' | 'invalid_phone' | 'opted_out' | 'bounced' | 'consent_required'
-  | 'missing_field' | 'missing_sender' | 'missing_video' | 'sms_unavailable' | 'send_failed';
+  | 'missing_field' | 'missing_sender' | 'missing_video' | 'sms_unavailable' | 'send_failed' | 'cold_mail';
 
 export type OutreachResult =
   | { ok: true; channel: 'email' | 'sms'; to: string; segments?: number; from?: string }
@@ -105,7 +107,9 @@ class OutreachService {
       if (known.some(p => p.emailBounced)) return { error: 'bounced' };
 
       const kind = addressKind(to);
-      return { to, prospectId: prospect?.id ?? null, consentRequired: kind === 'personal', kind };
+      /* Seul un premier mail a froid, vers une adresse generale, se passe
+         d'accord. Un texte libre ne dit pas ce qu'il est : on demande. */
+      return { to, prospectId: prospect?.id ?? null, consentRequired: kind === 'personal' || req.templateId === 'libre', kind };
     }
 
     const raw = typed || prospect?.phone || '';
@@ -125,12 +129,19 @@ class OutreachService {
     return { to, prospectId: prospect?.id ?? null, consentRequired: true };
   }
 
-  private render(req: OutreachRequest): Rendered | { error: OutreachFailure; field?: string } {
+  /** La page personnelle de la fiche, pour les modeles qui montrent la demo. */
+  private async pageFor(req: OutreachRequest): Promise<string | null> {
+    if (!req.prospectId || !findTemplate(req.templateId)?.needsVideo) return null;
+    const token = await ensurePageToken(req.prospectId).catch(() => null);
+    return token ? pageUrl(token, req.channel === 'sms' ? 'sms' : 'mail') : null;
+  }
+
+  private async render(req: OutreachRequest): Promise<Rendered | { error: OutreachFailure; field?: string }> {
     const template = findTemplate(req.templateId);
     if (!template) return { error: 'unknown_template' };
     if (template.channel !== req.channel) return { error: 'wrong_channel' };
     try {
-      return renderOutreach({ templateId: req.templateId, vars: req.vars ?? {}, sender: req.sender });
+      return renderOutreach({ templateId: req.templateId, vars: req.vars ?? {}, sender: req.sender, page: await this.pageFor(req) });
     } catch (error) {
       if (error instanceof OutreachError) {
         return { error: error.code as OutreachFailure, field: error.field };
@@ -141,12 +152,14 @@ class OutreachService {
 
   /** Ce qui partirait, sans rien envoyer. L'ecran l'affiche a chaque frappe. */
   async preview(req: OutreachRequest) {
-    const rendered = this.render(req);
+    const rendered = await this.render(req);
     if ('error' in rendered) return { ok: false as const, error: rendered.error, field: rendered.field };
     const target = await this.resolveTarget(req);
     return {
       ok: true as const,
       rendered,
+      /** Un premier mail s'ouvre dans la messagerie du fondateur. */
+      cold: findTemplate(req.templateId)?.cold === true,
       from: rendered.channel === 'email'
         ? fromHeader(String(req.sender?.prenom ?? ''), resolveSenderAddress(req.templateId, req.fromKey).address)
         : null,
@@ -158,12 +171,32 @@ class OutreachService {
     };
   }
 
+  /**
+   * Le fondateur a ouvert le message dans SA messagerie : on note le contact,
+   * rien ne part d'ici. Les memes refus s'appliquent.
+   */
+  async logManual(req: OutreachRequest): Promise<OutreachResult> {
+    const target = await this.resolveTarget(req);
+    if ('error' in target) return { ok: false, error: target.error };
+    if (target.consentRequired && req.accord !== true) return { ok: false, error: 'consent_required' };
+    const rendered = await this.render(req);
+    if ('error' in rendered) return { ok: false, error: rendered.error, field: rendered.field };
+    if (rendered.channel !== 'email') return { ok: false, error: 'wrong_channel' };
+    await outreachLogService.recordOutbound({
+      prospectId: target.prospectId, channel: 'email', to: target.to, from: 'Votre messagerie',
+      subject: rendered.subject, templateId: req.templateId, excerpt: rendered.text,
+    });
+    await this.markTouched(target.prospectId);
+    return { ok: true, channel: 'email', to: target.to };
+  }
+
   async send(req: OutreachRequest): Promise<OutreachResult> {
+    if (findTemplate(req.templateId)?.cold) return { ok: false, error: 'cold_mail' };
     const target = await this.resolveTarget(req);
     if ('error' in target) return { ok: false, error: target.error };
     if (target.consentRequired && req.accord !== true) return { ok: false, error: 'consent_required' };
 
-    const rendered = this.render(req);
+    const rendered = await this.render(req);
     if ('error' in rendered) return { ok: false, error: rendered.error, field: rendered.field };
 
     if (rendered.channel === 'email') {
@@ -240,6 +273,7 @@ class OutreachService {
           lastContactDate: new Date(),
         },
       });
+      await refreshHeat(prospectId);
     } catch (error) {
       logger.warn(`[Outreach] contact non consigne (${prospectId}): ${(error as Error).message}`);
     }

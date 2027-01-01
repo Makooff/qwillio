@@ -50,11 +50,13 @@ export const prospectQuerySchema = z.object({
   hasPhone: z.enum(['true', 'false']).optional(),
   search: z.string().optional(),
   favorite: z.enum(['true', 'false']).optional(),
+  // « Chauds » : interessé, qualifié ou marqué chaud, trois statuts pour une même idée.
+  warm: z.enum(['true', 'false']).optional(),
   dateFrom: z.string().optional(),
   dateTo: z.string().optional(),
   // Whitelisted: this value is interpolated straight into Prisma's orderBy.
   sortBy: z
-    .enum(['createdAt', 'businessName', 'score', 'priorityScore', 'interestLevel', 'googleRating', 'googleReviewsCount', 'lastContactDate'])
+    .enum(['createdAt', 'businessName', 'score', 'priorityScore', 'heat', 'lastVisitAt', 'interestLevel', 'googleRating', 'googleReviewsCount', 'lastContactDate'])
     .default('createdAt'),
   sortOrder: z.enum(['asc', 'desc']).default('desc'),
 });
