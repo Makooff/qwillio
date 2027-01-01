@@ -186,7 +186,9 @@ describe("l'ambiguïté ARRÊTE, parce qu'une annulation ne se défait pas", () 
 
   it('un jour qui ne désigne aucun des deux n\'annule rien', async () => {
     findBookings.mockResolvedValue(deux);
-    await cancel({ currentDate: '2027-01-04' });
+    /* Entre les deux rendez-vous (dans 3 et 9 jours). Une date écrite en dur
+       finit par tomber sur l'un d'eux: le 1er janvier 2027, c'était le premier. */
+    await cancel({ currentDate: inDays(6).toISOString().slice(0, 10) });
     expect(cancelRecord).not.toHaveBeenCalled();
   });
 

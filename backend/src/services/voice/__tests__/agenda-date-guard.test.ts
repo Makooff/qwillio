@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 /**
  * L'agenda refuse une date PASSÉE en nommant le jour d'aujourd'hui.
@@ -408,10 +408,16 @@ describe('date lointaine — confirmer avant d\'écrire', () => {
   }
 
   beforeEach(() => {
+    /* L'horloge est celle du jour de l'appel: FAR doit tomber l'année
+       SUIVANTE. Lue sur la vraie date, elle est devenue l'année en cours le
+       1er janvier 2027 et le bloc entier est tombé sans qu'une ligne change.
+       Seule `Date` est figée, les délais d'attente gardent leur vrai temps. */
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-09-17T10:00:00Z') });
     getProfile.mockResolvedValue(profile);
     /* 1 = première annonce, le cas que ce bloc mesure. */
     (callSessionStore.noteFarDateAnnounced as ReturnType<typeof vi.fn>).mockReturnValue(1);
   });
+  afterEach(() => { vi.useRealTimers(); });
 
   it('ne déplace RIEN et fait dire l\'année à voix haute', async () => {
     const out = await move({ date: FAR, time: '17:00', customerName: 'Jean-Luc de la Forge' });

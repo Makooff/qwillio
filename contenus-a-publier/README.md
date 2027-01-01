@@ -36,6 +36,7 @@ Le jour 01 existe aussi en anglais, dans son sous-dossier `anglais/`.
 | 25 | mardi 2 février 2027 | 19:00 | film : La pile de notes | [ouvrir](25_mar-2-fev_film-pile-de-notes/) |
 | 26 | vendredi 5 février 2027 | 19:00 | film : Table pour deux (Saint-Valentin) | [ouvrir](26_ven-5-fev_film-table-pour-deux/) |
 | 27 | mardi 9 février 2027 | 19:00 | carrousel : Un bon message | [ouvrir](27_mar-9-fev_carrousel-un-bon-message/) |
+| 28 | vendredi 12 février 2027 | 19:00 | film : Réservé à 23 h 12 (la page de réservation) | [ouvrir](28_ven-12-fev_film-reserve-a-23-h-12/) |
 | 29 | mardi 16 février 2027 | 19:00 | film : Chantier (toitures) | [ouvrir](29_mar-16-fev_film-chantier/) |
 | 30 | vendredi 19 février 2027 | 19:00 | film : Qui est-ce ? | [ouvrir](30_ven-19-fev_film-qui-est-ce/) |
 | 31 | mardi 23 février 2027 | 19:00 | carrousel : Le prix, sans astérisque | [ouvrir](31_mar-23-fev_carrousel-le-prix-sans-asterisque/) |
@@ -57,12 +58,12 @@ Quel fichier pour quel réseau :
 | `reel-tiktok-story.mp4` | Reels Instagram et Facebook, TikTok, Stories |
 | `instagram-facebook-linkedin.mp4` | Fil Instagram, publication Facebook, LinkedIn |
 | `couverture.jpg` | Couverture du Reel et du TikTok |
+| `youtube-16x9.mp4` | Vidéo YouTube classique (le Short se poste avec `reel-tiktok-story.mp4`) |
 | `instagram-facebook.png` | Fil Instagram, Facebook |
 | `linkedin.png` | LinkedIn |
 | `story-tiktok.png` | Stories, TikTok en mode photo |
 | `carrousel-1.png` à `carrousel-5.png` | Carrousel Instagram, Facebook, TikTok (mode photo) et LinkedIn |
 
 L'affiliation n'est plus publiée sur les réseaux : ses deux films et ses trois visuels sont dans [partenaires/](partenaires/), à envoyer en privé à ceux qui peuvent recommander Qwillio. Les visuels se régénèrent avec `node _sources/designs-decembre/build.mjs`.
-| `youtube-16x9.mp4` | Vidéo YouTube classique (le Short se poste avec `reel-tiktok-story.mp4`) |
 
 Le reste (scripts de démo à tourner, photos sans texte) est rangé à part dans [autres-contenus/](autres-contenus/).
