@@ -18,6 +18,7 @@ const TEL = 'highpass=f=300,lowpass=f=3400,acompressor=threshold=-20dB:ratio=3:a
 const CUISINE = 'acompressor=threshold=-18dB:ratio=2.5:attack=6:release=90,loudnorm=I=-15:TP=-1.5';
 const MATHIS = '996ec149-0dca-4389-ad08-e2d6f906b4bf', JADE = '92579402-6868-412e-b845-3efed0be7a9e';
 // « notte » : écrit « note », le mot sort une fois sur deux avec un o fermé (« naute »).
+// « Jâde » et « paje » : écrits normalement, ils sortent à l'anglaise (« djeïd », « peïdj »).
 const LINES = [
   { id: 'sig', emotion: 'confident', say: 'Et si ça sonne ? Elle répond.' },
   // L'heure perdue : le changement d'heure du 28 mars 2027
@@ -125,10 +126,10 @@ const LINES = [
   { id: 'u4', emotion: 'curious', say: 'Et celui qui voulait un devis ?' },
   { id: 'u5', emotion: 'content', say: 'C’est noté. Vous le rappelez demain.' },
   // Réservé la nuit : la page de réservation en ligne, à 23 h 12
-  { id: 'r1', emotion: 'content', say: 'Vingt-trois heures douze. Jade veut changer de tête.' },
-  { id: 'r2', emotion: 'content', say: 'Trop tard pour appeler. Pas pour réserver.' },
+  { id: 'r1', emotion: 'content', say: 'Vingt-trois heures douze. Jâde veut changer de tête.' },
+  { id: 'r2', emotion: 'content', say: 'Elle peut appeler. Qwillio répond jour et nuit. <break time="300ms"/> Ce soir, elle préfère réserver.' },
   { id: 'r3', emotion: 'content', speed: 0.9, say: 'Un jour. <break time="450ms"/> Une heure. <break time="450ms"/> Son nom. <break time="500ms"/> C’est réservé !' },
-  { id: 'r4', emotion: 'confident', say: 'C’est votre page de réservation, reliée à votre agenda.' },
+  { id: 'r4', emotion: 'confident', say: 'C’est votre paje de réservation, reliée à votre agenda.' },
   { id: 'r5', emotion: 'content', say: 'Vous l’apprenez au réveil.' },
   // La phrase de la fin : une par film, dite et jouée dans son décor
   { id: 'fin-septante', emotion: 'confident', say: 'Vos clients parlent comme chez eux.' },
@@ -152,7 +153,7 @@ await Promise.all([0, 1, 2].map(async (q) => {
     const { id, voice = SARAH, emotion, speed, volume, say, fx, lang = 'fr' } = todo[i], out = path.join(ROOT, 'public/etsi', id);
     const r = await speak(voice, say, emotion, out, lang, speed, volume);
     if (fx) { execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', `${out}.mp3`, '-af', fx, '-ar', '44100', '-b:a', '160k', `${out}-fx.mp3`]); fs.renameSync(`${out}-fx.mp3`, `${out}.mp3`); }
-    all[id] = { duration: +r.duration.toFixed(3), words: r.words.map(({ w, start, end }) => [w.replace('notte', 'note'), +start.toFixed(3), +end.toFixed(3)]) };
+    all[id] = { duration: +r.duration.toFixed(3), words: r.words.map(({ w, start, end }) => [w.replace('notte', 'note').replace('Jâde', 'Jade').replace('paje', 'page'), +start.toFixed(3), +end.toFixed(3)]) };
     console.log(id, all[id].duration, all[id].words.map(([w, a]) => `${w}@${a}`).join(' '));
   }
 }));

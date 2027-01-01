@@ -2,22 +2,24 @@ import React from 'react';
 import { AbsoluteFill, Easing, Img, interpolateColors, OffthreadVideo, Sequence, staticFile, useVideoConfig } from 'remotion';
 import { Notification, sf } from '../pub3/ios';
 import { glide, mix } from '../motion/kit';
-import { Brand, C, type Cue, face, type Film, go, type Noise, Noises, type Sound, Sounds, spoken, spring, Talk, Voices } from './base';
+import { Brand, C, type Cue, face, type Film, go, type Noise, Noises, type Sound, Sounds, spoken, spring, Talk, voiced, Voices } from './base';
 
 /**
- * « Trop tard pour appeler » : la page de réservation en ligne, à 23 h 12. Un seul geste
+ * « Réservé à 23 h 12 » : elle peut appeler, ça répond jour et nuit ; ce soir, elle réserve en ligne. Un seul geste
  * fait tout le montage : ce qu'on touche grandit et devient l'écran suivant, dans sa couleur.
  * Puis la page se retourne (au dos, l'agenda), la notification sonne dans le noir, un oeil s'ouvre au réveil, et le rideau du
  * salon tombe, puis remonte. Textes et couleurs repris de la vraie page (pages/v2/BookingPage).
  * Plan Mixkit en licence libre : 43385.
  */
-export const NUIT_S = 24;
-const CUES: Cue[] = [['r1', 0.15], ['r2', 3.55], ['r3', 6.7], ['r4', 12.15], ['r5', 15.75], ['fin-nuit', 19.3]];
+export const NUIT_S = 26.3;
+const CUES: Cue[] = [['r1', 0.15], ['r2', 3.25], ['r3', 9], ['r4', 14.45], ['r5', 18.05], ['fin-nuit', 21.6]];
 const say = spoken(CUES);
 const NIGHT = '#0E0F11', PAPER = '#FDFCFC', INK = '#1D1D1F', IRON = '#17171F';
 /** L'instant de chaque toucher : la page s'ouvre, le jour, l'heure, le nom. */
-const OPEN = 3.3, BOOK = say('r2', 6) + 0.42, DAY = say('r3', 1) + 0.34, HOUR = say('r3', 3) + 0.34, NAME = say('r3', 5) + 0.6, DONE = say('r3', 7);
+const OPEN = 3, BOOK = say('r2', 12) + 0.42, DAY = say('r3', 1) + 0.34, HOUR = say('r3', 3) + 0.34, NAME = say('r3', 5) + 0.6, DONE = say('r3', 7);
 const CARD = CUES[3][1] - 0.12, FLIP = say('r4', 5) - 0.02, SHUT = CUES[4][1] - 0.52, WAKE = say('r5', 3) + 0.1, DROP = CUES[5][1] - 0.12, SLAM = say('fin-nuit', 4) + 0.22, LIFT = say('fin-nuit', 5) - 0.14;
+/** Le bouton « Appeler » s'étire en appel décroché, puis rend sa place à « Réserver ». */
+const PICK = say('r2', 3) - 0.1, HANG = say('r2', 8) - 0.34;
 const PING = SHUT + 0.28, JADE = say('r1', 3) - 0.06;
 
 const Icon = ({ d, size, fill }: { d: string; size: number; fill?: boolean }) => <svg width={size} height={size} viewBox="0 0 24 24" fill={fill ? 'currentColor' : 'none'} stroke={fill ? 'none' : 'currentColor'} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" style={{ flex: 'none', display: 'block' }}><path d={d} /></svg>;
@@ -68,7 +70,7 @@ export function Nuit({ t, w, h }: Film) {
   const px = Math.max(40, left + 0.44 * clipW), py = topV + 0.7 * clipH;
   // la fiche du salon
   const cw = w * 0.88, cl = (w - cw) / 2, ct = h * (tall ? 0.42 : 0.43), ch = tall ? 560 : 500, btnW = (cw - 3 * 44) / 2, btnH = tall ? 150 : 136, bx = cl + 88 + btnW * 1.5, by = ct + ch - 48 - btnH / 2;
-  const late = go(t, say('r2', 3) + 0.05, 0.3), shake = t > say('r2', 3) ? Math.sin((t - say('r2', 3)) * 46) * Math.exp(-(t - say('r2', 3)) * 9) * 16 : 0, call = spring(t - say('r2', 6) + 0.04, 12, 0.5);
+  const ring = spring(t - say('r2', 2) + 0.04, 12, 0.5) * (1 - go(t, PICK, 0.2)), pick = go(t, PICK, 0.5, glide) * (1 - go(t, HANG, 0.4, glide)), talk = voiced(CUES, 'r2', t), call = spring(t - say('r2', 12) + 0.04, 12, 0.5);
   // le mois
   const cell = w * 0.127, row = tall ? cell * 1.12 : cell * 0.98, ml = (w - cell * 7) / 2, mt = h * (tall ? 0.36 : 0.31), monthHead = tall ? 110 : 86, dx = ml + cell * 3.5, dy = mt + monthHead + cell * 0.46 + row * 2.5;
   // les heures
@@ -94,15 +96,23 @@ export function Nuit({ t, w, h }: Film) {
         <Talk {...T} id="r1" map={[3, 4, 5, 6, 7]} size={tall ? 164 : 128} y={h * (tall ? 0.57 : 0.6)} color="#fff" tint={C.lift} lines={['Jade veut', 'changer', 'de *tête.*']} />
       </>}
 
-      {/* la fiche du salon : trop tard pour l'appeler */}
+      {/* la fiche du salon : fermé, mais ça répond ; ce soir, elle réserve */}
       {t < BOOK + 0.7 && <Flood t={t} w={w} h={h} at={OPEN} x={px} y={py} bg={C.deep}>
-        <Talk {...T} id="r2" map={[0, 1, 2, 3]} b={say('r2', 4) - 0.02} size={tall ? 160 : 136} y={top} color="#fff" tint="#DCD2FF" lines={['Trop tard', 'pour *appeler.*']} />
-        <Talk {...T} id="r2" map={[4, 5, 6]} size={tall ? 160 : 136} y={top} color="#fff" tint="#DCD2FF" lines={['Pas pour', '*réserver.*']} />
+        <Talk {...T} id="r2" map={[0, 1, 2]} b={PICK + 0.02} size={tall ? 176 : 146} y={top} color="#fff" tint="#DCD2FF" lines={['Elle peut', '*appeler.*']} />
+        <Talk {...T} id="r2" map={[3, 4, 5, 6, 7]} b={HANG + 0.2} size={tall ? 150 : 134} y={top} color="#fff" tint="#DCD2FF" lines={['Qwillio répond', 'jour et *nuit.*']} />
+        <Talk {...T} id="r2" map={[8, 9, 10, 11, 12]} size={tall ? 160 : 136} y={top} color="#fff" tint="#DCD2FF" lines={['Ce soir,', 'elle préfère', '*réserver.*']} />
         <div style={{ position: 'absolute', left: cl, top: ct, width: cw, height: ch, borderRadius: 56, background: PAPER, color: INK, ...face, ...rise(t, OPEN + 0.12, 260) }}>
           <div style={{ padding: '46px 52px 0', fontSize: tall ? 96 : 84, fontWeight: 600, lineHeight: 1.1 }}>Salon Julie</div>
           <div style={{ padding: '10px 54px 0', fontSize: 46, letterSpacing: '-0.01em', color: '#58534C', lineHeight: 1.36 }}>Coiffeur<br /><span style={{ color: '#D92D20', fontWeight: 600 }}>Fermé</span> · Ouvre samedi à 9 h</div>
-          <div style={{ position: 'absolute', left: 44, bottom: 48, width: btnW, height: btnH, borderRadius: btnH, background: interpolateColors(late, [0, 1], [C.green, '#E2E2E1']), color: interpolateColors(late, [0, 1], ['#ffffff', '#A3A09B']), display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, fontSize: 52, fontWeight: 600, transform: `translateX(${shake}px)` }}><Icon d={PHONE} size={52} fill />Appeler</div>
           <div style={{ position: 'absolute', right: 44, bottom: 48, width: btnW, height: btnH, borderRadius: btnH, background: NIGHT, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, fontSize: 52, fontWeight: 600, transform: `scale(${1 + 0.07 * call - 0.07 * go(t, BOOK - 0.08, 0.1)})` }}><Icon d={CAL} size={50} />Réserver</div>
+          <div style={{ position: 'absolute', left: 44, bottom: 48, width: mix(btnW, cw - 88, pick), height: btnH, borderRadius: btnH, overflow: 'hidden', background: interpolateColors(pick, [0, 1], [C.green, C.deep]), color: '#fff', fontSize: 52, fontWeight: 600, transform: `scale(${1 + 0.07 * ring})` }}>
+            <div style={{ position: 'absolute', left: 0, top: 0, width: btnW, height: btnH, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, opacity: 1 - Math.min(1, pick * 2.5) }}><Icon d={PHONE} size={52} fill />Appeler</div>
+            <div style={{ position: 'absolute', left: 20, top: 0, width: cw - 88 - 64, height: btnH, display: 'flex', alignItems: 'center', gap: 13, opacity: Math.max(0, pick * 2 - 1) }}>
+              <div style={{ width: btnH - 40, height: btnH - 40, borderRadius: btnH, background: '#fff', display: 'grid', placeItems: 'center', flex: 'none', marginRight: 15 }}><Img src={staticFile('logo-qwillio.png')} style={{ width: btnH * 0.5 }} /></div>
+              {Array.from({ length: 15 }, (_, i) => <div key={i} style={{ width: 13, borderRadius: 13, background: '#fff', flex: 'none', height: 14 + talk * btnH * 0.56 * Math.abs(Math.sin(t * 8.1 + i * 1.25) * Math.sin(t * 2.9 + i * 0.6)) }} />)}
+              <div style={{ marginLeft: 'auto', fontSize: tall ? 74 : 68, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>24 h/24</div>
+            </div>
+          </div>
         </div>
         <Touch t={t} at={BOOK} x={bx} y={by} />
       </Flood>}
@@ -204,4 +214,4 @@ export function Nuit({ t, w, h }: Film) {
 }
 /** Le drap au début, le rideau de fer à la fin : il claque quand il touche le sol (3,42 s dans le son). */
 const NOISES: Noise[] = [{ id: 'drap', at: 0, to: OPEN + 0.2, v: 0.5, head: 1.7, fadeIn: 0.1, fadeOut: 0.3 }, { id: 'rideau', at: DROP, to: SLAM + 0.75, v: 0.42, head: 3.42 - (SLAM - DROP), fadeIn: 0.06, fadeOut: 0.35 }];
-const SOUNDS: Sound[] = [['pop', JADE + 0.02, 0.4], ['swoosh', OPEN + 0.2, 0.45], ['pop', say('r2', 3) + 0.05, 0.45], ['pop', BOOK, 0.9], ['swoosh', BOOK + 0.32, 0.35], ['pop', DAY, 0.9], ['swoosh', DAY + 0.36, 0.35], ['pop', HOUR, 0.9], ['swoosh', HOUR + 0.36, 0.35], ['pop', NAME, 0.9], ['confirm', DONE + 0.08, 0.8], ['swoosh', CARD + 0.12, 0.35], ['swoosh', FLIP + 0.3, 0.45], ['pop', say('r4', 8) + 0.1, 0.8], ['notif', PING, 0.55], ['swoosh', LIFT + 0.2, 0.4], ['confirm', say('fin-nuit', 7) + 0.7, 0.6]];
+const SOUNDS: Sound[] = [['pop', JADE + 0.02, 0.4], ['swoosh', OPEN + 0.2, 0.45], ['pop', say('r2', 2) + 0.02, 0.6], ['confirm', PICK + 0.24, 0.5], ['swoosh', HANG + 0.2, 0.3], ['pop', BOOK, 0.9], ['swoosh', BOOK + 0.32, 0.35], ['pop', DAY, 0.9], ['swoosh', DAY + 0.36, 0.35], ['pop', HOUR, 0.9], ['swoosh', HOUR + 0.36, 0.35], ['pop', NAME, 0.9], ['confirm', DONE + 0.08, 0.8], ['swoosh', CARD + 0.12, 0.35], ['swoosh', FLIP + 0.3, 0.45], ['pop', say('r4', 8) + 0.1, 0.8], ['notif', PING, 0.55], ['swoosh', LIFT + 0.2, 0.4], ['confirm', say('fin-nuit', 7) + 0.7, 0.6]];
