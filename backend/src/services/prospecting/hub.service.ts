@@ -170,7 +170,7 @@ export async function prospectDetail(id: string) {
       ...CARD, address: true, postalCode: true, country: true, contactName: true, notes: true, enrichedData: true, enrichedAt: true,
       nextActionDate: true, callOptedOut: true, emailUnsubscribed: true, pageToken: true, googleTypes: true, createdAt: true,
       visits: { orderBy: { createdAt: 'desc' }, take: 20, select: { id: true, kind: true, source: true, createdAt: true } },
-      callLogs: { orderBy: { createdAt: 'desc' }, take: 20, select: { id: true, outcome: true, objection: true, note: true, callbackAt: true, createdAt: true } },
+      callLogs: { orderBy: { createdAt: 'desc' }, take: 20, select: { id: true, outcome: true, objection: true, note: true, callbackAt: true, insights: true, createdAt: true } },
       appointments: { orderBy: { startsAt: 'desc' }, take: 10 },
     },
   });

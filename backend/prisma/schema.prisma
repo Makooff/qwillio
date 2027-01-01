@@ -343,6 +343,8 @@ model ProspectingSettings {
   hostName       String?  @map("host_name") @db.VarChar(80)
   hostPhone      String?  @map("host_phone") @db.VarChar(50)
   visitAlerts    Boolean  @default(true) @map("visit_alerts")
+  /// Les derniers conseils tirés des appels (`CallCoaching`).
+  coaching       Json?
   updatedAt      DateTime @updatedAt @map("updated_at")
 
   @@map("prospecting_settings")
@@ -378,6 +380,10 @@ model ProspectCallLog {
   note       String?
   /// Quand rappeler, si l'issue est « à rappeler ».
   callbackAt DateTime? @map("callback_at")
+  /// D'où vient la saisie : typed | dictated | recorded. L'audio n'est jamais gardé.
+  source     String    @default("typed") @db.VarChar(12)
+  /// Ses questions, ce qui l'a freiné, ce qu'il fallait mieux dire (`CallInsights`).
+  insights   Json?
   createdAt  DateTime  @default(now()) @map("created_at")
   prospect   Prospect  @relation(fields: [prospectId], references: [id], onDelete: Cascade)
 

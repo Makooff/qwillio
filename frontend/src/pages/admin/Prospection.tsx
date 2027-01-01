@@ -7,6 +7,8 @@ import { Calendar, CalendarCheck, Eye, Link2, Loader2, Mail, Phone, PhoneForward
 import { useToast } from '../../hooks/useToast';
 import ToastContainer from '../../components/ui/Toast';
 import OutreachSheet, { type OutreachTarget } from '../../components/admin/OutreachSheet';
+import CallInsights, { callsInShort, type CallStats } from '../../components/admin/prospecting/CallInsights';
+import SlideSheet from '../../components/ui/SlideSheet';
 import ProspectSheet from '../../components/admin/prospecting/ProspectSheet';
 import SettingsSheet from '../../components/admin/prospecting/SettingsSheet';
 import AppointmentSheet from '../../components/admin/prospecting/AppointmentSheet';
@@ -81,6 +83,11 @@ export default function Prospection() {
   const [appointment, setAppointment] = useState<{ moving: Appointment | null } | null>(null);
   const [writing, setWriting] = useState<OutreachTarget | null>(null);
   const [cancelling, setCancelling] = useState<string | null>(null);
+  const [calls, setCalls] = useState<CallStats | null>(null);
+  const [callsOpen, setCallsOpen] = useState(false);
+
+  /** À part du reste : sans ces chiffres, l'écran sert quand même. */
+  const readCalls = useCallback(() => { api.get<CallStats>('/prospects/call-list/stats', { params: { days: 30 } }).then(({ data }) => setCalls(data?.byObjection ? data : null)).catch(() => undefined); }, []);
 
   const readHub = useCallback(async () => {
     try { setHub((await api.get<Hub>('/prospection/hub')).data); setFailed(false); } catch { setFailed(true); } finally { setLoading(false); }
@@ -99,7 +106,7 @@ export default function Prospection() {
     } catch { if (id === request.current) toast('La liste n’a pas pu être chargée.', 'error'); } finally { if (id === request.current) setListing(false); }
   }, [toast]);
 
-  useEffect(() => { void readHub(); }, [readHub]);
+  useEffect(() => { void readHub(); readCalls(); }, [readHub, readCalls]);
   useEffect(() => { void readRows(filter, 1); }, [filter, readRows]);
   // Revenir sur l'onglet après un appel : l'écran montre ce qui a bougé entre-temps.
   useEffect(() => {
@@ -108,7 +115,7 @@ export default function Prospection() {
     return () => document.removeEventListener('visibilitychange', back);
   }, [readHub]);
 
-  const changed = useCallback(() => { void readHub(); void readRows(filter, 1); }, [readHub, readRows, filter]);
+  const changed = useCallback(() => { void readHub(); readCalls(); void readRows(filter, 1); }, [readHub, readCalls, readRows, filter]);
 
   const refresh = async () => {
     setLoading(true);
@@ -313,6 +320,23 @@ export default function Prospection() {
                 </Card>
               </section>
 
+              {calls && (
+                <section>
+                  <SectionHead title="Ce que disent vos appels" />
+                  <Card>
+                    <div className="px-5 py-5 text-[13.5px] leading-relaxed space-y-1.5" style={{ color: pro.textSec }}>
+                      {calls.calls === 0 ? <p>Ouvrez un prospect, appelez, puis touchez « Raconter l’appel ». Ce qu’on vous demande et ce qui bloque s’affichera ici.</p> : (
+                        <>
+                          <p style={{ color: pro.text }}>{callsInShort(calls).count}</p>
+                          {callsInShort(calls).back.map(x => <p key={x}>{x}</p>)}
+                          <div className="pt-2"><GhostBtn size="sm" onClick={() => setCallsOpen(true)}>Voir et progresser</GhostBtn></div>
+                        </>
+                      )}
+                    </div>
+                  </Card>
+                </section>
+              )}
+
               <section>
                 <SectionHead title="Où ça bloque, sur 30 jours" />
                 <Card>
@@ -362,6 +386,9 @@ export default function Prospection() {
       )}
 
       <ProspectSheet prospectId={openId} onClose={() => setOpenId(null)} onChanged={changed} onWrite={p => { setOpenId(null); write(p); }} toast={toast} />
+      <SlideSheet open={callsOpen} onClose={() => setCallsOpen(false)} title="Ce que disent vos appels" subtitle="Sur 30 jours" width="w-[760px]">
+        <CallInsights stats={calls} onCoached={coaching => setCalls(c => (c ? { ...c, coaching } : c))} />
+      </SlideSheet>
       <SettingsSheet open={settingsOpen} config={hub?.config ?? null} onClose={() => setSettingsOpen(false)} onError={m => toast(m, 'error')} onSaved={config => { setHub(h => (h ? { ...h, config } : h)); toast('Réglages enregistrés.'); }} />
       <AppointmentSheet open={!!appointment} moving={appointment?.moving ?? null} onClose={() => setAppointment(null)} onSaved={m => { toast(m); changed(); }} onError={m => toast(m, 'error')} />
       <OutreachSheet open={!!writing} onClose={() => setWriting(null)} target={writing} channel={writing?.email ? 'email' : 'sms'} onError={m => toast(m, 'error')} onSent={({ channel, to }) => { toast(`${channel === 'email' ? 'Mail noté pour' : 'SMS envoyé à'} ${to}`); changed(); }} />

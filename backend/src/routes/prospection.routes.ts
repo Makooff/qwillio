@@ -1,14 +1,16 @@
 /** L'écran Prospection de l'admin : qui appeler, les visites, les rendez-vous. */
-import { Router, type Request, type Response } from 'express';
+import { raw, Router, type Request, type Response } from 'express';
 import { prisma } from '../config/database';
 import { authMiddleware, adminMiddleware } from '../middleware/auth.middleware';
 import { publicErrorMessage } from '../utils/public-error';
 import { bookAppointment, cancelAppointment, closeAppointment, moveAppointment, slotsOn } from '../services/prospecting/appointments.service';
+import { coach, debrief, DebriefError } from '../services/prospecting/call-debrief.service';
 import { enrichPending } from '../services/prospecting/enrich-queue.service';
 import { refreshAllHeat } from '../services/prospecting/heat.service';
 import { hub, NEXT_FILTERS, nextProspects, prospectDetail, setCallTest, type NextFilter } from '../services/prospecting/hub.service';
 import { ensurePageToken, pageUrl } from '../services/prospecting/page.service';
 import { getConfig, updateConfig } from '../services/prospecting/settings.service';
+import { isReadableAudio, MAX_RAW_AUDIO_BYTES } from '../services/transcription.service';
 
 const router = Router();
 router.use(authMiddleware);
@@ -59,6 +61,35 @@ router.post('/prospects/:id/link', safely(async (req, res) => {
 router.post('/prospects/:id/test', safely(async (req, res) => {
   const ok = await setCallTest(String(req.params.id), req.body?.result ?? null);
   return ok ? res.json({ ok: true }) : res.status(400).json({ error: 'invalid_result' });
+}));
+
+// ── Raconter ou enregistrer un appel ─────────────────────────────────────────
+
+const AUDIO_FAILURE: Record<string, number> = {
+  nothing_heard: 422, empty_audio: 422, audio_too_large: 413, transcription_unavailable: 503, analysis_unavailable: 503, transcription_failed: 502, not_enough_calls: 409,
+};
+const audioFailure = (error: unknown, res: Response) => {
+  const code = (error as Error).message;
+  const status = error instanceof DebriefError || AUDIO_FAILURE[code] ? AUDIO_FAILURE[code] ?? 500 : null;
+  if (!status) throw error;
+  return res.status(status).json({ error: code });
+};
+/* Les octets bruts, pas du base64 dans du JSON : un appel de vingt minutes y
+   dépasserait la limite de 10 Mo du corps JSON. */
+const audioBody = raw({ type: ['audio/*', 'video/webm'], limit: MAX_RAW_AUDIO_BYTES });
+
+/** Rend la fiche à relire. N'écrit rien : c'est « Consigner l'appel » qui enregistre. */
+router.post('/prospects/:id/debrief', audioBody, safely(async (req, res) => {
+  const type = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+  if (!Buffer.isBuffer(req.body) || !isReadableAudio(type)) return res.status(415).json({ error: 'audio_unreadable' });
+  try {
+    const result = await debrief(String(req.params.id), req.body, type, req.query.kind === 'recorded' ? 'recorded' : 'dictated');
+    return result ? res.json(result) : res.status(404).json({ error: 'not_found' });
+  } catch (error) { return audioFailure(error, res); }
+}));
+
+router.post('/coaching', safely(async (_req, res) => {
+  try { return res.json(await coach()); } catch (error) { return audioFailure(error, res); }
 }));
 
 const bookingStatus = (e: string) => (e === 'slot_taken' ? 409 : 400);
