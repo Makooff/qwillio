@@ -8,25 +8,45 @@ import { env } from '../config/env';
 // chosen up-front by the caller. Doing this server-side means one code path
 // that behaves the same in every browser, and a language we control.
 //
-// Whisper is used because OPENAI_API_KEY already ships and is already used by
-// assistant-chat.service. No new credential to provision.
+// LE MODÈLE (01/01/2027). OpenAI arrête `whisper-1` et les `gpt-4o-transcribe`
+// le 26/02/2027 ; `gpt-transcribe` les remplace. Il prend `languages[]` et
+// refuse qu'on envoie `language` avec. Tant que l'ancien répond encore, il
+// rattrape un refus du nouveau (un format qu'il ne lirait pas) : la dictée du
+// portail et les vocaux WhatsApp ne s'arrêtent pas pour une migration.
+// Source : developers.openai.com, guide speech-to-text et page deprecations.
 
-const WHISPER_URL = 'https://api.openai.com/v1/audio/transcriptions';
-const MODEL = 'whisper-1';
+const TRANSCRIPTION_URL = 'https://api.openai.com/v1/audio/transcriptions';
+const MODEL = 'gpt-transcribe';
+const LEGACY_MODEL = 'whisper-1';
+const LEGACY_ENDS = Date.UTC(2027, 1, 26);
 const TIMEOUT_MS = 30_000;
 
 /**
- * Whisper's own cap is 25 MB, but the binding constraint here is the express
+ * The API's own cap is 25 MB, but the binding constraint here is the express
  * json limit of 10 MB: base64 inflates by ~4/3, so the cap has to leave room
  * for that expansion or the body parser rejects the request before the handler
  * can answer with a coded error. 6 MB encodes to ~8 MB, comfortably inside.
  * Dictation clips are seconds long, so this is never reached in practice.
  */
 export const MAX_AUDIO_BYTES = 6 * 1024 * 1024;
+/** Un envoi en octets bruts n'a pas cette contrainte : la limite est celle de l'API. */
+export const MAX_RAW_AUDIO_BYTES = 25 * 1024 * 1024;
 
-const ALLOWED_MIME = new Set([
-  'audio/webm', 'audio/ogg', 'audio/mp4', 'audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/flac',
-]);
+/** Le type annoncé, et l'extension qui dit au fournisseur comment le lire. */
+const EXTENSION: Record<string, string> = {
+  'audio/webm': 'webm', 'video/webm': 'webm', 'audio/ogg': 'ogg', 'audio/mp4': 'mp4', 'audio/x-m4a': 'm4a', 'audio/m4a': 'm4a',
+  'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/wave': 'wav', 'audio/flac': 'flac', 'audio/x-flac': 'flac',
+};
+export const isReadableAudio = (mimeType: string) => mimeType in EXTENSION;
+
+export interface TranscribeOptions {
+  maxBytes?: number;
+  timeoutMs?: number;
+  /** De quoi parle l'enregistrement. */
+  prompt?: string;
+  /** Des noms propres qu'on s'attend à entendre. Une aide, jamais une obligation. */
+  keywords?: string[];
+}
 
 export interface TranscriptionResult {
   text: string;
@@ -105,49 +125,34 @@ export function looksLikeSilenceArtifact(text: string): boolean {
 export class TranscriptionService {
   /**
    * @param audio  Raw audio bytes as captured by MediaRecorder.
-   * @param mimeType  The blob's MIME type, used to name the upload so Whisper
+   * @param mimeType  The blob's MIME type, used to name the upload so the API
    *                  can pick a decoder. Anything unknown falls back to webm.
-   * @param language  BCP-47-ish hint ('fr', 'en'). Whisper auto-detects when
+   * @param language  BCP-47-ish hint ('fr', 'en'). The model auto-detects when
    *                  omitted, but a hint measurably improves short clips.
    */
-  async transcribe(audio: Buffer, mimeType: string, language?: string): Promise<TranscriptionResult> {
+  async transcribe(audio: Buffer, mimeType: string, language?: string, options: TranscribeOptions = {}): Promise<TranscriptionResult> {
     if (!env.OPENAI_API_KEY) {
       throw new Error('transcription_unavailable');
     }
     if (!audio.length) {
       throw new Error('empty_audio');
     }
-    if (audio.length > MAX_AUDIO_BYTES) {
+    if (audio.length > (options.maxBytes ?? MAX_AUDIO_BYTES)) {
       throw new Error('audio_too_large');
     }
 
-    const type = ALLOWED_MIME.has(mimeType) ? mimeType : 'audio/webm';
-    const ext = type.split('/')[1].replace('x-', '');
+    const type = isReadableAudio(mimeType) ? mimeType : 'audio/webm';
+    // A bare ISO-639-1 code, not a locale.
+    const code = language?.slice(0, 2).toLowerCase();
 
-    const form = new FormData();
-    form.append('file', new Blob([new Uint8Array(audio)], { type }), `dictation.${ext}`);
-    form.append('model', MODEL);
-    // Whisper wants a bare ISO-639-1 code, not a locale.
-    if (language) form.append('language', language.slice(0, 2).toLowerCase());
-
-    // Without a deadline a stalled upstream would hold this request, and the
-    // caller's spinner, indefinitely.
-    let res: Response;
-    try {
-      res = await fetch(WHISPER_URL, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}` },
-        body: form,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-    } catch (err) {
-      logger.error('[Transcription] Whisper request failed or timed out:', err);
-      throw new Error('transcription_failed');
+    let res = await this.send(MODEL, audio, type, code, options);
+    if ([400, 403, 404].includes(res.status) && Date.now() < LEGACY_ENDS) {
+      logger.warn(`[Transcription] ${MODEL} a refusé (${res.status}), repli sur ${LEGACY_MODEL}: ${(await res.text().catch(() => '')).slice(0, 200)}`);
+      res = await this.send(LEGACY_MODEL, audio, type, code, options);
     }
-
     if (!res.ok) {
       const detail = (await res.text().catch(() => '')).slice(0, 200);
-      logger.error(`[Transcription] Whisper ${res.status}: ${detail}`);
+      logger.error(`[Transcription] OpenAI ${res.status}: ${detail}`);
       throw new Error('transcription_failed');
     }
 
@@ -165,6 +170,32 @@ export class TranscriptionService {
       text,
       language: (language || 'fr').slice(0, 2).toLowerCase(),
     };
+  }
+
+  private async send(model: string, audio: Buffer, type: string, language: string | undefined, options: TranscribeOptions): Promise<Response> {
+    const form = new FormData();
+    form.append('file', new Blob([new Uint8Array(audio)], { type }), `dictation.${EXTENSION[type]}`);
+    form.append('model', model);
+    if (options.prompt) form.append('prompt', options.prompt.slice(0, 600));
+    if (model === MODEL) {
+      if (language) form.append('languages[]', language);
+      // Un chevron ou un retour à la ligne dans un mot-clé fait refuser toute la demande.
+      for (const word of (options.keywords ?? []).map(k => k.replace(/[<>\r\n]/g, ' ').trim()).filter(Boolean).slice(0, 20)) form.append('keywords[]', word);
+    } else if (language) form.append('language', language);
+
+    // Without a deadline a stalled upstream would hold this request, and the
+    // caller's spinner, indefinitely.
+    try {
+      return await fetch(TRANSCRIPTION_URL, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${env.OPENAI_API_KEY}` },
+        body: form,
+        signal: AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS),
+      });
+    } catch (err) {
+      logger.error('[Transcription] request failed or timed out:', err);
+      throw new Error('transcription_failed');
+    }
   }
 }
 

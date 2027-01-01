@@ -12,6 +12,8 @@ const bookMock = vi.hoisted(() => vi.fn());
 vi.mock('../../config/database', () => ({ prisma: prismaMock }));
 vi.mock('../prospecting/appointments.service', () => ({ bookAppointment: bookMock }));
 vi.mock('../prospecting/heat.service', () => ({ refreshHeat: vi.fn() }));
+const learnMock = vi.hoisted(() => vi.fn());
+vi.mock('../prospecting/call-debrief.service', () => ({ learnFromNote: learnMock, lastCoaching: vi.fn() }));
 
 import { callListService, computeStats } from '../call-list.service';
 
@@ -22,6 +24,34 @@ beforeEach(() => {
   prismaMock.prospect.findUnique.mockResolvedValue({ id: 'p1', status: 'new', callListAt: null });
   prismaMock.prospect.update.mockImplementation(async ({ data }: any) => ({ id: 'p1', ...data }));
   prismaMock.prospectCallLog.create.mockImplementation(async ({ data }: any) => ({ id: 'l1', createdAt: new Date(), ...data }));
+});
+
+describe('ce qu’un appel a appris', () => {
+  const insights = { questions: [{ theme: 'price', text: 'C’est combien ?' }, { theme: 'price', text: 'Et après ?' }], brakes: ['Trop cher'], interest: 'warm', better: null };
+
+  it('garde ce que l’analyse a lu, relu par lui, et ne relit pas la note', async () => {
+    await callListService.log('p1', null, { outcome: 'interested', note: 'Veut voir une démonstration mardi.', insights, source: 'dictated' });
+    expect(prismaMock.prospectCallLog.create.mock.calls[0][0].data).toMatchObject({ insights, source: 'dictated' });
+    expect(learnMock).not.toHaveBeenCalled();
+  });
+
+  it('une note tapée est lue après coup, sauf si personne n’a décroché', async () => {
+    prismaMock.prospect.findUnique.mockResolvedValue({ id: 'p1', status: 'new', businessName: 'Salon K', niche: 'salon' });
+    await callListService.log('p1', null, { outcome: 'no_answer', note: 'sonne dans le vide', insights, source: 'pirate' });
+    expect(learnMock).not.toHaveBeenCalled();
+    expect(prismaMock.prospectCallLog.create.mock.calls[0][0].data).toMatchObject({ source: 'typed' });
+    expect(prismaMock.prospectCallLog.create.mock.calls[0][0].data).not.toHaveProperty('insights');
+    await callListService.log('p1', null, { outcome: 'refused', note: 'Sa femme répond déjà au téléphone.' });
+    expect(learnMock).toHaveBeenCalledWith('l1', 'Sa femme répond déjà au téléphone.', expect.objectContaining({ businessName: 'Salon K' }));
+  });
+
+  it('compte une question une fois par appel, et garde leurs mots', () => {
+    const row = { outcome: 'interested', objection: null, createdAt: new Date(), niche: 'salon' };
+    const s = computeStats([{ ...row, insights: insights as any }, { ...row, insights: { ...insights, questions: [{ theme: 'robot', text: 'C’est un robot ?' }, { theme: 'price', text: 'C’est combien ?' }] } as any }, row]);
+    expect(s.analysed).toBe(2);
+    expect(s.byQuestion).toEqual([{ key: 'price', count: 2, examples: ['C’est combien ?', 'Et après ?'] }, { key: 'robot', count: 1, examples: ['C’est un robot ?'] }]);
+    expect(s.brakes).toEqual(['Trop cher']);
+  });
 });
 
 describe('consigner un appel', () => {

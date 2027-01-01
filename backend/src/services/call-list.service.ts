@@ -1,5 +1,8 @@
 import { prisma } from '../config/database';
+import type { Prisma } from '@prisma/client';
 import { bookAppointment, type BookFailure } from './prospecting/appointments.service';
+import { lastCoaching, learnFromNote, type CallCoaching } from './prospecting/call-debrief.service';
+import { isObjection, isOutcome, isSource, REACHED, sanitizeInsights, type CallInsights, type Outcome } from './prospecting/call-outcomes';
 import { refreshHeat } from './prospecting/heat.service';
 
 /**
@@ -12,22 +15,10 @@ import { refreshHeat } from './prospecting/heat.service';
  *   - LE JOURNAL : une ligne par appel passé (`ProspectCallLog`). Il ne se vide
  *     jamais : c'est la seule matière qui réponde à « qu'est-ce qui marche ».
  *
- * Aucun audio n'est enregistré. Le fondateur appelle depuis son propre
- * téléphone ; ce qui est consigné, c'est l'issue qu'il choisit et ce qu'il note.
+ * Le fondateur appelle depuis son propre téléphone. Il choisit l'issue, ou il
+ * raconte l'appel et relit ce que l'analyse en a compris (`call-debrief`).
+ * Aucun audio n'est gardé.
  */
-
-export const OUTCOMES = [
-  'no_answer', 'voicemail', 'callback', 'refused', 'interested', 'meeting', 'wrong_number', 'do_not_call',
-] as const;
-export type Outcome = typeof OUTCOMES[number];
-
-export const OBJECTIONS = [
-  'already_handled', 'anti_ai', 'too_expensive', 'no_time', 'not_interested', 'other',
-] as const;
-export type Objection = typeof OBJECTIONS[number];
-
-/** Quelqu'un a décroché et a parlé. Tout le reste est un appel dans le vide. */
-const REACHED = new Set<Outcome>(['callback', 'refused', 'interested', 'meeting', 'do_not_call']);
 
 /** Les issues qui sortent la fiche de la liste : il n'y a plus rien à y faire par téléphone. */
 const CLOSES = new Set<Outcome>(['refused', 'meeting', 'wrong_number', 'do_not_call']);
@@ -40,13 +31,6 @@ const STATUS_AFTER: Partial<Record<Outcome, string>> = {
   do_not_call: 'rejected',
 };
 
-export function isOutcome(value: unknown): value is Outcome {
-  return typeof value === 'string' && (OUTCOMES as readonly string[]).includes(value);
-}
-export function isObjection(value: unknown): value is Objection {
-  return typeof value === 'string' && (OBJECTIONS as readonly string[]).includes(value);
-}
-
 // ── Les chiffres ─────────────────────────────────────────────────────────────
 
 export interface LogForStats {
@@ -54,6 +38,7 @@ export interface LogForStats {
   objection: string | null;
   createdAt: Date;
   niche: string | null;
+  insights?: CallInsights | null;
 }
 
 export interface CallStats {
@@ -68,6 +53,12 @@ export interface CallStats {
   byObjection: Array<{ key: string; count: number }>;
   byWindow: Array<{ key: string; calls: number; reached: number; meetings: number }>;
   byNiche: Array<{ key: string; calls: number; reached: number; meetings: number }>;
+  /** Les conversations dont on a lu les questions. C'est sur elles que porte `byQuestion`. */
+  analysed: number;
+  /** Ce qu'ils demandent, compté une fois par appel, avec leurs derniers mots. */
+  byQuestion: Array<{ key: string; count: number; examples: string[] }>;
+  /** Ce qui les freine, les plus récents d'abord. */
+  brakes: string[];
 }
 
 /**
@@ -103,8 +94,21 @@ export function computeStats(logs: LogForStats[], timeZone = 'Europe/Brussels'):
   const autres = { key: 'autre', calls: 0, reached: 0, meetings: 0 };
   const niches = new Map<string, { key: string; calls: number; reached: number; meetings: number }>();
   const total = { calls: 0, reached: 0, meetings: 0 };
+  const questions = new Map<string, { key: string; count: number; examples: string[] }>();
+  const brakes: string[] = [];
+  let analysed = 0;
 
   for (const log of logs) {
+    if (log.insights) {
+      analysed += 1;
+      brakes.push(...log.insights.brakes);
+      for (const theme of new Set(log.insights.questions.map(q => q.theme))) {
+        const row = questions.get(theme) ?? { key: theme, count: 0, examples: [] };
+        row.count += 1;
+        row.examples.push(...log.insights.questions.filter(q => q.theme === theme).map(q => q.text));
+        questions.set(theme, row);
+      }
+    }
     tally(total, log.outcome);
     outcomes.set(log.outcome, (outcomes.get(log.outcome) ?? 0) + 1);
     if (log.objection) objections.set(log.objection, (objections.get(log.objection) ?? 0) + 1);
@@ -130,6 +134,9 @@ export function computeStats(logs: LogForStats[], timeZone = 'Europe/Brussels'):
     byObjection: sorted(objections),
     byWindow: [...windows.values(), ...(autres.calls ? [autres] : [])],
     byNiche: [...niches.values()].sort((a, b) => b.calls - a.calls),
+    analysed,
+    byQuestion: [...questions.values()].sort((a, b) => b.count - a.count).map(q => ({ ...q, examples: [...new Set(q.examples)].slice(0, 3) })),
+    brakes: [...new Set(brakes)].slice(0, 5),
   };
 }
 
@@ -149,6 +156,9 @@ export interface LogInput {
   callbackAt?: unknown;
   /** Le rendez-vous pris pendant l'appel : jour, heure, lieu. Sans lui, l'issue est notée seule. */
   meeting?: unknown;
+  /** Ce que l'analyse a lu dans l'appel, relu par le fondateur. */
+  insights?: unknown;
+  source?: unknown;
 }
 
 export type LogResult =
@@ -218,7 +228,7 @@ class CallListService {
       callbackAt = parsed;
     }
 
-    const prospect = await prisma.prospect.findUnique({ where: { id: prospectId }, select: { id: true, status: true, businessName: true, contactName: true, phone: true, email: true, address: true } });
+    const prospect = await prisma.prospect.findUnique({ where: { id: prospectId }, select: { id: true, status: true, businessName: true, niche: true, contactName: true, phone: true, email: true, address: true } });
     if (!prospect) return { ok: false, status: 404, error: 'unknown_prospect' };
 
     const note = typeof input.note === 'string' && input.note.trim() ? input.note.trim().slice(0, 4000) : null;
@@ -238,6 +248,7 @@ class CallListService {
 
     const objection = outcome === 'refused' && isObjection(input.objection) ? input.objection : null;
     const closes = CLOSES.has(outcome);
+    const insights = REACHED.has(outcome) ? sanitizeInsights(input.insights) : null;
     const now = new Date();
 
     /* Un statut ne recule jamais : une fiche déjà « convertie » ne redevient
@@ -249,7 +260,10 @@ class CallListService {
 
     const [log] = await prisma.$transaction([
       prisma.prospectCallLog.create({
-        data: { prospectId, userId, outcome, objection, note, callbackAt },
+        data: {
+          prospectId, userId, outcome, objection, note, callbackAt, source: isSource(input.source) ? input.source : 'typed',
+          ...(insights ? { insights: insights as unknown as Prisma.InputJsonValue } : {}),
+        },
         select: { id: true, outcome: true, objection: true, note: true, callbackAt: true, createdAt: true },
       }),
       prisma.prospect.update({
@@ -270,20 +284,27 @@ class CallListService {
     ]);
 
     await refreshHeat(prospectId, now);
+    if (note && !insights && REACHED.has(outcome)) void learnFromNote(log.id, note, prospect);
     return { ok: true, log, removedFromList: closes };
   }
 
-  async stats(days: number): Promise<CallStats & { days: number }> {
+  async stats(days: number): Promise<CallStats & { days: number; coaching: CallCoaching | null }> {
     const span = Math.min(Math.max(Math.round(days) || 30, 1), 365);
     const since = new Date(Date.now() - span * 24 * 60 * 60 * 1000);
-    const rows = await prisma.prospectCallLog.findMany({
-      where: { createdAt: { gte: since } },
-      select: { outcome: true, objection: true, createdAt: true, prospect: { select: { niche: true } } },
-      take: 20000,
-    });
+    const [rows, coaching] = await Promise.all([
+      prisma.prospectCallLog.findMany({
+        where: { createdAt: { gte: since } },
+        select: { outcome: true, objection: true, createdAt: true, insights: true, prospect: { select: { niche: true } } },
+        orderBy: { createdAt: 'desc' },
+        take: 20000,
+      }),
+      lastCoaching(),
+    ]);
     return {
-      days: span,
-      ...computeStats(rows.map(r => ({ outcome: r.outcome, objection: r.objection, createdAt: r.createdAt, niche: r.prospect?.niche ?? null }))),
+      days: span, coaching,
+      ...computeStats(rows.map(r => ({
+        outcome: r.outcome, objection: r.objection, createdAt: r.createdAt, niche: r.prospect?.niche ?? null, insights: sanitizeInsights(r.insights),
+      }))),
     };
   }
 }

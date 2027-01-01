@@ -1,15 +1,16 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import api from '../../services/api';
 import { pro } from '../../styles/pro-theme';
-import { PageHeader, BarLine, Card, SectionHead, IconBtn, GhostBtn, PrimaryBtn, Pill } from '../../components/pro/ProBlocks';
+import { PageHeader, Card, SectionHead, IconBtn, GhostBtn, PrimaryBtn, Pill } from '../../components/pro/ProBlocks';
 import { RefreshCw, Phone, Mail, MessageSquare, X, ChevronDown, Loader2, Search } from '../../components/icons';
 import { useToast } from '../../hooks/useToast';
 import ToastContainer from '../../components/ui/Toast';
-import CallLogger, { OBJECTION_LABEL, OUTCOME_COLOR, OUTCOME_LABEL, type CallLog, type Outcome } from '../../components/admin/prospecting/CallLogger';
-import { iconBtn, iconBtnStyle, NICHE_LABEL, telHref } from '../../components/admin/prospecting/shared';
+import CallInsights, { type CallStats } from '../../components/admin/prospecting/CallInsights';
+import CallLogger, { OUTCOME_COLOR, OUTCOME_LABEL, type CallLog, type Outcome } from '../../components/admin/prospecting/CallLogger';
+import { iconBtn, iconBtnStyle, telHref } from '../../components/admin/prospecting/shared';
 import OutreachSheet, { type OutreachChannel } from '../../components/admin/OutreachSheet';
 
 /**
@@ -28,16 +29,6 @@ interface Row {
   status: string; notes?: string | null; callAttempts: number; nextActionDate?: string | null;
   lastLog: CallLog | null; logCount: number;
 }
-interface Bucket { key: string; calls: number; reached: number; meetings: number }
-interface Stats {
-  days: number; calls: number; reached: number; meetings: number;
-  reachRate: number | null; meetingRate: number | null;
-  byOutcome: Array<{ key: string; count: number }>;
-  byObjection: Array<{ key: string; count: number }>;
-  byWindow: Bucket[];
-  byNiche: Bucket[];
-}
-
 /** Ordre de travail : les rappels dus d'abord, puis les jamais appelés, puis le reste, les rappels futurs en dernier. */
 function workRank(row: { nextActionDate?: string | null; logCount: number }, now: number): number {
   const due = row.nextActionDate ? new Date(row.nextActionDate).getTime() : null;
@@ -47,16 +38,11 @@ function workRank(row: { nextActionDate?: string | null; logCount: number }, now
   return 2;
 }
 
-const WINDOW_LABEL: Record<string, string> = {
-  '07-09': '7 h à 9 h', '09-12': '9 h à 12 h', '12-14': '12 h à 14 h', '14-17': '14 h à 17 h', '17-19': '17 h à 19 h', autre: 'Autre heure',
-};
-const pct = (value: number | null) => (value === null ? '—' : `${(value * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`);
-
 export default function AdminCallList() {
   const navigate = useNavigate();
   const { toasts, add: toast, remove } = useToast();
   const [rows, setRows] = useState<Row[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<CallStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
 
@@ -84,12 +70,18 @@ export default function AdminCallList() {
 
   useEffect(() => { load(); }, [load]);
 
-  const open = (row: Row) => setOpenId(openId === row.id ? null : row.id);
+  /** Un enregistrement en cours vit dans la ligne ouverte : la replier le jetterait. */
+  const recording = useRef(false);
+  const open = (row: Row) => {
+    if (recording.current) { toast('Terminez ou jetez d’abord l’enregistrement.', 'info'); return; }
+    setOpenId(openId === row.id ? null : row.id);
+  };
 
   /** Le téléphone compose depuis le lien ; on ouvre la fiche pour que l'issue se note au retour. */
   const onDial = (row: Row) => { if (openId !== row.id) open(row); };
 
   const removeFromList = async (row: Row) => {
+    if (recording.current && openId === row.id) { toast('Terminez ou jetez d’abord l’enregistrement.', 'info'); return; }
     setRows(rs => rs.filter(r => r.id !== row.id));
     try {
       await api.post(`/prospects/${row.id}/call-list`, { inList: false });
@@ -130,10 +122,6 @@ export default function AdminCallList() {
       .map(x => x.row);
   }, [rows]);
   const dueCount = useMemo(() => rows.filter(r => workRank(r, Date.now()) === 0).length, [rows]);
-
-  const maxWindow = Math.max(0, ...(stats?.byWindow ?? []).map(w => w.calls));
-  const maxObjection = Math.max(0, ...(stats?.byObjection ?? []).map(o => o.count));
-  const maxNiche = Math.max(0, ...(stats?.byNiche ?? []).map(n => n.calls));
 
   return (
     <div className="space-y-6 max-w-[1100px]">
@@ -237,7 +225,7 @@ export default function AdminCallList() {
 
                     {isOpen && (
                       <div className="px-4 pb-5 pt-1 sm:pl-11">
-                        <CallLogger prospect={row} onLogged={r => onLogged(row, r)} onError={m => toast(m, 'error')} />
+                        <CallLogger prospect={row} onBusy={b => { recording.current = b; }} onLogged={r => onLogged(row, r)} onError={m => toast(m, 'error')} />
                       </div>
                     )}
                   </li>
@@ -250,52 +238,9 @@ export default function AdminCallList() {
 
       {/* ── Ce qui marche ── */}
       <section>
-        <SectionHead title="Ce qui marche, sur 30 jours" />
+        <SectionHead title="Ce que disent vos appels, sur 30 jours" />
         <Card>
-          {!stats || stats.calls === 0 ? (
-            <p className="px-5 py-8 text-[13px] leading-relaxed" style={{ color: pro.textSec }}>
-              Rien à lire pour l’instant. Chaque appel consigné alimente cette partie : l’heure qui décroche, le refus qui revient, le métier qui répond.
-            </p>
-          ) : (
-            <div className="p-5 space-y-6">
-              <p className="text-[14px] leading-relaxed" style={{ color: pro.text }}>
-                <strong className="font-semibold tabular-nums">{stats.calls}</strong> appel{stats.calls > 1 ? 's' : ''},{' '}
-                <strong className="font-semibold tabular-nums">{pct(stats.reachRate)}</strong> décrochés,{' '}
-                <strong className="font-semibold tabular-nums">{stats.meetings}</strong> rendez-vous
-                <span style={{ color: pro.textSec }}> soit {pct(stats.meetingRate)} des appels.</span>
-                {stats.calls < 200 && (
-                  <span className="block text-[12.5px] mt-1" style={{ color: pro.textTer }}>
-                    Encore {200 - stats.calls} appels avant de conclure quoi que ce soit sur le script, le prix ou le métier.
-                  </span>
-                )}
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
-                <div>
-                  <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Par heure d’appel</p>
-                  {stats.byWindow.map(w => (
-                    <BarLine key={w.key} label={WINDOW_LABEL[w.key] ?? w.key} value={w.calls} max={maxWindow}
-                         right={w.calls ? `${w.calls} · ${pct(w.reached / w.calls)} décrochés` : '0'} />
-                  ))}
-                </div>
-                <div>
-                  <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Les refus qui reviennent</p>
-                  {stats.byObjection.length === 0 ? (
-                    <p className="text-[12.5px]" style={{ color: pro.textSec }}>Aucun refus motivé pour l’instant.</p>
-                  ) : stats.byObjection.map(o => (
-                    <BarLine key={o.key} label={OBJECTION_LABEL[o.key] ?? o.key} value={o.count} max={maxObjection} right={String(o.count)} />
-                  ))}
-                </div>
-                <div className="md:col-span-2">
-                  <p className="text-[12px] font-medium mb-2" style={{ color: pro.textTer }}>Par métier</p>
-                  {stats.byNiche.map(n => (
-                    <BarLine key={n.key} label={NICHE_LABEL[n.key] ?? n.key} value={n.calls} max={maxNiche}
-                         right={`${n.calls} · ${pct(n.reached / n.calls)} décrochés · ${n.meetings} rendez-vous`} />
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+          <div className="p-5"><CallInsights stats={stats} onCoached={coaching => setStats(x => (x ? { ...x, coaching } : x))} /></div>
         </Card>
       </section>
 

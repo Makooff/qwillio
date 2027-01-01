@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import api from '../../../services/api';
 import { pro } from '../../../styles/pro-theme';
 import SlideSheet from '../../ui/SlideSheet';
@@ -6,6 +6,7 @@ import { ChoicePill, GhostBtn, Pill } from '../../pro/ProBlocks';
 import { ExternalLink, Link2, ListChecks, Loader2, Mail, Phone, UserPlus } from '../../icons';
 import OutreachThread from '../OutreachThread';
 import ConvertModal from './ConvertModal';
+import type { CallInsights } from './call-words';
 import CallLogger, { OBJECTION_LABEL, OUTCOME_LABEL } from './CallLogger';
 import {
   ago, CALL_TEST_LABEL, CALL_TESTS, copyPageLink, dateTime, MODE_LABEL, NICHE_LABEL, telHref,
@@ -22,7 +23,7 @@ interface Detail extends ProspectCard {
   address: string | null; postalCode: string | null; contactName: string | null; notes: string | null; enrichedAt: string | null;
   callOptedOut: boolean; pageToken: string | null;
   visits: Array<{ id: string; kind: 'open' | 'call' | 'slots'; source: string | null; createdAt: string }>;
-  callLogs: Array<{ id: string; outcome: string; objection: string | null; note: string | null; createdAt: string }>;
+  callLogs: Array<{ id: string; outcome: string; objection: string | null; note: string | null; insights?: CallInsights | null; createdAt: string }>;
   appointments: Appointment[];
   research: {
     angles?: string[];
@@ -66,6 +67,11 @@ export default function ProspectSheet({ prospectId, onClose, onChanged, onWrite,
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [converting, setConverting] = useState(false);
+  /** En raccrochant, on retombe sur « Raconter l'appel », pas sur l'adresse du prospect. */
+  const logging = useRef<HTMLElement>(null);
+  /** Une prise en cours : un clic à côté de la feuille ne doit pas jeter dix minutes d'appel. */
+  const recording = useRef(false);
+  const close = () => { if (recording.current) toast('Terminez ou jetez d’abord l’enregistrement.', 'info'); else onClose(); };
 
   const read = useCallback(async (id: string) => {
     try { setDetail((await api.get<Detail>(`/prospection/prospects/${id}`)).data); setFailed(false); } catch { setFailed(true); }
@@ -102,7 +108,7 @@ export default function ProspectSheet({ prospectId, onClose, onChanged, onWrite,
     if (!detail) return [];
     return [
       ...detail.visits.map(v => ({ id: v.id, at: v.createdAt, text: VISIT[v.kind] ?? v.kind, more: v.source ? `par ${v.source}` : null })),
-      ...detail.callLogs.map(l => ({ id: l.id, at: l.createdAt, text: OUTCOME_LABEL[l.outcome] ?? l.outcome, more: [l.objection ? OBJECTION_LABEL[l.objection] ?? l.objection : null, l.note].filter(Boolean).join(' · ') || null })),
+      ...detail.callLogs.map(l => ({ id: l.id, at: l.createdAt, text: OUTCOME_LABEL[l.outcome] ?? l.outcome, more: [l.objection ? OBJECTION_LABEL[l.objection] ?? l.objection : null, l.note, l.insights?.questions?.length ? `A demandé : ${l.insights.questions.map(q => q.text).join(' ')}` : null].filter(Boolean).join('\n') || null })),
       ...detail.appointments.map(a => ({ id: a.id, at: a.startsAt, text: APPT[a.status] ?? a.status, more: `${dateTime(a.startsAt)}, ${MODE_LABEL[a.mode].toLowerCase()}` })),
     ].sort((a, b) => b.at.localeCompare(a.at));
   }, [detail]);
@@ -119,12 +125,12 @@ export default function ProspectSheet({ prospectId, onClose, onChanged, onWrite,
   return (
     <SlideSheet
       open={!!prospectId}
-      onClose={converting ? () => setConverting(false) : onClose}
+      onClose={converting ? () => setConverting(false) : close}
       title={detail?.businessName ?? ' '}
       subtitle={detail ? [NICHE_LABEL[detail.niche ?? ''] ?? detail.businessType, detail.city].filter(Boolean).join(' · ') : undefined}
       width="w-[560px]"
       footer={href && detail && !detail.callOptedOut ? (
-        <a href={href} className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full text-[13.5px] font-medium w-full transition-transform duration-150 ease-out active:scale-[0.97]" style={{ background: pro.accent, color: '#0A0A0A' }}>
+        <a href={href} onClick={() => logging.current?.scrollIntoView?.({ block: 'start' })} className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-full text-[13.5px] font-medium w-full transition-transform duration-150 ease-out active:scale-[0.97]" style={{ background: pro.accent, color: '#0A0A0A' }}>
           <Phone size={14} /> Appeler {detail.phone}
         </a>
       ) : undefined}
@@ -201,9 +207,9 @@ export default function ProspectSheet({ prospectId, onClose, onChanged, onWrite,
               )}
 
               {!detail.callOptedOut && (
-                <section>
+                <section ref={logging} className="scroll-mt-5">
                   <p className={head} style={{ color: pro.textTer }}>Noter un appel</p>
-                  <CallLogger key={detail.id} prospect={detail} hideHistory onError={m => toast(m, 'error')} onLogged={({ outcome }) => { toast(OUTCOME_LABEL[outcome]); refresh(); }} />
+                  <CallLogger key={detail.id} prospect={detail} hideHistory onBusy={b => { recording.current = b; }} onError={m => toast(m, 'error')} onLogged={({ outcome }) => { toast(OUTCOME_LABEL[outcome]); refresh(); }} />
                 </section>
               )}
 

@@ -3,6 +3,8 @@ import api from '../../../services/api';
 import { pro } from '../../../styles/pro-theme';
 import { ChoicePill } from '../../pro/ProBlocks';
 import { Loader2 } from '../../icons';
+import CallDebrief, { type DebriefResult } from './CallDebrief';
+import { INTEREST_LABEL, type CallInsights } from './call-words';
 import AppointmentFields, { emptyMeeting, type MeetingDraft } from './AppointmentFields';
 import { ago, explain, fieldStyle } from './shared';
 
@@ -11,6 +13,8 @@ import { ago, explain, fieldStyle } from './shared';
 export type Outcome = 'no_answer' | 'voicemail' | 'callback' | 'refused' | 'interested' | 'meeting' | 'wrong_number' | 'do_not_call';
 type PillColor = 'neutral' | 'ok' | 'warn' | 'bad' | 'info' | 'accent';
 export interface CallLog { id?: string; outcome: Outcome; objection: string | null; note: string | null; callbackAt: string | null; createdAt: string }
+/** `datetime-local` veut l'heure de l'appareil, sans fuseau. */
+const localInput = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
 
 const OUTCOMES: Array<{ key: Outcome; label: string; color: PillColor }> = [
   { key: 'no_answer', label: 'Pas de réponse', color: 'neutral' },
@@ -46,9 +50,11 @@ interface Props {
   onError: (message: string) => void;
   /** L'historique est déjà affiché ailleurs sur la fiche. */
   hideHistory?: boolean;
+  /** Un enregistrement est en cours : fermer l'écran le perdrait. */
+  onBusy?: (busy: boolean) => void;
 }
 
-export default function CallLogger({ prospect, onLogged, onError, hideHistory = false }: Props) {
+export default function CallLogger({ prospect, onLogged, onError, hideHistory = false, onBusy }: Props) {
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [objection, setObjection] = useState<string | null>(null);
   const [note, setNote] = useState('');
@@ -56,6 +62,28 @@ export default function CallLogger({ prospect, onLogged, onError, hideHistory = 
   const [meeting, setMeeting] = useState<MeetingDraft>(() => emptyMeeting(prospect));
   const [saving, setSaving] = useState(false);
   const [history, setHistory] = useState<CallLog[]>([]);
+  const [heard, setHeard] = useState<{ source: DebriefResult['kind']; transcript: string; understood: boolean; insights: CallInsights | null; undo: { before: string; filled: string } } | null>(null);
+
+  /** Remplit la fiche. Rien n'est consigné : une issue mal comprise se corrige avant. */
+  const fill = ({ kind, transcript, draft }: DebriefResult) => {
+    const words = draft ? draft.note : transcript;
+    const filled = [note.trim(), words].filter(Boolean).join('\n');
+    setHeard({ source: kind, transcript, understood: !!draft?.outcome, insights: draft?.insights ?? null, undo: { before: note, filled } });
+    setNote(filled);
+    if (!draft) return;
+    setOutcome(draft.outcome && draft.outcome in OUTCOME_LABEL ? draft.outcome as Outcome : null);
+    setObjection(draft.objection);
+    setCallbackAt(draft.callbackAt ? localInput(draft.callbackAt) : '');
+    if (draft.meeting) setMeeting(m => ({ ...m, day: draft.meeting!.day, slot: draft.meeting!.time ?? '' }));
+  };
+  /** Mal compris : on retire ce qui a été rempli, jamais ce qui a été corrigé à la main. */
+  const again = () => {
+    if (heard && note === heard.undo.filled) setNote(heard.undo.before);
+    setOutcome(null);
+    setObjection(null);
+    setCallbackAt('');
+    setHeard(null);
+  };
 
   useEffect(() => {
     if (hideHistory) return;
@@ -79,6 +107,7 @@ export default function CallLogger({ prospect, onLogged, onError, hideHistory = 
         note: note.trim() || null,
         callbackAt: chosen === 'callback' && callbackAt ? new Date(callbackAt).toISOString() : null,
         ...(withMeeting ? { meeting } : {}),
+        ...(heard ? { source: heard.source, insights: heard.insights } : {}),
       });
       if (!data?.removedFromList) {
         setHistory(h => [data.log, ...h]);
@@ -86,6 +115,7 @@ export default function CallLogger({ prospect, onLogged, onError, hideHistory = 
         setObjection(null);
         setNote('');
         setCallbackAt('');
+        setHeard(null);
       }
       onLogged({ log: data.log, outcome: chosen, removedFromList: Boolean(data?.removedFromList) });
     } catch (e) {
@@ -97,7 +127,25 @@ export default function CallLogger({ prospect, onLogged, onError, hideHistory = 
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      {heard ? (
+        <div className="rounded-xl p-4 space-y-3 text-[13px] leading-relaxed" role="status" style={{ background: 'rgba(255,255,255,0.04)', color: pro.textSec }}>
+          <p className="text-[13.5px] font-medium" style={{ color: pro.text }}>
+            {heard.understood ? 'Voilà ce que j’ai compris. Relisez, corrigez, consignez.' : heard.insights || note ? 'Choisissez l’issue vous-même. Le reste est dans la note.' : 'Choisissez l’issue vous-même.'}
+          </p>
+          {heard.insights && heard.insights.questions.length > 0 && (
+            <div><span style={{ color: pro.textTer }}>Ses questions</span><ul>{heard.insights.questions.map(q => <li key={q.text} style={{ color: pro.text }}>« {q.text} »</li>)}</ul></div>
+          )}
+          {heard.insights && heard.insights.brakes.length > 0 && <p><span style={{ color: pro.textTer }}>Ce qui freine : </span>{heard.insights.brakes.join(', ')}</p>}
+          {heard.insights?.interest && <p><span style={{ color: pro.textTer }}>Intérêt : </span>{INTEREST_LABEL[heard.insights.interest]}</p>}
+          {heard.insights?.better && <p><span style={{ color: pro.textTer }}>La prochaine fois, dites : </span><span style={{ color: pro.text }}>« {heard.insights.better} »</span></p>}
+          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            {heard.transcript && <details className="min-w-0"><summary className="cursor-pointer py-1" style={{ color: pro.textSec }}>Tout le texte</summary><p className="whitespace-pre-wrap pt-2 max-h-64 overflow-y-auto">{heard.transcript}</p></details>}
+            <button type="button" onClick={again} className="py-1 leading-relaxed underline underline-offset-4">Recommencer</button>
+          </div>
+        </div>
+      ) : <CallDebrief prospectId={prospect.id} onResult={fill} onBusy={onBusy} />}
+
       <div>
         <p className="text-[12px] mb-2" style={{ color: pro.textSec }}>
           Qu’a donné l’appel ? <span style={{ color: pro.textTer }}>« Pas de réponse » et « Répondeur » se notent d’un geste.</span>

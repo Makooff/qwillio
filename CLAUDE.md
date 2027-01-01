@@ -2994,6 +2994,19 @@ quoi faire maintenant, qui appeler, et où ça bloque. Leads reste la recherche.
 - Jamais vu en vrai : les champs en plus d'Apify (lus s'ils sont là), le numéro
   d'entreprise lu sur les sites, un SMS de confirmation reçu.
 
+### 6quindecies-septuagesies. Raconter ses appels de vente (02/01/2027)
+- Le fondateur appelle de SON téléphone. Aucun site ne peut écouter cet appel, et
+  afficher son numéro depuis Twilio est bloqué par les opérateurs belges. D'où
+  trois entrées dans `CallDebrief.tsx` : raconter après coup, enregistrer depuis un
+  SECOND appareil (haut-parleur, accord demandé d'abord), envoyer un fichier.
+- `call-debrief.service.ts` rend une fiche à RELIRE et n'écrit rien ; c'est « Consigner
+  l'appel » qui enregistre. L'audio n'est jamais gardé. Une date passée est écartée.
+- Les questions tombent dans une liste FERMÉE de thèmes (`call-outcomes.ts`), à tenir
+  avec `call-words.ts` côté écran, sinon la même question se compte deux fois.
+- Les conseils n'affirment que `FACTS`, bâtis sur `plans.ts`, et attendent cinq conversations.
+- **`whisper-1` s'arrête le 26/02/2027.** `transcription.service.ts` demande
+  `gpt-transcribe`, avec repli sur l'ancien jusqu'à cette date. Jamais vu répondre en vrai.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).
