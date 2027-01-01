@@ -124,6 +124,12 @@ const LINES = [
   { id: 'u3', voice: MATHIS, fx: TEL, emotion: 'confident', volume: 1.4, say: 'J’arrive !' },
   { id: 'u4', emotion: 'curious', say: 'Et celui qui voulait un devis ?' },
   { id: 'u5', emotion: 'content', say: 'C’est noté. Vous le rappelez demain.' },
+  // Réservé la nuit : la page de réservation en ligne, à 23 h 12
+  { id: 'r1', emotion: 'content', say: 'Vingt-trois heures douze. Jade veut changer de tête.' },
+  { id: 'r2', emotion: 'content', say: 'Trop tard pour appeler. Pas pour réserver.' },
+  { id: 'r3', emotion: 'content', speed: 0.9, say: 'Un jour. <break time="450ms"/> Une heure. <break time="450ms"/> Son nom. <break time="500ms"/> C’est réservé !' },
+  { id: 'r4', emotion: 'confident', say: 'C’est votre page de réservation, reliée à votre agenda.' },
+  { id: 'r5', emotion: 'content', say: 'Vous l’apprenez au réveil.' },
   // La phrase de la fin : une par film, dite et jouée dans son décor
   { id: 'fin-septante', emotion: 'confident', say: 'Vos clients parlent comme chez eux.' },
   { id: 'fin-capot', emotion: 'content', say: 'Vous réparez, elle décroche.' },
@@ -135,6 +141,7 @@ const LINES = [
   { id: 'fin-etoiles', emotion: 'confident', say: 'Un avis, ça se demande.' },
   { id: 'fin-feu', emotion: 'content', say: 'Le téléphone ne refroidit plus vos plats.' },
   { id: 'fin-urgent', emotion: 'confident', say: 'L’urgence sonne. Le reste attend.' },
+  { id: 'fin-nuit', emotion: 'confident', say: 'Vous fermez à dix-neuf heures. Votre agenda, jamais.' },
   { id: 'fin-heure', emotion: 'calm', say: 'Dormez, elle veille.' },
 ];
 const json = path.join(ROOT, 'src/etsi/voix.json');
