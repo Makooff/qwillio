@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
-import { ArrowLeft, Calendar, Check, ChevronLeft, ChevronRight, Clock, Phone } from '../../components/icons';
+import { ArrowLeft, Calendar, Check, Clock, Phone } from '../../components/icons';
 import QwillioLogo from '../../components/QwillioLogo';
-import { WEEKDAYS, addMonths, monthGrid, monthLabel } from '../../utils/month-grid';
+import DaySlotPicker, { longDay as dayIn, type SlotsState } from '../../components/v2/booking/DaySlotPicker';
 
 /**
  * La page publique de réservation d'un commerce (`/reserver/:key`).
@@ -31,26 +31,10 @@ interface PageConfig {
   phone?: string | null;
 }
 
-type SlotsState =
-  | { kind: 'idle' }
-  | { kind: 'loading' }
-  | { kind: 'ok'; free: string[] }
-  | { kind: 'closed' }
-  | { kind: 'error' };
-
 const T = {
   title: { fr: 'Prendre rendez-vous', nl: 'Een afspraak maken', en: 'Book an appointment' },
   day: { fr: 'Choisissez un jour', nl: 'Kies een dag', en: 'Pick a day' },
   slot: { fr: 'Choisissez une heure', nl: 'Kies een uur', en: 'Pick a time' },
-  pickDayFirst: { fr: 'Choisissez d’abord un jour dans le calendrier.', nl: 'Kies eerst een dag in de kalender.', en: 'Pick a day in the calendar first.' },
-  morning: { fr: 'Matin', nl: 'Ochtend', en: 'Morning' },
-  afternoon: { fr: 'Après-midi', nl: 'Namiddag', en: 'Afternoon' },
-  evening: { fr: 'Soir', nl: 'Avond', en: 'Evening' },
-  noSlot: { fr: 'Plus aucun créneau libre ce jour-là. Essayez un autre jour.', nl: 'Geen vrij moment meer op die dag. Probeer een andere dag.', en: 'No free slot left that day. Try another day.' },
-  closed: { fr: 'Fermé ce jour-là.', nl: 'Gesloten op die dag.', en: 'Closed that day.' },
-  slotsDown: { fr: 'Les disponibilités ne peuvent pas être lues pour le moment.', nl: 'De beschikbaarheid kan momenteel niet worden gelezen.', en: 'Availability cannot be read right now.' },
-  callUs: { fr: 'Appelez-nous', nl: 'Bel ons', en: 'Call us' },
-  retry: { fr: 'Réessayer', nl: 'Opnieuw', en: 'Try again' },
   details: { fr: 'Vos coordonnées', nl: 'Uw gegevens', en: 'Your details' },
   firstName: { fr: 'Prénom', nl: 'Voornaam', en: 'First name' },
   lastName: { fr: 'Nom de famille', nl: 'Achternaam', en: 'Last name' },
@@ -67,8 +51,6 @@ const T = {
   unavailable: { fr: 'Cette page de réservation n’est pas disponible.', nl: 'Deze boekingspagina is niet beschikbaar.', en: 'This booking page is not available.' },
   loadError: { fr: 'La page n’a pas pu être chargée. Réessayez dans un instant.', nl: 'De pagina kon niet worden geladen. Probeer het zo opnieuw.', en: 'The page could not be loaded. Try again in a moment.' },
   change: { fr: 'Changer d’heure', nl: 'Ander uur', en: 'Change time' },
-  prevMonth: { fr: 'Mois précédent', nl: 'Vorige maand', en: 'Previous month' },
-  nextMonth: { fr: 'Mois suivant', nl: 'Volgende maand', en: 'Next month' },
   powered: { fr: 'Réservation par Qwillio', nl: 'Boeking via Qwillio', en: 'Booking by Qwillio' },
 } as const;
 
@@ -82,30 +64,8 @@ const ERRORS: Record<string, { fr: string; nl: string; en: string }> = {
 };
 
 export { pickLang, inkOn } from '../../utils/public-page';
+export { groupSlots } from '../../components/v2/booking/DaySlotPicker';
 import { pickLang } from '../../utils/public-page';
-
-/** Les heures par moment de la journée: avant midi, avant 17 h, le reste. */
-export function groupSlots(free: string[]): Array<{ part: 'morning' | 'afternoon' | 'evening'; slots: string[] }> {
-  const parts = { morning: [] as string[], afternoon: [] as string[], evening: [] as string[] };
-  for (const s of free) {
-    const h = Number(s.slice(0, 2));
-    (h < 12 ? parts.morning : h < 17 ? parts.afternoon : parts.evening).push(s);
-  }
-  return (['morning', 'afternoon', 'evening'] as const)
-    .filter((p) => parts[p].length > 0)
-    .map((part) => ({ part, slots: parts[part] }));
-}
-
-const LOCALE: Record<Lang, string> = { fr: 'fr-BE', nl: 'nl-BE', en: 'en-GB' };
-
-function dayLabel(day: string, lang: Lang, opts: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(LOCALE[lang], { ...opts, timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`));
-}
-
-function monthOf(day: string): Date {
-  const [y, m] = day.split('-').map(Number);
-  return new Date(y, m - 1, 1);
-}
 
 const fieldCls =
   'mt-1.5 w-full rounded-xl border border-q2-plate bg-q2-canvas px-3.5 py-2.5 text-[15px] font-normal text-q2-ink placeholder:text-q2-faint transition-colors hover:border-q2-graphite/40 focus-visible:outline-none';
@@ -124,7 +84,6 @@ export default function BookingPage() {
 
   const [config, setConfig] = useState<PageConfig | null>(null);
   const [load, setLoad] = useState<'loading' | 'ok' | 'unavailable' | 'error'>('loading');
-  const [month, setMonth] = useState<Date | null>(null);
   const [day, setDay] = useState<string | null>(null);
   const [slots, setSlots] = useState<SlotsState>({ kind: 'idle' });
   const [reload, setReload] = useState(0);
@@ -143,7 +102,6 @@ export default function BookingPage() {
         setLoad('ok');
         const first = data.days.find((d) => d.open);
         if (first) setDay(first.day);
-        setMonth(monthOf((first ?? data.days[0])?.day ?? new Date().toISOString().slice(0, 10)));
       })
       .catch((err) => alive && setLoad(err?.response?.status === 404 ? 'unavailable' : 'error'));
     return () => { alive = false; };
@@ -211,7 +169,7 @@ export default function BookingPage() {
   if (load === 'loading') {
     return shell(<div className={`${panel} h-[520px] animate-pulse`} aria-hidden="true" />);
   }
-  if (load !== 'ok' || !config || !month) {
+  if (load !== 'ok' || !config) {
     return shell(
       <p className={`${panel} mx-auto max-w-[480px] p-8 text-center text-[15px] text-q2-body`}>
         {load === 'unavailable' ? tr('unavailable') : tr('loadError')}
@@ -219,14 +177,8 @@ export default function BookingPage() {
     );
   }
 
-  const byDay = new Map(config.days.map((d) => [d.day, d.open]));
-  const firstMonth = monthOf(config.days[0].day);
-  const lastMonth = monthOf(config.days[config.days.length - 1].day);
-  const canPrev = month > firstMonth;
-  const canNext = month < lastMonth;
-  const cells = monthGrid(month);
   const tel = config.phone ? `tel:${config.phone.replace(/[^\d+]/g, '')}` : null;
-  const longDay = (d: string) => dayLabel(d, lang, { weekday: 'long', day: 'numeric', month: 'long' });
+  const longDay = (d: string) => dayIn(d, lang);
 
   /* La colonne de gauche: le commerce, puis ce qui est déjà choisi. */
   const aside = (
@@ -273,136 +225,6 @@ export default function BookingPage() {
       </section>,
     );
   }
-
-  /* Étape 1: le jour et l'heure, côte à côte sur un grand écran. */
-  const pickStep = (
-    <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_220px]">
-      <section aria-labelledby="bp-day">
-        {/* Sur téléphone, le titre puis le mois sur une ligne pleine largeur:
-            côte à côte, ils se serraient et décentraient la grille. */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 id="bp-day" className="whitespace-nowrap text-[17px] font-semibold">{tr('day')}</h2>
-          <div className="flex items-center justify-between gap-1 rounded-full bg-q2-band/70 p-1 sm:bg-transparent sm:p-0">
-            <button
-              type="button"
-              onClick={() => setMonth(addMonths(month, -1))}
-              disabled={!canPrev}
-              aria-label={tr('prevMonth')}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-q2-graphite transition-colors hover:bg-q2-band active:scale-[0.97] disabled:opacity-30 disabled:hover:bg-transparent"
-            >
-              <ChevronLeft size={16} aria-hidden="true" />
-            </button>
-            <span className="min-w-[120px] flex-1 text-center text-[14px] font-medium first-letter:uppercase sm:flex-none" aria-live="polite">{monthLabel(month, LOCALE[lang])}</span>
-            <button
-              type="button"
-              onClick={() => setMonth(addMonths(month, 1))}
-              disabled={!canNext}
-              aria-label={tr('nextMonth')}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-q2-graphite transition-colors hover:bg-q2-band active:scale-[0.97] disabled:opacity-30 disabled:hover:bg-transparent"
-            >
-              <ChevronRight size={16} aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-5 grid grid-cols-7 gap-1">
-          {WEEKDAYS[lang].map((d) => (
-            <div key={d} className="pb-2 text-center text-[12px] font-medium text-q2-faint">{d}</div>
-          ))}
-        </div>
-        <div className="grid grid-cols-7 gap-1" role="listbox" aria-labelledby="bp-day">
-          {cells.map((cell) => {
-            const open = byDay.get(cell.iso);
-            if (!cell.inMonth || open === undefined) {
-              return (
-                <span key={cell.iso} className={`flex h-11 items-center justify-center text-[15px] tabular-nums sm:h-12 ${cell.inMonth ? 'text-q2-faint/50' : 'text-transparent'}`} aria-hidden="true">
-                  {cell.day}
-                </span>
-              );
-            }
-            const active = cell.iso === day;
-            return (
-              <button
-                key={cell.iso}
-                type="button"
-                role="option"
-                aria-selected={active}
-                aria-label={longDay(cell.iso)}
-                disabled={!open}
-                onClick={() => setDay(cell.iso)}
-                className={`relative mx-auto flex h-11 w-11 items-center justify-center rounded-full text-[15px] tabular-nums transition-colors active:scale-[0.97] sm:h-12 sm:w-12 ${
-                  active
-                    ? 'bg-q2-ink font-semibold text-q2-canvas'
-                    : open
-                      ? 'font-semibold text-q2-ink hover:bg-q2-band'
-                      : 'cursor-not-allowed text-q2-faint/50'
-                }`}
-              >
-                {cell.day}
-                {cell.isToday && !active && <span className="absolute bottom-1.5 h-1 w-1 rounded-full bg-q2-ink/60" aria-hidden="true" />}
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      <section aria-labelledby="bp-slot" className="lg:border-l lg:border-q2-plate lg:pl-8">
-        <h2 className="whitespace-nowrap text-[17px] font-semibold" id="bp-slot">{tr('slot')}</h2>
-        <div className="mt-5" aria-live="polite">
-          {!day && <p className="text-[14px] text-q2-body">{tr('pickDayFirst')}</p>}
-          {slots.kind === 'loading' && (
-            <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-1" aria-hidden="true">
-              {Array.from({ length: 6 }, (_, i) => <div key={i} className="h-11 animate-pulse rounded-lg bg-q2-band" />)}
-            </div>
-          )}
-          {slots.kind === 'closed' && <p className="text-[14px] text-q2-body">{tr('closed')}</p>}
-          {slots.kind === 'error' && (
-            <div>
-              <p className="text-[14px] text-q2-graphite">{tr('slotsDown')}</p>
-              <div className="mt-4 flex flex-col gap-2">
-                {tel && (
-                  <a href={tel} className={`${primaryBtn} !h-11 gap-2 px-4 text-[14px]`}>
-                    <Phone size={14} aria-hidden="true" /> {tr('callUs')}
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setReload((n) => n + 1)}
-                  className="h-11 rounded-full px-4 text-[14px] font-medium text-q2-body transition-colors hover:bg-q2-band hover:text-q2-ink active:scale-[0.97]"
-                >
-                  {tr('retry')}
-                </button>
-              </div>
-            </div>
-          )}
-          {slots.kind === 'ok' && slots.free.length === 0 && <p className="text-[14px] text-q2-body">{tr('noSlot')}</p>}
-          {slots.kind === 'ok' && slots.free.length > 0 && (
-            <div className="space-y-5 lg:max-h-[420px] lg:overflow-y-auto lg:pr-1" role="listbox" aria-labelledby="bp-slot">
-              {groupSlots(slots.free).map((g) => (
-                <div key={g.part}>
-                  <p className="mb-2 text-[13px] text-q2-body">{tr(g.part)}</p>
-                  <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-1">
-                    {g.slots.map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        role="option"
-                        aria-selected={false}
-                        onClick={() => setSlot(s)}
-                        className="h-11 rounded-xl border border-q2-plate text-[15px] font-medium tabular-nums text-q2-ink transition-colors hover:border-q2-ink active:scale-[0.97]"
-                      >
-                        {s}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-    </div>
-  );
 
   /* Étape 2: les coordonnées, une fois l'heure choisie. */
   const detailsStep = (
@@ -468,7 +290,13 @@ export default function BookingPage() {
   return shell(
     <div className={`${panel} grid overflow-hidden md:grid-cols-[300px_minmax(0,1fr)]`}>
       {aside}
-      {slot && day ? detailsStep : pickStep}
+      {slot && day ? detailsStep : (
+        <DaySlotPicker
+          className="p-6 sm:p-8"
+          lang={lang} days={config.days} day={day} onDay={setDay}
+          slots={slots} onSlot={setSlot} onRetry={() => setReload((n) => n + 1)} phone={config.phone}
+        />
+      )}
     </div>,
   );
 }

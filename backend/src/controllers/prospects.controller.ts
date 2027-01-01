@@ -23,6 +23,7 @@ export class ProspectsController {
       const where: Prisma.ProspectWhereInput = {};
 
       if (query.status) where.status = query.status;
+      if (query.warm === 'true') where.status = { in: ['hot_lead', 'interested', 'qualified'] };
       if (query.businessType) where.businessType = query.businessType;
       if (query.niche) where.niche = query.niche;
       if (query.city) where.city = query.city;
@@ -42,7 +43,10 @@ export class ProspectsController {
       const [prospects, total] = await Promise.all([
         prisma.prospect.findMany({
           where,
-          orderBy: { [query.sortBy]: query.sortOrder },
+          /* « Jamais visité » et « jamais contacté » finissent la liste dans les deux sens. */
+          orderBy: ['lastVisitAt', 'lastContactDate', 'interestLevel', 'googleRating', 'googleReviewsCount'].includes(query.sortBy)
+            ? { [query.sortBy]: { sort: query.sortOrder, nulls: 'last' } }
+            : { [query.sortBy]: query.sortOrder },
           skip: (query.page - 1) * query.limit,
           take: query.limit,
         }),

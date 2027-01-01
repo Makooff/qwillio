@@ -147,6 +147,25 @@ describe('research_prospect', () => {
     expect(m.update.mock.calls[1][0].data).toEqual({ googlePlaceId: 'g1' });
   });
 
+  it('va lire les mentions légales, et n’appelle pas Google quand on le lui dit', async () => {
+    m.findUnique.mockResolvedValue({ ...base, website: 'https://kine-lemaire.be', enrichedData: null });
+    const d: ResearchDeps = {
+      placesKey: 'k', fetchJson: vi.fn(),
+      fetchPage: vi.fn(async (url: string) => ({
+        url, status: 200,
+        body: url.endsWith('/mentions-legales')
+          ? '<p>Kiné Lemaire SRL, BCE 0403.170.701</p>'
+          : '<title>Kiné</title><a href="/mentions-legales">Mentions légales</a><p>Nous recrutons un kiné</p>',
+      })),
+    };
+    const out: any = await researchProspect('p1', ctx(), d, { places: false });
+    expect(out.ok).toBe(true);
+    expect(d.fetchJson).not.toHaveBeenCalled();
+    const data = m.update.mock.calls[0][0].data;
+    expect(data.enrichedAt).toBeInstanceOf(Date);
+    expect(data.enrichedData.research.site.signaux).toMatchObject({ formeJuridique: 'SRL', societe: true, numeroEntreprise: '0403.170.701', recrute: true });
+  });
+
   it('une fiche Google qui n’est pas la sienne ne remplit rien', async () => {
     m.findUnique.mockResolvedValue({ ...base, email: 'julie@gmail.com', website: null });
     const out: any = await researchProspect('p1', ctx(), deps('Garage Martin'));

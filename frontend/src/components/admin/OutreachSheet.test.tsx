@@ -41,6 +41,24 @@ describe('OutreachSheet', () => {
     expect(body).toMatchObject({ channel: 'email', templateId: 'dernier', prospectId: 'p1', to: 'info@plomberie.be' });
   });
 
+  it('un premier mail part de sa messagerie, et se note ici', async () => {
+    const go = vi.fn();
+    const real = window.location;
+    Object.defineProperty(window, 'location', { configurable: true, value: { set href(v: string) { go(v); } } });
+    apiMock.post.mockImplementation((url: string, body: any) => Promise.resolve({ data: url.endsWith('/manual')
+      ? { ok: true, to: body.to }
+      : { ...preview('email'), cold: true, rendered: { channel: 'email', subject: 'Vos appels', html: '<p>x</p>', text: 'Bonjour,\nà bientôt' } } }));
+    const onSent = vi.fn();
+    render(<OutreachSheet open onClose={() => {}} target={lead} channel="email" onSent={onSent} onError={() => {}} />);
+    const send = await screen.findByRole('button', { name: /Ouvrir dans ma messagerie/ });
+    await waitFor(() => expect(send).not.toBeDisabled());
+    fireEvent.click(send);
+    await waitFor(() => expect(onSent).toHaveBeenCalled());
+    Object.defineProperty(window, 'location', { configurable: true, value: real });
+    expect(go).toHaveBeenCalledWith('mailto:info%40plomberie.be?subject=Vos%20appels&body=Bonjour%2C%0A%C3%A0%20bient%C3%B4t');
+    expect(apiMock.post.mock.calls.some(([u]) => String(u).endsWith('/send'))).toBe(false);
+  });
+
   it('ne laisse pas partir un SMS tant que l’accord n’est pas coché', async () => {
     render(<OutreachSheet open onClose={() => {}} target={lead} channel="sms" onSent={() => {}} onError={() => {}} />);
     const send = await screen.findByRole('button', { name: /Envoyer le SMS/ });

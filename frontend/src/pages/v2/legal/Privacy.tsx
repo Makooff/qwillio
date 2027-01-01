@@ -92,6 +92,21 @@ export default function Privacy() {
     ["Enregistrements d'appels, si l'enregistrement est activé, et transcriptions.", 'Call recordings, when recording is on, and transcripts.', 'Gespreksopnames, als opname aan staat, en transcripties.'],
     ["Données techniques : adresse IP, type de navigateur, empreinte d'appareil hachée (prévention des abus d'essai).", 'Technical data: IP address, browser type, hashed device fingerprint (trial abuse prevention).', 'Technische gegevens: IP-adres, browsertype, gehashte vingerafdruk van het toestel (preventie van misbruik van de proefperiode).'],
     ["Données d'utilisation : journaux d'interaction, préférences.", 'Usage data: interaction logs, preferences.', 'Gebruiksgegevens: interactielogs, voorkeuren.'],
+    [
+      'Entreprises que nous contactons : nom, adresse, téléphone, e-mail, horaires et avis, lus sur leur site et leur fiche Google. Si nous leur envoyons une page personnelle, nous gardons la date de ses ouvertures, et nous en sommes prévenus.',
+      'Businesses we contact: name, address, phone, email, opening hours and reviews, read on their website and Google listing. If we send them a personal page, we keep the dates it was opened, and we are notified.',
+      'Ondernemingen die we contacteren: naam, adres, telefoon, e-mail, openingsuren en beoordelingen, gelezen op hun website en Google-profiel. Sturen we hun een persoonlijke pagina, dan bewaren we wanneer die werd geopend, en krijgen we daarvan een melding.',
+    ],
+    [
+      'Rendez-vous avec nous : nom, entreprise, téléphone, e-mail, adresse si nous venons sur place, et ce que vous écrivez.',
+      'Meetings with us: name, company, phone, email, address if we come to you, and what you write.',
+      'Afspraken met ons: naam, bedrijf, telefoon, e-mail, adres als we langskomen, en wat u schrijft.',
+    ],
+    [
+      'Fréquentation du site : un compteur de pages vues par jour, sans adresse IP, sans identifiant et sans rien garder dans votre navigateur.',
+      'Site traffic: a daily count of page views, with no IP address, no identifier and nothing kept in your browser.',
+      'Bezoek aan de site: een dagelijkse telling van bekeken pagina’s, zonder IP-adres, zonder identificatie en zonder iets in uw browser te bewaren.',
+    ],
   ];
 
   const uses: Tri[] = [
@@ -118,6 +133,11 @@ export default function Privacy() {
       "Signaux de prévention des abus : conservés sous forme hachée, pour empêcher les essais répétés.",
       'Abuse prevention signals: kept in hashed form, to prevent repeated trials.',
       'Signalen voor misbruikpreventie: in gehashte vorm bewaard, om herhaalde proefperiodes te voorkomen.',
+    ],
+    [
+      'Ouvertures d’une page personnelle : 12 mois. Le lien « Ne plus être contacté » de la page arrête tout contact tout de suite.',
+      'Openings of a personal page: 12 months. The “Stop contacting me” link on the page stops all contact at once.',
+      'Openingen van een persoonlijke pagina: 12 maanden. De link „Niet meer gecontacteerd worden” op de pagina stopt elk contact meteen.',
     ],
     ['Factures : 10 ans (droit comptable belge).', 'Invoices: 10 years (Belgian accounting law).', 'Facturen: 10 jaar (Belgisch boekhoudrecht).'],
     [

@@ -2,6 +2,7 @@ import { prisma } from '../config/database';
 import { logger } from '../config/logger';
 import { env } from '../config/env';
 import { discordService } from './discord.service';
+import { refreshHeat } from './prospecting/heat.service';
 
 /**
  * Le fil des échanges de prospection, tel que le tableau de bord admin le lit.
@@ -202,6 +203,7 @@ class OutreachLogService {
       if (prospect) {
         await prisma.prospect.update({ where: { id: prospect.id }, data: { lastContactDate: new Date() } })
           .catch(() => undefined);
+        await refreshHeat(prospect.id);
       }
 
       await discordService.notify(

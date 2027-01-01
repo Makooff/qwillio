@@ -16,7 +16,7 @@ const {
   clientCreate,
   userFindUnique,
   generateScript,
-  enrichProspect,
+  researchProspect,
 } = vi.hoisted(() => ({
   prospectFindUnique: vi.fn(),
   prospectUpdate: vi.fn(),
@@ -24,7 +24,7 @@ const {
   clientCreate: vi.fn(),
   userFindUnique: vi.fn(),
   generateScript: vi.fn(),
-  enrichProspect: vi.fn(),
+  researchProspect: vi.fn(),
 }));
 
 vi.mock('../../config/database', () => ({
@@ -40,9 +40,7 @@ vi.mock('../../config/logger', () => ({
 vi.mock('../ai-script-generator.service', () => ({
   aiScriptGeneratorService: { generateScript },
 }));
-vi.mock('../prospect-enrichment.service', () => ({
-  prospectEnrichmentService: { enrichProspect },
-}));
+vi.mock('../admin-copilot-intake', () => ({ researchProspect }));
 
 import { prospectWorkbenchService, SALES_SCRIPT_VERSION } from '../prospect-workbench.service';
 
@@ -67,7 +65,8 @@ const PROSPECT = {
   googleReviewsCount: 42,
   status: 'new',
   callAttempts: 0,
-  enrichedData: { scraped: true },
+  enrichedData: { research: { angles: ['Il recrute : l’équipe déborde.'], site: { url: 'https://dupont.be' } } },
+  enrichedAt: new Date('2027-01-01'),
   salesScript: null,
 };
 
@@ -79,7 +78,22 @@ beforeEach(() => {
   userFindUnique.mockResolvedValue(null);
   clientCreate.mockResolvedValue({ id: 'client_1' });
   generateScript.mockResolvedValue(SCRIPT);
-  enrichProspect.mockResolvedValue(undefined);
+  researchProspect.mockResolvedValue({ ok: true });
+});
+
+describe('the brief', () => {
+  it('shows what the site reading found, and reads each site only once', async () => {
+    prospectFindUnique.mockResolvedValue({ ...PROSPECT, calls: [] });
+    const brief = await prospectWorkbenchService.brief('p1');
+    expect(brief?.talkingPoints).toEqual(['Il recrute : l’équipe déborde.']);
+    expect(researchProspect).not.toHaveBeenCalled();
+  });
+
+  it('reads the site of a prospect nobody has opened yet, without paying Google', async () => {
+    prospectFindUnique.mockResolvedValue({ ...PROSPECT, enrichedAt: null, enrichedData: null, calls: [] });
+    await prospectWorkbenchService.brief('p1');
+    expect(researchProspect).toHaveBeenCalledWith('p1', expect.anything(), undefined, { places: false });
+  });
 });
 
 describe('sales script', () => {
@@ -139,8 +153,8 @@ describe('sales script', () => {
   });
 
   it('still produces a script when the website cannot be reached', async () => {
-    prospectFindUnique.mockResolvedValue({ ...PROSPECT, enrichedData: null });
-    enrichProspect.mockRejectedValue(new Error('ECONNREFUSED'));
+    prospectFindUnique.mockResolvedValue({ ...PROSPECT, enrichedData: null, enrichedAt: null });
+    researchProspect.mockRejectedValue(new Error('ECONNREFUSED'));
 
     const result = await prospectWorkbenchService.script('p1');
 

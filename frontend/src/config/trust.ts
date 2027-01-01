@@ -18,16 +18,20 @@ export const TRUST_UPDATED: Record<string, { iso: string; label: Copy }> = (() =
     iso: '2026-12-07',
     label: { fr: '7 décembre 2026', nl: '7 december 2026', en: 'December 7, 2026' },
   };
+  const jan1: { iso: string; label: Copy } = {
+    iso: '2027-01-01',
+    label: { fr: '1er janvier 2027', nl: '1 januari 2027', en: 'January 1, 2027' },
+  };
   const dec5: { iso: string; label: Copy } = {
     iso: '2026-12-05',
     label: { fr: '5 décembre 2026', nl: '5 december 2026', en: 'December 5, 2026' },
   };
   return {
-    privacy: dec7,
+    privacy: jan1,
     terms: dec7,
-    gdpr: dec7,
+    gdpr: jan1,
     sla: dec7,
-    cookies: dec7,
+    cookies: jan1,
     subprocessors: dec7,
     accessibility: dec7,
     disclosure: dec7,

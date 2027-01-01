@@ -3,6 +3,8 @@ import { env } from '../config/env';
 import { logger } from '../config/logger';
 import { detectTimezone } from '../config/scheduling';
 import { safeFetchText } from '../utils/safe-fetch';
+import { refreshHeat } from './prospecting/heat.service';
+import { angles as siteAngles, mergeSignals, readSignals, type SiteSignals } from './prospecting/signals';
 
 /**
  * L'entrée d'un nouveau contact par l'agent : le fondateur colle un mail
@@ -235,6 +237,9 @@ export interface SiteFindings {
   chat: string[];
   dejaUneIaVocale: boolean;
   pageContact: string | null;
+  /** Les autres pages qui valent une lecture : mentions légales, à propos, emploi. */
+  autresPages: string[];
+  signaux: SiteSignals;
 }
 
 /** Ce qu'une page d'accueil dit du commerce, sans rien exécuter. */
@@ -265,14 +270,21 @@ export function readSite(html: string, url: string): SiteFindings {
   }
 
   const host = hostOf(url);
-  let contactPage: string | null = null;
-  for (const m of html.matchAll(/href=["']([^"'#]+)["']/gi)) {
-    if (!/contact/i.test(m[1])) continue;
-    try {
-      const abs = new URL(m[1], url);
-      if (hostOf(abs.toString()) === host && /^https?:$/.test(abs.protocol)) { contactPage = abs.toString(); break; }
-    } catch { /* lien illisible */ }
-  }
+  const firstLink = (match: RegExp): string | null => {
+    for (const m of html.matchAll(/href=["']([^"'#]+)["']/gi)) {
+      if (!match.test(m[1]) || /\.(pdf|jpe?g|png|webp|svg|css|js)(\?|$)/i.test(m[1])) continue;
+      try {
+        const abs = new URL(m[1], url);
+        if (hostOf(abs.toString()) === host && /^https?:$/.test(abs.protocol)) return abs.toString();
+      } catch { /* lien illisible */ }
+    }
+    return null;
+  };
+  const contactPage = firstLink(/contact/i);
+  /* La forme juridique et le numéro d'entreprise vivent presque toujours dans
+     les mentions légales, jamais sur l'accueil. */
+  const others = [firstLink(/mentions|legal|privacy|confidentialit|conditions|voorwaarden/i), firstLink(/a-propos|apropos|qui-sommes|about|over-ons|entreprise/i)]
+    .filter((v): v is string => Boolean(v) && v !== contactPage && v !== url);
 
   return {
     url,
@@ -286,6 +298,8 @@ export function readSite(html: string, url: string): SiteFindings {
     chat: [...new Set(Object.entries(CHAT_SIGNALS).filter(([k]) => lower.includes(k)).map(([, v]) => v))],
     dejaUneIaVocale: AI_VOICE_SIGNALS.some(s => lower.includes(s) && s !== 'qwillio'),
     pageContact: contactPage,
+    autresPages: [...new Set(others)],
+    signaux: readSignals(html, text, [...phones]),
   };
 }
 
@@ -465,18 +479,27 @@ export async function addProspectFromPlace(placeId: string, ctx: IntakeContext, 
 
 /** Les accroches qu'un appel ou un mail peut prendre, tirées de ce qui a été trouvé. */
 function angles(site: SiteFindings | null, place: PlaceFindings | null): string[] {
-  const out: string[] = [];
-  if (site && !site.reservationEnLigne.length) out.push('Pas de réservation en ligne visible : tout passe par le téléphone.');
-  if (site?.reservationEnLigne.length) out.push(`Réserve déjà en ligne (${site.reservationEnLigne.join(', ')}) : parler des appels qui arrivent quand même, et de l’agenda branché.`);
-  if (site && !site.chat.length) out.push('Aucun chat sur le site.');
-  if (site?.dejaUneIaVocale) out.push('Le site cite déjà un outil d’IA vocale : vérifier avant de proposer.');
-  if (place?.horaires.length) out.push('Horaires publiés : les appels hors horaires sont perdus aujourd’hui.');
-  if (place?.avis != null && place.avis >= 50) out.push(`${place.avis} avis Google : commerce actif, beaucoup d’appels probables.`);
-  if (!site && !place) out.push('Rien trouvé en ligne : partir de ce qu’il a écrit.');
-  return out;
+  return siteAngles({
+    signals: site?.signaux ?? null,
+    booking: site?.reservationEnLigne ?? [],
+    chat: site?.chat ?? [],
+    aiVoice: site?.dejaUneIaVocale ?? false,
+    hours: place?.horaires ?? [],
+    reviews: place?.avis ?? null,
+    hasSite: Boolean(site),
+  });
 }
 
-export async function researchProspect(prospectId: string, ctx: IntakeContext, deps: ResearchDeps = defaultResearchDeps) {
+export interface ResearchOptions {
+  /**
+   * `false` : ne lit que le site, gratuit. Le traitement en lot passe par là :
+   * deux appels Google par fiche, sur des centaines de fiches, finiraient en
+   * facture pour des données que la recherche Google Maps a déjà rendues.
+   */
+  places?: boolean;
+}
+
+export async function researchProspect(prospectId: string, ctx: IntakeContext, deps: ResearchDeps = defaultResearchDeps, options: ResearchOptions = {}) {
   const p = await prisma.prospect.findUnique({
     where: { id: prospectId },
     select: {
@@ -497,14 +520,19 @@ export async function researchProspect(prospectId: string, ctx: IntakeContext, d
       if (page.status >= 400) problems.push(`Le site répond ${page.status}.`);
       else {
         site = readSite(page.body, page.url);
-        // Pas de mail ni de numéro sur l'accueil : la page contact les a souvent.
-        if (site.pageContact && (!site.emails.length || !site.telephones.length)) {
-          const contact = await deps.fetchPage(site.pageContact).catch(() => null);
-          if (contact && contact.status < 400) {
-            const extra = readSite(contact.body, contact.url);
-            site.emails = [...new Set([...site.emails, ...extra.emails])].slice(0, 5);
-            site.telephones = [...new Set([...site.telephones, ...extra.telephones])].slice(0, 5);
-          }
+        // La page contact porte souvent le mail et le numéro, les mentions
+        // légales la forme juridique et le numéro d'entreprise. Trois pages de
+        // plus au maximum : on lit un site, on ne l'aspire pas.
+        const more = [site.pageContact, ...site.autresPages].filter((v): v is string => Boolean(v)).slice(0, 3);
+        for (const link of more) {
+          const next = await deps.fetchPage(link).catch(() => null);
+          if (!next || next.status >= 400) continue;
+          const extra = readSite(next.body, next.url);
+          site.emails = [...new Set([...site.emails, ...extra.emails])].slice(0, 5);
+          site.telephones = [...new Set([...site.telephones, ...extra.telephones])].slice(0, 5);
+          site.reservationEnLigne = [...new Set([...site.reservationEnLigne, ...extra.reservationEnLigne])];
+          site.chat = [...new Set([...site.chat, ...extra.chat])];
+          site.signaux = mergeSignals(site.signaux, extra.signaux);
         }
       }
     } catch (err) {
@@ -514,11 +542,15 @@ export async function researchProspect(prospectId: string, ctx: IntakeContext, d
     problems.push('Pas de site connu, et le mail est une boîte grand public.');
   }
 
-  // 2. Google : par le nom et la ville.
-  let place: PlaceFindings | null = null;
-  if (deps.placesKey) {
+  // 2. Google : par le nom et la ville, sauf si la fiche le porte déjà.
+  const previous = p.enrichedData && typeof p.enrichedData === 'object' && !Array.isArray(p.enrichedData) ? p.enrichedData as Record<string, unknown> : {};
+  const known = (previous.research as { google?: PlaceFindings | null } | undefined)?.google ?? null;
+  let place: PlaceFindings | null = known;
+  if (options.places === false) {
+    // Lecture du site seulement.
+  } else if (deps.placesKey) {
     try {
-      place = await searchPlace([p.businessName, p.city].filter(Boolean).join(' '), p.businessName, deps);
+      place = await searchPlace([p.businessName, p.city].filter(Boolean).join(' '), p.businessName, deps) ?? known;
       if (!place) problems.push('Aucune fiche Google trouvée.');
     } catch (err) {
       problems.push(`Recherche Google en échec (${(err as Error).message || 'erreur'}).`);
@@ -539,7 +571,6 @@ export async function researchProspect(prospectId: string, ctx: IntakeContext, d
     if (p.googleReviewsCount == null && trusted.avis != null) fill.googleReviewsCount = trusted.avis;
     if (trusted.types.length) fill.googleTypes = trusted.types;
   }
-  const previous = p.enrichedData && typeof p.enrichedData === 'object' && !Array.isArray(p.enrichedData) ? p.enrichedData as Record<string, unknown> : {};
   const research = {
     at: new Date().toISOString(),
     site: site ? { ...site, extrait: site.extrait.slice(0, 600) } : null,
@@ -547,6 +578,7 @@ export async function researchProspect(prospectId: string, ctx: IntakeContext, d
     angles: angles(site, place),
   };
   fill.enrichedData = { ...previous, research };
+  fill.enrichedAt = new Date();
 
   try {
     await prisma.prospect.update({ where: { id: p.id }, data: fill as any });
@@ -559,7 +591,9 @@ export async function researchProspect(prospectId: string, ctx: IntakeContext, d
     await prisma.prospect.update({ where: { id: p.id }, data: { googlePlaceId: trusted.placeId } }).catch(() => undefined);
   }
 
-  const completed = Object.keys(fill).filter(k => k !== 'enrichedData' && k !== 'googleTypes');
+  await refreshHeat(p.id);
+
+  const completed = Object.keys(fill).filter(k => !['enrichedData', 'enrichedAt', 'googleTypes'].includes(k));
   ctx.activity.push({
     tool: 'research_prospect',
     label: `Recherches faites sur ${p.businessName}${completed.length ? ` (${completed.length} champ${completed.length > 1 ? 's' : ''} complété${completed.length > 1 ? 's' : ''})` : ''}`,

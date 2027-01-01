@@ -816,6 +816,27 @@ class BotLoop {
         .catch(e => logger.error('[CRON] Calendar reconcile failed', e));
     }), { timezone: 'UTC' });
 
+    // ═══════════════════════════════════════════════════════════
+    // PROSPECTION — lecture des sites (par petits lots), rappels de
+    // rendez-vous la veille, classement chaque nuit.
+    // ═══════════════════════════════════════════════════════════
+    cron.schedule('4-59/10 * * * *', () => jobGuard.run('prospect-enrich', async () => {
+      const { enrichPending } = await import('../services/prospecting/enrich-queue.service');
+      await enrichPending(15).catch(e => logger.error('[CRON] Prospect enrichment failed', e));
+    }), { timezone: 'UTC' });
+
+    cron.schedule('12 * * * *', () => jobGuard.run('demo-reminders', async () => {
+      const { sendReminders } = await import('../services/prospecting/appointments.service');
+      await sendReminders().catch(e => logger.error('[CRON] Demo reminders failed', e));
+    }), { timezone: 'UTC' });
+
+    cron.schedule('40 3 * * *', () => jobGuard.run('prospect-heat', async () => {
+      const { refreshAllHeat } = await import('../services/prospecting/heat.service');
+      const { purgeVisits } = await import('../services/prospecting/page.service');
+      await refreshAllHeat().catch(e => logger.error('[CRON] Prospect ranking failed', e));
+      await purgeVisits().catch(e => logger.error('[CRON] Prospect visits purge failed', e));
+    }), { timezone: 'UTC' });
+
     this.keepAliveJob = cron.schedule('*/10 * * * *', () => jobGuard.run('keep-alive', async () => {
       try {
         const url = env.API_BASE_URL || `http://localhost:${env.PORT}`;

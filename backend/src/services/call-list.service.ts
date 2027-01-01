@@ -1,4 +1,6 @@
 import { prisma } from '../config/database';
+import { bookAppointment, type BookFailure } from './prospecting/appointments.service';
+import { refreshHeat } from './prospecting/heat.service';
 
 /**
  * La liste d'appels du fondateur, et le journal de ce qui en sort.
@@ -135,7 +137,8 @@ export function computeStats(logs: LogForStats[], timeZone = 'Europe/Brussels'):
 
 const LIST_FIELDS = {
   id: true, businessName: true, niche: true, city: true, phone: true, email: true, website: true,
-  googleRating: true, googleReviewsCount: true, status: true, notes: true, callAttempts: true,
+  googleRating: true, googleReviewsCount: true, status: true, notes: true, callAttempts: true, address: true,
+  heat: true, heatReasons: true, callTestResult: true, lastVisitAt: true, pageVisits: true,
   lastContactDate: true, nextActionDate: true, callListAt: true, callOptedOut: true,
 } as const;
 
@@ -144,11 +147,14 @@ export interface LogInput {
   objection?: unknown;
   note?: unknown;
   callbackAt?: unknown;
+  /** Le rendez-vous pris pendant l'appel : jour, heure, lieu. Sans lui, l'issue est notée seule. */
+  meeting?: unknown;
 }
 
 export type LogResult =
   | { ok: true; log: { id: string; outcome: string; objection: string | null; note: string | null; callbackAt: Date | null; createdAt: Date }; removedFromList: boolean }
-  | { ok: false; status: 400 | 404; error: 'unknown_prospect' | 'invalid_outcome' | 'invalid_callback' };
+  | { ok: false; status: 400 | 404; error: 'unknown_prospect' | 'invalid_outcome' | 'invalid_callback' }
+  | { ok: false; status: 400 | 409; error: BookFailure };
 
 class CallListService {
   /** Les fiches à appeler : les rappels dus d'abord, puis dans l'ordre d'ajout. */
@@ -212,10 +218,24 @@ class CallListService {
       callbackAt = parsed;
     }
 
-    const prospect = await prisma.prospect.findUnique({ where: { id: prospectId }, select: { id: true, status: true } });
+    const prospect = await prisma.prospect.findUnique({ where: { id: prospectId }, select: { id: true, status: true, businessName: true, contactName: true, phone: true, email: true, address: true } });
     if (!prospect) return { ok: false, status: 404, error: 'unknown_prospect' };
 
     const note = typeof input.note === 'string' && input.note.trim() ? input.note.trim().slice(0, 4000) : null;
+    /* Le rendez-vous d'abord : si l'heure est déjà prise, rien n'est noté et
+       l'écran garde la saisie. L'inverse laisserait « Rendez-vous » au journal
+       et rien à l'agenda. */
+    const m = outcome === 'meeting' && input.meeting && typeof input.meeting === 'object' ? input.meeting as Record<string, unknown> : null;
+    if (m) {
+      const booked = await bookAppointment({
+        source: 'call', prospectId, day: m.day, slot: m.slot, mode: m.mode, minutes: m.minutes,
+        name: m.name || prospect.contactName || prospect.businessName, businessName: prospect.businessName,
+        phone: prospect.phone, email: m.email || prospect.email, address: m.address || prospect.address, note,
+        notify: m.notify === true,
+      });
+      if (!booked.ok) return { ok: false, status: booked.error === 'slot_taken' ? 409 : 400, error: booked.error };
+    }
+
     const objection = outcome === 'refused' && isObjection(input.objection) ? input.objection : null;
     const closes = CLOSES.has(outcome);
     const now = new Date();
@@ -249,6 +269,7 @@ class CallListService {
       }),
     ]);
 
+    await refreshHeat(prospectId, now);
     return { ok: true, log, removedFromList: closes };
   }
 

@@ -2973,6 +2973,27 @@ site garde « une ligne parle une langue » jusqu'à un appel test réussi.
 - **Un lien posté dans Discord ne décide rien** (autofix) : le GET affiche, le
   bouton agit. Socket.IO est supprimé, il acceptait tout le monde et ne servait à rien.
 
+### 6quaterdecies-septuagesies. La prospection complète (01/01/2027)
+Admin › Prospection (`pages/admin/Prospection.tsx`, `services/prospecting/*`) dit
+quoi faire maintenant, qui appeler, et où ça bloque. Leads reste la recherche.
+- **Le score** (`signals.ts`, pur) classe du plus chaud au plus froid et garde ses
+  raisons en clair. `refreshHeat` après chaque fait nouveau, tout reclassé à 3 h 40.
+- **Les fiches se remplissent seules** (`enrichPending`, toutes les dix minutes) :
+  lecture du site, mentions légales comprises. Google n'est pas réinterrogé, il est payant.
+- **La page d'un prospect** (`/p/<code>`) lui fait entendre la réceptionniste et
+  prendre rendez-vous. Elle dit que son ouverture est signalée et porte « Ne plus
+  être contacté » : ne jamais retirer l'un sans l'autre. `?apercu` ne compte pas.
+- **Les rendez-vous du fondateur** (`demo_appointments`, `/rdv`) sont FERMÉS tant
+  qu'il n'a pas choisi ses heures. Un verrou Postgres empêche deux rendez-vous
+  ensemble. Un déplacement envoie un SMS, donc six par heure et par adresse.
+- **Le compteur du site** (`site_page_views`) compte des pages, jamais des
+  personnes : rien sur l'appareil, aucune IP gardée.
+- **Un premier mail ne part plus par Resend** (`cold` dans `outreach-templates.ts`) :
+  ce compte porte les confirmations des clients. Il s'ouvre dans la messagerie du
+  fondateur et s'inscrit dans les échanges.
+- Jamais vu en vrai : les champs en plus d'Apify (lus s'ils sont là), le numéro
+  d'entreprise lu sur les sites, un SMS de confirmation reçu.
+
 ### 6. Divers
 - Renommage de l'agent en ligne sur le carrousel : **fait** (icône crayon,
   `CharacterCarousel.tsx`).

@@ -6,6 +6,7 @@ import { useLang } from '../../stores/langStore';
 import PublicShell from '../../components/v2/PublicShell';
 import { Container, Section, Eyebrow, Display, H2, Lead } from '../../components/v2/Primitives';
 import { PillLink, PillButton } from '../../components/v2/Button';
+import MeetingLink from '../../components/v2/booking/MeetingLink';
 import RevealV2 from '../../components/v2/RevealV2';
 import CardV2 from '../../components/v2/CardV2';
 import FaqAccordion from '../../components/v2/FaqAccordion';
@@ -896,6 +897,7 @@ export default function Pricing() {
               {tr('Créer un compte', 'Create account', 'Account aanmaken')}
               <ArrowRight size={16} aria-hidden="true" />
             </PillLink>
+            <MeetingLink onBrand />
           </RevealV2>
         </Container>
       </Section>

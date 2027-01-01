@@ -324,3 +324,48 @@ export function Pill({ color = 'neutral', children }: {
     </span>
   );
 }
+
+/** Un choix parmi plusieurs : plein quand il est pris. 40 px au doigt, 32 px à la souris. */
+export function ChoicePill({ active, onClick, disabled, children }: {
+  active: boolean;
+  onClick: () => void;
+  disabled?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      disabled={disabled}
+      onClick={onClick}
+      className="h-10 sm:h-8 px-3.5 rounded-full text-[12.5px] whitespace-nowrap transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.97] disabled:opacity-50"
+      style={{
+        background: active ? pro.text : 'rgba(255,255,255,0.04)',
+        color: active ? pro.bg : pro.textSec,
+        border: `1px solid ${active ? pro.text : pro.border}`,
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+/**
+ * Une ligne de classement : le libellé et le chiffre sur une ligne, le trait
+ * dessous. Empilés plutôt que côte à côte : à 390 px, trois colonnes écrasaient
+ * le libellé et ne laissaient au trait que quelques pixels.
+ */
+export function BarLine({ label, value, max, right }: { label: string; value: number; max: number; right: string }) {
+  const width = max > 0 && value > 0 ? Math.max(2, Math.round((value / max) * 100)) : 0;
+  return (
+    <div className="py-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="text-[12.5px] truncate" style={{ color: pro.textSec }}>{label}</span>
+        <span className="text-[12px] tabular-nums whitespace-nowrap" style={{ color: pro.text }}>{right}</span>
+      </div>
+      <div className="h-1.5 mt-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+        <div className="h-full rounded-full" style={{ width: `${width}%`, background: pro.accentHi }} />
+      </div>
+    </div>
+  );
+}

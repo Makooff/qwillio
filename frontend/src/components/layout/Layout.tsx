@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Users, Zap, Settings, ExternalLink, FlaskConical, PhoneForwarded, ListChecks, Sparkles,
+  LayoutDashboard, Users, Zap, Settings, ExternalLink, FlaskConical, PhoneForwarded, ListChecks, Sparkles, Target,
 } from '../icons';
 import { t } from '../../styles/admin-theme';
 import CommandPalette from '../ui/CommandPalette';
@@ -10,6 +10,7 @@ import DashboardShell, { NavItem } from './DashboardShell';
 
 const PRIMARY_NAV: NavItem[] = [
   { path: '/admin',          icon: LayoutDashboard, label: 'Dashboard', exact: true },
+  { path: '/admin/prospection', icon: Target,       label: 'Prospection' },
   { path: '/admin/leads',    icon: Zap,             label: 'Leads' },
   /* La file de travail du fondateur: les fiches choisies dans Leads. */
   { path: '/admin/call-list', icon: ListChecks,     label: 'À appeler' },
@@ -22,18 +23,19 @@ const PRIMARY_NAV: NavItem[] = [
 ];
 
 /* Au téléphone, l'admin sert surtout en tournée : chercher, puis appeler.
-   « À appeler » est donc dans la barre, à côté de Leads ; Paramètres reste
-   dans le menu latéral, qu'on n'ouvre pas entre deux visites. */
+   Lignes et Paramètres restent dans le menu latéral, qu'on n'ouvre pas entre
+   deux visites. */
 const MOBILE_NAV: NavItem[] = [
   { icon: LayoutDashboard, label: 'Home',       path: '/admin',           exact: true },
+  { icon: Target,          label: 'Prospection', path: '/admin/prospection' },
   { icon: Zap,             label: 'Leads',      path: '/admin/leads' },
   { icon: ListChecks,      label: 'À appeler',  path: '/admin/call-list' },
-  { icon: PhoneForwarded,  label: 'Lignes',     path: '/admin/lignes' },
   { icon: Users,           label: 'Clients',    path: '/admin/clients' },
 ];
 
 const PAGE_TITLES: Record<string, string> = {
   '/admin':          'Dashboard',
+  '/admin/prospection': 'Prospection',
   '/admin/leads':    'Leads',
   '/admin/call-list': 'À appeler',
   '/admin/clients':  'Clients',
